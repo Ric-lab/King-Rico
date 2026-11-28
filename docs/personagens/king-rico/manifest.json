@@ -45,7 +45,7 @@
     "pilot_enter",
     "pilot_idle"
   ],
-  "nextStep": "Produzir vistas e modelo neutro comparáveis a ESTA fonte congelada, depois rig; manter anatomia/material fixos e permitir movimento por pose.",
+  "nextStep": "Reconstruir geometria compatível com a referência aprovada no estúdio cinza; malha antiga diverge e não tem acessórios. Conferir formas antes de rig.",
   "colorReference": {
     "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
     "side": "right: TOQUE MAIS QUENTE",
@@ -75,5 +75,13 @@
   },
   "blueRule": "Olhos, coroa e broche na família azul safira; joias com corte definido, sem verde dominante.",
   "palette": "docs/personagens/king-rico/palette.json",
-  "validationCommand": "python docs/personagens/king-rico/verify-master.py"
+  "validationCommand": "python docs/personagens/king-rico/verify-master.py",
+  "studio": {
+    "path": "art-source/king-rico/studio/king-rico-clay-inspection.blend",
+    "available": true,
+    "status": "legacy_shape_inspection_not_final",
+    "generator": "scripts/characters/king-rico-studio.py",
+    "newRigCreated": false,
+    "approvedForAnimation": false
+  }
 }

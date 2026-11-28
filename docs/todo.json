@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "d-king-rico-studio",
+      "title": "King Rico: estúdio Blender e quatro vistas cinzas para inspeção",
+      "status": "done",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "art-source/king-rico/ com blend/script/quatro renders. Malha antiga diverge da fonte e não tem acessórios; não é modelo final nem rig."
+    },
+    {
       "id": "p-circus-v7-dir-rtp",
       "title": "Circus v7: 5 símbolos universais, trinca por direção (coluna ×1, linha ×2, diagonal ×3) e RTP 96,3%",
       "status": "preview",
@@ -21,7 +31,7 @@
       "agent": "Equipe",
       "commit": "",
       "demoUrl": "",
-      "notes": "Fonte approved-front-v1.png congelada pelo aceite do dono. Rodar verify-master.py; usar ficha docs/personagens/king-rico/README.md. Próximo: vistas e modelo neutro comparável, depois rig próprio e prova sorriso/piscada/salto. Nenhum modelo novo feito ainda."
+      "notes": "Estúdio real pronto em art-source/king-rico/. Clay revelou malha antiga sem coroa/capa/cetro e rosto diferente. Próximo reconstruir geometria compatível com mestre aprovado, conferir formas e só então materiais/rig. Não integrar o estudo no jogo."
     },
     {
       "id": "d-king-rico-model-spec",

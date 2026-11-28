@@ -39,3 +39,7 @@ Fonte canônica `assets/king-rico/model-sheet/approved-front-v1.png`; ficha atua
 PNG. Rodar `verify-master.py` antes de derivar. Não regenerar por prompt nem relocar
 hash para esconder mudanças. Para poses, usar mesmo futuro modelo/rig/materiais;
 rig ainda não feito. Histórico separado não é autorização para voltar às tentativas.
+
+- Estúdio Blender King Rico: `art-source/king-rico/` + gerador em scripts/characters.
+  Clay antigo inspecionado não é o modelo novo. Arquivos Blender ficam fora de
+  assets para não entrarem no build recursivo; denoising desligado nesta VM.

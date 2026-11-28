@@ -73,3 +73,9 @@ Claude, Gemini e Codex usam os mesmos arquivos. Ler o HANDOFF, escolher etapa no
 painel e reservar os arquivos; um editor por `.blend` por vez. Próximo passo exato:
 criar vistas e prova neutra sob a referência congelada, sem gerar poses em lote.
 As instruções antigas de recuperar fonte ausente e esperar aceite estão superadas.
+
+## Estúdio Blender disponível — inspeção, 28/11/2026
+[Fontes e quatro vistas](../../../art-source/king-rico/README.md) fora do build.
+Malha antiga renderizada em cinza, com divergências registradas; não é modelo
+final e não tem novo rig. Próximo: reconstruir formas/acessórios sob a referência
+aprovada. O plano de exportar animações leves permanece; nenhum asset ativo mudou.

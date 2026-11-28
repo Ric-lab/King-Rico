@@ -1,3 +1,11 @@
+## Estúdio Blender real e inspeção cinza — Codex, 28/11/2026
+Base `a3d5ee9` (preservadas mudanças dos colegas). Executado Blender 4.3.2 na VM sem serviço pago.
+- Fontes: `art-source/king-rico/studio/king-rico-clay-inspection.blend`, quatro vistas PNG/relatório e `scripts/characters/king-rico-studio.py`. Referência aprovada embutida no viewport; clay real, câmeras ortográficas, três luzes, CPU, seed/config fixados. Ver README local e index.html.
+- Inspeção visual: GLB antigo não tem coroa/capa/cetro; rosto/presas/tromba diferem, boca com defeitos. Variante toy também diverge. 378.804 triângulos, uma malha, sem rig: NÃO é novo modelo aprovado nem pronto para animar.
+- Próximo passo exato: reconstruir/retopologizar corpo/cabeça e acessórios separados conforme mestre, conferir clay comparável; só então materiais/rig. Não gerar poses independentes ou tratar malha antiga como fiel. Nenhum rig novo foi feito nesta etapa.
+- Leveza: `.blend` e provas fora de assets (build copia assets inteiro); nenhum arquivo novo de estúdio vai ao celular. Planejar exports 256–384px e medir memória decodificada, não só KB WebP.
+- Testado: script executa, salva .blend, renderiza quatro vistas em CPU; inspeção visual e reabertura da cena, referência/hash, relatórios e diff. Não executar bateria de jogos: sem alterações de runtime ou finanças. Checkpoint [skip ci], sem deploy/main.
+
 ## King Rico — referência APROVADA e congelada — Codex, 28/11/2026
 Base `43efa7e`, preservando trabalho paralelo da economia v7. Dono aprovou última imagem com presas corrigidas (“é isso”).
 - Fonte definitiva desta revisão: `assets/king-rico/model-sheet/approved-front-v1.png`, original exato 1218×1292 RGBA. SHA-256 `4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b`.
