@@ -2,7 +2,27 @@
 
 28/11/2026 · Codex · especificação de produção, sem alteração do jogo.
 
-## Estado real
+## Correção de cor v2 — em avaliação
+
+![Referência atual](../../../assets/king-rico/model-sheet/master-color-v2.png)
+
+A geração magenta v1 foi REJEITADA pelo dono. O alvo inventado #8846C4 e a amostra
+#8E3FBD dessa tentativa não representam a cor aprovada. Preservada como histórico
+em `assets/king-rico/model-sheet/rejected-magenta-v1.png`, não usar no rig.
+
+A v2 usa a [comparação original](../../../assets/king-rico/model-sheet/approved-color-comparison.png),
+**personagem da DIREITA, “TOQUE MAIS QUENTE”**, como referência visual de cor.
+Esta nova aplicação ainda aguarda avaliação; não é aprovação automática do modelo.
+A comparação define cor, não autoriza copiar suas proporções/rosto antigos.
+
+PNG exato/hash no manifesto; [paleta medida](palette.json). Reproduzir a medição:
+`python docs/personagens/king-rico/sample-palette.py` (Pillow). Mede mediana sRGB
+em áreas 11×11 registradas; não edita pixels. Cores medidas incluem luz e não são
+albedo recuperado. Para novas poses, usar mesmo futuro modelo, materiais e render;
+cor em prompt não garante reprodução. O PNG tem conteúdo no limite vertical:
+futuros renders precisam de margem real de câmera.
+
+## Estado da referência anterior
 
 O dono aprovou no chat a versão retomada pelo print do celular, com **somente a
 borda da abertura da tromba mais grossa, como uma rosquinha**. Essa é a direção

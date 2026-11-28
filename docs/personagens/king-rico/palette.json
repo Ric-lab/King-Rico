@@ -1,0 +1,79 @@
+{
+  "source": "assets/king-rico/model-sheet/master-color-v2.png",
+  "sha256": "8d311cc58a76ed80a33396fc884c3dc7f17297bddc942965754d958e5b84fcef",
+  "size": [
+    1218,
+    1292
+  ],
+  "colorSpace": "sRGB",
+  "method": "Median per channel in near-opaque (alpha >=245) 11x11 patch; center=round(normalized*size)",
+  "colorReference": "assets/king-rico/model-sheet/approved-color-comparison.png",
+  "referenceSide": "RIGHT — TOQUE MAIS QUENTE; previously chosen by owner",
+  "materialNote": "Samples are rendered colors, not recovered albedo. Match a render under fixed lighting before approving a 3D material.",
+  "colors": {
+    "skin_mid_belly": {
+      "normalizedCenter": [
+        0.39,
+        0.67
+      ],
+      "pixelCenter": [
+        475,
+        866
+      ],
+      "rgb": [
+        142,
+        109,
+        231
+      ],
+      "hex": "#8E6DE7"
+    },
+    "skin_light_forehead": {
+      "normalizedCenter": [
+        0.52,
+        0.215
+      ],
+      "pixelCenter": [
+        633,
+        278
+      ],
+      "rgb": [
+        185,
+        166,
+        251
+      ],
+      "hex": "#B9A6FB"
+    },
+    "skin_shadow_lower_belly": {
+      "normalizedCenter": [
+        0.47,
+        0.78
+      ],
+      "pixelCenter": [
+        572,
+        1008
+      ],
+      "rgb": [
+        104,
+        74,
+        187
+      ],
+      "hex": "#684ABB"
+    },
+    "belly_clover": {
+      "normalizedCenter": [
+        0.51,
+        0.62
+      ],
+      "pixelCenter": [
+        621,
+        801
+      ],
+      "rgb": [
+        106,
+        72,
+        168
+      ],
+      "hex": "#6A48A8"
+    }
+  }
+}

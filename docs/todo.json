@@ -11,7 +11,7 @@
       "agent": "Equipe",
       "commit": "",
       "demoUrl": "",
-      "notes": "Primeiro arquivar o PNG exato aprovado no chat e hash; depois vistas/proporções, modelo neutro e rig específico. Não usar o histórico como final. Ler docs/personagens/king-rico/README.md."
+      "notes": "Cor magenta v1 rejeitada; v2 usa referência original da DIREITA TOQUE MAIS QUENTE. PNG exato, comparação e paleta no Git; aguardando avaliação. Ler docs/personagens/king-rico/README.md antes do rig."
     },
     {
       "id": "d-king-rico-model-spec",

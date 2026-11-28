@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "character": "King Rico",
-  "revision": "2026-11-28-design-v1",
-  "status": "specification_ready_source_recovery_required",
+  "revision": "2026-11-28-color-v2",
+  "status": "corrected_color_candidate_awaiting_review",
   "approvedImage": {
     "path": "assets/king-rico/model-sheet/approved-front-v1.png",
     "available": false,
@@ -25,7 +25,8 @@
   "rejected": [
     "enlarged_head_ears_crown",
     "automatic_humanoid_rig_without_weight_review",
-    "new_generated_pose_as_identity_master"
+    "new_generated_pose_as_identity_master",
+    "magenta_color_v1_and_invented_target_8846c4"
   ],
   "plannedClips": [
     "idle",
@@ -36,5 +37,20 @@
     "pilot_enter",
     "pilot_idle"
   ],
-  "nextStep": "Recuperar e versionar o PNG exato aprovado no chat; depois produzir ficha de vistas e prova neutra do modelo."
+  "nextStep": "Dono conferir cor v2; não iniciar rig nem declarar aprovação desta nova geração por silêncio.",
+  "candidateImage": {
+    "path": "assets/king-rico/model-sheet/master-color-v2.png",
+    "available": true,
+    "sha256": "8d311cc58a76ed80a33396fc884c3dc7f17297bddc942965754d958e5b84fcef",
+    "size": [
+      1218,
+      1292
+    ],
+    "ownerApproved": false
+  },
+  "colorReference": {
+    "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
+    "side": "right: TOQUE MAIS QUENTE",
+    "meaning": "Escolha anterior do dono; guia de cor, não proporções"
+  }
 }

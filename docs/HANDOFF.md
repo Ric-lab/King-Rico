@@ -1,3 +1,10 @@
+## King Rico cor v2 — Codex, 28/11/2026
+Base `1ad31f2`. Dono rejeitou a geração magenta; NÃO usar #8846C4 ou #8E3FBD como cor aprovada.
+- Compartilhados PNG v2 em `assets/king-rico/model-sheet/master-color-v2.png`, comparação original (cor da DIREITA “TOQUE MAIS QUENTE”) e tentativa rejeitada identificada.
+- V2 mostrada no chat e ainda em avaliação. Manifesto com hash/dimensões e paleta amostrada por script reproduzível. Ficha atualizada. Nada aplicado ao jogo; nenhum rig novo.
+- Próximo passo: dono avaliar ESTA aplicação de cor; após aceite congelar o PNG/hash e produzir vistas/modelo neutro comparável. Não redesenhar cada pose. Não confundir referência de cor antiga com proporções atuais.
+- Conferidos arquivo RGBA, hashes, repetibilidade da amostragem e diff; checkpoint [skip ci], sem deploy/main.
+
 ## King Rico mestre para animação — Codex, 28/11/2026
 Base `4f537f7`; documentação/fontes apenas, sem aplicar no jogo nem publicar.
 - Pacote compartilhado: [ficha mestre](personagens/king-rico/README.md), manifesto e inventário dos três GLBs antigos. Direção aprovada: versão do print retomado, somente ponta da tromba com aro mais grosso; ampliações de cabeça/orelhas/coroa descartadas.
