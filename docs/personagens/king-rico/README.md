@@ -1,102 +1,69 @@
-# King Rico — referência mestre aprovada v1
+# King Rico — mestre 2D aprovado v2
 
-## Direção atual: rig 2D, não produção 3D
+**Aceite do dono em 28/11/2026: “Agora pronto, é esse”.**
 
-[Prova 2D e instruções](../../../art-source/king-rico/rig2d/README.md): textura fixa
-e malha plana, com movimentos frontais pequenos, sem redesenhar o personagem.
-Acabamento liso/brilhante pedido pelo dono em PNG separado, em avaliação; não
-substituiu automaticamente a fonte aprovada. Respiração/salto leve/comemoração
-e piscada de prova estão implementados; perfil e poses amplas ainda exigem arte.
-A rota de gerador 3D abaixo é histórica, não o próximo passo ativo.
+![King Rico aprovado](../../../art-source/king-rico/rig2d/approved-master-v2.png)
 
+Fonte: `art-source/king-rico/rig2d/approved-master-v2.png` (1189×1323 RGBA).
+SHA-256: `a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be`.
+Este é o PNG exato mostrado e aprovado, sem nova geração, recorte ou recoloração.
+A v1 foi preservada como histórico; não é mais a mestre para trabalhos novos.
+Nenhuma imagem do jogo oficial foi substituída nesta tarefa.
 
-**Aprovada pelo dono em 28/11/2026.** A referência passa a ser o PNG abaixo, não
-as tentativas ou a comparação antiga. Fonte apenas; não substituiu o jogo.
+## Identidade congelada
 
-![King Rico aprovado](../../../assets/king-rico/model-sheet/approved-front-v1.png)
+- Cor **A**, roxo mais azulado; acabamento cartoon suave, liso, com reflexos controlados.
+- Desenho e proporções desta imagem: não aumentar cabeça, orelhas ou coroa.
+- Coroa segue o asset fw6 do jogo: pontos finos, centro mais alto, esferas proporcionais
+  e safira moderada dentro da faixa dourada. Não voltar ao emblema azul gigante.
+- Olhos azuis simples/simpáticos, sorriso com dentes individualizados, presas com
+  encaixes limpos; tromba curva com abertura para cima e borda arredondada.
+- Quatro folhas suaves na barriga, sem caule. Capa vermelha/dourada; broche azul de frente.
+- Cetro: roxo à esquerda (inclusive a pequena inferior no mesmo material), verde
+  central e inferior, rosa à direita, pequenas verdes; sem três roxas externas.
 
-- [Ficha visual com amostras](reference.html) — abrir no navegador a partir de um checkout.
-- [Manifesto e assinatura do PNG](manifest.json).
-- [Cores medidas e coordenadas das amostras](palette.json).
-- [Inventário dos modelos antigos](legacy-inventory.json).
-- [Histórico e contrato proposto para rig/animação](HISTORICO.md).
+A imagem define a forma aprovada. Não redesenhar por descrição, não copiar tentativas
+rejeitadas nem chamar uma aproximação gerada de reprodução exata.
 
-## Regras fixas
+## Cor reproduzível e integridade
 
-1. Usar **approved-front-v1.png**, com o SHA-256 registrado. Não escolher um PNG
-   antigo por ele parecer mais nítido, nem regerar o personagem por descrição.
-2. Mesmas proporções de cabeça, corpo, orelhas e coroa; borda das orelhas fina.
-3. Pele violeta da fonte atual. As cores da paleta são pixels sRGB iluminados,
-   não albedo físico. Não aplicar a cor de uma luz em todo o corpo.
-4. Olhos azuis, dentes individualizados, presas de marfim com encaixes limpos.
-   Tromba com afunilamento contínuo, abertura para cima e borda de rosquinha.
-5. Barriga: quatro folhas suaves em coração, sem caule, no centro da barriga.
-6. Cetro visto de frente: grandes roxas à esquerda; central e inferior verdes;
-   rosas à direita. Nove pequenas verdes ao redor da central. Sem três pequenas
-   roxas na extrema esquerda. Roxinha inferior com mesmo material das maiores.
-   Margens douradas laterais equilibradas. Verde inferior oval, voltada de frente.
-7. Coroa e broche com joias azuis, corte definido. Broche aparenta olhar para
-   frente, com facetas/luz que não sugiram inclinação para baixo.
-8. Capa vermelha/dourada e haste verde; preservar detalhes do PNG.
-
-## O que é repetível agora
-
-O PNG exato pode ser copiado e composto sem redesenhar. A verificação abaixo
-falha se bytes, pixels, tamanho, transparência ou paleta medida forem alterados:
+[Paleta medida](palette.json) contém coordenadas/método e o hash da fonte. São
+amostras sRGB iluminadas, não albedo físico. Renderizar a mesma textura evita
+inventar novas cores; nenhuma animação deve aplicar um filtro de recoloração.
 
 ```sh
 python docs/personagens/king-rico/verify-master.py
 ```
 
-Requer Pillow. A medição pode ser repetida por `sample-palette.py`; não altera
-imagem. Não atualizar manifesto/hash automaticamente para fazer uma falha passar.
-Se houver nova mudança aprovada, versionar nova revisão e registrar o aceite.
+O verificador confere bytes, pixels, tamanho, transparência e paleta. Não trocar
+hash/arquivo automaticamente para ocultar mudanças. Nova revisão precisa de novo
+aceite. A tela pode interpolar alguns valores ao redimensionar; hash da fonte não
+promete screenshots idênticos entre GPUs ou poses.
 
-O hash garante identidade deste arquivo, **não a identidade de uma pose nova**.
-Gerar outra imagem usando o mesmo prompt ou hex não garante as mesmas formas.
-Esta fonte também contém pixels no limite superior e pequenos resíduos de alfa:
-ela fixa identidade visual, não prova que um recorte está pronto para produção.
-Não usar edição automática para "corrigir" o mestre sem registrar nova versão.
+## Animação atual — 2D
 
-## Modelo e rig — próxima etapa, ainda não produzidos
+[Estúdio e instruções](../../../art-source/king-rico/rig2d/README.md): uma textura
+fixa e malha plana com UVs/pivôs/pesos. Respiração, salto leve frontal, comemoração
+discreta e piscada por deformação de prova. Mesma imagem, sem nova geração por quadro.
+Pivôs e centros dos olhos ajustados para a v2. Capa, orelhas e braço/cetro têm
+regiões de influência; o salto transporta o personagem inteiro.
 
-O caminho é um único `.blend` com anatomia, materiais, olhos, dentes, presas,
-coroa/cetro e rig próprios. Reutilizar a mesma malha em todas as poses. Posição
-na tela muda na animação; o que permanece é anatomia, implantação de acessórios,
-cores dos materiais e regras de iluminação, não coordenadas rígidas de braços.
+**Não é um rig de qualquer pose.** Perfil, braços muito elevados, boca nova e
+poses com partes antes escondidas precisam de peças/expressões adicionais aprovadas.
+A implementação atual não inventa essas partes nem promete animação final de salto
+com pernas articuladas. Continuar daí, sem retomar a reconstrução procedural 3D.
 
-Primeiro construir/conferir vistas e modelo neutro comparável a esta fonte; depois
-validar sorriso, piscada e salto antes de biblioteca maior. Câmera, luz, gestão de
-cor, render engine, versão do Blender e seed devem acompanhar o arquivo mestre.
-Arquivar fontes, texturas, rig e configuração no GitHub, não só GLB/renders.
+- [Ficha visual](reference.html).
+- [Manifesto de fontes e estado](manifest.json).
+- [Histórico de arte e tentativas](HISTORICO.md), apenas contexto.
+- [Rota 3D pesquisada anteriormente](IMAGEM-PARA-3D.md), não é o próximo trabalho ativo.
 
-Os GLBs antigos não representam automaticamente esta nova referência. Pipeline
-registra falha de auto-rig/mocap humano (pele gelatinosa e pesos ruins): não repetir
-sem revisão de malha/pesos. Blender está disponível; não foi iniciado serviço pago.
+## Entrega e próximos passos compartilhados
 
-Entrega preferida: animações feitas em 3D e renderizadas em 2D transparente para
-o celular. Nenhuma substituição do personagem ativo ou publicação nesta tarefa.
+Claude, Gemini e Codex devem usar o mesmo PNG/hash e os fontes do rig2d no GitHub.
+A prova não exige Blender ou serviço pago. O gerador `package-king-rico-2d.py`
+produz HTML único com imagens embutidas para compartilhar; fontes ficam fora do build.
 
-## Continuidade compartilhada
-
-Claude, Gemini e Codex usam os mesmos arquivos. Ler o HANDOFF, escolher etapa no
-painel e reservar os arquivos; um editor por `.blend` por vez. Próximo passo exato:
-criar vistas e prova neutra sob a referência congelada, sem gerar poses em lote.
-As instruções antigas de recuperar fonte ausente e esperar aceite estão superadas.
-
-## Estúdio Blender disponível — inspeção, 28/11/2026
-[Fontes e quatro vistas](../../../art-source/king-rico/README.md) fora do build.
-Malha antiga renderizada em cinza, com divergências registradas; não é modelo
-final e não tem novo rig. Próximo: reconstruir formas/acessórios sob a referência
-aprovada. O plano de exportar animações leves permanece; nenhum asset ativo mudou.
-
-## Atualização: rejeição da reconstrução e nova rota (28/11/2026)
-
-A reconstrução procedural posterior foi explicitamente REJEITADA pelo dono.
-Não há modelo/rig novo aprovado. Fonte/render/Blend rejeitados estão no arquivo
-histórico, sem aplicação no jogo. A imagem 2D aprovada continua sendo a base.
-
-Seguir [Imagem para 3D sem assinatura adicional](IMAGEM-PARA-3D.md). Dono não tem
-Meshy e não quer contratar outro serviço. Demos gratuitos encontrados, mas acesso
-real da VM bloqueado por HTTP 403; nenhuma conversão foi executada. Depende de
-acesso normal ao demo; não repetir a tentativa por primitivas.
+Próximo: avaliar/refinar o movimento frontal com a arte v2; criar uma biblioteca
+fixa de peças ocultas/expressões se forem necessárias poses maiores. Integração no
+jogo é tarefa separada. A arte está aprovada; não pedir novo aceite da mesma imagem.

@@ -1,3 +1,11 @@
+## King Rico mestre 2D v2 APROVADO — Codex, 28/11/2026
+Base `b16d48e`. Dono confirmou “Agora pronto, é esse”. Não gerar outra versão da arte.
+- Fonte exata renomeada para `art-source/king-rico/rig2d/approved-master-v2.png`, 1189×1323 RGBA; SHA-256 `a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be`. Mestre v1 preservada como histórico.
+- Manifesto, paleta medida, ficha canônica e referência HTML atualizados. Cor A azulada e coroa seguindo fw6 aprovadas; não voltar a glossy/olhos vítreos/joia gigante.
+- Prova 2D agora usa v2; pivôs/máscaras retargetados e centros dos olhos medidos nesta fonte. Seletor compara atual vs v1 histórica. HTML empacotado e vídeo atualizados; nenhum redesenho do PNG.
+- Testes focados: integridade da fonte/pixels/paleta, sintaxe JS, navegador (UV repouso, faces não invertidas, erros, layout móvel, troca de arte e pausa). Servidor efêmero nos scripts evita depender de processo antigo.
+- Próximo: refinar movimentos frontais/expressões/partes ocultas conforme necessidade. Arte aprovada; não pedir novo aceite da mesma imagem. Não há integração/publicação no oficial, só fonte compartilhada [skip ci].
+
 ## King Rico A — coroa refeita a partir do asset do jogo — Codex, 28/11/2026
 Dono rejeitou coroa com joia excessiva/forma alterada. Reconfirmado em Fortune Circus.dc.html que a arte ativa usa `assets/king-rico/fw6/master.webp`; usada como referência direta de coroa na geração.
 Nova proposta `art-source/king-rico/rig2d/option-a-ingame-crown-candidate.png`, hash no manifesto, mostrada no chat e em avaliação. Não aplicada ao mestre, demo/rig ou jogo.

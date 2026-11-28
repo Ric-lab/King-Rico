@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "character": "King Rico",
-  "revision": "2026-11-28-approved-v1",
-  "status": "approved_2d_reference_frontal_rig_proof_available",
+  "revision": "2026-11-28-approved-2d-v2",
+  "status": "approved_2d_v2_frontal_rig_proof_available",
   "approvedImage": {
-    "path": "assets/king-rico/model-sheet/approved-front-v1.png",
+    "path": "art-source/king-rico/rig2d/approved-master-v2.png",
     "available": true,
-    "sha256": "4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b",
-    "pixelSha256": "be6c6369448a811a74275f054a1c8101ceb8c3fce14da7f4dc696c886057c919",
+    "ownerApproved": true,
+    "approval": "28/11/2026: Agora pronto, é esse",
+    "sha256": "a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be",
+    "pixelSha256": "db166d9ba2d9e179724010b8f68133b1eb479cec6566cc573c59c8ef45ba7dcd",
     "size": [
-      1218,
-      1292
+      1189,
+      1323
     ],
     "mode": "RGBA",
-    "ownerApproved": true,
-    "approval": "28/11/2026: é isso agora é fazer algo onde ele sempre saia com as cores que definimos, com tudo certinho formas , posições etc",
-    "description": "Última imagem com encaixes de presas corrigidos, joia inferior verde oval de frente e broche azul de frente."
+    "description": "Cartoon suave, cor A azulada, pequena joia inferior esquerda corrigida, coroa seguindo fw6."
   },
   "historicalReference": {
     "path": "assets/king-rico/model-sheet/historical-before-trunk-edits.png",
@@ -46,7 +46,7 @@
     "pilot_enter",
     "pilot_idle"
   ],
-  "nextStep": "Dono avaliar acabamento liso e prova frontal 2D; depois congelar arte e preparar peças ocultas/expressões aprovadas para poses mais amplas. Não continuar rota 3D paga.",
+  "nextStep": "Validar movimentos 2D da fonte v2; novas poses amplas exigem peças ocultas e expressões adicionais. Não gerar outra versão do personagem aprovado nem aplicar ao jogo sem tarefa de integração.",
   "colorReference": {
     "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
     "side": "right: TOQUE MAIS QUENTE",
@@ -115,8 +115,8 @@
   "rig2D": {
     "path": "art-source/king-rico/rig2d/",
     "stage": "frontal_motion_proof_not_arbitrary_pose_library",
-    "source": "assets/king-rico/model-sheet/approved-front-v1.png",
-    "sourceSha256": "4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b",
+    "source": "art-source/king-rico/rig2d/approved-master-v2.png",
+    "sourceSha256": "a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be",
     "mesh": [
       64,
       68
@@ -125,14 +125,12 @@
     "sourceRegenerated": false,
     "newHiddenPartsCreated": false,
     "runtimeIntegrated": false,
-    "newArtOwnerApproved": false
+    "newArtOwnerApproved": true
   },
   "finishCandidate": {
-    "path": "art-source/king-rico/rig2d/option-a-ingame-crown-candidate.png",
-    "sha256": "a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be",
-    "status": "actual_ingame_crown_reference_awaiting_review",
-    "crownReference": "assets/king-rico/fw6/master.webp",
-    "description": "Pontos altos/finos, esferas proporcionais e safira moderada dentro da faixa, usando asset efetivamente chamado pelo Circus."
+    "status": "approved",
+    "path": "art-source/king-rico/rig2d/approved-master-v2.png",
+    "sha256": "a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be"
   },
   "previousFinishCandidate": {
     "path": "art-source/king-rico/rig2d/option-a-crown-adjusted-candidate.png",
@@ -146,5 +144,19 @@
     "description": "roxo mais azulado; B e C não escolhidos",
     "ownerFeedback": "O A mas a joia mais inferior do lado esquerdo roxo ta no tom errado kk"
   },
-  "approvedDesignDirection": "Dono: É esse! sobre option-a-corrected-candidate; ajustar apenas coroa: joia azul maior e bolas menores."
+  "approvedDesignDirection": "Dono: É esse! sobre option-a-corrected-candidate; ajustar apenas coroa: joia azul maior e bolas menores.",
+  "previousApprovedImage": {
+    "path": "assets/king-rico/model-sheet/approved-front-v1.png",
+    "available": true,
+    "sha256": "4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b",
+    "pixelSha256": "be6c6369448a811a74275f054a1c8101ceb8c3fce14da7f4dc696c886057c919",
+    "size": [
+      1218,
+      1292
+    ],
+    "mode": "RGBA",
+    "ownerApproved": true,
+    "approval": "28/11/2026: é isso agora é fazer algo onde ele sempre saia com as cores que definimos, com tudo certinho formas , posições etc",
+    "description": "Última imagem com encaixes de presas corrigidos, joia inferior verde oval de frente e broche azul de frente."
+  }
 }

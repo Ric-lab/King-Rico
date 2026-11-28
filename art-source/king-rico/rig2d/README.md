@@ -16,10 +16,10 @@ Abrir `http://127.0.0.1:4182/art-source/king-rico/rig2d/` em navegador com WebGL
 Funciona sem Blender. Chrome/Android é o alvo, mas esta tarefa testou Chromium
 na VM e viewport móvel; **não substitui teste em aparelho físico**.
 
-A fonte aprovada é carregada por caminho relativo. A proposta lisa/brilhante está
-em `glossy-candidate.png`: gerada a pedido do dono como acabamento próximo do
-material liso dos assets atuais/Royal Match; ainda em avaliação. O seletor não
-altera o PNG mestre e nenhum filtro recolore a imagem.
+A fonte aprovada atual é `approved-master-v2.png`, escolhida pelo dono em
+28/11/2026: cor A azulada, cartoon suave e coroa seguindo fw6. PNG exato, hash e
+paleta na ficha canônica. O seletor oferece só mestre atual e referência anterior
+histórica; nenhuma tentativa rejeitada é usada como fonte ativa.
 
 ## O que foi implementado
 
@@ -57,16 +57,15 @@ Não dizer que o rig está pronto para qualquer pose ou que é um Spine completo
 ```sh
 python docs/personagens/king-rico/verify-master.py
 python scripts/characters/package-king-rico-2d.py
-# Manter servidor 4182 ativo para o próximo comando:
 python scripts/characters/verify-king-rico-2d.py
 ```
 
-Último comando requer Python Playwright e Chromium em `/usr/bin/chromium`.
+Último comando inicia um servidor temporário local e requer Python Playwright e Chromium em `/usr/bin/chromium`.
 Verifica repouso geométrico idêntico, comparação de cores do render (tolerância
 numérica pequena), faces não invertidas na amplitude máxima, erros WebGL/página,
-seletor, viewport 390 px e pausa/retomada. `browser-report.json` guarda evidências.
+seletor atual/histórico, viewport 390 px e pausa/retomada. `browser-report.json` guarda evidências.
 Screenshots ficam em work/. Conferidos visualmente desktop e celular simulado.
-`motion-proof.mp4` mostra a proposta brilhante em movimento, ainda não aprovada.
+`motion-proof.mp4` mostra a arte v2 aprovada em movimento; movimento ainda é prova técnica.
 
 ## Entrega para o dono e compartilhamento
 
@@ -78,9 +77,20 @@ VM bloqueia esse protocolo). Não anunciar link remoto atualizado: não houve de
 Fontes, PNG candidato, parâmetros e relatório ficam no GitHub para Claude,
 Gemini e Codex. HTML empacotado é derivado reproduzível; não duplicar os PNGs no Git.
 Os fontes da prova ficam fora de `assets/` e não entram no build recursivo do jogo.
-Quando o acabamento for aprovado, congelar nova referência e conferir encaixes;
-integração e otimização do export são uma próxima tarefa, sem publicar agora.
+Acabamento/arte v2 aprovados e congelados. Integração e otimização do export são
+uma próxima tarefa; nenhum deploy ou alteração do jogo nesta etapa.
 
 Textura 1218×1292: cerca de 6 MiB de texels RGBA na GPU (fora buffers/cópia CPU).
 Só uma textura ativa, sem atlas de dezenas de quadros. Isto é cálculo de memória,
 não medição de consumo total ou promessa de FPS em celular mediano.
+
+## Regravar a prova em vídeo
+
+```sh
+python scripts/characters/package-king-rico-2d.py
+python scripts/characters/capture-king-rico-2d.py
+ffmpeg -y -framerate 20 -i work/king-rico-2d-motion/%03d.png -vf 'scale=480:-2' -c:v libx264 -pix_fmt yuv420p -crf 22 -movflags +faststart art-source/king-rico/rig2d/motion-proof.mp4
+```
+
+O capturador inicia servidor temporário próprio. Quadros são capturas da mesma
+textura deformada no navegador, não imagens geradas por IA. `work/` é derivado.

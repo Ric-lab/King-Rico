@@ -2,11 +2,19 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[2]
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
+class QuietHandler(SimpleHTTPRequestHandler):
+ def log_message(self,*args): pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=str(root)))
+Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/work/king-rico-2d-demo.html'
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  page=browser.new_page(viewport={'width':1080,'height':960},device_scale_factor=1)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('http://127.0.0.1:4182/work/king-rico-2d-demo.html',wait_until='networkidle');page.wait_for_function('window.kingRig && window.kingRig.loaded')
+ page.goto(url,wait_until='networkidle');page.wait_for_function('window.kingRig && window.kingRig.loaded')
  page.evaluate('kingRig.stop(); kingRig.setMode("still")')
  page.screenshot(path=str(root/'work/king-rico-rig2d-desktop.png'))
  result=page.evaluate('''() => {
@@ -25,7 +33,7 @@ with sync_playwright() as p:
  report={'pixelAndMesh':result,'errors':errors,'selfContainedDemoServedLocally':True}
  print(json.dumps(report))
  page.click('[data-mode="jump"]');page.wait_for_timeout(250);page.evaluate('kingRig.stop();kingRig.draw(.9)');page.screenshot(path=str(root/'work/king-rico-rig2d-jump.png'))
- page.select_option('#art','glossy');page.wait_for_function('kingRig.loaded && document.querySelector("#tag").textContent.includes("avaliação")');page.evaluate('kingRig.stop();kingRig.setMode("still")');page.screenshot(path=str(root/'work/king-rico-rig2d-glossy.png'))
+ page.select_option('#art','legacy');page.wait_for_function('kingRig.loaded && document.querySelector("#tag").textContent.includes("histórico")');page.evaluate('kingRig.stop();kingRig.setMode("still")');page.screenshot(path=str(root/'work/king-rico-rig2d-glossy.png'))
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(root/'work/king-rico-rig2d-mobile.png'))
  assert not page.evaluate('document.documentElement.scrollWidth > innerWidth')
  page.click('[data-mode="idle"]');page.click('#pause');frames=page.evaluate('kingRig.frameCount');page.wait_for_timeout(100);assert page.evaluate('kingRig.frameCount')==frames
@@ -34,3 +42,5 @@ with sync_playwright() as p:
  (root/'art-source/king-rico/rig2d/browser-report.json').write_text(json.dumps(report,indent=2)+'\n')
  print('Mobile layout and pause/resume: PASS')
  browser.close()
+
+server.shutdown()

@@ -1,79 +1,79 @@
 {
-  "source": "assets/king-rico/model-sheet/approved-front-v1.png",
-  "sha256": "4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b",
+  "source": "art-source/king-rico/rig2d/approved-master-v2.png",
+  "sha256": "a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be",
   "size": [
-    1218,
-    1292
+    1189,
+    1323
   ],
   "colorSpace": "sRGB",
   "method": "Median per channel in near-opaque (alpha >=245) 11x11 patch; center=round(normalized*size)",
-  "colorReference": "assets/king-rico/model-sheet/approved-color-comparison.png",
-  "referenceSide": "RIGHT — TOQUE MAIS QUENTE; previously chosen by owner",
+  "colorReference": "art-source/king-rico/rig2d/purple-comparison-abc.png",
+  "referenceSide": "LEFT — A; selected by owner, final crown approved",
   "materialNote": "Samples are rendered colors, not recovered albedo. Match a render under fixed lighting before approving a 3D material.",
   "colors": {
     "skin_mid_belly": {
       "normalizedCenter": [
         0.39,
-        0.67
+        0.62
       ],
       "pixelCenter": [
-        475,
-        866
+        464,
+        820
       ],
       "rgb": [
-        182,
-        145,
-        224
+        143,
+        129,
+        215
       ],
-      "hex": "#B691E0"
+      "hex": "#8F81D7"
     },
     "skin_light_forehead": {
       "normalizedCenter": [
-        0.52,
-        0.215
+        0.53,
+        0.165
       ],
       "pixelCenter": [
-        633,
-        278
+        630,
+        218
       ],
       "rgb": [
-        211,
-        188,
-        246
+        177,
+        165,
+        237
       ],
-      "hex": "#D3BCF6"
+      "hex": "#B1A5ED"
     },
     "skin_shadow_lower_belly": {
       "normalizedCenter": [
         0.47,
-        0.78
+        0.71
       ],
       "pixelCenter": [
-        572,
-        1008
+        559,
+        939
       ],
       "rgb": [
-        132,
-        94,
-        170
+        116,
+        104,
+        191
       ],
-      "hex": "#845EAA"
+      "hex": "#7468BF"
     },
     "belly_clover": {
       "normalizedCenter": [
-        0.5,
-        0.58
+        0.48,
+        0.53
       ],
       "pixelCenter": [
-        609,
-        749
+        571,
+        701
       ],
       "rgb": [
-        172,
-        133,
-        197
+        141,
+        129,
+        203
       ],
-      "hex": "#AC85C5"
+      "hex": "#8D81CB"
     }
   }
 }

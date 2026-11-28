@@ -21,6 +21,8 @@ const PARTS={
  capeL:{pivot:[.30,.57],poly:[[.18,.57],[.31,.58],[.35,.74],[.31,.90],[.18,.97],[.07,.94],[.10,.85],[.14,.75]]},
  capeR:{pivot:[.74,.54],poly:[[.72,.49],[.81,.52],[.87,.73],[.97,.91],[.94,.96],[.82,.95],[.72,.89]]}
 };
+// Retarget only control coordinates to approved v2; never modify source UVs.
+for(const d of Object.values(PARTS)){d.pivot=[d.pivot[0]-.01,Math.max(0,.98*d.pivot[1]-.035)];d.poly=d.poly.map(([x,y])=>[x-.01,Math.max(0,.98*y-.035)]);}
 const transform=(x,y,p,angle,dx=0,dy=0)=>{const u=x-p[0],v=y-p[1],c=Math.cos(angle),s=Math.sin(angle);return [p[0]+u*c-v*s+dx,p[1]+u*s+v*c+dy];};
 export class KingRico2D{
  constructor(canvas){
@@ -63,9 +65,9 @@ export class KingRico2D{
    const x=this.rest[i*2],y=this.rest[i*2+1],w=this.weights[i];let px=x,py=y;
    if(active){
     for(const [name,values] of commands){if(w[name]===0)continue;const v=transform(x,y,PARTS[name].pivot,...values);px+=a*w[name]*(v[0]-x);py+=a*w[name]*(v[1]-y);}
-    const torso=Math.exp(-(((x-.54)/.21)**4+((y-.65)/.19)**4));px+=(x-.54)*.0025*breath*torso*a;py+=(y-.75)*.0020*breath*torso*a;
-    if(blink){for(const [cx,cy] of [[.491,.282],[.615,.274]]){const r=Math.hypot((x-cx)/.065,(y-cy)/.061);const ew=1-smooth(.52,1,r);py-=.92*blink*(y-cy)*ew;}}
-    const lift=.047*hop*a,scale=1-.004*hop*a;px=.54+(px-.54)*scale;py=1+(py-1)*scale-lift;
+    const torso=Math.exp(-(((x-.53)/.21)**4+((y-.602)/.19)**4));px+=(x-.53)*.0025*breath*torso*a;py+=(y-.70)*.0020*breath*torso*a;
+    if(blink){for(const [cx,cy] of [[.4797,.2433],[.6054,.2351]]){const r=Math.hypot((x-cx)/.065,(y-cy)/.061);const ew=1-smooth(.52,1,r);py-=.92*blink*(y-cy)*ew;}}
+    const lift=.047*hop*a,scale=1-.004*hop*a;px=.53+(px-.53)*scale;py=.93+(py-.93)*scale-lift;
    }
    this.positions[i*2]=px;this.positions[i*2+1]=py;
   }

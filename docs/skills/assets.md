@@ -61,3 +61,7 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
   simpático do fw6. Soft-cartoon candidato ainda aguarda avaliação; não promover.
 
 - Coroa do King Rico: ajuste por porcentagem gerou joia gigante e perdeu o desenho; rejeitado. Usar fw6/master.webp como referência direta de forma da coroa, sem redesenhar apenas pela descrição.
+
+- 28/11: dono aprovou mestre 2D v2 (“Agora pronto, é esse”). Fonte definitiva
+  art-source/king-rico/rig2d/approved-master-v2.png. Usar hash/manifesto atual,
+  cor A e coroa fw6; não regenerar arte aprovada. Só movimentos por fonte fixa.

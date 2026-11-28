@@ -1,13 +1,13 @@
 {
   "pixelAndMesh": {
     "restIdentity": true,
-    "maxOpaquePixelError": 3,
-    "opaqueChannelErrors": 71,
-    "opaquePixels": 729,
-    "minTriangleArea": 5.020584996273669e-05,
+    "maxOpaquePixelError": 4,
+    "opaqueChannelErrors": 221,
+    "opaquePixels": 1265,
+    "minTriangleArea": 5.018247343180349e-05,
     "texture": [
-      1218,
-      1292
+      1189,
+      1323
     ],
     "webglError": 0
   },

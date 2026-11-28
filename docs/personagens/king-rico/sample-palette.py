@@ -11,12 +11,12 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-SOURCE = ROOT / 'assets/king-rico/model-sheet/approved-front-v1.png'
+SOURCE = ROOT / json.loads((HERE / 'manifest.json').read_text())['approvedImage']['path']
 SAMPLES = {
-    'skin_mid_belly': (0.39, 0.67),
-    'skin_light_forehead': (0.52, 0.215),
-    'skin_shadow_lower_belly': (0.47, 0.78),
-    'belly_clover': (0.50, 0.58),
+    'skin_mid_belly': (0.39, 0.62),
+    'skin_light_forehead': (0.53, 0.165),
+    'skin_shadow_lower_belly': (0.47, 0.71),
+    'belly_clover': (0.48, 0.53),
 }
 
 def sample():
@@ -36,8 +36,8 @@ def sample():
         'sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
         'size': list(im.size), 'colorSpace': 'sRGB',
         'method': 'Median per channel in near-opaque (alpha >=245) 11x11 patch; center=round(normalized*size)',
-        'colorReference': 'assets/king-rico/model-sheet/approved-color-comparison.png',
-        'referenceSide': 'RIGHT — TOQUE MAIS QUENTE; previously chosen by owner',
+        'colorReference': 'art-source/king-rico/rig2d/purple-comparison-abc.png',
+        'referenceSide': 'LEFT — A; selected by owner, final crown approved',
         'materialNote': 'Samples are rendered colors, not recovered albedo. Match a render under fixed lighting before approving a 3D material.',
         'colors': colors
     }

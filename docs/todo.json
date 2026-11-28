@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "d-king-rico-master-v2",
+      "title": "King Rico: mestre 2D v2 aprovado, fonte e paleta congeladas",
+      "status": "done",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Dono: Agora pronto, é esse. PNG exato/hash/cores, ficha e demo2D atualizados no GitHub. Sem troca no jogo oficial."
+    },
+    {
       "id": "d-king-rico-rig2d",
       "title": "King Rico: prova de movimento 2D com fonte fixa e acabamento liso separado",
       "status": "done",
@@ -35,13 +45,13 @@
     },
     {
       "id": "t-king-rico-master",
-      "title": "King Rico: avaliar rig 2D e acabamento liso; preparar biblioteca de peças",
+      "title": "King Rico: refinar movimento 2D e biblioteca de expressões/peças",
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Equipe",
       "commit": "",
       "demoUrl": "",
-      "notes": "Rota 3D substituída por prova 2D em art-source/king-rico/rig2d/. Uma textura fixa, pivôs/pesos e movimentos frontais pequenos. Candidato brilhante em avaliação; aprovado original intacto. Após feedback, congelar arte e criar partes ocultas/expressões para poses amplas."
+      "notes": "Arte v2 APROVADA e congelada em approved-master-v2.png. Rig frontal retargetado e testado. Próximo: refinar movimentos e preparar partes ocultas/expressões para poses amplas; não regenerar corpo/cor/coroa, não usar 3D rejeitado."
     },
     {
       "id": "d-king-rico-model-spec",
