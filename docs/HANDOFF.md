@@ -1,3 +1,8 @@
+## King Rico — A aceito com ressalva da coroa — Codex, 28/11/2026
+Dono disse “É esse!” para o desenho/cor A, pedindo joia azul da coroa maior e bolas menores.
+Proposta isolada em `art-source/king-rico/rig2d/option-a-crown-adjusted-candidate.png`, hash no manifesto; ajuste da coroa ainda em avaliação.
+Não substituir fonte do rig ou mestre automaticamente. Sem deploy/main, checkpoint [skip ci]. Próximo: feedback da coroa antes de congelar nova fonte/pivôs.
+
 ## King Rico — cor A escolhida, roxinha corrigida — Codex, 28/11/2026
 Dono escolheu A da comparação (roxo mais azulado), com correção da pequena joia inferior esquerda do cetro.
 Board ABC e PNG isolado corrigido salvos em `art-source/king-rico/rig2d/`; caminhos/hash no manifesto.

@@ -128,10 +128,10 @@
     "newArtOwnerApproved": false
   },
   "finishCandidate": {
-    "path": "art-source/king-rico/rig2d/option-a-corrected-candidate.png",
-    "sha256": "8dee27d727f51c313fc2e62a2205aa9a18c00f42fc26a75977e3e8996d74c83b",
-    "status": "A_color_selected_small_purple_gem_corrected_image_awaiting_review",
-    "description": "Opção A isolada; joia pequena inferior esquerda com mesmo material roxo das maiores. Não substitui PNG mestre nem rig automaticamente."
+    "path": "art-source/king-rico/rig2d/option-a-crown-adjusted-candidate.png",
+    "sha256": "14c7458da4edabaa4fa58a405e712b37c6d5095d3c5789337c664f8107f89d6e",
+    "status": "crown_adjustment_awaiting_owner_review",
+    "description": "Joia azul aumentada, bolinhas das pontas reduzidas; não aplicado ao rig nem jogo."
   },
   "previousFinishCandidate": {
     "path": "art-source/king-rico/rig2d/glossy-candidate.png",
@@ -144,5 +144,6 @@
     "board": "art-source/king-rico/rig2d/purple-comparison-abc.png",
     "description": "roxo mais azulado; B e C não escolhidos",
     "ownerFeedback": "O A mas a joia mais inferior do lado esquerdo roxo ta no tom errado kk"
-  }
+  },
+  "approvedDesignDirection": "Dono: É esse! sobre option-a-corrected-candidate; ajustar apenas coroa: joia azul maior e bolas menores."
 }
