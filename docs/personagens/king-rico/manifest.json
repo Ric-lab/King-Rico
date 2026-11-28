@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "character": "King Rico",
-  "revision": "2026-11-28-color-v2",
-  "status": "corrected_color_candidate_awaiting_review",
+  "revision": "2026-11-28-ear-v3",
+  "status": "thinner_ear_candidate_awaiting_review",
   "approvedImage": {
     "path": "assets/king-rico/model-sheet/approved-front-v1.png",
     "available": false,
@@ -37,11 +37,11 @@
     "pilot_enter",
     "pilot_idle"
   ],
-  "nextStep": "Dono conferir cor v2; não iniciar rig nem declarar aprovação desta nova geração por silêncio.",
+  "nextStep": "Dono avaliar borda superior da orelha afinada; sem início de rig até fixar referência.",
   "candidateImage": {
-    "path": "assets/king-rico/model-sheet/master-color-v2.png",
+    "path": "assets/king-rico/model-sheet/master-ear-v3.png",
     "available": true,
-    "sha256": "8d311cc58a76ed80a33396fc884c3dc7f17297bddc942965754d958e5b84fcef",
+    "sha256": "7ae02fc7cd97d116f79f02f679976c780861a02b999795b1f9e6473a7dee4ff1",
     "size": [
       1218,
       1292
@@ -52,5 +52,16 @@
     "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
     "side": "right: TOQUE MAIS QUENTE",
     "meaning": "Escolha anterior do dono; guia de cor, não proporções"
-  }
+  },
+  "previousCandidateImage": {
+    "path": "assets/king-rico/model-sheet/master-color-v2.png",
+    "available": true,
+    "sha256": "8d311cc58a76ed80a33396fc884c3dc7f17297bddc942965754d958e5b84fcef",
+    "size": [
+      1218,
+      1292
+    ],
+    "ownerApproved": false
+  },
+  "earRule": "Borda superior fina e discreta, sem tubo grosso ou aspecto de chifre; manter tamanho da orelha."
 }

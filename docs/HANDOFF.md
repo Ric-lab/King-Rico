@@ -1,3 +1,10 @@
+## King Rico orelha v3 — Codex, 28/11/2026
+Dono pediu borda superior da orelha fina/discreta, sem relevo tubular de chifre.
+PNG exato `assets/king-rico/model-sheet/master-ear-v3.png`, hash e dimensões no manifesto;
+imagem mostrada no chat, aguardando avaliação. Sem rig, integração ou deploy.
+Próximo passo: consumir feedback da orelha; fixar referência antes de modelar.
+Paleta anterior foi medida na v2; não chamar de nova medição. Checkpoint [skip ci].
+
 ## King Rico cor v2 — Codex, 28/11/2026
 Base `1ad31f2`. Dono rejeitou a geração magenta; NÃO usar #8846C4 ou #8E3FBD como cor aprovada.
 - Compartilhados PNG v2 em `assets/king-rico/model-sheet/master-color-v2.png`, comparação original (cor da DIREITA “TOQUE MAIS QUENTE”) e tentativa rejeitada identificada.

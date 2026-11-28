@@ -1,5 +1,15 @@
 # King Rico — ficha mestre e produção de animação
 
+## Orelha v3 — ajuste solicitado, aguardando avaliação
+
+![Orelha com borda mais fina](../../../assets/king-rico/model-sheet/master-ear-v3.png)
+
+Pedido: afinar a dobra superior perto da coroa; ela estava grossa, parecendo
+um chifre/gárgula. Preservar tamanho geral da orelha. PNG exato e hash no
+manifesto. Nova geração mostrada no chat; ainda sem aceite. Paleta amostrada
+anterior é da v2, não uma medição desta v3. Não iniciar rig antes de fixar a arte.
+
+
 28/11/2026 · Codex · especificação de produção, sem alteração do jogo.
 
 ## Correção de cor v2 — em avaliação
