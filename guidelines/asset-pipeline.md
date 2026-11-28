@@ -578,3 +578,10 @@ referência histórica preservada e identificada. Não repetir auto-rig humano.
   Dono não tem mais Meshy e recusou assinatura: pesquisas antigas de saldo/plano
   não são autorização atual. Demos oficiais gratuitos pesquisados; acesso da VM
   bloqueado com 403, sem geração. Ver docs/personagens/king-rico/IMAGEM-PARA-3D.md.
+
+28/11/2026 — King Rico v2: 4 folhas de 6 poses + piloto de perfil, com mestre
+aprovado como referência; 2 correções de fundo transparente. GPT Image, custo
+não informado, sem Meshy/API externa paga. Fontes em art-source/king-rico/poses-v2.
+Exportador recorta/alinha/empacota sem recolorir. Player pose-to-pose existente
+preservado; arquivo antigo/piloto arquivados. Derivados em avaliação na prévia,
+não aprovados automaticamente nem publicados no oficial.

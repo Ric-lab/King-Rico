@@ -65,3 +65,9 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
 - 28/11: dono aprovou mestre 2D v2 (“Agora pronto, é esse”). Fonte definitiva
   art-source/king-rico/rig2d/approved-master-v2.png. Usar hash/manifesto atual,
   cor A e coroa fw6; não regenerar arte aprovada. Só movimentos por fonte fixa.
+
+- 28/11: animações atuais inspecionadas são desenhos completos, não rig 3D.
+  Biblioteca derivada v2 em art-source/king-rico/poses-v2/ segue esse método
+  para avaliação na prévia. Pedir novas poses autoriza derivados, não modificar
+  a mestre. Preservar fontes, hashes, alinhamento dos pés e aliases explícitos;
+  não declarar identidade 100% garantida por geração com referência.

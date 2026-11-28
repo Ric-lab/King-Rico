@@ -68,3 +68,12 @@ produz HTML único com imagens embutidas para compartilhar; fontes ficam fora do
 Próximo: avaliar/refinar o movimento frontal com a arte v2; criar uma biblioteca
 fixa de peças ocultas/expressões se forem necessárias poses maiores. Integração no
 jogo é tarefa separada. A arte está aprovada; não pedir novo aceite da mesma imagem.
+
+## Biblioteca do jogo derivada da v2 — prévia, 28/11/2026
+
+[Poses desenhadas e exportador](../../../art-source/king-rico/poses-v2/README.md):
+24 chaves frontais + piloto de perfil, seguindo o player pose-to-pose existente
+(no Circus e embarque do avião), com os mesmos tempos e dissolução. PNGs
+gerados são derivados sujeitos a avaliação, não nova mestre nem cópias exatas
+garantidas. O editor mantém a fonte congelada. Originais fw6 preservados em
+archive; caminho ativo mantido por compatibilidade. Sem publicação na main.

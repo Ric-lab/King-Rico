@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "player": "KingRico.dc.html in real Circus",
+  "moods": {
+    "idle": [
+      "coinHold",
+      "coinLook",
+      "coinLowerA"
+    ],
+    "root": [
+      "hope",
+      "look"
+    ],
+    "happy": [
+      "happy",
+      "happy2"
+    ],
+    "wave": [
+      "wave",
+      "wave2",
+      "wave3",
+      "waveIn"
+    ],
+    "cheer": [
+      "cheer",
+      "cheerFall",
+      "cheerRise",
+      "crouch2",
+      "happy2",
+      "land"
+    ],
+    "dance": [
+      "dance1",
+      "dance2b",
+      "dance3",
+      "danceL",
+      "danceR2"
+    ],
+    "tap": [
+      "tap",
+      "tapMid",
+      "tapRecover"
+    ],
+    "surprise": [
+      "startle",
+      "surpriseLand",
+      "surprised"
+    ],
+    "sad": [
+      "sad",
+      "sad2"
+    ]
+  },
+  "pageErrors": [],
+  "missingAssets": []
+}

@@ -1,3 +1,12 @@
+## King Rico v2 — animações do jogo adaptadas — Codex, 28/11/2026
+Base `e24fe32`. Pedido: estudar as animações reais e refazê-las com o novo King Rico aprovado.
+- Método confirmado: desenhos completos, poses alinhadas, dissolução opaca de 110ms e movimento global. Mantidos players/timings/sons do Circus e embarque do avião; não substituídos pelo rig de malha do editor.
+- 24 poses frontais + piloto de perfil em `art-source/king-rico/poses-v2/`, derivados por GPT Image do mestre aprovado. PNG mestre/editor intactos. Estas NOVAS poses precisam de avaliação visual; o aceite do mestre não é aceite automático de cada desenho gerado nem garantia de reprodução 100%.
+- Exportador com recorte/alinhamento/transparência/WebP; manifesto de fontes/hashes/aliases. Preservado caminho fw6 por compatibilidade; originais e piloto anterior em archive/characters/king-rico/fw6-before-approved-v2/. 43 nomes não significam 43 desenhos: intermediários reutilizam chaves declaradas no manifesto.
+- Retarget da moeda nos DOIS players, contato e saída no mesmo ciclo; neutro registrado pelos pés desenhados (PNG tem margem transparente inferior). Cenas/sons/pagamentos intactos.
+- Teste focado PASS: nove estados no Circus real, múltiplas fases de salto/aceno/dança, todas as imagens 1024px, zero erros JS/assets ausentes. Build e checker de 66 scripts PASS; regressão bigwin_flight_browser.py PASS (céu/espaço, embarque, retorno e contingência). Vídeo em poses-v2/motion-proof.mp4. Conferir workflow Pages deste commit antes de anunciar publicação. Main/Firebase não publicados nesta tarefa.
+- Próximo exato: dono avaliar novos movimentos na /Preview, especialmente identidade/coroa/joias e passagem das poses; ajustes só na biblioteca derivada, não redesenhar o mestre aprovado. Fontes e documentação compartilhados para Claude/Gemini.
+
 ## Editor de poses manual + rota Pages — Codex, 28/11/2026
 Base `e8df38e`; dono quer montar poses e abrir HTML no celular. Código/testes locais concluídos; push sem [skip ci] inicia publicação, CONFERIR Actions antes de declarar URL disponível.
 - Rota separada `https://ric-lab.github.io/King-Rico/king-rico-2d/`; build-preview empacota HTML completo com PNG embutido. Produção/Firebase/main intactos. Workflow existente mantém toda bateria e verifica HTTP + revisão do HTML público do editor após deploy.

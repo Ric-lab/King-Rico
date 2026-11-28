@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-king-v2-game-poses",
+      "title": "King Rico v2: animações desenhadas no Circus e avião",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "24 poses frontais e piloto derivados da mestre v2, player/timings mantidos. Fontes e aliases compartilhados; avaliar identidade e transições. Oficial intacto. Conferir workflow após push."
+    },
+    {
       "id": "p-king-rico-pose-editor",
       "title": "Editor de poses 2D: controles manuais, PNG/JSON e link Pages",
       "status": "preview",
