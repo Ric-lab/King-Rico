@@ -381,5 +381,5 @@ A face nunca deve trocar depois de o dado já ter parado.
 ## Novo modelo do King Rico — especificação, 28/11/2026
 A [ficha mestre](docs/personagens/king-rico/README.md) registra a nova arte aprovada
 no chat e a produção futura por um único modelo/rig. Ainda não aplicada ao jogo.
-Fonte PNG final pendente de recuperação; a referência histórica não é substituta.
+PNG mestre aprovado em `assets/king-rico/model-sheet/approved-front-v1.png`, com hash e paleta na ficha. Modelo/rig ainda pendentes; imagem não aplicada ao jogo.
 Não gerar cada pose independentemente nem ampliar cabeça/orelhas/coroa novamente.

@@ -1,13 +1,21 @@
 {
   "schemaVersion": 1,
   "character": "King Rico",
-  "revision": "2026-11-28-scepter-nine-v5",
-  "status": "scepter_nine_studs_candidate_awaiting_review",
+  "revision": "2026-11-28-approved-v1",
+  "status": "reference_approved_model_and_rig_pending",
   "approvedImage": {
     "path": "assets/king-rico/model-sheet/approved-front-v1.png",
-    "available": false,
-    "sha256": null,
-    "description": "Versão retomada pelo print do dono, com apenas a borda da abertura da tromba engrossada como rosquinha; aceite: Ta certo."
+    "available": true,
+    "sha256": "4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b",
+    "pixelSha256": "be6c6369448a811a74275f054a1c8101ceb8c3fce14da7f4dc696c886057c919",
+    "size": [
+      1218,
+      1292
+    ],
+    "mode": "RGBA",
+    "ownerApproved": true,
+    "approval": "28/11/2026: é isso agora é fazer algo onde ele sempre saia com as cores que definimos, com tudo certinho formas , posições etc",
+    "description": "Última imagem com encaixes de presas corrigidos, joia inferior verde oval de frente e broche azul de frente."
   },
   "historicalReference": {
     "path": "assets/king-rico/model-sheet/historical-before-trunk-edits.png",
@@ -37,17 +45,7 @@
     "pilot_enter",
     "pilot_idle"
   ],
-  "nextStep": "Dono avaliar a referência v5; após aceite fixar arquivo/hash e iniciar vistas/modelo neutro antes do rig.",
-  "candidateImage": {
-    "path": "assets/king-rico/model-sheet/master-scepter-nine-v5.png",
-    "available": true,
-    "sha256": "4c720262565f1dae69c22a368bee9019bf62cc38716d37c1a60fd1624fd60a08",
-    "size": [
-      1218,
-      1292
-    ],
-    "ownerApproved": false
-  },
+  "nextStep": "Produzir vistas e modelo neutro comparáveis a ESTA fonte congelada, depois rig; manter anatomia/material fixos e permitir movimento por pose.",
   "colorReference": {
     "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
     "side": "right: TOQUE MAIS QUENTE",
@@ -65,7 +63,7 @@
   },
   "earRule": "Borda superior fina e discreta, sem tubo grosso ou aspecto de chifre; manter tamanho da orelha.",
   "bellyMarkRule": "Quatro folhas suaves sem caule, centro na região central da barriga; não perto da borda inferior.",
-  "repeatability": "Exact PNG reuse verified by SHA-256. New poses require one shared model/rig/materials/render configuration; generative prompts do not guarantee identical anatomy.",
+  "repeatability": "SHA-256 garante identidade exata do PNG. Poses novas requerem modelo, rig, materiais e render únicos; nenhum rig foi produzido ainda.",
   "scepterRule": {
     "leftLargeGems": "purple",
     "centerMainOval": "green",
@@ -75,5 +73,7 @@
     "outerLeftPurpleStudCount": 0,
     "lowerLeftSeparatePurpleGem": "preserve"
   },
-  "blueRule": "Olhos, coroa e broche na família azul safira; joias com corte definido, sem verde dominante."
+  "blueRule": "Olhos, coroa e broche na família azul safira; joias com corte definido, sem verde dominante.",
+  "palette": "docs/personagens/king-rico/palette.json",
+  "validationCommand": "python docs/personagens/king-rico/verify-master.py"
 }

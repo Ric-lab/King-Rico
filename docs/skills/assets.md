@@ -32,3 +32,10 @@ Ampliação conjunta de cabeça/orelhas/coroa foi rejeitada; vale a versão reto
 - King Rico barriga: quatro folhas suaves/claras SEM caule (pedido 28/11); marca escura foi rejeitada. Fonte mais recente no manifesto da ficha mestre.
 
 - King Rico cetro (28/11): remover três pequenas roxas da extrema esquerda; exatamente 9 pequenas verdes ao redor da central. Grandes esquerda roxas, central e oval inferior verdes, direita rosa. Ver manifesto v5.
+
+## King Rico — mestre aprovado (28/11/2026)
+Fonte canônica `assets/king-rico/model-sheet/approved-front-v1.png`; ficha atual em
+`docs/personagens/king-rico/README.md`. Substitui candidatos e pendência de recuperar
+PNG. Rodar `verify-master.py` antes de derivar. Não regenerar por prompt nem relocar
+hash para esconder mudanças. Para poses, usar mesmo futuro modelo/rig/materiais;
+rig ainda não feito. Histórico separado não é autorização para voltar às tentativas.

@@ -11,12 +11,12 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-SOURCE = ROOT / 'assets/king-rico/model-sheet/master-color-v2.png'
+SOURCE = ROOT / 'assets/king-rico/model-sheet/approved-front-v1.png'
 SAMPLES = {
     'skin_mid_belly': (0.39, 0.67),
     'skin_light_forehead': (0.52, 0.215),
     'skin_shadow_lower_belly': (0.47, 0.78),
-    'belly_clover': (0.51, 0.62),
+    'belly_clover': (0.50, 0.58),
 }
 
 def sample():

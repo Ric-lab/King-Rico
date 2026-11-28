@@ -1,3 +1,11 @@
+## King Rico — referência APROVADA e congelada — Codex, 28/11/2026
+Base `43efa7e`, preservando trabalho paralelo da economia v7. Dono aprovou última imagem com presas corrigidas (“é isso”).
+- Fonte definitiva desta revisão: `assets/king-rico/model-sheet/approved-front-v1.png`, original exato 1218×1292 RGBA. SHA-256 `4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b`.
+- `docs/personagens/king-rico/README.md` agora é ficha canônica; histórico separado. `reference.html` mostra imagem/paleta. Manifesto guarda aceite, tamanho, hashes de arquivo/pixels; `verify-master.py` verifica fonte e paleta sem alterar arte.
+- Todas as cores atuais devem vir desta fonte aprovada. Paleta sRGB amostrada com coordenadas reproduzíveis, não albedo recuperado. Não voltar aos alvos inventados ou PNGs candidatos antigos.
+- Próximo passo para qualquer colega: vistas e modelo neutro comparáveis à referência congelada; então rig específico e prova sorriso/piscada/salto. NENHUM `.blend` novo/rig produzido nesta etapa; não prometer que prompts repetem identidade ou que hash valida poses novas.
+- Verificações: integridade PNG, hash/pixels/alfa/dimensões/paleta, amostragem repetível, links e diff. Sem testes do jogo, deploy ou main. Checkpoint [skip ci].
+
 ## Circus `slotVersion: 7` na prévia: 5 símbolos, pagamento por direção e RTP 96,3% — Antigravity/Gemini, 28/11/2026
 Base `1ad31f2`; somente prévia (`codex/penalty-clown-preview`), `main` intacta em `slotVersion: 6` e recibos/auditorias `v1–v6` preservados bit a bit.
 - **5 símbolos pagantes ativos (`PAYS_V7` / `WEIGHTS_V7`):** `10` Capa `0,2` (`w=78`), `2` Moeda `0,5` (`w=15`), `0` Diamante `1,5` (`w=9`), `6` Coroa `2,5` (`w=7`), `8` Tesouro `5,0` (`w=5`); controle `15` (`w=4`), escudo `5` (`CEDAR_P=0,12`) e roleta `11` (`PEACH_P_V6=0,015`) inalterados. ID `7` (King Rico) desativado nos rolos/fita/seletor da `v7` (`pay=0, w=0, active=false`, 11 artes ativas em `scripts/reel-symbols.py`; `assets/king-rico/head-v1.{png,webp}` preservado no disco).

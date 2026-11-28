@@ -1,6 +1,6 @@
 {
-  "source": "assets/king-rico/model-sheet/master-color-v2.png",
-  "sha256": "8d311cc58a76ed80a33396fc884c3dc7f17297bddc942965754d958e5b84fcef",
+  "source": "assets/king-rico/model-sheet/approved-front-v1.png",
+  "sha256": "4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b",
   "size": [
     1218,
     1292
@@ -21,11 +21,11 @@
         866
       ],
       "rgb": [
-        142,
-        109,
-        231
+        182,
+        145,
+        224
       ],
-      "hex": "#8E6DE7"
+      "hex": "#B691E0"
     },
     "skin_light_forehead": {
       "normalizedCenter": [
@@ -37,11 +37,11 @@
         278
       ],
       "rgb": [
-        185,
-        166,
-        251
+        211,
+        188,
+        246
       ],
-      "hex": "#B9A6FB"
+      "hex": "#D3BCF6"
     },
     "skin_shadow_lower_belly": {
       "normalizedCenter": [
@@ -53,27 +53,27 @@
         1008
       ],
       "rgb": [
-        104,
-        74,
-        187
+        132,
+        94,
+        170
       ],
-      "hex": "#684ABB"
+      "hex": "#845EAA"
     },
     "belly_clover": {
       "normalizedCenter": [
-        0.51,
-        0.62
+        0.5,
+        0.58
       ],
       "pixelCenter": [
-        621,
-        801
+        609,
+        749
       ],
       "rgb": [
-        106,
-        72,
-        168
+        172,
+        133,
+        197
       ],
-      "hex": "#6A48A8"
+      "hex": "#AC85C5"
     }
   }
 }

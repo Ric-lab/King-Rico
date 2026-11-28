@@ -15,13 +15,13 @@
     },
     {
       "id": "t-king-rico-master",
-      "title": "King Rico: recuperar fonte aprovada e validar modelo neutro antes do rig",
+      "title": "King Rico: vistas e modelo neutro a partir do mestre aprovado; depois rig",
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Equipe",
       "commit": "",
       "demoUrl": "",
-      "notes": "Cor magenta v1 rejeitada; v2 usa referência original da DIREITA TOQUE MAIS QUENTE. PNG exato, comparação e paleta no Git; aguardando avaliação. Ler docs/personagens/king-rico/README.md antes do rig."
+      "notes": "Fonte approved-front-v1.png congelada pelo aceite do dono. Rodar verify-master.py; usar ficha docs/personagens/king-rico/README.md. Próximo: vistas e modelo neutro comparável, depois rig próprio e prova sorriso/piscada/salto. Nenhum modelo novo feito ainda."
     },
     {
       "id": "d-king-rico-model-spec",
