@@ -17,3 +17,10 @@ Rejeitado:
 
 - Escudo com luz/reflexos brancos por setor destoa da roleta: dono quer cores
   uniformes, sem raios metálicos internos; ouro só na borda externa e centro.
+
+## Personagem principal — consistência entre poses (28/11/2026)
+Consultar `docs/personagens/king-rico/README.md` e seu manifesto antes de produzir
+King Rico. Um único mestre + materiais/rig + render configurado; prompts não
+asseguram identidade em poses diferentes. GLBs antigos são candidatos, não o novo
+modelo aprovado. Fonte ausente deve ser declarada, jamais substituída em silêncio.
+Ampliação conjunta de cabeça/orelhas/coroa foi rejeitada; vale a versão retomada.

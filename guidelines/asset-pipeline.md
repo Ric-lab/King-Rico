@@ -564,3 +564,10 @@ commit `39062a8`) aplicado na prévia sobre o caminho ativo
 RGBA `512×512` (Pillow LANCZOS q92, 0 créditos) e recálculo do envelope óptico
 pelo `scripts/reel-symbols.py`. Versão vermelha anterior preservada em
 `archive/assets/chest-red-v2-2026-11-28/`.
+
+28/11/2026 — King Rico: ficha mestre e contrato para modelo/rig em
+`docs/personagens/king-rico/`. Inspeção estrutural dos três GLBs existentes, sem
+render/aceite de deformação. Nenhuma geração, crédito ou alteração do jogo.
+Decisão de produção: modelo com rig específico e render 2D; manter solução ativa
+até prova visual. PNG exato aprovado no chat ainda precisa ser recuperado;
+referência histórica preservada e identificada. Não repetir auto-rig humano.

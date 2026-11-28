@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-28",
+  "method": "Read GLB JSON chunk; no rendering or mesh edits",
+  "files": [
+    {
+      "path": "assets/models/king-rico-anim.glb",
+      "sha256": "6145ca5e77eab75bb26db1fba05cf8ba3f5fa04df3e82712a43199077d6847da",
+      "bytes": 16040812,
+      "meshCount": 1,
+      "skinCount": 1,
+      "jointCounts": [
+        24
+      ],
+      "clips": [
+        "Idle",
+        "Big_Wave_Hello",
+        "Motivational_Cheer",
+        "Happy_Sway_Standing",
+        "Joyful_Dance_with_Hand_Sway",
+        "victory",
+        "Angry_Stomp",
+        "Cheer_with_Both_Hands_Up"
+      ],
+      "visuallyValidatedThisTask": false,
+      "approvedForNewDesign": false
+    },
+    {
+      "path": "assets/models/king-rico-toy.glb",
+      "sha256": "2b9e2d1903485a28077a7da8c50a96ddae19f327c9250a49f96d0b438b4f3c0d",
+      "bytes": 1176560,
+      "meshCount": 1,
+      "skinCount": 0,
+      "jointCounts": [],
+      "clips": [],
+      "visuallyValidatedThisTask": false,
+      "approvedForNewDesign": false
+    },
+    {
+      "path": "assets/models/king-rico.glb",
+      "sha256": "9b2bbf38a1c44b9a4d672b383111ae92cc07e4be378dfa05e58088a66f09e25e",
+      "bytes": 11703968,
+      "meshCount": 1,
+      "skinCount": 0,
+      "jointCounts": [],
+      "clips": [],
+      "visuallyValidatedThisTask": false,
+      "approvedForNewDesign": false
+    }
+  ]
+}

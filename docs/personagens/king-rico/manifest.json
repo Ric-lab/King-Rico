@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "character": "King Rico",
+  "revision": "2026-11-28-design-v1",
+  "status": "specification_ready_source_recovery_required",
+  "approvedImage": {
+    "path": "assets/king-rico/model-sheet/approved-front-v1.png",
+    "available": false,
+    "sha256": null,
+    "description": "Versão retomada pelo print do dono, com apenas a borda da abertura da tromba engrossada como rosquinha; aceite: Ta certo."
+  },
+  "historicalReference": {
+    "path": "assets/king-rico/model-sheet/historical-before-trunk-edits.png",
+    "approvedAsFinal": false,
+    "description": "Anterior aos ajustes da tromba; não substituir silenciosamente a fonte aprovada.",
+    "sha256": "0de3b1e673a40b1f85c2737328b86c84c03f363cb1ff581fb060f8466d2e77ef"
+  },
+  "masterBlend": {
+    "path": "assets/king-rico/rig/king-rico-v1.blend",
+    "available": false
+  },
+  "runtimeChanged": false,
+  "productionPublished": false,
+  "method": "one_master_model_custom_rig_pre_rendered_2d",
+  "rejected": [
+    "enlarged_head_ears_crown",
+    "automatic_humanoid_rig_without_weight_review",
+    "new_generated_pose_as_identity_master"
+  ],
+  "plannedClips": [
+    "idle",
+    "smile",
+    "celebrate",
+    "jump",
+    "startled",
+    "pilot_enter",
+    "pilot_idle"
+  ],
+  "nextStep": "Recuperar e versionar o PNG exato aprovado no chat; depois produzir ficha de vistas e prova neutra do modelo."
+}

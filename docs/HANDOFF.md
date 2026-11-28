@@ -1,3 +1,11 @@
+## King Rico mestre para animação — Codex, 28/11/2026
+Base `4f537f7`; documentação/fontes apenas, sem aplicar no jogo nem publicar.
+- Pacote compartilhado: [ficha mestre](personagens/king-rico/README.md), manifesto e inventário dos três GLBs antigos. Direção aprovada: versão do print retomado, somente ponta da tromba com aro mais grosso; ampliações de cabeça/orelhas/coroa descartadas.
+- IMPORTANTE: o PNG exato da última imagem aprovada não ficou recuperável após troca do ambiente. Manifesto marca a ausência. Histórico preservado em `assets/king-rico/model-sheet/historical-before-trunk-edits.png` NÃO é a imagem final. Não substituir por aproximação sem avisar.
+- Encontrados modelos sem rig e `king-rico-anim.glb` com 24 juntas/8 clipes; inspeção estrutural, sem aceite visual. Pipeline registra que auto-rig humano falhou: plano é modelo mestre com rig específico e renders 2D derivados, sem geração independente por pose.
+- Próximo passo exato para qualquer colega: recuperar o PNG aprovado do chat e salvar no caminho do manifesto com SHA-256; depois ficha de vistas e prova neutra comparável. Nenhum `.blend` novo ou animação final produzido nesta etapa. Não gastar Meshy nem reativar o rig antigo sem revisão.
+- Verificados links locais, hashes, JSON e diff; sem testes do jogo porque não há alteração de execução. Checkpoint `[skip ci]` na branch compartilhada; main intacta.
+
 ## Baú final (`treasure-chest-v3-final`) aplicado na prévia — Antigravity/Gemini, 28/11/2026
 Base `39062a8`; consumido o PNG transparente deixado pelo Codex em `assets/symbols/treasure-chest-v3-final.png`.
 - **Feito (somente prévia, `main` intacta):** versão anterior de `assets/symbols/treasure-chest-v2.{png,webp}` preservada em `archive/assets/chest-red-v2-2026-11-28/`; `treasure-chest-v3-final.png` (`1254×1254` RGBA) copiado para `assets/symbols/treasure-chest-v2.png` e exportado em `assets/symbols/treasure-chest-v2.webp` (`512×512` RGBA WebP, ~76 KB).

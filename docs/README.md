@@ -21,6 +21,7 @@ O código, os testes e o histórico Git resolvem divergências com textos antigo
 - [Design System](../DESIGN-SYSTEM.md)
 - [Controles compartilhados](../ui/CONTROLS.md)
 - [Pipeline de assets](../guidelines/asset-pipeline.md)
+- [King Rico: ficha mestre, modelo e animações](personagens/king-rico/README.md)
 - [Capas e abertura](DIRECAO-DAS-CAPAS.md)
 - [Economia e limites das auditorias](ECONOMIA.md)
 - [Fingo: cartela, física e compatibilidade](FINGO-CARTELA.md)

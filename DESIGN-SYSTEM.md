@@ -377,3 +377,9 @@ cabeçalho, demonstração separada ou adicionar transferências extras de itens
 Refinamento do dado23/11: corpo2,4unidades (antes2,05), mais baixo na mesa.
 Feltro com fibras tileáveis em mapa/relevo; cores e rosto central preservados.
 A face nunca deve trocar depois de o dado já ter parado.
+
+## Novo modelo do King Rico — especificação, 28/11/2026
+A [ficha mestre](docs/personagens/king-rico/README.md) registra a nova arte aprovada
+no chat e a produção futura por um único modelo/rig. Ainda não aplicada ao jogo.
+Fonte PNG final pendente de recuperação; a referência histórica não é substituta.
+Não gerar cada pose independentemente nem ampliar cabeça/orelhas/coroa novamente.

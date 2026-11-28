@@ -4,6 +4,26 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-king-rico-master",
+      "title": "King Rico: recuperar fonte aprovada e validar modelo neutro antes do rig",
+      "status": "todo",
+      "category": "Visual & Ritmo",
+      "agent": "Equipe",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Primeiro arquivar o PNG exato aprovado no chat e hash; depois vistas/proporções, modelo neutro e rig específico. Não usar o histórico como final. Ler docs/personagens/king-rico/README.md."
+    },
+    {
+      "id": "d-king-rico-model-spec",
+      "title": "King Rico: ficha mestre e inventário compartilhados",
+      "status": "done",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "docs/personagens/king-rico/README.md e manifest.json. Sem novo modelo/rig ou alteração no jogo; fonte PNG aprovada precisa ser recuperada."
+    },
+    {
       "id": "p-chest-king-reels",
       "title": "Baú vermelho/prata final (v3) e rosto do King Rico na sequência visual",
       "status": "preview",
