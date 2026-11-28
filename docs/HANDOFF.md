@@ -1,3 +1,11 @@
+## Estúdio compartilhado com capa/coroa/cetro — Codex, 28/11/2026
+Base `94fbfe6`; fontes na branch compartilhada, sem dependência de uma sessão/VM exclusiva.
+- `.blend` em `art-source/king-rico/studio/`, gerador atualizado e módulo `scripts/characters/king-rico-accessories.py`: acessórios separados, sockets provisórios de cabeça/mão/ombro e controle global. Coroa e cetro são rígidos; capa tem malha/espessura e shape key de movimento secundário.
+- Timeline 1–30 demonstra pequeno salto RÍGIDO e balanço atrasado da capa. Prova 256px/15fps + relatório em studio/; gerador `king-rico-motion-proof.py` confere vínculos, movimento/repouso e nove studs verdes. Não é rig corporal, mocap ou tecido físico.
+- Acessórios são blockouts para trabalho, corpo segue malha antiga com divergências. Não aplicar ao jogo ou anunciar personagem fiel/final. Próximo: reconstrução das formas do corpo/rosto e refinamento acessórios sob mestre; migrar sockets para ossos do futuro rig.
+- Claude/Gemini podem baixar e reconstruir mesmos arquivos em ambiente com Blender; isso não cria acesso automático à mesma VM. Instruções no README do estúdio, todos os fontes compartilhados.
+- Reabertura/prova de movimento, quatro vistas 512px, referência aprovada e diff conferidos. Estúdio fora de assets/build; sem deploy/main. Checkpoint [skip ci].
+
 ## Estúdio Blender real e inspeção cinza — Codex, 28/11/2026
 Base `a3d5ee9` (preservadas mudanças dos colegas). Executado Blender 4.3.2 na VM sem serviço pago.
 - Fontes: `art-source/king-rico/studio/king-rico-clay-inspection.blend`, quatro vistas PNG/relatório e `scripts/characters/king-rico-studio.py`. Referência aprovada embutida no viewport; clay real, câmeras ortográficas, três luzes, CPU, seed/config fixados. Ver README local e index.html.

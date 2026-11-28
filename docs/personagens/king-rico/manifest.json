@@ -82,6 +82,17 @@
     "status": "legacy_shape_inspection_not_final",
     "generator": "scripts/characters/king-rico-studio.py",
     "newRigCreated": false,
-    "approvedForAnimation": false
+    "approvedForAnimation": false,
+    "accessories": {
+      "available": true,
+      "stage": "editable_blockout_not_final",
+      "crown": "Crown_Shell",
+      "scepter": "Scepter_Orb",
+      "cape": "Cape_Cloth",
+      "controller": "CTRL_CharacterMotion",
+      "capeMotion": "Cape_Sway shape key, not physical simulation",
+      "skeletalBodyRig": false
+    },
+    "motionProof": "art-source/king-rico/studio/accessory-motion-proof.mp4"
   }
 }

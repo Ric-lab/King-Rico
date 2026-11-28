@@ -11,7 +11,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "",
-      "notes": "art-source/king-rico/ com blend/script/quatro renders. Malha antiga diverge da fonte e não tem acessórios; não é modelo final nem rig."
+      "notes": "Estúdio e fontes no GitHub compartilhado. Capa/coroa/cetro em blockouts separados, sockets e controle global; capa com shape key e prova MP4. Não é modelo fiel nem rig corporal final. Ver art-source/king-rico/README.md."
     },
     {
       "id": "p-circus-v7-dir-rtp",

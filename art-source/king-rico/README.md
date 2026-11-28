@@ -2,17 +2,48 @@
 
 28/11/2026 · Blender 4.3.2 · **primeira inspeção de formas; não é o modelo final**.
 
+## Acesso compartilhado e acessórios — 28/11/2026
+
+Todos os fontes estão na branch `codex/penalty-clown-preview` de Ric-lab/King-Rico.
+Claude, Gemini e Codex podem baixar o mesmo `.blend` e recriá-lo pelos scripts.
+Isso compartilha arquivos e configurações, não garante que todos tenham a mesma
+VM ou que um agente sem Blender consiga executar o programa. GitHub é a fonte.
+
+A cena agora inclui **Crown_Shell**, peças **Scepter_*** e **Cape_Cloth** separadas.
+São blockouts editáveis, não reprodução final da arte. Coroa/cetro seguem sockets
+provisórios de cabeça/mão. A capa tem shape key **Cape_Sway** com movimento secundário.
+O controle **CTRL_CharacterMotion** move corpo e os três acessórios juntos.
+Timeline 1–30: pequeno salto rígido e atraso da capa. Não é rig esquelético completo:
+o corpo antigo ainda não flexiona joelhos/rosto e os sockets precisam migrar para
+ossos do modelo definitivo. Não chamar esse salto rígido de animação final.
+
+Material cinza único para verificar forma; cores desejadas das joias estão nas
+propriedades `future_material` das peças. São nove objetos GreenStud separados.
+A capa é uma malha deformável com espessura e subdivisão, não um sprite grudado.
+Seu movimento é por shape key determinística, não simulação de tecido física.
+
+Para renderizar a prova leve de movimento:
+
+```sh
+blender -b art-source/king-rico/studio/king-rico-clay-inspection.blend -t 4 \
+  --python scripts/characters/king-rico-motion-proof.py
+```
+
+Requer ffmpeg; vídeo 256×256 / 15 fps em `studio/accessory-motion-proof.mp4`.
+O script verifica parenting, movimento da capa, retorno ao repouso e nove studs.
+Não salva alterações nas configurações do `.blend`; quadros temporários ficam em work/.
+
 ## Entregue e executado
 
 - `studio/king-rico-clay-inspection.blend`: cena editável com a malha antiga,
-  material cinza real (não imagem dessaturada), três luzes, quatro câmeras
+  capa/coroa/cetro provisórios, controles, material cinza real, três luzes, quatro câmeras
   ortográficas e imagem aprovada embutida para comparação no viewport.
-- Quatro renders PNG: frente, três quartos, lado e costas, a 640×640.
+- Quatro renders PNG: frente, três quartos, lado e costas, a 512×512.
 - `studio/studio-report.json`: fonte/hash, polígonos, câmeras e configurações.
 - Gerador reproduzível `scripts/characters/king-rico-studio.py`; sem API paga.
 
 ```sh
-blender -b -t 4 --python scripts/characters/king-rico-studio.py -- --render
+blender -b -t 4 --python scripts/characters/king-rico-studio.py -- --render --resolution 512
 ```
 
 Comando sem `--render` recria e salva somente a cena. `--resolution` controla o
@@ -22,7 +53,7 @@ não há garantia de pixels idênticos entre versões/arquiteturas diferentes.
 
 ## Resultado da inspeção — importante para a equipe
 
-A malha `assets/models/king-rico.glb` é antiga: **não tem coroa, capa nem cetro**.
+A malha-fonte `assets/models/king-rico.glb` é antiga e não tinha coroa, capa ou cetro; a cena agora acrescenta esses acessórios em objetos separados.
 Tem 203.465 vértices e 378.804 triângulos, uma malha unida e nenhum rig. O rosto,
 presas, orelhas e tromba divergem da arte aprovada; as superfícies têm defeitos
 visíveis perto da boca. A versão `king-rico-toy.glb` também foi renderizada

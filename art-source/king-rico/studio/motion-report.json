@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "accessoryParenting": true,
+  "capeShapeKeyMotion": true,
+  "loopEndpointsVerified": true,
+  "greenStudCount": 9,
+  "video": "art-source/king-rico/studio/accessory-motion-proof.mp4",
+  "width": 256,
+  "height": 256,
+  "fps": 15,
+  "frames": 15,
+  "bytes": 31128,
+  "limitation": "Rigid body hop + cape shape-key proof; NOT final skeletal animation or final character geometry."
+}

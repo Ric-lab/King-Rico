@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import math
+import importlib.util
 import sys
 from pathlib import Path
 import bpy
@@ -79,6 +80,11 @@ for o in meshes:
         p.material_index = 0
         p.use_smooth = True
 
+spec = importlib.util.spec_from_file_location('king_accessories', ROOT / 'scripts/characters/king-rico-accessories.py')
+accessory_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(accessory_module)
+accessories = accessory_module.build_accessories(scene, root, clay)
+
 def point_at(obj, target):
     obj.rotation_euler = (Vector(target) - obj.location).to_track_quat('-Z', 'Y').to_euler()
 
@@ -96,16 +102,16 @@ for name, location, energy, size in [
 
 cameras = {}
 for name, position in {
-    'front': (0, -6, 1), 'three-quarter': (3.5, -6, 1.5),
-    'side': (6, 0, 1), 'back': (0, 6, 1),
+    'front': (0, -6, 1.15), 'three-quarter': (3.5, -6, 1.65),
+    'side': (6, 0, 1.15), 'back': (0, 6, 1.15),
 }.items():
     cam = bpy.data.cameras.new('Camera_' + name)
     cam.type = 'ORTHO'
-    cam.ortho_scale = 2.42
+    cam.ortho_scale = 2.85
     obj = bpy.data.objects.new('Camera_' + name, cam)
     scene.collection.objects.link(obj)
     obj.location = position
-    point_at(obj, (0, 0, 1))
+    point_at(obj, (0, 0, 1.15))
     cameras[name] = obj
 
 # Reference is editable in the viewport, excluded from final clay renders.
@@ -129,6 +135,8 @@ report = {
     'triangles': sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes),
     'armatures': sum(o.type == 'ARMATURE' for o in scene.objects),
     'newRigCreated': False, 'approvedForNewCharacter': False,
+    'accessories': accessories,
+    'motionProofFrames': [1, 14, 22, 30],
     'render': {'engine': 'CYCLES', 'device': 'CPU', 'samples': 48,
                'resolution': opt.resolution, 'seed': 11, 'fps': 30,
                'colorManagement': 'Standard / Medium High Contrast'},
