@@ -1,3 +1,8 @@
+## King Rico A — coroa refeita a partir do asset do jogo — Codex, 28/11/2026
+Dono rejeitou coroa com joia excessiva/forma alterada. Reconfirmado em Fortune Circus.dc.html que a arte ativa usa `assets/king-rico/fw6/master.webp`; usada como referência direta de coroa na geração.
+Nova proposta `art-source/king-rico/rig2d/option-a-ingame-crown-candidate.png`, hash no manifesto, mostrada no chat e em avaliação. Não aplicada ao mestre, demo/rig ou jogo.
+Próximo: feedback desta coroa; sem novos builds/testes de jogo para simples fonte de arte. Checkpoint [skip ci], main intacta.
+
 ## King Rico — A aceito com ressalva da coroa — Codex, 28/11/2026
 Dono disse “É esse!” para o desenho/cor A, pedindo joia azul da coroa maior e bolas menores.
 Proposta isolada em `art-source/king-rico/rig2d/option-a-crown-adjusted-candidate.png`, hash no manifesto; ajuste da coroa ainda em avaliação.

@@ -128,16 +128,17 @@
     "newArtOwnerApproved": false
   },
   "finishCandidate": {
-    "path": "art-source/king-rico/rig2d/option-a-crown-adjusted-candidate.png",
-    "sha256": "14c7458da4edabaa4fa58a405e712b37c6d5095d3c5789337c664f8107f89d6e",
-    "status": "crown_adjustment_awaiting_owner_review",
-    "description": "Joia azul aumentada, bolinhas das pontas reduzidas; não aplicado ao rig nem jogo."
+    "path": "art-source/king-rico/rig2d/option-a-ingame-crown-candidate.png",
+    "sha256": "a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be",
+    "status": "actual_ingame_crown_reference_awaiting_review",
+    "crownReference": "assets/king-rico/fw6/master.webp",
+    "description": "Pontos altos/finos, esferas proporcionais e safira moderada dentro da faixa, usando asset efetivamente chamado pelo Circus."
   },
   "previousFinishCandidate": {
-    "path": "art-source/king-rico/rig2d/glossy-candidate.png",
-    "sha256": "e78abaf9c6c77f721d96281ec9cb1be268cc103521c0a28e15ef56781a27d8d8",
-    "status": "rejected_crown_too_large_uncanny_finish",
-    "direction": "liso, plástico brilhante, volumes limpos; sem grão, Royal Match e fw6/master como referência de material"
+    "path": "art-source/king-rico/rig2d/option-a-crown-adjusted-candidate.png",
+    "sha256": "14c7458da4edabaa4fa58a405e712b37c6d5095d3c5789337c664f8107f89d6e",
+    "status": "rejected_crown_bad_shape_and_oversized_jewel",
+    "description": "Joia azul aumentada, bolinhas das pontas reduzidas; não aplicado ao rig nem jogo."
   },
   "colorChoice": {
     "approved": "A",

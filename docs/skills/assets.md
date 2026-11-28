@@ -59,3 +59,5 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
 - King Rico glossy (28/11) rejeitado: coroa aumentou e brilho/olhos deram vale da
   estranheza. Nova direção reduz coroa e simplifica reflexos/olhos para cartoon
   simpático do fw6. Soft-cartoon candidato ainda aguarda avaliação; não promover.
+
+- Coroa do King Rico: ajuste por porcentagem gerou joia gigante e perdeu o desenho; rejeitado. Usar fw6/master.webp como referência direta de forma da coroa, sem redesenhar apenas pela descrição.
