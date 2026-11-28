@@ -15,7 +15,7 @@ with sync_playwright() as p:
   page.add_init_script('''window.boardingPoses=[];new MutationObserver(records=>{for(const r of records){const e=r.target;if(e.classList?.contains('park-bigwin-jumper')&&e.dataset.pose&&boardingPoses.at(-1)!==e.dataset.pose)boardingPoses.push(e.dataset.pose);}}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-pose']});''')
   page.goto(BASE+('/circus?demo=spacewin' if space else '/circus?demo=bigwin'));page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")');collect_daily(page)
   assert page.evaluate('KingRicoCloud.uid')=='park-preview'
-  initial=page.evaluate('KingRicoCloud.player.balance');prize=round(10*80*PAYS[7] if space else 10*2*PAYS[7],2);suffix=str(width)+('-space' if space else '')
+  initial=page.evaluate('KingRicoCloud.player.balance');prize=round(10*150*PAYS[8] if space else 10*4*PAYS[8],2);suffix=str(width)+('-space' if space else '')
   page.evaluate('''()=>{const fetch=window.fetch;window.flightRequests=[];window.fetch=(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d)flightRequests.push(d.action);return fetch(u,o);};}''')
   page.get_by_role('button',name='Girar',exact=True).click()
   flight=page.get_by_role('region',name='Voo do grande prêmio',exact=True);flight.wait_for()

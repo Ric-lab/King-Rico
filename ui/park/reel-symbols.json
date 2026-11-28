@@ -86,7 +86,7 @@
     },
     {
       "id": 8,
-      "name": "Baú de Tesouro",
+      "name": "Tesouro",
       "source": "assets/symbols/treasure-chest-v2.webp",
       "tile": null,
       "size": [
@@ -101,26 +101,6 @@
       ],
       "visible": [
         0.8146521739130435,
-        0.82
-      ]
-    },
-    {
-      "id": 7,
-      "name": "King Rico",
-      "source": "assets/king-rico/head-v1.webp",
-      "tile": null,
-      "size": [
-        512,
-        512
-      ],
-      "bounds": [
-        32,
-        38,
-        480,
-        458
-      ],
-      "visible": [
-        0.8746666666666666,
         0.82
       ]
     },

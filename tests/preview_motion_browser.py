@@ -71,7 +71,7 @@ with sync_playwright() as p:
    const fc=__fc,chime=fc.hap.bind(fc);window.ticketSounds=[];
    fc.hap=(kind,...rest)=>{if(kind==='basketIn'&&fc._parkTicketsPlaying){const i=fc._parkVisibleTickets-1-(window.__shBefore??0),node=document.querySelectorAll('.park-flying-ticket')[i],r=node.getBoundingClientRect(),target=(document.querySelector('.park-key-count-shield img')||document.querySelector('.kr-hud-row .park-shield-wallet [data-shield-slot="'+Math.max(0,Math.min(4,fc._parkVisibleTickets-1))+'"] img')).getBoundingClientRect();ticketSounds.push({at:performance.now(),count:fc._parkVisibleTickets,shown:document.querySelector('[data-tickets]').textContent,visibleFlights:[...document.querySelectorAll('.park-flying-ticket')].filter(n=>Number(getComputedStyle(n).opacity)>.1).length,opacity:Number(getComputedStyle(node).opacity),distance:Math.hypot(r.x+r.width/2-target.x-target.width/2,r.y+r.height/2-target.y-target.height/2)});}return chime(kind,...rest);};window.__shBefore=fc._parkVisibleTickets||0;
    const fetch=window.fetch;window.fetch=async(u,o)=>{const data=o?.body&&JSON.parse(o.body);if(data?.action!=='spin'||!values)return fetch(u,o);const list=values;values=null;const random=Math.random;let i=0;Math.random=()=>list[i++]??.99;try{return await fetch(u,o);}finally{Math.random=random;}};
-  }''',draws_for_grid([5,5,5,5,5,6,5,7,8]))
+  }''',draws_for_grid([5,5,5,5,5,6,5,2,8]))
   before=page.evaluate('(KingRicoCloud.park.cedros||0)')
   page.get_by_role('button',name='Girar',exact=True).click()
   page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="charge:arrived")')
@@ -111,7 +111,7 @@ with sync_playwright() as p:
   page.reload();ready()
   page.evaluate('''values=>{
    const fetch=window.fetch;window.fetch=async(u,o)=>{const data=o?.body&&JSON.parse(o.body);if(data?.action!=='spin'||!values)return fetch(u,o);const list=values;values=null;const random=Math.random;let i=0;Math.random=()=>list[i++]??0;try{return await fetch(u,o);}finally{Math.random=random;}};
-  }''',draws_for_grid([11,0,2,6,7,8,10,2,6])+[0])
+  }''',draws_for_grid([11,0,2,6,8,10,10,2,6])+[0])
   rest_y=page.locator('[data-spin-btn]').bounding_box()['y'];page.get_by_role('button',name='Girar',exact=True).click()
   dialog=page.get_by_role('region',name='Roleta multiplicadora',exact=True);dialog.wait_for(timeout=30000)
   if mode=='no-preference':

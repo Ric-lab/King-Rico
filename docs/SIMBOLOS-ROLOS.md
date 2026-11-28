@@ -1,7 +1,7 @@
-# Símbolos dos rolos — 24/11/2026
+# Símbolos dos rolos — 24/11/2026 (atualizado 28/11 na prévia v7: 11 artes ativas)
 
-As 12 artes ativas usam o mesmo material em todas as 9 casas e na fita móvel.
-Originais PNG/WebP permanecem intactos. A regra não altera sorteios ou pagamentos.
+As artes ativas nos rolos (11 na prévia `slotVersion: 7`, com ID `7` inativo e preservado em disco; 12 na `v6`) usam o mesmo material em todas as 9 casas e na fita móvel.
+Originais PNG/WebP permanecem intactos.
 
 - Fonte única: `scripts/reel-symbols.py` (Pillow), lista de arquivos/tiles ativos.
 - Área visível: até 90% da largura e 82% da altura da caixa corrigida dos rolos.

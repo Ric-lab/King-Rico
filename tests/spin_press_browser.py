@@ -31,7 +31,7 @@ with sync_playwright() as p:
    const fetch=window.fetch;window.spinCalls=0;
    window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin')return fetch(u,o);spinCalls++;const r=Math.random;let i=0;Math.random=()=>draws[i++]??.99;try{return await fetch(u,o);}finally{Math.random=r}};
    window.capGeometry=()=>{const b=document.querySelector('[data-spin-btn]'),s=b.getBoundingClientRect().width/277,r=n=>b.querySelector('.park-spin-'+n).getBoundingClientRect(),f=r('face'),e=r('edge'),g=r('rim'),l=r('label');return {front:(e.bottom-f.bottom)/s,rear:(f.top-e.top)/s,rim:[g.x,g.y,g.width,g.height],labelInside:l.left>=f.left-1&&l.right<=f.right+1&&l.top>=f.top-1&&l.bottom<=f.bottom+1}};
-  }''',draws_for_grid([10,2,0,6,8,7,0,2,6]))
+  }''',draws_for_grid([10,2,0,6,8,10,2,0,6]))
   rest=page.evaluate('capGeometry()');assert rest['front']>20,rest
   button=page.locator('[data-spin-btn]');box=button.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
   # A real, very short touchscreen tap must still reach the bottom pose.

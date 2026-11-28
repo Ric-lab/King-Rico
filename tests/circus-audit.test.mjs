@@ -53,3 +53,22 @@ test('v6 at least one million spins at every stake plus changing stakes and armo
   assert.ok(Math.abs(r-row.return)<1e-10);assert.ok(r>=.885&&r<=.915&&r<1);
  }
 });
+
+test('v7 at least one million spins at every stake plus changing stakes and armor farming stay near 96.3%',()=>{
+ const report=JSON.parse(readFileSync('docs/circus-economy-v7-audit.json'));
+ assert.equal(report.passed,true);assert.deepEqual(report.results.map(x=>x.bet),[1,10,100,1000]);
+ assert.deepEqual((report.highStakes||[]).map(x=>x.bet),[2500,5000,10000]);
+ for(const [file,hash]of Object.entries(report.sourceHashes))assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,file+' changed after v7 audit');
+ for(const row of [...report.results,...report.highStakes,...JSON.parse(readFileSync('docs/circus-economy-v7-stress.json'))]){
+  assert.equal(row.version,7);assert.ok(row.spins>=1000000);
+  assert.deepEqual(row.pays,profile.PAYS_V7);assert.deepEqual(row.weights,profile.WEIGHTS_V7);
+  assert.deepEqual(row.lineMultipliers,profile.LINE_MULTS_V7);assert.equal(row.targetRtp,profile.TARGET_RTP_V7);
+  assert.equal(row.cedarProbability,profile.CEDAR_P);assert.equal(row.featureHitProbability,profile.FEATURE_HIT_V6);
+  assert.ok(row.featureResults.regular>0&&row.featureResults.super>0&&row.featureResults.fiveSmall>0);
+  assert.equal(row.triggerPrizes.zeroCash,0);assert.ok(row.triggerPrizes.wheelRounds>0&&row.triggerPrizes.barRounds>0);
+  const c=row.components,r=(c.paid+(c.royal||0)+c.wheel-c.theft)/c.wagered;
+  assert.ok(Math.abs(r-row.return)<1e-10);assert.ok(r>=.958&&r<=.968&&r<1);
+  if(row.strategy==='fixed'&&!row.armor)assert.ok(r>=.961&&r<=.965,JSON.stringify({bet:row.bet,r}));
+ }
+});
+

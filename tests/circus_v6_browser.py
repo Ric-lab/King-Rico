@@ -12,7 +12,7 @@ with sync_playwright() as p:
  def ready():
   page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  page.goto(BASE+'/circus?demo=off');ready()
- assert page.evaluate('KingRicoCloud.slotVersion')==6
+ assert page.evaluate('KingRicoCloud.slotVersion')==7
  assert page.locator('.kr-hud-park').count()==0
  page.locator('.park-key-count-shield').click();page.get_by_role('dialog',name='Escudos de defesa').wait_for();page.get_by_role('button',name='ENTENDI').click()
  assert page.locator('.park-meter-goal .park-goal-cloud').count()==0
@@ -26,7 +26,7 @@ with sync_playwright() as p:
   assert label in picker_text,picker_text
  assert 'Cedro' not in picker_text and 'Happeach' not in picker_text,picker_text
  picker.get_by_role('button',name='FECHAR').click()
- page.evaluate('''values=>{const fetch=window.fetch;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin'||!values)return fetch(u,o);const q=values;values=null;const random=Math.random;let i=0;Math.random=()=>q[i++]??.99;try{return await fetch(u,o)}finally{Math.random=random}}}''',draws_for_grid([5,5,5,0,2,6,7,8,10]))
+ page.evaluate('''values=>{const fetch=window.fetch;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin'||!values)return fetch(u,o);const q=values;values=null;const random=Math.random;let i=0;Math.random=()=>q[i++]??.99;try{return await fetch(u,o)}finally{Math.random=random}}}''',draws_for_grid([5,5,5,0,2,6,8,10,2]))
  page.locator('[data-spin-btn]').click()
  page.wait_for_function('__fc._parkCloverCelebrating&&__fc.state.winDim&&__fc.state.winCells.length>=3&&__fc.state.winLines.length>0',timeout=15000)
  page.wait_for_timeout(300)
@@ -80,7 +80,7 @@ with sync_playwright() as p:
  assert page.evaluate('document.querySelectorAll("[style*=fcHalo]").length')==0
  assert page.evaluate('__fc._cloudSpin.outcome.res.win')>0,'Full bar must also have a cash prize in its opening spin'
  feat=page.evaluate('__fc._cloudSpin.outcome.feature')
- assert feat['sym'] in [0,2,6,7,8,10] and feat['grid'].count(feat['sym'])>=3,feat
+ assert feat['sym'] in [0,2,6,8,10] and feat['grid'].count(feat['sym'])>=3,feat
  page.wait_for_function('document.querySelectorAll(\'.park-reel-cell[data-held="true"]\').length>=1',timeout=15000)
  page.screenshot(path='work/preview-goodluck-held.png')
  page.wait_for_function('!__fc.state.feature&&!__fc._cfRun&&!__fc.cloudBusy()&&!document.querySelector(".park-bigwin-flight")&&(!document.querySelector("[data-bigwin-modal]")||getComputedStyle(document.querySelector("[data-bigwin-modal]")).visibility==="hidden")',timeout=60000)

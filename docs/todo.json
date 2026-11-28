@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-circus-v7-dir-rtp",
+      "title": "Circus v7: 5 símbolos universais, trinca por direção (coluna ×1, linha ×2, diagonal ×3) e RTP 96,3%",
+      "status": "preview",
+      "category": "Matemática & Economia",
+      "agent": "Antigravity",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "28/11: slotVersion 7 na prévia (v1–v6 e main preservados). 5 símbolos pagantes: Capa 0,2 · Moeda 0,5 · Diamante 1,5 · Coroa 2,5 · Tesouro 5,0 (ID 7 inativo, arte preservada). Coluna ×1, linha ×2, diagonal ×3, tela cheia 150× base. 6º card visual de direções em PRÊMIOS. Auditoria 11M giros em 96,30–96,33% (estresse 96,23–96,62%)."
+    },
+    {
       "id": "t-king-rico-master",
       "title": "King Rico: recuperar fonte aprovada e validar modelo neutro antes do rig",
       "status": "todo",
@@ -31,7 +41,7 @@
       "agent": "Codex / Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "28/11: aplicado treasure-chest-v3-final (coroa inclinada integrada, moedas proporcionais com coroa gravada, vãos preenchidos e moeda extra à frente) sobre o caminho ativo do ID 8. 0,4 capa; 0,8 moeda; 1,2 diamante; 2,5 coroa; 5 baú; 10 King. PAYS e regras intactos."
+      "notes": "28/11: aplicado treasure-chest-v3-final no ID 8. Em seguida, slotVersion 7 passou para 5 símbolos pagantes (Capa 0,2 · Moeda 0,5 · Diamante 1,5 · Coroa 2,5 · Tesouro 5,0; ID 7 inativo nos rolos, arte preservada) com direção ×1/×2/×3 e RTP 96,3%."
     },
     {
       "id": "p-shield-flat-wheel",

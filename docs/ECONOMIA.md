@@ -1,3 +1,24 @@
+## Circus v7 (prévia, 28/11/2026) — 5 símbolos, direção da trinca e RTP 96,3%
+
+Ativo na **prévia (`codex/penalty-clown-preview`, `slotVersion: 7`)**; `main` permanece em `slotVersion: 6` até promoção explícita do dono, e recibos `v1–v6` preservam seus termos originais.
+
+- **5 símbolos pagantes universais** (`PAYS_V7` / `WEIGHTS_V7` em `cloud/circus-profile.cjs`, IDs estáveis):
+  - `10` (**Capa**): base `0,2` (peso `78`)
+  - `2` (**Moeda**): base `0,5` (peso `15`)
+  - `0` (**Diamante**): base `1,5` (peso `9`)
+  - `6` (**Coroa**): base `2,5` (peso `7`)
+  - `8` (**Tesouro / Baú**): base `5,0` (peso `5`)
+  - `7` (**Rosto do King Rico**): inativo na `v7` (`pay = 0, w = 0, active = false`; arte mantida em `assets/king-rico/head-v1.{png,webp}` e tabela `v6` preservada).
+- **Multiplicador por direção da trinca** (`LINE_MULTS_V7 = [2, 2, 2, 3, 3, 1, 1, 1]` sobre `ALL_LINES`):
+  - **Coluna vertical** (`[0,3,6], [1,4,7], [2,5,8]`): **`×1`**
+  - **Linha horizontal** (`[0,1,2], [3,4,5], [6,7,8]`): **`×2`**
+  - **Diagonal** (`[0,4,8], [2,4,6]`): **`×3`**
+  - **Tela cheia (9 iguais)**: soma das 8 trincas (`3×2 + 2×3 + 3×1 = 15× base`) × bônus de tela cheia `×10` = **`150× base`** (`30×` na Capa até `750×` no Tesouro).
+- **Especiais mantidos** (`CEDAR_P = 0,12`, `PEACH_P_V6 = 0,015`, `BAR_P1_V6 = 0,12`, `FEATURE_HIT_V6 = 0,29`, `WHEEL_SHARE_V6 = 0,20`, controle `15` com peso `4`) e controlador do Tony ajustado para meta **`96,3%`** (`TARGET_RTP_V7 = 0,963`, validado também em `firestore.rules`).
+- **Auditoria reproduzível (11 milhões de giros, seed `472831`):** `docs/circus-economy-v7-audit.json` e `docs/circus-economy-v7-stress.json` (`node scripts/circus-v6-audit.mjs --version=7 --spins=1000000`):
+  - Apostas fixas: `1` = `96,3004%`; `10`, `100`, `1000`, `2500`, `5000`, `10000` = `96,3271%`.
+  - Estresse adversarial: `tenth-high` = `96,2740%`; `armor-farm` = `96,6212%`; `alternating` = `96,2289%`; `armor: true` = `96,3000%` (todos dentro da faixa `[95,8%..96,8%]` e `< 100%`).
+
 ## Circus v6 — reequilíbrio, apostas até 10.000 e roleta ×2..×10 (23/11/2026)
 
 Tabela literal e defesa aprovadas pelo dono: [PARQUE.md](PARQUE.md).

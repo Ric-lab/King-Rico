@@ -1,3 +1,12 @@
+## Circus `slotVersion: 7` na prévia: 5 símbolos, pagamento por direção e RTP 96,3% — Antigravity/Gemini, 28/11/2026
+Base `1ad31f2`; somente prévia (`codex/penalty-clown-preview`), `main` intacta em `slotVersion: 6` e recibos/auditorias `v1–v6` preservados bit a bit.
+- **5 símbolos pagantes ativos (`PAYS_V7` / `WEIGHTS_V7`):** `10` Capa `0,2` (`w=78`), `2` Moeda `0,5` (`w=15`), `0` Diamante `1,5` (`w=9`), `6` Coroa `2,5` (`w=7`), `8` Tesouro `5,0` (`w=5`); controle `15` (`w=4`), escudo `5` (`CEDAR_P=0,12`) e roleta `11` (`PEACH_P_V6=0,015`) inalterados. ID `7` (King Rico) desativado nos rolos/fita/seletor da `v7` (`pay=0, w=0, active=false`, 11 artes ativas em `scripts/reel-symbols.py`; `assets/king-rico/head-v1.{png,webp}` preservado no disco).
+- **Pagamento por direção (`LINE_MULTS_V7 = [2,2,2,3,3,1,1,1]`):** trinca em **Coluna `×1`**, **Linha `×2`**, **Diagonal `×3`** e **Tela cheia `150× base`** (`30×` Capa até `750×` Tesouro). Sincronizado entre `cloud/engine.cjs`, `Fortune Circus.dc.html` (`evaluate`, `lineLabels` e 6º card visual sem texto `data-pay-directions` na grade `3×2` de `PRÊMIOS`), `ui/park/index.js`, `prototypes/circus-preview/` e `firestore.rules` (`v7Pay`, `v7Sum`, `v6Feature`, `v6Maximum`, `v6Defense`, dentro do teto de 1.000 expressões CEL).
+- **Auditoria RTP 96,3% (11M giros, seed `472831`):** `docs/circus-economy-v7-audit.json` e `docs/circus-economy-v7-stress.json` — apostas fixas `1..10.000` em `96,30%–96,33%` e estresse (`tenth-high`, `armor-farm`, `alternating`, `armor: true`) em `96,23%–96,62%` (todos `< 100%`). Guias `docs/ECONOMIA.md`, `docs/PARQUE.md`, `docs/SIMBOLOS-ROLOS.md` e `docs/skills/rolos-slot.md` atualizados.
+- **Próximo passo:** dono testar os novos pagamentos por direção e o ritmo de `96,3%` em https://ric-lab.github.io/King-Rico/Preview antes de eventual promoção à `main`.
+- **Estado/transferência (28/11, 12:05):** commit + push na prévia sem deploy próprio; Claude continua daqui (revisar visual da tabela `PRÊMIOS` com o 6º card de direções, rodar `test:integration` após o rebase e publicar a prévia se aprovado). Skills lidas: README, 00-sempre, rolos-slot, assets, visual, jogo-novo, publicar.
+Painel: https://ric-lab.github.io/King-Rico/todo/
+
 ## King Rico cetro v5 — Codex, 28/11/2026
 Referência mais recente: `assets/king-rico/model-sheet/master-scepter-nine-v5.png`; PNG exato/hash no manifesto.
 Removidas três pequenas roxas externas. Contagem visual: nove pequenas verdes em volta da central.

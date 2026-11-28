@@ -3,34 +3,35 @@ const engine=require('./engine.cjs');
 const {resourceDie}=require('./villain-dice.cjs');
 const freshEconomy=()=>({version:1,rounds:0,wageredUnits:0,paidUnits:0,tigerUnits:0});
 const returned=e=>e.paidUnits-e.tigerUnits;
-function control(p,s,bet){
+function control(p,s,bet,version=6){
  const stake=engine.units(bet),e=s.economyV6||freshEconomy();
  const charged=s.cloverFreeBetUnits?0:stake;
- const budget=Math.max(0,returned(e)-Math.ceil((e.wageredUnits+charged)*.9));
+ const target=version>=7?Math.floor(((e.wageredUnits+charged)*963+999)/1000):Math.ceil((e.wageredUnits+charged)*.9);
+ const budget=Math.max(0,returned(e)-target);
  const maxTiger=Math.min(stake*5,Math.max(0,p.balanceUnits-charged),budget);
  return {stake,budget,maxTiger};
 }
-function candidate(p,s,bet,rng){
- const c=control(p,s,bet),draw=rng();
+function candidate(p,s,bet,rng,version=6){
+ const c=control(p,s,bet,version),draw=rng();
  // Resource attacks remain visible without a balance. Tony needs actual excess;
  // the rate rises with excess return, never with a fabricated presentation outcome.
  const tigerChance=c.maxTiger>=c.stake?.05+.45*Math.min(1,c.budget/(c.stake*25)):0;
  const kind=draw<tigerChance?'tony':draw<tigerChance+.025?'tucker':draw<tigerChance+.05?'ray':null;
  if(!kind)return null;
  const cells=[...engine.ALL_LINES[Math.min(7,Math.floor(rng()*8))]],symbol={tony:12,tucker:13,ray:14}[kind];
- const grid=[10,2,0,6,8,7,10,0,2];cells.forEach(i=>grid[i]=symbol);
+ const grid=version>=7?[10,2,0,6,8,10,2,0,6]:[10,2,0,6,8,7,10,0,2];cells.forEach(i=>grid[i]=symbol);
  const bank=p.peachBank||{count:p.peaches,units:p.peaches*c.stake},before=s.cedros||0;
  // Trevo defende Tony e Tucker (nunca o Ray: ele existe para roubar trevos).
  const protect=before>0&&(kind==='tony'||kind==='tucker'&&p.peaches>0);
- const x={grid,res:{win:0,cells,lines:[engine.ALL_LINES.findIndex(l=>l.every((v,i)=>v===cells[i]))],full:false,peach:[]},feature:null,peaches:p.peaches,peachBank:bank,slotVersion:6,parkVersion:1,ticketAward:0,cedarAward:0,winUnits:0};
+ const x={grid,res:{win:0,cells,lines:[engine.ALL_LINES.findIndex(l=>l.every((v,i)=>v===cells[i]))],full:false,peach:[]},feature:null,peaches:p.peaches,peachBank:bank,slotVersion:version,parkVersion:1,ticketAward:0,cedarAward:0,winUnits:0};
  if(protect){
   s.cedros=before-1;
-  const cell=cells[1],cash=[10,2,0,6,8,7],pair=cash[Math.min(2,Math.floor(rng()*3))];
+  const cell=cells[1],cash=version>=7?[10,2,0,6,8]:[10,2,0,6,8,7],pair=cash[Math.min(2,Math.floor(rng()*3))];
   const crossing=engine.ALL_LINES.find(l=>l.includes(cell)&&l.every(i=>i===cell||!cells.includes(i)));
   const spare=cash.filter(v=>v!==pair);let next=0;
   const beforeGrid=Array.from({length:9},(_,i)=>cells.includes(i)?symbol:crossing.includes(i)?pair:spare[next++]);
   const replacement=cash[Math.min(cash.length-1,Math.floor(rng()*cash.length))];
-  x.grid=beforeGrid.slice();x.grid[cell]=replacement;x.res=engine.evaluate(x.grid,bet,6);x.winUnits=engine.units(x.res.win);
+  x.grid=beforeGrid.slice();x.grid[cell]=replacement;x.res=engine.evaluate(x.grid,bet,version);x.winUnits=engine.units(x.res.win);
   x.defense={against:kind,beforeGrid,cell,replacement,line:engine.ALL_LINES.findIndex(l=>l.every((v,i)=>v===cells[i]))};
  }
  if(kind==='tony'){

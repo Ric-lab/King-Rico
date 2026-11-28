@@ -1,3 +1,5 @@
+> Prévia `slotVersion: 7`, 28/11/2026: 5 símbolos universais ativos nos rolos (**Capa 0,2 · Moeda 0,5 · Diamante 1,5 · Coroa 2,5 · Tesouro 5,0**; ID 7 inativo, arte preservada), pagamento por direção (**Coluna ×1 · Linha ×2 · Diagonal ×3**, tela cheia **150× base**), 6º cartão visual de direções em `PRÊMIOS` e RTP calibrado em **96,3%** ([ECONOMIA.md](ECONOMIA.md)). O site oficial (`main`) permanece em `slotVersion: 6` até promoção aprovada pelo dono.
+
 > Atualização24/11/2026: escudo e roleta sob as teclas acompanham o gabinete
 > nas cordas, ficam ocultos durante o bônus e retornam com a máquina. Seus
 > contadores mantêm o clique de ajuda após a transição. Não içar o saldo/HUD.

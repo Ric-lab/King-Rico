@@ -1,5 +1,5 @@
 const watchers=new Set();let pending=Promise.resolve(),state,readyResolve;
-const Cloud=window.KingRicoCloud={enabled:true,slotVersion:6,uid:'park-preview',player:null,ready:new Promise(r=>readyResolve=r),
+const Cloud=window.KingRicoCloud={enabled:true,slotVersion:7,uid:'park-preview',player:null,ready:new Promise(r=>readyResolve=r),
  watch(fn){watchers.add(fn);if(this.player)fn(this.player);return()=>watchers.delete(fn);},
  track(){},dayKey(){return Number(new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date()).replaceAll('-',''));},
  error(error){toast(error?.message||'Não foi possível confirmar. Tente novamente.');}};
@@ -24,7 +24,7 @@ const id=()=>crypto.randomUUID();
 Cloud.spin=async(game,bet,selected)=>{
  const before=state?.spins||0,fc=window.__fc,actual=!!fc?._cloudRequest;
  if(game==='circus'&&actual)beginVillainHold(fc,state?.cedros,Cloud.player?.peaches);
- try{const response=await call({action:'spin',requestId:id(),game,bet,...(game==='circus'?{slotVersion:6,...(state?.cloverFreeSpinId?{freeSpinId:state.cloverFreeSpinId}:{})}:{}),...(selected===undefined?{}:{selected})});
+ try{const response=await call({action:'spin',requestId:id(),game,bet,...(game==='circus'?{slotVersion:7,...(state?.cloverFreeSpinId?{freeSpinId:state.cloverFreeSpinId}:{})}:{}),...(selected===undefined?{}:{selected})});
   if(game==='circus'){confirmVillainHold(fc,response.outcome);fc?._parkChargeConfirmed?.(before,response,actual);}return response;
  }catch(e){if(fc)delete fc._parkVillainHold;throw e;}
 };

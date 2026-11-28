@@ -15,4 +15,10 @@ const PAYS_V6=Object.freeze([1.2,0,.8,0,0,0,2.5,10,5,0,.4,0,0,0,0,0]);
 const WEIGHTS_V6=Object.freeze([9,0,12,0,0,0,7,5,6,0,70,0,0,0,0,4]); // 15 = controle (3 em linha abre um jogo)
 const CEDAR_P=.12,PEACH_P_V6=.015,WHEEL_SHARE_V6=.20,BAR_P1_V6=.12,BAR_P2_V6=0;
 const FEATURE_HIT_V6=.29; // Low wins are real; full grids carry the feature mean, not a 20x floor.
-module.exports={FEATURE_HIT_V6,PAYS_V6,WEIGHTS_V6,CEDAR_P,PEACH_P_V6,WHEEL_SHARE_V6,BAR_P1_V6,BAR_P2_V6,VERSION,TARGET_COIN_RTP,PEACH_P,FEATURE_MIN,PAYS,PAYS_V5,tier};
+// V7: 5 universal cash symbols (10=Capa 0.2, 2=Moeda 0.5, 0=Diamante 1.5, 6=Coroa 2.5, 8=Tesouro 5.0),
+// directional line multipliers (coluna *1, linha *2, diagonal *3) and 96.3% target RTP.
+const PAYS_V7=Object.freeze([1.5,0,.5,0,0,0,2.5,0,5,0,.2,0,0,0,0,0]);
+const WEIGHTS_V7=Object.freeze([9,0,15,0,0,0,7,0,5,0,78,0,0,0,0,4]);
+const LINE_MULTS_V7=Object.freeze([2,2,2,3,3,1,1,1]);
+const TARGET_RTP_V7=.963;
+module.exports={FEATURE_HIT_V6,PAYS_V6,WEIGHTS_V6,PAYS_V7,WEIGHTS_V7,LINE_MULTS_V7,TARGET_RTP_V7,CEDAR_P,PEACH_P_V6,WHEEL_SHARE_V6,BAR_P1_V6,BAR_P2_V6,VERSION,TARGET_COIN_RTP,PEACH_P,FEATURE_MIN,PAYS,PAYS_V5,tier};

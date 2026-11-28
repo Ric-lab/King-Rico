@@ -1362,3 +1362,75 @@ test('Royal Rico honors the existing 10000-coin maximum stake and pays its saved
  const paid=await c.call(request({action:'royalComplete',roundId:opened.park.royal.id,quit:false}));
  assert.equal(paid.royal.winUnits,bet*1000);assert.equal(paid.player.balance,opened.player.balance+bet*10);
 });
+
+test('v7 Rules enforce directional multipliers (col *1, row *2, diag *3, full *150), 5 cash symbols, and 96.3% Tony budget',async()=>{
+ const {default:park}=await import('../cloud/park.cjs');
+ const sy=engine.slotSymbols(7),total=sy.reduce((a,s)=>a+s.w,0);
+ const forGrid=(grid,tail=[.1])=>[.99,...grid.flatMap(sym=>sym===5?[.1]:[.99,(sy.slice(0,sym).reduce((n,s)=>n+s.w,0)+sy[sym].w/2)/total]),...tail];
+ const cases=[
+  [[8,0,2,8,6,10,8,10,2],50],
+  [[8,8,8,0,2,6,10,2,0],100],
+  [[8,0,2,6,8,10,2,10,8],150],
+  [Array(9).fill(8),7500]
+ ];
+ for(const [grid,expectedCoins] of cases){
+  const q=forGrid(grid);
+  const c=await client('v7-dir-'+randomUUID(),undefined,{rng:()=>q.shift()??.99});await c.call(request({action:'bootstrap'}));
+  await environment.withSecurityRulesDisabled(ctx=>updateDoc(doc(ctx.firestore(),'players',c.uid),{balanceUnits:1000000}));
+  const r=await c.call(request({action:'spin',game:'circus',park:true,slotVersion:7,bet:10}));
+  assert.equal(r.outcome.slotVersion,7);assert.equal(r.outcome.res.win,expectedCoins);assert.equal(r.outcome.winUnits,expectedCoins*100);
+ }
+ // Good Luck feature on 10th bar step in v7
+ {
+  const q=forGrid([8,0,2,8,6,10,8,10,2],[.99,.1,.1,.99,.99]);
+  const c=await client('v7-feat-'+randomUUID(),undefined,{rng:()=>q.shift()??.99});await c.call(request({action:'bootstrap'}));
+  await environment.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'players',c.uid,'park','state'),{...park.fresh(),spins:9,cycleWagerUnits:9000,economyV6:{version:1,rounds:9,wageredUnits:9000,paidUnits:0,tigerUnits:0}}));
+  const r=await c.call(request({action:'spin',game:'circus',park:true,slotVersion:7,bet:10}));
+  assert.ok(r.outcome.feature);assert.ok([0,2,6,8,10].includes(r.outcome.feature.sym));
+ }
+ // Shield defense against Tony in v7
+ {
+  let first=true;
+  const c=await client('v7-def-'+randomUUID(),undefined,{rng:()=>first?(first=false,0):.5});await c.call(request({action:'bootstrap'}));
+  await environment.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'players',c.uid,'park','state'),{...park.fresh(),cedros:2,economyV6:{version:1,rounds:10,wageredUnits:10000,paidUnits:1000000,tigerUnits:0}}));
+  const r=await c.call(request({action:'spin',game:'circus',park:true,slotVersion:7,bet:10}));
+  assert.equal(r.outcome.defense.against,'tony');assert.ok(!r.outcome.grid.includes(7));
+ }
+ // Forgeries rejected by v7 Rules: symbol 7 in grid, wrong directional multiplier, and Tony theft below 96.3% target
+ {
+  const c=await client('v7-forge-'+randomUUID());await c.call(request({action:'bootstrap'}));
+  const ref=doc(c.db,'players',c.uid),pr=doc(c.db,'players',c.uid,'park','state'),old=(await getDoc(ref)).data();
+  // 1) Forged inactive symbol 7
+  {
+   const id=randomUUID(),s=park.fresh(),q=forGrid([10,2,0,6,8,10,2,0,6]);
+   const x=park.spin(old,s,10,id,()=>q.shift()??.99,7);x.grid[5]=7;
+   const p={...old,balanceUnits:old.balanceUnits-1000,revision:old.revision+1,lastOperationId:id,updatedAt:serverTimestamp(),lastSpinAt:serverTimestamp(),firstSpinAt:serverTimestamp()};
+   s.revision=1;s.playerRevision=p.revision;s.lastOperationId=id;
+   const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'f7',betUnits:1000,winUnits:0,result:{game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,outcome:x},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
+   await assertFails(batch.commit());
+  }
+  // 2) Forged column payout claiming row *2 multiplier instead of *1
+  {
+   const id=randomUUID(),s=park.fresh(),q=forGrid([8,0,2,8,6,10,8,10,2]);
+   const x=park.spin(old,s,10,id,()=>q.shift()??.99,7);
+   x.res.win=100;x.winUnits=10000;s.economyV6.paidUnits=10000;
+   const p={...old,balanceUnits:old.balanceUnits-1000+10000,revision:old.revision+1,lastOperationId:id,updatedAt:serverTimestamp(),lastSpinAt:serverTimestamp(),firstSpinAt:serverTimestamp()};
+   s.revision=1;s.playerRevision=p.revision;s.lastOperationId=id;
+   const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'fmult',betUnits:1000,winUnits:10000,result:{game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,outcome:x},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
+   await assertFails(batch.commit());
+  }
+  // 3) Forged Tony theft when return is 95% (above v6 90%, but below v7 96.3% target!)
+  {
+   await environment.withSecurityRulesDisabled(ctx=>setDoc(pr,{...park.fresh(),revision:5,economyV6:{version:1,rounds:100,wageredUnits:100000,paidUnits:95000,tigerUnits:0}}));
+   const beforePark=(await getDoc(pr)).data(),id=randomUUID(),s=structuredClone(beforePark);
+   let first=true;const x=park.spin(old,{...s,economyV6:{...s.economyV6,paidUnits:200000}},10,id,()=>first?(first=false,0):.5,7);
+   assert.ok(x.tony&&x.tony.stolenUnits>0);
+   s.economyV6={...beforePark.economyV6,rounds:101,wageredUnits:101000,tigerUnits:x.tony.stolenUnits};
+   const p={...old,balanceUnits:old.balanceUnits-1000-x.tony.stolenUnits,revision:old.revision+1,lastOperationId:id,updatedAt:serverTimestamp(),lastSpinAt:serverTimestamp(),firstSpinAt:serverTimestamp()};
+   s.revision=beforePark.revision+1;s.playerRevision=p.revision;s.lastOperationId=id;
+   const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'ftony95',betUnits:1000,winUnits:0,result:{game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,baseBalance:p.balanceUnits/100,outcome:x},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
+   await assertFails(batch.commit());
+  }
+ }
+});
+

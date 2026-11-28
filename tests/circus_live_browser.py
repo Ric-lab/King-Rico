@@ -34,7 +34,7 @@ with sync_playwright() as p:
  page.locator('[data-spin-btn]').click()
  page.wait_for_function('window.liveReceipt',timeout=30000)
  r=page.evaluate('liveReceipt')
- assert r['outcome']['slotVersion']==6
+ assert r['outcome']['slotVersion']==7
  assert r['balanceBefore']==before
  expected=before-r['bet']+r['outcome']['winUnits']/100-r['outcome'].get('tony',{}).get('stolenUnits',0)/100
  assert abs(r['player']['balance']-expected)<.0001

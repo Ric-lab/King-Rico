@@ -79,18 +79,18 @@ function spinCost(s,bet,version=6){
  }
  return stake;
 }
-function spinV6(p,s,bet,id,rng){
+function spinV6(p,s,bet,id,rng,version=6){
  if(s.royal)fail('round-conflict','Conclua o Royal Rico antes de girar.');
- const freeSpin=spinCost(s,bet,6)===0;
+ const freeSpin=spinCost(s,bet,version)===0;
  s.cedros??=0;
  if(s.spins>=10){s.spins=0;s.cycleWagerUnits=0;Object.defineProperty(s,'_barSpins',{value:0,writable:true,configurable:true});}
  s.cycleWagerUnits??=0;
  if(s._barSpins==null||(s.spins===9&&s._barSpins<22))Object.defineProperty(s,'_barSpins',{value:s.spins>=9?24:s.spins*3,writable:true,configurable:true});
- let x=s.spins<=9?controllerV6.candidate(p,s,bet,rng):null;
+ let x=s.spins<=9?controllerV6.candidate(p,s,bet,rng,version):null;
  if(!x){
   s._barSpins++;
   const prof=engine.circusProfile;
-  x=engine.slot(bet,p.peaches,rng,p.peachBank,6,wheelTrigger=>{
+  x=engine.slot(bet,p.peaches,rng,p.peachBank,version,wheelTrigger=>{
    const r=rng(),step=r>=1-prof.BAR_P1_V6?1:r>=1-prof.BAR_P1_V6-prof.BAR_P2_V6?2:0;
    const barCap=s._barSpins<25?Math.min(9,Math.ceil(s._barSpins*9/24)):10;
    const cap=Math.min(wheelTrigger?9:10,barCap);
@@ -118,7 +118,7 @@ function spinV6(p,s,bet,id,rng){
 function spin(p,s,bet,id,rng,version=1){
  if(s.wheel)fail('round-conflict','Conclua a roleta bônus antes de girar novamente.');
  const random=rng||(()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32);
- if(version>=6)return spinV6(p,s,bet,id,random);
+ if(version>=6)return spinV6(p,s,bet,id,random,version);
  if(version>=5||'cycleWagerUnits' in s)s.cycleWagerUnits=(s.cycleWagerUnits??0)+engine.units(bet);
  const x=version>=5&&s.spins<9?controller.candidate(p,s,bet,random):null;
  const result=x||spinLegacy(p,s,bet,id,random,version);

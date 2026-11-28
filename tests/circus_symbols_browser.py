@@ -74,7 +74,7 @@ with sync_playwright() as p:
   assert len(set(dimmed))==1 and 'brightness(0.58)' in dimmed[0],(sid,dimmed)
   page.evaluate('''()=>new Promise(resolve=>__fc.setState({winCells:[0,1,2,3,4,5,6,7,8],winLines:[0,1,2,3,4,5,6,7],winCalm:false},resolve))''')
   beats=page.locator('[data-sym]').evaluate_all('ns=>ns.map(n=>getComputedStyle(n).animationName)')
-  expected='fcBeat' if sid in [0,2,6,7,8,10] else 'none'
+  expected='fcBeat' if sid in [0,2,6,8,10] else 'none'
   assert set(beats)=={expected},(sid,beats)  # Valid paid lines only; never invent wins for villains.
   cases.append(dict(id=sid,name=symbol['name'],positions=9,pixelError=pixel_error,static=static,moving=moving))
  assert not errors,errors

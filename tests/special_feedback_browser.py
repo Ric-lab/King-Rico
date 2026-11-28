@@ -24,7 +24,7 @@ with sync_playwright() as p:
   print('clover gold/celebration/count PASS',flush=True)
  if stage in ['all','wheel']:
   ready()
-  page.evaluate('''values=>{const fc=__fc,win=fc.sfxWin.bind(fc);window.cashJingles=0;fc.sfxWin=(...a)=>{cashJingles++;return win(...a)};const fetch=window.fetch;let pending=true;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(!pending||d?.action!=='spin')return fetch(u,o);pending=false;const random=Math.random;let i=0;Math.random=()=>values[i++]??.99;try{return await fetch(u,o)}finally{Math.random=random}};}''',draws_for_grid([11,11,0,10,10,10,6,7,8]))
+  page.evaluate('''values=>{const fc=__fc,win=fc.sfxWin.bind(fc);window.cashJingles=0;fc.sfxWin=(...a)=>{cashJingles++;return win(...a)};const fetch=window.fetch;let pending=true;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(!pending||d?.action!=='spin')return fetch(u,o);pending=false;const random=Math.random;let i=0;Math.random=()=>values[i++]??.99;try{return await fetch(u,o)}finally{Math.random=random}};}''',draws_for_grid([11,11,0,10,10,10,6,2,8]))
   page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._wheelDanceLog?.length===2',timeout=20000)
   starts=page.evaluate('__fc._wheelDanceLog');assert starts[1]['start']-starts[0]['start']>=3200,starts
@@ -113,7 +113,7 @@ with sync_playwright() as p:
   ready()
   page.evaluate("""()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=5;localStorage.setItem(k,JSON.stringify(s));}""")
   ready(reset=False)
-  page.evaluate("""queues=>{window.freeCalls=[];const fetch=window.fetch;window.fetch=async(u,o)=>{if(o?.body&&JSON.parse(o.body).action==='spin'){const old=Math.random;let values=queues.shift()||[],i=0;Math.random=()=>values[i++]??.99;try{const r=await fetch(u,o);freeCalls.push(await r.clone().json());return r;}finally{Math.random=old}}return fetch(u,o)}}""",[draws_for_grid([5,5,5,0,2,6,7,8,10]),draws_for_grid([10,10,10,0,2,6,7,8,10])])
+  page.evaluate("""queues=>{window.freeCalls=[];const fetch=window.fetch;window.fetch=async(u,o)=>{if(o?.body&&JSON.parse(o.body).action==='spin'){const old=Math.random;let values=queues.shift()||[],i=0;Math.random=()=>values[i++]??.99;try{const r=await fetch(u,o);freeCalls.push(await r.clone().json());return r;}finally{Math.random=old}}return fetch(u,o)}}""",[draws_for_grid([5,5,5,0,2,6,8,10,2]),draws_for_grid([10,10,10,0,2,6,8,0,2])])
   before=page.evaluate('KingRicoCloud.player.balance');page.locator('[data-spin-btn]').click()
   page.locator('.park-free-clover-flight').wait_for(timeout=15000)
   assert page.evaluate('freeCalls.length')==1,'Free request must wait for the clover to land'
@@ -154,13 +154,13 @@ with sync_playwright() as p:
   assert page.locator('[data-payline="0"]').count()==1
   page.wait_for_function('!__fc.cloudBusy()',timeout=20000)
   # Reproduce retained previous-win fields with a different, losing visible grid.
-  page.evaluate('__fc.setState({grid:[0,2,6,7,8,10,2,6,0],winCells:[0,1,2],winLines:[0],winCalm:false,lineGone:false})')
+  page.evaluate('__fc.setState({grid:[0,2,6,8,2,10,2,6,0],winCells:[0,1,2],winLines:[0],winCalm:false,lineGone:false})')
   for n in range(3):
    page.wait_for_timeout(200)
    assert page.locator('.park-part-reel-top .park-win-fx,[data-payline="0"]').count()==0
    assert page.locator('.park-part-reel-top').evaluate_all('es=>es.every(e=>e.getAnimations({subtree:true}).length===0)')
   page.screenshot(path='work/special-no-false-first-row.png')
-  page.evaluate('__fc.setState({grid:[10,10,10,0,2,6,7,8,0],winCells:[0,1,2],winLines:[0],winCalm:false,lineGone:false})')
+  page.evaluate('__fc.setState({grid:[10,10,10,0,2,6,8,2,0],winCells:[0,1,2],winLines:[0],winCalm:false,lineGone:false})')
   page.wait_for_function('document.querySelectorAll(".park-part-reel-top .park-win-fx").length===3')
   page.evaluate('__fc.setState({queued:true})')
   page.wait_for_function('document.querySelectorAll(".park-part-reel-top .park-win-fx").length===0')

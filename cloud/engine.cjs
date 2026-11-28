@@ -12,7 +12,10 @@ const circusProfile=require('./circus-profile.cjs');
 const SYMBOLS_V3=SYMBOLS.map((s,i)=>({...s,pay:circusProfile.PAYS[i]}));
 const SYMBOLS_V5=SYMBOLS.map((s,i)=>({...s,pay:circusProfile.PAYS_V5[i],w:i===5?0:s.w,active:i!==5}));
 const SYMBOLS_V6=Array.from({length:16},(_,i)=>({id:SYMBOLS[i]?.id||['ticket','happeach','tony','tucker','ray','controller'][i-10],pay:circusProfile.PAYS_V6[i],w:circusProfile.WEIGHTS_V6[i],active:[0,2,5,6,7,8,10,11,12,13,14,15].includes(i)}));
-const slotSymbols=version=>version>=6?SYMBOLS_V6:version>=5?SYMBOLS_V5:version>=3?SYMBOLS_V3:SYMBOLS;
+const SYMBOLS_V7=Array.from({length:16},(_,i)=>({id:SYMBOLS[i]?.id||['ticket','happeach','tony','tucker','ray','controller'][i-10],pay:circusProfile.PAYS_V7[i],w:circusProfile.WEIGHTS_V7[i],active:[0,2,5,6,8,10,11,12,13,14,15].includes(i)}));
+const slotSymbols=version=>version>=7?SYMBOLS_V7:version>=6?SYMBOLS_V6:version>=5?SYMBOLS_V5:version>=3?SYMBOLS_V3:SYMBOLS;
+const cashIds=version=>version>=7?[0,2,6,8,10]:[0,2,6,7,8,10];
+const lineMultiplier=(li,version=1)=>version>=7?circusProfile.LINE_MULTS_V7[li]:1;
 const TARGET_RTP = .98;
 const BETS = [1, 2.5, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
 const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6]];
@@ -117,9 +120,9 @@ function weighted(pool, rng) {
   for (let i = 0; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) return i; }
   return 0;
 }
-function pick(rng = random,version=1) { if(version>=6){const r=rng(),pp=circusProfile.PEACH_P_V6??circusProfile.PEACH_P;return r<pp?PEACH:r<pp+circusProfile.CEDAR_P?5:weighted(SYMBOLS_V6,rng);}return rng() < (version>=3?circusProfile.PEACH_P:PEACH_P) ? PEACH : weighted(slotSymbols(version), rng); }
+function pick(rng = random,version=1) { if(version>=6){const r=rng(),pp=circusProfile.PEACH_P_V6??circusProfile.PEACH_P;return r<pp?PEACH:r<pp+circusProfile.CEDAR_P?5:weighted(slotSymbols(version),rng);}return rng() < (version>=3?circusProfile.PEACH_P:PEACH_P) ? PEACH : weighted(slotSymbols(version), rng); }
 function lineSymbol(grid, line,version=1) {
-  if(version>=6){const s=grid[line[0]];return [0,2,6,7,8,10].includes(s)&&line.every(i=>grid[i]===s)?s:-1;}
+  if(version>=6){const s=grid[line[0]];return cashIds(version).includes(s)&&line.every(i=>grid[i]===s)?s:-1;}
   const v = line.map(i => grid[i]);
   if (v.some(s => s === undefined || s < 0 || s === 10 || s === 12 || s === 13 || s === 14 || s === PEACH)) return -1;
   const base = v.find(s => s !== WILD);
@@ -127,6 +130,16 @@ function lineSymbol(grid, line,version=1) {
   return v.every(s => s === base || s === WILD) ? base : -1;
 }
 function evaluate(grid, bet, version=1) {
+  if(version>=7){
+    let sumTenths=0;const cells=new Set(),lines=[],syms=slotSymbols(version);
+    ALL_LINES.forEach((line,li)=>{
+      const s=lineSymbol(grid,line,version);
+      if(s>=0&&syms[s].pay>0){sumTenths+=Math.round(syms[s].pay*10)*lineMultiplier(li,version);lines.push(li);line.forEach(i=>cells.add(i));}
+    });
+    const full=cashIds(version).includes(grid[0])&&grid.every(v=>v===grid[0])&&sumTenths>0;
+    const winUnits=Math.round(units(bet)*sumTenths*(full?10:1)/10);
+    return {win:coins(winUnits),cells:[...cells].sort((a,b)=>a-b),lines,full,peach:grid.flatMap((v,i)=>v===PEACH?[i]:[])};
+  }
   let win = 0; const cells = new Set(), lines = [];
   (version>=2?ALL_LINES:LINES).forEach((line, li) => {
     const s = lineSymbol(grid, line,version);
@@ -140,7 +153,7 @@ function evaluate(grid, bet, version=1) {
     full: full && win > 0, peach: grid.flatMap((v,i) => v === PEACH ? [i] : []) };
 }
 function feature(bet, rng = random, version=1) {
-  const sym = weighted(version>=6?SYMBOLS_V6.slice(0,11):slotSymbols(version).slice(0, WILD), rng), grid = Array(9).fill(-1), rounds = [];
+  const sym = weighted(version>=6?slotSymbols(version).slice(0,11):slotSymbols(version).slice(0, WILD), rng), grid = Array(9).fill(-1), rounds = [];
   for (let round = 0; round < FEAT_SPINS && grid.some(v => v < 0); round++) {
     const result = [];
     for (const i of [6,3,0,7,4,1,8,5,2]) if (grid[i] < 0) {
@@ -186,13 +199,13 @@ function slot(bet, peaches = 0, rng = random, bank = null, version=1, onGrid = n
       // At most two wheel symbols occur, so at least one of eight lines is free.
       const lines = ALL_LINES.filter(line => line.every(i => grid[i] !== PEACH));
       const line = lines[Math.min(lines.length - 1, Math.floor(rng() * lines.length))];
-      for (const i of line) grid[i] = 10; // Minimum current prize: ticket, 0.4x.
+      for (const i of line) grid[i] = 10; // Minimum current prize: Capa (0.2x..0.6x) or v6 ticket (0.4x).
       res = evaluate(grid, bet, version);
     }
     // Suspense-only villains occupy losing cash cells. Preserve every paying
     // cell and all clovers, wheels and controller symbols; never fabricate an attack.
     const protectedCells = new Set(res.cells);
-    const available = grid.flatMap((s,i) => !protectedCells.has(i) && [0,2,6,7,8,10].includes(s) ? [i] : []);
+    const available = grid.flatMap((s,i) => !protectedCells.has(i) && cashIds(version).includes(s) ? [i] : []);
     if (available.length && rng() < .35) {
       const villain = 12 + Math.min(2, Math.floor(rng() * 3));
       const count = Math.min(available.length, rng() < .3 ? 2 : 1);
@@ -263,7 +276,7 @@ function bonusFor(last, streak, now) {
   const index = gap === 1 ? (streak || 0) % 7 : 0;
   return { day: today, streak: index + 1, amount: [50,100,150,200,250,500,1000][index] };
 }
-module.exports = { slotSymbols, circusProfile, fingoLegacy, fingoCard, bridge, BRIDGE_MULTIPLIERS, TARGET_RTP, WHEEL_COLOR_PAY, SYMBOLS, BETS, LINES, ALL_LINES, WILD, PEACH, PEACH_P, PEACH_GOAL, FEAT_P_SYM, FEAT_P_WILD,
+module.exports = { slotSymbols, cashIds, lineMultiplier, circusProfile, fingoLegacy, fingoCard, bridge, BRIDGE_MULTIPLIERS, TARGET_RTP, WHEEL_COLOR_PAY, SYMBOLS, BETS, LINES, ALL_LINES, WILD, PEACH, PEACH_P, PEACH_GOAL, FEAT_P_SYM, FEAT_P_WILD,
   FEAT_MIN, FEAT_SPINS, WHEEL_HIT_P, WHEEL_PAY, RULES_VERSION, NECK_MULTIPLIERS, NECK_BASE, NECK_GUARANTEED_FACTOR,
   NECK_PEACH_PROBABILITY, neckPrize, neck, FINGO_BALLS, FINGO_HIT, FINGO_GOLD, FINGO_MULTIPLIERS, FINGO_BANDS, FINGO_LEGACY_HIT, FINGO_LEGACY_MULTIPLIERS, fingoMultiplier, fingo,
   FLYING_BASE, FLYING_PEACH_MIN, FLYING_PEACH_MAX, FLYING_MULTIPLIERS, flying, claw, race, twentyOne:twentyOneRound, PENALTY_MULTIPLIERS, PENALTY_LEGACY_MULTIPLIERS, PENALTY_BASE, penalty, CLOWN_BALLS, CLOWN_MULTIPLIERS, clown, bounce, WHEEL_EXACT_P, WHEEL_COLOR_P, WHEEL_FORTUNE_P, wheelPrize, units, coins, pick, evaluate, feature, slot, wheel, dayKey, bonusFor };

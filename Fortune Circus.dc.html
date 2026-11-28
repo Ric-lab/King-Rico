@@ -9,7 +9,6 @@
 <!-- reel-art-preload:start -->
 <link rel="preload" as="image" href="./assets/symbols-v7.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/symbols/treasure-chest-v2.webp" data-reel-preload>
-<link rel="preload" as="image" href="./assets/king-rico/head-v1.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/symbols/shield-defense-rainbow-gold-v1.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/tony/head.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/tucker/head.webp" data-reel-preload>
@@ -295,13 +294,20 @@ a:hover { color: #fff3c4; }
   <sc-if value="{{ pays }}" hint-placeholder-val="{{ false }}">
     <div data-overlay="pays" onClick="{{ togglePays }}" role="button" style="position: absolute; left: {{ ovX }}; right: {{ ovX }}; top: {{ ovT }}; bottom: {{ ovB }}; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: radial-gradient(120% 80% at 50% 30%, rgba(70,14,100,.97), rgba(12,2,24,.98)); cursor: pointer; animation: fcFade .2s ease-out;">
       <div style="width: 352px; display: flex; align-items: center; gap: 10px;"><div style="flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #ffd257);"></div><span style="font-size: 16px; font-weight: 800; letter-spacing: 2px; color: #ffd257;">PRÊMIOS</span><div style="flex: 1; height: 2px; background: linear-gradient(90deg, #ffd257, transparent);"></div></div>
-      <div style="display: grid; grid-template-columns: repeat(3, 112px); gap: 8px;">
-        <sc-for list="{{ payList }}" as="row" hint-placeholder-count="6">
+      <div data-pay-prizes style="display: grid; grid-template-columns: repeat(3, 112px); gap: 8px;">
+        <sc-for list="{{ payList }}" as="row" hint-placeholder-count="5">
           <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);">
             <div style="width: 54px; height: 54px; background-image: {{ row.image }}; background-size: {{ row.size }}; background-repeat: no-repeat; background-position: {{ row.pos }} 50%;"></div>
             <span style="font-size: 20px; font-weight: 800; line-height: 1; color: #ffd257;">{{ row.mult }}</span>
           </div>
         </sc-for>
+        <sc-if value="{{ showDirMults }}" hint-placeholder-val="{{ true }}">
+          <div data-pay-directions aria-label="Coluna ×1, linha ×2, diagonal ×3" style="display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,210,87,.16), rgba(255,255,255,.05)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.5);">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="12" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="12" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="19" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="19" r="2" fill="rgba(255,255,255,.22)"/><line x1="12" y1="5" x2="12" y2="19" stroke="#ffd257" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="5" r="2.7" fill="#fff3c4"/><circle cx="12" cy="12" r="2.7" fill="#fff3c4"/><circle cx="12" cy="19" r="2.7" fill="#fff3c4"/></svg><span style="font-size: 18px; font-weight: 800; line-height: 1; color: #fff3c4;">×1</span></div>
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="12" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="19" r="2" fill="rgba(255,255,255,.22)"/><circle cx="12" cy="19" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="19" r="2" fill="rgba(255,255,255,.22)"/><line x1="5" y1="12" x2="19" y2="12" stroke="#ffd257" stroke-width="2.6" stroke-linecap="round"/><circle cx="5" cy="12" r="2.7" fill="#ffd257"/><circle cx="12" cy="12" r="2.7" fill="#ffd257"/><circle cx="19" cy="12" r="2.7" fill="#ffd257"/></svg><span style="font-size: 18px; font-weight: 800; line-height: 1; color: #ffd257;">×2</span></div>
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="12" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="12" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="19" r="2" fill="rgba(255,255,255,.22)"/><circle cx="12" cy="19" r="2" fill="rgba(255,255,255,.22)"/><line x1="5" y1="5" x2="19" y2="19" stroke="#ffd257" stroke-width="2.6" stroke-linecap="round"/><circle cx="5" cy="5" r="2.7" fill="#ffe27a"/><circle cx="12" cy="12" r="2.7" fill="#ffe27a"/><circle cx="19" cy="19" r="2.7" fill="#ffe27a"/></svg><span style="font-size: 18px; font-weight: 800; line-height: 1; color: #ffe27a;">×3</span></div>
+          </div>
+        </sc-if>
       </div>
       <div style="width: 352px; display: flex; align-items: center; gap: 10px;"><div style="flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #7fe3a0);"></div><span style="font-size: 16px; font-weight: 800; letter-spacing: 2px; color: #7fe3a0;">POWER-UPS</span><div style="flex: 1; height: 2px; background: linear-gradient(90deg, #7fe3a0, transparent);"></div></div>
       <div data-pay-specials style="display: grid; grid-template-columns: repeat(3, 112px); gap: 8px;">
@@ -1127,7 +1133,7 @@ class Component extends DCLogic {
   money(v) { return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   speed() { return this.state.turbo ? 0.45 : 1; }
   pick() {
-    if(globalThis.KingRicoCloud?.slotVersion>=6 && globalThis.KingRicoCircusEconomy?.pick)return globalThis.KingRicoCircusEconomy.pick(Math.random,6);
+    if(globalThis.KingRicoCloud?.slotVersion>=6 && globalThis.KingRicoCircusEconomy?.pick)return globalThis.KingRicoCircusEconomy.pick(Math.random,globalThis.KingRicoCloud.slotVersion);
     if (Math.random() < PEACH_P) return PEACH;
     const total = SYMBOLS.reduce((a, s) => a + s.w, 0);
     let r = Math.random() * total;
@@ -1135,7 +1141,8 @@ class Component extends DCLogic {
     return 0;
   }
   lineSymbol(g, line) {
-    if((this._cloudSpin?.outcome?.slotVersion||globalThis.KingRicoCloud?.slotVersion)>=6){const s=g[line[0]];return [0,2,6,7,8,10].includes(s)&&line.every(i=>g[i]===s)?s:-1;}
+    const ver = this.slotVersion();
+    if(ver>=6){const s=g[line[0]],ids=ver>=7?[0,2,6,8,10]:[0,2,6,7,8,10];return ids.includes(s)&&line.every(i=>g[i]===s)?s:-1;}
     const v = line.map(i => g[i]);
     if (v.some(s => s === undefined || s < 0 || s === 10)) return -1;
     if (v.some(s => s === PEACH)) return -1; // Happeach não paga linha: só conta para a Rodada Especial
@@ -1143,16 +1150,30 @@ class Component extends DCLogic {
     if (base === undefined) return WILD;
     return v.every(s => s === base || s === WILD) ? base : -1;
   }
-  payoutSymbols() { return globalThis.KingRicoCircusEconomy?.symbols(this._cloudSpin?.outcome?.slotVersion || globalThis.KingRicoCloud?.slotVersion || 1) || SYMBOLS; }
+  slotVersion() { return this._cloudSpin?.outcome?.slotVersion || globalThis.KingRicoCloud?.slotVersion || 1; }
+  payoutSymbols() { return globalThis.KingRicoCircusEconomy?.symbols(this.slotVersion()) || SYMBOLS; }
+  lineMult(li) { const ver = this.slotVersion(); return globalThis.KingRicoCircusEconomy?.lineMultiplier ? globalThis.KingRicoCircusEconomy.lineMultiplier(li, ver) : (ver >= 7 ? [2, 2, 2, 3, 3, 1, 1, 1][li] || 1 : 1); }
   evaluate(g, bet) {
+    const ver = this.slotVersion();
+    if (ver >= 7) {
+      let sumTenths = 0; const cells = {}, lines = [];
+      LINES.forEach((line, li) => {
+        const s = this.lineSymbol(g, line);
+        if (s >= 0 && this.payoutSymbols()[s].pay > 0) { sumTenths += Math.round(this.payoutSymbols()[s].pay * 10) * this.lineMult(li); lines.push(li); line.forEach(i => { cells[i] = true; }); }
+      });
+      const peach = g.map((v, i) => (v === PEACH ? i : -1)).filter(i => i >= 0);
+      const full = [0, 2, 6, 8, 10].includes(g[0]) && g.every(v => v === g[0]) && sumTenths > 0;
+      const win = Math.round(Math.round(bet * 100) * sumTenths * (full ? 10 : 1) / 10) / 100;
+      return { win, cells: Object.keys(cells).map(Number), lines, full, peach };
+    }
     let win = 0; const cells = {}, lines = [];
-    (this._cloudSpin?.outcome?.slotVersion>=2?LINES:LINES.slice(0,5)).forEach((line, li) => {
+    (ver>=2?LINES:LINES.slice(0,5)).forEach((line, li) => {
       const s = this.lineSymbol(g, line);
       if (s >= 0) { win += bet * (s === PEACH ? PEACH_PAY : this.payoutSymbols()[s].pay); lines.push(li); line.forEach(i => { cells[i] = true; }); }
     });
     const base = g.find(v => v !== WILD);
     const peach = g.map((v, i) => (v === PEACH ? i : -1)).filter(i => i >= 0);
-    const full = (this._cloudSpin?.outcome?.slotVersion||globalThis.KingRicoCloud?.slotVersion)>=6? [0,2,6,7,8,10].includes(g[0])&&g.every(v=>v===g[0]) : g.every(v => v >= 0 && v !== 10 && v !== PEACH) && (base === undefined || g.every(v => v === base || v === WILD));
+    const full = ver>=6? [0,2,6,7,8,10].includes(g[0])&&g.every(v=>v===g[0]) : g.every(v => v >= 0 && v !== 10 && v !== PEACH) && (base === undefined || g.every(v => v === base || v === WILD));
     if (full && win > 0) win *= 10;
     return { win: Math.round(win * 100) / 100, cells: Object.keys(cells).map(Number), lines, full: full && win > 0, peach };
   }
@@ -1292,7 +1313,7 @@ class Component extends DCLogic {
   }
   lineLabels(res, bet, grid) {
     const sum = {};
-    res.lines.forEach(li => { const L = LINES[li], s = this.lineSymbol(grid, L); if (s < 0) return; let a = bet * (s === PEACH ? PEACH_PAY : this.payoutSymbols()[s].pay); if (res.full) a *= 10; sum[L[1]] = (sum[L[1]] || 0) + a; });
+    res.lines.forEach(li => { const L = LINES[li], s = this.lineSymbol(grid, L); if (s < 0) return; let a = bet * (s === PEACH ? PEACH_PAY : this.payoutSymbols()[s].pay) * this.lineMult(li); if (res.full) a *= 10; sum[L[1]] = (sum[L[1]] || 0) + a; });
     const out = {}; Object.keys(sum).forEach(c => { out[c] = '+R$ ' + this.money(Math.round(sum[c] * 100) / 100); }); return out;
   }
   barPrize(amount, bet, then, lbls) {
@@ -1856,6 +1877,7 @@ class Component extends DCLogic {
       basketTop: [[33, 27, -8, 3], [63, 27, 8, 4]].map(([x, y, r, k]) => ({ x: (x - 17) + 'px', y: (y - 17) + 'px', r: r + 'deg', s: k < cv ? 1 : 0.2, o: k < cv ? 1 : 0 })),
       peachAnim: s.peachBump && Date.now() - s.peachBump < 900 ? 'fcPop .45s cubic-bezier(.2,1.4,.4,1)' : 'none',
       featureText: feat ? 'GIRO ' + Math.min(FEAT_SPINS, FEAT_SPINS - (s.featLeft ?? FEAT_SPINS)) + ' / ' + FEAT_SPINS : '',
+      showDirMults: this.slotVersion() >= 7,
       payList: this.payoutSymbols().map((sy, i) => ({ i, sy })).filter(o => o.sy.active !== false && o.sy.pay>0).sort((a, b) => a.sy.pay - b.sy.pay).map(o => ({ image:o.i===7?"url('assets/king-rico/head-v1.webp')":o.i===8?"url('assets/symbols/treasure-chest-v2.webp')":"url('assets/symbols-v7.webp')",size:[7,8].includes(o.i)?'contain':'1200% 100%', pos: [7,8].includes(o.i)?'50%':({10:0,2:6,0:8,6:7}[o.i]??o.i) * 100 / 11 + '%', mult: 'x' + o.sy.pay.toFixed(1).replace('.', ',') })),
       adOp: 1,
       tonyNote: 'Junte 5 roletas para abrir a Roleta Bônus. A barra lateral cheia ativa 5 giros Good Luck. Três trevos alinhados dão 1 defesa, até 5. O trevo defende do Tony e do Tucker, nunca do Ray. Ray leva de 1 a 4 trevos.',
