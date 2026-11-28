@@ -12,8 +12,9 @@ export function createWoodTable(scene){
  }
  ctx.putImageData(image,0,0);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,1);texture.anisotropy=4;
- const railMaterial=new THREE.MeshPhysicalMaterial({map:texture,roughness:.38,clearcoat:.35,clearcoatRoughness:.38});
- const baseMaterial=new THREE.MeshStandardMaterial({map:texture,color:0xb88866,roughness:.55});
+ // Borda dourada polida (pedido do dono): mesmo ouro das molduras do Circus.
+ const railMaterial=new THREE.MeshPhysicalMaterial({color:0xf2b83a,metalness:.85,roughness:.26,clearcoat:.6,clearcoatRoughness:.2,emissive:0x5a3200,emissiveIntensity:.18});
+ const baseMaterial=new THREE.MeshStandardMaterial({color:0xb8760f,metalness:.7,roughness:.38});
  const group=new THREE.Group();scene.add(group);let last='';
  function piece(length,height,width,x,y,z,turn,material){
   const mesh=new THREE.Mesh(new RoundedBoxGeometry(length,height,width,3,Math.min(.1,height/3)),material);
