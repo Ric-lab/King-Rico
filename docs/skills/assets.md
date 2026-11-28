@@ -49,3 +49,9 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
   Não repetir esse método nem apresentar o arquivo rejeitado como modelo final.
   Próxima rota: teste imagem→3D com PNG aprovado; sem nova assinatura, Meshy ou API
   paga (dono não tem mais acesso). Ver IMAGEM-PARA-3D na ficha do personagem.
+
+- King Rico: direção ativa é 2D com fonte fixa, não conversão 3D. Ver rig2d no
+  art-source. Dono prefere acabamento liso/plástico brilhante como assets do jogo;
+  grão e textura de pele/tecido da proposta anterior não agradaram. Nova opção
+  brilhante ainda precisa de avaliação; não trocar mestre em silêncio. Rig frontal
+  não revela partes ocultas: preparar artes extras para perfil/poses amplas.

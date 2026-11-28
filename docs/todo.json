@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "d-king-rico-rig2d",
+      "title": "King Rico: prova de movimento 2D com fonte fixa e acabamento liso separado",
+      "status": "done",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Prova técnica entregue, não rig final de qualquer pose. HTML/JS/fontes e teste compartilhados. Nenhum deploy ou troca da arte aprovada."
+    },
+    {
       "id": "d-king-rico-studio",
       "title": "King Rico: estúdio Blender e quatro vistas cinzas para inspeção",
       "status": "done",
@@ -25,13 +35,13 @@
     },
     {
       "id": "t-king-rico-master",
-      "title": "King Rico: testar imagem para 3D gratuita preservando a identidade",
+      "title": "King Rico: avaliar rig 2D e acabamento liso; preparar biblioteca de peças",
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Equipe",
       "commit": "",
       "demoUrl": "",
-      "notes": "Procedural REJEITADO. Dono sem Meshy e sem nova assinatura. Demos oficiais TRELLIS.2/Hunyuan3D encontrados; endpoints bloqueados por proxy403 na VM. Nenhuma geração executada. Próximo acesso normal a demo gratuito, uma conversão do PNG mestre e comparação rosto/silhueta antes de rig. Ver IMAGEM-PARA-3D.md."
+      "notes": "Rota 3D substituída por prova 2D em art-source/king-rico/rig2d/. Uma textura fixa, pivôs/pesos e movimentos frontais pequenos. Candidato brilhante em avaliação; aprovado original intacto. Após feedback, congelar arte e criar partes ocultas/expressões para poses amplas."
     },
     {
       "id": "d-king-rico-model-spec",

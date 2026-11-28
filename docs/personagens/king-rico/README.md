@@ -1,5 +1,15 @@
 # King Rico — referência mestre aprovada v1
 
+## Direção atual: rig 2D, não produção 3D
+
+[Prova 2D e instruções](../../../art-source/king-rico/rig2d/README.md): textura fixa
+e malha plana, com movimentos frontais pequenos, sem redesenhar o personagem.
+Acabamento liso/brilhante pedido pelo dono em PNG separado, em avaliação; não
+substituiu automaticamente a fonte aprovada. Respiração/salto leve/comemoração
+e piscada de prova estão implementados; perfil e poses amplas ainda exigem arte.
+A rota de gerador 3D abaixo é histórica, não o próximo passo ativo.
+
+
 **Aprovada pelo dono em 28/11/2026.** A referência passa a ser o PNG abaixo, não
 as tentativas ou a comparação antiga. Fonte apenas; não substituiu o jogo.
 

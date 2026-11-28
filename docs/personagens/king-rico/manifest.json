@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "character": "King Rico",
   "revision": "2026-11-28-approved-v1",
-  "status": "approved_2d_reference_3d_conversion_pending",
+  "status": "approved_2d_reference_frontal_rig_proof_available",
   "approvedImage": {
     "path": "assets/king-rico/model-sheet/approved-front-v1.png",
     "available": true,
@@ -29,7 +29,7 @@
   },
   "runtimeChanged": false,
   "productionPublished": false,
-  "method": "one_master_model_custom_rig_pre_rendered_2d",
+  "method": "one_fixed_rgba_texture_continuous_2d_mesh",
   "rejected": [
     "enlarged_head_ears_crown",
     "automatic_humanoid_rig_without_weight_review",
@@ -46,7 +46,7 @@
     "pilot_enter",
     "pilot_idle"
   ],
-  "nextStep": "Acessar demo oficial por navegador permitido e testar uma conversão da fonte aprovada; verificar rosto/silhueta antes de rig.",
+  "nextStep": "Dono avaliar acabamento liso e prova frontal 2D; depois congelar arte e preparar peças ocultas/expressões aprovadas para poses mais amplas. Não continuar rota 3D paga.",
   "colorReference": {
     "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
     "side": "right: TOQUE MAIS QUENTE",
@@ -111,5 +111,26 @@
     "hostedAttempt": "Both official HF Space config endpoints blocked by VM proxy: HTTP 403",
     "providerAccount": "No Meshy access; owner declines subscription",
     "nextStep": "Acessar demo oficial por navegador permitido e testar uma conversão da fonte aprovada; verificar rosto/silhueta antes de rig."
+  },
+  "rig2D": {
+    "path": "art-source/king-rico/rig2d/",
+    "stage": "frontal_motion_proof_not_arbitrary_pose_library",
+    "source": "assets/king-rico/model-sheet/approved-front-v1.png",
+    "sourceSha256": "4385857d4d2aac6c7981ee20ff0cb8835ad49559f38ce8e22f851ce40dfe8d4b",
+    "mesh": [
+      64,
+      68
+    ],
+    "sourceRecolored": false,
+    "sourceRegenerated": false,
+    "newHiddenPartsCreated": false,
+    "runtimeIntegrated": false,
+    "newArtOwnerApproved": false
+  },
+  "finishCandidate": {
+    "path": "art-source/king-rico/rig2d/glossy-candidate.png",
+    "sha256": "e78abaf9c6c77f721d96281ec9cb1be268cc103521c0a28e15ef56781a27d8d8",
+    "status": "awaiting_owner_review",
+    "direction": "liso, plástico brilhante, volumes limpos; sem grão, Royal Match e fw6/master como referência de material"
   }
 }

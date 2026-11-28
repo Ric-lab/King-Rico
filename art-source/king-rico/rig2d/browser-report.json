@@ -1,0 +1,19 @@
+{
+  "pixelAndMesh": {
+    "restIdentity": true,
+    "maxOpaquePixelError": 3,
+    "opaqueChannelErrors": 71,
+    "opaquePixels": 729,
+    "minTriangleArea": 5.020584996273669e-05,
+    "texture": [
+      1218,
+      1292
+    ],
+    "webglError": 0
+  },
+  "errors": [],
+  "selfContainedDemoServedLocally": true,
+  "status": "PASS",
+  "mobileOverflow": false,
+  "pauseResume": true
+}

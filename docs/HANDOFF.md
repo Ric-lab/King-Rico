@@ -1,3 +1,11 @@
+## King Rico — prova 2D e acabamento liso — Codex, 28/11/2026
+Base `78fe2eb`, preservando edição do colega em KingRico.dc.html. Dono esclareceu que busca identidade consistente em animação 2D, sem precisar de 3D. Rota 3D deixa de ser o trabalho ativo.
+- `art-source/king-rico/rig2d/`: prova funcional no navegador com UMA textura RGBA original e malha plana/pivôs/pesos fixos. Respiração, salto frontal leve, comemoração discreta e piscada por deformação; não é biblioteca de poses arbitrárias/peças ocultas/expressões desenhadas.
+- Arte aprovada intacta (hash verificado). Candidato `glossy-candidate.png`: acabamento liso/plástico brilhante pedido pelo dono, usando master atual e fw6 como referência material; em avaliação. Seletor permite comparar; não chamar nova arte de aprovada por silêncio.
+- `scripts/characters/package-king-rico-2d.py` gera HTML único com imagens embutidas; prova via HTTP local, Chromium da VM bloqueia file://. Não anunciar URL Pages atualizada. Fontes compartilhadas, nenhum deploy/runtime/main.
+- `verify-king-rico-2d.py`: repouso/UV, tolerância pequena do render (alfa/interpolação), faces não invertidas, WebGL/console, duas artes, viewport 390px, pausa/retomada. Relatório junto da prova, prints em work/, vídeo MP4 de demonstração.
+- Próximo exato: dono avaliar o acabamento e movimentos; fixar nova arte só após aceite, então preparar peças ocultas/expressões adicionais se quiser poses maiores. Não prometer fidelidade 100% por prompt ou mesmo screenshot idêntico entre GPUs.
+
 ## King Rico — procedural REJEITADO, buscar conversão gratuita — Codex, 28/11/2026
 Base `a7577a0`. Dono rejeitou a reconstrução procedural (“Mds que coisa horrorosa”); sem identidade e encaixes ruins. Arquivados fonte/render/Blend em `archive/characters/king-rico/procedural-rejected-2026-11-28/`; script histórico requer --reproduce-rejected. NÃO tratar como mestre, avanço aprovado ou base final.
 - Mestre 2D aprovado permanece idêntico. Estúdio/sockets anteriores preservados; não são personagem final.
