@@ -571,3 +571,10 @@ render/aceite de deformação. Nenhuma geração, crédito ou alteração do jog
 Decisão de produção: modelo com rig específico e render 2D; manter solução ativa
 até prova visual. PNG exato aprovado no chat ainda precisa ser recuperado;
 referência histórica preservada e identificada. Não repetir auto-rig humano.
+
+28/11/2026 — King Rico: reconstrução procedural com Blender foi REJEITADA pelo
+  dono por aparência/identidade ruins. Nenhum gasto externo, mas método não atende
+  ao personagem principal. Fontes e evidências arquivadas, não substituir mestre.
+  Dono não tem mais Meshy e recusou assinatura: pesquisas antigas de saldo/plano
+  não são autorização atual. Demos oficiais gratuitos pesquisados; acesso da VM
+  bloqueado com 403, sem geração. Ver docs/personagens/king-rico/IMAGEM-PARA-3D.md.

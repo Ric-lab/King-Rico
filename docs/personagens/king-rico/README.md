@@ -79,3 +79,14 @@ As instruções antigas de recuperar fonte ausente e esperar aceite estão super
 Malha antiga renderizada em cinza, com divergências registradas; não é modelo
 final e não tem novo rig. Próximo: reconstruir formas/acessórios sob a referência
 aprovada. O plano de exportar animações leves permanece; nenhum asset ativo mudou.
+
+## Atualização: rejeição da reconstrução e nova rota (28/11/2026)
+
+A reconstrução procedural posterior foi explicitamente REJEITADA pelo dono.
+Não há modelo/rig novo aprovado. Fonte/render/Blend rejeitados estão no arquivo
+histórico, sem aplicação no jogo. A imagem 2D aprovada continua sendo a base.
+
+Seguir [Imagem para 3D sem assinatura adicional](IMAGEM-PARA-3D.md). Dono não tem
+Meshy e não quer contratar outro serviço. Demos gratuitos encontrados, mas acesso
+real da VM bloqueado por HTTP 403; nenhuma conversão foi executada. Depende de
+acesso normal ao demo; não repetir a tentativa por primitivas.

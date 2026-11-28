@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "character": "King Rico",
   "revision": "2026-11-28-approved-v1",
-  "status": "reference_approved_model_and_rig_pending",
+  "status": "approved_2d_reference_3d_conversion_pending",
   "approvedImage": {
     "path": "assets/king-rico/model-sheet/approved-front-v1.png",
     "available": true,
@@ -34,7 +34,8 @@
     "enlarged_head_ears_crown",
     "automatic_humanoid_rig_without_weight_review",
     "new_generated_pose_as_identity_master",
-    "magenta_color_v1_and_invented_target_8846c4"
+    "magenta_color_v1_and_invented_target_8846c4",
+    "procedural_reconstruction_2026_11_28_owner_rejected"
   ],
   "plannedClips": [
     "idle",
@@ -45,7 +46,7 @@
     "pilot_enter",
     "pilot_idle"
   ],
-  "nextStep": "Reconstruir geometria compatível com a referência aprovada no estúdio cinza; malha antiga diverge e não tem acessórios. Conferir formas antes de rig.",
+  "nextStep": "Acessar demo oficial por navegador permitido e testar uma conversão da fonte aprovada; verificar rosto/silhueta antes de rig.",
   "colorReference": {
     "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
     "side": "right: TOQUE MAIS QUENTE",
@@ -94,5 +95,21 @@
       "skeletalBodyRig": false
     },
     "motionProof": "art-source/king-rico/studio/accessory-motion-proof.mp4"
+  },
+  "rejectedProceduralModel": {
+    "path": "archive/characters/king-rico/procedural-rejected-2026-11-28/rejected-model.blend",
+    "ownerRejected": true,
+    "reason": "Não preserva identidade; não usar como base final"
+  },
+  "imageTo3D": {
+    "state": "research_done_generation_not_started",
+    "budgetCharged": 0,
+    "noNewSubscription": true,
+    "source": "assets/king-rico/model-sheet/approved-front-v1.png",
+    "preferredRoute": "official_free_hosted_demo_if_available",
+    "localGPUAvailable": false,
+    "hostedAttempt": "Both official HF Space config endpoints blocked by VM proxy: HTTP 403",
+    "providerAccount": "No Meshy access; owner declines subscription",
+    "nextStep": "Acessar demo oficial por navegador permitido e testar uma conversão da fonte aprovada; verificar rosto/silhueta antes de rig."
   }
 }

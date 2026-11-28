@@ -1,3 +1,11 @@
+## King Rico — procedural REJEITADO, buscar conversão gratuita — Codex, 28/11/2026
+Base `a7577a0`. Dono rejeitou a reconstrução procedural (“Mds que coisa horrorosa”); sem identidade e encaixes ruins. Arquivados fonte/render/Blend em `archive/characters/king-rico/procedural-rejected-2026-11-28/`; script histórico requer --reproduce-rejected. NÃO tratar como mestre, avanço aprovado ou base final.
+- Mestre 2D aprovado permanece idêntico. Estúdio/sockets anteriores preservados; não são personagem final.
+- Dono NÃO tem mais Meshy e recusa custo de outra assinatura/API paga. Pesquisa atual em [IMAGEM-PARA-3D](personagens/king-rico/IMAGEM-PARA-3D.md), com fontes oficiais e teste mínimo.
+- Demos públicos oficiais encontrados: Microsoft TRELLIS.2 e Tencent Hunyuan3D-2.1 no Hugging Face. Tentativa de acessar config de ambos via rede normal da VM falhou com proxy HTTP 403; nenhuma imagem enviada/geração criada/crédito gasto. Não contornar o bloqueio. GPU local ausente: não instalar TRELLIS.2 (mínimo oficial 24GB NVIDIA).
+- Próximo passo exato: acesso normal/autorizado a um demo gratuito; uma conversão do PNG aprovado, conferir primeiro rosto/silhueta e importar GLB no estúdio. Se serviço cobrar, parar. Não fazer auto-rig/texturas ou repetir geometria procedural rejeitada.
+- Checkpoint de documentação/fontes [skip ci], sem deploy/main. Conferidos JSON/hash/links/diff e sintaxe do script arquivado. Nenhuma nova tentativa de arte ou modelo durante a pesquisa.
+
 ## Estúdio compartilhado com capa/coroa/cetro — Codex, 28/11/2026
 Base `94fbfe6`; fontes na branch compartilhada, sem dependência de uma sessão/VM exclusiva.
 - `.blend` em `art-source/king-rico/studio/`, gerador atualizado e módulo `scripts/characters/king-rico-accessories.py`: acessórios separados, sockets provisórios de cabeça/mão/ombro e controle global. Coroa e cetro são rígidos; capa tem malha/espessura e shape key de movimento secundário.

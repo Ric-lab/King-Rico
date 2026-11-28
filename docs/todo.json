@@ -25,13 +25,13 @@
     },
     {
       "id": "t-king-rico-master",
-      "title": "King Rico: vistas e modelo neutro a partir do mestre aprovado; depois rig",
+      "title": "King Rico: testar imagem para 3D gratuita preservando a identidade",
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Equipe",
       "commit": "",
       "demoUrl": "",
-      "notes": "Estúdio real pronto em art-source/king-rico/. Clay revelou malha antiga sem coroa/capa/cetro e rosto diferente. Próximo reconstruir geometria compatível com mestre aprovado, conferir formas e só então materiais/rig. Não integrar o estudo no jogo."
+      "notes": "Procedural REJEITADO. Dono sem Meshy e sem nova assinatura. Demos oficiais TRELLIS.2/Hunyuan3D encontrados; endpoints bloqueados por proxy403 na VM. Nenhuma geração executada. Próximo acesso normal a demo gratuito, uma conversão do PNG mestre e comparação rosto/silhueta antes de rig. Ver IMAGEM-PARA-3D.md."
     },
     {
       "id": "d-king-rico-model-spec",

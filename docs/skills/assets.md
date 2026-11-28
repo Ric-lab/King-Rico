@@ -43,3 +43,9 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
 - Estúdio Blender King Rico: `art-source/king-rico/` + gerador em scripts/characters.
   Clay antigo inspecionado não é o modelo novo. Arquivos Blender ficam fora de
   assets para não entrarem no build recursivo; denoising desligado nesta VM.
+
+- 28/11/2026: reconstrução procedural do King Rico rejeitada por perder identidade.
+  Esferas/tubos e rig tecnicamente válidos não constituem fidelidade artística.
+  Não repetir esse método nem apresentar o arquivo rejeitado como modelo final.
+  Próxima rota: teste imagem→3D com PNG aprovado; sem nova assinatura, Meshy ou API
+  paga (dono não tem mais acesso). Ver IMAGEM-PARA-3D na ficha do personagem.
