@@ -1,3 +1,9 @@
+## King Rico — cor A escolhida, roxinha corrigida — Codex, 28/11/2026
+Dono escolheu A da comparação (roxo mais azulado), com correção da pequena joia inferior esquerda do cetro.
+Board ABC e PNG isolado corrigido salvos em `art-source/king-rico/rig2d/`; caminhos/hash no manifesto.
+Escolha de cor A confirmada; nova imagem corrigida mostrada no chat e ainda sujeita a feedback. Não promover a aprovada toda geometria de uma nova geração por silêncio.
+PNG mestre anterior, controles do rig e jogo permanecem sem troca. Próximo: avaliar PNG corrigido antes de atualizar fonte/pivôs da prova 2D. Checkpoint [skip ci], sem deploy/main.
+
 ## King Rico — coroa menor e acabamento cartoon suave — Codex, 28/11/2026
 Dono rejeitou proposta glossy anterior: coroa grande e vale da estranheza.
 Nova arte mostrada no chat em `art-source/king-rico/rig2d/soft-cartoon-candidate.png`, hash no manifesto; ainda em avaliação.

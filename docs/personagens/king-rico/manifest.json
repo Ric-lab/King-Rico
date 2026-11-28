@@ -128,15 +128,21 @@
     "newArtOwnerApproved": false
   },
   "finishCandidate": {
-    "path": "art-source/king-rico/rig2d/soft-cartoon-candidate.png",
-    "sha256": "f77fe41f857b1d5281e1a5a711c9a1fa36e01965f842af40aac2f1fd407583a6",
-    "status": "awaiting_owner_review",
-    "direction": "Coroa menor; cartoon mais simples; reflexos suaves e olhos menos vítreos, seguindo charme do fw6."
+    "path": "art-source/king-rico/rig2d/option-a-corrected-candidate.png",
+    "sha256": "8dee27d727f51c313fc2e62a2205aa9a18c00f42fc26a75977e3e8996d74c83b",
+    "status": "A_color_selected_small_purple_gem_corrected_image_awaiting_review",
+    "description": "Opção A isolada; joia pequena inferior esquerda com mesmo material roxo das maiores. Não substitui PNG mestre nem rig automaticamente."
   },
   "previousFinishCandidate": {
     "path": "art-source/king-rico/rig2d/glossy-candidate.png",
     "sha256": "e78abaf9c6c77f721d96281ec9cb1be268cc103521c0a28e15ef56781a27d8d8",
     "status": "rejected_crown_too_large_uncanny_finish",
     "direction": "liso, plástico brilhante, volumes limpos; sem grão, Royal Match e fw6/master como referência de material"
+  },
+  "colorChoice": {
+    "approved": "A",
+    "board": "art-source/king-rico/rig2d/purple-comparison-abc.png",
+    "description": "roxo mais azulado; B e C não escolhidos",
+    "ownerFeedback": "O A mas a joia mais inferior do lado esquerdo roxo ta no tom errado kk"
   }
 }
