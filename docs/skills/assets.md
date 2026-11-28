@@ -55,3 +55,7 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
   grão e textura de pele/tecido da proposta anterior não agradaram. Nova opção
   brilhante ainda precisa de avaliação; não trocar mestre em silêncio. Rig frontal
   não revela partes ocultas: preparar artes extras para perfil/poses amplas.
+
+- King Rico glossy (28/11) rejeitado: coroa aumentou e brilho/olhos deram vale da
+  estranheza. Nova direção reduz coroa e simplifica reflexos/olhos para cartoon
+  simpático do fw6. Soft-cartoon candidato ainda aguarda avaliação; não promover.

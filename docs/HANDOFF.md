@@ -1,3 +1,10 @@
+## King Rico — coroa menor e acabamento cartoon suave — Codex, 28/11/2026
+Dono rejeitou proposta glossy anterior: coroa grande e vale da estranheza.
+Nova arte mostrada no chat em `art-source/king-rico/rig2d/soft-cartoon-candidate.png`, hash no manifesto; ainda em avaliação.
+Coroa reduzida, olhos/reflexos simplificados e acabamento suave, com fw6 como âncora de estilo. PNG mestre aprovado permanece intacto.
+Nenhuma troca de fonte no rig/demo ou no jogo; a opção glossy da prova 2D ainda é a tentativa anterior, NÃO esta nova imagem.
+Próximo: consumir feedback visual antes de trocar fonte/ajustar pivôs. Só fonte e docs [skip ci]; sem deploy/main, sem repetir testes do rig.
+
 ## King Rico — prova 2D e acabamento liso — Codex, 28/11/2026
 Base `78fe2eb`, preservando edição do colega em KingRico.dc.html. Dono esclareceu que busca identidade consistente em animação 2D, sem precisar de 3D. Rota 3D deixa de ser o trabalho ativo.
 - `art-source/king-rico/rig2d/`: prova funcional no navegador com UMA textura RGBA original e malha plana/pivôs/pesos fixos. Respiração, salto frontal leve, comemoração discreta e piscada por deformação; não é biblioteca de poses arbitrárias/peças ocultas/expressões desenhadas.
