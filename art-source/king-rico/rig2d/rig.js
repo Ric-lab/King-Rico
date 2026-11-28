@@ -26,7 +26,7 @@ for(const d of Object.values(PARTS)){d.pivot=[d.pivot[0]-.01,Math.max(0,.98*d.pi
 const transform=(x,y,p,angle,dx=0,dy=0)=>{const u=x-p[0],v=y-p[1],c=Math.cos(angle),s=Math.sin(angle);return [p[0]+u*c-v*s+dx,p[1]+u*s+v*c+dy];};
 export class KingRico2D{
  constructor(canvas){
-  this.canvas=canvas;this.mode='idle';this.amplitude=.65;this.padding=.065;this.running=false;this.time=0;this.loaded=false;this.frameCount=0;
+  this.canvas=canvas;this.mode='idle';this.amplitude=.65;this.padding=.065;this.running=false;this.time=0;this.loaded=false;this.frameCount=0;this.manual={head:0,earL:0,earR:0,armL:0,armR:0,capeL:0,capeR:0,x:0,y:0,rotation:0,scale:1};
   this.gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:false});
   if(!this.gl)throw Error('WebGL2 indisponível: use a referência estática.');
   const gl=this.gl;
@@ -59,17 +59,19 @@ export class KingRico2D{
   const a=this.amplitude,phase=t*Math.PI*2/3.6,active=mode!=='still';
   const breath=active?Math.sin(phase):0,hop=mode==='jump'?Math.max(0,Math.sin(Math.PI*(t%1.8)/1.8)):0;
   const wave=mode==='celebrate'?Math.sin(t*5)*Math.sin(Math.min(1,t)*Math.PI/2):0;
-  const blink=mode==='blink'?Math.max(0,1-Math.abs((t%.9)-.4)/.11):mode==='idle'?Math.max(0,1-Math.abs((t%4.5)-3.5)/.10):0;
-  const commands=Object.entries({head:[.006*breath,0,-.002*breath],earL:[-.010*Math.sin(phase-.5),0,0],earR:[.010*Math.sin(phase-.5),0,0],armL:[.004*breath,0,0],armR:[.005*breath+.018*wave,0,0],capeL:[-.009*Math.sin(phase-.8),0,.002*hop],capeR:[.009*Math.sin(phase-.8),0,.002*hop]});
+  const blink=0; // Closed lids need approved expression art; do not squash the eyes.
+  const animation=Object.entries({head:[.006*breath,0,-.002*breath],earL:[-.010*Math.sin(phase-.5),0,0],earR:[.010*Math.sin(phase-.5),0,0],armL:[.004*breath,0,0],armR:[.005*breath+.018*wave,0,0],capeL:[-.009*Math.sin(phase-.8),0,.002*hop],capeR:[.009*Math.sin(phase-.8),0,.002*hop]});
+  const commands=animation.map(([name,v])=>[name,[(active?v[0]*a:0)+this.manual[name]*Math.PI/180,active?v[1]*a:0,active?v[2]*a:0]]);
   for(let i=0;i<this.weights.length;i++){
    const x=this.rest[i*2],y=this.rest[i*2+1],w=this.weights[i];let px=x,py=y;
-   if(active){
-    for(const [name,values] of commands){if(w[name]===0)continue;const v=transform(x,y,PARTS[name].pivot,...values);px+=a*w[name]*(v[0]-x);py+=a*w[name]*(v[1]-y);}
+   {
+    for(const [name,values] of commands){if(w[name]===0)continue;const v=transform(x,y,PARTS[name].pivot,...values);px+=w[name]*(v[0]-x);py+=w[name]*(v[1]-y);}
     const torso=Math.exp(-(((x-.53)/.21)**4+((y-.602)/.19)**4));px+=(x-.53)*.0025*breath*torso*a;py+=(y-.70)*.0020*breath*torso*a;
     if(blink){for(const [cx,cy] of [[.4797,.2433],[.6054,.2351]]){const r=Math.hypot((x-cx)/.065,(y-cy)/.061);const ew=1-smooth(.52,1,r);py-=.92*blink*(y-cy)*ew;}}
     const lift=.047*hop*a,scale=1-.004*hop*a;px=.53+(px-.53)*scale;py=.93+(py-.93)*scale-lift;
    }
-   this.positions[i*2]=px;this.positions[i*2+1]=py;
+   const m=this.manual,angle=m.rotation*Math.PI/180,u=(px-.53)*m.scale,v=(py-.93)*m.scale;
+   this.positions[i*2]=.53+u*Math.cos(angle)-v*Math.sin(angle)+m.x;this.positions[i*2+1]=.93+u*Math.sin(angle)+v*Math.cos(angle)+m.y;
   }
   return this.positions;
  }
@@ -77,6 +79,9 @@ export class KingRico2D{
  start(){if(this.running)return;this.running=true;let previous=performance.now();const tick=now=>{if(!this.running)return;if(now-previous>=1000/30){this.time+=Math.min(.08,(now-previous)/1000);previous=now;this.draw();}this.raf=requestAnimationFrame(tick);};this.raf=requestAnimationFrame(tick);}
  stop(){this.running=false;cancelAnimationFrame(this.raf);}
  setMode(mode){if(!['still','idle','jump','celebrate','blink'].includes(mode))throw Error('Unknown motion');this.mode=mode;this.time=0;this.draw(0);}
+ validMesh(){let min=Infinity;const q=this.positions;for(let i=0;i<this.indices.length;i+=3){const a=this.indices[i]*2,b=this.indices[i+1]*2,c=this.indices[i+2]*2;min=Math.min(min,(q[b]-q[a])*(q[c+1]-q[a+1])-(q[b+1]-q[a+1])*(q[c]-q[a]));}return min>1e-8;}
+ setManual(values){const previous={...this.manual};this.manual={...previous,...values};this.pose(this.time);if(!this.validMesh()){this.manual=previous;this.draw();return false;}this.draw();return true;}
+ project(u,v){const fx=Math.max(0,Math.min(63.999,u*64)),fy=Math.max(0,Math.min(67.999,v*68)),i=Math.floor(fx),j=Math.floor(fy),tx=fx-i,ty=fy-j;const read=(x,y,k)=>this.positions[((y*65)+x)*2+k];const xy=[0,1].map(k=>(1-ty)*((1-tx)*read(i,j,k)+tx*read(i+1,j,k))+ty*((1-tx)*read(i,j+1,k)+tx*read(i+1,j+1,k)));return xy.map(x=>this.padding+(1-2*this.padding)*x);}
  pixelData(){const data=new Uint8Array(this.canvas.width*this.canvas.height*4);this.gl.readPixels(0,0,this.canvas.width,this.canvas.height,this.gl.RGBA,this.gl.UNSIGNED_BYTE,data);return data;}
  dispose(){this.stop();document.removeEventListener('visibilitychange',this.visibility);for(const b of this.buffers)this.gl.deleteBuffer(b);for(const sh of this.shaders)this.gl.deleteShader(sh);this.gl.deleteTexture(this.texture);this.gl.deleteProgram(this.program);}
 }

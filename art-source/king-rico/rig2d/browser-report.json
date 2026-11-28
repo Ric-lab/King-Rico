@@ -1,19 +1,25 @@
 {
-  "pixelAndMesh": {
+  "status": "PASS",
+  "geometry": {
     "restIdentity": true,
-    "maxOpaquePixelError": 4,
-    "opaqueChannelErrors": 221,
-    "opaquePixels": 1265,
-    "minTriangleArea": 5.018247343180349e-05,
+    "valid": true,
+    "webglError": 0,
     "texture": [
       1189,
       1323
-    ],
-    "webglError": 0
+    ]
   },
-  "errors": [],
-  "selfContainedDemoServedLocally": true,
-  "status": "PASS",
+  "keyboardControl": true,
+  "pointerDrag": true,
+  "touchDrag": true,
+  "undoRedoReset": true,
+  "pngExport": true,
+  "poseDownloadImport": true,
+  "wrongSourceRejected": true,
+  "outOfRangeRejected": true,
+  "animationPause": true,
   "mobileOverflow": false,
-  "pauseResume": true
+  "pageErrors": [],
+  "selfContainedHTML": true,
+  "builtPagesRoute": true
 }

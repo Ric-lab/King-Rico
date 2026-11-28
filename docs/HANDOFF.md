@@ -1,3 +1,11 @@
+## Editor de poses manual + rota Pages — Codex, 28/11/2026
+Base `e8df38e`; dono quer montar poses e abrir HTML no celular. Código/testes locais concluídos; push sem [skip ci] inicia publicação, CONFERIR Actions antes de declarar URL disponível.
+- Rota separada `https://ric-lab.github.io/King-Rico/king-rico-2d/`; build-preview empacota HTML completo com PNG embutido. Produção/Firebase/main intactos. Workflow existente mantém toda bateria e verifica HTTP + revisão do HTML público do editor após deploy.
+- `editor.js`: controles arrastáveis por mouse/toque, seleção e ângulo, posição/inclinação/escala do corpo, limites contra malha invertida, undo/redo/reset, PNG transparente sem pontos e JSON salvo/importável (SHA, limites, esquema, tamanho validados). Até 20 poses locais; arquivo baixado permite levar para outro aparelho.
+- Arte v2 congelada intacta. Não gera novos desenhos ou partes ocultas. Movimentos frontais leves, sem perfil/braços elevados; piscada ruim removida. Nova seleção manual é visível, não só presets automáticos.
+- Testes PASS: mouse/teclado/toque CDP, desfazer/refazer/reset, export alfa, JSON round-trip e negativos, animar/parar, viewport 390 sem overflow, zero erros JS/WebGL, repouso geométrico. Build-preview + base /King-Rico + checker de sintaxe e teste da rota final PASS. Relatório junto do editor.
+- Próximo: usuário testar URL após workflow verde; refinar controles conforme feedback. Para poses maiores, criar peças ocultas/expressões aprovadas. Não tocar no oficial nesta tarefa.
+
 ## King Rico mestre 2D v2 APROVADO — Codex, 28/11/2026
 Base `b16d48e`. Dono confirmou “Agora pronto, é esse”. Não gerar outra versão da arte.
 - Fonte exata renomeada para `art-source/king-rico/rig2d/approved-master-v2.png`, 1189×1323 RGBA; SHA-256 `a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be`. Mestre v1 preservada como histórico.

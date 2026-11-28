@@ -114,7 +114,7 @@
   },
   "rig2D": {
     "path": "art-source/king-rico/rig2d/",
-    "stage": "frontal_motion_proof_not_arbitrary_pose_library",
+    "stage": "manual_frontal_pose_editor",
     "source": "art-source/king-rico/rig2d/approved-master-v2.png",
     "sourceSha256": "a1f293d49232a87126776bc66463eae1f596dd35b312871b1ea83a1a6d0fe3be",
     "mesh": [
@@ -125,7 +125,15 @@
     "sourceRegenerated": false,
     "newHiddenPartsCreated": false,
     "runtimeIntegrated": false,
-    "newArtOwnerApproved": true
+    "newArtOwnerApproved": true,
+    "editorURL": "https://ric-lab.github.io/King-Rico/king-rico-2d/",
+    "manualControls": true,
+    "exports": [
+      "transparent PNG",
+      "validated pose JSON"
+    ],
+    "blinkEnabled": false,
+    "publication": "preview Pages workflow; verify result before claiming live"
   },
   "finishCandidate": {
     "status": "approved",

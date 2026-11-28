@@ -111,14 +111,20 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           const root = process.env.PREVIEW_URL.replace(/\/$/, '') + '/';
-          for (const file of ['circus/', 'park/', 'todo/', 'todo/todo.json', 'cloud/client.js', 'runtime/three.module.js', 'assets/symbols/sym-coin.webp']) {
+          for (const file of ['circus/', 'park/', 'todo/', 'todo/todo.json', 'king-rico-2d/', 'cloud/client.js', 'runtime/three.module.js', 'assets/symbols/sym-coin.webp']) {
             const response = await fetch(new URL(file, root), {method:'HEAD', signal:AbortSignal.timeout(20000)});
             if (!response.ok) throw Error(`${file}: HTTP ${response.status}`);
             console.log(`HEAD ${file}: ${response.status}`);
           }
+          const studio = await fetch(new URL('king-rico-2d/', root), {signal:AbortSignal.timeout(20000)});
+          const studioHTML = await studio.text();
+          if (!studio.ok || !studioHTML.includes(`name="king-rico-studio-revision" content="${process.env.GITHUB_SHA}"`))
+            throw Error('Editor de poses publicado não corresponde ao commit deste workflow.');
+          console.log('Editor de poses: HTML público do commit confirmado.');
           JS
           echo "### Prévia compartilhada" >> "$GITHUB_STEP_SUMMARY"
           echo "${PREVIEW_URL%/}/circus/" >> "$GITHUB_STEP_SUMMARY"
           echo "Jogo normal: ${PREVIEW_URL%/}/circus/?demo=off" >> "$GITHUB_STEP_SUMMARY"
           echo "Painel de tarefas: ${PREVIEW_URL%/}/todo/" >> "$GITHUB_STEP_SUMMARY"
+          echo "Editor de poses: ${PREVIEW_URL%/}/king-rico-2d/" >> "$GITHUB_STEP_SUMMARY"
           echo "Moedas fictícias; Firebase de produção e site oficial inalterados." >> "$GITHUB_STEP_SUMMARY"

@@ -43,5 +43,7 @@ await writeFile('dist/Preview/index.html','<!doctype html><meta charset="utf-8">
 await mkdir('dist/todo',{recursive:true});
 await writeFile('dist/todo/index.html',await readFile('site/todo/index.html','utf8'));
 await writeFile('dist/todo/todo.json',await readFile('docs/todo.json','utf8'));
+// Standalone source-preserving pose editor; preview only, no game code or production build change.
+execFileSync('python3',['scripts/characters/package-king-rico-2d.py','--output','dist/king-rico-2d/index.html'],{stdio:'inherit'});
 await relocatePreview('dist',process.argv.find(a=>a.startsWith('--base='))?.slice(7)||'');
 console.log('Local preview ready in dist/; use a static server on port 4178.');

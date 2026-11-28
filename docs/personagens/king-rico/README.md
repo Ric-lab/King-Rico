@@ -43,8 +43,9 @@ promete screenshots idênticos entre GPUs ou poses.
 ## Animação atual — 2D
 
 [Estúdio e instruções](../../../art-source/king-rico/rig2d/README.md): uma textura
-fixa e malha plana com UVs/pivôs/pesos. Respiração, salto leve frontal, comemoração
-discreta e piscada por deformação de prova. Mesma imagem, sem nova geração por quadro.
+fixa e malha plana com UVs/pivôs/pesos. Editor manual de cabeça, orelhas, braços/cetro e capa, com posição do corpo,
+undo/redo e export PNG/JSON. Respiração opcional; piscada deformada removida.
+Mesma imagem, sem nova geração por quadro.
 Pivôs e centros dos olhos ajustados para a v2. Capa, orelhas e braço/cetro têm
 regiões de influência; o salto transporta o personagem inteiro.
 

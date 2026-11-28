@@ -1,96 +1,76 @@
-# King Rico — prova de rig 2D frontal
+# King Rico — editor de poses frontais 2D
 
-28/11/2026. **Método atual: uma textura RGBA fixa e uma malha 2D contínua**.
-Sem modelo 3D, assinatura, geração de quadros por IA ou reconstrução do corpo.
-A tentativa procedural 3D foi rejeitada e não é usada aqui.
+Fonte aprovada: `approved-master-v2.png`, sem recoloração nem nova geração.
+**Endereço previsto no Pages: https://ric-lab.github.io/King-Rico/king-rico-2d/**.
+O workflow confirma resposta HTTP e revisão do HTML após publicar; verificar
+Actions antes de anunciar o link como atualizado. O jogo oficial não foi alterado.
 
-## Abrir
+## Usar
 
-A partir da raiz do checkout:
+- Toque numa parte/ponto do personagem e arraste. O ponto do corpo desloca o
+  personagem inteiro; cabeça, orelhas, braço/cetro e capa têm controles próprios.
+- O slider refina o ângulo. Posição/inclinação/tamanho do corpo ficam abaixo.
+- Desfazer, refazer e Original permitem experimentar sem perder a referência.
+- Baixar PNG exporta fundo transparente SEM os pontos ou a interface.
+- Salvar pose baixa JSON e guarda uma cópia neste navegador/aparelho (até 20).
+  Abrir pose salva importa JSON validado contra a arte mestre e limites atuais.
+- Ver em movimento aplica respiração leve sobre a pose. Editar pausa o movimento.
+- Teclado: Tab até o ponto e setas ajustam seu ângulo. Identificação por aria-label.
+
+O limite de deformação reduz movimentos que inverteriam a malha. Isso não é um
+rig de perfil/poses amplas: a imagem não contém partes escondidas. Para braços
+muito elevados, virar de lado e olhos fechados corretos ainda são necessárias
+peças adicionais aprovadas. **A piscada deformada foi removida**: não reativá-la
+como se fosse uma expressão pronta.
+
+## Fontes e repetibilidade
+
+`rig.js` mantém uma textura RGBA e malha plana 64×68 com UVs/pesos/pivôs fixos.
+`editor.js` acrescenta controles manuais, validação, histórico e exportação.
+O JSON usa esquema `king-rico-pose-v1` e o SHA-256 da fonte. Valores desconhecidos,
+não finitos, fora dos limites, arquivos grandes e outra versão de arte são recusados.
+
+Nenhum filtro muda a cor. A fonte é preservada byte a byte; o render pode ter
+pequenas diferenças de interpolação/alfa entre GPUs. Cores e formas não são
+regeneradas por IA ao criar uma pose. Posições mudam de forma limitada pela malha.
+
+## Rodar e testar
 
 ```sh
 python -m http.server 4182 --bind 127.0.0.1
+# Abrir http://127.0.0.1:4182/art-source/king-rico/rig2d/
 ```
 
-Abrir `http://127.0.0.1:4182/art-source/king-rico/rig2d/` em navegador com WebGL2.
-Funciona sem Blender. Chrome/Android é o alvo, mas esta tarefa testou Chromium
-na VM e viewport móvel; **não substitui teste em aparelho físico**.
+Para HTML único sem dependências externas:
 
-A fonte aprovada atual é `approved-master-v2.png`, escolhida pelo dono em
-28/11/2026: cor A azulada, cartoon suave e coroa seguindo fw6. PNG exato, hash e
-paleta na ficha canônica. O seletor oferece só mestre atual e referência anterior
-histórica; nenhuma tentativa rejeitada é usada como fonte ativa.
+```sh
+python scripts/characters/package-king-rico-2d.py
+```
 
-## O que foi implementado
-
-- Uma malha plana 64×68 com UVs fixas, pesos suaves e pivôs para cabeça, orelhas,
-  braço/cetro e duas regiões da capa. Quatro folhas e cores continuam na textura.
-- Respiração e balanço pequenos; salto frontal leve; comemoração discreta;
-  piscada por compressão local da região dos olhos. Esta última é **uma prova de
-  deformação**, não um desenho de pálpebras/expressões final aprovado.
-- Slider de amplitude, pausa/retomada, pose parada, duas fontes de arte e export
-  de configuração JSON. Movimento reduzido inicia parado. Aba oculta pausa.
-- Máximo de 30 atualizações/s, uma textura sem mipmaps, sem bibliotecas externas.
-- Sem WebGL2, mostra imagem estática e mensagem, sem quebrar o restante da página.
-
-`rig.js` é o módulo; `rigDefinition` documenta máscaras/pivôs em coordenadas
-normalizadas com Y para baixo. Todo estado é função do tempo/modo/amplitude.
-Não são peças recortadas/reinventadas: o mecanismo deforma a mesma superfície
-2D com a imagem original, evitando espaços vazios de um recorte incompleto.
-
-## Limite importante de fidelidade
-
-O arquivo PNG aprovado tem hash fixo. Em repouso a malha coincide com a UV
-original; shader só amostra a textura, sem trocar cor/material ou redesenhar.
-A imagem-fonte é preservada byte a byte. Isso **não promete pixels de tela
-idênticos entre GPUs**: interpolação e tratamento de alfa do navegador podem
-produzir pequenas diferenças. O relatório registra a comparação realizada.
-
-Movimentos naturalmente deformam a projeção 2D. Por isso esta prova limita
-amplitude: não garante perfil, braços acima da cabeça, giros, perspectiva nova ou
-salto com pernas articuladas. Para isso ainda precisamos de peças desenhadas,
-partes ocultas e expressões adicionais aprovadas, com uma biblioteca fixa.
-Não dizer que o rig está pronto para qualquer pose ou que é um Spine completo.
-
-## Validação executada
+Saída: `work/king-rico-2d-demo.html`. Abrir por HTTP evita o bloqueio file:// do
+Chromium desta VM. O Pages usa o mesmo empacotador via `build-preview.mjs`, em
+`dist/king-rico-2d/index.html`, e não inclui o editor no build de produção.
 
 ```sh
 python docs/personagens/king-rico/verify-master.py
-python scripts/characters/package-king-rico-2d.py
 python scripts/characters/verify-king-rico-2d.py
+# Após build de prévia, testar também rota no subdiretório:
+python scripts/characters/verify-king-rico-2d.py --built
 ```
 
-Último comando inicia um servidor temporário local e requer Python Playwright e Chromium em `/usr/bin/chromium`.
-Verifica repouso geométrico idêntico, comparação de cores do render (tolerância
-numérica pequena), faces não invertidas na amplitude máxima, erros WebGL/página,
-seletor atual/histórico, viewport 390 px e pausa/retomada. `browser-report.json` guarda evidências.
-Screenshots ficam em work/. Conferidos visualmente desktop e celular simulado.
-`motion-proof.mp4` mostra a arte v2 aprovada em movimento; movimento ainda é prova técnica.
+Verificações: controle por teclado/mouse/toque via CDP, desfazer/refazer/reset,
+export PNG com alfa, salvar/importar JSON, rejeitar fonte/valores inválidos,
+animação/pausa, viewport 390px, geometria neutra e erros JS/WebGL. Relatório em
+`browser-report.json`; capturas/downloads de teste em work/.
 
-## Entrega para o dono e compartilhamento
+Testado em Chromium com viewport/toque móvel emulado; ainda não é medição em
+telefone físico. Em navegador sem WebGL2, mostra referência estática e mensagem.
+A textura é de cerca de 6 MiB de texels RGBA, sem atlas de quadros ou modelo 3D.
+Loop limitado a 30 atualizações/s e pausado em aba oculta; animação é opcional.
 
-`package-king-rico-2d.py` gera `work/king-rico-2d-demo.html`, arquivo único com
-CSS/JS e os dois PNGs embutidos, sem requests externos. Pode ser servido como
-HTML normal; abrir `file://` depende da política do navegador (o Chromium desta
-VM bloqueia esse protocolo). Não anunciar link remoto atualizado: não houve deploy.
+## Compartilhamento
 
-Fontes, PNG candidato, parâmetros e relatório ficam no GitHub para Claude,
-Gemini e Codex. HTML empacotado é derivado reproduzível; não duplicar os PNGs no Git.
-Os fontes da prova ficam fora de `assets/` e não entram no build recursivo do jogo.
-Acabamento/arte v2 aprovados e congelados. Integração e otimização do export são
-uma próxima tarefa; nenhum deploy ou alteração do jogo nesta etapa.
-
-Textura 1218×1292: cerca de 6 MiB de texels RGBA na GPU (fora buffers/cópia CPU).
-Só uma textura ativa, sem atlas de dezenas de quadros. Isto é cálculo de memória,
-não medição de consumo total ou promessa de FPS em celular mediano.
-
-## Regravar a prova em vídeo
-
-```sh
-python scripts/characters/package-king-rico-2d.py
-python scripts/characters/capture-king-rico-2d.py
-ffmpeg -y -framerate 20 -i work/king-rico-2d-motion/%03d.png -vf 'scale=480:-2' -c:v libx264 -pix_fmt yuv420p -crf 22 -movflags +faststart art-source/king-rico/rig2d/motion-proof.mp4
-```
-
-O capturador inicia servidor temporário próprio. Quadros são capturas da mesma
-textura deformada no navegador, não imagens geradas por IA. `work/` é derivado.
+Claude/Gemini/Codex usam este diretório, ficha e manifesto em
+`docs/personagens/king-rico/`. O build publica só o HTML empacotado; `.blend`,
+arquivo histórico e fontes de autoria continuam fora dos assets do jogo.
+Não promover testes de pose à arte mestre nem alterar o PNG sem novo aceite.

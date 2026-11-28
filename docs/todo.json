@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-king-rico-pose-editor",
+      "title": "Editor de poses 2D: controles manuais, PNG/JSON e link Pages",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/king-rico-2d/",
+      "notes": "Implementado e testado localmente no build final. Push aciona workflow Pages; confirmar sucesso antes de usar URL. Sem alteração no oficial. Drag com toque, undo, PNG transparente e JSON salvo/importável; limites frontais."
+    },
+    {
       "id": "d-king-rico-master-v2",
       "title": "King Rico: mestre 2D v2 aprovado, fonte e paleta congeladas",
       "status": "done",

@@ -63,3 +63,10 @@ Para aproveitar o rápido, faça tamanho, posição e outros ajustes visuais em 
 sempre que possível. Atributos/estilos alterados dentro de JS continuam no
 completo: não tentar adivinhar se código é “só visual”. Meta de duração do rápido:
 menos de3 minutos; filas e indisponibilidade do GitHub podem excedê-la.
+
+## Editor de autoria 2D — rota separada (28/11/2026)
+O editor técnico de poses publica em `/King-Rico/king-rico-2d/` pelo MESMO workflow
+Pages, com HTML autossuficiente gerado só em build:preview. Esse link não substitui
+`/Preview` dos jogos. Não encaminhar o editor para Circus. Deploy confere revisão
+GITHUB_SHA do HTML servido antes de anunciar disponibilidade; produção não inclui
+esta ferramenta. Teste focado verify-king-rico-2d.py --built cobre rota e interação.
