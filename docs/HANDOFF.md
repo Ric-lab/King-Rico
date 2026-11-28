@@ -1,3 +1,11 @@
+## King Rico cetro v5 — Codex, 28/11/2026
+Referência mais recente: `assets/king-rico/model-sheet/master-scepter-nine-v5.png`; PNG exato/hash no manifesto.
+Removidas três pequenas roxas externas. Contagem visual: nove pequenas verdes em volta da central.
+Consolidado feedback intermediário: esquerda roxa, centro e oval inferior verdes, direita rosa;
+azuis em olhos/coroa/broche com corte definido; quatro folhas suaves sem caule no centro da barriga.
+Nova imagem mostrada no chat, aguardando avaliação. Não dizer que o modelo/rig foi feito ou aprovado.
+Próximo: fixar referência após feedback; depois vistas/modelo neutro. Sem deploy/main, checkpoint [skip ci].
+
 ## King Rico quatro folhas v4 — Codex, 28/11/2026
 Última referência: `assets/king-rico/model-sheet/master-four-leaves-v4.png`, PNG exato/hash no manifesto.
 Dono pediu remover caule, só quatro folhas claras e discretas. Mostrada no chat, aguardando avaliação.

@@ -1,5 +1,19 @@
 # King Rico — ficha mestre e produção de animação
 
+## Referência atual v5 — cetro com nove verdes
+
+![Cetro com nove pedrinhas verdes](../../../assets/king-rico/model-sheet/master-scepter-nine-v5.png)
+
+Nova imagem em avaliação; PNG exato e hash no manifesto. As seções seguintes são
+histórico e não substituem a regra atual: grandes roxas à esquerda, verdes central
+e inferior central, rosas à direita. EXATAMENTE nove pequenas verdes ao redor da
+central. As três pequenas roxas da extrema esquerda foram removidas; a pequena
+roxa inferior junto ao colar dourado permanece. Não restaurar a pedra azul do cetro.
+Olhos/coroa/broche continuam azuis; broche com corte definido. Marca da barriga:
+quatro folhas discretas sem caule, centralizadas na barriga. Cores e proporções
+desta geração ainda dependem de avaliação; sem rig/modelo 3D novo ou aplicação.
+
+
 ## Referência mais recente: quatro folhas v4
 
 ![Quatro folhas suaves sem caule](../../../assets/king-rico/model-sheet/master-four-leaves-v4.png)
@@ -79,7 +93,7 @@ O manifesto identifica essa diferença explicitamente.
 | Capa | Vermelha com acabamento dourado, broche azul no peito. |
 | Barriga | Quatro folhas em coração, marca tonal clara e discreta, integrada à superfície; SEM caule. |
 | Mãos/pés | Manter contagem e forma visíveis da fonte, unhas claras; vistas ocultas ainda precisam de definição, não inventar dedos adicionais. |
-| Cetro | Haste verde e ouro, gema oval central VERDE, pequenos pontos verdes. Na coluna à esquerda de quem olha, as três gemas são ROXAS. Não transformar a gema verde central em roxa. Outras gemas seguem a fonte. |
+| Cetro | Haste verde e ouro, gema oval central VERDE, pequenos pontos verdes. Na coluna à esquerda de quem olha, as três gemas são ROXAS. Não transformar a gema verde central em roxa. Regra atual completa na seção v5 acima (nove pequenas verdes e sem três roxas externas). |
 | Acabamento | Cartoon 3D polido, volumes esculpidos como os vilões, materiais distintos; sem pele gelatinosa, tecido plástico ou luzes brancas estouradas. |
 
 Não fixamos hexadecimais ou medidas milimétricas a partir de screenshot comprimido.

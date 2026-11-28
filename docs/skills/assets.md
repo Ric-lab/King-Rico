@@ -30,3 +30,5 @@ Ampliação conjunta de cabeça/orelhas/coroa foi rejeitada; vale a versão reto
   `assets/king-rico/model-sheet/approved-color-comparison.png`. Aplicação v2 aguarda avaliação.
 
 - King Rico barriga: quatro folhas suaves/claras SEM caule (pedido 28/11); marca escura foi rejeitada. Fonte mais recente no manifesto da ficha mestre.
+
+- King Rico cetro (28/11): remover três pequenas roxas da extrema esquerda; exatamente 9 pequenas verdes ao redor da central. Grandes esquerda roxas, central e oval inferior verdes, direita rosa. Ver manifesto v5.
