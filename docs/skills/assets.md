@@ -28,3 +28,5 @@ Ampliação conjunta de cabeça/orelhas/coroa foi rejeitada; vale a versão reto
 - King Rico: tentativa magenta v1 rejeitada em 28/11. Não usar #8846C4 como cor
   aprovada. Referência de cor é o personagem da direita “TOQUE MAIS QUENTE” em
   `assets/king-rico/model-sheet/approved-color-comparison.png`. Aplicação v2 aguarda avaliação.
+
+- King Rico barriga: quatro folhas suaves/claras SEM caule (pedido 28/11); marca escura foi rejeitada. Fonte mais recente no manifesto da ficha mestre.

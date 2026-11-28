@@ -1,5 +1,19 @@
 # King Rico — ficha mestre e produção de animação
 
+## Referência mais recente: quatro folhas v4
+
+![Quatro folhas suaves sem caule](../../../assets/king-rico/model-sheet/master-four-leaves-v4.png)
+
+Pedido do dono: retirar o caule e manter somente quatro folhas claras/discretas
+na barriga. PNG exato preservado; hash e dimensões no manifesto. A imagem nova
+ainda aguarda avaliação. Não usar marca escura nem voltar ao caule em outras poses.
+Reutilizar este arquivo preserva exatamente seus pixels; recriar por prompt não.
+Consistência de novas poses exige o mesmo modelo/rig/material/render, ainda a produzir.
+
+As seções abaixo são histórico. A paleta amostrada antiga é da v2; medir novamente
+a fonte congelada antes de fixar os materiais do modelo.
+
+
 ## Orelha v3 — ajuste solicitado, aguardando avaliação
 
 ![Orelha com borda mais fina](../../../assets/king-rico/model-sheet/master-ear-v3.png)
@@ -63,7 +77,7 @@ O manifesto identifica essa diferença explicitamente.
 | Tromba | Curva contínua, afunilamento gradual, sem engrossar/afinar alternadamente. Ponta curvada para cima, pequeno orifício escuro inclinado para cima e borda carnuda arredondada mais grossa, integrada à pele. Só essa borda foi engrossada no último aceite. |
 | Coroa | Ouro, joia azul frontal, pontas com esferas; tamanho anterior às ampliações rejeitadas. |
 | Capa | Vermelha com acabamento dourado, broche azul no peito. |
-| Barriga | Trevo tonal roxo de quatro folhas, integrado à superfície. |
+| Barriga | Quatro folhas em coração, marca tonal clara e discreta, integrada à superfície; SEM caule. |
 | Mãos/pés | Manter contagem e forma visíveis da fonte, unhas claras; vistas ocultas ainda precisam de definição, não inventar dedos adicionais. |
 | Cetro | Haste verde e ouro, gema oval central VERDE, pequenos pontos verdes. Na coluna à esquerda de quem olha, as três gemas são ROXAS. Não transformar a gema verde central em roxa. Outras gemas seguem a fonte. |
 | Acabamento | Cartoon 3D polido, volumes esculpidos como os vilões, materiais distintos; sem pele gelatinosa, tecido plástico ou luzes brancas estouradas. |

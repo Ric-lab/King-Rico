@@ -1,3 +1,10 @@
+## King Rico quatro folhas v4 — Codex, 28/11/2026
+Última referência: `assets/king-rico/model-sheet/master-four-leaves-v4.png`, PNG exato/hash no manifesto.
+Dono pediu remover caule, só quatro folhas claras e discretas. Mostrada no chat, aguardando avaliação.
+Nenhum rig/modelo novo ou deploy. Não prometer reprodução idêntica por geração: arquivo exato para
+2D; modelo/rig/materiais/render únicos para futuras poses. Paleta v2 é histórica.
+Próximo: avaliação desta imagem e congelamento da referência antes de modelar. Checkpoint [skip ci].
+
 ## King Rico orelha v3 — Codex, 28/11/2026
 Dono pediu borda superior da orelha fina/discreta, sem relevo tubular de chifre.
 PNG exato `assets/king-rico/model-sheet/master-ear-v3.png`, hash e dimensões no manifesto;

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "character": "King Rico",
-  "revision": "2026-11-28-ear-v3",
-  "status": "thinner_ear_candidate_awaiting_review",
+  "revision": "2026-11-28-four-leaves-v4",
+  "status": "four_leaves_candidate_awaiting_review",
   "approvedImage": {
     "path": "assets/king-rico/model-sheet/approved-front-v1.png",
     "available": false,
@@ -37,8 +37,23 @@
     "pilot_enter",
     "pilot_idle"
   ],
-  "nextStep": "Dono avaliar borda superior da orelha afinada; sem início de rig até fixar referência.",
+  "nextStep": "Dono avaliar versão com quatro folhas suaves sem caule; congelar referência antes de modelagem/rig.",
   "candidateImage": {
+    "path": "assets/king-rico/model-sheet/master-four-leaves-v4.png",
+    "sha256": "272f383f873ac20be77ebb2e3a9873f44c106720054762e459c564bd75471c29",
+    "size": [
+      1218,
+      1292
+    ],
+    "available": true,
+    "ownerApproved": false
+  },
+  "colorReference": {
+    "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
+    "side": "right: TOQUE MAIS QUENTE",
+    "meaning": "Escolha anterior do dono; guia de cor, não proporções"
+  },
+  "previousCandidateImage": {
     "path": "assets/king-rico/model-sheet/master-ear-v3.png",
     "available": true,
     "sha256": "7ae02fc7cd97d116f79f02f679976c780861a02b999795b1f9e6473a7dee4ff1",
@@ -48,20 +63,7 @@
     ],
     "ownerApproved": false
   },
-  "colorReference": {
-    "path": "assets/king-rico/model-sheet/approved-color-comparison.png",
-    "side": "right: TOQUE MAIS QUENTE",
-    "meaning": "Escolha anterior do dono; guia de cor, não proporções"
-  },
-  "previousCandidateImage": {
-    "path": "assets/king-rico/model-sheet/master-color-v2.png",
-    "available": true,
-    "sha256": "8d311cc58a76ed80a33396fc884c3dc7f17297bddc942965754d958e5b84fcef",
-    "size": [
-      1218,
-      1292
-    ],
-    "ownerApproved": false
-  },
-  "earRule": "Borda superior fina e discreta, sem tubo grosso ou aspecto de chifre; manter tamanho da orelha."
+  "earRule": "Borda superior fina e discreta, sem tubo grosso ou aspecto de chifre; manter tamanho da orelha.",
+  "bellyMarkRule": "Apenas quatro folhas em coração, sem caule; marca tonal suave, pouco contraste com a pele.",
+  "repeatability": "Exact PNG reuse verified by SHA-256. New poses require one shared model/rig/materials/render configuration; generative prompts do not guarantee identical anatomy."
 }
