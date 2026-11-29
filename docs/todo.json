@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-king-face-position",
+      "title": "Editor manual de boca e presas do King Rico",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/king-rico-2d/rosto/",
+      "notes": "Recortes fixos da primeira frontal, toque/mouse, ajustes conjuntos ou independentes, JSON/PNG e fontes compartilhadas. Confirmar workflow; dono envia posições escolhidas. Sem alterar jogo oficial."
+    },
+    {
       "id": "p-shield-gold-wheel",
       "title": "Escudo: ouro suave padronizado com a roleta",
       "status": "preview",

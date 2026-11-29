@@ -590,3 +590,11 @@ não aprovados automaticamente nem publicados no oficial.
 como referência do material dourado. Removidos reflexos brancos pontuais;
 centro ocre mais próximo da roleta. Original arquivado, fonte PNG e WebP RGBA
 512px mantidos nos caminhos ativos. Sem Meshy, custo não informado. Só prévia.
+
+29/11/2026 — Editor de posição boca/presas: uma edição GPT Image para clean
+plate da primeira frontal (remover somente presas/linha da boca e reparar pele).
+Fonte em art-source/king-rico/face-position/clean-plate.png. Runtime usa apenas
+máscaras locais dessa placa; recortes visuais e restante do personagem vêm do
+PNG original intacto. Sem geração durante uso; custo da edição não informado.
+Não é aprovação de nova mestre nem rig corporal final. Saída JSON permite
+reprodução das posições pelos três colaboradores sem outra geração.

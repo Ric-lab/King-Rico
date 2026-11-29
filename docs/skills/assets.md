@@ -85,3 +85,8 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
   presas um pouco mais altas e laterais, na maçã do rosto; não aproximá-las
   novamente da tromba/boca. Candidato e histórico em neutral-front-draft,
   sem aceite automático. Finalizar anatomia antes de produzir biblioteca.
+
+- 29/11: para posição de boca/presas, usar o editor de recortes fixos em
+  art-source/king-rico/face-position; dono ajusta e compartilha JSON com SHA.
+  Não gerar outra imagem para traduzir esses offsets. Reparo sob posição antiga
+  é local e aproximado; não chamar de rig completo/garantia de qualquer pose.

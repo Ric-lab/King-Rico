@@ -1,3 +1,10 @@
+## Editor de boca/presas: o dono posiciona manualmente — Codex, 29/11/2026
+Base bf30525. Pedido: arte frontal original com controles arrastáveis para boca e presas. Fonte PRIMEIRA frontal (rejected-tusks-v1, nome histórico preservado), não a v10; caminho/hash explícitos. Nenhuma troca no jogo/mestre.
+- Fontes em art-source/king-rico/face-position; Canvas2D com recortes fixos, pele reparada por clean plate só nas pegadas antigas; tromba fixa, presas em primeiro plano. Arrastar mouse/toque, separar presas, afastamento, números, tamanho/ângulo, undo/reset/original, zoom. JSON salva/restaura/importa com hashes/limites e copia para chat; PNG alfa sem pontos.
+- Rota autoral /king-rico-2d/rosto/ pelo build:preview; pacote autossuficiente. Link no estúdio anterior. Workflow confirma HEAD e revisão pública exata após deploy, sem mudar produção.
+- Testes focados PASS, também na rota empacotada: fonte idêntica em zero, mouse/toque/teclado, presas independentes, undo, persistência/JSON, rejeição de outra arte e PNG alfa. Build e checker de66 scripts PASS. Relatório em browser-report.json; conferir workflow antes de dizer publicado. Movimentos grandes podem precisar retoque de sombras; é estudo manual de posições, NÃO kit corporal final nem nova anatomia aprovada.
+- Próximo exato: dono ajustar e enviar JSON/valores; qualquer colega importa no MESMO editor/fontes e exporta. Não regenerar personagem para aplicar posições. Só depois de fechar anatomia continuar kit/expressões do plano.
+
 ## Neutro v10: presas quase na tromba e boca mais baixa
 Pedido MAIS RECENTE substitui afastamento lateral: quase encostar presas na tromba, deixando pequena folga; descer um pouco linha da boca. Candidato cheek-tusks-v10.png mostrado no chat, fonte/hash em neutral-front-draft. Tromba preservada. Ainda em avaliação; não aplicar ao jogo nem chamar de kit pronto. Próximo: feedback da anatomia v10 e retomada do kit após fechar base.
 

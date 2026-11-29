@@ -1,0 +1,18 @@
+{
+  "status": "position_editor_not_new_master",
+  "source": {
+    "path": "art-source/king-rico/neutral-front-draft/rejected-tusks-v1.png",
+    "sha256": "ccaa77d9a850c6c66b44e1e9177a225528b0f2575813741385b91f9a08a781d9"
+  },
+  "cleanPlate": {
+    "path": "art-source/king-rico/face-position/clean-plate.png",
+    "sha256": "18577f54e5525abaa94995ba0f4279366bfb946fb03f07744db6c00d4f8e79a7"
+  },
+  "canvas": [
+    1189,
+    1323
+  ],
+  "sourceChoice": "first frontal art, selected for manual repositioning; earlier anatomical rejection remains documented",
+  "method": "fixed source cutouts; generated skin repair limited to old attachment footprints; original trunk overlaid as occluder",
+  "schema": "king-rico-face-position-v1"
+}

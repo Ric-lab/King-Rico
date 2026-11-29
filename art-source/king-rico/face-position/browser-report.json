@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "zeroPosePixelIdentical": true,
+  "mouseAndTouch": true,
+  "keyboardPixelNudge": true,
+  "independentTusks": true,
+  "undo": true,
+  "persistence": true,
+  "jsonRoundTrip": true,
+  "wrongSourceRejected": true,
+  "transparentPNG": true,
+  "mobileOverflow": false,
+  "pageErrors": [],
+  "builtRoute": true
+}
