@@ -1,4 +1,42 @@
-# King Rico — mestre 2D aprovado v2
+# King Rico — referência violeta v3 e animação do jogo
+
+Aceite do dono em 29/11/2026: **“E é esse cara msm kk. Anima ele pro jogo”.**
+Referência atual: `art-source/king-rico/reference-violet-v3/turnaround-three-views-profile-tusk.png`.
+Substitui a direção anterior para novos derivados; arquivos antigos permanecem históricos.
+Coroa segue a prancha aprovada `reference-violet-v3/crown-turnaround-study.png`.
+Cetro: coluna esquerda roxa, centro verde, direita rosa **inclusive a menor inferior**.
+
+## Animação na branch da prévia
+
+Fontes: `art-source/king-rico/poses-v3/` (duas folhas com seis desenhos e um piloto).
+Pacote: `assets/king-rico/violet-v3/`, 13 WebPs, 512×512, aproximadamente 678 KiB juntos.
+Reprodução: `python3 scripts/characters/export-king-rico-v3.py`; manifesto registra hashes
+referência→folhas→sprites e os índices exatos. Apenas recorte/escala/empacotamento,
+sem recoloração. Derivados desenhados são para avaliação do movimento; aceite da
+referência não representa aprovação automática de cada novo desenho.
+
+`KingRico.dc.html` e `King Rico.dc.html` usam o mesmo player: poses desenhadas,
+dissolução opaca (100 ms, 35 ms nas pálpebras) e deslocamento curto suavizado.
+Repouso imóvel: duas piscadas normais e um wink, a cada 4,8 s. Giro: olhar baixo
+até a parada real dos rolos. Prêmio: alegria curta e sustentada até o fim do voo
+das moedas/especiais. Sem prêmio: lamento de 480 ms e repouso. Vilão: alerta
+mantido até a cena terminar. Nova reação substitui imediatamente a anterior;
+nenhum timer independente retorna a idle no meio de outra cena. Aba oculta pausa
+apresentação; redução de movimento mantém expressões sem deslocamento corporal.
+
+Avião: `ui/park/king-boarding.js` usa a mesma família e piloto de perfil, nos cues
+existentes de preparação, salto e entrada na cabine. Não altera saldo nem sorteios.
+Escala do herói continua 1,50 no registro externo; movimento usa camada interna.
+A imagem parada temporária foi retirada. Somente prévia; main não alterada.
+
+Verificação: `node --test tests/king-reactions.test.cjs` e
+`python3 tests/king_reactions_browser.py`; regressão do avião em
+`tests/bigwin_flight_browser.py`. A geração não promete identidade exata em qualquer
+pose: fontes aceitas e hashes são o contrato, e cada derivado passa por revisão visual.
+
+## Histórico: mestre anterior v2 (28/11/2026)
+
+# Mestre anterior v2
 
 **Aceite do dono em 28/11/2026: “Agora pronto, é esse”.**
 

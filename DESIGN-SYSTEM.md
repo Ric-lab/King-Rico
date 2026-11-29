@@ -388,3 +388,11 @@ Não gerar cada pose independentemente nem ampliar cabeça/orelhas/coroa novamen
 Balão em altura intermediária (32,5px nativos), a 8px da esquerda; moeda de 28,5px. Valor completo
 e tamanho dos dígitos mantidos. Não deslocar o mascote conforme o saldo cresce.
 Override do Circus em spin-v7.css, sem alterar o cabeçalho das outras telas.
+
+### King Rico violeta v3 — prévia, 29/11/2026
+
+Referência atual e movimentos documentados em `docs/personagens/king-rico/README.md`.
+Herói neutro, simpático, sem sorriso de prêmio no repouso; poses desenhadas em
+`assets/king-rico/violet-v3/`. Reações seguem revelação real do resultado, sem
+antecipar vilões. Registro externo mantém escala 1,50; camada interna anima sem
+sobrescrever a composição. Main não alterada por esta integração.

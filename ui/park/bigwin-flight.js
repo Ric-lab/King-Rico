@@ -1,7 +1,7 @@
 import economy from '../../cloud/prize-tier.cjs';
 // Presentation of a committed result. No RNG, wallet mutations or extra reward.
 import {BOARDING_FRAMES,boardingAsset,boardingPose,celebrationPose,createBoardingActor} from './king-boarding.js';
-const PLANE='/assets/circus/bonus-plane.webp',PILOT='/assets/king-rico/fw6/master.webp';
+const PLANE='/assets/circus/bonus-plane.webp',PILOT='/assets/king-rico/violet-v3/master.webp';
 export function flightValue(amount,bet,progress){
  const p=Math.max(0,Math.min(1,progress)),multiple=Math.max(1,amount/bet);
  return {multiple:p===1?multiple:Math.pow(multiple,p),amount:p===1?amount:Math.min(amount,bet*Math.pow(multiple,p))};

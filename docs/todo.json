@@ -25,13 +25,13 @@
     },
     {
       "id": "p-king-v2-game-poses",
-      "title": "King Rico v2: animações desenhadas no Circus e avião",
+      "title": "King Rico violeta v3: reações sincronizadas e piloto",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "29/11: planejamento de reações compartilhado em docs/personagens/king-rico/PLANO-REACOES.md. Próximo: neutro, 2 piscadas + wink, olhar baixo e transições por eventos. Nenhuma animação nova aplicada nesta etapa; amostra estática permanece."
+      "notes": "29/11: referência frontal/perfil/costas aprovada. 13 sprites leves, neutro + 2 piscadas/wink, olhar nos rolos, alegria/lamento/susto por eventos e salto/piloto no avião. Fontes, hashes e exportador compartilhados; sem reset independente cortando cena. Conferência em navegador real e regressão do voo. Somente prévia, aguardar sucesso do deploy antes de testar."
     },
     {
       "id": "p-king-rico-pose-editor",

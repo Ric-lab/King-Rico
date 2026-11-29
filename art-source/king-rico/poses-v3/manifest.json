@@ -1,0 +1,43 @@
+{
+  "reference": "art-source/king-rico/reference-violet-v3/turnaround-three-views-profile-tusk.png",
+  "referenceStatus": "owner accepted 29/11/2026: E \u00e9 esse cara msm kk",
+  "animationStatus": "derived drawings for game motion review, not independent approved masters",
+  "method": "drawn keys, fixed 512px cell registration, opaque pose dissolve; no generated runtime frames",
+  "sheets": {
+    "reactions.png": [
+      "master",
+      "blink",
+      "wink",
+      "look",
+      "happy",
+      "sad"
+    ],
+    "jump.png": [
+      "surprised",
+      "crouch2",
+      "cheerRise",
+      "cheer",
+      "cheerFall",
+      "land"
+    ]
+  },
+  "sha256": {
+    "art-source/king-rico/reference-violet-v3/turnaround-three-views-profile-tusk.png": "1d016f7dd8785527f66fba4375efb8421dea247cee5d2612952d4ec1e8e7e1e1",
+    "art-source/king-rico/poses-v3/jump.png": "a31905450357c53c736195df3692dad1c0d7669d6ec2e58acc88a5d92883c27a",
+    "art-source/king-rico/poses-v3/pilot.png": "dbe8590ef20080e3073086191e78e7b60bbcfe2183de1eec3e4900863112ed08",
+    "art-source/king-rico/poses-v3/reactions.png": "a47b2552d589222cca9b6834ffbf70026fd10466f5a71b0a09c99e033ae52d5e",
+    "assets/king-rico/violet-v3/blink.webp": "75ab5ae737ca30138fa6bb8288cb332f28c56b839465a8d10646ba022c78c479",
+    "assets/king-rico/violet-v3/cheer.webp": "9bbfb323edcd717a1977373243cb54345c2df80b945d09a6e07dec48ac5eb2cc",
+    "assets/king-rico/violet-v3/cheerFall.webp": "4a3803387980f4f74acdafb0215a3ceb17893537b4278246f54d7a223df1b682",
+    "assets/king-rico/violet-v3/cheerRise.webp": "e4591416be4fd427aa3cd10ce055d58a6a5bce389e75b931905c4f2a4a23faa4",
+    "assets/king-rico/violet-v3/crouch2.webp": "19c4aaf0a1853872e79690b8746f18bcb1b6f52a70f59d33dc784dda601c84ac",
+    "assets/king-rico/violet-v3/happy.webp": "70b51645dc188674ed1fb5cfe04203cef264e6cf09204702a738eff47b2b1a13",
+    "assets/king-rico/violet-v3/land.webp": "5ff932529a103e339dc7954966edf300a6a49102adaf3036df97d54dca2457c4",
+    "assets/king-rico/violet-v3/look.webp": "8317add1e421d173201aad66bebc6516666ef615aecc87b3157b92ef971d530e",
+    "assets/king-rico/violet-v3/master.webp": "b2ac9705894568e755f397246824be9409af3398068082bd435e187dd655085e",
+    "assets/king-rico/violet-v3/pilotSide.webp": "e9544760bafba996eb20f593f0a4ec32869d2fb1d368a079292f7f98f34ab6ee",
+    "assets/king-rico/violet-v3/sad.webp": "65173f913937cbc692b7cb898e1ebe3117a91eeb5ee8a6d8bd9296b8ca6e1e62",
+    "assets/king-rico/violet-v3/surprised.webp": "21f95b27f9d224f0e2b272a0b92b5538f94d1ec50ab719bb94b4c03803fd4da3",
+    "assets/king-rico/violet-v3/wink.webp": "70b1f8b539db08ea1c793e3858b68ca16dc7864b4ce20b2fc8a2bcc46e841ee4"
+  }
+}

@@ -145,10 +145,9 @@
 .park-pay-wheel{--pay-resource:url('/assets/wheel/wheel-symbol-v1.webp')}
 .park-pay-shield{--pay-resource:url('/assets/symbols/shield-defense-rainbow-gold-v1.webp')}
 
-/* TEMPORARY art-direction trial, preview branch only. Remove before promotion.
-   Keep original drawings/player untouched; present the candidate as a still. */
-.park-circus-stage .park-mascot [data-k="body"]{transform:translateY(-20px) scale(1.50)!important;transform-origin:50% 0!important;clip-path:inset(0 0 34% 0);background:url('/assets/king-rico/royal-violet-friendly-preview.webp') center/contain no-repeat}
-.park-circus-stage .park-mascot :is([data-f],[data-k^="coin"],[data-k="shadow"],[data-k="ring"]){visibility:hidden!important}
+/* Approved violet-v3 actor: fixed scene registration, independent inner motion.
+   The win plate masks his lower body; never hide drawn poses with a still. */
+.park-circus-stage .park-mascot [data-k="registration"]{transform:translateY(-20px) scale(1.50);transform-origin:50% 0;clip-path:inset(0 0 34% 0)}
 
 /* Slim Circus wallet: leave the enlarged King's crown clear, full-size digits. */
 .park-circus-scene .kr-hud-row .kr-hud-balance{left:8px!important;height:32.5px!important;padding:0 8px 0 33px;border-radius:17px!important}

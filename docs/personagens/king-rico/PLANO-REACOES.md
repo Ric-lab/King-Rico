@@ -1,3 +1,8 @@
+> Atualização 29/11: implementado na branch da prévia com a referência violeta v3
+> aprovada; ver README.md desta pasta. Tempos efetivos: intervalo de piscada4,8s,
+> pálpebra140ms/wink200ms, alegria720ms e hold, lamento480ms. Plano abaixo preserva
+> contexto da direção; fonte/runtime e documentação atual prevalecem.
+
 # King Rico — plano de reações integradas, 29/11/2026
 
 Planejamento solicitado pelo dono. Sem novas poses ou alteração de runtime nesta

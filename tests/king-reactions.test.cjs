@@ -1,0 +1,30 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+function actor(file){
+ const html=fs.readFileSync(file,'utf8');
+ const source=html.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)[1];
+ const context={DCLogic:class{},React:{createRef:()=>({current:null})}};
+ vm.runInNewContext(source+';globalThis.Actor=Component;',context);
+ return {html,source,actor:new context.Actor()};
+}
+const a=actor('KingRico.dc.html');
+test('both existing character consumers use the same approved-v3 player',()=>{
+ assert.equal(a.source,actor('King Rico.dc.html').source);
+ for(const match of a.html.matchAll(/src="(assets\/king-rico\/[^\"]+)"/g))assert.ok(fs.existsSync(match[1]),match[1]);
+ assert.ok(!a.source.includes('setTimeout'));
+});
+test('idle is still, with two natural blinks then a wink; spin owns gaze for any duration',()=>{
+ const q=(u,m='idle')=>a.actor.pose(u,u,m);
+ assert.equal(q(0).f,'master');assert.equal(q(4.6).f,'blink');
+ assert.equal(q(9.4).f,'blink');assert.equal(q(14.2).f,'wink');
+ for(const u of [0,1,3,15,60]){assert.equal(q(u,'root').f,'look');assert.equal(q(u).y,0);}
+ assert.equal(q(.1,'sad').f,'sad');assert.equal(q(.6,'sad').f,'master');
+ assert.equal(q(15,'surprise').f,'surprised');
+});
+test('flight uses the same v3 drawing family without loading the obsolete King',()=>{
+ const boarding=fs.readFileSync('ui/park/king-boarding.js','utf8');
+ assert.match(boarding,/assets\/king-rico\/violet-v3/);assert.doesNotMatch(boarding,/fw6|happy2/);
+ assert.ok(fs.existsSync('assets/king-rico/violet-v3/pilotSide.webp'));
+});

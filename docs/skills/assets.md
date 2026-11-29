@@ -90,3 +90,9 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
   art-source/king-rico/face-position; dono ajusta e compartilha JSON com SHA.
   Não gerar outra imagem para traduzir esses offsets. Reparo sob posição antiga
   é local e aproximado; não chamar de rig completo/garantia de qualquer pose.
+
+- 29/11: referência violeta v3 aprovada pelo dono (“E é esse cara msm kk”):
+  `reference-violet-v3/turnaround-three-views-profile-tusk.png`. Derivados animados
+  em `poses-v3/`, sprites separados em `assets/king-rico/violet-v3/`; não usar v2
+  como mestre atual. Rejeitado: afirmar joia rosa corrigida quando continuava roxa;
+  usar referência ampliada do cetro e revisar visualmente os três pontos da coluna.
