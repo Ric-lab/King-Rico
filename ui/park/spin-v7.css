@@ -144,3 +144,8 @@
 .park-pay-silhouette{display:inline-block;width:22px;height:22px;vertical-align:middle;background:#ff7a7a;mask:var(--pay-resource) center/contain no-repeat}
 .park-pay-wheel{--pay-resource:url('/assets/wheel/wheel-symbol-v1.webp')}
 .park-pay-shield{--pay-resource:url('/assets/symbols/shield-defense-rainbow-gold-v1.webp')}
+
+/* TEMPORARY art-direction trial, preview branch only. Remove before promotion.
+   Keep original drawings/player untouched; present the candidate as a still. */
+.park-circus-stage .park-mascot [data-k="body"]{transform:none!important;background:url('/assets/king-rico/royal-violet-friendly-preview.webp') center/contain no-repeat}
+.park-circus-stage .park-mascot :is([data-f],[data-k^="coin"],[data-k="shadow"],[data-k="ring"]){visibility:hidden!important}

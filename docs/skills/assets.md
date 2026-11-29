@@ -75,3 +75,8 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
 - 29/11: reflexos brancos pontuais na borda dourada do escudo rejeitados.
   Padronizar com wheel-symbol-v1: ouro contínuo e centro ocre, sem brilho
   branco extra nas quinas. Referência direta dos dois assets na edição.
+
+- 29/11: aproximar o acabamento do King Rico ao dos vilões NÃO significa copiar
+  o olhar malandro/semicerrado. Expressão vilanesca rejeitada; herói deve ter
+  olhos abertos, sobrancelhas suaves e sorriso acolhedor. Proposta simpática
+  violeta viva em avaliação, parada na prévia, sem substituir a mestre.

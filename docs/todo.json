@@ -21,7 +21,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "24 poses frontais e piloto derivados da mestre v2, player/timings mantidos. Fontes e aliases compartilhados; avaliar identidade e transições. Oficial intacto. Conferir workflow após push."
+      "notes": "29/11: avaliação estética com proposta violeta vivo e expressão simpática PARADA no mascote via override CSS temporário. Biblioteca anterior intacta. Não promover override para main; aguardar feedback do dono."
     },
     {
       "id": "p-king-rico-pose-editor",

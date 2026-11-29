@@ -1,3 +1,10 @@
+## King Rico violeta vivo — amostra PARADA na prévia — Codex, 29/11/2026
+Base 350d0f4. Dono pediu aplicar rapidamente a proposta simpática para ver o conjunto, sem produzir animações.
+- Fonte em art-source/king-rico/direction-violet-warm/friendly-candidate.png; WebP 512px em assets/king-rico/royal-violet-friendly-preview.webp, alinhado no canvas usual.
+- Override TEMPORÁRIO no fim de ui/park/spin-v7.css: mostra nova arte como fundo do body do mascote, oculta desenhos/moeda/sombra/anel, congela transformação. Biblioteca animada/master/editor preservados. Não é nova mestre aprovada.
+- Só prévia. NÃO promover esse override para main como animação final. Próximo: feedback do dono sobre estética em contexto; se rejeitar, retirar somente o bloco CSS e preservar o candidato como histórico. Se aprovar, definir biblioteca derivada antes de voltar animações.
+- Conferir workflow após push antes de anunciar URL atualizada. Oficial/Firebase intactos.
+
 ## Escudo: dourado padronizado com a roleta — Codex, 29/11/2026
 Base 9107ecd, preservando ajustes dos colegas no dado. Dono apontou reflexos brancos localizados na borda do escudo que destoavam da roleta.
 - Edição do PNG com referência direta wheel-symbol-v1: ouro contínuo, menos pontos de luz, centro ocre como na roleta. Caminhos ativos PNG/WebP mantidos; WebP RGBA 512px. Sem alteração de código, regras, layout, áudio ou fonte da roleta. Original em archive/assets/shield-gold-glints-2026-11-29/.
