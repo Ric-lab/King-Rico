@@ -162,7 +162,7 @@ Contadores de power-up: asset acima, quantidade abaixo, com respiro.
 não incluem transformações dos pais. Medir retângulo real e converter para o
 espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 
-- 29/11: biblioteca animada violeta v3 rejeitada: olhar baixo muda só olhos e
-  transições parecem trocas de desenhos mal acabadas. Dono prefere movimento
-  corporal/cabeça da versão oficial; reutilizar fw6 e player da main, não gerar
-  outra família. Pendência localizada: identificar/corrigir descontinuidade da tromba.
+- 29/11: animação v3 rejeitada por cabeça parada/só olhos; alvo continua King NOVO.
+  Oficial é referência de movimento, não autorização para trocar pelo personagem
+  antigo. Tromba falha quando olha a moeda na mão. Teste isolado solicitado: nuvem
+  do herói oculta por CSS, sem misturar troca de personagem/movimentos na entrega.

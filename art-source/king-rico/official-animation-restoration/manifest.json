@@ -1,6 +1,6 @@
 {
   "officialCommit": "99be039276ea385f7e4081b9fe08f2c59f94d6b4",
-  "status": "official drawings restored; trunk discontinuity being inspected",
+  "status": "REFERENCE ONLY, not current runtime: owner wants NEW King with the official movement; trunk issue is when looking at the coin in his hand",
   "sha256": {
     "assets/king-rico/fw6/blink.webp": "bfe57a10213096de3fad51cea7e39238373ba4b8d51489a61c255817d6d9b1d4",
     "assets/king-rico/fw6/cheer.webp": "53bdcae3dc646bbce3714c90a55e5517f417b677829d1c5760cd52eecbc219bc",

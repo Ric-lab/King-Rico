@@ -637,6 +637,7 @@ class Component extends DCLogic {
   isCeleb() { return !!(this._celebHold || (this._dances || []).length || this._cfRun); }
   syncCeleb() {
     const on = this.isCeleb();
+    if (!on && !this.state.spinning && !this._parkBigWinFlight && !this._tonyPlaying && !this._tuckerPlaying && !this._rayPlaying && ['happy','cheer'].includes(this.state.kingMood)) this.kingSet('idle');
     if (on !== !!this.state.celeb) this.setState({ celeb: on });
     if (!on && this._autoPending) { this._autoPending = false; if (this.state.auto && !this.state.spinning && !this.state.feature && !this.state.showWin) this.later(() => { if (this.state.auto && !this.isCeleb()) this.doSpin(); }, 300); }
   }
@@ -1257,10 +1258,11 @@ class Component extends DCLogic {
     });
   };
 
-  kingSet(m) { this.setState({ kingMood: m, kingKey: Date.now() }); }
+  kingSet(m) { this.setState({ kingMood: m, kingKey: (this.state.kingKey || 0) + 1 }); }
   payout(res, bet, trigger) {
-    { const w = res.win; this._dry = w > 0 || res.peach.length ? 0 : (this._dry || 0) + 1;
-      this.kingSet(w >= bet ? 'cheer' : w > 0 ? 'happy' : res.peach.length ? 'surprise' : this._dry >= 4 ? 'sad' : 'idle'); this.later(() => { if (!this.state.spinning) this.kingSet('idle'); }, w > 0 ? 3400 : 2200); }
+    // Reveal the emotion only after the last reel. No stale idle timeout.
+    const hasSpecial = !!(res.peach.length || this._cloudSpin?.outcome?.cedarLines?.length || this._cloudSpin?.outcome?.royal);
+    this.kingSet(res.win >= bet * 20 ? 'cheer' : res.win > 0 || hasSpecial ? 'happy' : 'sad');
     const big = res.win >= bet * 20, fr = this.state.free, got = res.peach.length;
     const tot = (this.state.peaches || 0) + got, pc = Math.min(PEACH_GOAL, tot), peach = pc >= PEACH_GOAL;
     const v6 = (this._cloudSpin?.outcome?.slotVersion || globalThis.KingRicoCloud?.slotVersion) >= 6;
@@ -1728,7 +1730,7 @@ class Component extends DCLogic {
       this.hap(res.full ? 'jackpot' : big ? 'winBig' : res.win>=bet?'winMid':'win');
     }
     this.lightsLevel(false); this.later(() => this.lightsFlash(big), 120);
-    this.kingSet(res.win>=bet?'cheer':'happy');
+    this.kingSet(res.win>=bet*20?'cheer':'happy');
     const lbls = this.lineLabels(res, bet, grid);
     const after = () => {
       this._celebHold = true; this.syncCeleb();

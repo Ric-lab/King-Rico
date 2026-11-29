@@ -1,24 +1,3 @@
-# Estado atual: restauração das animações oficiais — 29/11/2026
-
-Dono rejeitou as animações violeta v3 e pediu as da versão oficial, corrigindo
-somente a tromba que desalinha em um momento. Referência operacional restaurada:
-main `99be039`, players KingRico/King Rico, `assets/king-rico/fw6/` e piloto oficial.
-A referência artística violeta continua guardada; sua aprovação não é aceite das
-animações derivadas. Não reativar v3 automaticamente.
-
-Fontes e hashes oficiais em `art-source/king-rico/official-animation-restoration/manifest.json`.
-O wrapper de registro conserva o tamanho/posição atuais da prévia; movimentos,
-poses, moeda na mão, olhar de cabeça baixa e embarque voltam ao oficial.
-Nenhum quadro da tromba foi alterado sem identificar o defeito. Pergunta pendente
-ao dono: em qual momento ocorre (olhar os rolos, moeda na mão ou comemoração)?
-Restauração conferida localmente, checkpoint de fontes sem publicação remota.
-
-Testes focados: `node tests/king-reactions.test.cjs` confere hashes dos desenhos
-oficiais e sequência de poses; `python3 tests/king_reactions_browser.py` confere
-os desenhos realmente renderizados e o giro no navegador. Não altera pagamentos.
-
-## Histórico da tentativa v3 (animação rejeitada)
-
 # King Rico — referência violeta v3 e animação do jogo
 
 Aceite do dono em 29/11/2026: **“E é esse cara msm kk. Anima ele pro jogo”.**
