@@ -1,3 +1,9 @@
+## Prévia: saldo por link `?saldo=` — Antigravity/Gemini, 28/11/2026
+Pedido do dono: saldo 999.999.999,99 na prévia. A carteira da prévia é local (localStorage), então foi criado
+`/Preview?saldo=999999999.99` (aceita `999.999.999,99`): aplica uma vez por carregamento e persiste. `/Preview` agora repassa
+a query para o Circus. Arquivos: `prototypes/circus-preview/{browser-wallet,model}.mjs`, `scripts/build-preview.mjs`, `docs/PARQUE.md`.
+Conferido local: aplica e persiste após recarregar sem parâmetro. Sem efeito em produção/Firestore/matemática. Main intacta.
+
 ## Saldo: altura intermediária — Codex, 29/11/2026
 Base 9ef15c2. Dono achou 29px fino demais: altura passa para 32,5px (meio entre 29 e 36); moeda 28,5px. Mantidos left 4px, texto e posições da tela. Só CSS na prévia; conferir publicação. Próximo: dono avaliar proporção. Oficial intacto.
 

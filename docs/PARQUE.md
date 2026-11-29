@@ -224,6 +224,9 @@ Esta revisão está somente na prévia: a auditoria em ECONOMIA.md encontrou
 retorno elevado e precisa orientar o balanceamento antes de levar à produção.
 A conta começa com zero
 ingressos; nenhum saldo ou ingresso da prévia local é importado.
+Na prévia local (carteira do navegador, começa em 5.000), `/Preview?saldo=999999999.99`
+(ou `999.999.999,99`) define o saldo daquele aparelho uma vez; ele fica salvo depois.
+Só existe em `prototypes/circus-preview/`; produção e Firestore não leem esse parâmetro.
 
 Na prévia, cada ingresso toca uma única nota ao incrementar o contador:
 dó (523,25 Hz), mi (659,25 Hz) e sol (783,99 Hz), formando uma frase de três notas distintas de um acorde maior. Uma voz

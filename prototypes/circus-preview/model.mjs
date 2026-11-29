@@ -29,7 +29,7 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
  function exportState(){return {records:[...records],park,barSpins:park._barSpins||0,tuckerSeeded};}
  const once=new Map(saved.once||[]);
  async function run(data){
-  if(!records.has(ref)){await call({action:'bootstrap',requestId:randomUUID()});const p=records.get(ref);p.balanceUnits=500000;p.settings={...p.settings,clownBetIdx:4,penaltyBetIdx:4,flyingBetIdx:4,fingoBetIdx:4,bounceBetIdx:4};}
+  if(!records.has(ref)){await call({action:'bootstrap',requestId:randomUUID()});const p=records.get(ref);p.balanceUnits=saved.initialBalanceUnits??500000;p.settings={...p.settings,clownBetIdx:4,penaltyBetIdx:4,flyingBetIdx:4,fingoBetIdx:4,bounceBetIdx:4};}
   const current=records.get(ref);current.settings.fingoBetIdx=4;
   // A paid round from the first prototype becomes one prepaid original-style round.
   if(['state','fingo'].includes(data.action)&&park.fingo&&!park.fingo.done&&!current.fingoRound&&park.passes.fingo?.started){park.passes.fingo.prepaid=true;park.fingo=null;}

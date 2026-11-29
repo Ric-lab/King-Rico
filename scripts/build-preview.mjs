@@ -39,7 +39,7 @@ for(const route of [...routes,{path:'/home',file:'Fortune Circus.dc.html'}]){
 }
 // Link ÚNICO de teste do dono: /Preview (sempre o Circus, sempre a versão mais nova, sem ?v=).
 await mkdir('dist/Preview',{recursive:true});
-await writeFile('dist/Preview/index.html','<!doctype html><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-store"><title>Prévia</title><script>location.replace('+JSON.stringify('/'+encodeURIComponent('Fortune Circus.dc.html'))+'+"?fresh="+Date.now()+location.hash)</script>');
+await writeFile('dist/Preview/index.html','<!doctype html><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-store"><title>Prévia</title><script>location.replace('+JSON.stringify('/'+encodeURIComponent('Fortune Circus.dc.html'))+'+"?fresh="+Date.now()+location.search.replace(/^\\?/,"&")+location.hash)</script>');
 await mkdir('dist/todo',{recursive:true});
 await writeFile('dist/todo/index.html',await readFile('site/todo/index.html','utf8'));
 await writeFile('dist/todo/todo.json',await readFile('docs/todo.json','utf8'));
