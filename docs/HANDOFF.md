@@ -1,3 +1,6 @@
+## Referências violeta v3: laterais/costas e coroa de 5 pontas
+Frente com pose/presas v8 e cores corrigidas aceita; fonte front.png em art-source/king-rico/reference-violet-v3. Dono disse que laterais/costas estão corretas, exceto coroa: 5 pontas ao total, 3 na frente e 2 atrás. turnaround.png mostra correção só na coroa traseira; original preservado como turnaround-rear-crown-v1.png, hashes no manifesto. Correção final de coroa ainda sujeita ao feedback, sem aplicar ao jogo/editor. Próximo: consumir feedback e usar essas referências para continuar kit fixo, não gerar novamente personagem por pose.
+
 ## Editor de boca/presas: o dono posiciona manualmente — Codex, 29/11/2026
 Base bf30525. Pedido: arte frontal original com controles arrastáveis para boca e presas. Fonte PRIMEIRA frontal (rejected-tusks-v1, nome histórico preservado), não a v10; caminho/hash explícitos. Nenhuma troca no jogo/mestre.
 - Fontes em art-source/king-rico/face-position; Canvas2D com recortes fixos, pele reparada por clean plate só nas pegadas antigas; tromba fixa, presas em primeiro plano. Arrastar mouse/toque, separar presas, afastamento, números, tamanho/ângulo, undo/reset/original, zoom. JSON salva/restaura/importa com hashes/limites e copia para chat; PNG alfa sem pontos.
