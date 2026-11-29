@@ -1,3 +1,6 @@
+## Correção do dono: curva FRONTAL é das presas, não da tromba — v8
+Dono corrigiu a própria mensagem: tromba anterior (v6, curva para o lado) estava certa. Não centralizar tromba como v7. Presas devem ser CURVAS vistas de frente e cada uma poucos pixels mais para fora. cheek-tusks-v8.png usa v6 como referência; candidata mostrada, em avaliação. Fonte/hash no neutral-front-draft. Nenhuma troca no jogo. Próximo: feedback desta anatomia antes de retomar kit fixo pendente.
+
 ## Neutro: simetria das presas e tromba frontal (v7) — Codex, 29/11/2026
 Dono percebeu presa direita mais próxima da tromba e esclareceu: tromba curvada, mas VISTA DE FRENTE. Candidato cheek-tusks-v7.png com presas alinhadas e ponta da tromba centralizada em perspectiva frontal; fonte/hash compartilhados em neutral-front-draft. Em avaliação, não aprovado/aplicado. Próximo: feedback da anatomia; só após fechar base continuar kit fixo, ainda pendente.
 
