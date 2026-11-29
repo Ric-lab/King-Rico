@@ -1,3 +1,6 @@
+## Estudo de coroa: frente, perfil e costas
+Após rejeição das coroas aplicadas, dono pediu resolver só o objeto. Prancha `art-source/king-rico/reference-violet-v3/crown-turnaround-study.png`, baseada na frontal `front.png`, exibida e aguardando avaliação. Nenhuma aplicação no personagem/jogo. Próximo: consumir feedback da prancha; não tratar versões anteriores como geometria aprovada.
+
 ## Coroa traseira aplicada ao turnaround
 Dono aprovou o estudo isolado `crown-rear-study.png` e pediu colocá-lo na cabeça. `art-source/king-rico/reference-violet-v3/turnaround.png` atualizado e exibido; composição aguardando avaliação. Anterior preservado como `turnaround-rear-crown-v3.png`. Nenhuma alteração no jogo. Próximo: consumir feedback do turnaround e continuar o kit de partes fixas.
 
