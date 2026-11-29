@@ -1,3 +1,6 @@
+## Consistência das joias do cetro
+Dono apontou joia inferior da coluna rosa indevidamente roxa. Regra no manifesto: coluna esquerda toda roxa, centro verde, direita toda rosa inclusive menor inferior. Nova tentativa localizada exibida em `reference-violet-v3/turnaround-front-profile-back.png`; conferir em ampliação antes de aprovar, sem presumir fidelidade automática do gerador. Original preservado com sufixo before-pink-fix. Nenhuma mudança no jogo.
+
 ## King Rico: frente, perfil e costas
 Dono aprovou a prancha de coroa `crown-turnaround-study.png`. Gerada e exibida `art-source/king-rico/reference-violet-v3/turnaround-front-profile-back.png` usando frente, corpos laterais/traseiro e coroa como referências. A nova composição ainda aguarda avaliação; conferir detalhes da coroa e paleta antes de congelar como modelo. Nenhuma aplicação no jogo. Próximo: consumir feedback das três vistas.
 

@@ -15,7 +15,7 @@
     "turnaround-rear-crown-v2.png": "d77f6d343981b23909972c3f0aa8e8a1b5d590e5894c45753bb46cc3f748b443",
     "turnaround-rear-crown-v3.png": "ff453b33a176d7537c7535d97da3db39b82f53b40e5b8ab75fcaeb9947ea928f",
     "turnaround.png": "fa94077f6f096f128e5cb59f30af26b68757e19f948b89dd042a3e24b701cdb5",
-    "turnaround-front-profile-back.png": "cf9ca1bc555dc12931625ff0bcb73f971948c6e70ca488a269f378c6a855d0e3"
+    "turnaround-front-profile-back.png": "659cd913ee138a77f3608d060fa1bfa076449b35c8db07a3f6fcc3460e1c5361"
   },
   "crown_reference": {
     "file": "crown-turnaround-study.png",
@@ -23,6 +23,7 @@
   },
   "three_views": {
     "file": "turnaround-front-profile-back.png",
-    "status": "front profile back sheet shown for owner review; generated details require visual review"
-  }
+    "status": "pink lower-right jewel correction generated, pending review at enlarged scepter scale"
+  },
+  "scepter_gem_rule": "LEFT column all purple, CENTER all green, RIGHT column all pink INCLUDING lowest small jewel; never change hue family between views"
 }
