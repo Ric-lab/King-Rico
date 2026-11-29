@@ -1,3 +1,6 @@
+## Coroa traseira aplicada ao turnaround
+Dono aprovou o estudo isolado `crown-rear-study.png` e pediu colocá-lo na cabeça. `art-source/king-rico/reference-violet-v3/turnaround.png` atualizado e exibido; composição aguardando avaliação. Anterior preservado como `turnaround-rear-crown-v3.png`. Nenhuma alteração no jogo. Próximo: consumir feedback do turnaround e continuar o kit de partes fixas.
+
 ## Estudo isolado da coroa traseira
 Dono rejeitou novamente a coroa no turnaround. `art-source/king-rico/reference-violet-v3/crown-rear-study.png` mostra apenas a coroa: duas pontas próximas e três do arco distante, cinco ao total. Exibido para avaliação, ainda não aprovado nem aplicado. Próximo: consumir feedback antes de atualizar o turnaround.
 

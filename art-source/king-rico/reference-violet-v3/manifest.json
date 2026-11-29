@@ -5,13 +5,15 @@
   },
   "turnaround": {
     "file": "turnaround.png",
-    "status": "rear crown spacing revision shown; pending owner review, not approved geometry"
+    "status": "approved isolated rear crown applied to back view; composite shown pending owner review"
   },
   "crown": "5 points total: 3 front arc, 2 rear arc; no front sapphire on rear band",
   "sha256": {
+    "crown-rear-study.png": "4dfe384abd8c44765b0edc2a2dda0d4a67d7d92223f44ca6eb71714a791f2f18",
     "front.png": "6b748d22de6778a8f92cda37f4886f91540c3ceb75ba93ae982d3d2f7b1be966",
     "turnaround-rear-crown-v1.png": "e19f0c6d0fb6887353a1fc34110008dd5bd61bcd77e75dc22e178ad807a14f04",
     "turnaround-rear-crown-v2.png": "d77f6d343981b23909972c3f0aa8e8a1b5d590e5894c45753bb46cc3f748b443",
-    "turnaround.png": "ff453b33a176d7537c7535d97da3db39b82f53b40e5b8ab75fcaeb9947ea928f"
+    "turnaround-rear-crown-v3.png": "ff453b33a176d7537c7535d97da3db39b82f53b40e5b8ab75fcaeb9947ea928f",
+    "turnaround.png": "fa94077f6f096f128e5cb59f30af26b68757e19f948b89dd042a3e24b701cdb5"
   }
 }
