@@ -1,3 +1,6 @@
+## King Rico: frente, perfil e costas
+Dono aprovou a prancha de coroa `crown-turnaround-study.png`. Gerada e exibida `art-source/king-rico/reference-violet-v3/turnaround-front-profile-back.png` usando frente, corpos laterais/traseiro e coroa como referências. A nova composição ainda aguarda avaliação; conferir detalhes da coroa e paleta antes de congelar como modelo. Nenhuma aplicação no jogo. Próximo: consumir feedback das três vistas.
+
 ## Estudo de coroa: frente, perfil e costas
 Após rejeição das coroas aplicadas, dono pediu resolver só o objeto. Prancha `art-source/king-rico/reference-violet-v3/crown-turnaround-study.png`, baseada na frontal `front.png`, exibida e aguardando avaliação. Nenhuma aplicação no personagem/jogo. Próximo: consumir feedback da prancha; não tratar versões anteriores como geometria aprovada.
 
