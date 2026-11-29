@@ -1,3 +1,6 @@
+## Joia rosa inferior corrigida e conferida
+Gerado primeiro cetro ampliado correto (`reference-violet-v3/scepter-gems-color-reference.png`) e usado como referência na geração das três vistas (`turnaround-front-profile-back.png`). Conferência ampliada: inferior direita rosa na frente e costas; esquerda segue roxa. RGB de controle: frente rosa (219,16,181), costas rosa (221,21,130), frente roxa (175,21,215). Sem edição manual de pixels. Composição mostrada, ainda sujeita à aprovação do dono; sem alteração no jogo. Próximo: consumir feedback e congelar referências aceitas para kit fixo.
+
 ## Consistência das joias do cetro
 Dono apontou joia inferior da coluna rosa indevidamente roxa. Regra no manifesto: coluna esquerda toda roxa, centro verde, direita toda rosa inclusive menor inferior. Nova tentativa localizada exibida em `reference-violet-v3/turnaround-front-profile-back.png`; conferir em ampliação antes de aprovar, sem presumir fidelidade automática do gerador. Original preservado com sufixo before-pink-fix. Nenhuma mudança no jogo.
 
