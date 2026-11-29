@@ -161,3 +161,8 @@ Contadores de power-up: asset acima, quantidade abaixo, com respiro.
 -24/11: pulso fora do gabinete após layout mudar. left/top de getComputedStyle
 não incluem transformações dos pais. Medir retângulo real e converter para o
 espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
+
+- 29/11: biblioteca animada violeta v3 rejeitada: olhar baixo muda só olhos e
+  transições parecem trocas de desenhos mal acabadas. Dono prefere movimento
+  corporal/cabeça da versão oficial; reutilizar fw6 e player da main, não gerar
+  outra família. Pendência localizada: identificar/corrigir descontinuidade da tromba.

@@ -396,3 +396,7 @@ Herói neutro, simpático, sem sorriso de prêmio no repouso; poses desenhadas e
 `assets/king-rico/violet-v3/`. Reações seguem revelação real do resultado, sem
 antecipar vilões. Registro externo mantém escala 1,50; camada interna anima sem
 sobrescrever a composição. Main não alterada por esta integração.
+
+Atualização de 29/11 após avaliação: animação violeta v3 rejeitada; restauração
+do player/desenhos oficiais fw6 em checkpoint local, preservando a composição
+ampliada. Ver ficha do personagem. Não tratar a biblioteca v3 como animação aprovada.

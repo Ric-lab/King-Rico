@@ -1,3 +1,12 @@
+## Retomar animações oficiais; localizar tromba — 29/11/2026
+Pedido atual: “Pega as animações anteriores tipo a que esta sendo usada na versão oficial só arruma a tromba que uma hora desalinha”. V3 animada rejeitada: só olhos movem ao olhar baixo, dono prefere movimento da cabeça anterior.
+- Última prévia puxada2875573 (mudança do colega em games/villain-dice/roll.mjs preservada), main99be039 consultada como fonte oficial.
+- Restaurados exatamente os43 desenhos fw6 e piloto de main; players KingRico/King Rico e embarque oficiais. Revertidas apenas minhas mudanças de reação em Fortune Circus do9a4bcc9, mantendo restante da branch. Escala1,50 e composição da prévia continuam via wrapper de registro; imagem parada de teste não reativada. Desenhos/fontes v3 e v2 guardados, sem nova geração de arte.
+- Hashes da origem em art-source/king-rico/official-animation-restoration/manifest.json. Teste dos hashes/sequências3/3 PASS; build PASS; navegador real PASS com hope→look, movimento original da cabeça e ciclo completo de moeda. Prints locais work/king-official-{hope,look,idle}.png.
+- NÃO dizer tromba corrigida: quadros de repouso e olhar inspecionados, sem localizar defeito inequívoco. Pergunta enviada ao dono: em qual momento desalinha (olhar os rolos / moeda na mão / comemorar). Ainda sem resposta. Nenhuma pedra/tronco/rosto regenerado especulativamente.
+- Checkpoint de fontes compartilhadas, SEM deploy: Preview público ainda é9a4bcc9 (v3 rejeitada), oficial intacto. Não anunciar URL atualizada. Painel fonte atualizado; mudança visível no painel público depende do próximo deploy.
+- Próximo passo exato: consumir resposta do dono sobre o momento da tromba; reproduzir nessa sequência oficial, corrigir só o quadro/transição identificado, ajustar exceção/hash do manifesto explicitamente e conferir no mesmo navegador. Publicar o lote de restauração+correção na prévia em um único push sem skipci, esperar workflow antes de mandar link. Não reintroduzir novos movimentos/cores nem publicar em main sem pedido.
+
 ## King Rico violeta v3 animado no jogo — 29/11/2026
 Código de animação: commit9a4bcc9. Aceite do dono: “E é esse cara msm kk. Anima ele pro jogo”, sobre `reference-violet-v3/turnaround-three-views-profile-tusk.png`. Derivados para avaliar movimento; main permanece intacta.
 - Feito: 12 poses frontais + piloto de perfil, fontes `art-source/king-rico/poses-v3/`, sprites512 em `assets/king-rico/violet-v3/` (~678KiB total), exportador reproduzível e hashes referência→folhas→WebP. Sem sobrescrever fw6/v2.
