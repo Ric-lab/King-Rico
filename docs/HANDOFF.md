@@ -1,3 +1,6 @@
+## Estudo isolado da coroa traseira
+Dono rejeitou novamente a coroa no turnaround. `art-source/king-rico/reference-violet-v3/crown-rear-study.png` mostra apenas a coroa: duas pontas próximas e três do arco distante, cinco ao total. Exibido para avaliação, ainda não aprovado nem aplicado. Próximo: consumir feedback antes de atualizar o turnaround.
+
 ## Coroa traseira: revisão de espaçamento pendente
 Nova imagem em `art-source/king-rico/reference-violet-v3/turnaround.png`; anterior preservada como `turnaround-rear-crown-v2.png`. Dono rejeitou duas pontas muito separadas e três agrupadas. Nova tentativa exibida, ainda sem aprovação; conferir leitura de 2 pontas traseiras e 3 dianteiras antes de congelar geometria. Nenhuma alteração no jogo. Próximo passo: consumir feedback da arte.
 
