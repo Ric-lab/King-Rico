@@ -1,3 +1,8 @@
+## King Rico: mais presença acima da máquina — Codex, 29/11/2026
+Base 3b5b6ab. Dono pediu aumentar a proposta parada, usando Fortune Tiger como referência de presença.
+- Só CSS no override temporário: escala 1,55x, origem superior explícita e deslocamento -20px; recorte inferior fica atrás do mostrador. Saldo, máquina, botão e nuvem não foram reposicionados. Fonte/mestre e biblioteca animada intactas.
+- Conferência móvel 390/320; publicar só na prévia e confirmar Actions. Próximo: dono avaliar proporção; continua amostra estática, NÃO promover esse override para main.
+
 ## King Rico violeta vivo — amostra PARADA na prévia — Codex, 29/11/2026
 Base 350d0f4. Dono pediu aplicar rapidamente a proposta simpática para ver o conjunto, sem produzir animações.
 - Fonte em art-source/king-rico/direction-violet-warm/friendly-candidate.png; WebP 512px em assets/king-rico/royal-violet-friendly-preview.webp, alinhado no canvas usual.

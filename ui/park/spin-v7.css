@@ -147,5 +147,5 @@
 
 /* TEMPORARY art-direction trial, preview branch only. Remove before promotion.
    Keep original drawings/player untouched; present the candidate as a still. */
-.park-circus-stage .park-mascot [data-k="body"]{transform:none!important;background:url('/assets/king-rico/royal-violet-friendly-preview.webp') center/contain no-repeat}
+.park-circus-stage .park-mascot [data-k="body"]{transform:translateY(-20px) scale(1.55)!important;transform-origin:50% 0!important;clip-path:inset(0 0 34% 0);background:url('/assets/king-rico/royal-violet-friendly-preview.webp') center/contain no-repeat}
 .park-circus-stage .park-mascot :is([data-f],[data-k^="coin"],[data-k="shadow"],[data-k="ring"]){visibility:hidden!important}
