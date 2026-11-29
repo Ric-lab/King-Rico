@@ -1,3 +1,10 @@
+## King Rico: neutro frontal em revisão anatômica — Codex, 29/11/2026
+Objetivo ativo do dono: preparar kit de peças fixas/cores/posições para Claude e Gemini continuarem sem redesenho a cada pose. A pose neutra precisava ser definida primeiro.
+- Primeira frente rejeitada: posição/encaixe das presas. v2 aproximou presas da boca, mas dono corrigiu: devem ficar MAIS ALTAS e MAIS PARA FORA, na maçã do rosto. v3 mostrada no chat em art-source/king-rico/neutral-front-draft/cheek-tusks-v3.png; versões anteriores e hashes preservados.
+- v3 é candidata EM AVALIAÇÃO, não mestre aprovada. Não substituir approved-master-v2, editor ou arte atualmente no jogo por silêncio. Nenhuma alteração de runtime/publicação.
+- Etapa de produção de expressões foi interrompida pelo dono enquanto ajustava presas; chamadas de blink/watch abortadas não geraram arquivos locais. Não anunciar olhos/pálpebras/bocas/kit prontos: ainda NÃO estão preparados.
+- Próximo exato: consumir feedback do encaixe v3; manter posição neutra frontal/pequeno sorriso. Quando a anatomia estiver resolvida, preparar máscaras/peças fixas de corpo/capa/coroa/cetro/face e demonstrar montagem neutra reprodutível; só então variantes de olhos/bocas e animações do PLANO-REACOES. Fidelidade por reutilização de fontes fixas, nunca prometer 100% por novas gerações.
+
 ## King Rico: plano de reações ligadas ao jogo — Codex, 29/11/2026
 Base 2e162d3. Dono pediu pensar nos tempos antes de produzir animações. Plano em docs/personagens/king-rico/PLANO-REACOES.md: repouso com 2 piscadas + wink, olhar para rolos durante giro, alegria proporcional, lamento breve, susto de vilão e continuidade no avião.
 - Inspecionados gatilhos reais e tempos atuais: retorno idle independente 2200/3400ms pode concorrer com nova reação; avião usa 1500ms aproximação +1100ms embarque. Plano propõe controle único e cancelamento por rodada/cena, dirigido por eventos visíveis.

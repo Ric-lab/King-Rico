@@ -1,0 +1,12 @@
+{
+  "status": "visual_review_not_approved",
+  "current": "cheek-tusks-v3.png",
+  "purpose": "neutral frontal source for future fixed-part kit; not integrated",
+  "source": "art-source/king-rico/direction-violet-warm/friendly-candidate.png",
+  "revisionNotes": "v1 tusks wrong attachment; v2 too low/inward; v3 raised and moved toward outer apples of cheeks at owner request",
+  "files": {
+    "cheek-tusks-v3.png": "20af593b389cfea0d1ddf0b3eb9d4d681b261090459c96a65e22690b0905e0c9",
+    "rejected-tusks-v1.png": "ccaa77d9a850c6c66b44e1e9177a225528b0f2575813741385b91f9a08a781d9",
+    "rejected-tusks-v2.png": "ae7058b9651abf2afba8ce34467f33d7af6be7fb17e3618509906a8b36a79ed4"
+  }
+}

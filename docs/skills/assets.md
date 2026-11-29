@@ -80,3 +80,8 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
   o olhar malandro/semicerrado. Expressão vilanesca rejeitada; herói deve ter
   olhos abertos, sobrancelhas suaves e sorriso acolhedor. Proposta simpática
   violeta viva em avaliação, parada na prévia, sem substituir a mestre.
+
+- 29/11: neutro frontal do King Rico teve presas mal encaixadas. Pedido atual:
+  presas um pouco mais altas e laterais, na maçã do rosto; não aproximá-las
+  novamente da tromba/boca. Candidato e histórico em neutral-front-draft,
+  sem aceite automático. Finalizar anatomia antes de produzir biblioteca.
