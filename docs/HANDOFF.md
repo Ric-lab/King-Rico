@@ -1,3 +1,6 @@
+## Neutro: encaixe lateral das presas v9 — Codex, 29/11/2026
+Dono pediu mover mais para o lado o ENCAIXE das presas. Candidato cheek-tusks-v9.png deriva de v8 com raízes mais laterais; tromba anterior curva para o lado preservada. Fonte/hash no neutral-front-draft; em avaliação, não aplicado/aprovado. Kit fixo segue pendente de fechar anatomia. Próximo: feedback do encaixe v9.
+
 ## Correção do dono: curva FRONTAL é das presas, não da tromba — v8
 Dono corrigiu a própria mensagem: tromba anterior (v6, curva para o lado) estava certa. Não centralizar tromba como v7. Presas devem ser CURVAS vistas de frente e cada uma poucos pixels mais para fora. cheek-tusks-v8.png usa v6 como referência; candidata mostrada, em avaliação. Fonte/hash no neutral-front-draft. Nenhuma troca no jogo. Próximo: feedback desta anatomia antes de retomar kit fixo pendente.
 

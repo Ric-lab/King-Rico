@@ -1,6 +1,6 @@
 # Neutro frontal — revisão de presas
 
-`cheek-tusks-v8.png` foi mostrado ao dono em 29/11/2026. Em avaliação, não
+`cheek-tusks-v9.png` foi mostrado ao dono em 29/11/2026. Em avaliação, não
 mestre aprovada. As revisões anteriores foram rejeitadas e preservadas.
 Ver manifest.json para integridade dos fontes e docs/HANDOFF.md para continuidade.
 
