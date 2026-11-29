@@ -1,3 +1,6 @@
+## Neutro: presas retas para frente (v6) — Codex, 29/11/2026
+Dono esclareceu que as presas devem apontar RETAS PARA FRENTE, não curvar para cima. Candidato cheek-tusks-v6.png com encurtamento em perspectiva frontal; fonte/hash em neutral-front-draft. Em avaliação, não aprovado/aplicado. Próximo: feedback da projeção e retomada do kit de peças após fechar a base; ainda não há kit final nem novas expressões prontas.
+
 ## Neutro: presas v5 — Codex, 29/11/2026
 Dono corrigiu v3 (muito para fora), depois pediu poucos pixels para cima/dentro e presas projetadas mais para frente. Fontes v4/v5 e hashes em art-source/king-rico/neutral-front-draft; atual cheek-tusks-v5.png, EM AVALIAÇÃO. Não aplicar ao jogo nem promover a mestre por silêncio. Kit de peças fixas continua objetivo ativo após resolver anatomia; ainda não produzido. Próximo: consumir feedback desta v5 e então continuar montagem fixa neutra antes de gerar expressões.
 
