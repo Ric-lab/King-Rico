@@ -1,3 +1,6 @@
+## Neutro v10: presas quase na tromba e boca mais baixa
+Pedido MAIS RECENTE substitui afastamento lateral: quase encostar presas na tromba, deixando pequena folga; descer um pouco linha da boca. Candidato cheek-tusks-v10.png mostrado no chat, fonte/hash em neutral-front-draft. Tromba preservada. Ainda em avaliação; não aplicar ao jogo nem chamar de kit pronto. Próximo: feedback da anatomia v10 e retomada do kit após fechar base.
+
 ## Neutro: encaixe lateral das presas v9 — Codex, 29/11/2026
 Dono pediu mover mais para o lado o ENCAIXE das presas. Candidato cheek-tusks-v9.png deriva de v8 com raízes mais laterais; tromba anterior curva para o lado preservada. Fonte/hash no neutral-front-draft; em avaliação, não aplicado/aprovado. Kit fixo segue pendente de fechar anatomia. Próximo: feedback do encaixe v9.
 
