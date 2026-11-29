@@ -1,3 +1,6 @@
+## Neutro: presas v5 — Codex, 29/11/2026
+Dono corrigiu v3 (muito para fora), depois pediu poucos pixels para cima/dentro e presas projetadas mais para frente. Fontes v4/v5 e hashes em art-source/king-rico/neutral-front-draft; atual cheek-tusks-v5.png, EM AVALIAÇÃO. Não aplicar ao jogo nem promover a mestre por silêncio. Kit de peças fixas continua objetivo ativo após resolver anatomia; ainda não produzido. Próximo: consumir feedback desta v5 e então continuar montagem fixa neutra antes de gerar expressões.
+
 ## King Rico: neutro frontal em revisão anatômica — Codex, 29/11/2026
 Objetivo ativo do dono: preparar kit de peças fixas/cores/posições para Claude e Gemini continuarem sem redesenho a cada pose. A pose neutra precisava ser definida primeiro.
 - Primeira frente rejeitada: posição/encaixe das presas. v2 aproximou presas da boca, mas dono corrigiu: devem ficar MAIS ALTAS e MAIS PARA FORA, na maçã do rosto. v3 mostrada no chat em art-source/king-rico/neutral-front-draft/cheek-tusks-v3.png; versões anteriores e hashes preservados.
