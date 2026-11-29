@@ -1,7 +1,8 @@
 import * as CANNON from 'cannon-es';
 export const DIE_HALF=.95;
 // Shared by camera, table bounds and pointer-to-felt projection.
-export const TABLE_ELEVATION=Math.PI/12,TABLE_FORESHORTENING=Math.sin(TABLE_ELEVATION);
+// 15° achatava o dado e virava corredor (câmera sem perspectiva + tela em pé). 27° = mais baixo que antes, dado com volume.
+export const TABLE_ELEVATION=Math.PI*.15,TABLE_FORESHORTENING=Math.sin(TABLE_ELEVATION);
 export function diceTableBounds(width=390,height=844){
  const halfHeight=4.5*height/Math.max(1,width);
  // Leave room for the visible side of the cube above the far edge of the felt.
