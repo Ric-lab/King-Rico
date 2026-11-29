@@ -1,3 +1,9 @@
+## Escudo: dourado padronizado com a roleta — Codex, 29/11/2026
+Base 9107ecd, preservando ajustes dos colegas no dado. Dono apontou reflexos brancos localizados na borda do escudo que destoavam da roleta.
+- Edição do PNG com referência direta wheel-symbol-v1: ouro contínuo, menos pontos de luz, centro ocre como na roleta. Caminhos ativos PNG/WebP mantidos; WebP RGBA 512px. Sem alteração de código, regras, layout, áudio ou fonte da roleta. Original em archive/assets/shield-gold-glints-2026-11-29/.
+- Conferência visual nas 9 casas e circus_symbols_browser.py PASS (11 símbolos, escala, repouso/giro, máscara e efeitos). Troca visual na prévia; conferir o workflow do commit antes de anunciar. Não publicar main/Firebase. Próximo: dono avaliar escudo junto da roleta no jogo.
+- Animações King Rico do commit d52aeb3 confirmadas publicadas: Pages run 46201855898 SUCCESS. Novas poses derivadas aguardam avaliação do dono; mestre intacta.
+
 ## King Rico v2 — animações do jogo adaptadas — Codex, 28/11/2026
 Base `e24fe32`. Pedido: estudar as animações reais e refazê-las com o novo King Rico aprovado.
 - Método confirmado: desenhos completos, poses alinhadas, dissolução opaca de 110ms e movimento global. Mantidos players/timings/sons do Circus e embarque do avião; não substituídos pelo rig de malha do editor.

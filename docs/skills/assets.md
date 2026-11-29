@@ -71,3 +71,7 @@ rig ainda não feito. Histórico separado não é autorização para voltar às 
   para avaliação na prévia. Pedir novas poses autoriza derivados, não modificar
   a mestre. Preservar fontes, hashes, alinhamento dos pés e aliases explícitos;
   não declarar identidade 100% garantida por geração com referência.
+
+- 29/11: reflexos brancos pontuais na borda dourada do escudo rejeitados.
+  Padronizar com wheel-symbol-v1: ouro contínuo e centro ocre, sem brilho
+  branco extra nas quinas. Referência direta dos dois assets na edição.

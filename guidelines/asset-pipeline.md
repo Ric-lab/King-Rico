@@ -585,3 +585,8 @@ não informado, sem Meshy/API externa paga. Fontes em art-source/king-rico/poses
 Exportador recorta/alinha/empacota sem recolorir. Player pose-to-pose existente
 preservado; arquivo antigo/piloto arquivados. Derivados em avaliação na prévia,
 não aprovados automaticamente nem publicados no oficial.
+
+29/11/2026 — Escudo: uma edição GPT Image do PNG ativo com wheel-symbol-v1
+como referência do material dourado. Removidos reflexos brancos pontuais;
+centro ocre mais próximo da roleta. Original arquivado, fonte PNG e WebP RGBA
+512px mantidos nos caminhos ativos. Sem Meshy, custo não informado. Só prévia.

@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-11-29",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "p-shield-gold-wheel",
+      "title": "Escudo: ouro suave padronizado com a roleta",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Troca somente de imagem, sem reflexos brancos pontuais nas quinas; centro ocre. Fonte anterior arquivada, oficial intacto."
+    },
     {
       "id": "p-king-v2-game-poses",
       "title": "King Rico v2: animações desenhadas no Circus e avião",
