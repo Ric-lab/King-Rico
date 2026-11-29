@@ -1,3 +1,6 @@
+## Coroa traseira: revisão de espaçamento pendente
+Nova imagem em `art-source/king-rico/reference-violet-v3/turnaround.png`; anterior preservada como `turnaround-rear-crown-v2.png`. Dono rejeitou duas pontas muito separadas e três agrupadas. Nova tentativa exibida, ainda sem aprovação; conferir leitura de 2 pontas traseiras e 3 dianteiras antes de congelar geometria. Nenhuma alteração no jogo. Próximo passo: consumir feedback da arte.
+
 ## Referências violeta v3: laterais/costas e coroa de 5 pontas
 Frente com pose/presas v8 e cores corrigidas aceita; fonte front.png em art-source/king-rico/reference-violet-v3. Dono disse que laterais/costas estão corretas, exceto coroa: 5 pontas ao total, 3 na frente e 2 atrás. turnaround.png mostra correção só na coroa traseira; original preservado como turnaround-rear-crown-v1.png, hashes no manifesto. Correção final de coroa ainda sujeita ao feedback, sem aplicar ao jogo/editor. Próximo: consumir feedback e usar essas referências para continuar kit fixo, não gerar novamente personagem por pose.
 
