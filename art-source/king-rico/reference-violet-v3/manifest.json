@@ -17,7 +17,8 @@
     "turnaround.png": "fa94077f6f096f128e5cb59f30af26b68757e19f948b89dd042a3e24b701cdb5",
     "turnaround-front-profile-back.png": "c70d6f570f3041e00f4feb655a0f82b4a1048efb7049c65cef59a4bbf5a55708",
     "scepter-gems-color-reference.png": "60a7f2871005e11f8d8ddff44d622795a81a8ee0f9bda860320945e0b79ddeb0",
-    "turnaround-three-views-regenerated.png": "5873fedfd8502497c83abadee889a647c7bb02956c123f45c48e17aef9c6b6a9"
+    "turnaround-three-views-regenerated.png": "5873fedfd8502497c83abadee889a647c7bb02956c123f45c48e17aef9c6b6a9",
+    "turnaround-three-views-profile-tusk.png": "1d016f7dd8785527f66fba4375efb8421dea247cee5d2612952d4ec1e8e7e1e1"
   },
   "crown_reference": {
     "file": "crown-turnaround-study.png",
@@ -30,7 +31,7 @@
   "scepter_gem_rule": "LEFT column all purple, CENTER all green, RIGHT column all pink INCLUDING lowest small jewel; never change hue family between views",
   "scepter_color_reference": "scepter-gems-color-reference.png",
   "latest_three_views": {
-    "file": "turnaround-three-views-regenerated.png",
-    "status": "regenerated at owner request after prior pink hue rejection; shown pending owner review, not frozen reference"
+    "file": "turnaround-three-views-profile-tusk.png",
+    "status": "profile tusk projects forward per owner request; shown pending review"
   }
 }

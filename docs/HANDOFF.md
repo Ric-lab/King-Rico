@@ -1,3 +1,6 @@
+## Presa de perfil voltada para frente
+A pedido do dono, gerada revisão localizada da presa no perfil: `art-source/king-rico/reference-violet-v3/turnaround-three-views-profile-tusk.png`. Ponta projeta na direção do rosto, com curva suave para cima. Mostrada para avaliação, sem aplicação no jogo. Próximo: consumir feedback desta revisão.
+
 ## Três vistas regeneradas a pedido do dono
 Dono ainda viu roxo na menor joia direita e pediu gerar as três vistas novamente. Nova prancha `art-source/king-rico/reference-violet-v3/turnaround-three-views-regenerated.png`, usando frontal, prancha da coroa e cetro ampliado como referências; mostrada sem aplicação no jogo. Aguardando avaliação, sem declarar consistência aprovada. Próximo: consumir feedback desta nova prancha.
 
