@@ -1,3 +1,9 @@
+## Saldo mais fino e à esquerda no Circus — Codex, 29/11/2026
+Base 3daa61a. Dono não quer descer King ou tela; pediu diminuir altura do balão e aproximá-lo da borda esquerda para liberar a ponta da coroa.
+- Override CSS só no Circus: left 18→4px, altura 36→29px, moeda 32→25px e padding lateral menor. Fonte/tamanho dos números e valor completo preservados. King, nuvem, prêmio, máquina e botões não mudam de posição. Header das outras telas intacto.
+- Conferência 390/320 com 10.000.000,10, 100.000.000,10 e saldo curto. Publicar na prévia e confirmar workflow antes de anunciar URL. Main intacta.
+- Próximo: dono avaliar folga da coroa com saldo longo; proposta estática do King continua temporária.
+
 ## King Rico: mais presença acima da máquina — Codex, 29/11/2026
 Base 3b5b6ab. Dono pediu aumentar a proposta parada, usando Fortune Tiger como referência de presença.
 - Só CSS no override temporário: escala 1,55x, origem superior explícita e deslocamento -20px; recorte inferior fica atrás do mostrador. Saldo, máquina, botão e nuvem não foram reposicionados. Fonte/mestre e biblioteca animada intactas.

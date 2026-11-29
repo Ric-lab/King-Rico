@@ -383,3 +383,8 @@ A [ficha mestre](docs/personagens/king-rico/README.md) registra a nova arte apro
 no chat e a produção futura por um único modelo/rig. Ainda não aplicada ao jogo.
 PNG mestre aprovado v2 em `art-source/king-rico/rig2d/approved-master-v2.png`, com hash e paleta na ficha. Editor frontal por malha fixa; biblioteca de 24 poses desenhadas + piloto derivada para avaliação na prévia. O jogo conserva player pose-to-pose, dissolução opaca e movimento global. Ver `art-source/king-rico/poses-v2/README.md`; oficial só muda após promoção autorizada.
 Não gerar cada pose independentemente nem ampliar cabeça/orelhas/coroa novamente.
+
+### Saldo do Circus com mascote ampliado — prévia, 29/11/2026
+Balão mais fino (29px nativos), a 4px da esquerda; moeda de 25px. Valor completo
+e tamanho dos dígitos mantidos. Não deslocar o mascote conforme o saldo cresce.
+Override do Circus em spin-v7.css, sem alterar o cabeçalho das outras telas.
