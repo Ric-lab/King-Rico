@@ -1,3 +1,6 @@
+## Três vistas regeneradas a pedido do dono
+Dono ainda viu roxo na menor joia direita e pediu gerar as três vistas novamente. Nova prancha `art-source/king-rico/reference-violet-v3/turnaround-three-views-regenerated.png`, usando frontal, prancha da coroa e cetro ampliado como referências; mostrada sem aplicação no jogo. Aguardando avaliação, sem declarar consistência aprovada. Próximo: consumir feedback desta nova prancha.
+
 ## Joia rosa inferior corrigida e conferida
 Gerado primeiro cetro ampliado correto (`reference-violet-v3/scepter-gems-color-reference.png`) e usado como referência na geração das três vistas (`turnaround-front-profile-back.png`). Conferência ampliada: inferior direita rosa na frente e costas; esquerda segue roxa. RGB de controle: frente rosa (219,16,181), costas rosa (221,21,130), frente roxa (175,21,215). Sem edição manual de pixels. Composição mostrada, ainda sujeita à aprovação do dono; sem alteração no jogo. Próximo: consumir feedback e congelar referências aceitas para kit fixo.
 
