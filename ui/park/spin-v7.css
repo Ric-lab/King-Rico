@@ -147,9 +147,9 @@
 
 /* TEMPORARY art-direction trial, preview branch only. Remove before promotion.
    Keep original drawings/player untouched; present the candidate as a still. */
-.park-circus-stage .park-mascot [data-k="body"]{transform:translateY(-20px) scale(1.55)!important;transform-origin:50% 0!important;clip-path:inset(0 0 34% 0);background:url('/assets/king-rico/royal-violet-friendly-preview.webp') center/contain no-repeat}
+.park-circus-stage .park-mascot [data-k="body"]{transform:translateY(-20px) scale(1.50)!important;transform-origin:50% 0!important;clip-path:inset(0 0 34% 0);background:url('/assets/king-rico/royal-violet-friendly-preview.webp') center/contain no-repeat}
 .park-circus-stage .park-mascot :is([data-f],[data-k^="coin"],[data-k="shadow"],[data-k="ring"]){visibility:hidden!important}
 
 /* Slim Circus wallet: leave the enlarged King's crown clear, full-size digits. */
-.park-circus-scene .kr-hud-row .kr-hud-balance{left:4px!important;height:32.5px!important;padding:0 8px 0 33px;border-radius:17px!important}
+.park-circus-scene .kr-hud-row .kr-hud-balance{left:8px!important;height:32.5px!important;padding:0 8px 0 33px;border-radius:17px!important}
 .park-circus-scene .kr-hud-row .kr-hud-balance::before{width:28.5px;height:28.5px}

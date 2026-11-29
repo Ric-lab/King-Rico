@@ -1,3 +1,6 @@
+## Folga lateral e King em +50% — Codex, 29/11/2026
+Base 1ff4ca6, preservando mudanças dos colegas na prévia. Pedido do dono: saldo levemente afastado da esquerda (4→8px nativos); King com escala 1,50 em vez de 1,55. Altura intermediária do saldo, deslocamento vertical do King e restante da tela mantidos. Só CSS na prévia; confirmar Actions antes de anunciar. Próximo: dono avaliar espaçamento; oficial intacto.
+
 ## Prévia: saldo por link `?saldo=` — Antigravity/Gemini, 28/11/2026
 Pedido do dono: saldo 999.999.999,99 na prévia. A carteira da prévia é local (localStorage), então foi criado
 `/Preview?saldo=999999999.99` (aceita `999.999.999,99`): aplica uma vez por carregamento e persiste. `/Preview` agora repassa

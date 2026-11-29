@@ -21,7 +21,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "29/11: proposta simpática estática ampliada 55%; balão do saldo mais fino e à esquerda para liberar a coroa, sem descer mascote. Conferido com saldo até 100.000.000,10. Override do King ainda temporário, não promover para main."
+      "notes": "29/11: proposta simpática estática em escala 1,50; saldo com altura intermediária e margem esquerda de 8px. Restante da tela preservado. Override do King temporário, não promover para main."
     },
     {
       "id": "p-king-rico-pose-editor",

@@ -385,6 +385,6 @@ PNG mestre aprovado v2 em `art-source/king-rico/rig2d/approved-master-v2.png`, c
 Não gerar cada pose independentemente nem ampliar cabeça/orelhas/coroa novamente.
 
 ### Saldo do Circus com mascote ampliado — prévia, 29/11/2026
-Balão em altura intermediária (32,5px nativos), a 4px da esquerda; moeda de 28,5px. Valor completo
+Balão em altura intermediária (32,5px nativos), a 8px da esquerda; moeda de 28,5px. Valor completo
 e tamanho dos dígitos mantidos. Não deslocar o mascote conforme o saldo cresce.
 Override do Circus em spin-v7.css, sem alterar o cabeçalho das outras telas.
