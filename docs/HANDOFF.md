@@ -1,3 +1,9 @@
+## King Rico: plano de reações ligadas ao jogo — Codex, 29/11/2026
+Base 2e162d3. Dono pediu pensar nos tempos antes de produzir animações. Plano em docs/personagens/king-rico/PLANO-REACOES.md: repouso com 2 piscadas + wink, olhar para rolos durante giro, alegria proporcional, lamento breve, susto de vilão e continuidade no avião.
+- Inspecionados gatilhos reais e tempos atuais: retorno idle independente 2200/3400ms pode concorrer com nova reação; avião usa 1500ms aproximação +1100ms embarque. Plano propõe controle único e cancelamento por rodada/cena, dirigido por eventos visíveis.
+- Não alterou runtime, arte, sons, pagamentos ou prévia. Tempos propostos, ainda sem prova em movimento.
+- Próximo exato: começar pela etapa 1 (neutro/piscada/wink/olhar baixo e interrupção por spin); validar consistência antes de produzir comemorações e perfil. Manter proposta estática/escala atuais até integrar a nova etapa.
+
 ## Folga lateral e King em +50% — Codex, 29/11/2026
 Base 1ff4ca6, preservando mudanças dos colegas na prévia. Pedido do dono: saldo levemente afastado da esquerda (4→8px nativos); King com escala 1,50 em vez de 1,55. Altura intermediária do saldo, deslocamento vertical do King e restante da tela mantidos. Só CSS na prévia; confirmar Actions antes de anunciar. Próximo: dono avaliar espaçamento; oficial intacto.
 
