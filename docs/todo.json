@@ -25,13 +25,13 @@
     },
     {
       "id": "p-king-v2-game-poses",
-      "title": "King Rico violeta v3: reações sincronizadas e piloto",
+      "title": "King Rico novo: refinar movimentos usando oficial como referência",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "29/11: referência frontal/perfil/costas aprovada. 13 sprites leves, neutro + 2 piscadas/wink, olhar nos rolos, alegria/lamento/susto por eventos e salto/piloto no avião. Fontes, hashes e exportador compartilhados; sem reset independente cortando cena. Conferência em navegador real e regressão do voo. Somente prévia, aguardar sucesso do deploy antes de testar."
+      "notes": "V3 animada ainda não aprovada. Dono quer NOVO King, movendo a cabeça como o oficial. Tromba desalinha quando olha moeda da mão. Teste separado atual: só nuvem atrás do herói oculta por CSS; não trocar personagem junto. Referências e pendência no HANDOFF."
     },
     {
       "id": "p-king-rico-pose-editor",

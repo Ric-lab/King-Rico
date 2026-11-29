@@ -1,7 +1,7 @@
 ## Direção corrigida: novo King, movimento oficial; teste sem nuvem — 29/11
 Dono esclareceu: a tromba desalinha QUANDO OLHA PARA A MOEDA NA MÃO. Quer as animações corretas COM O KING NOVO; as oficiais são referência de movimento, não pedido para substituir a identidade pelo antigo. Pedido imediato e separado: só tirar a nuvem atrás do personagem para testar.
 - Desativado o checkpoint de restauração638985e ANTES de publicar; runtime retorna exatamente à base publicada2875573 (v3), preservando ajuste do colega em games/villain-dice/roll.mjs. O acervo oficial99be039 e seus hashes continuam como referência em official-animation-restoration/manifest.json e no Git. Não confundir referência/ensaio com personagem ativo.
-- Próximo passo imediato: ocultar apenas a camada sym-candy.webp dentro de .park-mascot por CSS, conferir no navegador e publicar pelo caminho visual rápido. Não trocar personagens/movimentos junto desse teste.
+- Feito neste lote: apenas camada sym-candy.webp dentro de .park-mascot oculta por CSS. Runtime do King novo e posições preservados. Conferência local por navegador; publicar caminho visual rápido e confirmar Actions antes de mandar link.
 - Depois do teste da nuvem: refazer movimento do NOVO King com a cabeça acompanhando o olhar, usando a sequência oficial coinHold→coinToss→coinLook→coinLowerA e hope→look como estudo. Localizar salto de tromba ao olhar a moeda, sem reeditar todo o herói nem prometer que só mudar olhos reproduz movimento da cabeça.
 
 ## King Rico violeta v3 animado no jogo — 29/11/2026
