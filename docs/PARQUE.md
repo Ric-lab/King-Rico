@@ -157,7 +157,12 @@ esquerda, King Rico salta da posição real da nuvem para a cabine e sobe como
 piloto. O multiplicador e o valor crescem durante a subida; o resultado fica
 em destaque antes da saída e do voo de moedas existente. Sem botão de parar.
 
-Revisão de 08/11: embarque usa o método do `cheer` de KingRico.dc.html:
+Atualização da prévia, 29/11: personagem violeta v3 aprovado; poses do embarque
+agora vêm de `assets/king-rico/violet-v3/` e mantêm os mesmos cues/cronologia.
+Piloto próprio de perfil, mesmas proporções de cabine; sem mudanças financeiras.
+A ficha atual e os hashes das fontes estão em `docs/personagens/king-rico/README.md`.
+
+Histórico da técnica (08/11): embarque usa o método do `cheer` de KingRico.dc.html:
 poses fw6 `crouch2 → cheerRise → cheer → cheerFall → land`, dissolução opaca
 de 110 ms, transformações suaves a 22/s e pivô nos pés (97%). A pose visível
 na nuvem é copiada antes da antecipação; não há desaparecimento na aproximação.
