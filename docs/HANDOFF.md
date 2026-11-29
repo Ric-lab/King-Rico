@@ -1,3 +1,6 @@
+## Saldo: altura intermediária — Codex, 29/11/2026
+Base 9ef15c2. Dono achou 29px fino demais: altura passa para 32,5px (meio entre 29 e 36); moeda 28,5px. Mantidos left 4px, texto e posições da tela. Só CSS na prévia; conferir publicação. Próximo: dono avaliar proporção. Oficial intacto.
+
 ## Saldo mais fino e à esquerda no Circus — Codex, 29/11/2026
 Base 3daa61a. Dono não quer descer King ou tela; pediu diminuir altura do balão e aproximá-lo da borda esquerda para liberar a ponta da coroa.
 - Override CSS só no Circus: left 18→4px, altura 36→29px, moeda 32→25px e padding lateral menor. Fonte/tamanho dos números e valor completo preservados. King, nuvem, prêmio, máquina e botões não mudam de posição. Header das outras telas intacto.

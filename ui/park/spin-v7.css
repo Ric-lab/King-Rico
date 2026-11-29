@@ -151,5 +151,5 @@
 .park-circus-stage .park-mascot :is([data-f],[data-k^="coin"],[data-k="shadow"],[data-k="ring"]){visibility:hidden!important}
 
 /* Slim Circus wallet: leave the enlarged King's crown clear, full-size digits. */
-.park-circus-scene .kr-hud-row .kr-hud-balance{left:4px!important;height:29px!important;padding:0 8px 0 33px;border-radius:17px!important}
-.park-circus-scene .kr-hud-row .kr-hud-balance::before{width:25px;height:25px}
+.park-circus-scene .kr-hud-row .kr-hud-balance{left:4px!important;height:32.5px!important;padding:0 8px 0 33px;border-radius:17px!important}
+.park-circus-scene .kr-hud-row .kr-hud-balance::before{width:28.5px;height:28.5px}
