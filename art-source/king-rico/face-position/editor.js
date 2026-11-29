@@ -92,9 +92,9 @@ function applyValue(key,value){if(!Number.isFinite(value))return;const ranges={x
 for(const e of document.querySelectorAll('[data-select]'))e.onclick=()=>select(e.dataset.select);
 $('#separate').onchange=handles;$('#points').onchange=draw;
 for(const [id,key,mult] of [['x','x',1],['y','y',1],['size','scale',.01],['angle','angle',1]]){
- const e=$('#'+id);e.onfocus=push;e.oninput=()=>{applyValue(key,Number(e.value)*mult);sync();persist();};
+ const e=$('#'+id);e.onfocus=push;e.oninput=()=>{if(e.value===''||!e.validity.valid)return;applyValue(key,Number(e.value)*mult);sync();persist();};
 }
-$('#gap').onpointerdown=push;$('#gap').oninput=e=>{state.gap=Number(e.target.value);sync();persist();};
+$('#gap').onfocus=push;$('#gap').oninput=e=>{state.gap=Number(e.target.value);sync();persist();};
 $('#zoom').onclick=()=>{full=!full;updateView();sync();};$('#compare').onclick=()=>{comparing=!comparing;$('#compare').setAttribute('aria-pressed',String(comparing));$('#compare').textContent=comparing?'Voltar ao ajuste':'Ver original';draw();};
 $('#undo').onclick=()=>{if(history.length){state=history.pop();persist();sync();}};
 $('#reset').onclick=()=>{push();state={mouth:zero(),left:zero(),right:zero(),gap:0};comparing=false;$('#compare').setAttribute('aria-pressed','false');$('#compare').textContent='Ver original';persist();sync();status('Posições originais restauradas.');};

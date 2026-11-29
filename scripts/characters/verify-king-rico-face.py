@@ -25,6 +25,8 @@ with sync_playwright() as p:
  page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+20,y-12,steps=6);page.mouse.up()
  moved=page.evaluate('faceEditor.state');assert moved['left']['x']>0 and moved['left']['y']<0 and moved['left']==moved['right']
  page.click('#undo');assert page.evaluate('faceEditor.state.left.x')==0
+ page.click('[data-select="mouth"]');page.locator('#y').fill('');page.locator('#y').press_sequentially('-12');assert page.evaluate('faceEditor.state.mouth.y')==-12
+ page.click('#reset')
  page.locator('.handle[data-part="mouth"]').press('ArrowDown');assert page.evaluate('faceEditor.state.mouth.y')==1
  page.check('#separate');assert page.locator('.handle').count()==3
  page.locator('.handle[data-part="right"]').press('ArrowRight');assert page.evaluate('faceEditor.state.right.x')==1 and page.evaluate('faceEditor.state.left.x')==0
