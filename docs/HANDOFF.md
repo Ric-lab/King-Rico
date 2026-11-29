@@ -1,3 +1,6 @@
+## Neutro: simetria das presas e tromba frontal (v7) — Codex, 29/11/2026
+Dono percebeu presa direita mais próxima da tromba e esclareceu: tromba curvada, mas VISTA DE FRENTE. Candidato cheek-tusks-v7.png com presas alinhadas e ponta da tromba centralizada em perspectiva frontal; fonte/hash compartilhados em neutral-front-draft. Em avaliação, não aprovado/aplicado. Próximo: feedback da anatomia; só após fechar base continuar kit fixo, ainda pendente.
+
 ## Neutro: presas retas para frente (v6) — Codex, 29/11/2026
 Dono esclareceu que as presas devem apontar RETAS PARA FRENTE, não curvar para cima. Candidato cheek-tusks-v6.png com encurtamento em perspectiva frontal; fonte/hash em neutral-front-draft. Em avaliação, não aprovado/aplicado. Próximo: feedback da projeção e retomada do kit de peças após fechar a base; ainda não há kit final nem novas expressões prontas.
 

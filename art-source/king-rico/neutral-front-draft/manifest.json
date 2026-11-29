@@ -1,15 +1,16 @@
 {
   "status": "visual_review_not_approved",
-  "current": "cheek-tusks-v6.png",
+  "current": "cheek-tusks-v7.png",
   "purpose": "neutral frontal source for future fixed-part kit; not integrated",
   "source": "art-source/king-rico/direction-violet-warm/friendly-candidate.png",
-  "revisionNotes": "Owner clarified tusks must point straight forward toward viewer, without upward hook. v6 frontal foreshortened tusks, still under visual review.",
+  "revisionNotes": "v7: right tusk aligned with left about facial centerline; trunk curl viewed frontally with centered opening instead of side-facing curl. Awaiting visual feedback.",
   "files": {
     "cheek-tusks-v3.png": "20af593b389cfea0d1ddf0b3eb9d4d681b261090459c96a65e22690b0905e0c9",
     "rejected-tusks-v1.png": "ccaa77d9a850c6c66b44e1e9177a225528b0f2575813741385b91f9a08a781d9",
     "rejected-tusks-v2.png": "ae7058b9651abf2afba8ce34467f33d7af6be7fb17e3618509906a8b36a79ed4",
     "cheek-tusks-v4.png": "f1160de28f9f944559fca16ce9ef1f61ea60a2167032f28538a679c1c4285f5a",
     "cheek-tusks-v5.png": "a2fc2bdf46ba0182e18e9a23b596c6f0fa048a83742e587e823965d0e0f2a145",
-    "cheek-tusks-v6.png": "47f6ba652c12ff6bf3b2b494deb30c4f98e9a3f80f0a622b42bbf454ae0db243"
+    "cheek-tusks-v6.png": "47f6ba652c12ff6bf3b2b494deb30c4f98e9a3f80f0a622b42bbf454ae0db243",
+    "cheek-tusks-v7.png": "287a1786db50cbae1d2801aab166acc814f1b98abc867a39c528e37aadc319ca"
   }
 }
