@@ -172,9 +172,10 @@ function showWheel(){
    if(fc){fc._parkCollecting=true;clearInterval(fc.counter);fc.setState({balance:Cloud.player.balance,balPending:pendingCredit(),showWin:false,barWin:w.baseUnits/100,displayWin:w.baseUnits/100,auto:false});}
    await call({action:'wheel-close',wheelId,requestId:id()});
    const source=holdMultiplier(el.querySelector('.park-wheel-hub strong'),w.result.multiplier,colors[w.result.index]);
-   try{const pan=enterGameRight(el);source.target=pan.target;source.duration=pan.duration;source.lateral=pan.offset;
+   try{const pan={target:fc?._parkPrizeTarget?.getBoundingClientRect(),duration:1900,offset:0,finished:Promise.resolve()};source.target=pan.target;source.duration=pan.duration;source.lateral=0;source.grow=true;
+    el.animate?.([{opacity:1},{opacity:0}],{delay:450,duration:600,fill:'forwards'});const hd=el._hoist;if(hd?.items)for(const n of hd.items){n.style.opacity='';n.animate?.([{opacity:0},{opacity:1}],{delay:450,duration:700,fill:'both'});}
     if(fc){fc._parkPrizeFlight=null;fc._spinAfterFly=false;await applyMultiplier(fc,w,source);}
-    await pan.finished;await el.close();
+    await pan.finished;try{el._wheelBg?.remove();}catch{}await el.close();
     if(fc)flyMultipliedPrize(fc,w,flight,()=>Cloud.player);
    }finally{source.node.remove();}
    wheelOpen=false;

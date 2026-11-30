@@ -287,5 +287,3 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 
 /* Resultados dos roubos: rosto, perda e continuar; respiro sem legenda. */
 .park-tony-result .park-tony-total{margin-bottom:24px}
-/* Fundo da roleta igual ao do Royal Rico: palco do circo com leve véu roxo. */
-.park-hoist-deck[data-hoist="wheel"]::before,.park-hoist-deck[data-hoist="zooming"]::before,.park-hoist-deck[data-hoist="returning"]::before{content:'';position:fixed;inset:0;z-index:29;pointer-events:none;background:linear-gradient(180deg,rgba(30,6,50,.15),rgba(30,6,50,.45)),#2a0a4a url(/assets/bleed/stage-bleed.webp) center 100%/cover no-repeat}

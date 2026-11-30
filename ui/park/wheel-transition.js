@@ -13,6 +13,7 @@ export function createWheelScene(stage,html){
  const items=[...stage.children].filter(n=>!n.classList.contains('kr-hud-row')).concat(counters);
  const inert=items.map(n=>n.inert);items.forEach(n=>{n.classList.add('park-hoisted-item');n.inert=true;});
  stage.classList.add('park-hoist-deck');stage.append(rig,el);
+ const bg=document.createElement('div');bg.className='park-wheel-backdrop';bg.setAttribute('aria-hidden','true');bg.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(30,6,50,.15),rgba(30,6,50,.45)),#2a0a4a url(/assets/bleed/stage-bleed.webp) center 100%/cover no-repeat;opacity:0;transition:opacity .5s';document.body.prepend(bg);requestAnimationFrame(()=>bg.style.opacity='1');el._wheelBg=bg;
  // Cordas presas no topo REAL da máquina (o layout v7 mudou a altura): mede a moldura dos rolos na hora.
  // Mede o topo VISÍVEL da máquina: os 3 tambores (sempre visíveis). A moldura antiga pode estar oculta (largura 0)
  // e .park-reels ocupa o palco inteiro — por isso a corda ficava na altura errada.
