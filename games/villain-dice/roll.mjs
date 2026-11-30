@@ -2,13 +2,13 @@ import * as CANNON from 'cannon-es';
 export const DIE_HALF=.95;
 // Shared by camera, table bounds and pointer-to-felt projection.
 // 15° achatava o dado e virava corredor (câmera sem perspectiva + tela em pé). 27° = mais baixo que antes, dado com volume.
-export const TABLE_ELEVATION=Math.PI*.15,TABLE_FORESHORTENING=Math.sin(TABLE_ELEVATION);
+export const TABLE_ELEVATION=Math.PI*.3,TABLE_FORESHORTENING=Math.sin(TABLE_ELEVATION);
 export function diceTableBounds(width=390,height=844){
+ // A mesa É a tela: as 4 bordas douradas ficam nas 4 bordas da tela (o dado bate e volta, nunca sai de vista).
+ // Câmera a 54°: a tela em pé pede vista mais alta; em ângulo baixo a mesa vira corredor e o dado some.
  const halfHeight=4.5*height/Math.max(1,width),c=Math.cos(TABLE_ELEVATION),s=TABLE_FORESHORTENING;
- // Mesa curta (o dado não some longe). A borda de perto fica no pé da tela; atrás, uma parede sobe até o topo.
- const halfZ=Math.min(9,Math.max(DIE_HALF*3,(halfHeight*1.1)/(2*s)));
- const shift=halfHeight-.35-(halfZ+.39)*s,wallBase=(halfZ+.39)*s-shift,wallH=Math.max(1,(halfHeight-wallBase)/c+.6);
- return {halfX:4.05,halfZ,startZ:halfZ-DIE_HALF*1.9,shift,wallH};
+ const halfZ=Math.max(DIE_HALF*3,(halfHeight-.34*c)/s-.39);
+ return {halfX:4.05,halfZ,startZ:halfZ-DIE_HALF*2.1,shift:0,wallH:0};
 }
 export const START_Z=diceTableBounds().startZ;
 // Simulate the gesture once through genuine rest. Playback preserves the same
