@@ -53,13 +53,14 @@ export async function enterWheel(el){
 export function enterGameRight(el){
  const s=el._hoist;s.stage.dataset.hoist='panning-game';el.classList.add('is-disc-detached');
  const target=s.stage.querySelector('[data-park-prize]')?.getBoundingClientRect();
- const duration=calm()?900:1900,animations=[];
+ const duration=calm()?700:1500,animations=[];
  try{
-  for(const n of s.items){n.style.opacity='';animations.push(n.animate([{translate:'453px 0'},{translate:'0 0'}],{duration,easing:'linear',fill:'both'}));}
-  animations.push(el.animate([{translate:'0 0',opacity:1},{translate:'-453px 0',opacity:0}],{duration,fill:'both'}));
+  // Igual aos vilões: nada desliza. A roleta some no lugar e a máquina volta; o disco cresce e encolhe até o prêmio.
+  for(const n of s.items){n.style.opacity='';animations.push(n.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],{delay:duration*.25,duration:duration*.4,easing:'ease-out',fill:'both'}));}
+  animations.push(el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.94)'}],{duration:duration*.35,fill:'both',easing:'ease-in'}));
  }catch{/* The ready game remains available if decorative motion fails. */}
  const finished=settle(animations,duration+350).finally(()=>{s.stage.dataset.hoist='game-ready';el.style.opacity='0';animations.forEach(a=>a.cancel());});
- return {duration,target,offset:s.stage.getBoundingClientRect().width*.3,finished};
+ return {duration,target,offset:0,grow:true,finished};
 }
 async function leaveWheel(el){
  const s=el._hoist;s.stage.dataset.hoist='returning';
