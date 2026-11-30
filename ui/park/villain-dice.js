@@ -16,13 +16,13 @@ export function playVillainDie(fc,event,kind,signal){
   const animate=(el,frames,options)=>{try{const a=el.animate(frames,options);animations.push(a);return a;}catch{return null;}};
   const finish=ok=>{if(done)return;done=true;timers.forEach(clearTimeout);clearTimeout(importTimer);animations.forEach(a=>a.cancel());scene?.dispose();root.remove();signal?.removeEventListener('abort',abort);previous?.focus?.();resolve(ok);};
   const abort=()=>finish(false);signal?.addEventListener('abort',abort,{once:true});
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,entryDuration=reduced?180:650;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,entryDuration=reduced?180:1300;
   const cell=fc._cloudSpin?.outcome?.res?.cells?.[1],r=document.querySelector('[data-sym="'+cell+'"]')?.getBoundingClientRect();
   const zoom=document.createElement('img');zoom.className='park-villain-zoom';zoom.src=portraits[kind];zoom.alt='';root.append(zoom);
   const start=r||{x:innerWidth/2-60,y:innerHeight/2-60,width:120,height:120};
   zoom.style.cssText=`left:${start.x}px;top:${start.y}px;width:${start.width}px;height:${start.height}px;`;
-  const dx=innerWidth/2-start.x-start.width/2,dy=innerHeight/2-start.y-start.height/2,cover=Math.max(innerWidth/start.width,innerHeight/start.height)*3;
-  animate(zoom,[{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${cover})`}],{duration:entryDuration,easing:'cubic-bezier(.4,0,.65,1)',fill:'forwards'});
+  const dx=innerWidth/2-start.x-start.width/2,dy=innerHeight/2-start.y-start.height/2,cover=Math.max(innerWidth/start.width,innerHeight/start.height)*1.6;
+  animate(zoom,[{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${cover})`}],{duration:entryDuration,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});
   animate(table,[{opacity:0},{opacity:1}],{delay:entryDuration*.6,duration:entryDuration*.4,fill:'forwards'});
   later(()=>{entered=true;zoom.remove();table.style.opacity='1';if(mode!=='loading')ready();else root.dataset.phase='loading';},entryDuration);
   function land(){

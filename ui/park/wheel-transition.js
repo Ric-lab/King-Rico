@@ -36,14 +36,14 @@ export async function enterWheel(el){
   const r=src?.getBoundingClientRect(),start=r&&r.width?r:{x:innerWidth/2-40,y:innerHeight/2-40,width:80,height:80};
   const zoom=document.createElement('img');zoom.src='/assets/wheel/wheel-symbol-v1.webp';zoom.alt='';zoom.className='park-villain-zoom';
   zoom.style.cssText=`position:fixed;z-index:9500;left:${start.x}px;top:${start.y}px;width:${start.width}px;height:${start.height}px;object-fit:contain;pointer-events:none;transform-origin:center`;document.body.append(zoom);
-  const dur=calm()?180:650,dx=innerWidth/2-start.x-start.width/2,dy=innerHeight/2-start.y-start.height/2,cover=Math.max(innerWidth/start.width,innerHeight/start.height)*3;
+  const dur=calm()?180:1300,dx=innerWidth/2-start.x-start.width/2,dy=innerHeight/2-start.y-start.height/2,cover=Math.max(innerWidth/start.width,innerHeight/start.height)*1.6;
   try{fc_sfx(stage);}catch{}
-  const grow=zoom.animate([{transform:'translate(0,0) scale(1) rotate(0deg)'},{transform:`translate(${dx}px,${dy}px) scale(${cover}) rotate(180deg)`}],{duration:dur,easing:'cubic-bezier(.4,0,.65,1)',fill:'forwards'});
+  const grow=zoom.animate([{transform:'translate(0,0) scale(1) rotate(0deg)'},{transform:`translate(${dx}px,${dy}px) scale(${cover}) rotate(180deg)`}],{duration:dur,easing:'cubic-bezier(.45,.05,.3,1)',fill:'forwards'});
   s.animations.push(grow);
   for(const n of items)s.animations.push(n.animate([{opacity:1},{opacity:0}],{delay:dur*.5,duration:dur*.3,fill:'both'}));
   s.animations.push(el.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}],{delay:dur*.6,duration:dur*.5,easing:'cubic-bezier(.2,.8,.25,1)',fill:'both'}));
   await settle([grow],dur+300);
-  s.animations.push(zoom.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}));
+  s.animations.push(zoom.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}));
   await settle(s.animations,dur*1.2+300);zoom.remove();
   if(s.cleaned)return;
   for(const n of items)n.style.opacity='0';
