@@ -324,7 +324,7 @@
     {
       "id": "i-bubble-rico",
       "title": "Bubble Rico: segundo jogo cozy, junto do Match Three",
-      "status": "todo",
+      "status": "done",
       "category": "Ideias",
       "agent": "Claude",
       "commit": null,
