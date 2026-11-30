@@ -44,10 +44,18 @@ export function planDiceRoll({dx=0,dy=-150,duration=240,width=390,height=844,sta
   stable=t>1.5&&Math.max(Math.abs(u.x),Math.abs(u.y),Math.abs(u.z))>.8&&body.velocity.lengthSquared()<.0025&&body.angularVelocity.lengthSquared()<.0025?stable+1:0;
   if(stable>=30)break;
  }
- // Keep the naturally stopped pose still briefly, before announcing its face.
+ const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ const up0=body.quaternion.conjugate().vmult(new CANNON.Vec3(0,1,0));
+ const axis=axes.reduce((a,b)=>up0.dot(new CANNON.Vec3(...a))>up0.dot(new CANNON.Vec3(...b))?a:b);
+ // Nunca termina inclinado (encostado na borda ou parado na quina): assenta na face mais próxima de cima,
+ // apoiado no feltro e afastado das bordas. Mantém o giro horizontal, então a face sorteada não muda.
+ {const q0=body.quaternion.clone(),w=q0.vmult(new CANNON.Vec3(...axis)),fix=new CANNON.Quaternion();fix.setFromVectors(w,new CANNON.Vec3(0,1,0));
+  const q1=fix.mult(q0),m=DIE_HALF*1.45,p0=body.position.clone(),p1=new CANNON.Vec3(clamp(p0.x,-bounds.halfX+m,bounds.halfX-m),DIE_HALF,clamp(p0.z,-bounds.halfZ+m,bounds.halfZ-m));
+  const tilt=Math.acos(clamp(w.y,-1,1)),n=tilt>.02||p0.distanceTo(p1)>.02?28:0;
+  for(let i=1;i<=n;i++){const k=i/n,e=k*k*(3-2*k),q=new CANNON.Quaternion();q0.slerp(q1,e,q);frames.push({p:[p0.x+(p1.x-p0.x)*e,p0.y+(p1.y-p0.y)*e,p0.z+(p1.z-p0.z)*e],q:[q.x,q.y,q.z,q.w]});}
+  body.quaternion.copy(q1);body.position.copy(p1);}
+ // Keep the stopped pose still briefly, before announcing its face.
  const last=frames.at(-1);for(let i=0;i<36;i++)frames.push(last);
  const localUp=body.quaternion.conjugate().vmult(new CANNON.Vec3(0,1,0));
- const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
- const axis=axes.reduce((a,b)=>localUp.dot(new CANNON.Vec3(...a))>localUp.dot(new CANNON.Vec3(...b))?a:b);
  return {frames,impacts,axis,vx,vz,duration:Math.min(4.8,frames.length/120),flatness:localUp.dot(new CANNON.Vec3(...axis)),restSpeed:Math.max(body.velocity.length(),body.angularVelocity.length())};
 }
