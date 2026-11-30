@@ -38,7 +38,7 @@ export function createDiceScene(host,{value,faceIndex=value,faces=[0,1,2,3,4,5],
  let disposed=false,launched=false,landed=false,raf,start=0,plan,impactIndex=0,readyZ=0;
  function resize(){if(disposed)return;const r=host.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);
   const bounds=diceTableBounds(r.width,r.height);felt.scale.set((bounds.halfX-.11)*2,1,(bounds.halfZ-.11)*2);woodTable.resize(bounds);grain.repeat.set((bounds.halfX-.11)*.36,(bounds.halfZ-.11)*.36);
-  camera.top=4.5*r.height/Math.max(1,r.width);camera.bottom=-camera.top;camera.updateProjectionMatrix();if(!launched){readyZ=diceTableBounds(r.width,r.height).startZ;position.set(0,DIE_HALF+.22,readyZ);}if(!launched||landed)draw();}
+  camera.top=4.5*r.height/Math.max(1,r.width);camera.bottom=-camera.top;{const c=Math.cos(TABLE_ELEVATION),s=Math.sin(TABLE_ELEVATION),u=bounds.shift;camera.position.set(0,18*s+u*c,18*c-u*s);camera.lookAt(0,u*c,-u*s);}camera.updateProjectionMatrix();if(!launched){readyZ=diceTableBounds(r.width,r.height).startZ;position.set(0,DIE_HALF+.02,readyZ);}if(!launched||landed)draw();}
  function draw(){mesh.position.copy(position);mesh.quaternion.copy(displayRotation);renderer.render(scene,camera);}
  function frame(now){if(disposed)return;
   const elapsed=Math.max(0,(now-start)/1000),u=Math.min(1,elapsed/plan.duration),at=u*(plan.frames.length-1),i=Math.floor(at),a=plan.frames[i],b=plan.frames[Math.min(i+1,plan.frames.length-1)],f=at-i;

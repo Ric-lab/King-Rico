@@ -4,12 +4,11 @@ export const DIE_HALF=.95;
 // 15° achatava o dado e virava corredor (câmera sem perspectiva + tela em pé). 27° = mais baixo que antes, dado com volume.
 export const TABLE_ELEVATION=Math.PI*.15,TABLE_FORESHORTENING=Math.sin(TABLE_ELEVATION);
 export function diceTableBounds(width=390,height=844){
- const halfHeight=4.5*height/Math.max(1,width);
- // Leave room for the visible side of the cube above the far edge of the felt.
- // Borda de cima da mesa = topo da tela: o canto externo superior do trilho distante (z=halfZ+.39, y=.34) toca o limite.
- const halfZ=Math.max(DIE_HALF*2.4,(halfHeight-.34*Math.cos(TABLE_ELEVATION))/TABLE_FORESHORTENING-.39);
- const gripZ=(halfHeight*.64+(DIE_HALF+.22)*Math.cos(TABLE_ELEVATION))/TABLE_FORESHORTENING;
- return {halfX:4.05,halfZ,startZ:Math.min(halfZ-DIE_HALF*1.5,gripZ)};
+ const halfHeight=4.5*height/Math.max(1,width),c=Math.cos(TABLE_ELEVATION),s=TABLE_FORESHORTENING;
+ // Mesa curta (o dado não some longe). A borda de perto fica no pé da tela; atrás, uma parede sobe até o topo.
+ const halfZ=Math.min(9,Math.max(DIE_HALF*3,(halfHeight*1.1)/(2*s)));
+ const shift=halfHeight-.35-(halfZ+.39)*s,wallBase=(halfZ+.39)*s-shift,wallH=Math.max(1,(halfHeight-wallBase)/c+.6);
+ return {halfX:4.05,halfZ,startZ:halfZ-DIE_HALF*1.9,shift,wallH};
 }
 export const START_Z=diceTableBounds().startZ;
 // Simulate the gesture once through genuine rest. Playback preserves the same
