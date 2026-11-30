@@ -116,13 +116,13 @@ with sync_playwright() as p:
   dialog=page.get_by_role('region',name='Roleta multiplicadora',exact=True);dialog.wait_for(timeout=30000)
   if mode=='no-preference':
    page.wait_for_timeout(300)
-    assert page.locator('.park-hoist-deck').get_attribute('data-hoist')=='zooming'
-    assert page.locator('img.park-villain-zoom[src*="wheel-symbol"]').count()==1,'Wheel icon grows like the villains'
-    page.screenshot(path='work/preview-wheel-zoom.png')
+   assert page.locator('.park-hoist-deck').get_attribute('data-hoist')=='zooming'
+   assert page.locator('img.park-villain-zoom[src*="wheel-symbol"]').count()==1,'Wheel icon grows like the villains'
+   page.screenshot(path='work/preview-wheel-zoom.png')
    assert page.locator('.park-goal-cloud').count()==0,'Old cloud goals stay removed'
    assert page.locator('.park-meter-goal .park-goal-bolt').count()==2,'Each tube has its approved lightning emblem'
    assert page.locator('.park-goal-bolt').evaluate_all('nodes=>nodes.every(n=>n.complete&&n.naturalWidth>0)'),'Both lightning assets loaded'
-    assert page.locator('.park-key-count').evaluate_all('nodes=>nodes.length===2&&nodes.every(n=>n.inert&&n.classList.contains("park-hoisted-item"))'),'Counters go inert behind the zoom'
+   assert page.locator('.park-key-count').evaluate_all('nodes=>nodes.length===2&&nodes.every(n=>n.inert&&n.classList.contains("park-hoisted-item"))'),'Counters go inert behind the zoom'
   page.wait_for_function('document.querySelector(".park-hoist-deck")?.dataset.hoist==="wheel"',timeout=10000);assert dialog.count()==1
   assert page.locator('.park-modal').count()==0,'Bonus must use the real stage, not a modal'
   assert page.locator('.park-hoist-deck').get_attribute('data-hoist')=='wheel'
