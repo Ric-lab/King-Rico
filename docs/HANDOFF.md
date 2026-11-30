@@ -1,3 +1,7 @@
+## Saldo e engrenagem mais baixos em tela cheia —30/11
+Dono achou saldo/engrenagem altos após esconder barra do Android. Somente essas duas peças recebem translateY18 unidades nativas em spin-v7.css, escopado ao Circus. Herói, win, máquina, controles e medalhão de vídeo mantêm posição. Conferido no Chromium com UA Android após entrada real em fullscreen: saldo/engrenagem descem15,50px físicos em390px de largura; King, win, máquina e vídeo deslocam0px. Screenshot local conferido. Build PASS; ajuste CSS para publicar pelo caminho rápido, main intacta.
+Próximo: dono conferir respiro do cabeçalho na Preview. Animação do novo King/tromba ao olhar moeda continua tarefa separada.
+
 ## Android sem barra de hora/bateria —30/11
 Pedido: comportamento de jogo em tela cheia no celular. Produto atual é PWA/site, não APK.
 - Manifesto agora fullscreen + fallback standalone. App-shell reconhece lançamento fullscreen como instalado, sem confundir tela cheia de uma aba com instalação. Primeiro clique REAL na área do jogo Android pede requestFullscreen({navigationUI:'hide'}); sem toque sintético, sem interceptar login/links/diálogos/cabeçalho/menu. Saída respeitada, sem reentrada repetida; rejeição não quebra jogo e menu permite tentativa explícita também na PWA antiga.

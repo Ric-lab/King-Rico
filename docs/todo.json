@@ -11,7 +11,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "PWA pede fullscreen; no Chrome/instalação antiga, primeiro toque real no jogo e opção manual no menu. Preview mantém instalação e service worker desativados. Teste da API nativa com toque confiável e saída passou; conferir no Android físico após sucesso do Pages."
+      "notes": "Tela cheia validada por toque real no Chromium. Refinamento30/11: saldo/engrenagem18 unidades nativas mais baixos (~15,5px na tela390), sem mover King, win, máquina ou vídeo. Conferido após fullscreen; publicação CSS rápida. Oficial ainda não alterado."
     },
     {
       "id": "p-king-face-position",
