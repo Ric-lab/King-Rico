@@ -6,7 +6,8 @@
   "lang": "pt-BR",
   "start_url": "/circus?source=app",
   "scope": "/",
-  "display": "standalone",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "background_color": "#250626",
   "theme_color": "#250626",
   "icons": [

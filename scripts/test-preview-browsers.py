@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import sys
 
 TESTS = [
+    'mobile_fullscreen_browser.py',
     'king_reactions_browser.py',
     'circus_symbols_browser.py', 'royal_rewards_browser.py', 'bubble_rico_browser.py', 'daily_reward_browser.py', 'bigwin_flight_browser.py', 'circus_feedback_browser.py', 'scratch_first_touch_browser.py', 'special_feedback_browser.py',
     'preview_motion_browser.py', 'circus_columns_browser.py',

@@ -2,8 +2,9 @@
 
 O site é instalável pelo navegador, sem loja e sem mudar o plano gratuito Firebase.
 O manifesto usa o nome **Fortune Circus** e a arte oficial do King Rico. Ao instalar
-como aplicativo, as páginas abrem sem a barra de endereço. O navegador e o sistema
-podem manter seus próprios indicadores e barras do aparelho.
+como aplicativo no Android, o manifesto solicita **tela cheia**, sem barra de
+endereço nem barra de hora/bateria. Navegadores sem esse modo usam standalone
+como alternativa; a decisão final e as barras transitórias são do sistema.
 
 A primeira tela ao tocar no ícone é criada pelo sistema, usando o ícone e a cor
 do manifesto. A ilustração completa aparece quando o HTML começa a carregar;
@@ -17,10 +18,21 @@ uma prévia já está embutida nele. O site não controla a duração da etapa d
 - **Atalho antigo:** o celular pode conservar o nome e o ícone anteriores. Remova
   apenas o atalho e adicione novamente; não limpe os dados do navegador.
 
-**Tela cheia** no menu usa a API do navegador onde há suporte. A permissão depende
-de um toque e pode terminar ao mudar de página. Para manter todas as páginas sem a
-barra de endereço, prefira a instalação. Quando a API não existe (como em alguns
-iPhones), o botão mostra como instalar.
+**Tela cheia no Android:** o aplicativo instalado pede esse modo ao abrir.
+Para instalações antigas ainda em standalone e para o Chrome em uma aba, o primeiro
+clique real na área de jogo solicita a API de tela cheia com `navigationUI: hide`.
+Não há toque falso: o navegador exige interação real. Login, links, diálogos e
+botões do cabeçalho/menu não disparam a entrada automática.
+
+A opção **Tela cheia** no menu fica disponível também nas instalações antigas.
+Sair por gesto/Voltar ou pelo menu é respeitado: não entra novamente em cada toque.
+Se a API for recusada, o jogo continua funcionando e a opção manual permite tentar
+novamente. A API pode terminar ao mudar de página. Em iPhones sem essa API, o menu
+mantém as instruções de instalação; não prometer esconder a barra do iOS por CSS.
+
+A **prévia Pages** usa o mesmo controle de tela cheia, sem oferecer instalação pelo menu nem
+registrar service worker. Isso não altera a carteira fictícia. O script recebe
+revisão no URL para não reutilizar o antigo arquivo vazio em cache.
 
 ## Conta e moedas
 

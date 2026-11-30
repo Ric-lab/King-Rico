@@ -16,13 +16,17 @@ body=body.replace('function boot(){',`call({action:'state'}).then(r=>readyResolv
 await writeFile('work/preview-entry.mjs',`import '../prototypes/circus-preview/browser-wallet.mjs';\n${imports.join('\n')}\n${prefix}\nObject.defineProperty(Cloud,'park',{get:()=>state});\nconst game=document.querySelector('meta[name="king-rico-game"]')?.content;Cloud.parkMode=['clown','penalty','flying','fingo','bounce'].includes(game);\n${body}`);
 await build({entryPoints:['work/preview-entry.mjs'],outfile:'dist/cloud/client.js',bundle:true,format:'iife',minify:true,alias:{'node:crypto':path.join(root,'prototypes/circus-preview/crypto-browser.mjs')}});
 await writeFile('dist/cloud/firebase-config.js','window.KING_RICO_FIREBASE={enabled:false};\n');
-await writeFile('dist/ui/app-shell.js','/* Local preview: no service worker or installation. */\n');
+// Share fullscreen behavior; preview still never installs/registers a worker.
+const appShell='window.KING_RICO_PREVIEW_APP=true;\n'+await readFile('ui/app-shell.js','utf8');
+await writeFile('dist/ui/app-shell.js',appShell);
+const appShellRevision=createHash('sha256').update(appShell).digest('hex').slice(0,12);
 // The preview client above already includes the native park UI. Loading the
 // production bundle too creates competing controllers, duplicate charge animations and
 // bonus handlers that call unavailable production wallet methods.
 for(const name of await readdir('dist'))if(name.endsWith('.html')){
  const file=path.join('dist',name),html=await readFile(file,'utf8');
  let updated=html.replace(/<script\b[^>]*\bsrc=["'][^"']*ui\/park\/client\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/g,'');
+ updated=updated.replace('src="/ui/app-shell.js"',`src="/ui/app-shell.js?v=${appShellRevision}"`);
  // Pages may cache scripts for minutes; tie changed preview modules to their bytes.
  for(const [,url] of updated.matchAll(/(?:src|from)="(\.\/[^"?]+\.js)"/g)){
   const revision=createHash('sha256').update(await readFile(path.join('dist',url))).digest('hex').slice(0,12);

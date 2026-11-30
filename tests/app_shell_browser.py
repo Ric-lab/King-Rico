@@ -15,8 +15,8 @@ def check_app_shell(browser,login,restore,claim_gift,login_observer):
     assert page.title().startswith('Fortune Circus')
     assert page.locator('link[rel="apple-touch-icon"]').get_attribute('href')=='/assets/app/apple-touch-icon-v2.png'
     manifest=page.evaluate('async()=>await (await fetch(document.querySelector("link[rel=manifest]").href)).json()')
-    assert manifest['name']=='Fortune Circus' and manifest['display']=='standalone'
-    assert manifest['start_url']=='/home?source=app'
+    assert manifest['name']=='Fortune Circus' and manifest['display']=='fullscreen'
+    assert manifest['start_url']=='/circus?source=app'
     for icon in manifest['icons']:
         assert page.evaluate('''async icon=>{const image=new Image();image.src=icon.src;await image.decode();return image.naturalWidth+'x'+image.naturalHeight===icon.sizes;}''',icon)
     session=context.new_cdp_session(page)

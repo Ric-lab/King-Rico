@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-android-fullscreen",
+      "title": "Android: ocultar barra de hora e bateria em tela cheia",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "PWA pede fullscreen; no Chrome/instalação antiga, primeiro toque real no jogo e opção manual no menu. Preview mantém instalação e service worker desativados. Teste da API nativa com toque confiável e saída passou; conferir no Android físico após sucesso do Pages."
+    },
+    {
       "id": "p-king-face-position",
       "title": "Editor manual de boca e presas do King Rico",
       "status": "preview",
