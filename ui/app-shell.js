@@ -7,8 +7,8 @@
   let installPrompt = null;
   const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
   // A browser API fullscreen session is not an installed application.
-  const launchedFullscreen = fullscreenDisplay.matches && !fullscreenElement();
-  const isInstalled = () => standalone.matches || launchedFullscreen || navigator.standalone === true;
+  const installedAtLaunch = standalone.matches || navigator.standalone === true || (fullscreenDisplay.matches && !fullscreenElement());
+  const isInstalled = () => installedAtLaunch || standalone.matches || navigator.standalone === true;
   const snapshot = () => ({
     installed: isInstalled(),
     fullscreen: !!fullscreenElement(),

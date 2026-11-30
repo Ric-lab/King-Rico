@@ -7,7 +7,7 @@ function shell({android=true,mode='browser',reject=false,preview=false}={}){
  const document={fullscreenEnabled:true,fullscreenElement:null,documentElement:{requestFullscreen(options){requests.push(options);if(reject)return Promise.reject(Error('denied'));document.fullscreenElement={};return Promise.resolve();}},addEventListener:(k,f)=>events.set(k,f),removeEventListener:(k,f)=>{if(events.get(k)===f)events.delete(k);},exitFullscreen:async()=>{document.fullscreenElement=null;}};
  const ctx={document,window:{KING_RICO_PREVIEW_APP:preview},navigator:{userAgent:android?'Android Chrome':'Desktop Chrome',maxTouchPoints:android?5:0,serviceWorker:{register:async()=>({})}},matchMedia:q=>{const v={matches:q===`(display-mode: ${mode})`,addEventListener:()=>{}};media.set(q,v);return v;},addEventListener:(k,f)=>globalEvents.set(k,f)};
  vm.runInNewContext(fs.readFileSync('ui/app-shell.js','utf8'),ctx);
- return {app:ctx.window.KingRicoApp,document,requests,events,globalEvents,click:(inside=true,trusted=true,chrome=false)=>events.get('click')?.({isTrusted:trusted,target:{closest:selector=>selector==='.park-circus-stage'?(inside?{}:null):(chrome?{}:null)}})};
+ return {app:ctx.window.KingRicoApp,document,requests,events,globalEvents,media,click:(inside=true,trusted=true,chrome=false)=>events.get('click')?.({isTrusted:trusted,target:{closest:selector=>selector==='.park-circus-stage'?(inside?{}:null):(chrome?{}:null)}})};
 }
 test('installed app requests fullscreen and retains standalone fallback',()=>{
  const m=JSON.parse(fs.readFileSync('manifest.webmanifest'));assert.equal(m.display,'fullscreen');assert.deepEqual(m.display_override,['fullscreen','standalone']);
@@ -21,7 +21,7 @@ test('Android requires a real game click; login/menu and synthetic clicks do not
  assert.equal(shell({android:false}).events.has('click'),false);
 });
 test('old standalone apps can enter fullscreen, manifest fullscreen needs no gesture',async()=>{
- const old=shell({mode:'standalone'});assert.equal(old.app.snapshot().installed,true);await old.app.toggleFullscreen();assert.equal(old.requests.length,1);
+ const old=shell({mode:'standalone'});assert.equal(old.app.snapshot().installed,true);await old.app.toggleFullscreen();assert.equal(old.requests.length,1);old.media.get('(display-mode: standalone)').matches=false;assert.equal(old.app.snapshot().installed,true);
  const full=shell({mode:'fullscreen'});assert.equal(full.events.has('click'),false);assert.equal(full.app.snapshot().displayFullscreen,true);
 });
 test('rejection does not loop, throw, or remove the explicit retry control',async()=>{
