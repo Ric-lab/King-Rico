@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
@@ -309,7 +309,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Refinamento: metade do espaço prêmio→máquina e menos30% entre máquina→spin. Dourado e apagado no mesmo grupo dos rolos; máscaras conferidas em três celulares."
+      "notes": "30/11: máquina, spin, +/− e contadores10px mais altos para encostar visualmente no bloco win/King, que permanece no lugar. Mesmo vão máquina→spin. Pulso/apagado acompanham gabinete inteiro; layout conferido em320,390,412px. Só prévia."
     },
     {
       "id": "i-bubble-rico",

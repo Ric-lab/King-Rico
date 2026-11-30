@@ -1,3 +1,7 @@
+## Máquina e controles mais altos, herói fica — 30/11
+Pedido mais recente substitui descer herói: subir máquina e botões para encostar visualmente no bloco de win/King. `--park-game-lift:10px` em spin-v7.css move gabinete inteiro (inclui rolos, linhas, sombras/pulso), spin, +/− e contadores juntos. King, win, saldo e vídeo mantidos. Mesmo vão máquina→spin. Transparência da arte do prêmio exige pequena sobreposição das caixas para encostar as bordas visíveis.
+Conferido: teste circus_layout_browser.py PASS em320×740,390×844 e412×915, incluindo pulso que segue frame real, apagado e alinhamento dos rolos. Build PASS; screenshot visual conferido. Publicação pelo workflow normal deste commit; main intacta. Próximo: dono avaliar o encaixe na Preview; pendência de animação do novo King/tromba ao olhar moeda continua separada.
+
 ## Direção corrigida: novo King, movimento oficial; teste sem nuvem — 29/11
 Dono esclareceu: a tromba desalinha QUANDO OLHA PARA A MOEDA NA MÃO. Quer as animações corretas COM O KING NOVO; as oficiais são referência de movimento, não pedido para substituir a identidade pelo antigo. Pedido imediato e separado: só tirar a nuvem atrás do personagem para testar.
 - Desativado o checkpoint de restauração638985e ANTES de publicar; runtime retorna exatamente à base publicada2875573 (v3), preservando ajuste do colega em games/villain-dice/roll.mjs. O acervo oficial99be039 e seus hashes continuam como referência em official-animation-restoration/manifest.json e no Git. Não confundir referência/ensaio com personagem ativo.

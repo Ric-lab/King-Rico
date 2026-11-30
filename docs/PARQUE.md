@@ -758,3 +758,10 @@ material dos rolos, a tabela e o seletor seguem esse mapping visual. Não trocar
 PAYS/WEIGHTS, probabilidades ou regras para fazer a arte coincidir com o ID.
 
 28/11/2026 (prévia): aplicado o baú vermelho/prata final (`treasure-chest-v3-final.png` → `treasure-chest-v2.webp`): coroa inclinada integrada ao tesouro, moedas proporcionais com coroa gravada, vãos preenchidos, moeda extra à frente e traço removido. Versão anterior arquivada em `archive/assets/chest-red-v2-2026-11-28/`. Mesmo ID 8, caminho ativo e pagamento 5×.
+
+### Encaixe máquina e controles — prévia30/11
+
+`--park-game-lift:10px` em spin-v7.css sobe o gabinete inteiro (efeitos inclusos),
+spin, +/− e contadores sem mover herói/prêmio/saldo. Mantém o vão máquina→spin.
+As caixas prêmio/máquina sobrepõem5,25 unidades por causa do recorte transparente
+do prêmio; bordas visíveis encostam. Validado em três celulares e no pulso dinâmico.

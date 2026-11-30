@@ -18,9 +18,9 @@ with sync_playwright() as p:
   scale=rect('.park-circus-stage')['width']/453
   prize_gap=(frame['y']-prize['y']-prize['height'])/scale
   button_gap=(spin['y']-frame['y']-frame['height'])/scale
-  assert abs(prize_gap-4.75)<1,prize_gap  # hero/prize moved down 7 native units
+  assert abs(prize_gap+5.25)<1,prize_gap  # machine/controls lifted10; overlap covers transparent prize padding
   assert abs(button_gap-15.62)<1,button_gap  # 70% of the original 22.32-unit gap
-  assert .63*h<spin['y']<.70*h,(h,spin)
+  assert .62*h<spin['y']<.70*h,(h,spin)
   assert spin['y']+spin['height']<.89*h,(h,spin)
   geometry=page.evaluate("""()=>{
    const f=__fc,stage=document.querySelector('.park-circus-stage'),hud=document.querySelector('.kr-hud-row'),ad=document.querySelector('.kr-hud-ad');
