@@ -20,14 +20,14 @@ export function createWoodTable(scene){
   mesh.position.set(x,y,z);mesh.rotation.y=turn;mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
  }
  return {
-  resize({halfX,halfZ,wallH=0}){
-   const key=halfX+':'+halfZ+':'+wallH;if(key===last)return;last=key;
+  resize({halfX,halfZ,wallH=0,top=0}){
+   const key=halfX+':'+halfZ+':'+wallH+':'+top;if(key===last)return;last=key;
    for(const mesh of [...group.children]){mesh.geometry.dispose();group.remove(mesh);}
-   piece(halfX*2+.8,.65,halfZ*2+.8,0,-.42,0,0,baseMaterial);
+   piece(halfX*2+.8,.65,halfZ*2+.8+top,0,-.42,-top/2,0,baseMaterial);
    for(const sign of [-1,1]){
     // Inner lip is halfX/Z - .11, exactly the inner face of the physics wall.
-    piece(halfZ*2+.8,.42,.5,sign*(halfX+.14),.13,0,Math.PI/2,railMaterial);
-    piece(halfX*2-.22,.42,.5,0,.13,sign*(halfZ+.14),0,railMaterial);
+    piece(halfZ*2+.8+top,.42,.5,sign*(halfX+.14),.13,-top/2,Math.PI/2,railMaterial);
+    const t=sign<0?top:0;piece(halfX*2-.22,.42,.5+t,0,.13,sign*(halfZ+.14+t/2),0,railMaterial);
    }
    if(wallH>0)piece(halfX*2+.8,wallH,.5,0,wallH/2-.1,-(halfZ+.64),0,baseMaterial); // parede do fundo: o dado bate e volta, nada passa do topo
   },

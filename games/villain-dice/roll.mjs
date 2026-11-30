@@ -7,8 +7,9 @@ export function diceTableBounds(width=390,height=844){
  // A mesa É a tela: as 4 bordas douradas ficam nas 4 bordas da tela (o dado bate e volta, nunca sai de vista).
  // Câmera a 54°: a tela em pé pede vista mais alta; em ângulo baixo a mesa vira corredor e o dado some.
  const halfHeight=4.5*height/Math.max(1,width),c=Math.cos(TABLE_ELEVATION),s=TABLE_FORESHORTENING;
- const halfZ=Math.max(DIE_HALF*3,(halfHeight-.34*c)/s-.39);
- return {halfX:4.05,halfZ,startZ:halfZ-DIE_HALF*2.1,shift:0,wallH:0};
+ // Borda de cima bem mais grossa (+1.4): a mesa termina mais baixo, longe da câmera/entalhe do celular.
+ const top=1.4,halfZ=Math.max(DIE_HALF*3,(2*halfHeight-.34*c)/(2*s)-.39-top/2),shift=(halfZ+.39+top)*s+.34*c-halfHeight;
+ return {halfX:4.05,halfZ,startZ:halfZ-DIE_HALF*2.1,shift,wallH:0,top};
 }
 export const START_Z=diceTableBounds().startZ;
 // Simulate the gesture once through genuine rest. Playback preserves the same
