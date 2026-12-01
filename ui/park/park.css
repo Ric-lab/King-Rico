@@ -125,7 +125,7 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 .park-hoist-deck{isolation:isolate}
 .park-hoist-deck>.kr-hud-row{z-index:50!important}
 .park-hoisted-item{pointer-events:none!important}
-.park-hoist-deck[data-hoist="wheel"]>.park-hoisted-item{translate:0 -920px!important;visibility:hidden}
+.park-hoisted-item[data-wheel-hidden="true"]{visibility:hidden!important}
 .park-circus-stage:has(.park-hoist-deck:is([data-hoist="wheel"],[data-hoist="revealing-prize"],[data-hoist="prize"]))>.park-key-count.park-hoisted-item{translate:0 -920px!important;visibility:hidden}
 .park-hoist-rig{position:absolute;left:25px;top:-720px;width:403px;height:990px;z-index:18;pointer-events:none}
 .park-hoist-rig>i{position:absolute;top:0;bottom:7px;width:5px;border-radius:3px;background:repeating-linear-gradient(145deg,#bd8c48 0 3px,#f6d899 3px 5px,#805323 5px 7px);box-shadow:1px 0 2px #38200966}
@@ -287,3 +287,22 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 
 /* Resultados dos roubos: rosto, perda e continuar; respiro sem legenda. */
 .park-tony-result .park-tony-total{margin-bottom:24px}
+
+/* Viewport scene: never inherit the scaled453px game canvas. */
+.park-wheel-scene{position:fixed;inset:0;left:0;top:0;width:auto;height:auto;z-index:2147483500;display:grid;place-items:center;box-sizing:border-box;padding:max(24px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));overflow:hidden;isolation:isolate}
+.park-wheel-backdrop{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,#1e063226,#1e063273),#2a0a4a url('/assets/bleed/stage-bleed.webp') center bottom/cover no-repeat}
+.park-wheel-scene .park-wheel-panel{position:relative;z-index:1;opacity:0;width:100%;max-width:540px;max-height:100%;padding:0;gap:24px;justify-content:center}
+.park-wheel-scene .park-wheel-heading{width:min(340px,100%);height:68px;flex-shrink:0}
+.park-wheel-scene .park-wheel-wrap{width:min(calc(100vw - 48px),calc(100dvh - 270px),460px);margin:20px auto 0;flex-shrink:0}
+.park-wheel-scene .park-wheel-panel>.park-action{width:min(310px,100%);margin:0;flex-shrink:0}
+.park-wheel-scene[data-phase="entering"] .park-wheel-panel{pointer-events:none}
+.park-wheel-scene[data-phase="returning"] .park-wheel-panel{pointer-events:none}
+.park-wheel-zoom{z-index:3}
+.park-hoist-rig[hidden]{display:none!important}
+@media(max-height:500px) and (orientation:landscape){
+ .park-wheel-scene{padding:20px 28px}
+ .park-wheel-scene .park-wheel-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.65fr);align-items:center;gap:20px;max-width:900px}
+ .park-wheel-scene .park-wheel-wrap{grid-column:1;grid-row:1/3;width:min(100%,calc(100dvh - 70px));margin:0 auto}
+ .park-wheel-scene .park-wheel-heading{grid-column:2;grid-row:1;align-self:end;height:60px}
+ .park-wheel-scene .park-wheel-panel>.park-action{grid-column:2;grid-row:2;align-self:start}
+}

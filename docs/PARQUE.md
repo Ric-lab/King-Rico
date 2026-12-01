@@ -269,6 +269,18 @@ O sorteio, a aplicação visual e o fechamento são etapas recuperáveis. A mesm
 operação não credita duas vezes, inclusive em outro aparelho. Reabrir uma roleta
 já sorteada apresenta o mesmo multiplicador. Falha de animação não desfaz crédito.
 
+**Prévia01/12 — cena inteira e transição no estilo dos vilões:** a roleta fica
+em `document.body`, fixa em todo o viewport, com o fundo teatral no mesmo elemento.
+Não herda escala/recorte do palco453px. O símbolo sai do contador e cobre a diagonal
+antes de revelar a cena (1,3s + revelação curta). Na volta, o disco do resultado
+cresce até cobrir os cantos, troca o fundo por baixo e encolhe até o win; o gabinete
+mantém transform/posição. Movimento reduzido usa dissolução sem zoom amplo.
+A cor sorteada acompanha o disco; fechamento/contador/voo financeiro não mudam.
+Cena/zoom/marcadores/inert/observador são limpos ao terminar ou sair da página.
+`tests/wheel_scene_browser.py` mede a cobertura e a chegada, inclusive fullscreen
+nativo; `preview_motion_browser.py` confere o saldo sem crédito visual duplicado.
+
+**Histórico da apresentação anterior (não reaplicar à prévia atual):**
 Na versão oficial, a apresentação conserva o líquido sincronizado com o pulso,
 a união das roletas, o multiplicador viajando ao prêmio e as moedas ao saldo.
 Na prévia de 04/11, a roleta substitui a máquina no próprio palco: cabos e travessa

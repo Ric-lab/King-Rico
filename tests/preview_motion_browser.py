@@ -146,7 +146,7 @@ with sync_playwright() as p:
   z=page.locator('.park-wheel').evaluate('e=>getComputedStyle(e).transform');assert a!=z,(mode,a,z)
   page.screenshot(path='work/preview-wheel-'+mode+'.png')
   page.locator('.park-wheel-machine.is-won').wait_for(timeout=12000)
-  assert page.locator('.park-wheel-wrap').evaluate('e=>e.clientWidth')==374
+  assert page.locator('.park-wheel-wrap').evaluate('e=>e.clientWidth>=innerWidth*.8&&e.clientWidth<=innerWidth-16')
   hub=page.locator('.park-wheel-hub strong').bounding_box();hub_center=(hub['x']+hub['width']/2,hub['y']+hub['height']/2)
   if mode=='no-preference':assert page.locator('.park-wheel-hub strong').evaluate('e=>getComputedStyle(e).animationName')=='parkMultiplierBeat'
   assert page.evaluate('KingRicoCloud.park.wheel.result.multiplier')>=1
@@ -163,12 +163,13 @@ with sync_playwright() as p:
   cabinet=page.locator('[data-spin-btn]');x1=cabinet.evaluate('e=>e.getBoundingClientRect().left')
   page.wait_for_timeout(550 if mode=='no-preference' else 260)
   x2=cabinet.evaluate('e=>e.getBoundingClientRect().left')
-  assert x2<x1-10,(mode,x1,x2,'Ready game must enter from the right')
+  assert abs(x2-x1)<1,(mode,x1,x2,'Cabinet must keep its native position during the covered return')
   assert page.locator('.park-flying-bonus-disc').evaluate('e=>getComputedStyle(e).getPropertyValue("--park-result-color").trim()')==selected_color
   token=page.locator('.park-flying-multiplier').bounding_box()
-  assert token and token['x']+token['width']/2>hub_center[0]+8,(token,hub_center,'Multiplier must travel right')
+  assert token and abs(token['x']+token['width']/2-page.evaluate('innerWidth/2'))<4,(token,hub_center,'Result stays centered before landing on win')
   assert page.locator('.park-reels').evaluate('e=>getComputedStyle(e).visibility')=='visible'
-  assert page.locator('.park-key-count').evaluate_all('nodes=>nodes.every(n=>getComputedStyle(n).visibility==="visible"&&n.getAnimations().some(a=>a.playState==="running"))'),'Counters return with the cabinet'
+  assert page.locator('.park-key-count').evaluate_all('nodes=>nodes.every(n=>getComputedStyle(n).visibility==="visible")'),'Counters return with the cabinet'
+  if mode=='reduce':assert page.locator('.park-key-count').evaluate_all('nodes=>nodes.every(n=>+getComputedStyle(n).opacity>.9)'), 'Reduced-motion return has already completed'
   page.screenshot(path='work/preview-game-from-right-'+mode+'.png')
   page.wait_for_function('!__fc._parkWheelVisible&&!__fc._parkCollecting&&!__fc.state.balPending',timeout=20000)
   page.wait_for_timeout(650)

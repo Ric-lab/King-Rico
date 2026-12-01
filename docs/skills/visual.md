@@ -166,3 +166,10 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
   Oficial é referência de movimento, não autorização para trocar pelo personagem
   antigo. Tromba falha quando olha a moeda na mão. Teste isolado solicitado: nuvem
   do herói oculta por CSS, sem misturar troca de personagem/movimentos na entrega.
+
+- 01/12: roleta com fundo fixo no body mas painel dentro do palco453px foi
+  rejeitada: não ocupa o viewport real. Usar cena única em portal no body, fundo
+  absoluto interno e medidas do viewport. Na volta, cobrir a diagonal antes de
+  trocar o cenário; não sobrescrever transform do gabinete com scale(1), nem
+  medir o win enquanto está translate(-920px). Teste cobre cantos, fullscreen
+  nativo, posição final, limpeza/inert e crédito único.

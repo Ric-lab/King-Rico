@@ -32,7 +32,7 @@
   }
   function stopAutoFullscreen() { document.removeEventListener('click', enterOnPlay); }
   function enterOnPlay(event) {
-    if (!event.isTrusted || !event.target?.closest?.('.park-circus-stage')) return;
+    if (!event.isTrusted || !event.target?.closest?.('.park-circus-stage,.park-wheel-scene')) return;
     if (event.target.closest('a,[role="dialog"],.kr-hud-row,.kr-menu-button')) return;
     // Run after the game's click handler, within the SAME real user gesture.
     // Header/login/install/menu controls keep their own activation, even nested.

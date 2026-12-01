@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "p-wheel-viewport-transition",
+      "title": "Roleta: tela inteira e transição de ida/volta como os vilões",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Portal no body, fundo ocupa viewport real, entrada pelo símbolo ampliado; resultado cobre tela na volta e encolhe até win sem deslocar gabinete. Normal/reduzido, fullscreen nativo, cores e crédito único conferidos. Main intacta; aguardar sucesso do Pages para testar."
+    },
     {
       "id": "p-android-fullscreen",
       "title": "Android: ocultar barra de hora e bateria em tela cheia",
