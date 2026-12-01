@@ -691,4 +691,4 @@ Assim a borda acompanha a extrusão inteira, sem plataforma desenhada à parte.
 Clique: translação8px sem rotateX; base permanece fixa.
 
 ## Mostrador win: proposta de aro fino — 01/12/2026
-`prize-thin-draft.png`: derivado visual de `prize-v2.webp`, aro dourado mais fino e centro creme preservado. Apenas proposta mostrada no chat, não aplicado/publicado. A referência ativa permanece prize-v2.webp.
+`prize-thin-draft.png`: derivado visual de `prize-v2.webp`, aro dourado mais fino e centro creme preservado. Aplicação autorizada em01/12: conteúdo exportado sobre `prize-v2.webp`, nas mesmas dimensões2172×724, sem alterar CSS/posição. Prévia pelo Pages; main intacta.

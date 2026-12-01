@@ -1,3 +1,6 @@
+## Mostrador win: troca autorizada na prévia —01/12/2026
+Substituído somente o conteúdo de assets/machine/prize-v2.webp pela arte de aro fino aprovada (prize-thin-draft.png), nas mesmas dimensões2172×724. Referências, CSS, tamanho e posição intactos. Pedido explícito: sem testes locais; publicação Pages pelo caminho rápido normal. Main intacta. Próximo: dono conferir a arte aplicada na Preview; confirmar sucesso do workflow antes de anunciar publicação.
+
 ## Mostrador win: borda fina — proposta 01/12/2026
 Pedido: mesma placa atual, só borda dourada mais fina. Fonte prize-v2.webp; candidato assets/machine/prize-thin-draft.png gerado e mostrado no chat, centro creme/formato mantidos e aro reduzido. Não aplicado no jogo nem publicado; aguardar avaliação da arte. Próximo: se aprovado, exportar WebP e substituir referência preservando encaixe atual.
 
