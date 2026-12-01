@@ -92,6 +92,8 @@ with sync_playwright() as p:
  assert page.locator('.park-villain-zoom').count()==0,'Zoom image is removed once the wheel is open'
  page.screenshot(path='work/preview-wheel-hoist.png')
  page.evaluate('''()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.wheel=null;localStorage.setItem(k,JSON.stringify(s));}''')
+ # Storage cleanup alone does not dismiss the live fullscreen scene. Reload before using the picker.
+ page.reload();ready()
  page.evaluate('KingRicoPreviewPicker()');page.locator('#kr-preview-picker').get_by_role('button',name='Aleatório').click()
  for route in ['park','fingo','flying-clown','bounce']:  # penalty voltou: o controle abre esse jogo
   page.goto(BASE+'/'+route);ready();assert 'Fortune%20Circus.dc.html' in page.url
