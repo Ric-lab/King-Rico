@@ -1,3 +1,6 @@
+## Mostrador win: borda fina — proposta 01/12/2026
+Pedido: mesma placa atual, só borda dourada mais fina. Fonte prize-v2.webp; candidato assets/machine/prize-thin-draft.png gerado e mostrado no chat, centro creme/formato mantidos e aro reduzido. Não aplicado no jogo nem publicado; aguardar avaliação da arte. Próximo: se aprovado, exportar WebP e substituir referência preservando encaixe atual.
+
 ## Roleta: viewport inteiro e transição tipo vilões —01/12/2026
 Base c3566d0 consumida (inclui ajustes do Claude na roleta e no dado, preservados). Pedido: roleta ainda não preenche tela cheia; ida/volta devem seguir linguagem dos vilões.
 - Feito: região park-wheel-scene em portal no body, fixed/inset0, fundo teatral interno cobrindo mesmo viewport, layout responsivo retrato/paisagem e ResizeObserver pelo tamanho real. Não há fundo separado atrás do jogo nem painel preso à escala453px.

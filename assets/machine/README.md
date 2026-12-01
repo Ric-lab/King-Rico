@@ -689,3 +689,6 @@ Encaixe v2 atual: tampa, lateral e base usam o MESMO path. Lateral deslocada9px;
 aro dourado deriva do path deslocado11px, stroke7px, pé deslocado14px.
 Assim a borda acompanha a extrusão inteira, sem plataforma desenhada à parte.
 Clique: translação8px sem rotateX; base permanece fixa.
+
+## Mostrador win: proposta de aro fino — 01/12/2026
+`prize-thin-draft.png`: derivado visual de `prize-v2.webp`, aro dourado mais fino e centro creme preservado. Apenas proposta mostrada no chat, não aplicado/publicado. A referência ativa permanece prize-v2.webp.
