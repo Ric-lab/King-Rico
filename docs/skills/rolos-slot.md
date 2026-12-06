@@ -21,3 +21,5 @@ normalização por porcentagem não muda desenhos ou mecânicas. Ver SIMBOLOS-RO
 06/12: pedido explícito amplia3 fitas para5 posições visíveis por fita:3 válidas centrais + meia acima/abaixo. Não criar15 casas financeiras; grid continua9. HEIGHT512, margem64 e vizinhos consistentes entre repouso/fita. Geometria, overlays e paylines devem seguir janela ampliada; stage960 mantém controles visíveis sem banner.
 
 06/12: metades devem usar a mesma curvatura/célula da fita, sem salto na parada. Nos giros parciais, clipar a fita/blur somente nas casas móveis e não esconder a metade de uma ponta travada. Papel é da coluna inteira: não restaurar retângulos de fundo por casa para esconder filme passando atrás dos símbolos fixos. Ver SIMBOLOS-ROLOS.md.
+
+Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; perspectiva visual desativada por CSS em repouso, movimento, metades e travas. Papel contínuo plano. Mantidos clips de giros parciais, três fitas,3 linhas premiáveis+2 metades e desfoque. Não recuperar a curva da nota anterior.

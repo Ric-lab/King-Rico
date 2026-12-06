@@ -1,3 +1,10 @@
+## Direção corrigida: fita lisa —06/12/2026
+Baseba6d1de consumida (Pages confirmado). Dono rejeitou o ensaio de curva: os assets não acompanhavam o rolo, prefere fita lisa.
+- Somente CSS: sem perspectiva/rotação/scaleY nas células paradas, móveis, metades e travadas; animação de prêmio da própria arte preservada. Papel contínuo creme plano, sem sombra de cilindro ou máscara arredondada nos efeitos; pequenas sombras de encaixe junto à moldura.
+- Mantidos tamanho aprovado,5 posições (3 válidas+2 metades), normalização das artes, recorte das casas travadas, velocidade/desfoque de giro, som e matemática. Curvas legadas ficam visualmente desativadas pelo CSS; não reativar por engano em nova geração.
+- Verificações locais: build; comparação11 artes×9 posições; fit/redução dos cortes em3 celulares, paisagem e tablet. Prints em work/preview-reel-fit-*.png. Publicar apenas prévia pelo caminho rápido, confirmar Pages antes de anunciar. Main intacta.
+- Próximo: dono avaliar a fita plana no celular; polir só o feedback, sem voltar ao cilindro anterior. Remoção do código legado de curva pode ficar para um lote técnico posterior se essa direção for mantida.
+
 ## Complemento visual: coroa da grade de abertura —06/12/2026
 O grid inicial ainda contém ID7 legado, fora das11 artes sorteadas atuais; sua arte aparecia sem normalização e maior que a coroa6. Compatibilidade só em spin-v7.css aplica o mesmo material/tamanho/clipe da coroa6 ao7 dessa abertura. Não muda grid, recibos, PAYS ou chances, nem reativa7 nas fitas. Fonte inicial preservada. Comparação no navegador: background/size/position/clip/dimensões idênticos entre6/7; screenshot work/preview-reel-fit-opening-crown.png conferido. Publicar CSS pelo caminho rápido após sucesso do lote principal71c8ef6. Próximo: dono revisar a prévia final; main intacta.
 

@@ -200,3 +200,13 @@
 /* Legacy ID7 exists only in the saved opening board: display the normalized
    crown6 there too. This does not activate7 in draws or change its receipts. */
 .park-circus-stage .park-reels [data-reel-symbol="7"]{--reel-art:url('/assets/symbols-v7.webp');--reel-size:1196.883117% 99.740260%;--reel-position:63.497514% 312.500000%;--reel-clip:0.811688% 0.000000% 0.000000% 1.688312%;background-image:var(--reel-art)!important;background-size:var(--reel-size)!important;background-position:var(--reel-position)!important;background-repeat:no-repeat!important;clip-path:inset(var(--reel-clip));backface-visibility:hidden;transform-origin:50% 86%;transform:translateZ(0)}
+
+/* Owner's flat-tape direction: no perspective bending of the artwork. */
+.park-circus-stage .park-reels>.park-reel-cell,
+.park-circus-stage .park-reels .park-tape-cell,
+.park-circus-stage .park-reels .park-edge-tile{transform:none!important;perspective:none!important}
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]{perspective:none!important}
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{rotate:none!important;scale:none!important}
+.park-circus-stage .park-reel-shell{background:#fff9ec;background-image:none;border-radius:0;box-shadow:inset 2px 0 3px #66411e17,inset -2px 0 3px #66411e17}
+.park-circus-stage .park-reel-fx-column{-webkit-mask:none;mask:none}
+.park-circus-stage .park-reel-fx-column:after{background:linear-gradient(#261a131f,transparent 6%,transparent 94%,#261a131f)}
