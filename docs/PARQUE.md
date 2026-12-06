@@ -1,3 +1,5 @@
+> **Largura atual06/12:** gabinete scale(1.20,1.11), fitas/efeitos scale(.95,.8376963351), centrados comX−.791667. Fitas~2,3% mais largas, altura preservada e moldura inteira visível.
+
 > **Intensidade atual06/12:** sombra das pontas reforçada para55% no extremo, mantendo o degradê suave que desaparece em16% e o centro claro.
 
 > **Refino da sombra06/12:** corte marcado rejeitado. Pontas com degradê progressivo suave (35% no extremo, desaparecendo até16% da altura de cada lado), centro claro, sem divisão rígida.

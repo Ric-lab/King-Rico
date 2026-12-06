@@ -1,3 +1,6 @@
+## Fitas mais largas —06/12/2026
+Based2f3f5d consumida. Só CSS: gabinete scaleX1,19→1,20 (Y1,11 mantido); fitas e colunas de efeitos scaleX0,936→0,95 (Y0,8376963351 mantido), compensaçãoX−0,791667 para centrar dentro da moldura. Em390px cada fita120,70→123,53px, sem mudar altura; moldura com~2,53px de margem externa. Sombra, metades, símbolos e efeitos acompanham a mesma transformação. Conferência local de largura/altura, contenção na moldura e alinhamento papel/efeitos PASS; screenshot work/preview-reel-wider.png conferido. Publicar só prévia pelo caminho rápido; main intacta. Próximo: dono avaliar largura.
+
 ## Pontas mais escuras, transição suave preservada —06/12/2026
 Baseeeafa5c consumida. Pedido: escurecer mais. Só opacidades no mesmo degradê0/5/10/13/16% espelhado; extremo35→55%, restante proporcional, centro transparente. Sem recuperar corte marcado. Conferido no screenshot local work/preview-reel-edge-shade-darker.png. Publicar apenas prévia pelo caminho rápido, main intacta. Próximo: dono avaliar intensidade.
 

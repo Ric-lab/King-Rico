@@ -210,3 +210,7 @@
 .park-circus-stage .park-reel-shell{background:#fff9ec;background-image:none;border-radius:0;box-shadow:inset 2px 0 3px #66411e17,inset -2px 0 3px #66411e17}
 .park-circus-stage .park-reel-fx-column{-webkit-mask:none;mask:none}
 .park-circus-stage .park-reel-fx-column:after{background:linear-gradient(#211a268c 0%,#211a2666 5%,#211a2633 10%,#211a260d 13%,transparent 16%,transparent 84%,#211a260d 87%,#211a2633 90%,#211a2666 95%,#211a268c 100%)}
+
+/* Wider tapes, centered inside the thin gold frame; vertical geometry unchanged. */
+.park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.20,1.11)}
+.park-circus-stage .park-reels,.park-circus-stage .park-reel-effects{transform:translate(-.791667px,var(--park-machine-drop,0px)) scale(.95,.8376963351)}
