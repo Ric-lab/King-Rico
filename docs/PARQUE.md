@@ -1,3 +1,5 @@
+> **Prévia06/12/2026 — composição atual:** banner removido, palco453×960, máquina quase nas laterais. Cada um dos3 rolos mostra5 posições:3 completas premiáveis e duas metades decorativas nas extremidades. Grid financeiro continua3×3. Fita HEIGHT512/PITCH128, margem inicial64; linhas, sombras e pulso seguem a moldura. Esse layout substitui dimensões anteriores de palco802/janela382 apenas no Circus atual. Main não alterada.
+
 > Prévia `slotVersion: 7`, 28/11/2026: 5 símbolos universais ativos nos rolos (**Capa 0,2 · Moeda 0,5 · Diamante 1,5 · Coroa 2,5 · Tesouro 5,0**; ID 7 inativo, arte preservada), pagamento por direção (**Coluna ×1 · Linha ×2 · Diagonal ×3**, tela cheia **150× base**), 6º cartão visual de direções em `PRÊMIOS` e RTP calibrado em **96,3%** ([ECONOMIA.md](ECONOMIA.md)). O site oficial (`main`) permanece em `slotVersion: 6` até promoção aprovada pelo dono.
 
 > Atualização24/11/2026: escudo e roleta sob as teclas acompanham o gabinete

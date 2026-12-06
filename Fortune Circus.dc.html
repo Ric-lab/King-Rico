@@ -72,7 +72,7 @@ a:hover { color: #fff3c4; }
  <!-- palco com sangria: mesma escala do quadro, centro alinhado a ele (151 unidades de cada lado, 130 em cima, 200 embaixo) -->
  <div class="park-circus-backdrop" style="position: absolute; left: {{ bleedL }}; top: {{ bleedT }}; width: {{ bleedW }}; height: {{ bleedH }}; background-image: url('assets/bleed/stage-bleed-v5-lossless.webp'); background-size: 100% 100%; opacity: {{ bleedOn }}; pointer-events: none;"></div>
  <sc-if value="{{ pageDim }}" hint-placeholder-val="{{ false }}"><div onClick="{{ pageDimClick }}" style="position: absolute; inset: 0; background: {{ pageDimBg }}; cursor: pointer; animation: fcFade .2s ease-out;"></div></sc-if>
- <div class="park-circus-stage" data-pressed="{{ pressedButton }}" style="position: relative; flex: 0 0 auto; width: 453px; height: 802px; overflow: visible; font-family: 'Baloo 2', system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: {{ stageBg }}; border-radius: {{ radius }}; box-shadow: {{ frameShadow }}; transform-origin: top center; margin-top: {{ stageTop }}; transform: scale({{ scale }}); opacity: {{ stageOpacity }}; transition: opacity .5s ease;">
+ <div class="park-circus-stage" data-pressed="{{ pressedButton }}" style="position: relative; flex: 0 0 auto; width: 453px; height: 960px; overflow: visible; font-family: 'Baloo 2', system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: {{ stageBg }}; border-radius: {{ radius }}; box-shadow: {{ frameShadow }}; transform-origin: top center; margin-top: {{ stageTop }}; transform: scale({{ scale }}); opacity: {{ stageOpacity }}; transition: opacity .5s ease;">
  <div style="position: absolute; inset: 0; animation: {{ shake }};">
   <div class="park-part-base" aria-hidden="true"></div>
   <div class="park-machine-plate" style="position: absolute; inset: 0; background-image: url('assets/stage-lit.webp'); background-size: 453px 802px; background-repeat: no-repeat; -webkit-mask-image: {{ edgeMask }}; mask-image: {{ edgeMask }}; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none;"></div>
@@ -109,6 +109,12 @@ a:hover { color: #fff3c4; }
     <div class="park-reel-shell park-reel-shell-0" aria-hidden="true"></div>
     <div class="park-reel-shell park-reel-shell-1" aria-hidden="true"></div>
     <div class="park-reel-shell park-reel-shell-2" aria-hidden="true"></div>
+    <div class="park-reel-edge park-reel-edge-top park-reel-shell-0" data-reel-spinning="{{ c0.spin }}" aria-hidden="true"><div class="park-edge-symbol" data-reel-symbol="{{ c0.before }}"></div></div>
+    <div class="park-reel-edge park-reel-edge-bottom park-reel-shell-0" data-reel-spinning="{{ c0.spin }}" aria-hidden="true"><div class="park-edge-symbol" data-reel-symbol="{{ c6.after }}"></div></div>
+    <div class="park-reel-edge park-reel-edge-top park-reel-shell-1" data-reel-spinning="{{ c1.spin }}" aria-hidden="true"><div class="park-edge-symbol" data-reel-symbol="{{ c1.before }}"></div></div>
+    <div class="park-reel-edge park-reel-edge-bottom park-reel-shell-1" data-reel-spinning="{{ c1.spin }}" aria-hidden="true"><div class="park-edge-symbol" data-reel-symbol="{{ c7.after }}"></div></div>
+    <div class="park-reel-edge park-reel-edge-top park-reel-shell-2" data-reel-spinning="{{ c2.spin }}" aria-hidden="true"><div class="park-edge-symbol" data-reel-symbol="{{ c2.before }}"></div></div>
+    <div class="park-reel-edge park-reel-edge-bottom park-reel-shell-2" data-reel-spinning="{{ c2.spin }}" aria-hidden="true"><div class="park-edge-symbol" data-reel-symbol="{{ c8.after }}"></div></div>
     <div class="park-reel-separator park-reel-separator-0" aria-hidden="true"></div><div class="park-reel-separator park-reel-separator-1" aria-hidden="true"></div>
   <div class="park-reel-cell park-part-reel-top" data-park-column="0" data-reel-spinning="{{ c0.spin }}" data-dimmed="{{ c0.dimmed }}" data-held="{{ c0.lock }}" style="position: absolute; left: 34.333px; top: 219.5px; width: 126.5px; height: 127.5px; overflow: hidden; border-radius: 6px;">
     <div data-sym="0" data-reel-symbol="{{ c0.symbol }}" data-park-ticket="{{ c0.ticket }}" data-park-clover="{{ c0.clover }}" data-park-tony="{{ c0.tony }}" data-park-tucker="{{ c0.tucker }}" data-park-controller="{{ c0.controller }}" data-park-ray="{{ c0.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c0.pos }}; opacity: {{ c0.dim }}; animation: {{ c0.anim }};"></div>
@@ -452,9 +458,8 @@ const SKEY = 'fortuneCircus.slot.v3';
 const FC_ASSET = p => { try { const el = document.querySelector('img[data-asset="' + String(p).split('?')[0].replace(/\//g, '|') + '"]'); return el ? (el.currentSrc || el.src || p) : p; } catch (e) { return p; } };
 if (typeof window !== 'undefined') window.__fcAsset = FC_ASSET;
 // Vibração nativa do app Android (plugin FcHaptics em app/android); no navegador cai no navigator.vibrate.
-// Faixa do banner de anúncio EMBAIXO (AdMob banner = 50 dp + respiro). Só é reservada quando há um anúncio carregado
-// (window.__fcAdBanner = true, a ser ligado pela integração do AdMob); sem anúncio, o HUD encosta na barra de status.
-const FC_AD_BAND = 60;
+// Banner retirado pelo dono: nenhuma faixa reservada na composição atual.
+const FC_AD_BAND = 0;
 // Áreas seguras (barra de status / navegação). No app Android o Capacitor injeta --safe-area-inset-*; no navegador vale env().
 const FC_SAFE_AREA = () => {
   try {
@@ -563,16 +568,16 @@ class Component extends DCLogic {
     const h = window.KingRicoViewport?.height ?? Math.max(window.innerHeight || 0, de.clientHeight || 0, (vv && vv.height) || 0);
     if (w < 50 || h < 50) { requestAnimationFrame(this.fit); return; }
     // Uma regra só para qualquer tela em pé (celular baixo, alto, tablet):
-    // topo = barra de status + faixa do anúncio; o quadro 453×802 ocupa o maior tamanho que couber;
+    // topo respeita área segura; o quadro453×960 ocupa o maior tamanho que couber;
     // ao redor, o palco com sangria (assets/bleed/stage-bleed-v5-lossless.webp) continua o cenário. Tela deitada (computador) = moldura centralizada.
     const inset = w > h;
     const safe = inset ? { top: 0, bottom: 0 } : FC_SAFE_AREA(), band = inset || !window.__fcAdBanner ? 0 : FC_AD_BAND;
     const avail = h - safe.top - band - safe.bottom;
-    const sc = Math.max(0.25, Math.floor(Math.min(w / 453, avail / 802) * 1000) / 1000);
+    const sc = Math.max(0.25, Math.floor(Math.min(w / 453, avail / 960) * 1000) / 1000);
     // Quadro (máquina + botão) centralizado no espaço livre, um pouco acima do meio; o HUD sobe de volta hudD unidades
-    // e fica preso logo abaixo da barra de status / faixa do anúncio.
-    const hudD = inset ? 0 : Math.round(Math.max(0, avail / sc - 802) * 0.42);
-    const top = inset ? Math.round((h - 802 * sc) / 2) : safe.top + hudD * sc; // banner fica embaixo (dono, 20/11): não empurra o topo // sem arredondar: o HUD (top − hudD) cai no mesmo pixel do saldo da Home
+    // e fica preso logo abaixo da área segura.
+    const hudD = inset ? 0 : Math.round(Math.max(0, avail / sc - 960) * 0.42);
+    const top = inset ? Math.round((h - 960 * sc) / 2) : safe.top + hudD * sc; // sem arredondar: preserva o registro do HUD com a área segura
     const st = this.state;
     if (sc === st.scale && inset === st.inset && top === st.stageTop && w === st.vw && h === st.vh) return; // avoid resize↔render feedback loop
     window.__fcLayout = { sc, safeTopU: safe.top / sc }; // a Home embutida usa a mesma escala/área segura
@@ -1933,7 +1938,7 @@ class Component extends DCLogic {
       const win = !s.spinning && !s.queued && s.winCells.indexOf(i) >= 0 && shownCells.has(i);
       const lock = feat && s.locked.indexOf(i) >= 0;
       vals['c' + i] = {
-        symbol:v,dimmed: s.winDim&&!win?'true':'false',ticket: v === 10 ? 'true' : 'false',clover:v===5?'true':'false',tony:v===12?'true':'false',tucker:v===13?'true':'false',ray:v===14?'true':'false',controller:v===15?'true':'false', pos: (v < 0 ? 10 : v) * 100 / 11 + '%',
+        symbol:v,before:window.KingRicoReelTape.neighbor(v,-1),after:window.KingRicoReelTape.neighbor(v,1),dimmed: s.winDim&&!win?'true':'false',ticket: v === 10 ? 'true' : 'false',clover:v===5?'true':'false',tony:v===12?'true':'false',tucker:v===13?'true':'false',ray:v===14?'true':'false',controller:v===15?'true':'false', pos: (v < 0 ? 10 : v) * 100 / 11 + '%',
         win, lock,
         dim: spinning||v<0?0:1,
         lbl: (s.lineLbl && s.lineLbl[i]) || '', empty: !!(feat && v < 0 && !spinning),

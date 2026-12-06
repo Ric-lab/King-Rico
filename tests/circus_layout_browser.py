@@ -15,13 +15,19 @@ with sync_playwright() as p:
   prize=rect('.park-part-prize');value=rect('.park-prize-value')
   for key in ['x','y','width','height']:assert abs(prize[key]-value[key])<1,(prize,value)
   frame=rect('.park-reel-frame');spin=rect('[data-spin-btn]')
+  assert page.locator('#kr-ad-banner').count()==0
+  assert frame['width']>.95*rect('.park-circus-stage')['width'],frame
+  assert page.locator('.park-reel-edge').count()==6
+  assert page.locator('[data-sym]').count()==9
+  assert page.evaluate('KingRicoViewport.height===innerHeight')
+  assert page.evaluate('KingRicoReelTape.HEIGHT===512')
   scale=rect('.park-circus-stage')['width']/453
   prize_gap=(frame['y']-prize['y']-prize['height'])/scale
   button_gap=(spin['y']-frame['y']-frame['height'])/scale
   assert abs(prize_gap+5.25)<1,prize_gap  # machine/controls lifted10; overlap covers transparent prize padding
-  assert abs(button_gap-15.62)<1,button_gap  # 70% of the original 22.32-unit gap
-  assert .62*h<spin['y']<.70*h,(h,spin)
-  assert spin['y']+spin['height']<.89*h,(h,spin)
+  assert abs(button_gap-13.3)<1,button_gap  # taller full-width window; controls retain a small clear gap
+  assert .72*h<spin['y']<.80*h,(h,spin)
+  assert spin['y']+spin['height']<.96*h,(h,spin)
   geometry=page.evaluate("""()=>{
    const f=__fc,stage=document.querySelector('.park-circus-stage'),hud=document.querySelector('.kr-hud-row'),ad=document.querySelector('.kr-hud-ad');
    const sc=parseFloat(getComputedStyle(hud).getPropertyValue('--kr-hud-px-scale'))||1;

@@ -31,3 +31,19 @@ test('moving tape includes all villains and the controller without altering the 
   assert.deepEqual(Array.from(tape.filter(x=>x.index>=-28&&x.index<-25),x=>x.symbol),[target[column],target[column+3],target[column+6]]);
  }
 });
+
+test('half-symbol previews preserve their identities when the tape lands',()=>{
+ const {neighbor,HEIGHT}=context.window.KingRicoReelTape;
+ assert.equal(HEIGHT,512);
+ assert.notEqual(neighbor(7,-1),-1); // legacy initial artwork still has a visible preview
+ assert.equal(neighbor(-1,1),-1);
+ const from=[10,2,0,6,8,5,11,12,13],target=[14,15,10,2,0,6,8,5,11];
+ for(let column=0;column<3;column++){
+  const tape=plan({column,from,target,stop:128*14});
+  const symbol=i=>tape.find(x=>x.index===i).symbol;
+  assert.equal(symbol(-1),neighbor(from[column],-1));
+  assert.equal(symbol(3),neighbor(from[column+6],1));
+  assert.equal(symbol(-15),neighbor(target[column],-1));
+  assert.equal(symbol(-11),neighbor(target[column+6],1));
+ }
+});

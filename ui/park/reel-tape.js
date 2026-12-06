@@ -1,12 +1,17 @@
 /* Three continuous physical tapes. Identity belongs to a tape index, never a row. */
 (function(root){
- const PITCH=128,HEIGHT=382,ORDER=[10,2,0,6,8,5,11,12,13,14,15];
+ const PITCH=128,HEIGHT=512,ORDER=[10,2,0,6,8,5,11,12,13,14,15];
+ function neighbor(symbol,direction){if(symbol<0)return -1;const i=Math.max(0,ORDER.indexOf(symbol));return ORDER[(i+direction+ORDER.length)%ORDER.length];}
  function plan({column,from,target,stop,seed=0,ticket=false,wasTicket=false}){
   const anchor=-Math.round(stop/PITCH),items=[];
   for(let index=anchor-4;index<=5;index++){
    let symbol=ORDER[((index+column*5+(seed|0))%ORDER.length+ORDER.length)%ORDER.length],isTicket;
    if(index>=0&&index<3){symbol=from[column+index*3];isTicket=symbol===10;}
    if(index>=anchor&&index<anchor+3){symbol=target[column+(index-anchor)*3];isTicket=symbol===10;}
+   if(index===-1)symbol=neighbor(from[column],-1);
+   if(index===3)symbol=neighbor(from[column+6],1);
+   if(index===anchor-1)symbol=neighbor(target[column],-1);
+   if(index===anchor+3)symbol=neighbor(target[column+6],1);
    isTicket=symbol===10;
    items.push(Object.freeze({index,symbol,ticket:isTicket}));
   }
@@ -38,13 +43,13 @@
    },
    draw(position,velocity=0){
     if(disposed||!items)return;
-    host.dataset.phase=position.toFixed(3);film.style.transform='translate3d(0,'+position.toFixed(3)+'px,0)';
+    host.dataset.phase=position.toFixed(3);film.style.transform='translate3d(0,'+(position+64).toFixed(3)+'px,0)';
     film.style.filter=velocity>.45?'blur('+Math.min(1.5,velocity*.8).toFixed(2)+'px)':'none';
-    for(const tile of film.children){const center=Number(tile.dataset.tapeIndex)*PITCH+position+64;if(center < -90||center>HEIGHT+90)continue;
-     const bend=Math.max(-1,Math.min(1,(192-center)/128));tile.style.transform='perspective(520px) rotateX('+(bend*15).toFixed(3)+'deg) scaleY('+(1-Math.abs(bend)*.04).toFixed(4)+')';}
+    for(const tile of film.children){const center=Number(tile.dataset.tapeIndex)*PITCH+position+128;if(center < -90||center>HEIGHT+90)continue;
+     const bend=Math.max(-1,Math.min(1,(256-center)/128));tile.style.transform='perspective(520px) rotateX('+(bend*15).toFixed(3)+'deg) scaleY('+(1-Math.abs(bend)*.04).toFixed(4)+')';}
    },
    dispose(){if(disposed)return;disposed=true;host.remove();windows.forEach(n=>delete n.dataset.physicalMoving);}
   };
  }
- root.KingRicoReelTape={PITCH,HEIGHT,plan,create};
+ root.KingRicoReelTape={PITCH,HEIGHT,neighbor,plan,create};
 })(typeof window!=='undefined'?window:globalThis);

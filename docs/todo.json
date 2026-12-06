@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-06",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "p-circus-five-visible",
+      "title": "Máquina sem banner: mais larga e 3 posições válidas com 2 metades por rolo",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Banner removido; largura quase total, altura e controles ajustados; 3 fitas/9 casas financeiras preservadas. Local layout3 celulares e 11 símbolos×9 posições PASS; aguardar Pages e avaliação do dono."
+    },
     {
       "id": "p-wheel-viewport-transition",
       "title": "Roleta: tela inteira e transição de ida/volta como os vilões",

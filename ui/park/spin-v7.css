@@ -158,3 +158,26 @@
 
 /* Breathing room above the wallet and gear after Android enters fullscreen. */
 .park-circus-scene .kr-hud-row :is(.kr-hud-balance,.kr-menu-button){translate:0 18px}
+
+/* Full-width cabinet: three scoring rows with two half-symbol previews.
+   Native stage grows to960; the removed banner supplies the extra screen area. */
+.park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.17)}
+.park-circus-stage .park-reel-frame{height:442.40052356px}
+.park-circus-stage .park-reel-window-back{height:434.90052356px}
+.park-circus-stage :is(.park-reel-shell,.park-physical-reel,.park-reel-fx-column){height:512px}
+.park-circus-stage .park-reel-separator{height:511px}
+.park-circus-stage .park-reels>.park-part-reel-top{top:283.5px!important}
+.park-circus-stage .park-reels>.park-part-reel-middle{top:411.5px!important}
+.park-circus-stage .park-reels>.park-part-reel-bottom{top:539.5px!important}
+.park-circus-stage .park-reels [data-payline]{translate:0 64px}
+.park-circus-stage .park-antic-fx{height:512px!important}
+.park-reel-edge{position:absolute;top:219.5px;height:64px;overflow:hidden;pointer-events:none;z-index:2}
+.park-reel-edge-bottom{top:667.5px}
+.park-edge-symbol{position:absolute;left:11.062825px;top:-62px;width:103.87435px;height:124px}
+.park-reel-edge-bottom .park-edge-symbol{top:2px}
+.park-reel-edge[data-reel-spinning="true"],.park-edge-symbol[data-reel-symbol="-1"]{visibility:hidden}
+.park-reel-edge:after{content:'';position:absolute;inset:0;background:linear-gradient(#21150d88,transparent);pointer-events:none}
+.park-reel-edge-bottom:after{background:linear-gradient(transparent,#21150d88)}
+.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(756.65px - var(--park-game-lift))!important}
+.park-circus-stage .park-bet-step{top:calc(789.15px - var(--park-game-lift))!important}
+.park-circus-stage .park-key-count{top:calc(909.15px - var(--park-game-lift))!important}

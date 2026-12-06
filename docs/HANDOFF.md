@@ -1,3 +1,11 @@
+## Máquina ampliada sem banner, três linhas + duas meias posições —06/12/2026
+Base2a4bd46 consumida; somente prévia, main intacta. Pedido: retirar banner, máquina quase nas laterais e5 posições por rolo, sendo3 válidas e2 cortadas ao meio.
+- Banner desativado em ui/banner.js: não cria placeholder nem reserva60px; KingRicoViewport usa altura integral. Script/arquivo mantidos por compatibilidade das rotas.
+- Palco Circus453×960 (antes802); fit e área segura usam altura nova. Gabinete escala1,17, moldura mais alta e controles/contadores reposicionados juntos. Em390px, margens laterais~7px. Win/King preservam âncoras nativas; quadro cabe em320×740,390×844 e412×915.
+- Cada fita contínua tem viewport512/PITCH128: meia posição em cima, três completas centrais, meia embaixo. Somente as9 casas centrais continuam no grid/recibo/pagamentos. Prévias vizinhas decorativas usam o mesmo mapping/arte, sem data-sym/halo ou prêmio. Identidades das pontas concordam na fita e no repouso; -1 de casas vazias permanece vazio, ID inicial legado7 tem vizinho válido. Papel, escurecimento/dourado, antecipação, divisórias e linhas acompanhando a extensão; pulso já mede moldura real.
+- Local: build:preview PASS; reel-tape.test.cjs PASS incluindo vizinhos; circus_layout_browser.py PASS3 celulares com pulso/apagado; circus_symbols_browser.py PASS11 artes×9 posições, parado/giro/travado, erro máximo0,21px. Giro real3 fitas/retorno às9 casas conferido. Screenshots work/reels-{before,after,moving}.png e preview-layout-*.
+- Próximo: confirmar Pages normal deste commit e dono avaliar layout no celular. Sem mudança financeira/RTP/chances. Não aplicar na main sem pedido.
+
 ## Mostrador win: troca autorizada na prévia —01/12/2026
 Substituído somente o conteúdo de assets/machine/prize-v2.webp pela arte de aro fino aprovada (prize-thin-draft.png), nas mesmas dimensões2172×724. Referências, CSS, tamanho e posição intactos. Pedido explícito: sem testes locais; publicação Pages pelo caminho rápido normal. Main intacta. Próximo: dono conferir a arte aplicada na Preview; confirmar sucesso do workflow antes de anunciar publicação.
 
