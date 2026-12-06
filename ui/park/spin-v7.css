@@ -209,4 +209,4 @@
 .park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{rotate:none!important;scale:none!important}
 .park-circus-stage .park-reel-shell{background:#fff9ec;background-image:none;border-radius:0;box-shadow:inset 2px 0 3px #66411e17,inset -2px 0 3px #66411e17}
 .park-circus-stage .park-reel-fx-column{-webkit-mask:none;mask:none}
-.park-circus-stage .park-reel-fx-column:after{background:linear-gradient(#211a2659 0%,#211a2638 5%,#211a2617 10%,#211a2606 13%,transparent 16%,transparent 84%,#211a2606 87%,#211a2617 90%,#211a2638 95%,#211a2659 100%)}
+.park-circus-stage .park-reel-fx-column:after{background:linear-gradient(#211a268c 0%,#211a2666 5%,#211a2633 10%,#211a260d 13%,transparent 16%,transparent 84%,#211a260d 87%,#211a2633 90%,#211a2666 95%,#211a268c 100%)}

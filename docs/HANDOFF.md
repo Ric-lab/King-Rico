@@ -1,3 +1,6 @@
+## Pontas mais escuras, transição suave preservada —06/12/2026
+Baseeeafa5c consumida. Pedido: escurecer mais. Só opacidades no mesmo degradê0/5/10/13/16% espelhado; extremo35→55%, restante proporcional, centro transparente. Sem recuperar corte marcado. Conferido no screenshot local work/preview-reel-edge-shade-darker.png. Publicar apenas prévia pelo caminho rápido, main intacta. Próximo: dono avaliar intensidade.
+
 ## Sombra das metades suavizada —06/12/2026
 Base335de66 consumida (Pages confirmado). Dono aprovou escurecer as pontas, rejeitou a divisão marcada. Só CSS: reduz opacidade máxima de48% para35% e troca o corte11→12,5% por degradê contínuo em0/5/10/13/16%, espelhado embaixo. Desaparece gradualmente, sem faixa ou fronteira visível; centro claro. Conferido por screenshot local work/preview-reel-edge-shade-soft.png. Prévia pelo caminho rápido; main intacta. Próximo: dono avaliar suavidade, preservar fita lisa.
 
