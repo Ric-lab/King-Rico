@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-reel-fit-all-states",
+      "title": "Refinar encaixe dos rolos: metades, casas travadas e telas diferentes",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Mesma curvatura nas metades e fita; blur limitado às linhas móveis; papel contínuo sem remendos nas travas. 11 artes×9 posições e retrato/paisagem/tablet conferidos. Aguarda Pages e avaliação do dono."
+    },
+    {
       "id": "p-reel-motion-streak",
       "title": "Giro dos rolos mais rápido com rastro vertical, inspirado no Fortune Tiger",
       "status": "preview",

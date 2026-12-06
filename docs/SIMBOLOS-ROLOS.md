@@ -28,3 +28,6 @@ normalização; nunca é usado no workflow. Não redesenhar assets para mudar ma
 Geometria normal/fita: tolerância 0,15px; travado: 0,2px. Comparação de pixels:
 média absoluta < 1,5 em RGB 0…255, permitindo rasterização entre plataformas.
 A medição desta implementação ficou abaixo de 0,01, com silhuetas alinhadas.
+
+## Continuidade e giros parciais —06/12/2026
+As6 metades usam a mesma célula126×128, arte103,87435×124 e curvatura±15°/scaleY0,96 da fita, recortadas em64px. A sombra das extremidades pertence à coluna fixa de efeitos, não à cópia estática. Ao aparecer uma fita, esconder apenas a metade que realmente está girando. `movingWindows` recorta o resultado do blur nas linhas móveis (margem64, passo128); casas travadas não recebem filme atrás nem retalhos de papel antigo. Mesmo material contínuo, independentemente de vitória/trava/rolagem. Testes: reel_fit_browser.py em3 celulares, paisagem e tablet; circus_symbols_browser.py nas11 artes×9 casas.

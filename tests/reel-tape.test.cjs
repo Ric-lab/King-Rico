@@ -54,3 +54,16 @@ test('vertical motion blur grows with tape speed and fully clears for a settled 
  assert.ok(motionBlur(3.35)>15);assert.ok(motionBlur(1)<motionBlur(3.35));
  assert.equal(motionBlur(-3.35),motionBlur(3.35));assert.equal(motionBlur(100),20);
 });
+
+test('partial spins clip the tape to moving cells and preserve held rows and their previews',()=>{
+ const {movingWindows}=context.window.KingRicoReelTape;
+ const windows=cells=>Array.from(movingWindows(0,cells),x=>Array.from(x));
+ assert.deepEqual(windows([0,3,6]),[[0,512]]);
+ assert.deepEqual(windows([3]),[[192,320]]);
+ assert.deepEqual(windows([0]),[[0,192]]);
+ assert.deepEqual(windows([6]),[[320,512]]);
+ assert.deepEqual(windows([0,6]),[[0,192],[320,512]]);
+ assert.deepEqual(windows([3,6]),[[192,512]]);
+ assert.deepEqual(windows([0,3]),[[0,320]]);
+ assert.deepEqual(windows([]),[]);
+});

@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import sys
 
 TESTS = [
+    'reel_fit_browser.py',
     'reel_motion_browser.py',
     'wheel_scene_browser.py',
     'mobile_fullscreen_browser.py',

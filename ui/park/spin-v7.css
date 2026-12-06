@@ -173,14 +173,26 @@
 .park-circus-stage .park-antic-fx{height:512px!important}
 .park-reel-edge{position:absolute;top:219.5px;height:64px;overflow:hidden;pointer-events:none;z-index:2}
 .park-reel-edge-bottom{top:667.5px}
-.park-edge-symbol{position:absolute;left:11.062825px;top:-62px;width:103.87435px;height:124px}
-.park-reel-edge-bottom .park-edge-symbol{top:2px}
+.park-edge-tile{position:absolute;left:0;top:-64px;width:126px;height:128px;overflow:hidden;transform:perspective(520px) rotateX(15deg) scaleY(.96);transform-origin:50% 50%;backface-visibility:hidden}
+.park-reel-edge-bottom .park-edge-tile{top:0;transform:perspective(520px) rotateX(-15deg) scaleY(.96)}
+.park-edge-symbol{position:absolute;left:11.062825px;top:2px;width:103.87435px;height:124px}
 .park-reel-edge[data-reel-spinning="true"],.park-edge-symbol[data-reel-symbol="-1"]{visibility:hidden}
-.park-reel-edge:after{content:'';position:absolute;inset:0;background:linear-gradient(#21150d88,transparent);pointer-events:none}
-.park-reel-edge-bottom:after{background:linear-gradient(transparent,#21150d88)}
+/* One fixed lip shadow across still/moving/held states, above all symbol layers. */
+.park-reel-fx-column:after{content:'';position:absolute;inset:0;background:linear-gradient(#21150d88,transparent 12.5%,transparent 87.5%,#21150d88);pointer-events:none}
 .park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(730.10px - var(--park-game-lift))!important}
 .park-circus-stage .park-bet-step{top:calc(762.60px - var(--park-game-lift))!important}
 .park-circus-stage .park-key-count{top:calc(882.60px - var(--park-game-lift))!important}
 
 /* Directional shutter: the symbols streak vertically; paper/frame/UI stay sharp. */
 .park-physical-window{position:absolute;inset:0;overflow:hidden;pointer-events:none;will-change:filter}
+
+/* Only hide the preview at an edge that actually belongs to a moving segment. */
+.park-reels:has(.park-physical-reel[data-column="0"][data-edge-top="true"]) .park-reel-edge-top.park-reel-shell-0{visibility:hidden}
+.park-reels:has(.park-physical-reel[data-column="0"][data-edge-bottom="true"]) .park-reel-edge-bottom.park-reel-shell-0{visibility:hidden}
+.park-reels:has(.park-physical-reel[data-column="1"][data-edge-top="true"]) .park-reel-edge-top.park-reel-shell-1{visibility:hidden}
+.park-reels:has(.park-physical-reel[data-column="1"][data-edge-bottom="true"]) .park-reel-edge-bottom.park-reel-shell-1{visibility:hidden}
+.park-reels:has(.park-physical-reel[data-column="2"][data-edge-top="true"]) .park-reel-edge-top.park-reel-shell-2{visibility:hidden}
+.park-reels:has(.park-physical-reel[data-column="2"][data-edge-bottom="true"]) .park-reel-edge-bottom.park-reel-shell-2{visibility:hidden}
+
+/* Held symbols share the continuous drum paper; the moving tape is clipped around them. */
+.park-circus-stage .park-reel-cell[data-held="true"]{background-image:none!important}

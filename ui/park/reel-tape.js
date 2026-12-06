@@ -2,6 +2,12 @@
 (function(root){
  const PITCH=128,HEIGHT=512,ORDER=[10,2,0,6,8,5,11,12,13,14,15];
  let filterSerial=0;
+ function movingWindows(column,cells){
+  const rows=[...new Set(cells.filter(i=>i%3===column).map(i=>Math.floor(i/3)))].sort((a,b)=>a-b),windows=[];
+  for(const row of rows){const top=row===0?0:64+row*PITCH,bottom=row===2?HEIGHT:64+(row+1)*PITCH,last=windows[windows.length-1];
+   if(last&&last[1]===top)last[1]=bottom;else windows.push([top,bottom]);}
+  return windows;
+ }
  function motionBlur(velocity){return Math.min(20,Math.max(0,(Math.abs(velocity)-.25)*5.8));}
  function neighbor(symbol,direction){if(symbol<0)return -1;const i=Math.max(0,ORDER.indexOf(symbol));return ORDER[(i+direction+ORDER.length)%ORDER.length];}
  function plan({column,from,target,stop,seed=0,ticket=false,wasTicket=false}){
@@ -22,6 +28,9 @@
  function create(container,column,cells,options){
   const host=document.createElement('div'),film=document.createElement('div'),view=document.createElement('div');
   host.className='park-physical-reel';host.dataset.column=column;host.style.left=[34.333,164.333,294.333][column]+'px';
+  const regions=movingWindows(column,cells);
+  host.dataset.edgeTop=regions.some(([top])=>top===0);host.dataset.edgeBottom=regions.some(([,bottom])=>bottom===HEIGHT);
+  if(!(regions.length===1&&regions[0][0]===0&&regions[0][1]===HEIGHT))host.style.clipPath='path("'+regions.map(([top,bottom])=>'M0 '+(top===0?0:top+2)+'H126V'+(bottom===HEIGHT?HEIGHT:bottom-2)+'H0Z').join(' ')+'")';
   film.className='park-physical-film';view.className='park-physical-window';view.append(film);host.append(view);
   // Filter only the clipped126×512 viewport, never the full long tape or cabinet.
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),filter=document.createElementNS(ns,'filter'),blur=document.createElementNS(ns,'feGaussianBlur');
@@ -61,5 +70,5 @@
    dispose(){if(disposed)return;disposed=true;host.remove();windows.forEach(n=>delete n.dataset.physicalMoving);}
   };
  }
- root.KingRicoReelTape={PITCH,HEIGHT,motionBlur,neighbor,plan,create};
+ root.KingRicoReelTape={PITCH,HEIGHT,movingWindows,motionBlur,neighbor,plan,create};
 })(typeof window!=='undefined'?window:globalThis);

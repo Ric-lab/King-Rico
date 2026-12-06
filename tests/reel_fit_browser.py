@@ -1,0 +1,48 @@
+"""Continuous five-position view, stable cutoffs and isolated held cells across viewports."""
+import os,json,io
+from PIL import Image,ImageChops,ImageStat
+from playwright.sync_api import sync_playwright
+from helpers.daily_reward import collect_daily
+BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
+os.makedirs('work',exist_ok=True)
+def error(a,b):
+ a=Image.open(io.BytesIO(a)).convert('RGB');b=Image.open(io.BytesIO(b)).convert('RGB')
+ assert a.size==b.size,(a.size,b.size)
+ return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+ for w,h in [(320,740),(390,844),(412,915),(844,390),(768,1024)]:
+  page=b.new_page(viewport={'width':w,'height':h});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
+  page.wait_for_function('!__fc.state.balPending&&__fc.state.introLit===false&&!document.querySelector(".kr-wallet-coin")')
+  page.evaluate('''()=>new Promise(resolve=>__fc.setState({grid:Array(9).fill(8),spinning:false,spinCells:[],stopped:[],locked:[],feature:null,winDim:false,winCells:[],winLines:[],winCalm:true,goldGrid:false,introLit:true,introFade:false},resolve))''')
+  frame=page.locator('.park-reel-frame');r=frame.bounding_box()
+  assert r['x']>=0 and r['x']+r['width']<=w and r['y']>=0 and r['y']+r['height']<=h,(w,h,r)
+  for button in ['[data-spin-btn]','.park-key-count-shield','.park-key-count-wheel']:
+   q=page.locator(button).bounding_box();assert q['y']>=r['y']+r['height'] and q['y']+q['height']<=h,(w,h,button,q)
+  page.wait_for_function('[...document.querySelectorAll("[data-sym]")].every(n=>n.dataset.reelSymbol==="8")')
+  before=frame.screenshot()
+  open(f"work/fit-before-{w}.png","wb").write(before)
+  page.evaluate('''()=>{const g=__fc.state.grid,root=document.querySelector('.park-reels');window.fitTapes=[0,1,2].map(col=>{const t=KingRicoReelTape.create(root,col,[col,col+3,col+6],{from:g,target:g});t.configure(128*6);t.draw(0,0);return t})}''')
+  assert page.locator('.park-reel-edge:visible').count()==0
+  after=frame.screenshot();open(f"work/fit-moving-{w}.png","wb").write(after)
+  still_moving_error=error(before,after)
+  assert still_moving_error<1.5,(w,h,'Tape/half-symbol pop',still_moving_error)
+  page.evaluate('fitTapes.forEach(t=>t.dispose())')
+  assert page.locator('.park-reel-edge:visible').count()==6
+  # Only the middle cell moves: no film or blur may leak into either held cell.
+  held=page.locator('.park-reel-cell[data-park-column="0"]')
+  page.evaluate('''()=>{for(const i of[0,6])document.querySelector('[data-sym="'+i+'"]').parentElement.dataset.held='true'}''')
+  assert all(held.nth(i).evaluate('n=>getComputedStyle(n).backgroundImage')=='none' for i in [0,2]),'Held cells must not paint old paper patches'
+  locked=[held.nth(i).screenshot() for i in [0,2]]
+  page.evaluate('''()=>{const g=__fc.state.grid;window.partialTape=KingRicoReelTape.create(document.querySelector('.park-reels'),0,[3],{from:g,target:g});partialTape.configure(128*6);partialTape.draw(64,3.35)}''')
+  host=page.locator('.park-physical-reel');assert host.get_attribute('data-edge-top')=='false' and host.get_attribute('data-edge-bottom')=='false'
+  assert host.evaluate('n=>n.style.clipPath').startswith('path(')
+  locked_error=max(error(shot,held.nth(i).screenshot()) for shot,i in zip(locked,[0,2]))
+  assert locked_error<.1,(w,h,'Moving film leaks behind held art',locked_error)
+  page.evaluate('partialTape.dispose()')
+  assert page.locator('[data-physical-moving]').count()==0 and not errors,errors
+  page.screenshot(path=f'work/preview-reel-fit-{w}-{h}.png')
+  print(json.dumps({'viewport':[w,h],'stillMovingError':round(still_moving_error,3),'heldError':round(locked_error,3),'errors':errors}),flush=True)
+  page.close()
+ b.close()
