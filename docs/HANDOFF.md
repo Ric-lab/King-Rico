@@ -1,3 +1,6 @@
+## Moldura realmente encostada na tela —06/12/2026
+Basec74f2ee consumida (Pages confirmado). Dono pediu zero fresta lateral. Só CSS: border-image-outset horizontal3px na moldura para compensar transparência interna da arte e arredondamento subpixel; pintura dourada alcança as bordas reais da tela. Não mexe no tamanho/posição de fitas, símbolos, altura, controles ou pulso. Conferido390×844: pixel0 e389 na lateral média são dourados RGB249/176/14 e202/130/10; screenshot work/preview-reel-frame-edge.png. Publicar só prévia pelo caminho rápido, main intacta. Próximo: dono avaliar união lateral.
+
 ## Janela mais baixa, pontas menores e largura até a tela —06/12/2026
 Basecaa2239 consumida. Pedido: reduzir altura mostrando menos das linhas externas1/5 e expandir lateral até a borda.
 - Só apresentação: gabineteX1,214/Y1,11; moldura em390px com~0,29px de margem, inteira visível. Janela útil480 em vez de512; recorta16 em cada ponta, expondo48/128 (3/8) de cada símbolo externo, mantém3 posições válidas completas e escala das artes.

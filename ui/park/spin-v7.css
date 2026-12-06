@@ -226,3 +226,6 @@
 /* Paper and effect bounds follow the shorter visible window; tape logic stays512. */
 .park-circus-stage :is(.park-reel-shell,.park-reel-fx-column){top:235.5px;height:480px}
 .park-circus-stage .park-reel-fx-column:after{top:-16px;bottom:auto;height:512px}
+
+/* Bleed the raster frame horizontally so its painted gold reaches the screen. */
+.park-circus-stage .park-reel-frame{border-image-outset:0 3px}
