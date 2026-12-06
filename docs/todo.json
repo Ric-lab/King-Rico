@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-reel-motion-streak",
+      "title": "Giro dos rolos mais rápido com rastro vertical, inspirado no Fortune Tiger",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Velocidade maior sem alongar rodada; desfoque direcional só nos símbolos e nitidez na parada. Normal/turbo e resultado confirmado testados. Áudio/matemática intactos. Aguardar Pages e avaliação do dono."
+    },
+    {
       "id": "p-circus-five-visible",
       "title": "Máquina sem banner: mais larga e 3 posições válidas com 2 metades por rolo",
       "status": "preview",

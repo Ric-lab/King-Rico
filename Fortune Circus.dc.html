@@ -745,7 +745,7 @@ class Component extends DCLogic {
   reelsStart(cells,target=this.state.grid) {
     this.reelsHalt();
     const turbo = !!this.state.turbo, spT = turbo ? 0.6 : 1;
-    this._rs = { t0: this.now(), spT, v0: 1.24 * (turbo ? 1.35 : 1), A: 650 * spT, cells: {} };
+    this._rs = { t0: this.now(), spT, v0: 3.35 * (turbo ? 1.35 : 1), A: 180 * spT, cells: {} };
     this._rs.groups=this.reelColumns(cells);this._rs.tapes={};this._rs.from=this.state.grid.slice();this._rs.target=target.slice();
     this._rs.groups.forEach(group=>{this._rs.cells[group[0]]=null;});
     // rAF freezes in background tabs; fall back to a timer so a spin always resolves

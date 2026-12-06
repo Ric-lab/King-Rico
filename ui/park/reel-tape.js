@@ -1,6 +1,8 @@
 /* Three continuous physical tapes. Identity belongs to a tape index, never a row. */
 (function(root){
  const PITCH=128,HEIGHT=512,ORDER=[10,2,0,6,8,5,11,12,13,14,15];
+ let filterSerial=0;
+ function motionBlur(velocity){return Math.min(20,Math.max(0,(Math.abs(velocity)-.25)*5.8));}
  function neighbor(symbol,direction){if(symbol<0)return -1;const i=Math.max(0,ORDER.indexOf(symbol));return ORDER[(i+direction+ORDER.length)%ORDER.length];}
  function plan({column,from,target,stop,seed=0,ticket=false,wasTicket=false}){
   const anchor=-Math.round(stop/PITCH),items=[];
@@ -18,9 +20,15 @@
   return Object.freeze(items);
  }
  function create(container,column,cells,options){
-  const host=document.createElement('div'),film=document.createElement('div');
+  const host=document.createElement('div'),film=document.createElement('div'),view=document.createElement('div');
   host.className='park-physical-reel';host.dataset.column=column;host.style.left=[34.333,164.333,294.333][column]+'px';
-  film.className='park-physical-film';host.append(film);container.append(host);
+  film.className='park-physical-film';view.className='park-physical-window';view.append(film);host.append(view);
+  // Filter only the clipped126×512 viewport, never the full long tape or cabinet.
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),filter=document.createElementNS(ns,'filter'),blur=document.createElementNS(ns,'feGaussianBlur');
+  const filterId='park-reel-motion-'+(++filterSerial);filter.id=filterId;
+  filter.setAttribute('x','-10%');filter.setAttribute('y','-15%');filter.setAttribute('width','120%');filter.setAttribute('height','130%');filter.setAttribute('color-interpolation-filters','sRGB');
+  blur.setAttribute('stdDeviation','0 0');filter.append(blur);svg.append(filter);svg.setAttribute('aria-hidden','true');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute';host.append(svg);container.append(host);
+  let lastBlur=-1;
   const windows=cells.map(i=>container.querySelector('[data-sym="'+i+'"]')?.parentElement).filter(Boolean);
   let items,disposed=false;
   return {
@@ -44,12 +52,14 @@
    draw(position,velocity=0){
     if(disposed||!items)return;
     host.dataset.phase=position.toFixed(3);film.style.transform='translate3d(0,'+(position+64).toFixed(3)+'px,0)';
-    film.style.filter=velocity>.45?'blur('+Math.min(1.5,velocity*.8).toFixed(2)+'px)':'none';
+    const amount=Math.round(motionBlur(velocity)*2)/2;
+    if(amount!==lastBlur){lastBlur=amount;blur.setAttribute('stdDeviation',amount?'.35 '+amount:'0 0');view.style.filter=amount?'url(#'+filterId+')':'none';host.dataset.motionBlur=amount;}
+
     for(const tile of film.children){const center=Number(tile.dataset.tapeIndex)*PITCH+position+128;if(center < -90||center>HEIGHT+90)continue;
      const bend=Math.max(-1,Math.min(1,(256-center)/128));tile.style.transform='perspective(520px) rotateX('+(bend*15).toFixed(3)+'deg) scaleY('+(1-Math.abs(bend)*.04).toFixed(4)+')';}
    },
    dispose(){if(disposed)return;disposed=true;host.remove();windows.forEach(n=>delete n.dataset.physicalMoving);}
   };
  }
- root.KingRicoReelTape={PITCH,HEIGHT,neighbor,plan,create};
+ root.KingRicoReelTape={PITCH,HEIGHT,motionBlur,neighbor,plan,create};
 })(typeof window!=='undefined'?window:globalThis);

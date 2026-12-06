@@ -181,3 +181,6 @@
 .park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(730.10px - var(--park-game-lift))!important}
 .park-circus-stage .park-bet-step{top:calc(762.60px - var(--park-game-lift))!important}
 .park-circus-stage .park-key-count{top:calc(882.60px - var(--park-game-lift))!important}
+
+/* Directional shutter: the symbols streak vertically; paper/frame/UI stay sharp. */
+.park-physical-window{position:absolute;inset:0;overflow:hidden;pointer-events:none;will-change:filter}

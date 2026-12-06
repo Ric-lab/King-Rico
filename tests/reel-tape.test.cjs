@@ -47,3 +47,10 @@ test('half-symbol previews preserve their identities when the tape lands',()=>{
   assert.equal(symbol(-11),neighbor(target[column+6],1));
  }
 });
+
+test('vertical motion blur grows with tape speed and fully clears for a settled result',()=>{
+ const {motionBlur}=context.window.KingRicoReelTape;
+ assert.equal(motionBlur(0),0);assert.equal(motionBlur(.2),0);
+ assert.ok(motionBlur(3.35)>15);assert.ok(motionBlur(1)<motionBlur(3.35));
+ assert.equal(motionBlur(-3.35),motionBlur(3.35));assert.equal(motionBlur(100),20);
+});

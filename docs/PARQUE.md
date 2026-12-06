@@ -1,3 +1,5 @@
+> **Giro06/12:** fita acelera em180ms para3,35px/ms (turbo×1,35), mantendo a sequência de paradas atual. Motion blur vertical progressivo, teto20px, só na janela recortada126×512 de cada fita. Some ao desacelerar/parar; moldura, fundo e UI permanecem nítidos. Sem mudanças em sorteio, crédito, áudio ou paylines.
+
 > **Refino06/12:** gabinete scale(1.19,1.11): mais largo e~5% mais baixo, controles sobem26,55 unidades mantendo o vão. Três posições válidas e duas metades preservadas; sem banner.
 
 > **Prévia06/12/2026 — composição atual:** banner removido, palco453×960, máquina quase nas laterais. Cada um dos3 rolos mostra5 posições:3 completas premiáveis e duas metades decorativas nas extremidades. Grid financeiro continua3×3. Fita HEIGHT512/PITCH128, margem inicial64; linhas, sombras e pulso seguem a moldura. Esse layout substitui dimensões anteriores de palco802/janela382 apenas no Circus atual. Main não alterada.
