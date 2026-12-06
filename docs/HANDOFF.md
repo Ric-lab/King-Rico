@@ -1,3 +1,6 @@
+## Ajuste de proporção da máquina —06/12/2026
+Basec080ef8 (Pages confirmado com sucesso). Dono pediu mais largura e um pouco menos de altura: somente CSS, gabinete scale(1.19,1.11) em vez de1.17 uniforme; âncora superior preservada e spin/+/−/contadores sobem26,55 unidades para manter o vão. Mantém3 linhas completas e2 metades. Margem em390px passa de~7px para~4px; altura reduz~5%. Sem mudança de regra/fit/símbolos. Publicar só prévia pelo caminho rápido. Próximo: dono avaliar proporção; main intacta.
+
 ## Máquina ampliada sem banner, três linhas + duas meias posições —06/12/2026
 Base2a4bd46 consumida; somente prévia, main intacta. Pedido: retirar banner, máquina quase nas laterais e5 posições por rolo, sendo3 válidas e2 cortadas ao meio.
 - Banner desativado em ui/banner.js: não cria placeholder nem reserva60px; KingRicoViewport usa altura integral. Script/arquivo mantidos por compatibilidade das rotas.

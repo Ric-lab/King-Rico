@@ -161,7 +161,7 @@
 
 /* Full-width cabinet: three scoring rows with two half-symbol previews.
    Native stage grows to960; the removed banner supplies the extra screen area. */
-.park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.17)}
+.park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.19,1.11)}
 .park-circus-stage .park-reel-frame{height:442.40052356px}
 .park-circus-stage .park-reel-window-back{height:434.90052356px}
 .park-circus-stage :is(.park-reel-shell,.park-physical-reel,.park-reel-fx-column){height:512px}
@@ -178,6 +178,6 @@
 .park-reel-edge[data-reel-spinning="true"],.park-edge-symbol[data-reel-symbol="-1"]{visibility:hidden}
 .park-reel-edge:after{content:'';position:absolute;inset:0;background:linear-gradient(#21150d88,transparent);pointer-events:none}
 .park-reel-edge-bottom:after{background:linear-gradient(transparent,#21150d88)}
-.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(756.65px - var(--park-game-lift))!important}
-.park-circus-stage .park-bet-step{top:calc(789.15px - var(--park-game-lift))!important}
-.park-circus-stage .park-key-count{top:calc(909.15px - var(--park-game-lift))!important}
+.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(730.10px - var(--park-game-lift))!important}
+.park-circus-stage .park-bet-step{top:calc(762.60px - var(--park-game-lift))!important}
+.park-circus-stage .park-key-count{top:calc(882.60px - var(--park-game-lift))!important}
