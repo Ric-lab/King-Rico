@@ -37,3 +37,5 @@ Compatibilidade da abertura: ID7 legado ainda existe no grid inicial e é aprese
 Direção final06/12: apresentação plana em todas as posições, inclusive metades/travas. Papel creme contínuo, sem sombra de cilindro; blur continua vertical só durante giro. Curvatura do ensaio anterior foi rejeitada, não reintroduzir.
 
 Janela atual06/12: o recorte externo limita235,5..715,5 da fita (480unidades); mostra48/128 de cada símbolo externo, não mais64. Centros das3 casas válidas e PITCH128 permanecem. Papel e efeitos seguem480; host lógico512 e recortes de travas continuam na mesma origem. Não confundir bordas visíveis com área lógica ao medir/animar.
+
+Refino da linha vermelha06/12: gabineteY0,98 em vez de1,11; somente as artes recebemY×(1,11/0,98)=1,1326530612, origem central, mantendo proporção visual anterior. Mesma compensação em repouso/fita/metades/trava, sem interferir no pulso de prêmio. Nos limites internos do host parcial, respiro de4px evita franjas do filtro na célula vizinha (a união lógica das faixas continua igual).

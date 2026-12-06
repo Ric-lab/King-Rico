@@ -229,3 +229,9 @@
 
 /* Bleed the raster frame horizontally so its painted gold reaches the screen. */
 .park-circus-stage .park-reel-frame{border-image-outset:0 3px}
+
+/* Match the red-line reference: shorter cabinet, controls stay at their anchors. */
+.park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}
+/* Keep artwork proportions while reducing the vertical distance between rows. */
+.park-circus-stage .park-reels :is([data-sym],.park-tape-symbol,.park-edge-symbol),
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:1 1.1326530612!important;transform-origin:50% 50%!important}

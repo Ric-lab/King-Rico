@@ -30,7 +30,7 @@
   host.className='park-physical-reel';host.dataset.column=column;host.style.left=[34.333,164.333,294.333][column]+'px';
   const regions=movingWindows(column,cells);
   host.dataset.edgeTop=regions.some(([top])=>top===0);host.dataset.edgeBottom=regions.some(([,bottom])=>bottom===HEIGHT);
-  if(!(regions.length===1&&regions[0][0]===0&&regions[0][1]===HEIGHT))host.style.clipPath='path("'+regions.map(([top,bottom])=>'M0 '+(top===0?0:top+2)+'H126V'+(bottom===HEIGHT?HEIGHT:bottom-2)+'H0Z').join(' ')+'")';
+  if(!(regions.length===1&&regions[0][0]===0&&regions[0][1]===HEIGHT))host.style.clipPath='path("'+regions.map(([top,bottom])=>'M0 '+(top===0?0:top+4)+'H126V'+(bottom===HEIGHT?HEIGHT:bottom-4)+'H0Z').join(' ')+'")';
   film.className='park-physical-film';view.className='park-physical-window';view.append(film);host.append(view);
   // Filter only the clipped126×512 viewport, never the full long tape or cabinet.
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),filter=document.createElementNS(ns,'filter'),blur=document.createElementNS(ns,'feGaussianBlur');

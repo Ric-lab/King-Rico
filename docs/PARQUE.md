@@ -1,3 +1,5 @@
+> **Altura atual06/12 — referência da linha vermelha:** gabinete scale(1.214,.98), topo preservado; controles ficam nas posições anteriores, abrindo respiro. Artes compensadas emY×1,1326530612 para manter proporção/tamanho, sem curva. Janela lógica e9 casas premiáveis intactas. Essa direção substitui subir botões junto com toda redução de altura.
+
 > **Borda colada06/12:** moldura com pintura estendida3px nativos nas laterais (border-image-outset), eliminando a fresta transparente da arte até os pixels extremos da tela. Área lógica e altura dos rolos preservadas.
 
 > **Janela atual06/12:** 3 símbolos válidos completos +48/128 de cada ponta (3/8, antes metade). Janela visível480, fita lógica512, moldura mais baixa e gabineteX1,214 até a borda da tela. Controles acompanham a redução. Efeitos/cortes de travas continuam alinhados; sem mudar sorteio ou tamanho dos símbolos.

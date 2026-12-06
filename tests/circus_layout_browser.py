@@ -25,7 +25,7 @@ with sync_playwright() as p:
   prize_gap=(frame['y']-prize['y']-prize['height'])/scale
   button_gap=(spin['y']-frame['y']-frame['height'])/scale
   assert abs(prize_gap+5.25)<1,prize_gap  # machine/controls lifted10; overlap covers transparent prize padding
-  assert abs(button_gap-13.3)<1,button_gap  # taller full-width window; controls retain a small clear gap
+  assert 45<button_gap<85,button_gap  # owner red-line reference: breathing room; controls keep their positions
   assert .65*h<spin['y']<.80*h,(h,spin)
   assert spin['y']+spin['height']<.96*h,(h,spin)
   geometry=page.evaluate("""()=>{

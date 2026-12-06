@@ -1,3 +1,11 @@
+## Respiro acima dos controles: altura da linha vermelha —06/12/2026
+Base79c7324 consumida (Pages confirmado). Dono marcou linha vermelha no print: encurtar máquina até perto dela e abrir espaço para botões inferiores. Controles DEVEM ficar onde estão.
+- GabineteY1,11→0,98 (~11,7% mais baixo, cerca46px em390px), topo e larguraX1,214 preservados. Moldura termina perto da marca do print, sem deslocar King/win/carteira/engrenagem, spin, +/− e contadores.
+- Para não achatar a arte, símbolos estáticos/móveis/metades/travados recebem scaleY1,1326530612 (=1,11/0,98) com origem central. Distância entre linhas diminui, tamanho/proporção visual dos símbolos preservados; alpha cabe na célula. Não alterar arquivos de imagem nem premiação.
+- Clips de giros parciais usam4px do respiro interno (antes2) para impedir franja do blur em screenshots/escala menor. Janelas lógicas/PITCH, velocidade, áudio e recibos intactos.
+- Local: build PASS; circus_symbols_browser.py PASS11×9, erro máximo0,0022; circus_layout_browser.py PASS3 celulares/pulso/apagado (faixa de vão atual45–85 unidades nativas no teste); reel_fit_browser.py PASS5 formatos, recortes≤0,001 e travas0. Screenshot work/preview-reel-fit-390-844.png conferido com o print do dono. Controles mantidos nos anchors anteriores.
+- Próximo: confirmar workflow normal desta versão na prévia e dono avaliar respiro; main intacta. Não subir botões junto da máquina: justamente o objetivo agora é aumentar o vão.
+
 ## Moldura realmente encostada na tela —06/12/2026
 Basec74f2ee consumida (Pages confirmado). Dono pediu zero fresta lateral. Só CSS: border-image-outset horizontal3px na moldura para compensar transparência interna da arte e arredondamento subpixel; pintura dourada alcança as bordas reais da tela. Não mexe no tamanho/posição de fitas, símbolos, altura, controles ou pulso. Conferido390×844: pixel0 e389 na lateral média são dourados RGB249/176/14 e202/130/10; screenshot work/preview-reel-frame-edge.png. Publicar só prévia pelo caminho rápido, main intacta. Próximo: dono avaliar união lateral.
 
