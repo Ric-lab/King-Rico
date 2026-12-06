@@ -1,3 +1,10 @@
+## Janela mais baixa, pontas menores e largura até a tela —06/12/2026
+Basecaa2239 consumida. Pedido: reduzir altura mostrando menos das linhas externas1/5 e expandir lateral até a borda.
+- Só apresentação: gabineteX1,214/Y1,11; moldura em390px com~0,29px de margem, inteira visível. Janela útil480 em vez de512; recorta16 em cada ponta, expondo48/128 (3/8) de cada símbolo externo, mantém3 posições válidas completas e escala das artes.
+- Âncora superior da moldura preservada; fitas/efeitos sobem13,40314136 unidades antes da escala para compensar recorte superior. Papel/efeitos têm top235,5 e altura480; fita física permanece512 e clips lógicos de travas intactos. Recorte externo comum de235,5 a715,5. Gradiente contínuo original preservado com pseudo512 deslocado−16. Altura da moldura415,59424084 e fundo408,09424084; spin/+/−/contadores sobem29,755 para manter vão.
+- Local: screenshot natural390/320 conferido,9 símbolos dentro, laterais não cortadas. Build PASS; circus_layout_browser.py PASS3 celulares/pulso/apagado; reel_fit_browser.py PASS5 formatos, recortes/fita erro≤0,005 e travas0. Apenas faixa de alcance do spin no teste ajustada para65–80% da tela, pois a máquina menor sobe controles; não alterar regra de jogo.
+- Próximo: publicar na prévia pelo workflow normal e confirmar sucesso antes de mandar link; dono avaliar recorte/largura. Main intacta, sem mudanças financeiras ou áudio.
+
 ## Fitas mais largas —06/12/2026
 Based2f3f5d consumida. Só CSS: gabinete scaleX1,19→1,20 (Y1,11 mantido); fitas e colunas de efeitos scaleX0,936→0,95 (Y0,8376963351 mantido), compensaçãoX−0,791667 para centrar dentro da moldura. Em390px cada fita120,70→123,53px, sem mudar altura; moldura com~2,53px de margem externa. Sombra, metades, símbolos e efeitos acompanham a mesma transformação. Conferência local de largura/altura, contenção na moldura e alinhamento papel/efeitos PASS; screenshot work/preview-reel-wider.png conferido. Publicar só prévia pelo caminho rápido; main intacta. Próximo: dono avaliar largura.
 

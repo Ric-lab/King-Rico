@@ -1,3 +1,5 @@
+> **Janela atual06/12:** 3 símbolos válidos completos +48/128 de cada ponta (3/8, antes metade). Janela visível480, fita lógica512, moldura mais baixa e gabineteX1,214 até a borda da tela. Controles acompanham a redução. Efeitos/cortes de travas continuam alinhados; sem mudar sorteio ou tamanho dos símbolos.
+
 > **Largura atual06/12:** gabinete scale(1.20,1.11), fitas/efeitos scale(.95,.8376963351), centrados comX−.791667. Fitas~2,3% mais largas, altura preservada e moldura inteira visível.
 
 > **Intensidade atual06/12:** sombra das pontas reforçada para55% no extremo, mantendo o degradê suave que desaparece em16% e o centro claro.

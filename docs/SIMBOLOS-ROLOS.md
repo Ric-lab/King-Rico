@@ -35,3 +35,5 @@ As6 metades usam a mesma célula126×128, arte103,87435×124 da fita (a perspect
 Compatibilidade da abertura: ID7 legado ainda existe no grid inicial e é apresentado como a coroa6 normalizada em spin-v7.css. Continua inativo no sorteio/fitas/PAYS. Ao regenerar a arte da coroa6, manter essa apresentação antiga consistente ou migrar o grid inicial numa tarefa própria; não reativar7 como símbolo novo.
 
 Direção final06/12: apresentação plana em todas as posições, inclusive metades/travas. Papel creme contínuo, sem sombra de cilindro; blur continua vertical só durante giro. Curvatura do ensaio anterior foi rejeitada, não reintroduzir.
+
+Janela atual06/12: o recorte externo limita235,5..715,5 da fita (480unidades); mostra48/128 de cada símbolo externo, não mais64. Centros das3 casas válidas e PITCH128 permanecem. Papel e efeitos seguem480; host lógico512 e recortes de travas continuam na mesma origem. Não confundir bordas visíveis com área lógica ao medir/animar.
