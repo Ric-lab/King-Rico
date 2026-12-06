@@ -1,14 +1,19 @@
 """Continuous five-position view, stable cutoffs and isolated held cells across viewports."""
-import os,json,io
-from PIL import Image,ImageChops,ImageStat
+import os,json,base64
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
 os.makedirs('work',exist_ok=True)
 def error(a,b):
- a=Image.open(io.BytesIO(a)).convert('RGB');b=Image.open(io.BytesIO(b)).convert('RGB')
- assert a.size==b.size,(a.size,b.size)
- return sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+ return page.evaluate("""async frames=>{
+  const images=await Promise.all(frames.map(async frame=>{const im=new Image;im.src='data:image/png;base64,'+frame;await im.decode();return im}));
+  const [a,b]=images;if(a.width!==b.width||a.height!==b.height)throw Error('Screenshot size changed');
+  const canvas=document.createElement('canvas');canvas.width=a.width;canvas.height=a.height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(a,0,0);const first=ctx.getImageData(0,0,a.width,a.height).data;
+  ctx.clearRect(0,0,a.width,a.height);ctx.drawImage(b,0,0);const second=ctx.getImageData(0,0,a.width,a.height).data;
+  let total=0;for(let i=0;i<first.length;i+=4)for(let c=0;c<3;c++)total+=Math.abs(first[i+c]-second[i+c]);
+  return total/(a.width*a.height*3);
+ }""",[base64.b64encode(a).decode(),base64.b64encode(b).decode()])
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  for w,h in [(320,740),(390,844),(412,915),(844,390),(768,1024)]:
