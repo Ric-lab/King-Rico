@@ -1,3 +1,6 @@
+## Complemento visual: coroa da grade de abertura —06/12/2026
+O grid inicial ainda contém ID7 legado, fora das11 artes sorteadas atuais; sua arte aparecia sem normalização e maior que a coroa6. Compatibilidade só em spin-v7.css aplica o mesmo material/tamanho/clipe da coroa6 ao7 dessa abertura. Não muda grid, recibos, PAYS ou chances, nem reativa7 nas fitas. Fonte inicial preservada. Comparação no navegador: background/size/position/clip/dimensões idênticos entre6/7; screenshot work/preview-reel-fit-opening-crown.png conferido. Publicar CSS pelo caminho rápido após sucesso do lote principal71c8ef6. Próximo: dono revisar a prévia final; main intacta.
+
 ## Encaixe dos rolos em todas as posições/visualizações —06/12/2026
 Basec725370 consumida; pedido de revisão do rolo parado, giro, recortes e modos de visualização, sem mudar tamanho aprovado/matemática.
 - Diagnóstico Codex: metades estáticas sem a curvatura da fita causavam mudança de geometria; preview inferior usava spin da casa superior; filme ocupava a coluna inteira mesmo quando só uma casa girava; células travadas cobriam isso com papel antigo por casa, gerando remendos retangulares.
