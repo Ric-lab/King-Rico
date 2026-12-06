@@ -1,3 +1,6 @@
+## Metades fora da trinca escurecidas —06/12/2026
+Basebb9eccb consumida (Pages confirmado). Só CSS: sombra nas primeiras/últimas64 unidades de cada fita (12,5% de512), com transição curta terminando na borda das3 casas válidas. Não escurece o centro; vale igualmente no repouso/giro/travas porque fica na coluna fixa de efeitos. Fita continua lisa. Conferência visual390×844 por CSS aplicado na prévia local; screenshot work/preview-reel-edge-shade.png. Publicar caminho rápido na prévia; main intacta. Próximo: dono conferir distinção das metades e3 posições premiáveis.
+
 ## Direção corrigida: fita lisa —06/12/2026
 Baseba6d1de consumida (Pages confirmado). Dono rejeitou o ensaio de curva: os assets não acompanhavam o rolo, prefere fita lisa.
 - Somente CSS: sem perspectiva/rotação/scaleY nas células paradas, móveis, metades e travadas; animação de prêmio da própria arte preservada. Papel contínuo creme plano, sem sombra de cilindro ou máscara arredondada nos efeitos; pequenas sombras de encaixe junto à moldura.

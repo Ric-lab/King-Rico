@@ -1,3 +1,5 @@
+> **Metades06/12:** as posições cortadas superior/inferior ficam escurecidas em toda a faixa64/512 (12,5% em cada ponta), delimitando as3 casas claras premiáveis. Sobreposição fixa, igual no repouso/giro/trava; fita permanece plana.
+
 > **Direção ativa06/12 — fita lisa:** ensaio cilíndrico rejeitado. Artes planas, sem perspectiva, nas9 casas, fitas e metades; fundo creme contínuo sem sombra arredondada. Mantidos tamanho aprovado,3 casas válidas+2 metades, giro rápido/desfoque e efeitos de prêmio. Só prévia.
 
 > **Giro06/12:** fita acelera em180ms para3,35px/ms (turbo×1,35), mantendo a sequência de paradas atual. Motion blur vertical progressivo, teto20px, só na janela recortada126×512 de cada fita. Some ao desacelerar/parar; moldura, fundo e UI permanecem nítidos. Sem mudanças em sorteio, crédito, áudio ou paylines.
