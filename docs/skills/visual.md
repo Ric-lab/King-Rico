@@ -177,3 +177,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 - 06/12: giro com poucos símbolos passando e blur isotrópico≤1,5px continuou legível demais. Pedido do dono: rastro vertical no estilo Fortune Tiger. Usar velocidade e desfoque direcional ligados à fita, somente no viewport recortado; resultado nítido e UI intacta. Não aplicar filtro ao gabinete inteiro nem filtrar uma fita gigante fora do viewport. Referência em PARQUE/HANDOFF; vídeo oficial não foi acessível, não alegar inspeção dele.
 
 - 06/12: curvatura dos assets nos rolos rejeitada mesmo após alinhar metades/fita. Direção do dono: fita lisa. Retirar perspectiva também em metades/travados e fundo cilíndrico; preservar tamanho, normalização, blur no giro e efeitos próprios de prêmio. Não voltar ao ensaio3D por ler histórico.
+
+- 06/12: escurecimento das metades com opacidade quase constante até11% e corte em12,5% ficou marcado. Dono pede degradê suave e contínuo, sem fronteira entre áreas; aprovado escurecer as pontas, não criar faixas.

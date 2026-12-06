@@ -1,3 +1,6 @@
+## Sombra das metades suavizada —06/12/2026
+Base335de66 consumida (Pages confirmado). Dono aprovou escurecer as pontas, rejeitou a divisão marcada. Só CSS: reduz opacidade máxima de48% para35% e troca o corte11→12,5% por degradê contínuo em0/5/10/13/16%, espelhado embaixo. Desaparece gradualmente, sem faixa ou fronteira visível; centro claro. Conferido por screenshot local work/preview-reel-edge-shade-soft.png. Prévia pelo caminho rápido; main intacta. Próximo: dono avaliar suavidade, preservar fita lisa.
+
 ## Metades fora da trinca escurecidas —06/12/2026
 Basebb9eccb consumida (Pages confirmado). Só CSS: sombra nas primeiras/últimas64 unidades de cada fita (12,5% de512), com transição curta terminando na borda das3 casas válidas. Não escurece o centro; vale igualmente no repouso/giro/travas porque fica na coluna fixa de efeitos. Fita continua lisa. Conferência visual390×844 por CSS aplicado na prévia local; screenshot work/preview-reel-edge-shade.png. Publicar caminho rápido na prévia; main intacta. Próximo: dono conferir distinção das metades e3 posições premiáveis.
 
