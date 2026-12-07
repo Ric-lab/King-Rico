@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-07",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
@@ -9,9 +9,9 @@
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "",
+      "commit": "39c76c6",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Mesma curvatura nas metades e fita; blur limitado às linhas móveis; papel contínuo sem remendos nas travas. 11 artes×9 posições e retrato/paisagem/tablet conferidos. Aguarda Pages e avaliação do dono."
+      "notes": "07/12: encaixe atual com fita plana e três posições completas. Pontas antigas invisíveis; sombras de áreas fora da trinca removidas. Mantidos clips dos giros parciais e casas travadas sem remendos. Conferidos 11 símbolos×9 posições, 5 formatos de tela e linha/coluna premiada."
     },
     {
       "id": "p-reel-motion-streak",
@@ -25,13 +25,13 @@
     },
     {
       "id": "p-circus-five-visible",
-      "title": "Máquina sem banner: mais larga e 3 posições válidas com 2 metades por rolo",
+      "title": "Rolos: três posições completas (ensaio de cinco descartado)",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "",
+      "commit": "39c76c6",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Banner removido; largura quase total, altura e controles ajustados; 3 fitas/9 casas financeiras preservadas. Local layout3 celulares e 11 símbolos×9 posições PASS; aguardar Pages e avaliação do dono."
+      "notes": "07/12: dono rejeitou cinco posições. Direção atual: somente três símbolos completos em cada fita, sem pontas cortadas; preservados largura, altura física, controles, arte plana e giro. Cinco era tentativa, não reativar. Ver HANDOFF/SIMBOLOS-ROLOS."
     },
     {
       "id": "p-wheel-viewport-transition",

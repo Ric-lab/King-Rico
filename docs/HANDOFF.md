@@ -1,3 +1,6 @@
+## Painel alinhado à decisão de três posições —07/12/2026
+Complemento do lote39c76c6: tarefa de cinco posições renomeada no painel para três completas, com rejeição do ensaio anterior explícita; nota de encaixe atualizada para fita plana/três posições. Só metadados e comentário CSS, sem comportamento adicional. Publicar esse complemento após confirmação do workflow39c76c6 para que o painel remoto também reflita a decisão. Próximo: dono testar3 posições na Preview; não reativar5 por ler tarefas antigas.
+
 ## Volta para três posições visíveis —07/12/2026
 Baseb075529 consumida. Dono rejeitou5 posições e pediu voltar3. Apresentação ativa:3 fitas contínuas ×3 símbolos completos, sem pontas cortadas ou faixas escuras de não participantes.
 - Mantidos largura até a borda, altura atual da máquina, posição dos controles/contadores/King/win, arte plana, proporções e tamanho visual dos símbolos, velocidade/desfoque, áudio e pagamentos. Três casas distribuídas na mesma janela física; grid/recibos continuam9.

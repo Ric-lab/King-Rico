@@ -232,7 +232,7 @@
 
 /* Red-line reference: shorter cabinet; control positions are defined above. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}
-/* Keep artwork proportions while reducing the vertical distance between rows. */
+/* Keep artwork proportions while fitting the three complete rows into the window. */
 .park-circus-stage .park-reels :is([data-sym],.park-tape-symbol,.park-edge-symbol),
 .park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:1 .906122449!important;transform-origin:50% 50%!important}
 
