@@ -1,3 +1,5 @@
+> **Atual07/12:** somente3 posições completas por fita. Fitas/efeitos recortados em283,5..667,5 (384), Y1,047120418875 e arteY0,906122449: preservam a janela física e o tamanho das artes. Elementos das pontas ficam invisíveis; buffer512 é só da animação. Notas anteriores de5 posições são históricas/rejeitadas.
+
 # Símbolos dos rolos — 24/11/2026 (atualizado 28/11 na prévia v7: 11 artes ativas)
 
 As artes ativas nos rolos (11 na prévia `slotVersion: 7`, com ID `7` inativo e preservado em disco; 12 na `v6`) usam o mesmo material em todas as 9 casas e na fita móvel.

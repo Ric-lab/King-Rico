@@ -1,4 +1,4 @@
-"""Continuous five-position view, stable cutoffs and isolated held cells across viewports."""
+"""Three complete positions, stable tape and isolated held cells across viewports."""
 import os,json,base64
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
@@ -34,7 +34,7 @@ with sync_playwright() as p:
   still_moving_error=error(before,after)
   assert still_moving_error<1.5,(w,h,'Tape/half-symbol pop',still_moving_error)
   page.evaluate('fitTapes.forEach(t=>t.dispose())')
-  assert page.locator('.park-reel-edge:visible').count()==6
+  assert page.locator('.park-reel-edge:visible').count()==0
   # Only the middle cell moves: no film or blur may leak into either held cell.
   held=page.locator('.park-reel-cell[data-park-column="0"]')
   page.evaluate('''()=>{for(const i of[0,6])document.querySelector('[data-sym="'+i+'"]').parentElement.dataset.held='true'}''')

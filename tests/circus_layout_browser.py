@@ -17,7 +17,7 @@ with sync_playwright() as p:
   frame=rect('.park-reel-frame');spin=rect('[data-spin-btn]')
   assert page.locator('#kr-ad-banner').count()==0
   assert frame['width']>.95*rect('.park-circus-stage')['width'],frame
-  assert page.locator('.park-reel-edge').count()==6
+  assert page.locator('.park-reel-edge:visible').count()==0
   assert page.locator('[data-sym]').count()==9
   assert page.evaluate('KingRicoViewport.height===innerHeight')
   assert page.evaluate('KingRicoReelTape.HEIGHT===512')

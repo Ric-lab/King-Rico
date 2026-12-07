@@ -23,3 +23,5 @@ normalização por porcentagem não muda desenhos ou mecânicas. Ver SIMBOLOS-RO
 06/12: metades devem usar a mesma curvatura/célula da fita, sem salto na parada. Nos giros parciais, clipar a fita/blur somente nas casas móveis e não esconder a metade de uma ponta travada. Papel é da coluna inteira: não restaurar retângulos de fundo por casa para esconder filme passando atrás dos símbolos fixos. Ver SIMBOLOS-ROLOS.md.
 
 Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; perspectiva visual desativada por CSS em repouso, movimento, metades e travas. Papel contínuo plano. Mantidos clips de giros parciais, três fitas,3 linhas premiáveis+2 metades e desfoque. Não recuperar a curva da nota anterior.
+
+07/12 — decisão mais recente: CINCO posições visíveis rejeitado. Voltar a3 posições completas por fita (3×3 visível). Não mostrar metades das pontas nem escurecê-las como se fizessem parte do layout. Preservar fita plana, largura, altura física e controles atuais; buffer512 apenas interno de animação.

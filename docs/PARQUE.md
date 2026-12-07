@@ -1,3 +1,5 @@
+> **Direção ativa07/12 — três posições:** tentativa de5 posições rejeitada. Cada fita mostra só3 símbolos completos; pontas cortadas e sombra de áreas fora do jogo removidas. Largura, altura atual da moldura e controles preservados. Janela384, buffer lógico512 somente para movimento; sem alterar grid9/pagamentos.
+
 > **Controles07/12:** spin, +/− e contadores20 unidades nativas mais altos; vão até a máquina~40,7px em390px. Mantida a máquina na altura da linha vermelha. Substitui manter os controles imóveis do ajuste anterior.
 
 > **Altura atual06/12 — referência da linha vermelha:** gabinete scale(1.214,.98), topo preservado; controles ficam nas posições anteriores, abrindo respiro. Artes compensadas emY×1,1326530612 para manter proporção/tamanho, sem curva. Janela lógica e9 casas premiáveis intactas. Essa direção substitui subir botões junto com toda redução de altura.

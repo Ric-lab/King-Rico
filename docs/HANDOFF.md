@@ -1,3 +1,10 @@
+## Volta para três posições visíveis —07/12/2026
+Baseb075529 consumida. Dono rejeitou5 posições e pediu voltar3. Apresentação ativa:3 fitas contínuas ×3 símbolos completos, sem pontas cortadas ou faixas escuras de não participantes.
+- Mantidos largura até a borda, altura atual da máquina, posição dos controles/contadores/King/win, arte plana, proporções e tamanho visual dos símbolos, velocidade/desfoque, áudio e pagamentos. Três casas distribuídas na mesma janela física; grid/recibos continuam9.
+- CSS: janela nativa283,5..667,5 (384 unidades); fitas/efeitosY1,047120418875 (=0,8376963351×480/384), compensação de origem67,015706808; papel/efeitos top283,5/height384. Compensação de arteY0,906122449 preserva aparência anterior. `.park-reel-edge` invisível; buffer lógico512 permanece só para animação, não reativar as pontas antigas. Sombra forte das pontas removida, apenas lip suave da moldura.
+- Local: build PASS; runner integrado com servidor efêmero: circus_layout_browser.py PASS3 celulares/pulso/apagado; circus_symbols_browser.py PASS11×9; reel_fit_browser.py PASS5 formatos; circus_columns_browser.py PASS (linha/coluna/marcador/crédito). Screenshots work/preview-reel-fit-*.png conferidos. Testes de visibilidade atualizados para0 pontas visíveis, sem retirar verificações de casas travadas.
+- Próximo: confirmar workflow normal desta versão e dono avaliar3 posições. Main intacta. Cinco posições foi tentativa rejeitada, não direção futura.
+
 ## Controles um pouco mais altos —07/12/2026
 Base38f60c7 consumida (Pages confirmado). Dono achou o vão grande após baixar a máquina e pediu subir um pouco os botões. Só CSS: spin, +/− e contadores sobem20 unidades nativas juntos (~17,2px em390px); máquina/King/win/header permanecem exatamente iguais. Vão físico em390×844 passa de~57,9 para40,7px. Essa revisão substitui a orientação anterior de deixar controles imóveis. Conferido por comparação de retângulos e screenshot work/preview-controls-raised.png. Publicar só prévia pelo caminho rápido; main intacta. Próximo: dono avaliar respiro intermediário.
 

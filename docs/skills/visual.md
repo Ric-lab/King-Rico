@@ -179,3 +179,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 - 06/12: curvatura dos assets nos rolos rejeitada mesmo após alinhar metades/fita. Direção do dono: fita lisa. Retirar perspectiva também em metades/travados e fundo cilíndrico; preservar tamanho, normalização, blur no giro e efeitos próprios de prêmio. Não voltar ao ensaio3D por ler histórico.
 
 - 06/12: escurecimento das metades com opacidade quase constante até11% e corte em12,5% ficou marcado. Dono pede degradê suave e contínuo, sem fronteira entre áreas; aprovado escurecer as pontas, não criar faixas.
+
+- 07/12:5 posições nos rolos rejeitadas (“isso de5 é ruim”). Direção ativa é3 posições completas, sem pontas cortadas; não restaurar5 pelas notas anteriores de sombra/recorte.
