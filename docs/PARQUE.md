@@ -1,3 +1,5 @@
+> **Controles07/12:** spin, +/− e contadores20 unidades nativas mais altos; vão até a máquina~40,7px em390px. Mantida a máquina na altura da linha vermelha. Substitui manter os controles imóveis do ajuste anterior.
+
 > **Altura atual06/12 — referência da linha vermelha:** gabinete scale(1.214,.98), topo preservado; controles ficam nas posições anteriores, abrindo respiro. Artes compensadas emY×1,1326530612 para manter proporção/tamanho, sem curva. Janela lógica e9 casas premiáveis intactas. Essa direção substitui subir botões junto com toda redução de altura.
 
 > **Borda colada06/12:** moldura com pintura estendida3px nativos nas laterais (border-image-outset), eliminando a fresta transparente da arte até os pixels extremos da tela. Área lógica e altura dos rolos preservadas.

@@ -220,9 +220,9 @@
 .park-circus-stage .park-reels,.park-circus-stage .park-reel-effects{transform:translate(-.791667px,calc(var(--park-machine-drop,0px) - 13.40314136px)) scale(.95,.8376963351);clip-path:polygon(0 235.5px,453px 235.5px,453px 715.5px,0 715.5px)}
 .park-circus-stage .park-reel-frame{height:415.59424084px}
 .park-circus-stage .park-reel-window-back{height:408.09424084px}
-.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(700.345px - var(--park-game-lift))!important}
-.park-circus-stage .park-bet-step{top:calc(732.845px - var(--park-game-lift))!important}
-.park-circus-stage .park-key-count{top:calc(852.845px - var(--park-game-lift))!important}
+.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(680.345px - var(--park-game-lift))!important}
+.park-circus-stage .park-bet-step{top:calc(712.845px - var(--park-game-lift))!important}
+.park-circus-stage .park-key-count{top:calc(832.845px - var(--park-game-lift))!important}
 /* Paper and effect bounds follow the shorter visible window; tape logic stays512. */
 .park-circus-stage :is(.park-reel-shell,.park-reel-fx-column){top:235.5px;height:480px}
 .park-circus-stage .park-reel-fx-column:after{top:-16px;bottom:auto;height:512px}
@@ -230,7 +230,7 @@
 /* Bleed the raster frame horizontally so its painted gold reaches the screen. */
 .park-circus-stage .park-reel-frame{border-image-outset:0 3px}
 
-/* Match the red-line reference: shorter cabinet, controls stay at their anchors. */
+/* Red-line reference: shorter cabinet; control positions are defined above. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}
 /* Keep artwork proportions while reducing the vertical distance between rows. */
 .park-circus-stage .park-reels :is([data-sym],.park-tape-symbol,.park-edge-symbol),

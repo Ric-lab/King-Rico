@@ -1,3 +1,6 @@
+## Controles um pouco mais altos —07/12/2026
+Base38f60c7 consumida (Pages confirmado). Dono achou o vão grande após baixar a máquina e pediu subir um pouco os botões. Só CSS: spin, +/− e contadores sobem20 unidades nativas juntos (~17,2px em390px); máquina/King/win/header permanecem exatamente iguais. Vão físico em390×844 passa de~57,9 para40,7px. Essa revisão substitui a orientação anterior de deixar controles imóveis. Conferido por comparação de retângulos e screenshot work/preview-controls-raised.png. Publicar só prévia pelo caminho rápido; main intacta. Próximo: dono avaliar respiro intermediário.
+
 ## Respiro acima dos controles: altura da linha vermelha —06/12/2026
 Base79c7324 consumida (Pages confirmado). Dono marcou linha vermelha no print: encurtar máquina até perto dela e abrir espaço para botões inferiores. Controles DEVEM ficar onde estão.
 - GabineteY1,11→0,98 (~11,7% mais baixo, cerca46px em390px), topo e larguraX1,214 preservados. Moldura termina perto da marca do print, sem deslocar King/win/carteira/engrenagem, spin, +/− e contadores.
