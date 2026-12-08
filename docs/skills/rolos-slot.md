@@ -31,3 +31,5 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 08/12: expandir só papel não cobriu transparências nas pontas do aro rasterizado. A base park-reel-window-back também deve ser opaca, quadrada, sangrar horizontalmente e cobrir a altura total da moldura; preservar registro de arte e efeitos.
 
 08/12, ensaio solicitado pelo dono: esconder só o aro dourado inferior na prévia, mantendo topo/divisórias e registro da máquina. Aguardar avaliação, não tratar como aprovação do oficial.
+
+08/12: dono pediu retirar também aro superior e usar sombra discreta para apoiar a máquina. Tirar a pintura da moldura, mantendo seu elemento geométrico como âncora do pulso; sombra curta na base branca. Não voltar ao aro externo sem nova orientação.

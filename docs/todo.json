@@ -11,7 +11,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "08/12: moldura só no topo/fundo; primeiro e terceiro papéis/effects expandem~2px além da tela. Sem alterar símbolos, divisórias, altura, controles ou RTP. Travas/fita e máscaras preservadas. Ajuste seguinte: fundo branco opaco até a altura total do aro e além das laterais para fechar filetes nas transparências das pontas. Conferido em4 celulares/DPR1–3. Ensaio atual: borda dourada inferior oculta, topo mantido; aguardando avaliação do dono."
+      "notes": "08/12: moldura só no topo/fundo; primeiro e terceiro papéis/effects expandem~2px além da tela. Sem alterar símbolos, divisórias, altura, controles ou RTP. Travas/fita e máscaras preservadas. Ajuste seguinte: fundo branco opaco até a altura total do aro e além das laterais para fechar filetes nas transparências das pontas. Conferido em4 celulares/DPR1–3. Ensaio atual: borda dourada inferior oculta, topo mantido; aguardando avaliação do dono. Revisão atual: sem aro dourado externo (inclusive superior), com sombra curta de contato; divisórias preservadas."
     },
     {
       "id": "p-dice-gold-frame",

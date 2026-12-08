@@ -1,3 +1,6 @@
+## Slot sem aro externo, com sombra de contato —08/12/2026
+Base1e2263d consumida (Pages confirmado). Dono pediu retirar também o dourado superior e dar só profundidade. CSS remove a pintura da park-reel-frame (border-image-source:none), preservando o elemento/retângulo usado pelo pulso; base branca recebe sombra curta0/4/7/−2#25180c59. Divisórias, fundo opaco até as laterais, posições, alturas, controles e regras intactos. Build e screenshot390×844 conferidos. Só prévia; próximo: dono avaliar este acabamento.
+
 ## Teste sem aro dourado inferior —08/12/2026
 Base91c8987 consumida (Pages confirmado). Pedido do dono: ocultar só a borda dourada de baixo para testar. CSS recorta os10px inferiores da imagem da moldura (clip inset0/−3/10); fundo branco, topo dourado, divisórias, geometria, efeitos e controles intactos. Ensaio só na prévia; não é aprovação de promoção. Próximo: dono avaliar antes de mudar mais.
 

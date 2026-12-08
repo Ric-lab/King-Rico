@@ -227,17 +227,17 @@
 .park-circus-stage :is(.park-reel-shell,.park-reel-fx-column){top:283.5px;height:384px}
 .park-circus-stage .park-reel-fx-column:after{top:0;bottom:0;height:auto;background:linear-gradient(#261a131f,transparent 6%,transparent 94%,#261a131f)}
 
-/* Open sides: keep the top/bottom gold and let paper bleed2.5 native pixels.
+/* Open cabinet: paper bleeds2.5 native pixels beyond the screen.
    Only paper grows; symbol registration and inner column dividers stay fixed. */
-/* Preview test: crop only the lower gold lip; keep frame/effect registration. */
-.park-circus-stage .park-reel-frame{border-image-width:10px 0;border-image-outset:0 3px;clip-path:inset(0 -3px 10px)}
+/* Keep the invisible frame as the pulse anchor, with no painted gold border. */
+.park-circus-stage .park-reel-frame{border-image-source:none;border-image-width:10px 0;border-image-outset:0 3px;clip-path:none}
 .park-circus-stage .park-reel-shell-0{left:28.77px;width:131.563px}
 .park-circus-stage .park-reel-shell.park-reel-shell-0{box-shadow:inset -2px 0 3px #66411e17}
 .park-circus-stage .park-reel-shell-2{width:131.561px}
 .park-circus-stage .park-reel-shell.park-reel-shell-2{box-shadow:inset 2px 0 3px #66411e17}
 
 /* Opaque backing also covers the raster lip's transparent corner pixels. */
-.park-circus-stage .park-reel-window-back{left:30px;top:calc(213.5px + var(--park-machine-drop,0px));width:393px;height:415.59424084px;border-radius:0;background:#fff9ec;box-shadow:none}
+.park-circus-stage .park-reel-window-back{left:30px;top:calc(213.5px + var(--park-machine-drop,0px));width:393px;height:415.59424084px;border-radius:0;background:#fff9ec;box-shadow:0 4px 7px -2px #25180c59}
 
 /* Red-line reference: shorter cabinet; control positions are defined above. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}
