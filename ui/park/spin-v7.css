@@ -235,6 +235,9 @@
 .park-circus-stage .park-reel-shell-2{width:131.561px}
 .park-circus-stage .park-reel-shell.park-reel-shell-2{box-shadow:inset 2px 0 3px #66411e17}
 
+/* Opaque backing also covers the raster lip's transparent corner pixels. */
+.park-circus-stage .park-reel-window-back{left:30px;top:calc(213.5px + var(--park-machine-drop,0px));width:393px;height:415.59424084px;border-radius:0;background:#fff9ec;box-shadow:none}
+
 /* Red-line reference: shorter cabinet; control positions are defined above. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}
 /* Keep artwork proportions while fitting the three complete rows into the window. */

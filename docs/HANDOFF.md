@@ -1,3 +1,9 @@
+## Fecha o filete de cenário nas laterais —08/12/2026
+Base2021bfe consumida (Pages confirmado). Dono ainda via fundo no filete externo.
+- Só CSS: park-reel-window-back agora é uma base opaca#fff9ec, sem raio/sombra, left30/width393, alinhada ao topo/altura total da moldura (213,5/415,59424084). O papel já ultrapassava a tela; faltava cobrir os pixels transparentes da lip rasterizada entre papel e aro, sobretudo nas pontas externas do topo/fundo. Base sangra fora da tela por trás, sem esticar arte ou mudar geometrias dos efeitos.
+- Conferência visual e pixels em390×844/DPR1,393×851/DPR2,75,360×800/DPR3 e412×915/DPR2,75; camada opaca remove cenário nas pontas (direita390: y198 antesRGB96/155/213, depois229/216/203; y542 antes57/90/129, depois245/233/211). Laterais do papel seguem255/249/236. Layout/símbolos/RTP intactos.
+- Próximo: publicar pelo caminho rápido CSS e dono conferir ausência de filete. Main permanece na base promovida pelo Gemini.
+
 ## Rolos até a borda, sem moldura lateral —08/12/2026
 Base4deb0a6 consumida, incluindo correções de regras/paridade do Gemini. Esta iteração só na prévia.
 - Só CSS em spin-v7: border-image-width10px0 mantém moldura no topo/fundo e retira os lados. Papel/efeitos externos crescem até−2,5/+2,5 unidades nativas (~1,7–2,3px nos celulares320–412); sem sombra na margem externa. Bordas internas e divisórias originais preservadas.
