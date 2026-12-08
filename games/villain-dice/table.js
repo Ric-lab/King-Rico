@@ -1,36 +1,45 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-// Real geometry around the collision perimeter: raised walnut, not a screen overlay.
+// Keep the historical API; the approved table now has a continuous gold frame.
+// The inner edge stays on the existing physics perimeter.
 export function createWoodTable(scene){
- const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;
- const ctx=canvas.getContext('2d'),image=ctx.createImageData(canvas.width,canvas.height);
- let seed=2367;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- for(let y=0;y<256;y++)for(let x=0;x<1024;x++){
-  const grain=y+5*Math.sin(x/180)+2*Math.sin(x/73+y/31);
-  const fibers=Math.sin(grain*1.1)*3+Math.sin(grain*.34)*5+Math.sin(grain*.09)*8+(random()-.5)*7;
-  const i=(y*1024+x)*4;image.data[i]=128+fibers;image.data[i+1]=71+fibers*.62;image.data[i+2]=35+fibers*.35;image.data[i+3]=255;
- }
- ctx.putImageData(image,0,0);
- const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(3,1);texture.anisotropy=4;
- const railMaterial=new THREE.MeshPhysicalMaterial({color:0xf0b41f,roughness:.26,metalness:.9,clearcoat:.6,clearcoatRoughness:.2});
- const baseMaterial=new THREE.MeshStandardMaterial({color:0xb8760c,roughness:.4,metalness:.75});
+ // A tiny studio reflection supplies the broad highlights gold needs; direct
+ // light alone made the old rails brown, while diffuse yellow looked flat.
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
+ const ctx=canvas.getContext('2d'),light=ctx.createLinearGradient(0,0,0,128);
+ for(const [at,color]of [[0,'#b8b8b8'],[.2,'#f5f5f5'],[.38,'#ffffff'],[.48,'#969696'],[.62,'#dedede'],[.8,'#6a6a6a'],[1,'#9c9c9c']])light.addColorStop(at,color);
+ ctx.fillStyle=light;ctx.fillRect(0,0,256,128);
+ const reflection=new THREE.CanvasTexture(canvas);reflection.colorSpace=THREE.SRGBColorSpace;reflection.mapping=THREE.EquirectangularReflectionMapping;
+ const railMaterial=new THREE.MeshPhysicalMaterial({color:0xf5ae2b,envMap:reflection,envMapIntensity:.8,roughness:.27,metalness:.78,clearcoat:.5,clearcoatRoughness:.24});
+ const baseMaterial=new THREE.MeshStandardMaterial({color:0xd98b16,roughness:.45,metalness:.15});
  const group=new THREE.Group();scene.add(group);let last='';
- function piece(length,height,width,x,y,z,turn,material){
-  const mesh=new THREE.Mesh(new RoundedBoxGeometry(length,height,width,3,Math.min(.1,height/3)),material);
-  mesh.position.set(x,y,z);mesh.rotation.y=turn;mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
+ function roundedRect(path,w,h,r,cy=0){
+  const x=-w/2,y=-h/2+cy;
+  path.moveTo(x+r,y);path.lineTo(x+w-r,y);path.quadraticCurveTo(x+w,y,x+w,y+r);
+  path.lineTo(x+w,y+h-r);path.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  path.lineTo(x+r,y+h);path.quadraticCurveTo(x,y+h,x,y+h-r);
+  path.lineTo(x,y+r);path.quadraticCurveTo(x,y,x+r,y);path.closePath();
+ }
+ function add(geometry,material,x,y,z){
+  const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);
+  mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);
  }
  return {
   resize({halfX,halfZ,wallH=0,top=0}){
    const key=halfX+':'+halfZ+':'+wallH+':'+top;if(key===last)return;last=key;
    for(const mesh of [...group.children]){mesh.geometry.dispose();group.remove(mesh);}
-   piece(halfX*2+.8,.65,halfZ*2+.8+top,0,-.42,-top/2,0,baseMaterial);
-   for(const sign of [-1,1]){
-    // Inner lip is halfX/Z - .11, exactly the inner face of the physics wall.
-    piece(halfZ*2+.8+top,.42,.5,sign*(halfX+.14),.13,-top/2,Math.PI/2,railMaterial);
-    const t=sign<0?top:0;piece(halfX*2-.22,.42,.5+t,0,.13,sign*(halfZ+.14+t/2),0,railMaterial);
-   }
-   if(wallH>0)piece(halfX*2+.8,wallH,.5,0,wallH/2-.1,-(halfZ+.64),0,baseMaterial); // parede do fundo: o dado bate e volta, nada passa do topo
+   add(new RoundedBoxGeometry(halfX*2+.8,.65,halfZ*2+.8+top,3,.1),baseMaterial,0,-.42,-top/2);
+   // One closed shape removes butt joints and corner gaps on every screen size.
+   const frame=new THREE.Shape(),hole=new THREE.Path();
+   roundedRect(frame,halfX*2+.78,halfZ*2+.78+top,.3);
+   roundedRect(hole,halfX*2-.22,halfZ*2-.22,.12,-top/2);
+   // The top rail is intentionally deeper, while the playable inner edge stays put.
+   frame.holes.push(hole);
+   const geometry=new THREE.ExtrudeGeometry(frame,{depth:.24,bevelEnabled:true,bevelThickness:.09,bevelSize:.12,bevelSegments:3,curveSegments:8,steps:1});
+   geometry.rotateX(-Math.PI/2);
+   add(geometry,railMaterial,0,-.01,-top/2);
+   if(wallH>0)add(new RoundedBoxGeometry(halfX*2+.8,wallH,.5,3,.1),baseMaterial,0,wallH/2-.1,-(halfZ+.64));
   },
-  dispose(){railMaterial.dispose();baseMaterial.dispose();texture.dispose();}
+  dispose(){for(const mesh of group.children)mesh.geometry.dispose();group.removeFromParent();railMaterial.dispose();baseMaterial.dispose();reflection.dispose();}
  };
 }

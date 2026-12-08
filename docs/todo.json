@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-dice-gold-frame",
+      "title": "Corrigir encaixe e acabamento das bordas douradas do dado",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "08/12: moldura contínua com cantos unidos, chanfro suave e reflexo procedural leve para dourado quente. Física, câmera e área de colisão originais mantidas. Guia VILOES-DADO atualizado."
+    },
+    {
       "id": "p-dice-vivid-felt",
       "title": "Feltros dos dados com cores mais vivas",
       "status": "preview",

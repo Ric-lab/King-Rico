@@ -1,3 +1,10 @@
+## Moldura dourada da mesa do dado —08/12/2026
+Base1274063 consumida (Pages confirmado). Dono rejeitou bordas douradas. Só prévia.
+- table.js: quatro barras com juntas substituídas por um aro contínuo chanfrado (Shape/furo/ExtrudeGeometry); parte superior mais larga e perímetro originais mantidos. Dourado quente#f5ae2b com ambiente procedural256×128, reflexos largos e sem manchas escuras do metal sem ambiente. Textura de madeira gerada e nunca usada removida; liberar geometria/material/reflexão ao fechar.
+- Sem mudança no roll.mjs, impulso, amortecimento, câmera, marcas, cores de feltro, RTP98% ou pagamentos. Ensaio de estreitar topo foi descartado por afetar planos de repouso; não reativar.
+- Local: build preview, cenas dos três vilões com swipe/face/modal PASS; física original PASS em tests/dice-roll.test.mjs. Conferido dourado nos screenshots reais; smoke final integrado após recompor a física original. Guias VILOES-DADO/visual e painel atualizados.
+- Próximo: confirmar workflow normal no Pages e dono avaliar moldura na Preview. Main permanece intacta; pendências anteriores de regras continuam registradas no lote1274063.
+
 ## Dados com cores vivas e RTP98% —08/12/2026
 Basef9e8ca7 consumida. Só prévia; oficial/main e regras ativas de produção intactos.
 - Feltro Tony#ff7a12, Ray#08ba66, Tucker#168eff, mesma paleta no Three.js/clearColor/fallback. Roughness0,86/sheen0,35/bump0,055 preservam fibras sem cinza dominante. Gesto, física, câmera, bordas e faces intactos. Guia VILOES-DADO atualizado.

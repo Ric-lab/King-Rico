@@ -183,3 +183,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 - 07/12:5 posições nos rolos rejeitadas (“isso de5 é ruim”). Direção ativa é3 posições completas, sem pontas cortadas; não restaurar5 pelas notas anteriores de sombra/recorte.
 
 - 08/12: feltro apagado rejeitado. Paleta viva Tony#ff7a12/Ray#08ba66/Tucker#168eff; material, clearColor e fallback devem concordar. Preservar textura fina sem cinza dominante. Ver VILOES-DADO.md.
+
+- 08/12: bordas douradas da mesa do dado rejeitadas por acabamento ruim: barras separadas deixavam emendas e metal sem reflexo ficava marrom. Aro contínuo chanfrado, com ambiente de reflexão leve e limites físicos preservados.

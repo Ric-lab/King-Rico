@@ -1,3 +1,9 @@
+> Moldura08/12/2026: aro dourado contínuo (Shape com furo + extrusão chanfrada),
+> em vez de quatro barras com emendas. Reflexo de estúdio procedural256×128 evita
+> metal marrom/sem ambiente; dourado#f5ae2b, metalness0,78/roughness0,27.
+> Perímetro/câmera/altura superior e física originais preservados; limpar geometria,
+> materiais e mapa de reflexão ao fechar. Não reintroduzir barras separadas.
+
 > Visual08/12/2026: feltros mais vivos — Tony `#ff7a12`, Ray `#08ba66`, Tucker `#168eff`.
 > Mesma paleta no Three.js e fallback. Roughness0,86, sheen0,35 e bump0,055:
 > preservar fibra, evitar acabamento cinza. Gesto, física, câmera, dado e recibo intactos.
