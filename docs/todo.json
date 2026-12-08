@@ -6,9 +6,9 @@
     {
       "id": "p-dice-gold-frame",
       "title": "Corrigir encaixe e acabamento das bordas douradas do dado",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "08/12: moldura contínua com cantos unidos, chanfro suave e reflexo procedural leve para dourado quente. Física, câmera e área de colisão originais mantidas. Guia VILOES-DADO atualizado."
@@ -16,9 +16,9 @@
     {
       "id": "p-dice-vivid-felt",
       "title": "Feltros dos dados com cores mais vivas",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "08/12: Tony laranja #ff7a12, Ray verde #08ba66, Tucker azul #168eff. Material menos acinzentado, textura mais suave; mesmas cores no fallback. Gesto/física/valores preservados."
@@ -36,9 +36,9 @@
     {
       "id": "p-reel-fit-all-states",
       "title": "Refinar encaixe dos rolos: metades, casas travadas e telas diferentes",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "39c76c6",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "07/12: encaixe atual com fita plana e três posições completas. Pontas antigas invisíveis; sombras de áreas fora da trinca removidas. Mantidos clips dos giros parciais e casas travadas sem remendos. Conferidos 11 símbolos×9 posições, 5 formatos de tela e linha/coluna premiada."
@@ -46,9 +46,9 @@
     {
       "id": "p-reel-motion-streak",
       "title": "Giro dos rolos mais rápido com rastro vertical, inspirado no Fortune Tiger",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "Velocidade maior sem alongar rodada; desfoque direcional só nos símbolos e nitidez na parada. Normal/turbo e resultado confirmado testados. Áudio/matemática intactos. Aguardar Pages e avaliação do dono."
@@ -56,9 +56,9 @@
     {
       "id": "p-circus-five-visible",
       "title": "Rolos: três posições completas (ensaio de cinco descartado)",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "39c76c6",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "07/12: dono rejeitou cinco posições. Direção atual: somente três símbolos completos em cada fita, sem pontas cortadas; preservados largura, altura física, controles, arte plana e giro. Cinco era tentativa, não reativar. Ver HANDOFF/SIMBOLOS-ROLOS."
@@ -66,9 +66,9 @@
     {
       "id": "p-wheel-viewport-transition",
       "title": "Roleta: tela inteira e transição de ida/volta como os vilões",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "Portal no body, fundo ocupa viewport real, entrada pelo símbolo ampliado; resultado cobre tela na volta e encolhe até win sem deslocar gabinete. Normal/reduzido, fullscreen nativo, cores e crédito único conferidos. Main intacta; aguardar sucesso do Pages para testar."
@@ -76,9 +76,9 @@
     {
       "id": "p-android-fullscreen",
       "title": "Android: ocultar barra de hora e bateria em tela cheia",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "Tela cheia validada por toque real no Chromium. Refinamento30/11: saldo/engrenagem18 unidades nativas mais baixos (~15,5px na tela390), sem mover King, win, máquina ou vídeo. Conferido após fullscreen; publicação CSS rápida. Oficial ainda não alterado."
@@ -96,9 +96,9 @@
     {
       "id": "p-shield-gold-wheel",
       "title": "Escudo: ouro suave padronizado com a roleta",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "Troca somente de imagem, sem reflexos brancos pontuais nas quinas; centro ocre. Fonte anterior arquivada, oficial intacto."
@@ -156,9 +156,9 @@
     {
       "id": "p-circus-v7-dir-rtp",
       "title": "Circus v7: 5 símbolos universais, trinca por direção (coluna ×1, linha ×2, diagonal ×3) e RTP 98%",
-      "status": "preview",
+      "status": "done",
       "category": "Matemática & Economia",
-      "agent": "Equipe",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "08/12: meta v7 98%, tabela/pesos/direções intactos. Auditoria 11M: apostas fixas97,9896%; estresse97,9214–98,0259%, sempre abaixo de100%. Controlador e regras Firestore alinhados; somente prévia, legado preservado."
@@ -186,9 +186,9 @@
     {
       "id": "p-chest-king-reels",
       "title": "Baú vermelho/prata final (v3) e rosto do King Rico na sequência visual",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex / Antigravity",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "28/11: aplicado treasure-chest-v3-final no ID 8. Em seguida, slotVersion 7 passou para 5 símbolos pagantes (Capa 0,2 · Moeda 0,5 · Diamante 1,5 · Coroa 2,5 · Tesouro 5,0; ID 7 inativo nos rolos, arte preservada) com direção ×1/×2/×3 e RTP 96,3%."
@@ -196,9 +196,9 @@
     {
       "id": "p-shield-flat-wheel",
       "title": "Escudo: setores simples e iluminação igual à roleta",
-      "status": "preview",
+      "status": "done",
       "category": "Visual & Ritmo",
-      "agent": "Codex",
+      "agent": "Antigravity",
       "commit": "",
       "demoUrl": "",
       "notes": "Arte aprovada aplicada: sem divisórias douradas nem reflexos brancos nos setores. Centro/contorno preservados, escala padronizada nas nove casas. Somente prévia."

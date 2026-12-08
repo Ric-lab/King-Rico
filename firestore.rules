@@ -77,7 +77,7 @@ service cloud.firestore {
     function operationPath(uid, id) { return /databases/$(database)/documents/players/$(uid)/operations/$(id); }
     function operation(o) {
       return o.keys().size() == 9
-        && o.keys().hasOnly('action,game,selected,fingerprint,betUnits,winUnits,result,createdAt,rulesVersion'.split(','))
+        && o.keys().hasOnly(['action','game','selected','fingerprint','betUnits','winUnits','result','createdAt','rulesVersion'])
         && o.createdAt == request.time && o.rulesVersion.matches('^(2026-10-12-spark-v1|2026-10-13-spark-v2|2026-10-19-spark-v3|2026-10-20-spark-v4|2026-10-22-balance-v5|2026-10-23-guided-v6|2026-10-23-ladder-v7|2026-10-26-session-v8|2026-10-27-fingo-card-v9|2026-10-27-fingo-double-v10|2026-10-28-fingo-free-v11)$')
         && o.fingerprint is string && o.fingerprint.size() <= 500
         && o.betUnits is int && o.winUnits is int && o.winUnits >= 0 && o.result is map;
@@ -86,36 +86,29 @@ service cloud.firestore {
       let t = o.result.outcome.target;
       let selected = o.selected;
       return t is int && t >= 0 && t <= 12 && o.winUnits == o.betUnits *
-        (t == selected ? selected == 0 ? 25 : 10 : selected != 0 && t != 0 && selected % 2 == t % 2 ? (o.rulesVersion in '2026-10-22-balance-v5,2026-10-23-guided-v6,2026-10-23-ladder-v7,2026-10-26-session-v8,2026-10-27-fingo-card-v9,2026-10-27-fingo-double-v10,2026-10-28-fingo-free-v11'.split(',') ? 2 : 5) : 0);
+        (t == selected ? selected == 0 ? 25 : 10 : selected != 0 && t != 0 && selected % 2 == t % 2 ? (o.rulesVersion in ['2026-10-22-balance-v5','2026-10-23-guided-v6','2026-10-23-ladder-v7','2026-10-26-session-v8','2026-10-27-fingo-card-v9','2026-10-27-fingo-double-v10','2026-10-28-fingo-free-v11'] ? 2 : 5) : 0);
     }
-    function legacyCircusCap(x, o, trigger, before, old, stake) {
+    function legacyCircusCap(x, o, trigger, before, old, stake, v) {
       let bonusUnits=int((before+(5-old.peaches)*stake) / 5);
-      let v=x.get('slotVersion',1);
       return (trigger ? x.feature is map && x.feature.bet == bonusUnits / 100.0 : x.feature == null)
         && o.winUnits <= (o.betUnits+(trigger ? bonusUnits : 0))*(v>=5 ? 2000 : v>=3 ? 9216 : v==2 ? 2664 : 1665);
     }
-    function circusBank(p, old, o) {
-      let x=o.result.outcome; let count=x.res.peach.size();
-      let stake=x.get('slotVersion',1)>=6?int(o.result.bet*100+0.5):o.betUnits;
+    function circusBank(p, old, o, v) {
+      let x=o.result.outcome; let g=x.grid; let ph=x.res.peach; let count=ph.size();
+      let stake=v>=6?int(o.result.bet*100+0.5):o.betUnits;
       let bank=old.get('peachBank',{'count':old.peaches,'units':old.peaches*stake});
       let before=bank.count == old.peaches ? bank.units : old.peaches*stake;
       let trigger=old.peaches+count >= 5;
       let left=trigger ? old.peaches+count-5 : old.peaches+count;
       let saved=trigger ? left*stake : before+count*stake;
-      return x.res.peach is list && count >= 0 && count <= 2 && x.res.peach.toSet().size() == count
-        && x.res.peach.hasOnly([0,1,2,3,4,5,6,7,8]) && x.grid is list && x.grid.size() == 9
-        && ((x.grid[0] == 11) == x.res.peach.hasAny([0]))
-        && ((x.grid[1] == 11) == x.res.peach.hasAny([1]))
-        && ((x.grid[2] == 11) == x.res.peach.hasAny([2]))
-        && ((x.grid[3] == 11) == x.res.peach.hasAny([3]))
-        && ((x.grid[4] == 11) == x.res.peach.hasAny([4]))
-        && ((x.grid[5] == 11) == x.res.peach.hasAny([5]))
-        && ((x.grid[6] == 11) == x.res.peach.hasAny([6]))
-        && ((x.grid[7] == 11) == x.res.peach.hasAny([7]))
-        && ((x.grid[8] == 11) == x.res.peach.hasAny([8]))
+      return ph is list && count >= 0 && count <= 2 && ph.toSet().size() == count
+        && ph.hasOnly([0,1,2,3,4,5,6,7,8]) && g is list && g.size() == 9
+        && ((g[0]==11)==(0 in ph)) && ((g[1]==11)==(1 in ph)) && ((g[2]==11)==(2 in ph))
+        && ((g[3]==11)==(3 in ph)) && ((g[4]==11)==(4 in ph)) && ((g[5]==11)==(5 in ph))
+        && ((g[6]==11)==(6 in ph)) && ((g[7]==11)==(7 in ph)) && ((g[8]==11)==(8 in ph))
         && p.peaches == left && x.peaches == left
         && p.peachBank == {'count':left,'units':saved} && x.peachBank == p.peachBank
-        && (x.get('slotVersion',1)>=6 || legacyCircusCap(x,o,trigger,before,old,stake));
+        && (v>=6 || legacyCircusCap(x,o,trigger,before,old,stake,v));
     }
     function bounce(p, old, o) {
       let x = o.result.outcome;
@@ -126,15 +119,15 @@ service cloud.firestore {
       let prize = int((x.betUnits * (100+5*x.n) + 50) / 100);
       let guard = x.move == 'land' && x.n%10 == 0 ? prize : r.guardUnits;
       return o.action == 'bounce' && o.game == 'bounce' && o.selected == -1
-        && p.diff(old).affectedKeys().hasOnly('balanceUnits,settings,bounceRound,lastSpinAt,firstSpinAt,revision,updatedAt,lastOperationId'.split(','))
+        && p.diff(old).affectedKeys().hasOnly(['balanceUnits','settings','bounceRound','lastSpinAt','firstSpinAt','revision','updatedAt','lastOperationId'])
         && p.balanceUnits is int && p.balanceUnits >= 0 && p.balanceUnits <= 1000000000000
         && preferences.diff(old.settings).affectedKeys().hasOnly(['bounceBetIdx'])
         && preferences.bounceBetIdx is int && preferences.bounceBetIdx >= 0 && preferences.bounceBetIdx <= 12
         && x.betUnits == [100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000][preferences.bounceBetIdx]
-        && x.keys().hasOnly('roundId,betUnits,move,n,guardUnits,gold,ended,winUnits,parkVersion'.split(','))
+        && x.keys().hasOnly(['roundId','betUnits','move','n','guardUnits','gold','ended','winUnits','parkVersion'])
         && x.roundId == r.id && x.roundId is string && x.roundId.matches('^[0-9a-fA-F-]{36}$')
         && x.betUnits == r.betUnits && o.betUnits == attractionDebit(old,o,first)
-        && x.move in 'start,land,fall,collect'.split(',') && (first ? x.move == 'start' : x.move != 'start')
+        && x.move in ['start','land','fall','collect'] && (first ? x.move == 'start' : x.move != 'start')
         && x.n is int && x.n == r.n + (x.move == 'land' ? 1 : 0) && x.n >= 0 && x.n <= 10000
         && (x.move != 'collect' || x.n >= 1) && x.gold is bool && (!x.gold || x.move == 'land')
         && x.guardUnits == guard && x.ended == (x.move in ['fall','collect'] || x.n == 10000)
@@ -143,7 +136,7 @@ service cloud.firestore {
         && old.balanceUnits >= o.betUnits && p.balanceUnits == old.balanceUnits-o.betUnits+o.winUnits
         && p.lastSpinAt == request.time && p.firstSpinAt == (old.firstSpinAt == null ? request.time : old.firstSpinAt)
         && (old.lastSpinAt == null || request.time >= old.lastSpinAt+duration.value(300,'ms'))
-        && o.result.keys().hasOnly('player,game,bet,balanceBefore,balanceDebited,outcome,baseBalance'.split(','))
+        && o.result.keys().hasOnly(['player','game','bet','balanceBefore','balanceDebited','outcome','baseBalance'])
         && o.result.game == 'bounce' && o.result.bet == x.betUnits / 100.0
         && o.result.balanceBefore == old.balanceUnits / 100.0 && o.result.balanceDebited == (old.balanceUnits-o.betUnits) / 100.0
         && o.result.baseBalance == p.balanceUnits / 100.0;
@@ -182,12 +175,12 @@ service cloud.firestore {
         && o.result.balanceBefore == old.balanceUnits / 100.0
         && o.result.balanceDebited == (old.balanceUnits-o.betUnits) / 100.0 && o.result.baseBalance == p.balanceUnits / 100.0;
     }
-    function spinSettings(preferences, previous, o) {
+    function spinSettings(preferences, previous, o, version) {
       let key = o.game == 'wheel' ? 'wheelBetIdx' : 'slotBetIdx';
       let index = preferences[key];
       return preferences.diff(previous).affectedKeys().hasOnly([key])
         && index is int && index >= 0 && index <= 12
-        && (o.result.outcome.get('slotVersion',1)>=6?int(o.result.bet*100+0.5):o.betUnits) == [100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000][index];
+        && (version>=6?int(o.result.bet*100+0.5):o.betUnits) == [100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000][index];
     }
     function emptyCircusEconomy() {
       return {'version':1,'rounds':0,'wageredUnits':0,'paidUnits':0,'tigerUnits':0,'ticketsAwarded':0,'ticketsStolen':0};
@@ -245,17 +238,16 @@ service cloud.firestore {
           : t=={'version':1,'stolenUnits':amount,'hits':hits} && amount==legacyTigerAmount(old,o) && amount>=3)
         && amount is int && b.spins<9;
     }
-    function resourceVillain(p,old,o) {
+    function resourceVillain(p,old,o,b,v) {
       let x=o.result.outcome; let bird=x.get('tucker',null)!=null;
-      let e=bird?x.tucker:x.ray; let symbol=bird?13:14; let b=parkBefore(request.auth.uid);
+      let e=bird?x.tucker:x.ray; let symbol=bird?13:14;
       let before=bird?old.peaches:b.tickets;
-      let stolen=x.get('slotVersion',1)==5?e.stolen:(before>0?1:0);
+      let stolen=v==5?e.stolen:(before>0?1:0);
       let bank=old.get('peachBank',{'count':old.peaches,'units':old.peaches*o.betUnits});
-      let remainingUnits=before>0?bank.units-int(bank.units*stolen / (before*1.0)+0.5):0;
-      return x.get('slotVersion',1) in [4,5] && x.parkVersion==1 && o.winUnits==0
+      return v in [4,5] && x.parkVersion==1 && o.winUnits==0
         && x.res.win==0 && x.res.peach==[] && x.feature==null && x.ticketAward==0 && x.res.full==false
-        && e=={'version':x.get('slotVersion',1)==5?2:1,'before':before,'stolen':stolen,'remaining':before-stolen}
-        && (bird ? p.peaches==before-stolen && p.peachBank=={'count':before-stolen,'units':remainingUnits}
+        && e=={'version':v==5?2:1,'before':before,'stolen':stolen,'remaining':before-stolen}
+        && (bird ? p.peaches==before-stolen && p.peachBank=={'count':before-stolen,'units':before>0?bank.units-int(bank.units*stolen / (before*1.0)+0.5):0}
           : p.peaches==old.peaches && p.peachBank==bank)
         && x.peaches==p.peaches && x.peachBank==p.peachBank
         && villainGrid(x,symbol)
@@ -267,19 +259,19 @@ service cloud.firestore {
       let debit=t==null ? 0 : t.stolenUnits;
       return (o.game != 'circus' || result.outcome.get('parkVersion',0) == 1 || !exists(parkPath(request.auth.uid)) || parkBefore(request.auth.uid).wheel == null)
         && o.action == 'spin' && o.game in ['circus','wheel']
-        && p.diff(old).affectedKeys().hasOnly('balanceUnits,peaches,peachBank,settings,lastSpinAt,firstSpinAt,revision,updatedAt,lastOperationId'.split(','))
+        && p.diff(old).affectedKeys().hasOnly(['balanceUnits','peaches','peachBank','settings','lastSpinAt','firstSpinAt','revision','updatedAt','lastOperationId'])
         && p.balanceUnits is int && p.balanceUnits >= 0 && p.balanceUnits <= 1000000000000
         && p.peaches is int && p.peaches >= 0 && p.peaches <= 4
-        && spinSettings(p.settings,old.settings,o)
-        && (version>=6 && x.get('freeSpin',false)?o.betUnits==0:o.betUnits in [100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000])
+        && spinSettings(p.settings,old.settings,o,version)
+        && (version<6 || (x.get('freeSpin',false)?o.betUnits==0:o.betUnits==int(result.bet*100+0.5)))
         && old.balanceUnits >= o.betUnits && p.balanceUnits == old.balanceUnits - o.betUnits + o.winUnits - debit
         // affectedKeys above already preserves bonuses, consent and every other saved game.
         && p.lastSpinAt == request.time && p.firstSpinAt == (old.firstSpinAt == null ? request.time : old.firstSpinAt)
         && (old.lastSpinAt == null || request.time >= old.lastSpinAt + duration.value(700,'ms'))
         && (o.game == 'wheel' ? o.selected is int && o.selected >= 0 && o.selected <= (o.rulesVersion.matches('^(2026-10-19-spark-v3|2026-10-20-spark-v4|2026-10-22-balance-v5|2026-10-23-guided-v6|2026-10-23-ladder-v7|2026-10-26-session-v8|2026-10-27-fingo-card-v9|2026-10-27-fingo-double-v10|2026-10-28-fingo-free-v11)$') ? 12 : 11)
             && (o.rulesVersion.matches('^(2026-10-19-spark-v3|2026-10-20-spark-v4|2026-10-22-balance-v5|2026-10-23-guided-v6|2026-10-23-ladder-v7|2026-10-26-session-v8|2026-10-27-fingo-card-v9|2026-10-27-fingo-double-v10|2026-10-28-fingo-free-v11)$') ? wheelWin(o) : o.winUnits in [0, o.betUnits * 10]) && p.peaches == old.peaches && p.get('peachBank',null) == old.get('peachBank',null)
-          : o.selected == -1 && (version>=6?x.parkVersion==1 && (t!=null || resource || circusBank(p,old,o)):(t!=null ? tonyResult(p,old,o) : resource ? x.parkVersion==1 : (o.rulesVersion in '2026-10-22-balance-v5,2026-10-23-guided-v6,2026-10-23-ladder-v7,2026-10-26-session-v8,2026-10-27-fingo-card-v9,2026-10-27-fingo-double-v10,2026-10-28-fingo-free-v11'.split(',') ? circusBank(p,old,o) : o.winUnits <= o.betUnits * 3330 && p.get('peachBank',null) == old.get('peachBank',null)))))
-        && result.keys().hasOnly('player,game,bet,balanceBefore,balanceDebited,outcome,baseBalance'.split(','))
+          : o.selected == -1 && (version>=6?x.parkVersion==1 && (t!=null || resource || circusBank(p,old,o,version)):(t!=null ? tonyResult(p,old,o) : resource ? x.parkVersion==1 : (o.rulesVersion in ['2026-10-22-balance-v5','2026-10-23-guided-v6','2026-10-23-ladder-v7','2026-10-26-session-v8','2026-10-27-fingo-card-v9','2026-10-27-fingo-double-v10','2026-10-28-fingo-free-v11'] ? circusBank(p,old,o,version) : o.winUnits <= o.betUnits * 3330 && p.get('peachBank',null) == old.get('peachBank',null)))))
+        && result.keys().hasOnly(['player','game','bet','balanceBefore','balanceDebited','outcome','baseBalance'])
         && result.game == o.game && (version>=6?result.bet == [1,2.5,5,10,25,50,100,250,500,1000,2500,5000,10000][p.settings.slotBetIdx]:result.bet == o.betUnits / 100.0)
         && result.balanceBefore == old.balanceUnits / 100.0
         && result.balanceDebited == (old.balanceUnits - o.betUnits) / 100.0
@@ -897,10 +889,6 @@ service cloud.firestore {
       return (15-w.removeAll([10]).size())*2+(15-w.removeAll([2]).size())*5
         +(15-w.removeAll([0]).size())*15+(15-w.removeAll([6]).size())*25+(15-w.removeAll([8]).size())*50;
     }
-    function v6Prize(g,stake,v7) {
-      let m=v6Matches(g);
-      return int(stake*(v7?v7Sum(m):v6Sum(m))*(g.toSet().size()==1?10:1) / 10.0+0.5);
-    }
     function v6Normal(p,old,o,s,b) {
       let x=o.result.outcome; let v7=x.slotVersion==7; let lines=v6Matches(x.grid); let n=8-lines.removeAll([5]).size(); let free=5-b.get('cedros',0);
       let stake=int(o.result.bet*100+0.5); let base=int(stake*(v7?v7Sum(lines):v6Sum(lines))*(x.grid.toSet().size()==1?10:1) / 10.0+0.5); let f=x.feature;
@@ -945,17 +933,17 @@ service cloud.firestore {
         && (defended?x.defense.against==kind:x.get('defense',null)==null && r.win==0 && o.winUnits==0 && villainGrid(x,kind=='tony'?12:kind=='tucker'?13:14))
         && (kind=='tony'?(x.tony.version in [4,5]?!defended && v6DiceTony(p,old,o,b):v6Tony(p,old,o,b,defended)):kind=='ray'?v6Ray(p,old,o,stock):defended?v6UntouchedResource(p,old,o,kind):v6Tucker(p,old,o));
     }
-    function v6Defense(x,kind,o) {
-      let v7=x.slotVersion==7; let d=x.defense; let g=d.beforeGrid; let symbol=kind=='tony'?12:13;
+    function v6Defense(x,kind,o,v7) {
+      let d=x.defense; let g=d.beforeGrid; let symbol=kind=='tony'?12:13;
       let line=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][d.line];
-      let prize=v6Prize(x.grid,int(o.result.bet*100+0.5),v7);
+      let c=d.cell; let rep=d.replacement; let cash=v7?[0,2,6,8,10]:[0,2,6,7,8,10];
+      let m=v6Matches(x.grid);
+      let prize=int(int(o.result.bet*100+0.5)*(v7?v7Sum(m):v6Sum(m)) / 10.0+0.5);
       return d.keys().hasOnly(['against','beforeGrid','cell','replacement','line']) && d.against==kind
-        && d.line in [0,1,2,3,4,5,6,7] && g.size()==9 && g.hasOnly([0,2,6,7,8,10,symbol]) && (!v7 || !g.hasAny([7]))
+        && d.line in [0,1,2,3,4,5,6,7] && g.size()==9 && g.hasOnly(cash.concat([symbol]))
         && g[line[0]]==symbol && g[line[1]]==symbol && g[line[2]]==symbol && g.removeAll([symbol]).size()==6
-        && d.cell==line[1] && d.replacement in [0,2,6,7,8,10] && (!v7 || d.replacement!=7)
-        && x.grid==[d.cell==0?d.replacement:g[0],d.cell==1?d.replacement:g[1],d.cell==2?d.replacement:g[2],
-          d.cell==3?d.replacement:g[3],d.cell==4?d.replacement:g[4],d.cell==5?d.replacement:g[5],
-          d.cell==6?d.replacement:g[6],d.cell==7?d.replacement:g[7],d.cell==8?d.replacement:g[8]]
+        && c==line[1] && rep in cash
+        && x.grid==[g[0],c==1?rep:g[1],g[2],c==3?rep:g[3],c==4?rep:g[4],c==5?rep:g[5],g[6],c==7?rep:g[7],g[8]]
         && o.winUnits==prize && x.res.win==prize / 100.0;
     }
     function resourceDice(e,n) {
@@ -1040,8 +1028,8 @@ service cloud.firestore {
         && s.diff(b).affectedKeys().hasOnly('revision,playerRevision,lastOperationId,spins,wheel,cedros,economyV6,cycleWagerUnits,cloverFreeBetUnits,cloverFreeSpinId,royal'.split(','))
         && (villain?v6Villain(p,old,o,s,b):v6Normal(p,old,o,s,b));
     }
-    function economyV6Write(s,b,o) {
-      let x=o.result.get('outcome',{}); let spin=o.action=='spin' && x.get('slotVersion',1)>=6;
+    function economyV6Write(s,b,o,x,v) {
+      let spin=o.action=='spin' && v>=6;
       let bonus=o.action=='royalComplete'||o.action=='parkBonus' && b.wheel!=null && b.wheel.get('economyVersion',0)==6;
       let e=b.get('economyV6',{});
       return (spin || s.get('cloverFreeBetUnits',null)==b.get('cloverFreeBetUnits',null) && s.get('cloverFreeSpinId',null)==b.get('cloverFreeSpinId',null))
@@ -1106,9 +1094,9 @@ service cloud.firestore {
         && e.rounds<=1000000000 && e.wageredUnits<=1000000000000000 && e.paidUnits<=1000000000000000
         && e.tigerUnits<=1000000000000000 && e.ticketsAwarded<=1000000000000 && e.ticketsStolen<=1000000000000;
     }
-    function circusEconomyWrite(s,b,o) {
-      let x=o.result.get('outcome',{}); let spin=o.action=='spin' && o.game=='circus' && x.get('slotVersion',1)<6;
-      return ('economy' in b || spin && x.get('slotVersion',1)==5) ? trackedEconomyWrite(s,b,o,x,spin) : !('economy' in s);
+    function circusEconomyWrite(s,b,o,x,v) {
+      let spin=o.action=='spin' && o.game=='circus' && v<6;
+      return ('economy' in b || spin && v==5) ? trackedEconomyWrite(s,b,o,x,spin) : !('economy' in s);
     }
     function royalShape(r) {
       return r==null || r.keys().hasOnly(['id','betUnits','won','moves','endAt'])
@@ -1152,11 +1140,14 @@ service cloud.firestore {
     function operationLedgers(uid,o) {
       let b=parkBefore(uid); let s=getAfter(parkPath(uid)).data; let x=o.result.get('outcome',{});
       let old=get(/databases/$(database)/documents/players/$(uid)).data;
-      return royalPayload(s,b,o,x) && (x.get('feature',null)!=null || dicePayload(x,old,o,b))
-        && circusEconomyWrite(s,b,o) && economyV6Write(s,b,o)
-        && (o.action!='spin' ? true : x.get('slotVersion',1)>=6 ? (x.get('defense',null)!=null?s.wheel==null && v6Defense(x,x.get('tony',null)!=null?'tony':'tucker',o):v6Wheel(s,old,o)
-          && (x.feature==null || v6Feature(x.feature,o.winUnits-int(x.res.win*100+0.5),x.slotVersion==7)))
-          : x.get('tucker',null)==null && x.get('ray',null)==null || resourceVillain(getAfter(/databases/$(database)/documents/players/$(uid)).data,old,o));
+      let v=x.get('slotVersion',1);
+      return royalPayload(s,b,o,x)
+        && circusEconomyWrite(s,b,o,x,v) && economyV6Write(s,b,o,x,v)
+        && (o.action!='spin' ? true : v>=6 ? (x.get('defense',null)!=null
+            ? s.wheel==null && v6Defense(x,x.get('tony',null)!=null?'tony':'tucker',o,v==7)
+            : (x.get('feature',null)!=null || dicePayload(x,old,o,b)) && v6Wheel(s,old,o)
+              && (x.feature==null || v6Feature(x.feature,o.winUnits-int(x.res.win*100+0.5),v==7)))
+          : x.get('tucker',null)==null && x.get('ray',null)==null || resourceVillain(getAfter(/databases/$(database)/documents/players/$(uid)).data,old,o,b,v));
     }
 
     // Equivalent empty-state fast path. Every nonempty Royal transition still
@@ -1184,7 +1175,7 @@ service cloud.firestore {
         // Its immutable create rule enforces operation(o), including all fields,
         // timestamp, version and types. Do not repeat that envelope per document.
         && p.lastOperationId != old.lastOperationId && !exists(path)
-        && (o.rulesVersion in '2026-10-20-spark-v4,2026-10-22-balance-v5,2026-10-23-guided-v6,2026-10-23-ladder-v7,2026-10-26-session-v8,2026-10-27-fingo-card-v9,2026-10-27-fingo-double-v10,2026-10-28-fingo-free-v11'.split(',') ? !('player' in o.result) : legacyFinancialPlayer(p,o))
+        && (o.rulesVersion in ['2026-10-20-spark-v4','2026-10-22-balance-v5','2026-10-23-guided-v6','2026-10-23-ladder-v7','2026-10-26-session-v8','2026-10-27-fingo-card-v9','2026-10-27-fingo-double-v10','2026-10-28-fingo-free-v11'] ? !('player' in o.result) : legacyFinancialPlayer(p,o))
         && (!usesPark(o) || parkLinked(uid,p))
         && (action == 'fingo' ? fingo(p,old,o) : action == 'spin' ? spin(p,old,o) : action in ['royalComplete','parkEntry','parkBonus','parkBonusClose'] ? parkMoney(uid,p,old,o) : action == 'bridge' ? bridge(p,old,o) : action == 'race' ? race(p,old,o) : action == 'claw' ? claw(p,old,o) : action == 'twentyOne' ? twentyOne(p,old,o) : action == 'flying' ? flying(p,old,o) : action == 'bounce' ? bounce(p, old, o) : action == 'clown' ? clown(p, old, o) : action == 'penalty' ? penalty(p, old, o) : action == 'neck' ? neck(p, old, o) : (action == 'recharge' ? recharge(p, old, o) : spin(p, old, o) || bonus(p, old, o)));
     }
@@ -1193,7 +1184,7 @@ service cloud.firestore {
         && p.createdAt == old.createdAt
         && p.analyticsFromCreation == old.analyticsFromCreation
         && p.revision == old.revision + 1
-        && (p.diff(old).affectedKeys().hasOnly('settings,analyticsConsent,revision,updatedAt'.split(','))
+        && (p.diff(old).affectedKeys().hasOnly(['settings','analyticsConsent','revision','updatedAt'])
             && settings(p.settings) && p.analyticsConsent is bool
           || financial(uid, p, old));
     }
