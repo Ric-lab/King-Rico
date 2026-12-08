@@ -1,3 +1,6 @@
+## Teste sem aro dourado inferior —08/12/2026
+Base91c8987 consumida (Pages confirmado). Pedido do dono: ocultar só a borda dourada de baixo para testar. CSS recorta os10px inferiores da imagem da moldura (clip inset0/−3/10); fundo branco, topo dourado, divisórias, geometria, efeitos e controles intactos. Ensaio só na prévia; não é aprovação de promoção. Próximo: dono avaliar antes de mudar mais.
+
 ## Fecha o filete de cenário nas laterais —08/12/2026
 Base2021bfe consumida (Pages confirmado). Dono ainda via fundo no filete externo.
 - Só CSS: park-reel-window-back agora é uma base opaca#fff9ec, sem raio/sombra, left30/width393, alinhada ao topo/altura total da moldura (213,5/415,59424084). O papel já ultrapassava a tela; faltava cobrir os pixels transparentes da lip rasterizada entre papel e aro, sobretudo nas pontas externas do topo/fundo. Base sangra fora da tela por trás, sem esticar arte ou mudar geometrias dos efeitos.

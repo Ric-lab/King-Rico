@@ -29,3 +29,5 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 08/12: direção nova: retirar só moldura lateral e deixar papel branco sangrar cerca2px além das bordas da tela. Topo/fundo dourados e divisórias preservados. Expandir papel E colunas de efeitos via shell-0/2; não esticar arte, mover símbolos ou mudar altura/controles. A contenção lateral antiga no teste layout foi substituída pelo bleed explícito; máscaras continuam seguindo os papéis.
 
 08/12: expandir só papel não cobriu transparências nas pontas do aro rasterizado. A base park-reel-window-back também deve ser opaca, quadrada, sangrar horizontalmente e cobrir a altura total da moldura; preservar registro de arte e efeitos.
+
+08/12, ensaio solicitado pelo dono: esconder só o aro dourado inferior na prévia, mantendo topo/divisórias e registro da máquina. Aguardar avaliação, não tratar como aprovação do oficial.

@@ -229,7 +229,8 @@
 
 /* Open sides: keep the top/bottom gold and let paper bleed2.5 native pixels.
    Only paper grows; symbol registration and inner column dividers stay fixed. */
-.park-circus-stage .park-reel-frame{border-image-width:10px 0;border-image-outset:0 3px}
+/* Preview test: crop only the lower gold lip; keep frame/effect registration. */
+.park-circus-stage .park-reel-frame{border-image-width:10px 0;border-image-outset:0 3px;clip-path:inset(0 -3px 10px)}
 .park-circus-stage .park-reel-shell-0{left:28.77px;width:131.563px}
 .park-circus-stage .park-reel-shell.park-reel-shell-0{box-shadow:inset -2px 0 3px #66411e17}
 .park-circus-stage .park-reel-shell-2{width:131.561px}
