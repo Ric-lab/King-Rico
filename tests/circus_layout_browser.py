@@ -60,14 +60,16 @@ with sync_playwright() as p:
    elif i==2:assert abs(r['x']+r['width']-(stage['x']+stage['width']+2.5*scale))<.25,(stage,r)
    else:assert r['x']>=frame['x']+2 and r['x']+r['width']<=frame['x']+frame['width']-2,(frame,r)
    assert r['y']>=frame['y'] and r['y']+r['height']<=frame['y']+frame['height']+1,(frame,r)
-  # Both pulse states must follow each actual drum, through the same cabinet transform.
+  # Shade/gold cover the whole white panel, including the former border padding.
   page.evaluate('__fc.setState({goldGrid:true})')
   for i,shell in enumerate(shells):
    paper=shell.bounding_box();fx=rect('.park-reel-fx-column.park-reel-shell-'+str(i))
-   for key in ['x','y','width','height']:assert abs(paper[key]-fx[key])<1,(paper,fx)
+   backing=rect('.park-reel-window-back')
+   for key in ['x','width']:assert abs(paper[key]-fx[key])<1,(paper,fx)
+   for key in ['y','height']:assert abs(backing[key]-fx[key])<1,(backing,fx)
    for overlay in ['.park-grid-shade','.park-grid-gold']:
     mask=rect('.park-reel-fx-column.park-reel-shell-'+str(i)+' '+overlay)
-    for key in ['x','y','width','height']:assert abs(mask[key]-paper[key])<1,(paper,mask)
+    for key in ['x','y','width','height']:assert abs(mask[key]-fx[key])<1,(fx,mask)
   page.screenshot(path=f'work/preview-layout-gold-{w}.png')
   page.evaluate('__fc.setState({goldGrid:false})')
   assert not page.locator('.park-basket').is_visible()

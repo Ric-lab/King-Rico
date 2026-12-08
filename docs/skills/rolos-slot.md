@@ -33,3 +33,5 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 08/12, ensaio solicitado pelo dono: esconder só o aro dourado inferior na prévia, mantendo topo/divisórias e registro da máquina. Aguardar avaliação, não tratar como aprovação do oficial.
 
 08/12: dono pediu retirar também aro superior e usar sombra discreta para apoiar a máquina. Tirar a pintura da moldura, mantendo seu elemento geométrico como âncora do pulso; sombra curta na base branca. Não voltar ao aro externo sem nova orientação.
+
+08/12: após tirar moldura e ampliar fundo branco, máscaras escura/ouro não podem continuar só no retângulo antigo do papel: devem cobrir toda a base branca, inclusive padding superior/inferior. Teste compara Y/altura à base, não apenas ao papel. Reforçar sombra suave nas pontas sem voltar a deformar artes ou expor posições extras.

@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-reel-shade-panel-fit",
+      "title": "Alinhar escurecimento ao painel e melhorar volume nas extremidades",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "08/12: escuro/ouro acompanham toda a base branca, eliminando faixas descobertas de cima/baixo. Gradiente das pontas mais profundo e gradual, sem deformar símbolos. Layout3 celulares/pulso/máscaras e encaixe5 formatos/travas PASS. Só prévia."
+    },
+    {
       "id": "p-reel-open-sides",
       "title": "Rolos brancos até a borda da tela, sem moldura lateral",
       "status": "preview",

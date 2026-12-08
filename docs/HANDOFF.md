@@ -1,3 +1,10 @@
+## Escurecimento alinhado e volume nas pontas —08/12/2026
+Basef064921 consumida (Pages confirmado). Dono apontou máscara de escurecimento deslocada e pediu melhorar volume no alto/baixo.
+- CSS: efeitos passam a cobrir a base branca inteira, antes seguiam só o papel e deixavam faixas claras de6/7,5 unidades nativas. Clip de park-reel-effects277,77..674,6625; fx-column top277,77/height396,8925. Com scaleY1,047120418875 + translação/origem existentes, corresponde exatamente à base top213,5/height415,59424084. Máscaras de escuro e ouro e sombra contínua acompanham essa área.
+- Sombra das extremidades reforçada com degradê gradual0/3/8/18% e simétrico embaixo; centro claro. Volume por iluminação, sem entortar/esticar símbolos, reintroduzir metades, mudar9 posições, pulso ou tempos de jogo. Divisórias, borda externa removida, controles e RTP98% intactos.
+- Local: build preview PASS; circus_layout_browser.py PASS3 celulares com escuro/ouro cobrindo exatamente a base branca; reel_fit_browser.py PASS5 formatos com still/movingError0 e heldError0. Teste de layout conserva alinhamento horizontal papel/FX, agora valida Y/altura pelo painel completo e máscaras por seu contêiner. Capturas bright/dim em390×844 para conferir o conjunto.
+- Próximo: confirmar Pages normal e dono avaliar sombreamento. Somente prévia nesta iteração.
+
 ## Slot sem aro externo, com sombra de contato —08/12/2026
 Base1e2263d consumida (Pages confirmado). Dono pediu retirar também o dourado superior e dar só profundidade. CSS remove a pintura da park-reel-frame (border-image-source:none), preservando o elemento/retângulo usado pelo pulso; base branca recebe sombra curta0/4/7/−2#25180c59. Divisórias, fundo opaco até as laterais, posições, alturas, controles e regras intactos. Build e screenshot390×844 conferidos. Só prévia; próximo: dono avaliar este acabamento.
 
