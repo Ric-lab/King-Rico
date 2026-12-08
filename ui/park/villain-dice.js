@@ -1,7 +1,7 @@
 // The saved face is presented once. Swipe controls only launch physics.
 const names={tony:'Tony Tiger',tucker:'Tucker Toucan',ray:'Ray Raccoon'};
 const portraits={tony:'/assets/tony/head.webp',tucker:'/assets/tucker/head.webp',ray:'/assets/ray/head-v1.webp'};
-const colors={tony:'#d7772b',ray:'#286e42',tucker:'#226d9b'},sceneUrl='/ui/park/villain-dice-three.js?v=inventory-v2';
+const colors={tony:'#ff7a12',ray:'#08ba66',tucker:'#168eff'},sceneUrl='/ui/park/villain-dice-three.js?v=inventory-v2';
 export function playVillainDie(fc,event,kind,signal){
  const value=event?.dice?.value;
  if(!Number.isInteger(value)||value<0||value>5||signal?.aborted)return Promise.resolve(false);

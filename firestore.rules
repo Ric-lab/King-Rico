@@ -929,7 +929,7 @@ service cloud.firestore {
     }
     function v6Maximum(old,o,b) {
       let e=b.get('economyV6',{}); let v7=o.result.outcome.slotVersion==7;
-      let target=v7?int(((e.get('wageredUnits',0)+o.betUnits)*963+999) / 1000):int(((e.get('wageredUnits',0)+o.betUnits)*9+9) / 10);
+      let target=v7?int(((e.get('wageredUnits',0)+o.betUnits)*980+999) / 1000):int(((e.get('wageredUnits',0)+o.betUnits)*9+9) / 10);
       let budget=e.get('paidUnits',0)-e.get('tigerUnits',0)-target;
       let available=old.balanceUnits-o.betUnits; let limit=int(o.result.bet*100+0.5)*25;
       let cap=available<limit?available:limit;

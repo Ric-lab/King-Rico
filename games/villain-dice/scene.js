@@ -14,10 +14,11 @@ export function createDiceScene(host,{value,faceIndex=value,faces=[0,1,2,3,4,5],
  scene.add(new THREE.HemisphereLight(0xffffff,0x6c5682,1.4));
  const key=new THREE.DirectionalLight(0xffffff,1.8);key.position.set(-3,8,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-15;key.shadow.camera.right=15;key.shadow.camera.top=16;key.shadow.camera.bottom=-16;key.shadow.radius=3;key.shadow.bias=-.0002;key.shadow.normalBias=.025;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb9dfff,.75);fill.position.set(5,3,-3);scene.add(fill);
- const tone={tony:0xd7772b,ray:0x286e42,tucker:0x226d9b}[kind];
- const felt=new THREE.Mesh(new THREE.BoxGeometry(1,.1,1),new THREE.MeshPhysicalMaterial({color:tone,roughness:.96,sheen:.75,sheenColor:new THREE.Color(tone).multiplyScalar(1.15),sheenRoughness:.9}));felt.position.y=-.1;felt.receiveShadow=true;scene.add(felt);
+ const tone={tony:0xff7a12,ray:0x08ba66,tucker:0x168eff}[kind];
+ renderer.setClearColor(tone,1);
+ const felt=new THREE.Mesh(new THREE.BoxGeometry(1,.1,1),new THREE.MeshPhysicalMaterial({color:tone,roughness:.86,sheen:.35,sheenColor:new THREE.Color(tone),sheenRoughness:.9}));felt.position.y=-.1;felt.receiveShadow=true;scene.add(felt);
  const woodTable=createWoodTable(scene);
- const grain=new THREE.TextureLoader().load('/assets/materials/felt-fibers-v2.webp',tex=>{tex.wrapS=tex.wrapT=THREE.RepeatWrapping;const b=diceTableBounds(host.clientWidth,host.clientHeight);tex.repeat.set((b.halfX-.11)*.36,(b.halfZ-.11)*.36);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());tex.colorSpace=THREE.SRGBColorSpace;felt.material.map=tex;felt.material.bumpMap=tex;felt.material.bumpScale=.12;felt.material.needsUpdate=true;if(!disposed)draw();});
+ const grain=new THREE.TextureLoader().load('/assets/materials/felt-fibers-v2.webp',tex=>{tex.wrapS=tex.wrapT=THREE.RepeatWrapping;const b=diceTableBounds(host.clientWidth,host.clientHeight);tex.repeat.set((b.halfX-.11)*.36,(b.halfZ-.11)*.36);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());tex.colorSpace=THREE.SRGBColorSpace;felt.material.map=tex;felt.material.bumpMap=tex;felt.material.bumpScale=.055;felt.material.needsUpdate=true;if(!disposed)draw();});
  let logoTexture;const logoMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:.3,depthWrite:false});
  const logo=new THREE.Mesh(new THREE.PlaneGeometry(5.5,5.5),logoMaterial);logo.rotation.x=-Math.PI/2;logo.position.set(0,.012,-.25);scene.add(logo);
  if(portrait)logoTexture=new THREE.TextureLoader().load(portrait,tex=>{tex.colorSpace=THREE.SRGBColorSpace;logoMaterial.map=tex;logoMaterial.needsUpdate=true;if(!disposed)draw();});

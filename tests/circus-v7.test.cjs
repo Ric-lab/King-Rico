@@ -63,11 +63,13 @@ test('v7 single-symbol feature CEL formula equals engine evaluation on sparse an
  }
 });
 
-test('v7 controller targets 96.3% and villains/defenses never introduce symbol 7',()=>{
- const p=player(),s={...park.fresh(),economyV6:{version:1,rounds:10,wageredUnits:100000,paidUnits:96300,tigerUnits:0}};
+test('v7 controller targets 98% and villains/defenses never introduce symbol 7',()=>{
+ const p=player(),s={...park.fresh(),economyV6:{version:1,rounds:10,wageredUnits:100000,paidUnits:98000,tigerUnits:0}};
  assert.equal(control.control(p,s,10,7).budget,0);
- s.economyV6.paidUnits=98000;
- assert.equal(control.control(p,s,10,7).budget,98000-Math.floor(((100000+1000)*963+999)/1000));
+ s.economyV6.paidUnits=97500;
+ assert.equal(control.control(p,s,10,7).budget,0);
+ s.economyV6.paidUnits=100000;
+ assert.equal(control.control(p,s,10,7).budget,100000-Math.floor(((100000+1000)*980+999)/1000));
  for(const [kind,r]of[['tony',0],['tucker',.51],['ray',.54]]){
   const s1={...park.fresh(),cedros:kind==='ray'?2:0,economyV6:{...control.freshEconomy(),paidUnits:1000000}};
   const x1=park.spin(player(),s1,10,'v7-'+kind,()=>r,7);

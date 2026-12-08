@@ -1,11 +1,11 @@
 {
-  "date": "2026-11-24T02:05:17.792Z",
+  "date": "2026-12-08T20:05:34.587Z",
   "command": [
     "--circus-v5",
     "--spins=5000000"
   ],
   "sourceHashes": {
-    "cloud/circus-profile.cjs": "b0929afdac48c0aac9def5c417be1aa0a16a8c4d08e2a115c12b7d534d3fb40a",
+    "cloud/circus-profile.cjs": "33280640f2238c6a44586d3f5cdecb99d235618bc7809399b053245703f15db2",
     "cloud/park.cjs": "93d42a572568a9439f6a91c0fd0b34abf38a8d889f8ea1b5a6b044dec03a6325",
     "cloud/engine.cjs": "c44404b7a010db095fba3204ebb9f894ddc9a78eccb9a95b0417abc9d63d257f",
     "cloud/circus-control-v5.cjs": "00103107b4e88da579a67cd370efff42bf6b83095d68483791f7544b1a79fecd",

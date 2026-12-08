@@ -1,4 +1,4 @@
-## Circus v7 (prévia, 28/11/2026) — 5 símbolos, direção da trinca e RTP 96,3%
+## Circus v7 (prévia, atualizado 08/12/2026) — 5 símbolos, direção da trinca e RTP 98%
 
 Ativo na **prévia (`codex/penalty-clown-preview`, `slotVersion: 7`)**; `main` permanece em `slotVersion: 6` até promoção explícita do dono, e recibos `v1–v6` preservam seus termos originais.
 
@@ -14,10 +14,13 @@ Ativo na **prévia (`codex/penalty-clown-preview`, `slotVersion: 7`)**; `main` p
   - **Linha horizontal** (`[0,1,2], [3,4,5], [6,7,8]`): **`×2`**
   - **Diagonal** (`[0,4,8], [2,4,6]`): **`×3`**
   - **Tela cheia (9 iguais)**: soma das 8 trincas (`3×2 + 2×3 + 3×1 = 15× base`) × bônus de tela cheia `×10` = **`150× base`** (`30×` na Capa até `750×` no Tesouro).
-- **Especiais mantidos** (`CEDAR_P = 0,12`, `PEACH_P_V6 = 0,015`, `BAR_P1_V6 = 0,12`, `FEATURE_HIT_V6 = 0,29`, `WHEEL_SHARE_V6 = 0,20`, controle `15` com peso `4`) e controlador do Tony ajustado para meta **`96,3%`** (`TARGET_RTP_V7 = 0,963`, validado também em `firestore.rules`).
+- **Especiais mantidos** (`CEDAR_P = 0,12`, `PEACH_P_V6 = 0,015`, `BAR_P1_V6 = 0,12`, `FEATURE_HIT_V6 = 0,29`, `WHEEL_SHARE_V6 = 0,20`, controle `15` com peso `4`) e controlador do Tony ajustado para meta **`98%`** (`TARGET_RTP_V7 = 0,98`, validado também em `firestore.rules`).
 - **Auditoria reproduzível (11 milhões de giros, seed `472831`):** `docs/circus-economy-v7-audit.json` e `docs/circus-economy-v7-stress.json` (`node scripts/circus-v6-audit.mjs --version=7 --spins=1000000`):
-  - Apostas fixas: `1` = `96,3004%`; `10`, `100`, `1000`, `2500`, `5000`, `10000` = `96,3271%`.
-  - Estresse adversarial: `tenth-high` = `96,2740%`; `armor-farm` = `96,6212%`; `alternating` = `96,2289%`; `armor: true` = `96,3000%` (todos dentro da faixa `[95,8%..96,8%]` e `< 100%`).
+  - Apostas fixas `1`, `10`, `100`, `1000`, `2500`, `5000`, `10000`: **97,9896%**, um milhão de giros por aposta.
+  - Estresse (um milhão por cenário): `tenth-high` = **97,9999%**; `armor-farm` = **98,0259%**; `alternating` = **97,9214%**; `armor: true` = **98,0064%**. Todos abaixo de 100%; tolerância do relatório ±0,5 ponto percentual da meta (apostas fixas verificadas em ±0,2).
+  - A mudança eleva o orçamento protegido do Tony; tabela, pesos e multiplicadores preservados. A meta é de longo prazo, não pagamento garantido por rodada/sessão.
+  - Reexecutados também v4/v5 (5M × 4 apostas cada), v6 (1M × 7 apostas + quatro cenários de 1M), com resultados numéricos idênticos aos anteriores; hashes dos relatórios acompanham as fontes atuais.
+  - Para reproduzir o estresse: importar `auditV6` de `scripts/circus-v6-audit.mjs`, executar com `{version:7,spins:1000000,bet:10,seed:472831}` e respectivamente `{strategy:'tenth-high'}`, `{strategy:'armor-farm'}`, `{strategy:'alternating'}`, `{strategy:'fixed',armor:true}`; salvar a lista em `docs/circus-economy-v7-stress.json`. Mesmo comando com `version:6` reproduz o legado.
 
 ## Circus v6 — reequilíbrio, apostas até 10.000 e roleta ×2..×10 (23/11/2026)
 

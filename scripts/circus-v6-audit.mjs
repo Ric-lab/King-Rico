@@ -21,7 +21,7 @@ export function auditV6({spins=5000000,bet=10,seed=472831,strategy='fixed',armor
   if(s.wheel){const extra=park.bonus(s,s.wheel.id,rng);wheel+=extra;p.balanceUnits+=extra;s.wheel=null;}
  }
  const r=(paid+royal+wheel-theft)/wagered,v7=version>=7;
- const inRange=v7?r>=.958&&r<=.968&&r<1&&triggerPrizes.zeroCash===0:r>=.885&&r<=.915&&triggerPrizes.zeroCash===0;
+ const inRange=v7?Math.abs(r-engine.circusProfile.TARGET_RTP_V7)<=.005&&r<1&&triggerPrizes.zeroCash===0:r>=.885&&r<=.915&&triggerPrizes.zeroCash===0;
  return {version,spins,bet,strategy,armor,seed,pays:v7?engine.circusProfile.PAYS_V7:engine.circusProfile.PAYS_V6,weights:v7?engine.circusProfile.WEIGHTS_V7:engine.circusProfile.WEIGHTS_V6,...(v7?{lineMultipliers:engine.circusProfile.LINE_MULTS_V7,targetRtp:engine.circusProfile.TARGET_RTP_V7}:{}),cedarProbability:engine.circusProfile.CEDAR_P,featureHitProbability:engine.circusProfile.FEATURE_HIT_V6,featureResults,components:{wagered:wagered/100,paid:paid/100,royal:royal/100,wheel:wheel/100,theft:theft/100},return:r,royalRounds,freeSpins,defenses,awards,villains,triggerPrizes,incidental,prizeRate:hits/spins,features,inRange};
 }
 export const auditV7=opts=>auditV6({...opts,version:7});

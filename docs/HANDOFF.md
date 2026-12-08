@@ -1,3 +1,12 @@
+## Dados com cores vivas e RTP98% —08/12/2026
+Basef9e8ca7 consumida. Só prévia; oficial/main e regras ativas de produção intactos.
+- Feltro Tony#ff7a12, Ray#08ba66, Tucker#168eff, mesma paleta no Three.js/clearColor/fallback. Roughness0,86/sheen0,35/bump0,055 preservam fibras sem cinza dominante. Gesto, física, câmera, bordas e faces intactos. Guia VILOES-DADO atualizado.
+- TARGET_RTP_V7=0,98; controlador usa a constante compartilhada e Firestore o equivalente inteiro980/1000. Tabela de pagamentos, pesos e direções não mudaram. v1–v6 preservados.
+- Auditoria v7:11M giros seed472831; sete apostas fixas97,9896%; quatro estresses97,9214–98,0259%. Sem retorno≥100%. Relatórios completos em circus-economy-v7-{audit,stress}.json; reprodução em ECONOMIA.md. Legados v4/v5/v6 reexecutados por causa dos hashes compartilhados: valores numéricos iguais (datas/hashes atualizados, sem relaxar gates).
+- Local: build preview PASS, história integrada dos três vilões/swipe/recibo/retorno ao modal PASS e screenshots dos três feltros conferidos. npm test:59/60 arquivos passaram; único fail foi spawnSync EPERM na sandbox em preview-ci-path; rerun desse arquivo com permissões adequadas PASS3/3. O build de produção também passou via tests/build.test.mjs. Node local24.19; CI usa22.23.3 conforme .nvmrc.
+- Diagnóstico adicional: suíte completa de regras98/101; falhas preexistentes no spin Circus legado (limite1000 expressões), entrada ticket do Bounce e defesa v7 (limite1000). Defesa v7 reproduzida com firestore.rules originalf9e8ca7, antes de chegar à parte de orçamento; não causada pela meta980. Não anunciar suíte completa PASS nem promover ao oficial sem resolver isso. Novo teste financeiro dedicado PASS: verifica orçamento98%, débito real, replay único e rejeição de roubo forjado a97%.
+- Próximo: confirmar publicação normal no Pages deste lote e dono avaliar cores. Main fica intacta; antes de qualquer promoção tratar as falhas preexistentes de regras acima.
+
 ## Painel alinhado à decisão de três posições —07/12/2026
 Complemento do lote39c76c6: tarefa de cinco posições renomeada no painel para três completas, com rejeição do ensaio anterior explícita; nota de encaixe atualizada para fita plana/três posições. Só metadados e comentário CSS, sem comportamento adicional. Publicar esse complemento após confirmação do workflow39c76c6 para que o painel remoto também reflita a decisão. Próximo: dono testar3 posições na Preview; não reativar5 por ler tarefas antigas.
 

@@ -181,3 +181,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 - 06/12: escurecimento das metades com opacidade quase constante até11% e corte em12,5% ficou marcado. Dono pede degradê suave e contínuo, sem fronteira entre áreas; aprovado escurecer as pontas, não criar faixas.
 
 - 07/12:5 posições nos rolos rejeitadas (“isso de5 é ruim”). Direção ativa é3 posições completas, sem pontas cortadas; não restaurar5 pelas notas anteriores de sombra/recorte.
+
+- 08/12: feltro apagado rejeitado. Paleta viva Tony#ff7a12/Ray#08ba66/Tucker#168eff; material, clearColor e fallback devem concordar. Preservar textura fina sem cinza dominante. Ver VILOES-DADO.md.

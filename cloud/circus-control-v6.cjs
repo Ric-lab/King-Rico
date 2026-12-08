@@ -1,12 +1,14 @@
 'use strict';
 const engine=require('./engine.cjs');
 const {resourceDie}=require('./villain-dice.cjs');
+const {TARGET_RTP_V7}=require('./circus-profile.cjs');
+const V7_TARGET_MILLE=Math.round(TARGET_RTP_V7*1000);
 const freshEconomy=()=>({version:1,rounds:0,wageredUnits:0,paidUnits:0,tigerUnits:0});
 const returned=e=>e.paidUnits-e.tigerUnits;
 function control(p,s,bet,version=6){
  const stake=engine.units(bet),e=s.economyV6||freshEconomy();
  const charged=s.cloverFreeBetUnits?0:stake;
- const target=version>=7?Math.floor(((e.wageredUnits+charged)*963+999)/1000):Math.ceil((e.wageredUnits+charged)*.9);
+ const target=version>=7?Math.floor(((e.wageredUnits+charged)*V7_TARGET_MILLE+999)/1000):Math.ceil((e.wageredUnits+charged)*.9);
  const budget=Math.max(0,returned(e)-target);
  const maxTiger=Math.min(stake*5,Math.max(0,p.balanceUnits-charged),budget);
  return {stake,budget,maxTiger};

@@ -54,7 +54,7 @@ test('v6 at least one million spins at every stake plus changing stakes and armo
  }
 });
 
-test('v7 at least one million spins at every stake plus changing stakes and armor farming stay near 96.3%',()=>{
+test('v7 at least one million spins at every stake plus changing stakes and armor farming stay near 98%',()=>{
  const report=JSON.parse(readFileSync('docs/circus-economy-v7-audit.json'));
  assert.equal(report.passed,true);assert.deepEqual(report.results.map(x=>x.bet),[1,10,100,1000]);
  assert.deepEqual((report.highStakes||[]).map(x=>x.bet),[2500,5000,10000]);
@@ -67,8 +67,8 @@ test('v7 at least one million spins at every stake plus changing stakes and armo
   assert.ok(row.featureResults.regular>0&&row.featureResults.super>0&&row.featureResults.fiveSmall>0);
   assert.equal(row.triggerPrizes.zeroCash,0);assert.ok(row.triggerPrizes.wheelRounds>0&&row.triggerPrizes.barRounds>0);
   const c=row.components,r=(c.paid+(c.royal||0)+c.wheel-c.theft)/c.wagered;
-  assert.ok(Math.abs(r-row.return)<1e-10);assert.ok(r>=.958&&r<=.968&&r<1);
-  if(row.strategy==='fixed'&&!row.armor)assert.ok(r>=.961&&r<=.965,JSON.stringify({bet:row.bet,r}));
+  assert.ok(Math.abs(r-row.return)<1e-10);assert.ok(Math.abs(r-profile.TARGET_RTP_V7)<=.005&&r<1);
+  if(row.strategy==='fixed'&&!row.armor)assert.ok(Math.abs(r-profile.TARGET_RTP_V7)<=.002,JSON.stringify({bet:row.bet,r}));
  }
 });
 

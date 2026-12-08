@@ -1363,7 +1363,7 @@ test('Royal Rico honors the existing 10000-coin maximum stake and pays its saved
  assert.equal(paid.royal.winUnits,bet*1000);assert.equal(paid.player.balance,opened.player.balance+bet*10);
 });
 
-test('v7 Rules enforce directional multipliers (col *1, row *2, diag *3, full *150), 5 cash symbols, and 96.3% Tony budget',async()=>{
+test('v7 Rules enforce directional multipliers (col *1, row *2, diag *3, full *150), 5 cash symbols, and 98% Tony budget',async()=>{
  const {default:park}=await import('../cloud/park.cjs');
  const sy=engine.slotSymbols(7),total=sy.reduce((a,s)=>a+s.w,0);
  const forGrid=(grid,tail=[.1])=>[.99,...grid.flatMap(sym=>sym===5?[.1]:[.99,(sy.slice(0,sym).reduce((n,s)=>n+s.w,0)+sy[sym].w/2)/total]),...tail];
@@ -1396,7 +1396,7 @@ test('v7 Rules enforce directional multipliers (col *1, row *2, diag *3, full *1
   const r=await c.call(request({action:'spin',game:'circus',park:true,slotVersion:7,bet:10}));
   assert.equal(r.outcome.defense.against,'tony');assert.ok(!r.outcome.grid.includes(7));
  }
- // Forgeries rejected by v7 Rules: symbol 7 in grid, wrong directional multiplier, and Tony theft below 96.3% target
+ // Forgeries rejected by v7 Rules: symbol 7 in grid, wrong directional multiplier, and Tony theft below 98% target
  {
   const c=await client('v7-forge-'+randomUUID());await c.call(request({action:'bootstrap'}));
   const ref=doc(c.db,'players',c.uid),pr=doc(c.db,'players',c.uid,'park','state'),old=(await getDoc(ref)).data();
@@ -1419,18 +1419,46 @@ test('v7 Rules enforce directional multipliers (col *1, row *2, diag *3, full *1
    const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'fmult',betUnits:1000,winUnits:10000,result:{game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,outcome:x},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
    await assertFails(batch.commit());
   }
-  // 3) Forged Tony theft when return is 95% (above v6 90%, but below v7 96.3% target!)
+  // 3) Forged Tony theft when return is 97% (above old v7 96.3%, but below new v7 98% target!)
   {
-   await environment.withSecurityRulesDisabled(ctx=>setDoc(pr,{...park.fresh(),revision:5,economyV6:{version:1,rounds:100,wageredUnits:100000,paidUnits:95000,tigerUnits:0}}));
+   await environment.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'players',c.uid,'park','state'),{...park.fresh(),revision:5,economyV6:{version:1,rounds:100,wageredUnits:100000,paidUnits:97000,tigerUnits:0}}));
    const beforePark=(await getDoc(pr)).data(),id=randomUUID(),s=structuredClone(beforePark);
    let first=true;const x=park.spin(old,{...s,economyV6:{...s.economyV6,paidUnits:200000}},10,id,()=>first?(first=false,0):.5,7);
    assert.ok(x.tony&&x.tony.stolenUnits>0);
    s.economyV6={...beforePark.economyV6,rounds:101,wageredUnits:101000,tigerUnits:x.tony.stolenUnits};
    const p={...old,balanceUnits:old.balanceUnits-1000-x.tony.stolenUnits,revision:old.revision+1,lastOperationId:id,updatedAt:serverTimestamp(),lastSpinAt:serverTimestamp(),firstSpinAt:serverTimestamp()};
    s.revision=beforePark.revision+1;s.playerRevision=p.revision;s.lastOperationId=id;
-   const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'ftony95',betUnits:1000,winUnits:0,result:{game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,baseBalance:p.balanceUnits/100,outcome:x},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
+   const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'ftony97',betUnits:1000,winUnits:0,result:{game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,baseBalance:p.balanceUnits/100,outcome:x},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
    await assertFails(batch.commit());
   }
  }
 });
 
+
+test('v7 RTP 98% accepts the exact Tony budget, blocks theft at 97%, and replays once',async()=>{
+ const {default:park}=await import('../cloud/park.cjs');
+ for(const paidUnits of [97500,100000]){
+  let first=true;
+  const c=await client('rtp98-'+randomUUID(),undefined,{rng:()=>first?(first=false,0):.5});
+  await c.call(request({action:'bootstrap'}));
+  const pr=doc(c.db,'players',c.uid,'park','state');
+  await environment.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'players',c.uid,'park','state'),{...park.fresh(),economyV6:{version:1,rounds:100,wageredUnits:100000,paidUnits,tigerUnits:0}}));
+  const spin=request({action:'spin',game:'circus',park:true,slotVersion:7,bet:10});
+  const result=await c.call(spin);
+  if(paidUnits===97500)assert.equal(result.outcome.tony,undefined);
+  else {assert.equal(result.outcome.tony.dice.value,1);assert.equal(result.outcome.tony.stolenUnits,1000);assert.equal(result.park.economyV6.tigerUnits,1000);}
+  const replay=await c.call(spin);assert.equal(replay.replayed,true);assert.equal(replay.player.balance,result.player.balance);
+ }
+ const c=await client('rtp98-forge-'+randomUUID());await c.call(request({action:'bootstrap'}));
+ const ref=doc(c.db,'players',c.uid),pr=doc(c.db,'players',c.uid,'park','state'),old=(await getDoc(ref)).data();
+ const before={...park.fresh(),revision:5,economyV6:{version:1,rounds:100,wageredUnits:100000,paidUnits:97000,tigerUnits:0}};
+ await environment.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'players',c.uid,'park','state'),before));
+ const id=randomUUID(),s=structuredClone(before);let first=true;
+ const x=park.spin(old,{...s,economyV6:{...s.economyV6,paidUnits:200000}},10,id,()=>first?(first=false,0):.5,7);
+ assert.ok(x.tony.stolenUnits>0);
+ s.economyV6={...before.economyV6,rounds:101,wageredUnits:101000,tigerUnits:x.tony.stolenUnits};
+ const p={...old,balanceUnits:old.balanceUnits-1000-x.tony.stolenUnits,revision:old.revision+1,lastOperationId:id,updatedAt:serverTimestamp(),lastSpinAt:serverTimestamp(),firstSpinAt:serverTimestamp()};
+ s.revision=before.revision+1;s.playerRevision=p.revision;s.lastOperationId=id;
+ const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'rtp98-forge',betUnits:1000,winUnits:0,result:{game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,baseBalance:p.balanceUnits/100,outcome:x},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
+ await assertFails(batch.commit());
+});

@@ -1,12 +1,13 @@
 {
+  "passed": true,
   "sourceHashes": {
     "cloud/engine.cjs": "c44404b7a010db095fba3204ebb9f894ddc9a78eccb9a95b0417abc9d63d257f",
     "cloud/park.cjs": "93d42a572568a9439f6a91c0fd0b34abf38a8d889f8ea1b5a6b044dec03a6325",
-    "cloud/circus-profile.cjs": "b0929afdac48c0aac9def5c417be1aa0a16a8c4d08e2a115c12b7d534d3fb40a",
-    "cloud/circus-control-v6.cjs": "d59c2554f6bf83aa23e2bd4ddfbe97ef5cecdf8e0731e1ebcdbd08a5f92c27fe",
+    "cloud/circus-profile.cjs": "33280640f2238c6a44586d3f5cdecb99d235618bc7809399b053245703f15db2",
+    "cloud/circus-control-v6.cjs": "12809ab5b67942395b561a3c17c3305690a859d45d47952b216f3832227875b7",
     "cloud/truncated-normal.cjs": "05dbbdee3b1866bc64b7cbdbed74de6d3f9735951bcf6fd1b6aa14c83dd05aeb",
     "cloud/villain-dice.cjs": "a97dfa6634c2a2dbb630c988b784fe2f2b42e4768ff31548d30e9b4905623108",
-    "scripts/circus-v6-audit.mjs": "cc4378c6a1d93182709654afb2a282d6a6728b4f132ce4e1d7f24afe93c0c0f3"
+    "scripts/circus-v6-audit.mjs": "4d4a72d96a9b5487d7e5aa8b97f3e18cbc27b618a23d77fbecdb9249fdb3e7ab"
   },
   "results": [
     {
@@ -62,44 +63,44 @@
         1,
         1
       ],
-      "targetRtp": 0.963,
+      "targetRtp": 0.98,
       "cedarProbability": 0.12,
       "featureHitProbability": 0.29,
       "featureResults": {
-        "regular": 8498,
-        "big": 1660,
-        "mega": 94,
-        "super": 648,
-        "fiveSmall": 8498
+        "regular": 8547,
+        "big": 1704,
+        "mega": 106,
+        "super": 627,
+        "fiveSmall": 8547
       },
       "components": {
-        "wagered": 999979,
-        "paid": 946175.8,
-        "royal": 1570,
-        "wheel": 92374,
-        "theft": 77136
+        "wagered": 999964,
+        "paid": 946674.7,
+        "royal": 1460,
+        "wheel": 92584,
+        "theft": 60858
       },
-      "return": 0.9630040230844847,
-      "royalRounds": 177,
-      "freeSpins": 21,
-      "defenses": 7041,
-      "awards": 12580,
+      "return": 0.9798959762551452,
+      "royalRounds": 166,
+      "freeSpins": 36,
+      "defenses": 6970,
+      "awards": 12575,
       "villains": {
-        "tony": 32404,
-        "tucker": 24773,
-        "ray": 25008
+        "tony": 25479,
+        "tucker": 24784,
+        "ray": 25034
       },
       "triggerPrizes": {
-        "wheelRounds": 21694,
-        "barRounds": 10900,
+        "wheelRounds": 21871,
+        "barRounds": 10984,
         "zeroCash": 0
       },
       "incidental": {
-        "singles": 225833,
-        "pairs": 81680
+        "singles": 227521,
+        "pairs": 82432
       },
-      "prizeRate": 0.65704,
-      "features": 10900,
+      "prizeRate": 0.663098,
+      "features": 10984,
       "inRange": true
     },
     {
@@ -155,44 +156,44 @@
         1,
         1
       ],
-      "targetRtp": 0.963,
+      "targetRtp": 0.98,
       "cedarProbability": 0.12,
       "featureHitProbability": 0.29,
       "featureResults": {
-        "regular": 8453,
-        "big": 1659,
-        "mega": 125,
-        "super": 647,
-        "fiveSmall": 8453
+        "regular": 8547,
+        "big": 1704,
+        "mega": 106,
+        "super": 627,
+        "fiveSmall": 8547
       },
       "components": {
-        "wagered": 9999840,
-        "paid": 9486735,
-        "royal": 14500,
-        "wheel": 917060,
-        "theft": 785740
+        "wagered": 9999640,
+        "paid": 9466747,
+        "royal": 14600,
+        "wheel": 925840,
+        "theft": 608580
       },
-      "return": 0.9632709123345974,
-      "royalRounds": 162,
-      "freeSpins": 16,
-      "defenses": 6975,
-      "awards": 12512,
+      "return": 0.9798959762551452,
+      "royalRounds": 166,
+      "freeSpins": 36,
+      "defenses": 6970,
+      "awards": 12575,
       "villains": {
-        "tony": 33043,
-        "tucker": 24601,
-        "ray": 25092
+        "tony": 25479,
+        "tucker": 24784,
+        "ray": 25034
       },
       "triggerPrizes": {
-        "wheelRounds": 21651,
-        "barRounds": 10884,
+        "wheelRounds": 21871,
+        "barRounds": 10984,
         "zeroCash": 0
       },
       "incidental": {
-        "singles": 225652,
-        "pairs": 81937
+        "singles": 227521,
+        "pairs": 82432
       },
-      "prizeRate": 0.656839,
-      "features": 10884,
+      "prizeRate": 0.663098,
+      "features": 10984,
       "inRange": true
     },
     {
@@ -248,44 +249,44 @@
         1,
         1
       ],
-      "targetRtp": 0.963,
+      "targetRtp": 0.98,
       "cedarProbability": 0.12,
       "featureHitProbability": 0.29,
       "featureResults": {
-        "regular": 8453,
-        "big": 1659,
-        "mega": 125,
-        "super": 647,
-        "fiveSmall": 8453
+        "regular": 8547,
+        "big": 1704,
+        "mega": 106,
+        "super": 627,
+        "fiveSmall": 8547
       },
       "components": {
-        "wagered": 99998400,
-        "paid": 94867350,
-        "royal": 145000,
-        "wheel": 9170600,
-        "theft": 7857400
+        "wagered": 99996400,
+        "paid": 94667470,
+        "royal": 146000,
+        "wheel": 9258400,
+        "theft": 6085800
       },
-      "return": 0.9632709123345974,
-      "royalRounds": 162,
-      "freeSpins": 16,
-      "defenses": 6975,
-      "awards": 12512,
+      "return": 0.9798959762551452,
+      "royalRounds": 166,
+      "freeSpins": 36,
+      "defenses": 6970,
+      "awards": 12575,
       "villains": {
-        "tony": 33043,
-        "tucker": 24601,
-        "ray": 25092
+        "tony": 25479,
+        "tucker": 24784,
+        "ray": 25034
       },
       "triggerPrizes": {
-        "wheelRounds": 21651,
-        "barRounds": 10884,
+        "wheelRounds": 21871,
+        "barRounds": 10984,
         "zeroCash": 0
       },
       "incidental": {
-        "singles": 225652,
-        "pairs": 81937
+        "singles": 227521,
+        "pairs": 82432
       },
-      "prizeRate": 0.656839,
-      "features": 10884,
+      "prizeRate": 0.663098,
+      "features": 10984,
       "inRange": true
     },
     {
@@ -341,44 +342,44 @@
         1,
         1
       ],
-      "targetRtp": 0.963,
+      "targetRtp": 0.98,
       "cedarProbability": 0.12,
       "featureHitProbability": 0.29,
       "featureResults": {
-        "regular": 8453,
-        "big": 1659,
-        "mega": 125,
-        "super": 647,
-        "fiveSmall": 8453
+        "regular": 8547,
+        "big": 1704,
+        "mega": 106,
+        "super": 627,
+        "fiveSmall": 8547
       },
       "components": {
-        "wagered": 999984000,
-        "paid": 948673500,
-        "royal": 1450000,
-        "wheel": 91706000,
-        "theft": 78574000
+        "wagered": 999964000,
+        "paid": 946674700,
+        "royal": 1460000,
+        "wheel": 92584000,
+        "theft": 60858000
       },
-      "return": 0.9632709123345974,
-      "royalRounds": 162,
-      "freeSpins": 16,
-      "defenses": 6975,
-      "awards": 12512,
+      "return": 0.9798959762551452,
+      "royalRounds": 166,
+      "freeSpins": 36,
+      "defenses": 6970,
+      "awards": 12575,
       "villains": {
-        "tony": 33043,
-        "tucker": 24601,
-        "ray": 25092
+        "tony": 25479,
+        "tucker": 24784,
+        "ray": 25034
       },
       "triggerPrizes": {
-        "wheelRounds": 21651,
-        "barRounds": 10884,
+        "wheelRounds": 21871,
+        "barRounds": 10984,
         "zeroCash": 0
       },
       "incidental": {
-        "singles": 225652,
-        "pairs": 81937
+        "singles": 227521,
+        "pairs": 82432
       },
-      "prizeRate": 0.656839,
-      "features": 10884,
+      "prizeRate": 0.663098,
+      "features": 10984,
       "inRange": true
     }
   ],
@@ -436,44 +437,44 @@
         1,
         1
       ],
-      "targetRtp": 0.963,
+      "targetRtp": 0.98,
       "cedarProbability": 0.12,
       "featureHitProbability": 0.29,
       "featureResults": {
-        "regular": 8453,
-        "big": 1659,
-        "mega": 125,
-        "super": 647,
-        "fiveSmall": 8453
+        "regular": 8547,
+        "big": 1704,
+        "mega": 106,
+        "super": 627,
+        "fiveSmall": 8547
       },
       "components": {
-        "wagered": 2499960000,
-        "paid": 2371683750,
-        "royal": 3625000,
-        "wheel": 229265000,
-        "theft": 196435000
+        "wagered": 2499910000,
+        "paid": 2366686750,
+        "royal": 3650000,
+        "wheel": 231460000,
+        "theft": 152145000
       },
-      "return": 0.9632709123345974,
-      "royalRounds": 162,
-      "freeSpins": 16,
-      "defenses": 6975,
-      "awards": 12512,
+      "return": 0.9798959762551452,
+      "royalRounds": 166,
+      "freeSpins": 36,
+      "defenses": 6970,
+      "awards": 12575,
       "villains": {
-        "tony": 33043,
-        "tucker": 24601,
-        "ray": 25092
+        "tony": 25479,
+        "tucker": 24784,
+        "ray": 25034
       },
       "triggerPrizes": {
-        "wheelRounds": 21651,
-        "barRounds": 10884,
+        "wheelRounds": 21871,
+        "barRounds": 10984,
         "zeroCash": 0
       },
       "incidental": {
-        "singles": 225652,
-        "pairs": 81937
+        "singles": 227521,
+        "pairs": 82432
       },
-      "prizeRate": 0.656839,
-      "features": 10884,
+      "prizeRate": 0.663098,
+      "features": 10984,
       "inRange": true
     },
     {
@@ -529,44 +530,44 @@
         1,
         1
       ],
-      "targetRtp": 0.963,
+      "targetRtp": 0.98,
       "cedarProbability": 0.12,
       "featureHitProbability": 0.29,
       "featureResults": {
-        "regular": 8453,
-        "big": 1659,
-        "mega": 125,
-        "super": 647,
-        "fiveSmall": 8453
+        "regular": 8547,
+        "big": 1704,
+        "mega": 106,
+        "super": 627,
+        "fiveSmall": 8547
       },
       "components": {
-        "wagered": 4999920000,
-        "paid": 4743367500,
-        "royal": 7250000,
-        "wheel": 458530000,
-        "theft": 392870000
+        "wagered": 4999820000,
+        "paid": 4733373500,
+        "royal": 7300000,
+        "wheel": 462920000,
+        "theft": 304290000
       },
-      "return": 0.9632709123345974,
-      "royalRounds": 162,
-      "freeSpins": 16,
-      "defenses": 6975,
-      "awards": 12512,
+      "return": 0.9798959762551452,
+      "royalRounds": 166,
+      "freeSpins": 36,
+      "defenses": 6970,
+      "awards": 12575,
       "villains": {
-        "tony": 33043,
-        "tucker": 24601,
-        "ray": 25092
+        "tony": 25479,
+        "tucker": 24784,
+        "ray": 25034
       },
       "triggerPrizes": {
-        "wheelRounds": 21651,
-        "barRounds": 10884,
+        "wheelRounds": 21871,
+        "barRounds": 10984,
         "zeroCash": 0
       },
       "incidental": {
-        "singles": 225652,
-        "pairs": 81937
+        "singles": 227521,
+        "pairs": 82432
       },
-      "prizeRate": 0.656839,
-      "features": 10884,
+      "prizeRate": 0.663098,
+      "features": 10984,
       "inRange": true
     },
     {
@@ -622,46 +623,45 @@
         1,
         1
       ],
-      "targetRtp": 0.963,
+      "targetRtp": 0.98,
       "cedarProbability": 0.12,
       "featureHitProbability": 0.29,
       "featureResults": {
-        "regular": 8453,
-        "big": 1659,
-        "mega": 125,
-        "super": 647,
-        "fiveSmall": 8453
+        "regular": 8547,
+        "big": 1704,
+        "mega": 106,
+        "super": 627,
+        "fiveSmall": 8547
       },
       "components": {
-        "wagered": 9999840000,
-        "paid": 9486735000,
-        "royal": 14500000,
-        "wheel": 917060000,
-        "theft": 785740000
+        "wagered": 9999640000,
+        "paid": 9466747000,
+        "royal": 14600000,
+        "wheel": 925840000,
+        "theft": 608580000
       },
-      "return": 0.9632709123345974,
-      "royalRounds": 162,
-      "freeSpins": 16,
-      "defenses": 6975,
-      "awards": 12512,
+      "return": 0.9798959762551452,
+      "royalRounds": 166,
+      "freeSpins": 36,
+      "defenses": 6970,
+      "awards": 12575,
       "villains": {
-        "tony": 33043,
-        "tucker": 24601,
-        "ray": 25092
+        "tony": 25479,
+        "tucker": 24784,
+        "ray": 25034
       },
       "triggerPrizes": {
-        "wheelRounds": 21651,
-        "barRounds": 10884,
+        "wheelRounds": 21871,
+        "barRounds": 10984,
         "zeroCash": 0
       },
       "incidental": {
-        "singles": 225652,
-        "pairs": 81937
+        "singles": 227521,
+        "pairs": 82432
       },
-      "prizeRate": 0.656839,
-      "features": 10884,
+      "prizeRate": 0.663098,
+      "features": 10984,
       "inRange": true
     }
-  ],
-  "passed": true
+  ]
 }

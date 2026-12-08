@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "p-dice-vivid-felt",
+      "title": "Feltros dos dados com cores mais vivas",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "08/12: Tony laranja #ff7a12, Ray verde #08ba66, Tucker azul #168eff. Material menos acinzentado, textura mais suave; mesmas cores no fallback. Gesto/física/valores preservados."
+    },
+    {
+      "id": "t-rules-preexisting-v7-defense",
+      "title": "Resolver falhas antigas de regras antes de promover v7 ao oficial",
+      "status": "todo",
+      "category": "Matemática & Economia",
+      "agent": "Equipe",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "08/12: suíte completa98/101. Defesa v7 reproduzida com regras originais f9e8ca7: excede1000 expressões. Também falharam spin Circus legado e entrada ticket do Bounce. RTP98 dedicado PASS (orçamento/débito/replay/forgery); não confundir com suíte completa PASS. Ver HANDOFF."
+    },
     {
       "id": "p-reel-fit-all-states",
       "title": "Refinar encaixe dos rolos: metades, casas travadas e telas diferentes",
@@ -125,13 +145,13 @@
     },
     {
       "id": "p-circus-v7-dir-rtp",
-      "title": "Circus v7: 5 símbolos universais, trinca por direção (coluna ×1, linha ×2, diagonal ×3) e RTP 96,3%",
+      "title": "Circus v7: 5 símbolos universais, trinca por direção (coluna ×1, linha ×2, diagonal ×3) e RTP 98%",
       "status": "preview",
       "category": "Matemática & Economia",
-      "agent": "Antigravity",
+      "agent": "Equipe",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "28/11: slotVersion 7 na prévia (v1–v6 e main preservados). 5 símbolos pagantes: Capa 0,2 · Moeda 0,5 · Diamante 1,5 · Coroa 2,5 · Tesouro 5,0 (ID 7 inativo, arte preservada). Coluna ×1, linha ×2, diagonal ×3, tela cheia 150× base. 6º card visual de direções em PRÊMIOS. Auditoria 11M giros em 96,30–96,33% (estresse 96,23–96,62%)."
+      "notes": "08/12: meta v7 98%, tabela/pesos/direções intactos. Auditoria 11M: apostas fixas97,9896%; estresse97,9214–98,0259%, sempre abaixo de100%. Controlador e regras Firestore alinhados; somente prévia, legado preservado."
     },
     {
       "id": "t-king-rico-master",

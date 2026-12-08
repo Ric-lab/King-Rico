@@ -1,3 +1,8 @@
+> Visual08/12/2026: feltros mais vivos — Tony `#ff7a12`, Ray `#08ba66`, Tucker `#168eff`.
+> Mesma paleta no Three.js e fallback. Roughness0,86, sheen0,35 e bump0,055:
+> preservar fibra, evitar acabamento cinza. Gesto, física, câmera, dado e recibo intactos.
+> Conferidos os três cenários com swipe real no navegador (`KING_RICO_DICE_STORY=1`).
+
 > Regra24/11 — somente prévia: estoque zero não abre dado nem perde item;
 > Tucker sem roletas também não consome escudo. Com N=1…5, as seis faces têm
 > valores0…N. N=1: três0/três1; N=2: dois de cada; N=5: um de cada. Para3/4,
