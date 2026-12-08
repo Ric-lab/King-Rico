@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-reel-open-sides",
+      "title": "Rolos brancos até a borda da tela, sem moldura lateral",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "08/12: moldura só no topo/fundo; primeiro e terceiro papéis/effects expandem~2px além da tela. Sem alterar símbolos, divisórias, altura, controles ou RTP. Travas/fita e máscaras preservadas."
+    },
+    {
       "id": "p-dice-gold-frame",
       "title": "Corrigir encaixe e acabamento das bordas douradas do dado",
       "status": "done",

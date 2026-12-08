@@ -227,8 +227,13 @@
 .park-circus-stage :is(.park-reel-shell,.park-reel-fx-column){top:283.5px;height:384px}
 .park-circus-stage .park-reel-fx-column:after{top:0;bottom:0;height:auto;background:linear-gradient(#261a131f,transparent 6%,transparent 94%,#261a131f)}
 
-/* Bleed the raster frame horizontally so its painted gold reaches the screen. */
-.park-circus-stage .park-reel-frame{border-image-outset:0 3px}
+/* Open sides: keep the top/bottom gold and let paper bleed2.5 native pixels.
+   Only paper grows; symbol registration and inner column dividers stay fixed. */
+.park-circus-stage .park-reel-frame{border-image-width:10px 0;border-image-outset:0 3px}
+.park-circus-stage .park-reel-shell-0{left:28.77px;width:131.563px}
+.park-circus-stage .park-reel-shell.park-reel-shell-0{box-shadow:inset -2px 0 3px #66411e17}
+.park-circus-stage .park-reel-shell-2{width:131.561px}
+.park-circus-stage .park-reel-shell.park-reel-shell-2{box-shadow:inset 2px 0 3px #66411e17}
 
 /* Red-line reference: shorter cabinet; control positions are defined above. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}

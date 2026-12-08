@@ -1,3 +1,10 @@
+## Rolos até a borda, sem moldura lateral —08/12/2026
+Base4deb0a6 consumida, incluindo correções de regras/paridade do Gemini. Esta iteração só na prévia.
+- Só CSS em spin-v7: border-image-width10px0 mantém moldura no topo/fundo e retira os lados. Papel/efeitos externos crescem até−2,5/+2,5 unidades nativas (~1,7–2,3px nos celulares320–412); sem sombra na margem externa. Bordas internas e divisórias originais preservadas.
+- Não muda posições/escala de símbolos, altura, máquina/controles/King/win, giro, física ou RTP98%. Shell-0 left28,77/width131,563; shell-2 width131,561. Máscaras acompanham as mesmas classes. Sem alterar asset.
+- Local: build preview PASS, reel_fit_browser.py PASS5 formatos/travas (diferença de tape0); screenshot390×844 conferido. Teste de layout PASS3 celulares (320/390/412), atualizado somente para o novo requisito de bleed lateral, preservando assertivas de pulso/apagado e demais controles.
+- Próximo: confirmar Pages e dono avaliar branco contínuo até a borda. Main não recebe esta iteração automaticamente.
+
 ## Promoção oficial do lote atual da prévia (`7e17ab6`) — Antigravity/Gemini, 08/12/2026
 Pedido explícito do dono (`7e17ab6. Foi feito / Publiquei na versão oficial`): promover o lote aprovado da prévia (`99be039..7e17ab6`, com `Prévia no GitHub Pages` `48161202870` `success`) para o oficial (`main`).
 - **Escopo promovido (`99be039..7e17ab6`)**: Circus `slotVersion: 7` (5 símbolos: Capa `0,2` · Moeda `0,5` · Diamante `1,5` · Coroa `2,5` · Tesouro `5,0`; trinca por direção coluna `×1` / linha `×2` / diagonal `×3` / tela cheia `150×`; RTP `98%` auditado em 11M giros), baú v3 + escudo roleta sem divisórias e ouro suave, mostrador `win` de aro dourado fino (`prize-v2.webp`), King Rico violeta sem nuvem, rolos planos com 3 posições completas e rastro vertical de giro, retirada do banner, tela cheia no Android (`manifest.webmanifest` + `ui/app-shell.js`), roleta em tela inteira com transição circular e feltros vivos dos dados com aro dourado contínuo chanfrado.

@@ -25,3 +25,5 @@ normalização por porcentagem não muda desenhos ou mecânicas. Ver SIMBOLOS-RO
 Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; perspectiva visual desativada por CSS em repouso, movimento, metades e travas. Papel contínuo plano. Mantidos clips de giros parciais, três fitas,3 linhas premiáveis+2 metades e desfoque. Não recuperar a curva da nota anterior.
 
 07/12 — decisão mais recente: CINCO posições visíveis rejeitado. Voltar a3 posições completas por fita (3×3 visível). Não mostrar metades das pontas nem escurecê-las como se fizessem parte do layout. Preservar fita plana, largura, altura física e controles atuais; buffer512 apenas interno de animação.
+
+08/12: direção nova: retirar só moldura lateral e deixar papel branco sangrar cerca2px além das bordas da tela. Topo/fundo dourados e divisórias preservados. Expandir papel E colunas de efeitos via shell-0/2; não esticar arte, mover símbolos ou mudar altura/controles. A contenção lateral antiga no teste layout foi substituída pelo bleed explícito; máscaras continuam seguindo os papéis.

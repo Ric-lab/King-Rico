@@ -51,9 +51,14 @@ with sync_playwright() as p:
   page.screenshot(path=f'work/preview-layout-live-pulse-{w}.png')
   page.evaluate('__fc._pulse.host.getAnimations({subtree:true}).forEach(a=>a.cancel())')
   shells=page.locator('.park-reel-shell').all()
-  for shell in shells:
+  stage=rect('.park-circus-stage')
+  rim=page.locator('.park-reel-frame').evaluate('n=>getComputedStyle(n).borderImageWidth').split()
+  assert [float(v.removesuffix('px')) for v in (rim*2 if len(rim)==2 else rim)]==[10,0,10,0],rim
+  for i,shell in enumerate(shells):
    r=shell.bounding_box()
-   assert r['x']>=frame['x']+2 and r['x']+r['width']<=frame['x']+frame['width']-2,(frame,r)
+   if i==0:assert abs(r['x']-(stage['x']-2.5*scale))<.25,(stage,r)
+   elif i==2:assert abs(r['x']+r['width']-(stage['x']+stage['width']+2.5*scale))<.25,(stage,r)
+   else:assert r['x']>=frame['x']+2 and r['x']+r['width']<=frame['x']+frame['width']-2,(frame,r)
    assert r['y']>=frame['y'] and r['y']+r['height']<=frame['y']+frame['height']+1,(frame,r)
   # Both pulse states must follow each actual drum, through the same cabinet transform.
   page.evaluate('__fc.setState({goldGrid:true})')
