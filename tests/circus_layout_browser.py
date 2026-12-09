@@ -97,7 +97,9 @@ with sync_playwright() as p:
   if w==390:
    page.locator('[data-spin-btn]').click()
    page.wait_for_function('__fc.state.displayWin>0&&!__fc.state.spinning',timeout=15000)
-   text=rect('.park-prize-value>span')
+   prize=rect('.park-prize-value');text=rect('.park-prize-value>span')
+   assert page.locator('.park-prize-block').get_attribute('data-win-present')=='true'
+   assert page.locator('.park-win-presenter').is_visible()
    assert prize['x']<text['x'] and text['x']+text['width']<prize['x']+prize['width'],(prize,text)
    assert prize['y']<text['y'] and text['y']+text['height']<prize['y']+prize['height'],(prize,text)
    assert page.locator('[data-payline]').count()>0

@@ -1,3 +1,10 @@
+## Pulso mais visível e King apresenta o prêmio —09/12/2026
+Base449b627 publicada. Pedido posterior: mais brilho no pulso e King com plaquinha só quando ganha, peito acima/quase parado, mantendo tela limpa no restante. Integrado no mesmo mostrador real/data-park-prize; não existe nova página.
+- data-win-present deriva de displayWin>0 e ausência de spinning/queued/feature; sem timer/contador paralelo. Só um asset de cabeça/peito/placa vazia, valor DOM dourado30/26/22 conforme tamanho; entrada180ms sem loop, redução de movimento respeitada. API/avião e carteira preservados. Cenário esquerdo não se move com a troca.
+- Pulso pré-renderizado em bitmap continua medindo o gabinete; núcleo agora3px para DENTRO da viewport, três passadas7/4/2px ouro→marfim e pico0,85 mais legível por800ms. Sem partículas/loops extras ou rasterização por frame.
+- Fonte/exportador/manifesto em art-source/king-rico/win-presenter; runtime assets/king-rico/win-presenter/holding-sign.webp. Arte candidata para avaliação, mestre original não alterado.
+- Build, layout4 celulares/pulso, giro real com apresentação, roleta normal/reduzida PASS. Capturas reais idle/250/16.832.051,74/pulso conferidas, valor longo cabe. Nenhum pagamento/regra/RTP alterado. Somente prévia; confirmar Pages antes de anunciar.
+
 ## Composição aprovada para prévia: nuvens e win dourado —09/12/2026
 Dono aprovou I com escrito dourado e pediu publicar. Integrada em spin-v7.css, sem rota/página nova: King oculto na tela principal, win real na nuvem central arredondada, esquerda fora40px, direita/vestígio removidos do céu. Fonte real/DOM e alvo de moedas/multiplicador preservados. Texto32px dourado #9d5e16; perdas Tony continuam vermelhas (text-fill específico).
 - Geometria F: gabineteY1,11, translação−79, controleslift−12. Símbolos fixos/em giro/travados recebem a mesma compensaçãoY0,80. Pulso/máscaras continuam medidos no gabinete real. Separação reta6px já preparada entra no mesmo lote.

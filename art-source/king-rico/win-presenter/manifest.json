@@ -1,0 +1,12 @@
+{
+  "reference": "assets/king-rico/violet-v3/master.webp",
+  "source": "art-source/king-rico/win-presenter/holding-sign.png",
+  "runtime": "assets/king-rico/win-presenter/holding-sign.webp",
+  "dimensions": [
+    1024,
+    683
+  ],
+  "status": "owner-requested prize presenter candidate in preview",
+  "sourceSha256": "6767b6abe66c8446d7e288a23e3c7c274b4902ef2c4d3eb5a1585b6bb415325b",
+  "outputSha256": "720142ff373e18cb06c3878fbc5b0898bc26c147efc15bfaf4784cd7cdf9b19b"
+}

@@ -197,3 +197,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 -09/12: v5 grande/central demais e win pequeno/lateral rejeitados; dono percebe personagem voando sem base. Em estudo A sem King ou B menor com apoio físico. Não gerar mais poses antes de resolver composição.
 
 -09/12: dono aprovou estudo I com texto DOURADO para prévia: win na nuvem central do cenário, sem rótulo, sem King parado, esquerda mais fora e nuvem direita retirada. Fonte/runtime em assets/circus/cloud-win; não restaurar cabeçalho leaning-v5. Texto de perda Tony conserva vermelho.
+
+-09/12: clean ficou melhor, mas dono sentiu falta de personalidade; pediu King com placa somente no prêmio e quase parado. Usar estado do jogo, não timer/loop. Manter alvos reais de moedas/roleta na mesma placa. Pulso em tela de ponta a ponta precisa do núcleo PARA DENTRO do papel: contorno externo fica cortado pela viewport.

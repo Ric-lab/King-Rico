@@ -285,3 +285,14 @@
 .park-circus-stage .park-cabinet-body{transform:translateY(-79px) scale(1.214,1.11)}
 .park-circus-stage .park-reels :is([data-sym],.park-tape-symbol,.park-edge-symbol),
 .park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:var(--park-art-x) .80!important}
+
+/* A quiet presenter only on a real win; idle keeps the clean scenery. */
+.park-win-presenter{position:absolute;left:-3px;top:-84px;width:195px;height:130px;object-fit:contain;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity .18s ease,transform .18s ease}
+.park-prize-block[data-win-present="true"]{left:132px;top:146px;width:190px;height:40px}
+.park-prize-block[data-win-present="true"]>.park-win-presenter{opacity:1;visibility:visible;transform:translateY(0)}
+.park-circus-stage .park-prize-block[data-win-present="true"]>.park-part-prize{opacity:0}
+.park-circus-stage .park-prize-block[data-win-present="true"]>.park-prize-value[class]{padding:0 16px}
+.park-circus-stage .park-prize-block[data-win-present="true"]>.park-prize-value>span{font-size:var(--park-presenter-value-size)!important}
+@media(prefers-reduced-motion:reduce){.park-win-presenter{transition:none;transform:none}}
+/* Keep the scenery cloud fixed when the prize field moves onto the sign. */
+.park-circus-stage .park-prize-block[data-win-present="true"]::before{left:-172px;top:-98px}

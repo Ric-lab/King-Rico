@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "p-king-leaning-shadow-tapes",
-      "title": "Win dourado na nuvem e composição sem King na tela principal",
+      "title": "King apresenta o win e pulso mais visível na prévia",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "09/12: dono aprovou I com escrito dourado e pediu prévia. Integrados assets WebP, nuvem central/base suave, esquerda fora, sem direita/vestígio, sem rótulo. Rolos Y1,11, ícones compensados em giro/trava e pulso responsivo. Fonte real/contabilidade preservadas. Conferir publicação; não main."
+      "notes": "09/12: mantém clean em idle; King do peito acima segura placa apenas com prêmio, valor real dourado e tamanho adaptativo. Entrada curta sem loop, oculta em novo giro. Pulso mais brilhante por dentro dos rolos, bitmap/cache/medidas preservados. Layout/pulso, giro, roleta e valores longos conferidos. Só prévia."
     },
     {
       "id": "p-win-hidden-king-equal-tapes",

@@ -84,7 +84,8 @@ a:hover { color: #fff3c4; }
   <div class="park-old-curtains" style="position: absolute; left: 0; top: 0; width: 453px; height: 235px; background-image: url('assets/fx/top-layer3.webp'); background-size: 100% 100%; pointer-events: none; -webkit-mask-image: {{ topMask }}; mask-image: {{ topMask }}; -webkit-mask-size: 453px 802px; mask-size: 453px 802px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect;"></div>
   <div ref="{{ lightsBleedRef }}" style="position: absolute; left: 0; top: 0; width: 453px; height: 802px; pointer-events: none; overflow: visible; opacity: {{ bleedOn }};"></div>
   <div class="park-machine-lights" ref="{{ lightsRef }}" style="position: absolute; left: 0; top: 0; width: 453px; height: 802px; pointer-events: none; overflow: visible;"></div>
-  <div class="park-prize-block">
+  <div class="park-prize-block" data-win-present="{{ winPresenter }}" style="--park-presenter-value-size:{{ winPresenterSize }};">
+    <img class="park-win-presenter" src="assets/king-rico/win-presenter/holding-sign.webp" alt="" aria-hidden="true">
     <div class="park-part-prize" aria-hidden="true"></div>
     <div class="park-prize-value" style="position: absolute; left: 165.333px; top: 180px; width: 125px; height: 32px; display: flex; align-items: center; justify-content: center;">
     <span style="font-size: 25px; font-weight: 800; color: #c1ff72; text-shadow: 0 0 10px rgba(170,255,110,.55), 0 1px 2px rgba(0,0,0,.55); white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.2px; line-height: 1; animation: {{ winAnim }};">{{ winText }}</span>
@@ -1370,9 +1371,14 @@ class Component extends DCLogic {
       const wave = bmp(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
         g.addColorStop(0, 'rgba(255,240,180,0)'); g.addColorStop(.4, 'rgba(255,240,180,0)'); g.addColorStop(.53, 'rgba(255,236,160,.95)'); g.addColorStop(.63, 'rgba(255,190,70,.55)'); g.addColorStop(.74, 'rgba(255,190,70,0)'); g.addColorStop(1, 'rgba(255,190,70,0)');
         x.fillStyle = g; x.fillRect(0, 0, w, w); });
-      const PAD = 34, glow = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => { x.shadowColor = 'rgba(255,190,70,.9)'; x.shadowBlur = 26;
-        x.strokeStyle = 'rgba(255,222,110,1)'; x.lineWidth = 3; const r = 12, X = PAD - 1.5, Y = PAD - 1.5, W = frame.width + 3, H = frame.height + 3;
-        for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); x.stroke(); } });
+      const PAD = 34, glow = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
+        // Put the bright core inside the visible paper: the old outer rim was clipped by the viewport.
+        const r = 10, X = PAD + 3, Y = PAD + 2, W = frame.width - 6, H = frame.height - 4;
+        for (const [width,blur,color] of [[7,28,'#ffc64d'],[4,14,'#ffe291'],[2,3,'#fffbe3']]) {
+          x.shadowColor=color;x.shadowBlur=blur;x.strokeStyle=color;x.lineWidth=width;
+          x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();x.stroke();
+        }
+      });
       const comet = bmp(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
         g.addColorStop(0, '#fffbe8'); g.addColorStop(.22, '#ffe08a'); g.addColorStop(.4, 'rgba(255,214,100,.7)'); g.addColorStop(.7, 'rgba(255,200,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
       const host = document.createElement('div'); host.style.cssText = 'position:absolute;inset:0;pointer-events:none;isolation:isolate;z-index:4;'; layer.appendChild(host);
@@ -1398,7 +1404,7 @@ class Component extends DCLogic {
     const WX = originX - 30, WY = originY - 30, wt = s => 'translate3d(' + WX + 'px,' + WY + 'px,0) scale(' + s + ')';
     if (!late) P.wave.animate([{ transform: wt(.3), opacity: 0 }, { transform: wt(2), opacity: 1, offset: .2 }, { transform: wt(9), opacity: .9, offset: .85 }, { transform: wt(10.5), opacity: 0 }], { duration: D + 60, easing: 'cubic-bezier(.3,.5,.4,1)', fill: 'forwards' });
     const gt = 'translate3d(' + (frame.x - P.PAD) + 'px,' + (frame.y - P.PAD) + 'px,0)';
-    P.glow.animate([{ transform: gt, opacity: 0 }, { transform: gt, opacity: 1, offset: .12 }, { transform: gt, opacity: .55, offset: .5 }, { transform: gt, opacity: 0 }], { duration: 650, delay: D + 34, easing: 'ease-out', fill: 'forwards' });
+    P.glow.animate([{ transform: gt, opacity: 0 }, { transform: gt, opacity: 1, offset: .12 }, { transform: gt, opacity: .85, offset: .55 }, { transform: gt, opacity: 0 }], { duration: 800, delay: D + 34, easing: 'ease-out', fill: 'forwards' });
     const T = frame.y, R = frame.x + frame.width, B = frame.y + frame.height, CX = frame.x + frame.width / 2, s1 = (R - CX), s2 = (B - T), tot = s1 * 2 + s2, o1 = s1 / tot, o2 = (s1 + s2) / tot;
     // cometas: saem do meio do botão, correm o aro dele até a ponta, sobem para o canto da moldura e dão a volta nela
     [[P.c1, 1], [P.c2, -1]].forEach(([el, side]) => {
@@ -1840,6 +1846,8 @@ class Component extends DCLogic {
       walletProps:{value: this.shownBalance().toLocaleString('pt-BR',{maximumFractionDigits:2}),hold:s.showWin,external:!!(this._cfRun||s.winDim)}, balanceText: this.shownBalance().toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
       ...(() => { const b = this.bet(), t = b.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); return { betText: t, betSize: (t.length <= 5 ? 46 : 38) + 'px' }; })(),
       winText: s.displayWin > 0 ? this.money(s.displayWin) : '',
+      winPresenter: s.displayWin > 0 && !s.spinning && !s.queued && !feat ? 'true' : 'false',
+      winPresenterSize: (this.money(s.displayWin || 0).length <= 8 ? 30 : this.money(s.displayWin || 0).length <= 11 ? 26 : 22) + 'px',
       winAnim: s.displayWin > 0 ? 'fcBeat .5s ease-in-out infinite' : 'none',
       bigWinText: s.winBigText || '+' + this.money(s.displayWin),
       winSub: s.winSub || '', dismissWin: this.dismissTap,
