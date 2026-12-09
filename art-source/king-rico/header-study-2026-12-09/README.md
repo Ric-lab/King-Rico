@@ -16,3 +16,6 @@ C rejeitada como malfeita (nuvem/texto). D usa silhueta assimétrica, menos repe
 
 ## E — Aproveitar espaço inferior
 Dono apontou gramado vazio no estudo D. E mantém a nuvem, aumenta escalaY do gabinete0,98→1,20, reposiciona o gabinete e desce controles84 unidades nativas em relação a D. Três linhas iguais; artes compensadas emY0,74 para preservar tamanho/proporção, sem esticar símbolos. Captura real390×844; contadores cabem também em393×700, sem erros de console. Só proposta local, sem publicar; se aprovado integrar geometria/máscaras/pulso e conferir giro real antes de implantar.
+
+## F — Altura intermediária e nuvem arredondada
+E rejeitada como comprida; dono pediu diminuir um pouco e respiro para nuvem, além de rever formato. F escalaY1,11 (−7,5% vs E), símbolos compensados0,80, controles16 unidades acima de E. Nuvem v3 gerada uma vez, arquivo original preservado integralmente em win-cloud-v3.png, sem edição; custo não informado. Pontas redondas, sem pico alto/cauda, área branca central maior. Caixa300×114 no alto, com faixa de céu antes da máquina. Texto/prêmio de D mantidos. Captura real390×844 e contadores393×700 conferidos. NÃO publicado/aprovado. Para reproduzir, servir PNG em /study-win-cloud-v3.png e aplicar CSS F depois de spin-v7.css.

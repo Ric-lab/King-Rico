@@ -1,3 +1,6 @@
+## Estudo F: rolos menos compridos e respiro para nuvem —09/12/2026
+Dono pediu diminuir um pouco E e melhorar formato/folga da nuvem. F-cloud-balanced.css/png em art-source/king-rico/header-study-2026-12-09: Y1,11 em vez de1,20, ícones compensados, controles16 unidades acima de E; nuvem v3 com extremidades redondas e área central limpa. Faixa de céu separa nuvem/máquina. Captura real390×844, limites393×700 e console conferidos. Um asset novo, sem builds/testes completos. Ainda estudo local; Preview publicada permanece f09949e.
+
 ## Estudo E: reduzir vazio inferior —09/12/2026
 Feedback do dono: sobra espaço abaixo no estudo da nuvem D. E-cloud-taller.css/png em art-source/king-rico/header-study-2026-12-09: rolos mais altos, controles abaixo, símbolos contracompensados para não deformar. Nuve/valor preservados. Captura real390×844 e limites dos contadores393×700 conferidos; sem build/suíte repetida. Ainda estudo local, NÃO Preview atualizada; antes de publicar integrar override à geometria e conferir pulso/giro/retorno.
 
