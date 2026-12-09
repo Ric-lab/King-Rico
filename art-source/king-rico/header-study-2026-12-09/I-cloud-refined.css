@@ -1,0 +1,25 @@
+/* Study: irregular scenery cloud, quiet label and a clear prize hierarchy. */
+.park-circus-stage{--park-game-lift:56px}
+.park-circus-stage .park-mascot{visibility:hidden}
+.park-circus-stage .park-prize-block{left:100px;top:94px;width:250px;height:52px}
+.park-circus-stage .park-prize-block>.park-part-prize{left:-100px!important;top:-46px!important;width:453px!important;height:151px!important;background-image:url('/study-sky-clouds.png');background-size:contain;background-position:center;background-repeat:no-repeat}
+.park-circus-stage .park-prize-block>.park-prize-value[class]{padding:18px 12px 0}
+.park-circus-stage .park-prize-value::before{content:none}
+.park-circus-stage .park-prize-value>span{font-size:30px!important;font-weight:900!important;letter-spacing:0!important;color:#9d5e16!important;-webkit-text-fill-color:#9d5e16;-webkit-text-stroke:0;text-shadow:0 1px #fff!important;animation:none!important}
+.park-circus-stage .park-prize-block::after{display:none}
+/* Spend the freed lower space on the reels while preserving their top anchor. */
+.park-circus-stage{--park-game-lift:-12px}
+.park-circus-stage .park-cabinet-body{transform:translateY(-79px) scale(1.214,1.11)}
+/* Keep the symbols themselves at the existing optical height. */
+.park-circus-stage .park-reels [data-reel-symbol],
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:var(--park-art-x) .80!important}
+/* Use only the edited sky; keep the original lower scenery untouched. */
+.park-circus-ambient::after{content:'';position:absolute;inset:0;background:url('/study-sky-clean.png') center/cover no-repeat;mask-image:linear-gradient(#000 0%,#000 34%,transparent 40%);-webkit-mask-image:linear-gradient(#000 0%,#000 34%,transparent 40%)}
+/* Split the existing two-cloud layer in CSS: keep center fixed, move only left. */
+.park-circus-stage .park-prize-block>.park-part-prize{clip-path:none;mask-image:linear-gradient(90deg,transparent 21%,#000 27%);-webkit-mask-image:linear-gradient(90deg,transparent 21%,#000 27%)}
+.park-circus-stage .park-prize-block::before{content:'';position:absolute;left:-140px;top:-46px;width:104px;height:151px;background:url('/study-sky-clouds.png') left top/453px 151px no-repeat;pointer-events:none}
+
+/* Refine only the central cloud; preserve the left cloud and clear background. */
+.park-circus-stage .park-prize-block>.park-part-prize{top:-53px!important;background-image:url('/study-cloud-center-refined.png')}
+.park-circus-stage .park-prize-block>.park-prize-value[class]{padding:14px 12px 0}
+.park-circus-stage .park-prize-value>span{font-size:32px!important;color:#7334ac!important;-webkit-text-fill-color:#7334ac;-webkit-text-stroke:.65px #fff;paint-order:stroke fill;text-shadow:0 1px 1px #647b9d40!important}

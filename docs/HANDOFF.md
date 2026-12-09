@@ -1,3 +1,6 @@
+## Estudo I: melhorar central/base/texto —09/12/2026
+Dono pediu melhorar parte inferior da nuvem e número. Nova central com volumes inferiores suaves, sem faixa azul chapada/pontas; fonte em sky-cloud-center-refined.png. CSS/captura I-cloud-refined.* no estudo compartilhado; esquerda original e céu H intactos. Texto32px violeta com filete branco fino, apenas valor. Rolos/controles intactos. Captura390×844, limites393×700 e console conferidos. Uma geração e conferência local; sem publicação, Preview permanece f09949e.
+
 ## Estudo H: tirar direita e sobras, esquerda mais fora —09/12/2026
 Pedido do dono atendido no estudo H-cloud-cleanup.css/png. Céu original editado uma vez para remover direita/antiga esquerda; aplicação somente sobre céu com máscara, preservando cenário inferior original. Camada de nuvens G reaproveitada: esquerda40 unidades fora, centro fixo separado por máscara suave (clip duro cortava sua borda e foi descartado). Restinho acima da slot removido. Captura real390×844 e limites393×700 conferidos, sem erros. Não publicado; Preview continua f09949e.
 
