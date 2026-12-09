@@ -1,3 +1,9 @@
+## Complemento do cabeçalho/fitas: recorte das travas —09/12/2026
+75d4510 NÃO publicou: Pages48213179415 falhou só em reel_fit_browser.py (diferença1,035 nos pixels da célula travada320×740); demais24 navegadores PASS. Não promover esse checkpoint isolado.
+- reel-tape.js aplica o mesmo clip de regiões parciais também à superfície que recebe o blur, além do host. Evita composição da fita filtrada invadindo linhas retidas em renderizadores Chrome.
+- Teste mantém limite0,1 e compara os mesmos pixels VISÍVEIS por clips fixos da viewport; células externas agora passam2px da tela, então locator.screenshot podia tentar scrollIntoView entre capturas. Verifica igualdade dos clips host/superfície e salva pares PNG se voltar a falhar. Não relaxa limiar nem apaga o teste.
+- Local: build, reel_motion_browser.py, reel_fit_browser.py5 formatos e testes/reel-tape.test.cjs PASS. Segue todo o conjunto do lote75d4510 (saldo normal, win oculto, King maior, fitas iguais). Próximo: publicar HEAD completo e confirmar Pages; main intacta.
+
 ## Saldo normal, King maior, win oculto e fitas iguais —09/12/2026
 Base4931b69 consumida (Pages confirmado). Correção do dono: iluminação era para o mostrador de WIN, não saldo. Pediu também ocultar win central enquanto decide posição, aumentar King e equalizar fitas.
 - Removida máscara do saldo e seu vínculo no renderVals. Mesmo driver de luz agora aponta para park-prize-block; ele fica visibility:hidden/pointer-events:none, mantendo DOM e valores usados pelos recibos/animações. Nenhum mostrador novo inventado. Tony continua com patadas/modal/valor lógico corretos; teste lê textContent do campo temporariamente oculto.

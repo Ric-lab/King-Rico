@@ -31,7 +31,11 @@
   const regions=movingWindows(column,cells);
   host.dataset.edgeTop=regions.some(([top])=>top===0);host.dataset.edgeBottom=regions.some(([,bottom])=>bottom===HEIGHT);
   if(!(regions.length===1&&regions[0][0]===0&&regions[0][1]===HEIGHT))host.style.clipPath='path("'+regions.map(([top,bottom])=>'M0 '+(top===0?0:top+4)+'H126V'+(bottom===HEIGHT?HEIGHT:bottom-4)+'H0Z').join(' ')+'")';
-  film.className='park-physical-film';view.className='park-physical-window';view.append(film);host.append(view);
+  film.className='park-physical-film';view.className='park-physical-window';
+  // Clip the filtered surface itself as well as its host. A partial roll must
+  // never paint blur over held rows when Chrome composites the wider tapes.
+  if(host.style.clipPath)view.style.clipPath=host.style.clipPath;
+  view.append(film);host.append(view);
   // Filter only the clipped126×512 viewport, never the full long tape or cabinet.
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),filter=document.createElementNS(ns,'filter'),blur=document.createElementNS(ns,'feGaussianBlur');
   const filterId='park-reel-motion-'+(++filterSerial);filter.id=filterId;

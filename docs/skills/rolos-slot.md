@@ -41,3 +41,5 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 09/12: importante — sangrar além do palco453 NÃO garante chegar à tela quando fit usa a altura (celular com barra do navegador). Em retrato móvel usar largura da viewport convertida pela escala real do palco e ampliar também clip horizontal/máscaras/base. Validar pixels em393×700 e após resize, em claro e apagado; preservar clip vertical e dimensões de arte.
 
 09/12: fitas laterais alargadas isoladamente foram rejeitadas. Três papéis/células/fitas/FX têm126 unidades iguais; largura total adaptável via escalaX do conjunto, com compensação0,95/scaleX nas artes. Não esticar símbolos. vw deve ser retornado por renderVals para alimentar --park-view-width; não basta existir em state.
+
+09/12: com primeira célula2px fora da tela, captura de trava usa clips fixos da viewport (sem scrollIntoView de locator). Recorte parcial também na superfície filtrada além do host; guardar comparação de pixels com limite0,1. Não desativar a regressão de blur sobre linhas travadas.

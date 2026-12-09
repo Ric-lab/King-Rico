@@ -39,11 +39,23 @@ with sync_playwright() as p:
   held=page.locator('.park-reel-cell[data-park-column="0"]')
   page.evaluate('''()=>{for(const i of[0,6])document.querySelector('[data-sym="'+i+'"]').parentElement.dataset.held='true'}''')
   assert all(held.nth(i).evaluate('n=>getComputedStyle(n).backgroundImage')=='none' for i in [0,2]),'Held cells must not paint old paper patches'
-  locked=[held.nth(i).screenshot() for i in [0,2]]
+  # Outer tapes intentionally bleed2px. Compare fixed visible viewport regions,
+  # avoiding locator.screenshot's scroll-into-view for partly offscreen cells.
+  clips=[]
+  for i in [0,2]:
+   r=held.nth(i).bounding_box();x=max(0,r['x']);y=max(0,r['y'])
+   clips.append({'x':x,'y':y,'width':min(w,r['x']+r['width'])-x,'height':min(h,r['y']+r['height'])-y})
+  locked=[page.screenshot(clip=c) for c in clips]
   page.evaluate('''()=>{const g=__fc.state.grid;window.partialTape=KingRicoReelTape.create(document.querySelector('.park-reels'),0,[3],{from:g,target:g});partialTape.configure(128*6);partialTape.draw(64,3.35)}''')
   host=page.locator('.park-physical-reel');assert host.get_attribute('data-edge-top')=='false' and host.get_attribute('data-edge-bottom')=='false'
   assert host.evaluate('n=>n.style.clipPath').startswith('path(')
-  locked_error=max(error(shot,held.nth(i).screenshot()) for shot,i in zip(locked,[0,2]))
+  assert host.locator('.park-physical-window').evaluate('n=>n.style.clipPath')==host.evaluate('n=>n.style.clipPath')
+  after_locked=[page.screenshot(clip=c) for c in clips]
+  locked_error=max(error(a,b) for a,b in zip(locked,after_locked))
+  if locked_error>=.1:
+   for i,(a,b) in enumerate(zip(locked,after_locked)):
+    open(f'work/preview-held-before-{w}-{i}.png','wb').write(a)
+    open(f'work/preview-held-after-{w}-{i}.png','wb').write(b)
   assert locked_error<.1,(w,h,'Moving film leaks behind held art',locked_error)
   page.evaluate('partialTape.dispose()')
   assert page.locator('[data-physical-moving]').count()==0 and not errors,errors
