@@ -18,9 +18,10 @@ with sync_playwright() as p:
   assert '/leaning-v5/' in actor.locator(f'[data-f={pose}]').get_attribute('src')
  page.wait_for_function('Array.from(document.querySelectorAll("[data-king-player] img")).every(i=>i.complete&&i.naturalWidth)')
  page.evaluate('__fc.kingSet("idle")')
- actor.locator('[data-f="master"]').wait_for(state='visible')
+ actor.locator('[data-f="master"]').wait_for(state='attached')
+ assert not page.locator('.park-mascot').is_visible(),'No mascot in the approved cloud composition'
  page.wait_for_timeout(150);page.screenshot(path='work/king-v3-idle.png')
- assert actor.evaluate('e=>getComputedStyle(e.querySelector("[data-f=master]")).visibility')=='visible'
+ assert actor.get_attribute('data-king-pose')=='master'
  # Trigger a real paid preview spin with an ordinary 0.4x line, not an invented visual payout.
  page.evaluate('''draws=>{const native=window.fetch;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin'||!draws)return native(u,o);const values=draws;draws=null;const random=Math.random;let i=0;Math.random=()=>values[i++]??.99;try{return await native(u,o)}finally{Math.random=random}}}''',draws_for_grid([0,0,0,2,6,8,6,8,2]))
  page.locator('[data-spin-btn]').click()

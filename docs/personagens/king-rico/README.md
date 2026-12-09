@@ -120,3 +120,5 @@ archive; caminho ativo mantido por compatibilidade. Sem publicação na main.
 O herói do Circus pede `posture="leaning-v4"`. Seis expressões derivadas em `assets/king-rico/leaning-v4/`, mesma API e relógio; os demais consumidores continuam violeta-v3. Celebrações em pé e avião continuam com os desenhos existentes. Escala externa atual1,85, bloco13px. Fonte/manifesto/exportador em `art-source/king-rico/leaning-v4/`; candidato para avaliação, não novo master aprovado.
 
 Revisão09/12: leaning-v4 rejeitada (apoio no vazio, corpo frontal demais). Novo candidato leaning-v5 gira o tronco; Circus usa posture="leaning-v5" e plaqueta do win no alto à direita sob o braço. V4 preservada historicamente. Conferir no tamanho real, não apenas sprite isolado.
+
+09/12, decisão posterior: composição com nuvem/valor dourado aprovada para prévia. Mascote oculto na tela principal; player/API ficam disponíveis às reações e avião. Não reexibir após encerramento do voo. Referências/poses preservadas.

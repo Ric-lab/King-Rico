@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "p-king-leaning-shadow-tapes",
-      "title": "King mais de lado apoiado na plaqueta superior do win",
+      "title": "Win dourado na nuvem e composição sem King na tela principal",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "09/12: f09949e publicado. Dono rejeitou escala/centralidade e win pequeno/lateral; estuda retirada do King. Comparação local A sem King/B menor em art-source/king-rico/header-study-2026-12-09. Sombra reta6px preparada, ainda sem publicar; aguarda preferência."
+      "notes": "09/12: dono aprovou I com escrito dourado e pediu prévia. Integrados assets WebP, nuvem central/base suave, esquerda fora, sem direita/vestígio, sem rótulo. Rolos Y1,11, ícones compensados em giro/trava e pulso responsivo. Fonte real/contabilidade preservadas. Conferir publicação; não main."
     },
     {
       "id": "p-win-hidden-king-equal-tapes",

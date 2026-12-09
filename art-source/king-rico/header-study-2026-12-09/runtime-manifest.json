@@ -1,0 +1,32 @@
+[
+  {
+    "source": "sky-clouds-left-center.png",
+    "output": "assets/circus/cloud-win/left-center.webp",
+    "size": [
+      1280,
+      427
+    ],
+    "sourceSha256": "e2aca1bef73daec6624c92becb8e8b44b58a47dfbdf72713ea1a93410e4e01f6",
+    "outputSha256": "d5e2d8e08f3c1753d16c4024f683deebc8a36ebd97be7586a3b268fc130e1559"
+  },
+  {
+    "source": "sky-cloud-center-refined.png",
+    "output": "assets/circus/cloud-win/central.webp",
+    "size": [
+      1280,
+      427
+    ],
+    "sourceSha256": "80eaa4e9de326bcff2a79c2726d5d8d28c61e58e1a2d7ad7b6b118c42c4d2d42",
+    "outputSha256": "4cb2c35c558a2448138b30cb47c45bdda7d4a1d05b8184e2e987771bd2a1f827"
+  },
+  {
+    "source": "sky-clean-top.png",
+    "output": "assets/circus/cloud-win/sky-clean.webp",
+    "size": [
+      941,
+      1672
+    ],
+    "sourceSha256": "dd53a15acabdc5bbc70a8a7152d94cf4329dedf0380750112eaa720ecaa8ce34",
+    "outputSha256": "cb22b4de9c57c0094f9e26787c94463b6a27f8c1842be472a36130cd75580016"
+  }
+]

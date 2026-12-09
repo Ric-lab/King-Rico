@@ -28,3 +28,6 @@ Dono pediu remover direita, empurrar esquerda para fora e tirar sobra de nuvem a
 
 ## I — Base da nuvem e leitura do valor
 Pedido: melhorar central/texto, base da nuvem ruim. Uma edição da camada G gerou sky-cloud-center-refined.png: base central com volumes suaves/roundos, sem faixa azul chapada e pontas. Só imagem central trocada no CSS I; nuvem pequena da esquerda continua original G e céu limpo H preservado. Texto32px violeta ligado à paleta do spin, contorno branco fino0,65px para leitura, sem rótulo. Central7 unidades acima para preservar intervalo até slot. Captura real390×844, limites393×700 e console conferidos. Fonte PNG integral, custo de geração não informado. Estudo local ainda não aprovado/publicado. Servir nova central em /study-cloud-center-refined.png além das rotas H.
+
+## Integração aprovada (09/12)
+Dono: “Prefiro o escrito em dourado e ai pode colocar na prévia”. Integração I com dourado32px na fonte real, geometria F, céu H. Fontes aceitas empacotadas em assets/circus/cloud-win por export-runtime.py; runtime-manifest.json registra hashes/dimensões. CSS ativo em ui/park/spin-v7.css; estudos A–I permanecem históricos, não são rotas/páginas de teste. Publicação somente na prévia; conferir Actions.

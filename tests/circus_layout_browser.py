@@ -12,8 +12,8 @@ with sync_playwright() as p:
   page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
   page.goto(BASE+'/circus?demo=ticket');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
   def rect(s):return page.locator(s).first.evaluate('n=>{const {x,y,width,height}=n.getBoundingClientRect();return {x,y,width,height};}')
-  prize=rect('.park-part-prize');value=rect('.park-prize-value')
-  for key in ['x','y','width','height']:assert abs(prize[key]-value[key])<1,(prize,value)
+  prize=rect('.park-prize-value');cloud=rect('.park-part-prize')
+  assert cloud['width']>prize['width'] and cloud['height']>prize['height'],(cloud,prize)
   frame=rect('.park-reel-frame');spin=rect('[data-spin-btn]')
   assert page.locator('#kr-ad-banner').count()==0
   assert frame['width']>.95*rect('.park-circus-stage')['width'],frame
@@ -24,10 +24,10 @@ with sync_playwright() as p:
   scale=rect('.park-circus-stage')['width']/453
   prize_gap=(frame['y']-prize['y']-prize['height'])/scale
   button_gap=(spin['y']-frame['y']-frame['height'])/scale
-  assert page.locator('.park-prize-block').is_visible(),'Upper-right win plaque must be visible'
-  assert prize['x']>w*.48 and prize['x']+prize['width']<=w+1,prize
-  assert abs(prize['y']+prize['height']-frame['y'])<8*scale,(prize,frame)
-  assert rect('.park-mascot [data-f=master]')['width']>170*1.6*scale,'King must use the freed header space'
+  assert page.locator('.park-prize-block').is_visible(),'Cloud win must remain visible'
+  assert abs(prize['x']+prize['width']/2-w/2)<4,(w,prize)
+  assert prize['y']+prize['height']+8*scale<frame['y'],(prize,frame)
+  assert not page.locator('.park-mascot').is_visible(),'Mascot removed from the main screen'
   assert 40<button_gap<85,button_gap  # owner red-line reference: breathing room; controls keep their positions
   assert .65*h<spin['y']<.80*h,(h,spin)
   assert spin['y']+spin['height']<.96*h,(h,spin)
@@ -49,7 +49,7 @@ with sync_playwright() as p:
   assert geometry['rebuilt'],geometry
   for k in ['x','y','width','height']:assert abs(geometry['frame'][k]-geometry['expected'][k])<.1,geometry
   for got,want in zip(geometry['glow'],[geometry['frame']['width'],geometry['frame']['height']]):assert abs(got-want)<.1,geometry
-  assert abs(geometry['heroTop']+15)<.1 and abs(geometry['prizeTop']-182)<.1,geometry
+  assert abs(geometry['prizeTop']-94)<.1,geometry
   assert abs(geometry['adTop']-geometry['adExpected'])<.1,geometry
   page.screenshot(path=f'work/preview-layout-live-pulse-{w}.png')
   page.evaluate('__fc._pulse.host.getAnimations({subtree:true}).forEach(a=>a.cancel())')
@@ -123,9 +123,9 @@ with sync_playwright() as p:
      wallet=page.locator('.kr-hud-balance').first
      assert wallet.evaluate('n=>getComputedStyle(n,"::after").content') in ['none','normal'],'Balance must remain normally lit'
      shade=page.locator('.park-prize-block').evaluate('n=>{const s=getComputedStyle(n,"::after");return {position:s.maskPosition,transition:s.transition,pointer:s.pointerEvents};}')
-     assert shade['position']==('0px 100%' if lit else '0px 0%'),(lit,shade)
+     assert page.locator('.park-prize-block').evaluate('n=>getComputedStyle(n,"::after").display')=='none','Scenery cloud stays naturally lit'
      assert shade['pointer']=='none',shade
-     assert page.locator('.park-grid-shade').first.evaluate('n=>getComputedStyle(n).maskPosition')==shade['position'],shade
+     assert page.locator('.park-grid-shade').first.evaluate('n=>getComputedStyle(n).maskPosition')==('0px 100%' if lit else '0px 0%')
      pixels=page.evaluate("""async ({png,y})=>{const im=new Image;im.src='data:image/png;base64,'+png;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return [0,2,c.width-3,c.width-1].map(x=>[...ctx.getImageData(x,y,1,1).data].slice(0,3));}""",{'png':base64.b64encode(page.screenshot()).decode(),'y':round(paper['y']+paper['height']/2)})
      assert max(abs(a-b) for color in pixels for a,b in zip(color,pixels[1]))<=2,(height,lit,pixels)
      if lit:assert pixels[0]==[255,249,236],pixels

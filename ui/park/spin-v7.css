@@ -268,3 +268,20 @@
 
 /* Discard the rejected five-position presentation, including its dark bands. */
 .park-circus-stage .park-reel-edge{display:none!important}
+
+/* Approved cloud composition: scenery carries the live win, without the mascot. */
+.park-circus-stage{--park-game-lift:-12px}
+.park-circus-stage .park-mascot{visibility:hidden}
+.park-circus-stage .park-prize-block{left:100px;top:94px;width:250px;height:52px}
+.park-circus-stage .park-prize-block>.park-part-prize{left:-100px!important;top:-53px!important;width:453px!important;height:151px!important;background:url('/assets/circus/cloud-win/central.webp') center/contain no-repeat;clip-path:none;mask-image:linear-gradient(90deg,transparent 21%,#000 27%);-webkit-mask-image:linear-gradient(90deg,transparent 21%,#000 27%)}
+.park-circus-stage .park-prize-block>.park-prize-value[class]{padding:14px 12px 0}
+.park-circus-stage .park-prize-value::before{content:none}
+.park-circus-stage .park-prize-value>span{font-size:32px!important;font-weight:900!important;letter-spacing:0!important;color:#9d5e16!important;-webkit-text-fill-color:#9d5e16;-webkit-text-stroke:.65px #fff;paint-order:stroke fill;text-shadow:0 1px #fff!important;animation:none!important}
+.park-circus-stage .park-prize-value.is-tony-loss>span{-webkit-text-fill-color:#b91831}
+.park-circus-stage .park-prize-block::after{display:none}
+.park-circus-stage .park-prize-block::before{content:'';position:absolute;left:-140px;top:-46px;width:104px;height:151px;background:url('/assets/circus/cloud-win/left-center.webp') left top/453px 151px no-repeat;pointer-events:none}
+.park-circus-ambient::after{content:'';position:absolute;inset:0;background:url('/assets/circus/cloud-win/sky-clean.webp') center/cover no-repeat;mask-image:linear-gradient(#000 0%,#000 34%,transparent 40%);-webkit-mask-image:linear-gradient(#000 0%,#000 34%,transparent 40%)}
+/* Same geometry on moving, held and settled symbols; masks/pulse follow cabinet. */
+.park-circus-stage .park-cabinet-body{transform:translateY(-79px) scale(1.214,1.11)}
+.park-circus-stage .park-reels :is([data-sym],.park-tape-symbol,.park-edge-symbol),
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:var(--park-art-x) .80!important}

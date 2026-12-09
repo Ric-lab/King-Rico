@@ -94,8 +94,8 @@ with sync_playwright() as p:
   assert page.evaluate('KingRicoCloud.park.spins')==1
   assert page.evaluate('flightRequests.filter(a=>a!=="settings")')==['spin']
   assert not page.locator('.park-circus-stage').evaluate('e=>!!e.closest("[inert]")')
-  assert page.locator('.park-mascot').evaluate('e=>getComputedStyle(e).visibility')=='visible'
-  assert page.locator('.park-mascot [data-k=body]').evaluate('e=>getComputedStyle(e).visibility')=='visible'
+  assert not page.locator('.park-mascot').is_visible(),'Main-screen mascot stays hidden after flight'
+  assert page.locator('.park-mascot [data-k=body]').count()==1,'Keep actor available to celebration API'
   assert not errors and not missing,{'errors':errors,'missing':missing}
   print(json.dumps({'width':width,'motion':mode,'imageFailure':fail,'pilotBoards':not fail,'multiple':200 if space else 20,'altitude':'space' if space else 'stratosphere','largerPilot':True,'oneSpinOnly':True,'wallet':True,'errors':errors,'missing':missing}),flush=True)
   context.close()

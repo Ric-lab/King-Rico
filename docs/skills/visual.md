@@ -195,3 +195,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 - Win fora do centro: regressão da roleta deve conferir pausa central NOS keyframes e chegada ao retângulo real do win. Amostrar X central em horário fixo do voo assume alvo central e falha quando a plaqueta muda de lado.
 
 -09/12: v5 grande/central demais e win pequeno/lateral rejeitados; dono percebe personagem voando sem base. Em estudo A sem King ou B menor com apoio físico. Não gerar mais poses antes de resolver composição.
+
+-09/12: dono aprovou estudo I com texto DOURADO para prévia: win na nuvem central do cenário, sem rótulo, sem King parado, esquerda mais fora e nuvem direita retirada. Fonte/runtime em assets/circus/cloud-win; não restaurar cabeçalho leaning-v5. Texto de perda Tony conserva vermelho.

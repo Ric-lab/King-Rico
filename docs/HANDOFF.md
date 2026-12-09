@@ -1,3 +1,9 @@
+## Composição aprovada para prévia: nuvens e win dourado —09/12/2026
+Dono aprovou I com escrito dourado e pediu publicar. Integrada em spin-v7.css, sem rota/página nova: King oculto na tela principal, win real na nuvem central arredondada, esquerda fora40px, direita/vestígio removidos do céu. Fonte real/DOM e alvo de moedas/multiplicador preservados. Texto32px dourado #9d5e16; perdas Tony continuam vermelhas (text-fill específico).
+- Geometria F: gabineteY1,11, translação−79, controleslift−12. Símbolos fixos/em giro/travados recebem a mesma compensaçãoY0,80. Pulso/máscaras continuam medidos no gabinete real. Separação reta6px já preparada entra no mesmo lote.
+- Três WebPs em assets/circus/cloud-win, exportador determinístico + hashes em art-source/king-rico/header-study-2026-12-09/export-runtime.py/runtime-manifest.json. Só céu editado sobreposto com máscara; tendas/gramado original intactos.
+- Regressões atualizadas para win central na nuvem e mascote oculto, mantendo API das reações e personagem do avião. Nenhuma regra/saldo/RTP alterado. Build + layout4 celulares, encaixe5 formatos/travas, roleta (normal/reduzido), voo (incluindo falha de imagem) e API de reações PASS. Captura do pacote final com valor longo dourado conferida. Somente prévia, não main. Próximo: confirmar Pages antes de anunciar URL atualizada.
+
 ## Estudo I: melhorar central/base/texto —09/12/2026
 Dono pediu melhorar parte inferior da nuvem e número. Nova central com volumes inferiores suaves, sem faixa azul chapada/pontas; fonte em sky-cloud-center-refined.png. CSS/captura I-cloud-refined.* no estudo compartilhado; esquerda original e céu H intactos. Texto32px violeta com filete branco fino, apenas valor. Rolos/controles intactos. Captura390×844, limites393×700 e console conferidos. Uma geração e conferência local; sem publicação, Preview permanece f09949e.
 
