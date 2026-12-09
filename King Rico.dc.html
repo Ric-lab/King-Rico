@@ -126,7 +126,7 @@ class Component extends DCLogic {
     stage.dataset.kingReaction=m; stage.dataset.kingPose=this._cur || 'master';
   }
   renderVals() {
-    const posture=this.props.posture==='leaning-v4'?'leaning-v4':'violet-v3';
+    const posture=this.props.posture==='leaning-v5'?'leaning-v5':'violet-v3';
     const sources=Object.fromEntries(['master','blink','wink','look','happy','sad'].map(f=>[f+'Src','assets/king-rico/'+posture+'/'+f+'.webp']));
     return { ...sources,posture,rStage:this.rStage, size:(this.props.size ?? 520)+'px', demo:this.props.demo ?? true,
       moods:MOODS.map(([k,label])=>({label,bg:k===this.mood()?'#ffd257':'#4fd97a',go:()=>this.play(k)})) };

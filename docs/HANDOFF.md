@@ -1,3 +1,9 @@
+## Revisão do apoio e win superior —09/12/2026
+- Dono rejeitou corpo frontal/apoio no vazio de leaning-v4. Novo candidato leaning-v5 mais de lado, mesma família de seis reações, fonte/manifesto/exportador preservados. Master canônico intacto.
+- Win volta no alto à direita (245/182,202×38 nativas), sob o braço; usa mesmo DOM/valor/driver de luz. Saldo intacto. King24 unidades à esquerda. Plaqueta vem antes do personagem no DOM para mão cobrir borda; máquina vem depois, cobrindo corpo. Evitar z-index do King acima dos rolos.
+- Divisórias ocultas; sombras24px nascem na camada FX acima dos papéis. Máscaras escura/ouro cobrem os antigos vãos4px para não reaparecer filete claro. Larguras126/arte/pagamentos intactos. Somente prévia.
+- Build,3 testes Node e layout4 celulares (win visível, alinhamento, claro/apagado/resize) e reações PASS. Próximo: publicação Pages e avaliação do dono da composição/contato; não promover main automaticamente.
+
 ## King apoiado e fitas com sombras iguais — 09/12/2026
 Somente prévia. Base4766112 já publicada; main intacta.
 - Removidas divisórias douradas e sombras internas assimétricas. Três papéis126 iguais mantidos; separação agora é sombra suave nos dois vãos4px. Gradientes superior/inferior e contato inferior reforçados, sem alterar símbolos ou grade9.

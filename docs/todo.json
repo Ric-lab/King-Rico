@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "p-king-leaning-shadow-tapes",
-      "title": "King apoiado e fitas sem divisórias douradas",
+      "title": "King mais de lado apoiado na plaqueta superior do win",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "09/12: três fitas126 com iluminação igual, vãos só com sombra, volume superior/inferior reforçado. King em três quartos apoiado, maior1,85 e6px abaixo; seis expressões preservam reações. Só prévia; novo derivado aguarda avaliação."
+      "notes": "09/12 revisão: v4 rejeitada por braço no vazio. Novo derivado leaning-v5 mais de lado; win no alto à direita fornece apoio real. Divisórias ocultas, sombras suaves na camada FX e máscaras cobrindo vãos. Saldo e matemática intactos. Só prévia, aguarda avaliação."
     },
     {
       "id": "p-win-hidden-king-equal-tapes",

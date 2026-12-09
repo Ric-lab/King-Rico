@@ -45,3 +45,5 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 09/12: com primeira célula2px fora da tela, captura de trava usa clips fixos da viewport (sem scrollIntoView de locator). Recorte parcial também na superfície filtrada além do host; guardar comparação de pixels com limite0,1. Não desativar a regressão de blur sobre linhas travadas.
 
 09/12: igualdade geométrica não basta se a fita central tem inset em ambos os lados e as laterais só em um. Remover insets assimétricos; usar apenas sombra nos vãos4px em160,333/290,333. Não alargar as laterais novamente. Gradiente vertical comum ancora as três faces sem linhas douradas.
+
+09/12 revisão: sombra estreita no antigo vão ainda parecia filete. Ocultar divisórias e colocar gradientes de24 unidades na camada FX acima dos papéis. Cobrir vãos também com máscaras escura/ouro (2px a mais de cada lado). Sombra atrás dos papéis é ocultada e deixa filete claro. Células, papéis e fitas continuam126; não alterar símbolos ou geometria para corrigir acabamento do vão.

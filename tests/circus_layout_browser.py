@@ -24,7 +24,9 @@ with sync_playwright() as p:
   scale=rect('.park-circus-stage')['width']/453
   prize_gap=(frame['y']-prize['y']-prize['height'])/scale
   button_gap=(spin['y']-frame['y']-frame['height'])/scale
-  assert not page.locator('.park-prize-block').is_visible(),'Central win display is intentionally hidden for this preview'
+  assert page.locator('.park-prize-block').is_visible(),'Upper-right win plaque must be visible'
+  assert prize['x']>w*.48 and prize['x']+prize['width']<=w+1,prize
+  assert abs(prize['y']+prize['height']-frame['y'])<8*scale,(prize,frame)
   assert rect('.park-mascot [data-f=master]')['width']>170*1.6*scale,'King must use the freed header space'
   assert 40<button_gap<85,button_gap  # owner red-line reference: breathing room; controls keep their positions
   assert .65*h<spin['y']<.80*h,(h,spin)
@@ -47,7 +49,7 @@ with sync_playwright() as p:
   assert geometry['rebuilt'],geometry
   for k in ['x','y','width','height']:assert abs(geometry['frame'][k]-geometry['expected'][k])<.1,geometry
   for got,want in zip(geometry['glow'],[geometry['frame']['width'],geometry['frame']['height']]):assert abs(got-want)<.1,geometry
-  assert abs(geometry['heroTop']+1)<.1 and abs(geometry['prizeTop']-171)<.1,geometry
+  assert abs(geometry['heroTop']+15)<.1 and abs(geometry['prizeTop']-182)<.1,geometry
   assert abs(geometry['adTop']-geometry['adExpected'])<.1,geometry
   page.screenshot(path=f'work/preview-layout-live-pulse-{w}.png')
   page.evaluate('__fc._pulse.host.getAnimations({subtree:true}).forEach(a=>a.cancel())')
@@ -73,7 +75,9 @@ with sync_playwright() as p:
    for key in ['y','height']:assert abs(backing[key]-fx[key])<1,(backing,fx)
    for overlay in ['.park-grid-shade','.park-grid-gold']:
     mask=rect('.park-reel-fx-column.park-reel-shell-'+str(i)+' '+overlay)
-    for key in ['x','y','width','height']:assert abs(mask[key]-fx[key])<1,(fx,mask)
+    for key in ['y','height']:assert abs(mask[key]-fx[key])<1,(fx,mask)
+    assert mask['x']<=fx['x'] and mask['x']+mask['width']>=fx['x']+fx['width'],(fx,mask)
+    assert mask['width']-fx['width']<6*scale,(fx,mask)
   page.screenshot(path=f'work/preview-layout-gold-{w}.png')
   page.evaluate('__fc.setState({goldGrid:false})')
   assert not page.locator('.park-basket').is_visible()

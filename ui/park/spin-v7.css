@@ -1,7 +1,7 @@
 /* Circus v7. Layout coordinates stay native453x802. Button silhouette is traced
    from guidelines/references/coin-master/spin-button.mp4; three separate assets. */
 .park-circus-scene{overflow:clip!important}
-.park-circus-stage{--park-hero-drop:13px;--park-game-lift:10px;--park-ad-drop:30px;--park-reel-x:.95;--park-art-x:calc(.95 / var(--park-reel-x))}
+.park-circus-stage{--park-hero-drop:-1px;--park-game-lift:10px;--park-ad-drop:30px;--park-reel-x:.95;--park-art-x:calc(.95 / var(--park-reel-x))}
 .park-cabinet-body{position:absolute;inset:0;transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.08);transform-origin:226.5px 267.5px;pointer-events:none}
 .park-prize-block{position:absolute;left:117.833px;top:calc(158px + var(--park-hero-drop));width:220px;height:56px;z-index:4;pointer-events:none}
 .park-prize-block>.park-part-prize,.park-circus-stage .park-prize-block>.park-prize-value[class]{left:0!important;top:0!important;width:100%!important;height:100%!important;box-sizing:border-box;margin:0!important;transform:none!important}
@@ -145,15 +145,18 @@
 .park-pay-wheel{--pay-resource:url('/assets/wheel/wheel-symbol-v1.webp')}
 .park-pay-shield{--pay-resource:url('/assets/symbols/shield-defense-rainbow-gold-v1.webp')}
 
-/* Win location is undecided: keep its live DOM/receipts, hide the central plate.
-   A larger actor fills the header; the actual reels mask his lower body. */
-.park-circus-stage .park-prize-block{visibility:hidden;pointer-events:none}
+/* Upper-right prize plaque supports the sideways King's resting forearm. */
+.park-circus-stage .park-prize-block{left:245px;top:182px;width:202px;height:38px;visibility:visible;pointer-events:none;z-index:0}
+.park-circus-stage .park-prize-block>.park-part-prize{background-size:100% 145.38153%}
+.park-circus-stage .park-prize-value>span{font-size:21px!important}
+.park-circus-stage .park-prize-block>.park-prize-value[class]{padding-left:32px;padding-right:8px}
+.park-circus-stage .park-mascot{left:36px!important;z-index:0}
 .park-circus-stage .park-mascot [data-k="registration"]{transform:translateY(-20px) scale(1.85);transform-origin:50% 0;clip-path:none}
 
 /* Slim Circus wallet: leave the enlarged King's crown clear, full-size digits. */
 .park-circus-scene .kr-hud-row .kr-hud-balance{left:8px!important;height:32.5px!important;padding:0 8px 0 33px;border-radius:17px!important}
 .park-circus-scene .kr-hud-row .kr-hud-balance::before{width:28.5px;height:28.5px}
-/* The win plate, currently hidden, follows the reel light; balance stays normal. */
+/* The upper win plate follows the reel light; balance stays normal. */
 .park-circus-stage .park-prize-block::after{content:'';position:absolute;inset:0;z-index:2;border-radius:17px;pointer-events:none;background:rgba(28,8,40,.42);-webkit-mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 var(--park-light-y,100%);mask-position:0 var(--park-light-y,100%);transition:var(--park-light-transition,none)}
 
 
@@ -232,10 +235,13 @@
 /* Paper, shading and backing share the scoring window; no leftover frame pad. */
 .park-circus-stage .park-reel-fx-column:after{top:0;bottom:0;height:auto;background:linear-gradient(#2118248c 0%,#2118245c 3%,#2118242e 8%,transparent 20%,transparent 80%,#2118242e 92%,#2118245c 97%,#2118248c 100%)}
 
-/* Shadow-only4-unit gutters; identical paper faces have no extra inset rims. */
-.park-circus-stage .park-reel-separator{width:4px;border-radius:0;background:linear-gradient(90deg,transparent,#231a2d38 30%,#231a2d61 50%,#231a2d38 70%,transparent)}
-.park-circus-stage .park-reel-separator-0{left:160.333px}
-.park-circus-stage .park-reel-separator-1{left:290.333px}
+/* No divider objects: soft ambient shadow lies above continuous paper/FX. */
+.park-circus-stage .park-reel-separator{display:none}
+.park-circus-stage .park-reel-effects::before,.park-circus-stage .park-reel-effects::after{content:'';position:absolute;top:283.5px;width:24px;height:384px;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,#231a2d15 20%,#231a2d52 50%,#231a2d15 80%,transparent)}
+.park-circus-stage .park-reel-effects::before{left:150.333px}
+.park-circus-stage .park-reel-effects::after{left:280.333px}
+/* Cover the former4px gutters during dim/gold transitions too. */
+.park-circus-stage .park-reel-fx-column>:is(.park-grid-shade,.park-grid-gold){left:-2px!important;width:calc(100% + 4px)!important}
 
 /* All three tapes keep126 native units; their shared horizontal scale fills mobile. */
 /* Keep the invisible frame as the pulse anchor, with no painted gold border. */

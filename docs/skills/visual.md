@@ -189,3 +189,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 09/12: saldo do Circus deve acender/apagar pela mesma frameOff/frameOffT dos rolos. Usar máscara no mostrador todo (aro/moeda/dígitos), sem filtro que altere os voos de moedas nem timers/flags independentes. Botões sobem apenas5 unidades nativas no pedido de ajuste bem pequeno.
 
 09/12: correção explícita do dono — SALDO fica normal. A luz acompanha o mostrador de WIN, atualmente oculto enquanto ele decide nova posição. King maior(1,75), sem recorte inferior artificial; os rolos cobrem o tronco. Manter DOM do win para não quebrar crédito/animações, sem inventar outra posição.
+
+-09/12: pose leaning-v4 rejeitada: tronco frontal demais e braço sem superfície de apoio. Girar corpo de verdade e conferir contato do antebraço com a plaqueta do win no alto, fora do centro. Divisória fina entre rolos também rejeitada: só sombra ampla e suave.

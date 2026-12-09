@@ -1,0 +1,26 @@
+{
+  "reference": "assets/king-rico/leaning-v4/master.webp",
+  "status": "corrected more sideways leaning pose, preview candidate",
+  "source": "art-source/king-rico/leaning-v5/reactions.png",
+  "method": "image generation from approved reference; fixed512px cell export, no recoloring",
+  "names": [
+    "master",
+    "blink",
+    "wink",
+    "look",
+    "happy",
+    "sad"
+  ],
+  "supportLineY": 264,
+  "standingCelebrations": "existing violet-v3 surprise/jump/landing/pilot frames preserved",
+  "sha256": {
+    "assets/king-rico/leaning-v4/master.webp": "e8788c68afe71b9e38991869a047b304082106f6167f9cce89832494b5a10699",
+    "art-source/king-rico/leaning-v5/reactions.png": "7f0738cd3e12f68fa48ffae032e0a6ca5ba5733172167f34d4bc2f0cfc308ae3",
+    "assets/king-rico/leaning-v5/blink.webp": "e1a26a53a841576f1cbdeae304fe9b0b4fead7c6ff698c6105744b66852468e4",
+    "assets/king-rico/leaning-v5/happy.webp": "c99208c20d232dc74e184c20f34bb2ee82002a79771dad703f49b917fc228f82",
+    "assets/king-rico/leaning-v5/look.webp": "2b485fc493444994af0e76ea1f8b43b89ad7c97a952a682c8e63ac36fcc38bf4",
+    "assets/king-rico/leaning-v5/master.webp": "73be45eea21e5e5222c14f3c40c2e1ebc3074cce7023cd66df25e0d333002b95",
+    "assets/king-rico/leaning-v5/sad.webp": "c5407d2aec93bf01fd00be095e58f26ea88e29f5e451ee21282badcebf0022bf",
+    "assets/king-rico/leaning-v5/wink.webp": "c8770581762b1b2a5f2cd2d1e4b6bab61ee0f0b93e7c8c823dd5d69f61d7ba41"
+  }
+}
