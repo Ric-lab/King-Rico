@@ -1,3 +1,6 @@
+## Estudo G: nuvens integradas ao cenário —09/12/2026
+Dono pediu remover PRÊMIO e fazer nuvens esquerda/central acompanhando a direita existente. G-scenery-clouds.css/png e sky-clouds-left-center.png em art-source/king-rico/header-study-2026-12-09. Um derivado transparente referenciado no fundo circus-garden-lawn-v2; fundo/direita preservados, valor real em DOM sem rótulo. Rolos/controles F intactos. Capturas/console e contadores2 celulares conferidos. NÃO publicado; segue estudo local.
+
 ## Estudo F: rolos menos compridos e respiro para nuvem —09/12/2026
 Dono pediu diminuir um pouco E e melhorar formato/folga da nuvem. F-cloud-balanced.css/png em art-source/king-rico/header-study-2026-12-09: Y1,11 em vez de1,20, ícones compensados, controles16 unidades acima de E; nuvem v3 com extremidades redondas e área central limpa. Faixa de céu separa nuvem/máquina. Captura real390×844, limites393×700 e console conferidos. Um asset novo, sem builds/testes completos. Ainda estudo local; Preview publicada permanece f09949e.
 
