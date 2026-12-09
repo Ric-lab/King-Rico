@@ -193,3 +193,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 -09/12: pose leaning-v4 rejeitada: tronco frontal demais e braço sem superfície de apoio. Girar corpo de verdade e conferir contato do antebraço com a plaqueta do win no alto, fora do centro. Divisória fina entre rolos também rejeitada: só sombra ampla e suave.
 
 - Win fora do centro: regressão da roleta deve conferir pausa central NOS keyframes e chegada ao retângulo real do win. Amostrar X central em horário fixo do voo assume alvo central e falha quando a plaqueta muda de lado.
+
+-09/12: v5 grande/central demais e win pequeno/lateral rejeitados; dono percebe personagem voando sem base. Em estudo A sem King ou B menor com apoio físico. Não gerar mais poses antes de resolver composição.

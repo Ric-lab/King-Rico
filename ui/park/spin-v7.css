@@ -237,9 +237,9 @@
 
 /* No divider objects: soft ambient shadow lies above continuous paper/FX. */
 .park-circus-stage .park-reel-separator{display:none}
-.park-circus-stage .park-reel-effects::before,.park-circus-stage .park-reel-effects::after{content:'';position:absolute;top:283.5px;width:24px;height:384px;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,#231a2d15 20%,#231a2d52 50%,#231a2d15 80%,transparent)}
-.park-circus-stage .park-reel-effects::before{left:150.333px}
-.park-circus-stage .park-reel-effects::after{left:280.333px}
+.park-circus-stage .park-reel-effects::before,.park-circus-stage .park-reel-effects::after{content:'';position:absolute;top:283.5px;width:6px;height:384px;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,#231a2d66 35%,#231a2d66 65%,transparent)}
+.park-circus-stage .park-reel-effects::before{left:159.333px}
+.park-circus-stage .park-reel-effects::after{left:289.333px}
 /* Cover the former4px gutters during dim/gold transitions too. */
 .park-circus-stage .park-reel-fx-column>:is(.park-grid-shade,.park-grid-gold){left:-2px!important;width:calc(100% + 4px)!important}
 

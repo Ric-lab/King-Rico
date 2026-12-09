@@ -1,3 +1,8 @@
+## Estudo menor/sem King e divisão reta —09/12/2026
+- Última publicação confirmada f09949e (Pages48316002613 sucesso). Dono rejeitou tamanho/centralidade do King, win pequeno/deslocado e aspecto de flutuar. Considera retirar personagem; não presumir decisão final.
+- Preparado em fonte: sombras verticais6px de miolo escuro constante, em vez de sombra ampla24px com aspecto curvo. Grade, larguras e lógica preservadas. Ainda NÃO publicado.
+- Duas composições locais reais em art-source/king-rico/header-study-2026-12-09 (CSS+capturas+instruções). A sem King, win maior central, conjunto60px acima. B King menor1,35, win maior e apoio fino. Nenhuma foi aplicada permanentemente; aguarda preferência do dono. Não anunciar Preview atualizada com estes estudos.
+
 ## Ajuste da regressão do voo para win fora do centro —09/12/2026
 802f690 não publicou: Pages48313390829 falhou somente em preview_motion_browser.py; demais navegadores passaram. Teste antigo esperava X central no meio do voo, antes invisível porque win também era central. Verificação agora exige pausa central nos keyframes, trajeto entre origem e alvo e chegada exata no centro real da plaqueta, inclusive movimento reduzido. Nenhum tempo, pagamento ou código da animação alterado. Regressão local preview_motion_browser.py PASS nos dois modos; demais verificações do lote802f690 passaram no CI.
 
