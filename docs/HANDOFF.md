@@ -1,3 +1,6 @@
+## Opção C: win dentro de nuvem —09/12/2026
+Dono pediu opção no céu, nuvem mais cheia/redonda/limpa. Novo PNG transparente e CSS de estudo em art-source/king-rico/header-study-2026-12-09/C-cloud.*, win-cloud.png. Composição A sem King, valor violeta dentro da nuvem, sem ouro. Captura real390×844, valor16.832.051,74 e console conferidos. Só estudo local; Preview publicada continua f09949e. Fonte/PNG preservados para Claude/Gemini; sem nova implantação/testes extensos.
+
 ## Estudo menor/sem King e divisão reta —09/12/2026
 - Última publicação confirmada f09949e (Pages48316002613 sucesso). Dono rejeitou tamanho/centralidade do King, win pequeno/deslocado e aspecto de flutuar. Considera retirar personagem; não presumir decisão final.
 - Preparado em fonte: sombras verticais6px de miolo escuro constante, em vez de sombra ampla24px com aspecto curvo. Grade, larguras e lógica preservadas. Ainda NÃO publicado.

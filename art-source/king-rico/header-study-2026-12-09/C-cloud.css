@@ -1,0 +1,8 @@
+/* Proposal only: live payout DOM inside a clean cloud; no gold plaque. */
+.park-circus-stage{--park-game-lift:70px}
+.park-circus-stage .park-mascot{visibility:hidden}
+.park-circus-stage .park-prize-block{left:86.5px;top:70px;width:280px;height:94px}
+.park-circus-stage .park-prize-block>.park-part-prize{background-image:url('/study-win-cloud.png');background-size:contain;background-position:center;background-repeat:no-repeat}
+.park-circus-stage .park-prize-block>.park-prize-value[class]{padding:10px 20px 0}
+.park-circus-stage .park-prize-value>span{font-size:26px!important;color:#713894!important;text-shadow:0 1px #fff!important}
+.park-circus-stage .park-prize-block::after{display:none}
