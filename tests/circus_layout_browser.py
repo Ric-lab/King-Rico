@@ -112,6 +112,7 @@ with sync_playwright() as p:
    page.screenshot(path='work/preview-picker-updated.png')
    stock=page.evaluate('KingRicoCloud.player.peaches');assert stock<4,stock
    picker.get_by_role('button',name='1 roleta',exact=True).click();page.locator('[data-spin-btn]').click()
+   assert page.locator('.park-prize-value>span').is_hidden(),'Old prize must not jump back onto the cloud when King leaves'
    page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending',timeout=25000)
    assert page.evaluate('KingRicoCloud.player.peaches')==stock+1
    assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1

@@ -201,3 +201,6 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 -09/12: clean ficou melhor, mas dono sentiu falta de personalidade; pediu King com placa somente no prêmio e quase parado. Usar estado do jogo, não timer/loop. Manter alvos reais de moedas/roleta na mesma placa. Pulso em tela de ponta a ponta precisa do núcleo PARA DENTRO do papel: contorno externo fica cortado pela viewport.
 
 -09/12: King deve surgir subindo por trás da máquina, sem aparecer por fade no céu. Mover arte+texto, manter o campo-alvo de moedas imóvel. Recorte fixo inclui esconder pequenos pixels de coroa na borda. Deixar nuvens fora desse grupo para não recortá-las/movê-las com o personagem.
+
+-09/12: apresentador inicial rejeitado como pequeno/pouco feliz e placa solta. Novo desenho happy-v2 abre sorriso, reduz vazio da placa para ampliar rosto dentro do mesmo cabeçalho; base encosta na máquina. Não aumentar esticando o personagem.
+- Número reaparecia na nuvem por displayWin retido quando queued/feature escondia King. Ocultar somente apresentação, preservar recibo e exceção is-tony-loss; não zerar saldo/valores para corrigir CSS.

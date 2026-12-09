@@ -1,0 +1,17 @@
+{
+  "reference": "art-source/king-rico/win-presenter/holding-sign.png",
+  "source": "art-source/king-rico/win-presenter/happy-v2/holding-sign.png",
+  "runtime": "assets/king-rico/win-presenter/happy-sign.webp",
+  "transparentCrop": [
+    0,
+    0,
+    1636,
+    920
+  ],
+  "size": [
+    1024,
+    576
+  ],
+  "sourceSha256": "531841b48ad6613e1ce91d95e4ea3b0742e537f627de4f737a4523a013e1f3b5",
+  "outputSha256": "10a424b6cc5b2a172966c0e713f4d7a8cfb5697ce1abcf9d9c56628fc65f63e7"
+}

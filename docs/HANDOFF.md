@@ -1,3 +1,10 @@
+## King maior/feliz, placa na máquina e sem valor fantasma —09/12/2026
+Base9e64525 publicada. Dono pediu King maior, reação/subida feliz, base encostada e corrigir valor que voltava à nuvem depois da saída.
+- Novo candidato happy-v2 (uma edição do apresentador): sorriso aberto e placa mais rasa; runtime240×135 vs195×130, rosto maior, sem invadir o topo. Grupo107/168/240×32 e recorte fixo193 ancoram a base na máquina. Entrada520ms,148px com acomodação3px; imagem e texto juntos, alvo de voos fixo; movimento reduzido sem animação. Sem loop/timer novo.
+- Causa do número fantasma: queued/feature desativavam apresentador enquanto displayWin ainda continha recibo. CSS agora oculta texto fora da apresentação; EXCETO is-tony-loss, mantendo roubos. Nenhum valor financeiro apagado.
+- Fonte/exportador/manifesto em art-source/king-rico/win-presenter/happy-v2, runtime happy-sign.webp. Mestre/assets anteriores intactos. Fontes28/26/24 conforme comprimento.
+- Build, layout4 celulares, roleta normal/reduzida e Tony PASS. Capturas reais valor250 e16.832.051,74, subida0/260/520, alvo imóvel, recorte/pixels, interrupção/número oculto, exceção Tony e movimento reduzido conferidos. Só prévia; confirmar Pages antes de anunciar.
+
 ## Sombras contínuas e entrada do King por trás da máquina —09/12/2026
 Base0eb85e4 publicada. Dono rejeitou sombra superior/inferior como rolo sobre outro; pediu King subindo por trás da slot na win.
 - Encontrada também sombra legada em park-reel-frame:after: pintava um retângulo arredondado dentro do quadro invisível, criando a aparência de segundo rolo. Esse pseudo agora não pinta. Removido sombreado por coluna; um único gradiente horizontal estreito na janela inteira (10/12px) e sombra inferior de contato curta. Sem alterar símbolos, altura, brilho do pulso ou divisórias.

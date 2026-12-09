@@ -315,3 +315,12 @@
 }
 /* The invisible pulse anchor must not paint its legacy inset rounded shadow. */
 .park-circus-stage .park-reel-frame:after{display:none}
+
+/* Larger joyful presenter; the sign's bottom meets the machine lip. */
+.park-win-presenter{left:0;top:-106px;width:240px;height:135px}
+.park-prize-block[data-win-present="true"]{left:107px;top:168px;width:240px;height:32px;clip-path:inset(-150px -150px 7px -150px)}
+@keyframes parkWinRise{0%{translate:0 148px}78%{translate:0 -3px}100%{translate:0 0}}
+.park-prize-block[data-win-present="true"]>.park-win-presenter,
+.park-circus-stage .park-prize-block[data-win-present="true"]>.park-prize-value>span{animation-duration:.52s!important}
+/* A retained receipt must never paint on the idle cloud during queue/feature changes. */
+.park-circus-stage .park-prize-block:not([data-win-present="true"])>.park-prize-value:not(.is-tony-loss)>span{visibility:hidden}
