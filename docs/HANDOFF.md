@@ -1,3 +1,9 @@
+## Sombras contínuas e entrada do King por trás da máquina —09/12/2026
+Base0eb85e4 publicada. Dono rejeitou sombra superior/inferior como rolo sobre outro; pediu King subindo por trás da slot na win.
+- Encontrada também sombra legada em park-reel-frame:after: pintava um retângulo arredondado dentro do quadro invisível, criando a aparência de segundo rolo. Esse pseudo agora não pinta. Removido sombreado por coluna; um único gradiente horizontal estreito na janela inteira (10/12px) e sombra inferior de contato curta. Sem alterar símbolos, altura, brilho do pulso ou divisórias.
+- Imagem/valor sobem juntos132px/360ms, sem fade. Recorte fixo na borda esconde tudo abaixo da máquina (inclusive2px da coroa que escapavam por composição), com alvo DOM de prêmio imóvel para voos. Zero/fila/giro interrompem; movimento reduzido entra parado. Nuvem esquerda agora é pseudo do palco fora do recorte, preservando posição no céu.
+- Sem arte nova, regra ou pagamento. Teste de layout espera fim da entrada antes de medir texto. Capturas0/180/360ms, comparação de pixels comprova rolos idênticos no início (King atrás), alvo fixo, interrupção e redução de movimento conferidos. Build/layout4 celulares e roleta normal/reduzida PASS. Só prévia; confirmar Pages antes de anunciar.
+
 ## Pulso mais visível e King apresenta o prêmio —09/12/2026
 Base449b627 publicada. Pedido posterior: mais brilho no pulso e King com plaquinha só quando ganha, peito acima/quase parado, mantendo tela limpa no restante. Integrado no mesmo mostrador real/data-park-prize; não existe nova página.
 - data-win-present deriva de displayWin>0 e ausência de spinning/queued/feature; sem timer/contador paralelo. Só um asset de cabeça/peito/placa vazia, valor DOM dourado30/26/22 conforme tamanho; entrada180ms sem loop, redução de movimento respeitada. API/avião e carteira preservados. Cenário esquerdo não se move com a troca.

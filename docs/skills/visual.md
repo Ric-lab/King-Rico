@@ -199,3 +199,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 -09/12: dono aprovou estudo I com texto DOURADO para prévia: win na nuvem central do cenário, sem rótulo, sem King parado, esquerda mais fora e nuvem direita retirada. Fonte/runtime em assets/circus/cloud-win; não restaurar cabeçalho leaning-v5. Texto de perda Tony conserva vermelho.
 
 -09/12: clean ficou melhor, mas dono sentiu falta de personalidade; pediu King com placa somente no prêmio e quase parado. Usar estado do jogo, não timer/loop. Manter alvos reais de moedas/roleta na mesma placa. Pulso em tela de ponta a ponta precisa do núcleo PARA DENTRO do papel: contorno externo fica cortado pela viewport.
+
+-09/12: King deve surgir subindo por trás da máquina, sem aparecer por fade no céu. Mover arte+texto, manter o campo-alvo de moedas imóvel. Recorte fixo inclui esconder pequenos pixels de coroa na borda. Deixar nuvens fora desse grupo para não recortá-las/movê-las com o personagem.

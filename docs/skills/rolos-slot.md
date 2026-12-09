@@ -49,3 +49,7 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 09/12 revisão: sombra estreita no antigo vão ainda parecia filete. Ocultar divisórias e colocar gradientes de24 unidades na camada FX acima dos papéis. Cobrir vãos também com máscaras escura/ouro (2px a mais de cada lado). Sombra atrás dos papéis é ocultada e deixa filete claro. Células, papéis e fitas continuam126; não alterar símbolos ou geometria para corrigir acabamento do vão.
 
 09/12: gradiente amplo24px também rejeitado como curva. Próximo ensaio usa separação reta6px, miolo escuro constante em toda a altura; sem dividir com ouro ou alterar larguras. Preparado, não publicado até fechar lote.
+
+09/12: sombras amplas POR COLUNA no alto/baixo rejeitadas como rolos empilhados. Pintar um único gradiente de contato reto na janela386×384, posição34,333/283,5 no espaço dos rolos, com fade curto10/12px; desativar fundo do pseudo de cada coluna. Não voltar a arredondar/apagar20% de cada extremidade.
+
+09/12 diagnóstico complementar: park-reel-frame:after ainda pintava a sombra de um aro arredondado com inset4/5px mesmo após esconder border-image. Desativar esse pseudo na máquina sem moldura: a âncora invisível do pulso não pode pintar outra superfície dentro dos rolos.

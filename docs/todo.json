@@ -11,7 +11,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "09/12: mantém clean em idle; King do peito acima segura placa apenas com prêmio, valor real dourado e tamanho adaptativo. Entrada curta sem loop, oculta em novo giro. Pulso mais brilhante por dentro dos rolos, bitmap/cache/medidas preservados. Layout/pulso, giro, roleta e valores longos conferidos. Só prévia."
+      "notes": "09/12: King sobe132px/360ms de trás da máquina com placa/número juntos; recorte fixo, alvo dos voos imóvel e cancelamento no giro. Sombras por coluna trocadas por contato reto compartilhado. Sem arte nova/mudança financeira. Confirmar publicação; só prévia."
     },
     {
       "id": "p-win-hidden-king-equal-tapes",

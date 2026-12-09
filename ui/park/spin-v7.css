@@ -296,3 +296,22 @@
 @media(prefers-reduced-motion:reduce){.park-win-presenter{transition:none;transform:none}}
 /* Keep the scenery cloud fixed when the prize field moves onto the sign. */
 .park-circus-stage .park-prize-block[data-win-present="true"]::before{left:-172px;top:-98px}
+/* One shared straight contact shadow, without three rounded tape caps. */
+.park-circus-stage .park-reel-fx-column:after{background:none}
+.park-circus-stage .park-reel-effects{background:linear-gradient(to bottom,#251a3038,transparent 10px,transparent calc(100% - 12px),#251a3045) 34.333px 283.5px/386px 384px no-repeat}
+.park-circus-stage .park-reel-window-back{box-shadow:0 2px 4px -2px #25180c40}
+/* Image and number rise together behind a fixed lip; the payout field stays still. */
+.park-win-presenter{transition:none;transform:none}
+@keyframes parkWinRise{from{translate:0 132px}to{translate:0 0}}
+.park-prize-block[data-win-present="true"]>.park-win-presenter,
+.park-circus-stage .park-prize-block[data-win-present="true"]>.park-prize-value>span{animation:parkWinRise .36s cubic-bezier(.18,.78,.3,1) both!important}
+.park-prize-block[data-win-present="true"]{clip-path:inset(-150px -150px -6px -150px)}
+/* Scenery must remain outside the presenter's clipping/animation group. */
+.park-circus-stage .park-prize-block::before{display:none}
+.park-circus-stage::before{content:'';position:absolute;left:-40px;top:48px;width:104px;height:151px;background:url('/assets/circus/cloud-win/left-center.webp') left top/453px 151px no-repeat;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+ .park-prize-block[data-win-present="true"]>.park-win-presenter,
+ .park-circus-stage .park-prize-block[data-win-present="true"]>.park-prize-value>span{animation:none!important}
+}
+/* The invisible pulse anchor must not paint its legacy inset rounded shadow. */
+.park-circus-stage .park-reel-frame:after{display:none}
