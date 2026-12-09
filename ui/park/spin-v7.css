@@ -152,6 +152,9 @@
 /* Slim Circus wallet: leave the enlarged King's crown clear, full-size digits. */
 .park-circus-scene .kr-hud-row .kr-hud-balance{left:8px!important;height:32.5px!important;padding:0 8px 0 33px;border-radius:17px!important}
 .park-circus-scene .kr-hud-row .kr-hud-balance::before{width:28.5px;height:28.5px}
+/* Same reveal mask/timing as the reels; covers plate, coin and digits together. */
+.park-circus-scene .kr-hud-balance::after{content:'';position:absolute;inset:-2px;z-index:2;border-radius:inherit;pointer-events:none;background:rgba(28,8,40,.42);-webkit-mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 var(--park-light-y,100%);mask-position:0 var(--park-light-y,100%);transition:var(--park-light-transition,none)}
+
 
 /* Owner's isolated preview test: remove only the cloud behind King Rico. */
 .park-circus-stage .park-mascot > div[style*="sym-candy.webp"]{display:none!important}
@@ -220,13 +223,13 @@
 .park-circus-stage .park-reels,.park-circus-stage .park-reel-effects{transform:translate(-.791667px,calc(var(--park-machine-drop,0px) - 67.015706808px)) scale(.95,1.047120418875);clip-path:polygon(0 283.5px,453px 283.5px,453px 667.5px,0 667.5px)}
 .park-circus-stage .park-reel-frame{height:415.59424084px}
 .park-circus-stage .park-reel-window-back{height:408.09424084px}
-.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(680.345px - var(--park-game-lift))!important}
-.park-circus-stage .park-bet-step{top:calc(712.845px - var(--park-game-lift))!important}
-.park-circus-stage .park-key-count{top:calc(832.845px - var(--park-game-lift))!important}
+.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(675.345px - var(--park-game-lift))!important}
+.park-circus-stage .park-bet-step{top:calc(707.845px - var(--park-game-lift))!important}
+.park-circus-stage .park-key-count{top:calc(827.845px - var(--park-game-lift))!important}
 /* Paper and effect bounds follow the shorter visible window; tape logic stays512. */
 .park-circus-stage :is(.park-reel-shell,.park-reel-fx-column){top:283.5px;height:384px}
 /* Paper, shading and backing share the scoring window; no leftover frame pad. */
-.park-circus-stage .park-reel-fx-column:after{top:0;bottom:0;height:auto;background:linear-gradient(#21182466 0%,#21182438 3%,#21182417 8%,transparent 18%,transparent 82%,#21182417 92%,#21182438 97%,#21182466 100%)}
+.park-circus-stage .park-reel-fx-column:after{top:0;bottom:0;height:auto;background:linear-gradient(#21182475 0%,#21182445 3%,#2118241f 8%,transparent 18%,transparent 82%,#2118241f 92%,#21182445 97%,#21182475 100%)}
 
 /* Open cabinet: paper bleeds2.5 native pixels beyond the screen.
    Only paper grows; symbol registration and inner column dividers stay fixed. */

@@ -25,7 +25,7 @@ with sync_playwright() as p:
   prize_gap=(frame['y']-prize['y']-prize['height'])/scale
   button_gap=(spin['y']-frame['y']-frame['height'])/scale
   assert abs(prize_gap+5.25)<1,prize_gap  # machine/controls lifted10; overlap covers transparent prize padding
-  assert 45<button_gap<85,button_gap  # owner red-line reference: breathing room; controls keep their positions
+  assert 40<button_gap<85,button_gap  # owner red-line reference: breathing room; controls keep their positions
   assert .65*h<spin['y']<.80*h,(h,spin)
   assert spin['y']+spin['height']<.96*h,(h,spin)
   geometry=page.evaluate("""()=>{
@@ -112,6 +112,11 @@ with sync_playwright() as p:
     for lit in [True,False]:
      page.evaluate('(v)=>new Promise(r=>__fc.setState({introLit:v,introFade:false,goldGrid:false},r))',lit)
      page.wait_for_timeout(150);paper=rect('.park-reel-shell-0')
+     wallet=page.locator('.kr-hud-balance').first
+     shade=wallet.evaluate('n=>{const s=getComputedStyle(n,"::after");return {position:s.maskPosition,transition:s.transition,pointer:s.pointerEvents};}')
+     assert shade['position']==('0px 100%' if lit else '0px 0%'),(lit,shade)
+     assert shade['pointer']=='none',shade
+     assert page.locator('.park-grid-shade').first.evaluate('n=>getComputedStyle(n).maskPosition')==shade['position'],shade
      pixels=page.evaluate("""async ({png,y})=>{const im=new Image;im.src='data:image/png;base64,'+png;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return [0,2,c.width-3,c.width-1].map(x=>[...ctx.getImageData(x,y,1,1).data].slice(0,3));}""",{'png':base64.b64encode(page.screenshot()).decode(),'y':round(paper['y']+paper['height']/2)})
      assert max(abs(a-b) for color in pixels for a,b in zip(color,pixels[1]))<=2,(height,lit,pixels)
      if lit:assert pixels[0]==[255,249,236],pixels

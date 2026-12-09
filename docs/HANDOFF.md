@@ -1,3 +1,11 @@
+## Botões um pouco acima, sombra e luz do saldo —09/12/2026
+Base8ce134a consumida (Pages confirmado). Só prévia.
+- Spin, +/− e contadores sobem juntos5 unidades nativas (~4px em390px). Vãos internos do grupo, hit targets e máquina/King/win/header preservados.
+- Gradiente de volume mantém posições0/3/8/18% e simetria; alfas das pontas66/38/17→75/45/1f (leve aumento, sem faixa ou deformar arte).
+- O renderVals já existente copia frameOff/frameOffT dos rolos para CSS vars do mostrador de saldo. Pseudo-elemento arredondado cobre aro, moeda e números, com a MESMA máscara, sentido, opacidade0,42 e transição. Sem timer novo, nova flag, filtro global ou alteração do saldo/recibos; pointer-events:none preserva interação.
+- Local: build preview e layout4 celulares/pulso/máscaras/pintura nas bordas PASS; teste compara posição da máscara do saldo à dos rolos em claro/apagado após resize700→851. Capturas bright/dim390×844 conferidas. Limite mínimo do vão dos botões ajustado45→40 para subida solicitada, demais verificações preservadas.
+- Próximo: confirmar Pages normal e dono avaliar. Main não recebe automaticamente.
+
 ## Sangria lateral pela tela, inclusive em celular baixo —09/12/2026
 Baseb54e00b consumida (Pages confirmado). Reproduzida a causa da fresta: em393×700 o fit reduz o palco453×960 pela altura; papel começava emx29,553px e pixel externo era cenárioRGB118/198/253, embora ultrapassasse o próprio palco.
 - Fortune Circus.dc.html expõe a escala real já calculada por fit em --park-view-scale. CSS, só em retrato≤600px, converte a largura da viewport nessa escala e amplia papéis externos, base e colunas de efeitos até2px além de cada borda da TELA. Recorte horizontal dos contêineres acompanha essa ampliação; recorte vertical dos3 símbolos permanece283,5..667,5. Nenhum símbolo, divisor, controle ou altura é redimensionado. Paisagem/tablet mantêm composição centrada.

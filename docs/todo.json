@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-controls-wallet-light",
+      "title": "Botões um pouco acima, sombra das pontas e luz do saldo",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "09/12: controles/contadores sobem5 unidades (~4px); sombra dos extremos levemente reforçada. Saldo inteiro usa o mesmo frameOff/frameOffT e máscara dos rolos. Layout4 celulares/estados/resize PASS; carteira e regras intactas."
+    },
+    {
       "id": "p-reel-shade-panel-fit",
       "title": "Alinhar escurecimento ao painel e melhorar volume nas extremidades",
       "status": "preview",
