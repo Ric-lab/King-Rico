@@ -21,7 +21,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "08/12: moldura só no topo/fundo; primeiro e terceiro papéis/effects expandem~2px além da tela. Sem alterar símbolos, divisórias, altura, controles ou RTP. Travas/fita e máscaras preservadas. Ajuste seguinte: fundo branco opaco até a altura total do aro e além das laterais para fechar filetes nas transparências das pontas. Conferido em4 celulares/DPR1–3. Ensaio atual: borda dourada inferior oculta, topo mantido; aguardando avaliação do dono. Revisão atual: sem aro dourado externo (inclusive superior), com sombra curta de contato; divisórias preservadas."
+      "notes": "08/12: moldura só no topo/fundo; primeiro e terceiro papéis/effects expandem~2px além da tela. Sem alterar símbolos, divisórias, altura, controles ou RTP. Travas/fita e máscaras preservadas. Ajuste seguinte: fundo branco opaco até a altura total do aro e além das laterais para fechar filetes nas transparências das pontas. Conferido em4 celulares/DPR1–3. Ensaio atual: borda dourada inferior oculta, topo mantido; aguardando avaliação do dono. Revisão atual: sem aro dourado externo (inclusive superior), com sombra curta de contato; divisórias preservadas. 09/12: corrigida sangria pela viewport/escala real em celular baixo, não mais só pelo palco. Caso393×700 reproduzia29,55px de fresta. Papel/base/efeitos/clip lateral acompanham resize; arte e alturas intactas. Teste passa a conferir pixels claros/apagados nas bordas."
     },
     {
       "id": "p-dice-gold-frame",

@@ -240,6 +240,16 @@
 /* Backing fills only the paper area, never a larger white frame behind it. */
 .park-circus-stage .park-reel-window-back{left:37.86738px;top:calc(219.5px + var(--park-machine-drop,0px));width:377.26524px;height:402.09424084px;border-radius:0;background:#fff9ec;box-shadow:0 4px 7px -2px #25180c59}
 
+/* Height-limited phones have a narrower stage. Bleed to the viewport itself,
+   not just453 native units; keep art/columns/vertical registration untouched. */
+@media(max-width:600px) and (orientation:portrait){
+ .park-circus-stage{--park-edge-gap:calc(max(0px,(100vw / var(--park-view-scale,1) - 453px) / 2) + 2px / var(--park-view-scale,1));--park-paper-left:calc((3.912715162px + var(--park-edge-gap)) / 1.1533);--park-paper-right:calc((3.913484838px + var(--park-edge-gap)) / 1.1533)}
+ .park-circus-stage :is(.park-reels,.park-reel-effects){clip-path:inset(283.5px calc(-1 * var(--park-edge-gap)) calc(100% - 667.5px))}
+ .park-circus-stage .park-reel-shell-0{left:calc(34.333px - var(--park-paper-left));width:calc(126px + var(--park-paper-left))}
+ .park-circus-stage .park-reel-shell-2{width:calc(126px + var(--park-paper-right))}
+ .park-circus-stage .park-reel-window-back{left:calc(226.5px - (226.5px + var(--park-edge-gap)) / 1.214);width:calc((453px + 2 * var(--park-edge-gap)) / 1.214)}
+}
+
 /* Red-line reference: shorter cabinet; control positions are defined above. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}
 /* Keep artwork proportions while fitting the three complete rows into the window. */

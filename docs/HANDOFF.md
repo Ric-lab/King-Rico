@@ -1,3 +1,11 @@
+## Sangria lateral pela tela, inclusive em celular baixo —09/12/2026
+Baseb54e00b consumida (Pages confirmado). Reproduzida a causa da fresta: em393×700 o fit reduz o palco453×960 pela altura; papel começava emx29,553px e pixel externo era cenárioRGB118/198/253, embora ultrapassasse o próprio palco.
+- Fortune Circus.dc.html expõe a escala real já calculada por fit em --park-view-scale. CSS, só em retrato≤600px, converte a largura da viewport nessa escala e amplia papéis externos, base e colunas de efeitos até2px além de cada borda da TELA. Recorte horizontal dos contêineres acompanha essa ampliação; recorte vertical dos3 símbolos permanece283,5..667,5. Nenhum símbolo, divisor, controle ou altura é redimensionado. Paisagem/tablet mantêm composição centrada.
+- Base segue exatamente a altura dos papéis, sem recuperar padding/quad branco, aro dourado ou alterar RTP. Ajuste responde automaticamente à mudança de altura/entrada em fullscreen através de fit, sem observer/loop novo.
+- Teste de layout inclui393×700 e valida pintura dos pixels de borda em claro/apagado, além dos retângulos. Também redimensiona a mesma página700→851 sem recarregar; fresta de cenário ou faixa branca sem escurecer deve falhar. Manter teste de pixels: bbox sozinho não detectava o clip horizontal antigo.
+- Local: build preview PASS; layout4 celulares/pulso/máscaras PASS (incluindo393×700 e pintura clara/apagada após resize700→851), encaixe5 formatos/travas PASS. Screenshot compacto conferido.
+- Próximo: confirmar Pages normal e dono conferir no celular. Só prévia neste lote.
+
 ## Remove sobra branca atrás dos rolos —09/12/2026
 Basec10185d consumida (Pages confirmado). O dono rejeitou o quadrado branco maior que os rolos: era a base que ainda guardava o padding da antiga moldura.
 - Só CSS: base top219,5/height402,09424084, left37,86738/width377,26524, exatamente na área visível dos três papéis (mesmo bleed lateral). Sem faixas brancas além deles nem asas em paisagem. Escuro/ouro voltam ao clip comum283,5..667,5 e top283,5/height384, acompanhando a nova base exata. Gradiente de volume e sombra curta preservados; nenhum aro externo retorna.

@@ -37,3 +37,5 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 08/12: após tirar moldura e ampliar fundo branco, máscaras escura/ouro não podem continuar só no retângulo antigo do papel: devem cobrir toda a base branca, inclusive padding superior/inferior. Teste compara Y/altura à base, não apenas ao papel. Reforçar sombra suave nas pontas sem voltar a deformar artes ou expor posições extras.
 
 09/12: base branca maior que os papéis foi rejeitada como quadrado atrás dos rolos. Sem aro externo, tirar todo padding herdado da moldura: base e máscaras devem terminar nos próprios papéis, inclusive nas laterais em paisagem. Preservar sombra/volume sem painel extra.
+
+09/12: importante — sangrar além do palco453 NÃO garante chegar à tela quando fit usa a altura (celular com barra do navegador). Em retrato móvel usar largura da viewport convertida pela escala real do palco e ampliar também clip horizontal/máscaras/base. Validar pixels em393×700 e após resize, em claro e apagado; preservar clip vertical e dimensões de arte.

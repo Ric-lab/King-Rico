@@ -1,12 +1,12 @@
 """Wireframe v7: joined prize plaque, aligned cabinet and reachable spin on phones."""
-import os,json
+import os,json,base64
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
 os.makedirs('work',exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
- for w,h in [(320,740),(390,844),(412,915)]:
+ for w,h in [(320,740),(390,844),(412,915),(393,700)]:
   page=b.new_page(viewport={'width':w,'height':h});errors=[];missing=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
@@ -56,8 +56,8 @@ with sync_playwright() as p:
   assert [float(v.removesuffix('px')) for v in (rim*2 if len(rim)==2 else rim)]==[10,0,10,0],rim
   for i,shell in enumerate(shells):
    r=shell.bounding_box()
-   if i==0:assert abs(r['x']-(stage['x']-2.5*scale))<.25,(stage,r)
-   elif i==2:assert abs(r['x']+r['width']-(stage['x']+stage['width']+2.5*scale))<.25,(stage,r)
+   if i==0:assert abs(r['x']+2)<.25,(stage,r)
+   elif i==2:assert abs(r['x']+r['width']-(w+2))<.25,(stage,r)
    else:assert r['x']>=frame['x']+2 and r['x']+r['width']<=frame['x']+frame['width']-2,(frame,r)
    assert r['y']>=frame['y'] and r['y']+r['height']<=frame['y']+frame['height']+1,(frame,r)
   # Shade/gold cover the whole white panel, including the former border padding.
@@ -105,6 +105,18 @@ with sync_playwright() as p:
    assert page.evaluate('KingRicoCloud.player.peaches')==stock+1
    assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1
    assert page.evaluate('KingRicoPark.state.wheel===null')
+  if w==393:
+   page.evaluate('clearTimeout(__fc._il1);clearTimeout(__fc._il2)')
+   for height in [700,851]:
+    page.set_viewport_size({'width':w,'height':height});page.wait_for_function('(h)=>__fc.state.vh===h',arg=height)
+    for lit in [True,False]:
+     page.evaluate('(v)=>new Promise(r=>__fc.setState({introLit:v,introFade:false,goldGrid:false},r))',lit)
+     page.wait_for_timeout(150);paper=rect('.park-reel-shell-0')
+     pixels=page.evaluate("""async ({png,y})=>{const im=new Image;im.src='data:image/png;base64,'+png;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return [0,2,c.width-3,c.width-1].map(x=>[...ctx.getImageData(x,y,1,1).data].slice(0,3));}""",{'png':base64.b64encode(page.screenshot()).decode(),'y':round(paper['y']+paper['height']/2)})
+     assert max(abs(a-b) for color in pixels for a,b in zip(color,pixels[1]))<=2,(height,lit,pixels)
+     if lit:assert pixels[0]==[255,249,236],pixels
+     else:assert max(pixels[0])<220,pixels
+     page.screenshot(path=f'work/preview-edge-paint-{height}-{lit}.png')
   assert not errors and not missing,(errors,missing)
   print(json.dumps({'phone':[w,h],'joinedPrize':True,'alignedDrums':True,'spinTop':round(spin['y']),'errors':errors}),flush=True)
   page.close()
