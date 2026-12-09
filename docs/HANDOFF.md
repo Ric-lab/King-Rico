@@ -1,3 +1,6 @@
+## Ajuste da regressão do voo para win fora do centro —09/12/2026
+802f690 não publicou: Pages48313390829 falhou somente em preview_motion_browser.py; demais navegadores passaram. Teste antigo esperava X central no meio do voo, antes invisível porque win também era central. Verificação agora exige pausa central nos keyframes, trajeto entre origem e alvo e chegada exata no centro real da plaqueta, inclusive movimento reduzido. Nenhum tempo, pagamento ou código da animação alterado. Regressão local preview_motion_browser.py PASS nos dois modos; demais verificações do lote802f690 passaram no CI.
+
 ## Revisão do apoio e win superior —09/12/2026
 - Dono rejeitou corpo frontal/apoio no vazio de leaning-v4. Novo candidato leaning-v5 mais de lado, mesma família de seis reações, fonte/manifesto/exportador preservados. Master canônico intacto.
 - Win volta no alto à direita (245/182,202×38 nativas), sob o braço; usa mesmo DOM/valor/driver de luz. Saldo intacto. King24 unidades à esquerda. Plaqueta vem antes do personagem no DOM para mão cobrir borda; máquina vem depois, cobrindo corpo. Evitar z-index do King acima dos rolos.

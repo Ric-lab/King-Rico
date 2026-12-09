@@ -166,7 +166,15 @@ with sync_playwright() as p:
   assert abs(x2-x1)<1,(mode,x1,x2,'Cabinet must keep its native position during the covered return')
   assert page.locator('.park-flying-bonus-disc').evaluate('e=>getComputedStyle(e).getPropertyValue("--park-result-color").trim()')==selected_color
   token=page.locator('.park-flying-multiplier').bounding_box()
-  assert token and abs(token['x']+token['width']/2-page.evaluate('innerWidth/2'))<4,(token,hub_center,'Result stays centered before landing on win')
+  # Win may be off-center: by this sample the result can already be flying to it.
+  prize=page.locator('.park-prize-value').bounding_box()
+  target=(prize['x']+prize['width']/2,prize['y']+prize['height']/2)
+  assert token and min(hub_center[0],target[0])-4<=token['x']+token['width']/2<=max(hub_center[0],target[0])+4,(token,hub_center,target)
+  flight=page.locator('.park-flying-multiplier').evaluate('''e=>{const a=e.getAnimations()[0],frames=a.effect.getKeyframes();return frames.map(f=>{const m=new DOMMatrix(f.transform);return {x:m.e+70,y:m.f+45,offset:f.offset}})}''')
+  assert abs(flight[-1]['x']-target[0])<1 and abs(flight[-1]['y']-target[1])<1,(flight[-1],target,'Result must land on the actual win plaque')
+  if mode=='no-preference':
+   hold=[f for f in flight if .38<=f['offset']<=.52]
+   assert hold and all(abs(f['x']-page.evaluate('innerWidth/2'))<1 for f in hold),('Result must hold at screen center before traveling',hold)
   assert page.locator('.park-reels').evaluate('e=>getComputedStyle(e).visibility')=='visible'
   assert page.locator('.park-key-count').evaluate_all('nodes=>nodes.every(n=>getComputedStyle(n).visibility==="visible")'),'Counters return with the cabinet'
   if mode=='reduce':assert page.locator('.park-key-count').evaluate_all('nodes=>nodes.every(n=>+getComputedStyle(n).opacity>.9)'), 'Reduced-motion return has already completed'

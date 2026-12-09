@@ -191,3 +191,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 09/12: correção explícita do dono — SALDO fica normal. A luz acompanha o mostrador de WIN, atualmente oculto enquanto ele decide nova posição. King maior(1,75), sem recorte inferior artificial; os rolos cobrem o tronco. Manter DOM do win para não quebrar crédito/animações, sem inventar outra posição.
 
 -09/12: pose leaning-v4 rejeitada: tronco frontal demais e braço sem superfície de apoio. Girar corpo de verdade e conferir contato do antebraço com a plaqueta do win no alto, fora do centro. Divisória fina entre rolos também rejeitada: só sombra ampla e suave.
+
+- Win fora do centro: regressão da roleta deve conferir pausa central NOS keyframes e chegada ao retângulo real do win. Amostrar X central em horário fixo do voo assume alvo central e falha quando a plaqueta muda de lado.
