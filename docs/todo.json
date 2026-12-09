@@ -4,14 +4,24 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
-      "id": "p-controls-wallet-light",
-      "title": "Botões um pouco acima, sombra das pontas e luz do saldo",
+      "id": "p-win-hidden-king-equal-tapes",
+      "title": "Win oculto, King maior e três fitas de mesma largura",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "09/12: controles/contadores sobem5 unidades (~4px); sombra dos extremos levemente reforçada. Saldo inteiro usa o mesmo frameOff/frameOffT e máscara dos rolos. Layout4 celulares/estados/resize PASS; carteira e regras intactas."
+      "notes": "09/12: saldo normal; win central oculto com DOM/valores preservados. King1,75 com tronco coberto pela máquina. Fitas126 nativas iguais e largura adaptativa de conjunto; contracompensação de artes evita deformação. Layout4 celulares/resize/máscaras e encaixe5 formatos PASS. Arte11×9, reações e Tony conferidos. Só prévia, posição futura do win indefinida."
+    },
+    {
+      "id": "p-controls-wallet-light",
+      "title": "Botões um pouco acima e sombras reforçadas; saldo normal",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "09/12: mantidos controles5 unidades acima e sombra reforçada. Correção do dono: máscara era para WIN, não saldo; efeito removido do saldo. Win agora oculto temporariamente enquanto define nova posição. Regras/carteira intactas."
     },
     {
       "id": "p-reel-shade-panel-fit",

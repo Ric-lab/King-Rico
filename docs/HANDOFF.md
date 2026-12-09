@@ -1,3 +1,12 @@
+## Saldo normal, King maior, win oculto e fitas iguais —09/12/2026
+Base4931b69 consumida (Pages confirmado). Correção do dono: iluminação era para o mostrador de WIN, não saldo. Pediu também ocultar win central enquanto decide posição, aumentar King e equalizar fitas.
+- Removida máscara do saldo e seu vínculo no renderVals. Mesmo driver de luz agora aponta para park-prize-block; ele fica visibility:hidden/pointer-events:none, mantendo DOM e valores usados pelos recibos/animações. Nenhum mostrador novo inventado. Tony continua com patadas/modal/valor lógico corretos; teste lê textContent do campo temporariamente oculto.
+- King: registration1,50→1,75, sem recorte inferior fixo34%; os rolos opacos, posteriores no empilhamento, escondem naturalmente o tronco. Crown/orelhas/arte/poses preservadas, saldo e anúncio continuam livres. Sombras e subida suave dos controles mantidas.
+- Três papéis, células, fitas móveis e FX com126 unidades nativas iguais. EscalaX compartilhada dos rolos passa a derivar da largura real da viewport em celular retrato; divisão em3 permanece uniforme em vez de alargar só as pontas. Centro do conjunto corrigido na translação(−0,833×scaleX), dimensões das artes compensadas por0,95/scaleX (Y0,906122449 intacto), sem deformar ou redimensionar visualmente símbolos. Divisórias/linhas seguem o mesmo espaço lógico. Base exata, sem quadro extra; âncora invisível do pulso segue largura efetiva, com0,25px de margem da viewport para captura segura.
+- A largura vw precisa sair explicitamente no renderVals para o template --park-view-width (estar só no state não basta). fit já atualiza vw/scale no resize, nenhum observer/timer novo. Paisagem/tablet mantêm escala padrão0,95 e três126 iguais.
+- Local: fontes finais build+layout4 celulares (normal/compacto, claro/apagado, resize, win oculto/saldo sem máscara, igualdade de larguras) e encaixe5 formatos/travas PASS. Normalização11×9 das artes, reações do King e roubo/Tony/replay também conferidos; CI normal revalida o conjunto final. Capturas390×844 bright/dim conferidas. Contabilidade, RTP98%, grid9 e recibos intactos.
+- Próximo: confirmar Pages e dono avaliar novo cabeçalho. Win continua sem posição aprovada; não promover à main automaticamente.
+
 ## Botões um pouco acima, sombra e luz do saldo —09/12/2026
 Base8ce134a consumida (Pages confirmado). Só prévia.
 - Spin, +/− e contadores sobem juntos5 unidades nativas (~4px em390px). Vãos internos do grupo, hit targets e máquina/King/win/header preservados.

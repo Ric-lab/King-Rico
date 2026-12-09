@@ -95,8 +95,8 @@ function bootCircus(){
   (document.querySelector('.kr-hud-row')||rails).append(shieldWallet);
   const originalVals=fc.renderVals.bind(fc);
   fc.renderVals=(...args)=>{const vals=originalVals(...args);if(fc._parkWheelVisible)vals.winAnim='none';rails.style.setProperty('--park-shade-opacity',vals.frameOff==='100%'?'0':'.28');rails.style.setProperty('--park-goal-brightness',vals.frameOff==='100%'?'1':'.82');rails.style.setProperty('--park-light-y',vals.frameOff);rails.style.setProperty('--park-light-transition',vals.frameOffT);rails.style.setProperty('--park-basket-top',(84-(fc.state.hudD||0))+'px');
-   const wallet=document.querySelector('.park-circus-scene .kr-hud-balance');
-   if(wallet){wallet.style.setProperty('--park-light-y',vals.frameOff);wallet.style.setProperty('--park-light-transition',vals.frameOffT);}
+   const prize=stage.querySelector('.park-prize-block');
+   if(prize){prize.style.setProperty('--park-light-y',vals.frameOff);prize.style.setProperty('--park-light-transition',vals.frameOffT);}
    return vals;};
   fc.renderVals();
   installMotion(fc,rails,{refresh:renderRails,showWheel});fc._parkRefresh=renderRails;

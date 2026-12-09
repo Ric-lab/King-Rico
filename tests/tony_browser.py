@@ -29,7 +29,8 @@ with sync_playwright() as p:
   assert page.locator('.kr-hud-balance.is-tony-hit').count()==1
   strikes=page.evaluate('__fc._tonyStrikes');assert strikes and len(strikes)==page.evaluate('__fc._cloudSpin.outcome.tony.dice.value'),strikes
   first_amount=page.evaluate("'−'+__fc.money(__fc._tonyStrikes[0]/100)")
-  assert page.locator('.park-prize-value').inner_text()==first_amount
+  # Win plate is temporarily hidden; its live loss value must still be correct.
+  assert page.locator('.park-prize-value').text_content().strip()==first_amount
   assert page.locator('.park-tony-loss').count()==0,'Do not add a separate loss badge over King Rico'
   assert page.locator('.park-tony-claws g').first.get_attribute('fill')=='#101018'
   veil=page.locator('.park-tony-veil').evaluate('e=>({opacity:+getComputedStyle(e).opacity,blur:getComputedStyle(e).backdropFilter,bg:getComputedStyle(e).backgroundColor,top:e.getBoundingClientRect().top,height:e.getBoundingClientRect().height,vh:innerHeight})')

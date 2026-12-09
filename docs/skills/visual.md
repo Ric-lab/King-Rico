@@ -187,3 +187,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 - 08/12: bordas douradas da mesa do dado rejeitadas por acabamento ruim: barras separadas deixavam emendas e metal sem reflexo ficava marrom. Aro contínuo chanfrado, com ambiente de reflexão leve e limites físicos preservados.
 
 09/12: saldo do Circus deve acender/apagar pela mesma frameOff/frameOffT dos rolos. Usar máscara no mostrador todo (aro/moeda/dígitos), sem filtro que altere os voos de moedas nem timers/flags independentes. Botões sobem apenas5 unidades nativas no pedido de ajuste bem pequeno.
+
+09/12: correção explícita do dono — SALDO fica normal. A luz acompanha o mostrador de WIN, atualmente oculto enquanto ele decide nova posição. King maior(1,75), sem recorte inferior artificial; os rolos cobrem o tronco. Manter DOM do win para não quebrar crédito/animações, sem inventar outra posição.

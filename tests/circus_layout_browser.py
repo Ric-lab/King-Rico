@@ -11,7 +11,7 @@ with sync_playwright() as p:
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
   page.goto(BASE+'/circus?demo=ticket');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
-  def rect(s):return page.locator(s).first.bounding_box()
+  def rect(s):return page.locator(s).first.evaluate('n=>{const {x,y,width,height}=n.getBoundingClientRect();return {x,y,width,height};}')
   prize=rect('.park-part-prize');value=rect('.park-prize-value')
   for key in ['x','y','width','height']:assert abs(prize[key]-value[key])<1,(prize,value)
   frame=rect('.park-reel-frame');spin=rect('[data-spin-btn]')
@@ -24,7 +24,8 @@ with sync_playwright() as p:
   scale=rect('.park-circus-stage')['width']/453
   prize_gap=(frame['y']-prize['y']-prize['height'])/scale
   button_gap=(spin['y']-frame['y']-frame['height'])/scale
-  assert abs(prize_gap+5.25)<1,prize_gap  # machine/controls lifted10; overlap covers transparent prize padding
+  assert not page.locator('.park-prize-block').is_visible(),'Central win display is intentionally hidden for this preview'
+  assert rect('.park-mascot [data-f=master]')['width']>170*1.6*scale,'King must use the freed header space'
   assert 40<button_gap<85,button_gap  # owner red-line reference: breathing room; controls keep their positions
   assert .65*h<spin['y']<.80*h,(h,spin)
   assert spin['y']+spin['height']<.96*h,(h,spin)
@@ -51,6 +52,8 @@ with sync_playwright() as p:
   page.screenshot(path=f'work/preview-layout-live-pulse-{w}.png')
   page.evaluate('__fc._pulse.host.getAnimations({subtree:true}).forEach(a=>a.cancel())')
   shells=page.locator('.park-reel-shell').all()
+  widths=[n.bounding_box()['width'] for n in shells]
+  assert max(widths)-min(widths)<.1,('Unequal tapes',widths)
   stage=rect('.park-circus-stage')
   rim=page.locator('.park-reel-frame').evaluate('n=>getComputedStyle(n).borderImageWidth').split()
   assert [float(v.removesuffix('px')) for v in (rim*2 if len(rim)==2 else rim)]==[10,0,10,0],rim
@@ -113,7 +116,8 @@ with sync_playwright() as p:
      page.evaluate('(v)=>new Promise(r=>__fc.setState({introLit:v,introFade:false,goldGrid:false},r))',lit)
      page.wait_for_timeout(150);paper=rect('.park-reel-shell-0')
      wallet=page.locator('.kr-hud-balance').first
-     shade=wallet.evaluate('n=>{const s=getComputedStyle(n,"::after");return {position:s.maskPosition,transition:s.transition,pointer:s.pointerEvents};}')
+     assert wallet.evaluate('n=>getComputedStyle(n,"::after").content') in ['none','normal'],'Balance must remain normally lit'
+     shade=page.locator('.park-prize-block').evaluate('n=>{const s=getComputedStyle(n,"::after");return {position:s.maskPosition,transition:s.transition,pointer:s.pointerEvents};}')
      assert shade['position']==('0px 100%' if lit else '0px 0%'),(lit,shade)
      assert shade['pointer']=='none',shade
      assert page.locator('.park-grid-shade').first.evaluate('n=>getComputedStyle(n).maskPosition')==shade['position'],shade

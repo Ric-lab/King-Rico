@@ -39,3 +39,5 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 09/12: base branca maior que os papéis foi rejeitada como quadrado atrás dos rolos. Sem aro externo, tirar todo padding herdado da moldura: base e máscaras devem terminar nos próprios papéis, inclusive nas laterais em paisagem. Preservar sombra/volume sem painel extra.
 
 09/12: importante — sangrar além do palco453 NÃO garante chegar à tela quando fit usa a altura (celular com barra do navegador). Em retrato móvel usar largura da viewport convertida pela escala real do palco e ampliar também clip horizontal/máscaras/base. Validar pixels em393×700 e após resize, em claro e apagado; preservar clip vertical e dimensões de arte.
+
+09/12: fitas laterais alargadas isoladamente foram rejeitadas. Três papéis/células/fitas/FX têm126 unidades iguais; largura total adaptável via escalaX do conjunto, com compensação0,95/scaleX nas artes. Não esticar símbolos. vw deve ser retornado por renderVals para alimentar --park-view-width; não basta existir em state.

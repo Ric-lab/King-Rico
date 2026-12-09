@@ -1,7 +1,7 @@
 /* Circus v7. Layout coordinates stay native453x802. Button silhouette is traced
    from guidelines/references/coin-master/spin-button.mp4; three separate assets. */
 .park-circus-scene{overflow:clip!important}
-.park-circus-stage{--park-hero-drop:7px;--park-game-lift:10px;--park-ad-drop:30px}
+.park-circus-stage{--park-hero-drop:7px;--park-game-lift:10px;--park-ad-drop:30px;--park-reel-x:.95;--park-art-x:calc(.95 / var(--park-reel-x))}
 .park-cabinet-body{position:absolute;inset:0;transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.08);transform-origin:226.5px 267.5px;pointer-events:none}
 .park-prize-block{position:absolute;left:117.833px;top:calc(158px + var(--park-hero-drop));width:220px;height:56px;z-index:4;pointer-events:none}
 .park-prize-block>.park-part-prize,.park-circus-stage .park-prize-block>.park-prize-value[class]{left:0!important;top:0!important;width:100%!important;height:100%!important;box-sizing:border-box;margin:0!important;transform:none!important}
@@ -145,15 +145,16 @@
 .park-pay-wheel{--pay-resource:url('/assets/wheel/wheel-symbol-v1.webp')}
 .park-pay-shield{--pay-resource:url('/assets/symbols/shield-defense-rainbow-gold-v1.webp')}
 
-/* Approved violet-v3 actor: fixed scene registration, independent inner motion.
-   The win plate masks his lower body; never hide drawn poses with a still. */
-.park-circus-stage .park-mascot [data-k="registration"]{transform:translateY(-20px) scale(1.50);transform-origin:50% 0;clip-path:inset(0 0 34% 0)}
+/* Win location is undecided: keep its live DOM/receipts, hide the central plate.
+   A larger actor fills the header; the actual reels mask his lower body. */
+.park-circus-stage .park-prize-block{visibility:hidden;pointer-events:none}
+.park-circus-stage .park-mascot [data-k="registration"]{transform:translateY(-20px) scale(1.75);transform-origin:50% 0;clip-path:none}
 
 /* Slim Circus wallet: leave the enlarged King's crown clear, full-size digits. */
 .park-circus-scene .kr-hud-row .kr-hud-balance{left:8px!important;height:32.5px!important;padding:0 8px 0 33px;border-radius:17px!important}
 .park-circus-scene .kr-hud-row .kr-hud-balance::before{width:28.5px;height:28.5px}
-/* Same reveal mask/timing as the reels; covers plate, coin and digits together. */
-.park-circus-scene .kr-hud-balance::after{content:'';position:absolute;inset:-2px;z-index:2;border-radius:inherit;pointer-events:none;background:rgba(28,8,40,.42);-webkit-mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 var(--park-light-y,100%);mask-position:0 var(--park-light-y,100%);transition:var(--park-light-transition,none)}
+/* The win plate, currently hidden, follows the reel light; balance stays normal. */
+.park-circus-stage .park-prize-block::after{content:'';position:absolute;inset:0;z-index:2;border-radius:17px;pointer-events:none;background:rgba(28,8,40,.42);-webkit-mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 var(--park-light-y,100%);mask-position:0 var(--park-light-y,100%);transition:var(--park-light-transition,none)}
 
 
 /* Owner's isolated preview test: remove only the cloud behind King Rico. */
@@ -220,7 +221,7 @@
 
 /* Three complete scoring rows fill the window; no outer symbol previews. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,1.11)}
-.park-circus-stage .park-reels,.park-circus-stage .park-reel-effects{transform:translate(-.791667px,calc(var(--park-machine-drop,0px) - 67.015706808px)) scale(.95,1.047120418875);clip-path:polygon(0 283.5px,453px 283.5px,453px 667.5px,0 667.5px)}
+.park-circus-stage .park-reels,.park-circus-stage .park-reel-effects{transform:translate(calc(-.833px * var(--park-reel-x)),calc(var(--park-machine-drop,0px) - 67.015706808px)) scale(var(--park-reel-x),1.047120418875);clip-path:polygon(0 283.5px,453px 283.5px,453px 667.5px,0 667.5px)}
 .park-circus-stage .park-reel-frame{height:415.59424084px}
 .park-circus-stage .park-reel-window-back{height:408.09424084px}
 .park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(675.345px - var(--park-game-lift))!important}
@@ -231,33 +232,28 @@
 /* Paper, shading and backing share the scoring window; no leftover frame pad. */
 .park-circus-stage .park-reel-fx-column:after{top:0;bottom:0;height:auto;background:linear-gradient(#21182475 0%,#21182445 3%,#2118241f 8%,transparent 18%,transparent 82%,#2118241f 92%,#21182445 97%,#21182475 100%)}
 
-/* Open cabinet: paper bleeds2.5 native pixels beyond the screen.
-   Only paper grows; symbol registration and inner column dividers stay fixed. */
+/* All three tapes keep126 native units; their shared horizontal scale fills mobile. */
 /* Keep the invisible frame as the pulse anchor, with no painted gold border. */
-.park-circus-stage .park-reel-frame{border-image-source:none;border-image-width:10px 0;border-image-outset:0 3px;clip-path:none}
-.park-circus-stage .park-reel-shell-0{left:28.77px;width:131.563px}
+.park-circus-stage .park-reel-frame{left:calc(226.5px - (386px * var(--park-reel-x) - 4.5px / var(--park-view-scale,1) / 1.214) / 2);top:calc(219.5px + var(--park-machine-drop,0px));width:calc(386px * var(--park-reel-x) - 4.5px / var(--park-view-scale,1) / 1.214);height:402.09424084px;box-sizing:border-box;border-image-source:none;border-image-width:10px 0;border-image-outset:0 3px;clip-path:none}
+.park-circus-stage .park-reel-shell-0{left:34.333px;width:126px}
 .park-circus-stage .park-reel-shell.park-reel-shell-0{box-shadow:inset -2px 0 3px #66411e17}
-.park-circus-stage .park-reel-shell-2{width:131.561px}
+.park-circus-stage .park-reel-shell-2{width:126px}
 .park-circus-stage .park-reel-shell.park-reel-shell-2{box-shadow:inset 2px 0 3px #66411e17}
 
 /* Backing fills only the paper area, never a larger white frame behind it. */
-.park-circus-stage .park-reel-window-back{left:37.86738px;top:calc(219.5px + var(--park-machine-drop,0px));width:377.26524px;height:402.09424084px;border-radius:0;background:#fff9ec;box-shadow:0 4px 7px -2px #25180c59}
+.park-circus-stage .park-reel-window-back{left:calc(226.5px - 193px * var(--park-reel-x));top:calc(219.5px + var(--park-machine-drop,0px));width:calc(386px * var(--park-reel-x));height:402.09424084px;border-radius:0;background:#fff9ec;box-shadow:0 4px 7px -2px #25180c59}
 
-/* Height-limited phones have a narrower stage. Bleed to the viewport itself,
-   not just453 native units; keep art/columns/vertical registration untouched. */
+/* Fill the viewport with three equal tapes, including height-limited phones.
+   Counter-scale artwork so changing tape width never distorts a symbol. */
 @media(max-width:600px) and (orientation:portrait){
- .park-circus-stage{--park-edge-gap:calc(max(0px,(100vw / var(--park-view-scale,1) - 453px) / 2) + 2px / var(--park-view-scale,1));--park-paper-left:calc((3.912715162px + var(--park-edge-gap)) / 1.1533);--park-paper-right:calc((3.913484838px + var(--park-edge-gap)) / 1.1533)}
- .park-circus-stage :is(.park-reels,.park-reel-effects){clip-path:inset(283.5px calc(-1 * var(--park-edge-gap)) calc(100% - 667.5px))}
- .park-circus-stage .park-reel-shell-0{left:calc(34.333px - var(--park-paper-left));width:calc(126px + var(--park-paper-left))}
- .park-circus-stage .park-reel-shell-2{width:calc(126px + var(--park-paper-right))}
- .park-circus-stage .park-reel-window-back{left:calc(226.5px - (226.5px + var(--park-edge-gap)) / 1.214);width:calc((453px + 2 * var(--park-edge-gap)) / 1.214)}
+ .park-circus-stage{--park-reel-x:calc((var(--park-view-width,453) + 4) / var(--park-view-scale,1) / 468.604)}
 }
 
 /* Red-line reference: shorter cabinet; control positions are defined above. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}
 /* Keep artwork proportions while fitting the three complete rows into the window. */
 .park-circus-stage .park-reels :is([data-sym],.park-tape-symbol,.park-edge-symbol),
-.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:1 .906122449!important;transform-origin:50% 50%!important}
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:var(--park-art-x) .906122449!important;transform-origin:50% 50%!important}
 
 /* Discard the rejected five-position presentation, including its dark bands. */
 .park-circus-stage .park-reel-edge{display:none!important}
