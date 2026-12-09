@@ -1,3 +1,6 @@
+## Revisão D do win na nuvem —09/12/2026
+Dono rejeitou C por nuvem/texto malfeitos. Nova silhueta assimétrica de cenário, PRÊMIO pequeno e número sólido maior/escuro, sem efeito vazado. Fonte/CSS/captura em art-source/king-rico/header-study-2026-12-09/D-cloud-v2.* e win-cloud-v2.png. Uma geração, captura real390×844 com valor longo, console sem erro. Não publicado; segue estudo de composição, não novo layout aprovado.
+
 ## Opção C: win dentro de nuvem —09/12/2026
 Dono pediu opção no céu, nuvem mais cheia/redonda/limpa. Novo PNG transparente e CSS de estudo em art-source/king-rico/header-study-2026-12-09/C-cloud.*, win-cloud.png. Composição A sem King, valor violeta dentro da nuvem, sem ouro. Captura real390×844, valor16.832.051,74 e console conferidos. Só estudo local; Preview publicada continua f09949e. Fonte/PNG preservados para Claude/Gemini; sem nova implantação/testes extensos.
 
