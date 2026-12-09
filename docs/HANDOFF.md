@@ -1,3 +1,6 @@
+## Estudo E: reduzir vazio inferior —09/12/2026
+Feedback do dono: sobra espaço abaixo no estudo da nuvem D. E-cloud-taller.css/png em art-source/king-rico/header-study-2026-12-09: rolos mais altos, controles abaixo, símbolos contracompensados para não deformar. Nuve/valor preservados. Captura real390×844 e limites dos contadores393×700 conferidos; sem build/suíte repetida. Ainda estudo local, NÃO Preview atualizada; antes de publicar integrar override à geometria e conferir pulso/giro/retorno.
+
 ## Revisão D do win na nuvem —09/12/2026
 Dono rejeitou C por nuvem/texto malfeitos. Nova silhueta assimétrica de cenário, PRÊMIO pequeno e número sólido maior/escuro, sem efeito vazado. Fonte/CSS/captura em art-source/king-rico/header-study-2026-12-09/D-cloud-v2.* e win-cloud-v2.png. Uma geração, captura real390×844 com valor longo, console sem erro. Não publicado; segue estudo de composição, não novo layout aprovado.
 

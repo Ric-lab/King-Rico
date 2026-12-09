@@ -13,3 +13,6 @@ Pedido posterior do dono: nuvem cheia, redonda, limpa de detalhes, coerente com 
 
 ## D — Nuvem de cenário e hierarquia do prêmio
 C rejeitada como malfeita (nuvem/texto). D usa silhueta assimétrica, menos repetição de gomos, centro com volume limpo; nova geração transparente, custo não informado. PNG original sem retoque em win-cloud-v2.png. Texto: PRÊMIO discreto azul acinzentado, valor30px da própria fonte do jogo, peso900, dourado escuro sólido para contraste. Tentativa local de texto com gradiente/stroke ficou vazada e foi descartada. Sem relevo ou contorno grosso. Grupo sobe46 unidades (lift56) para acomodar nuvem mais alta sem encostar no HUD. Estudo não publicado/aprovado. Captura real390×844 com valor longo e console conferidos. Servir PNG em /study-win-cloud-v2.png para reproduzir CSS D.
+
+## E — Aproveitar espaço inferior
+Dono apontou gramado vazio no estudo D. E mantém a nuvem, aumenta escalaY do gabinete0,98→1,20, reposiciona o gabinete e desce controles84 unidades nativas em relação a D. Três linhas iguais; artes compensadas emY0,74 para preservar tamanho/proporção, sem esticar símbolos. Captura real390×844; contadores cabem também em393×700, sem erros de console. Só proposta local, sem publicar; se aprovado integrar geometria/máscaras/pulso e conferir giro real antes de implantar.

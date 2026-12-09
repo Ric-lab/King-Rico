@@ -1,0 +1,15 @@
+/* Study: irregular scenery cloud, quiet label and a clear prize hierarchy. */
+.park-circus-stage{--park-game-lift:56px}
+.park-circus-stage .park-mascot{visibility:hidden}
+.park-circus-stage .park-prize-block{left:76.5px;top:65px;width:300px;height:106px}
+.park-circus-stage .park-prize-block>.park-part-prize{background-image:url('/study-win-cloud-v2.png');background-size:contain;background-position:center;background-repeat:no-repeat}
+.park-circus-stage .park-prize-block>.park-prize-value[class]{padding:35px 21px 0}
+.park-circus-stage .park-prize-value::before{content:'PRÊMIO';position:absolute;top:38px;left:0;width:100%;text-align:center;font-size:11px;font-weight:800;letter-spacing:2px;color:#647d98;line-height:1}
+.park-circus-stage .park-prize-value>span{font-size:30px!important;font-weight:900!important;letter-spacing:0!important;color:#9d5e16!important;-webkit-text-fill-color:#9d5e16;-webkit-text-stroke:0;text-shadow:0 1px #fff!important;animation:none!important}
+.park-circus-stage .park-prize-block::after{display:none}
+/* Spend the freed lower space on the reels while preserving their top anchor. */
+.park-circus-stage{--park-game-lift:-28px}
+.park-circus-stage .park-cabinet-body{transform:translateY(-99.19px) scale(1.214,1.20)}
+/* Keep the symbols themselves at the existing optical height. */
+.park-circus-stage .park-reels [data-reel-symbol],
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:var(--park-art-x) .74!important}
