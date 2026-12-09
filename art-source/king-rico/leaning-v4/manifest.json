@@ -1,0 +1,26 @@
+{
+  "reference": "assets/king-rico/violet-v3/master.webp",
+  "status": "new owner-requested three-quarter leaning pose, preview candidate",
+  "source": "art-source/king-rico/leaning-v4/reactions.png",
+  "method": "image generation from approved reference; fixed512px cell export, no recoloring",
+  "names": [
+    "master",
+    "blink",
+    "wink",
+    "look",
+    "happy",
+    "sad"
+  ],
+  "supportLineY": 310,
+  "standingCelebrations": "existing violet-v3 surprise/jump/landing/pilot frames preserved",
+  "sha256": {
+    "assets/king-rico/violet-v3/master.webp": "b2ac9705894568e755f397246824be9409af3398068082bd435e187dd655085e",
+    "art-source/king-rico/leaning-v4/reactions.png": "8ea29a9aa1e9d9db168fad8110037cc8bc312b6e529d59dc373971129fed90e6",
+    "assets/king-rico/leaning-v4/blink.webp": "505fa0c89c45404630451473948c329c8e7aff4be3d3fcec1e8f65786abfe319",
+    "assets/king-rico/leaning-v4/happy.webp": "15101ef33947f020d1f253a0c27e52a36a4e9c3d5708807ee7faa9e2242eaf7e",
+    "assets/king-rico/leaning-v4/look.webp": "8e24789e6c8d2c720c2aefba417a8532c1055d25fd5cd4030e625bd19a0deff2",
+    "assets/king-rico/leaning-v4/master.webp": "e8788c68afe71b9e38991869a047b304082106f6167f9cce89832494b5a10699",
+    "assets/king-rico/leaning-v4/sad.webp": "69b4c6ef11bddc9629510f032aeaeb1944ee2a83530170fe22111a6517d4011f",
+    "assets/king-rico/leaning-v4/wink.webp": "432781f7287e619e6ab2b8c805d747df1d8b8b01c4c2b17b1929beeb8fc9cb30"
+  }
+}

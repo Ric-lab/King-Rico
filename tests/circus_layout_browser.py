@@ -47,12 +47,13 @@ with sync_playwright() as p:
   assert geometry['rebuilt'],geometry
   for k in ['x','y','width','height']:assert abs(geometry['frame'][k]-geometry['expected'][k])<.1,geometry
   for got,want in zip(geometry['glow'],[geometry['frame']['width'],geometry['frame']['height']]):assert abs(got-want)<.1,geometry
-  assert abs(geometry['heroTop']+7)<.1 and abs(geometry['prizeTop']-165)<.1,geometry
+  assert abs(geometry['heroTop']+1)<.1 and abs(geometry['prizeTop']-171)<.1,geometry
   assert abs(geometry['adTop']-geometry['adExpected'])<.1,geometry
   page.screenshot(path=f'work/preview-layout-live-pulse-{w}.png')
   page.evaluate('__fc._pulse.host.getAnimations({subtree:true}).forEach(a=>a.cancel())')
   shells=page.locator('.park-reel-shell').all()
   widths=[n.bounding_box()['width'] for n in shells]
+  assert all(n.evaluate('e=>getComputedStyle(e).boxShadow')=='none' for n in shells),'All paper faces need identical lighting'
   assert max(widths)-min(widths)<.1,('Unequal tapes',widths)
   stage=rect('.park-circus-stage')
   rim=page.locator('.park-reel-frame').evaluate('n=>getComputedStyle(n).borderImageWidth').split()

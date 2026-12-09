@@ -9,10 +9,13 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  page=b.new_page(viewport={'width':390,'height':844});errors=[];missing=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.on('response',lambda r:missing.append(r.url) if r.status>=400 and '/violet-v3/' in r.url else None)
+ page.on('response',lambda r:missing.append(r.url) if r.status>=400 and any(f'/{family}/' in r.url for family in ['violet-v3','leaning-v4']) else None)
  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")')
  collect_daily(page)
  actor=page.locator('[data-king-player="violet-v3"]')
+ assert actor.get_attribute('data-king-posture')=='leaning-v4'
+ for pose in ['master','blink','wink','look','happy','sad']:
+  assert '/leaning-v4/' in actor.locator(f'[data-f={pose}]').get_attribute('src')
  page.wait_for_function('Array.from(document.querySelectorAll("[data-king-player] img")).every(i=>i.complete&&i.naturalWidth)')
  page.evaluate('__fc.kingSet("idle")')
  actor.locator('[data-f="master"]').wait_for(state='visible')

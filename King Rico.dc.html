@@ -11,15 +11,15 @@
 <style>html, body { margin: 0; background: #1d0733; font-family: 'Baloo 2', system-ui, sans-serif; } a { color: #ffd257; } a:hover { color: #fff1b8; }</style>
 </helmet>
 <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;">
-  <div ref="{{ rStage }}" data-king-player="violet-v3" style="position:relative;width:100%;max-width:{{ size }};aspect-ratio:1;flex:0 0 auto;margin-top:15%;">
+  <div ref="{{ rStage }}" data-king-player="violet-v3" data-king-posture="{{ posture }}" style="position:relative;width:100%;max-width:{{ size }};aspect-ratio:1;flex:0 0 auto;margin-top:15%;">
     <div data-k="registration" style="position:absolute;inset:0;">
       <div data-k="body" style="position:absolute;inset:0;transform-origin:50% 75%;will-change:transform;">
-      <img data-f="master" src="assets/king-rico/violet-v3/master.webp" alt="King Rico" style="position:absolute;inset:0;width:100%;height:100%;opacity:1;">
-      <img data-f="blink" src="assets/king-rico/violet-v3/blink.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="wink" src="assets/king-rico/violet-v3/wink.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="look" src="assets/king-rico/violet-v3/look.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="happy" src="assets/king-rico/violet-v3/happy.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="sad" src="assets/king-rico/violet-v3/sad.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="master" src="{{ masterSrc }}" alt="King Rico" style="position:absolute;inset:0;width:100%;height:100%;opacity:1;">
+      <img data-f="blink" src="{{ blinkSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="wink" src="{{ winkSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="look" src="{{ lookSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="happy" src="{{ happySrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="sad" src="{{ sadSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
       <img data-f="surprised" src="assets/king-rico/violet-v3/surprised.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
       <img data-f="crouch2" src="assets/king-rico/violet-v3/crouch2.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
       <img data-f="cheerRise" src="assets/king-rico/violet-v3/cheerRise.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
@@ -126,7 +126,9 @@ class Component extends DCLogic {
     stage.dataset.kingReaction=m; stage.dataset.kingPose=this._cur || 'master';
   }
   renderVals() {
-    return { rStage:this.rStage, size:(this.props.size ?? 520)+'px', demo:this.props.demo ?? true,
+    const posture=this.props.posture==='leaning-v4'?'leaning-v4':'violet-v3';
+    const sources=Object.fromEntries(['master','blink','wink','look','happy','sad'].map(f=>[f+'Src','assets/king-rico/'+posture+'/'+f+'.webp']));
+    return { ...sources,posture,rStage:this.rStage, size:(this.props.size ?? 520)+'px', demo:this.props.demo ?? true,
       moods:MOODS.map(([k,label])=>({label,bg:k===this.mood()?'#ffd257':'#4fd97a',go:()=>this.play(k)})) };
   }
 }

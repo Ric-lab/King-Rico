@@ -1,3 +1,11 @@
+## King apoiado e fitas com sombras iguais — 09/12/2026
+Somente prévia. Base4766112 já publicada; main intacta.
+- Removidas divisórias douradas e sombras internas assimétricas. Três papéis126 iguais mantidos; separação agora é sombra suave nos dois vãos4px. Gradientes superior/inferior e contato inferior reforçados, sem alterar símbolos ou grade9.
+- Novo derivado leaning-v4: King em três quartos, braço direito da imagem apoiado na máquina; escala1,85 e bloco6 unidades abaixo. Saldo/anúncio livres; win central permanece oculto.
+- Seis expressões512px (master/blink/wink/look/happy/sad) empacotadas da mesma folha; API e tempos de reação preservados. Surpresa/salto/pouso/piloto reutilizam violeta-v3 em pé. Prop posture seleciona o derivado só no herói; referência aprovada não é substituída.
+- Fonte, manifesto com hashes e exportador em art-source/king-rico/leaning-v4 e scripts/characters/export-king-rico-leaning-v4.py. Geração é candidata à avaliação do dono, não garantia de identidade por prompt.
+- Captura390×844 conferida: mão toca topo, sem sobrepor HUD; base/papel alinhados também em paisagem. Build e9 testes Node PASS; layout4 celulares, reações, encaixe5 formatos e símbolos11×9 PASS.
+
 ## Complemento do cabeçalho/fitas: recorte das travas —09/12/2026
 75d4510 NÃO publicou: Pages48213179415 falhou só em reel_fit_browser.py (diferença1,035 nos pixels da célula travada320×740); demais24 navegadores PASS. Não promover esse checkpoint isolado.
 - reel-tape.js aplica o mesmo clip de regiões parciais também à superfície que recebe o blur, além do host. Evita composição da fita filtrada invadindo linhas retidas em renderizadores Chrome.

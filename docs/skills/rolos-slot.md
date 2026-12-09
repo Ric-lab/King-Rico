@@ -43,3 +43,5 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 09/12: fitas laterais alargadas isoladamente foram rejeitadas. Três papéis/células/fitas/FX têm126 unidades iguais; largura total adaptável via escalaX do conjunto, com compensação0,95/scaleX nas artes. Não esticar símbolos. vw deve ser retornado por renderVals para alimentar --park-view-width; não basta existir em state.
 
 09/12: com primeira célula2px fora da tela, captura de trava usa clips fixos da viewport (sem scrollIntoView de locator). Recorte parcial também na superfície filtrada além do host; guardar comparação de pixels com limite0,1. Não desativar a regressão de blur sobre linhas travadas.
+
+09/12: igualdade geométrica não basta se a fita central tem inset em ambos os lados e as laterais só em um. Remover insets assimétricos; usar apenas sombra nos vãos4px em160,333/290,333. Não alargar as laterais novamente. Gradiente vertical comum ancora as três faces sem linhas douradas.

@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-king-leaning-shadow-tapes",
+      "title": "King apoiado e fitas sem divisórias douradas",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "09/12: três fitas126 com iluminação igual, vãos só com sombra, volume superior/inferior reforçado. King em três quartos apoiado, maior1,85 e6px abaixo; seis expressões preservam reações. Só prévia; novo derivado aguarda avaliação."
+    },
+    {
       "id": "p-win-hidden-king-equal-tapes",
       "title": "Win oculto, King maior e três fitas de mesma largura",
       "status": "preview",
