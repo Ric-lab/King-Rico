@@ -1,3 +1,6 @@
+## Estudo H: tirar direita e sobras, esquerda mais fora —09/12/2026
+Pedido do dono atendido no estudo H-cloud-cleanup.css/png. Céu original editado uma vez para remover direita/antiga esquerda; aplicação somente sobre céu com máscara, preservando cenário inferior original. Camada de nuvens G reaproveitada: esquerda40 unidades fora, centro fixo separado por máscara suave (clip duro cortava sua borda e foi descartado). Restinho acima da slot removido. Captura real390×844 e limites393×700 conferidos, sem erros. Não publicado; Preview continua f09949e.
+
 ## Estudo G: nuvens integradas ao cenário —09/12/2026
 Dono pediu remover PRÊMIO e fazer nuvens esquerda/central acompanhando a direita existente. G-scenery-clouds.css/png e sky-clouds-left-center.png em art-source/king-rico/header-study-2026-12-09. Um derivado transparente referenciado no fundo circus-garden-lawn-v2; fundo/direita preservados, valor real em DOM sem rótulo. Rolos/controles F intactos. Capturas/console e contadores2 celulares conferidos. NÃO publicado; segue estudo local.
 
