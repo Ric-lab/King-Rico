@@ -225,10 +225,7 @@
 .park-circus-stage .park-key-count{top:calc(832.845px - var(--park-game-lift))!important}
 /* Paper and effect bounds follow the shorter visible window; tape logic stays512. */
 .park-circus-stage :is(.park-reel-shell,.park-reel-fx-column){top:283.5px;height:384px}
-/* Effects cover the full opaque panel, including its former frame padding.
-   Artwork/tape clips remain on the three scoring rows. */
-.park-circus-stage .park-reel-effects{clip-path:polygon(0 277.77px,453px 277.77px,453px 674.6625px,0 674.6625px)}
-.park-circus-stage .park-reel-fx-column{top:277.77px;height:396.8925px}
+/* Paper, shading and backing share the scoring window; no leftover frame pad. */
 .park-circus-stage .park-reel-fx-column:after{top:0;bottom:0;height:auto;background:linear-gradient(#21182466 0%,#21182438 3%,#21182417 8%,transparent 18%,transparent 82%,#21182417 92%,#21182438 97%,#21182466 100%)}
 
 /* Open cabinet: paper bleeds2.5 native pixels beyond the screen.
@@ -240,8 +237,8 @@
 .park-circus-stage .park-reel-shell-2{width:131.561px}
 .park-circus-stage .park-reel-shell.park-reel-shell-2{box-shadow:inset 2px 0 3px #66411e17}
 
-/* Opaque backing also covers the raster lip's transparent corner pixels. */
-.park-circus-stage .park-reel-window-back{left:30px;top:calc(213.5px + var(--park-machine-drop,0px));width:393px;height:415.59424084px;border-radius:0;background:#fff9ec;box-shadow:0 4px 7px -2px #25180c59}
+/* Backing fills only the paper area, never a larger white frame behind it. */
+.park-circus-stage .park-reel-window-back{left:37.86738px;top:calc(219.5px + var(--park-machine-drop,0px));width:377.26524px;height:402.09424084px;border-radius:0;background:#fff9ec;box-shadow:0 4px 7px -2px #25180c59}
 
 /* Red-line reference: shorter cabinet; control positions are defined above. */
 .park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,.98)}

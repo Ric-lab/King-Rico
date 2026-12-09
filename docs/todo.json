@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-09",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
@@ -11,7 +11,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "08/12: escuro/ouro acompanham toda a base branca, eliminando faixas descobertas de cima/baixo. Gradiente das pontas mais profundo e gradual, sem deformar símbolos. Layout3 celulares/pulso/máscaras e encaixe5 formatos/travas PASS. Só prévia."
+      "notes": "08/12: escuro/ouro acompanham toda a base branca, eliminando faixas descobertas de cima/baixo. Gradiente das pontas mais profundo e gradual, sem deformar símbolos. Layout3 celulares/pulso/máscaras e encaixe5 formatos/travas PASS. Só prévia. 09/12: removido padding herdado da moldura; base e máscaras agora coincidem com os papéis. Não há quadrado branco atrás nem asas em paisagem. Volume preservado."
     },
     {
       "id": "p-reel-open-sides",

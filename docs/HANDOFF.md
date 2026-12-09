@@ -1,3 +1,9 @@
+## Remove sobra branca atrás dos rolos —09/12/2026
+Basec10185d consumida (Pages confirmado). O dono rejeitou o quadrado branco maior que os rolos: era a base que ainda guardava o padding da antiga moldura.
+- Só CSS: base top219,5/height402,09424084, left37,86738/width377,26524, exatamente na área visível dos três papéis (mesmo bleed lateral). Sem faixas brancas além deles nem asas em paisagem. Escuro/ouro voltam ao clip comum283,5..667,5 e top283,5/height384, acompanhando a nova base exata. Gradiente de volume e sombra curta preservados; nenhum aro externo retorna.
+- Local: build preview PASS; layout3 celulares/pulso/máscaras PASS; comparação de retângulos base/papéis em390×844 e844×390 (erro<0,02px), capturas bright/dim conferidas. Sem mudar arte, registro dos9 símbolos, altura útil dos rolos, controles, giro ou RTP.
+- Próximo: publicar prévia pelo caminho CSS e dono conferir. Main intacta nesta iteração.
+
 ## Escurecimento alinhado e volume nas pontas —08/12/2026
 Basef064921 consumida (Pages confirmado). Dono apontou máscara de escurecimento deslocada e pediu melhorar volume no alto/baixo.
 - CSS: efeitos passam a cobrir a base branca inteira, antes seguiam só o papel e deixavam faixas claras de6/7,5 unidades nativas. Clip de park-reel-effects277,77..674,6625; fx-column top277,77/height396,8925. Com scaleY1,047120418875 + translação/origem existentes, corresponde exatamente à base top213,5/height415,59424084. Máscaras de escuro e ouro e sombra contínua acompanham essa área.
