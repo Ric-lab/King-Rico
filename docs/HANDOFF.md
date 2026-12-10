@@ -28,10 +28,14 @@ validam trio/centro/banco/sem15; singleton/crédito falso/controle rejeitados.
 Validação da feature só no ledger da operação vinculada para respeitar teto1000
 expressões do Spark, mantendo tamanho9/símbolo/grade/pagamento exatos. Não
 relaxar regras nem alterar termos legados. Testes de bônus/replay8direções e
-v6tenth passaram; suíte final de regras/publicação ainda em andamento.
+v6tenth passaram; suíte final de regras104/104 PASS. Navegadores saldo/trinca,
+layout4 celulares, reações, rolos, v6, especiais e transição da roleta PASS.
+Publicado268b2a8: Pages48571132843 concluído com build/deploy SUCCESS;
+bateria completa de navegadores, subdiretório e checagem HTTP do Pages PASS.
 
-Publicação: confirmar novo run Pages antes de anunciar o link. Painel em preview,
-com tarefa por etapa. Mesma URL única; sem[skip ci] no commit de publicação.
+Publicação confirmada em https://ric-lab.github.io/King-Rico/Preview . Painel em
+preview, com tarefa por etapa e commit268b2a8. Main não alterada. Este checkpoint
+posterior só registra a confirmação; não é outra publicação do jogo.
 
 ## Placa mais alta, conjunto maior e piscadas —10/12/2026
 Basefaeabbc publicada. Dono pediu placa menos estreita na altura, conjunto um pouco maior e King piscando enquanto segura.

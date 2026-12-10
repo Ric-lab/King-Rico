@@ -9,7 +9,7 @@
       "status": "preview",
       "category": "Economia & Regras",
       "agent": "Codex",
-      "commit": "",
+      "commit": "268b2a8",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "V8:1 crédito por trinca,1 animação/voo/som; controle retirado.7M giros fixos97,994%,4M estresse97,960–98,423%, sem alterar pagamentos. Main intacta."
     },
@@ -19,7 +19,7 @@
       "status": "preview",
       "category": "Infra",
       "agent": "Codex",
-      "commit": "",
+      "commit": "268b2a8",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "Saldo de teste no seletor;1.000/100.000, HUD, persistência e replay conferidos; só carteira local."
     },
@@ -29,7 +29,7 @@
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "",
+      "commit": "268b2a8",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "King anterior reativo sempre presente, nuvens independentes e sem fragmento solto; layout em4 celulares e reações conferidos."
     },
