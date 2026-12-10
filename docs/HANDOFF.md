@@ -1,3 +1,11 @@
+## Contato da placa e tromba livre —10/12/2026
+Ajuste posterior ao268b2a8, só CSS: King sobe8 unidades nativas (top30→22),
+placa inteira desce6 por translate, preservando altura48, texto e alvo do prêmio.
+Borda dourada visível encosta no papel da máquina com pequena sobreposição,
+sem faixa azul; referência é o papel visível, não só a moldura invisível.
+Capturas390×844,320×740 e393×700 conferidas, tromba liberada. Nuvens,
+reações, rolos e economia intactos. Publicação desta correção: confirmar Pages.
+
 ## King permanente, saldo de teste e roleta em trinca —10/12/2026
 Base5b686f8 publicada. Pedido do dono: retirar apresentador que sobe/desce,
 restaurar King reativo, nuvens permanentes/sem fragmento, saldo editável no

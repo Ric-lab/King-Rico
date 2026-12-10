@@ -1,3 +1,5 @@
+> **Contato da placa10/12:** King8 unidades mais alto (top22); placa com deslocamento óptico+6, base dourada tocando o papel visível da máquina, tromba livre. Placa240×48 e fonte preservadas. Só prévia.
+
 > **Prévia10/12 — King permanente + roletas em trinca (`slotVersion:8`):** restaurado King `violet-v3` com piscadas, olhar para o giro, reações e avião, sempre visível. Placa fina `prize-v2` fixa encostada na máquina; nuvem central independente e recorte do vestígio à direita da nuvem esquerda. Retirado apresentador que subia/descia.
 >
 > Seletor ⚙ → 🎯 agora tem **Saldo de teste / APLICAR SALDO**, aceita1.000 e100.000, persiste no navegador e atualiza a carteira/mostrador juntos. Bloqueado durante rodada pendente; não existe esse comando na carteira oficial.

@@ -7,6 +7,7 @@
 5. Contraste e legibilidade para idosos acima de efeito.
 
 Rejeitado:
+-10/12: placa aparentemente encostada só pelo retângulo DOM, mas com faixa de céu sob a arte; conferir a borda dourada visível contra o papel e manter a tromba livre.
 -10/12: King como apresentador que sobe/desce e remove nuvem; restaurar `violet-v3` permanente e reativo, nuvens independentes do estado de prêmio.
 - Raspagem direta continuou muda no primeiro arrasto do Android do dono. Decisão de 15/11: restaurar véu esbranquiçado e botão TOQUE PARA RASPAR para liberar feedback antes da raspagem; não voltar a remover esse passo sem pedido.
 - Testar só ativação durante touchend/click não cobre o Android do dono: reproduzir arrasto sem click com ativação disponível apenas após terminar o evento, sem depender de um segundo toque.

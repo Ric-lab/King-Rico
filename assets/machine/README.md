@@ -2,7 +2,7 @@
 
 King `violet-v3` permanente, nuvem central no pseudo do palco independente do
 estado de prêmio, esquerda com máscara cortando o fragmento deslocado. Placa
-`prize-v2.webp`240×48 fixa junto à máquina; valor dourado dentro dela. Apresentador
+`prize-v2.webp`240×48 com deslocamento ópticoY+6 para tocar o papel visível; King top22; valor dourado dentro dela. Apresentador
 `win-presenter` retirado da tela, fontes artísticas preservadas como histórico.
 Controle15 retirado das telas/sorteios/fita da v8; arquivo mantido para legado.
 

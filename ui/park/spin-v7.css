@@ -274,9 +274,9 @@
 .park-circus-stage .park-cabinet-body{transform:translateY(-42px) scale(1.214,1.11)}
 .park-circus-stage .park-reels :is([data-sym],.park-tape-symbol,.park-edge-symbol),
 .park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:var(--park-art-x) .80!important}
-.park-circus-stage .park-mascot{visibility:visible;left:60px!important;top:30px!important}
+.park-circus-stage .park-mascot{visibility:visible;left:60px!important;top:22px!important}
 .park-circus-stage .park-mascot [data-k="registration"]{transform:translateY(-20px) scale(1.5);transform-origin:50% 0;clip-path:none}
-.park-circus-stage .park-prize-block{left:106.5px;top:182px;width:240px;height:48px;z-index:2;visibility:visible;clip-path:none}
+.park-circus-stage .park-prize-block{left:106.5px;top:182px;translate:0 6px;width:240px;height:48px;z-index:2;visibility:visible;clip-path:none}
 .park-circus-stage .park-prize-block>.park-part-prize{left:0!important;top:0!important;width:100%!important;height:100%!important;opacity:1;background:url('/assets/machine/prize-v2.webp') 50.60241% 47.34513%/103.97319% 145.38153% no-repeat;mask:none;-webkit-mask:none;clip-path:none}
 .park-circus-stage .park-prize-block>.park-prize-value[class]{padding:0 16px}
 .park-circus-stage .park-prize-value>span{font-size:var(--park-presenter-value-size)!important;color:#9d5e16!important;-webkit-text-fill-color:#9d5e16;-webkit-text-stroke:.65px #fff;paint-order:stroke fill;text-shadow:0 1px #fff!important;animation:none!important}
