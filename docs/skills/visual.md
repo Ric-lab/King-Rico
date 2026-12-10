@@ -204,3 +204,5 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 
 -09/12: apresentador inicial rejeitado como pequeno/pouco feliz e placa solta. Novo desenho happy-v2 abre sorriso, reduz vazio da placa para ampliar rosto dentro do mesmo cabeçalho; base encosta na máquina. Não aumentar esticando o personagem.
 - Número reaparecia na nuvem por displayWin retido quando queued/feature escondia King. Ocultar somente apresentação, preservar recibo e exceção is-tony-loss; não zerar saldo/valores para corrigir CSS.
+
+-10/12: placa happy-v2 ficou rasa demais; dono pediu altura e conjunto ligeiramente maiores. Preferir placa com área real para o valor, sem achatar a arte. Durante apresentação, piscadas curtas por sprites/opacity só nos olhos; não balançar corpo/placa nem criar timers independentes. Reservar espaço abaixo do saldo, base apoiada e preservar alvo dos voos.

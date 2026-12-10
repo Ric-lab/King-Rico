@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-10",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
@@ -11,7 +11,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "09/12: happy-v2 maior, rosto feliz e placa larga encostada na máquina. Subida520ms com pequena acomodação; valor real não reaparece na nuvem ao sair. Recibos e leitura Tony preservados. Layout/roleta/Tony e valores longos conferidos; confirmar Pages. Só prévia."
+      "notes": "10/12: blink-v3 com placa mais alta, conjunto252×168, valor32/30/28 e piscadas curtas por sprites só nos olhos. Corpo/placa imóveis na espera; animação para ao sair. Máquina/controles acomodados juntos abaixo do saldo. Layout/pulso/roleta e capturas aberto/fechado/valor longo, contadores393×700 conferidos. Só prévia; confirmar Pages."
     },
     {
       "id": "p-win-hidden-king-equal-tapes",

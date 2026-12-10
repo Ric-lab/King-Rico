@@ -1,0 +1,40 @@
+{
+  "reference": "art-source/king-rico/win-presenter/happy-v2/holding-sign.png",
+  "sourceSha256": "21bd11c8d94ff799fe290762b7820ed9c49bca0ca11057638f82b9c8241d3269",
+  "sheetSize": [
+    2172,
+    724
+  ],
+  "frames": [
+    {
+      "name": "open",
+      "cell": [
+        0,
+        0,
+        1086,
+        724
+      ],
+      "output": "assets/king-rico/win-presenter/blink-v3/open.webp",
+      "size": [
+        1080,
+        720
+      ],
+      "sha256": "a4174609616d0e1ee9a0ca464b8a2766d97e90757d71389e145f6cdd7cad6fea"
+    },
+    {
+      "name": "closed",
+      "cell": [
+        1086,
+        0,
+        2172,
+        724
+      ],
+      "output": "assets/king-rico/win-presenter/blink-v3/closed.webp",
+      "size": [
+        1080,
+        720
+      ],
+      "sha256": "07c9404eeb85584ecf99db89a68bbc8a834a0bde066db809a67711f80edfd32a"
+    }
+  ]
+}

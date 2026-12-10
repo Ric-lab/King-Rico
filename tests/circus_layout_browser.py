@@ -101,6 +101,14 @@ with sync_playwright() as p:
    prize=rect('.park-prize-value');text=rect('.park-prize-value>span')
    assert page.locator('.park-prize-block').get_attribute('data-win-present')=='true'
    assert page.locator('.park-win-presenter').is_visible()
+   assert page.locator('.park-win-presenter>img').evaluate_all('ns=>ns.length===2&&ns.every(n=>n.complete&&n.naturalWidth>0)')
+   blink=page.locator('.park-presenter-eyes-closed')
+   assert blink.evaluate('e=>getComputedStyle(e).maskImage')!='none'
+   assert blink.evaluate('e=>{const a=e.getAnimations()[0];a.pause();a.currentTime=0;return a.effect.getTiming().duration}')==3800
+   assert blink.evaluate('e=>+getComputedStyle(e).opacity')==0
+   blink.evaluate('e=>e.getAnimations()[0].currentTime=893')
+   assert blink.evaluate('e=>+getComputedStyle(e).opacity')==1
+   blink.evaluate('e=>e.getAnimations()[0].play()')
    assert prize['x']<text['x'] and text['x']+text['width']<prize['x']+prize['width'],(prize,text)
    assert prize['y']<text['y'] and text['y']+text['height']<prize['y']+prize['height'],(prize,text)
    assert page.locator('[data-payline]').count()>0
@@ -113,6 +121,7 @@ with sync_playwright() as p:
    stock=page.evaluate('KingRicoCloud.player.peaches');assert stock<4,stock
    picker.get_by_role('button',name='1 roleta',exact=True).click();page.locator('[data-spin-btn]').click()
    assert page.locator('.park-prize-value>span').is_hidden(),'Old prize must not jump back onto the cloud when King leaves'
+   assert page.locator('.park-presenter-eyes-closed').evaluate('e=>e.getAnimations().length')==0,'Stop blinking when the sign leaves'
    page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending',timeout=25000)
    assert page.evaluate('KingRicoCloud.player.peaches')==stock+1
    assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1

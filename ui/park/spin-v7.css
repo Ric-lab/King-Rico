@@ -324,3 +324,15 @@
 .park-circus-stage .park-prize-block[data-win-present="true"]>.park-prize-value>span{animation-duration:.52s!important}
 /* A retained receipt must never paint on the idle cloud during queue/feature changes. */
 .park-circus-stage .park-prize-block:not([data-win-present="true"])>.park-prize-value:not(.is-tony-loss)>span{visibility:hidden}
+
+/* Taller prize plate and a slightly larger character, with room below the HUD. */
+.park-circus-stage{--park-game-lift:-49px}
+.park-circus-stage .park-cabinet-body{transform:translateY(-42px) scale(1.214,1.11)}
+.park-win-presenter{left:0;top:-114px;width:252px;height:168px}
+.park-prize-block[data-win-present="true"]{left:101px;top:182px;width:252px;height:44px;clip-path:inset(-150px -150px -4px -150px)}
+@keyframes parkWinRise{0%{translate:0 180px}78%{translate:0 -3px}100%{translate:0 0}}
+.park-win-presenter>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Only the eyelid area changes; slight differences elsewhere in the drawing never flicker. */
+.park-presenter-eyes-closed{opacity:0;--park-eye-mask:radial-gradient(ellipse 6% 7% at 46% 33%,#000 74%,transparent 100%),radial-gradient(ellipse 6% 7% at 55.5% 33%,#000 74%,transparent 100%);mask-image:var(--park-eye-mask);-webkit-mask-image:var(--park-eye-mask)}
+@keyframes parkPresenterBlink{0%,21%,26%,100%{opacity:0}22%,25%{opacity:1}}
+.park-prize-block[data-win-present="true"] .park-presenter-eyes-closed{animation:parkPresenterBlink 3.8s linear infinite}

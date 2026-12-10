@@ -1,3 +1,10 @@
+## Placa mais alta, conjunto maior e piscadas —10/12/2026
+Basefaeabbc publicada. Dono pediu placa menos estreita na altura, conjunto um pouco maior e King piscando enquanto segura.
+- Fonte blink-v3 com dois estados de olhos na mesma folha. Runtime252×168, grupo252×44 (vs240×32); fonte32/30/28. Cabeça/placa ligeiramente maiores e interior com mais respiro. Base no recorte230. Para caber abaixo do saldo, gabinete e controles descem juntos37 nativas, mantendo rolos/ícones/vãos. Contadores cabem também em393×700.
+- Wrapper único sobe; imagem fechada mascarada só nos olhos impede qualquer mudança no corpo/placa. CSS3,8s, sem timer, primeira piscada~0,84s; encerra ao sair. Redução de movimento desativa subida e conserva piscada. API/recibos/valor fantasma/Tony preservados.
+- Fonte/exportador/manifesto em art-source/king-rico/win-presenter/blink-v3, dois WebPs em assets/king-rico/win-presenter/blink-v3. Uma geração; mestre/arquivos antigos preservados.
+- Build, layout4 celulares/pulso e roleta normal/reduzida PASS. Capturas aberto/fechado/valor longo, entrada/oclusão, alvo fixo, interrupção, ausência de número fantasma e contadores393×700 conferidos. Só prévia; confirmar Pages antes de anunciar.
+
 ## King maior/feliz, placa na máquina e sem valor fantasma —09/12/2026
 Base9e64525 publicada. Dono pediu King maior, reação/subida feliz, base encostada e corrigir valor que voltava à nuvem depois da saída.
 - Novo candidato happy-v2 (uma edição do apresentador): sorriso aberto e placa mais rasa; runtime240×135 vs195×130, rosto maior, sem invadir o topo. Grupo107/168/240×32 e recorte fixo193 ancoram a base na máquina. Entrada520ms,148px com acomodação3px; imagem e texto juntos, alvo de voos fixo; movimento reduzido sem animação. Sem loop/timer novo.
