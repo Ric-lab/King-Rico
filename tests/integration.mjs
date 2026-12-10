@@ -1462,3 +1462,45 @@ test('v7 RTP 98% accepts the exact Tony budget, blocks theft at 97%, and replays
  const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'rtp98-forge',betUnits:1000,winUnits:0,result:{game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,baseBalance:p.balanceUnits/100,outcome:x},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
  await assertFails(batch.commit());
 });
+
+// Current preview economy: genuine wheel trio, single credit, no controller.
+test('v8 Rules accept every wheel line, exact bank debit, bonus and concurrent replay',async()=>{
+ const {default:park}=await import('../cloud/park.cjs');
+ const sy=engine.slotSymbols(8),total=sy.reduce((a,s)=>a+s.w,0);
+ for(const stock of [0,4])for(let li=0;li<8;li++){
+  const raw=[11,0,2,6,8,10,2,6,0];
+  const q=[.99,...raw.flatMap(s=>s===11?[0]:[.99,(sy.slice(0,s).reduce((a,s)=>a+s.w,0)+sy[s].w/2)/total]),.5,(li+.5)/8];
+  const c=await client('v8-wheel-'+randomUUID(),undefined,{rng:()=>q.shift()??.99});await c.call(request({action:'bootstrap'}));
+  await environment.withSecurityRulesDisabled(async ctx=>{
+   await updateDoc(doc(ctx.firestore(),'players',c.uid),{peaches:stock,peachBank:{count:stock,units:stock*1000}});
+   await setDoc(doc(ctx.firestore(),'players',c.uid,'park','state'),park.fresh());
+  });
+  const req=request({action:'spin',game:'circus',park:true,slotVersion:8,bet:10}),r=await c.call(req);
+  assert.deepEqual(r.outcome.wheelLines,[li]);assert.equal(r.player.peaches,stock===4?0:1);
+  assert.equal(r.outcome.res.peach.length,1);assert.equal(r.outcome.grid.filter(s=>s===11).length,3);
+  assert.equal((await c.call(req)).player.balance,r.player.balance);
+  if(stock===4){
+   assert.ok(r.park.wheel);const claim=request({action:'parkBonus',wheelId:r.park.wheel.id});
+   const [a,b]=await Promise.all([c.call(claim),c.call(claim)]);assert.equal(a.player.balance,b.player.balance);
+   assert.equal(a.player.balance,r.player.balance+a.wheel.result.extraUnits/100);
+  }
+ }
+});
+test('v8 Rules reject singleton wheels, fake credits and removed controller',async()=>{
+ const {default:park}=await import('../cloud/park.cjs');
+ const c=await client('v8-forge-'+randomUUID());await c.call(request({action:'bootstrap'}));
+ const ref=doc(c.db,'players',c.uid),pr=doc(c.db,'players',c.uid,'park','state'),old=(await getDoc(ref)).data();
+ for(const change of [
+  x=>{x.grid[0]=11;x.res.peach=[0];x.peaches=1;x.peachBank={count:1,units:1000};},
+  x=>{x.grid[0]=x.grid[1]=x.grid[2]=11;x.wheelLines=[0];x.res.peach=[0];x.peaches=1;x.peachBank={count:1,units:1000};},
+  x=>{x.grid[0]=15;}
+ ]){
+  const id=randomUUID(),s=park.fresh(),x=park.spin(old,s,10,id,()=>.99,8);change(x);
+  const p={...old,balanceUnits:old.balanceUnits-1000+x.winUnits,peaches:x.peaches,peachBank:x.peachBank,revision:old.revision+1,lastOperationId:id,updatedAt:serverTimestamp(),lastSpinAt:serverTimestamp(),firstSpinAt:serverTimestamp()};
+  s.revision=1;s.playerRevision=p.revision;s.lastOperationId=id;
+  const result={game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,baseBalance:p.balanceUnits/100,outcome:x};
+  const batch=writeBatch(c.db);batch.set(ref,p);batch.set(pr,s);batch.set(doc(c.db,'players',c.uid,'operations',id),{action:'spin',game:'circus',selected:-1,fingerprint:'forged-v8',betUnits:1000,winUnits:x.winUnits,result,createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION});
+  await assertFails(batch.commit());
+ }
+ await assert.rejects(c.call(request({action:'previewBalance',balanceUnits:100000})),{code:'king-rico/invalid-argument'});
+});

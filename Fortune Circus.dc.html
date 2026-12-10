@@ -13,7 +13,6 @@
 <link rel="preload" as="image" href="./assets/tony/head.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/tucker/head.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/ray/head-v1.webp" data-reel-preload>
-<link rel="preload" as="image" href="./assets/machine/controller-symbol-v1.webp" data-reel-preload>
 <!-- reel-art-preload:end -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -84,11 +83,7 @@ a:hover { color: #fff3c4; }
   <div class="park-old-curtains" style="position: absolute; left: 0; top: 0; width: 453px; height: 235px; background-image: url('assets/fx/top-layer3.webp'); background-size: 100% 100%; pointer-events: none; -webkit-mask-image: {{ topMask }}; mask-image: {{ topMask }}; -webkit-mask-size: 453px 802px; mask-size: 453px 802px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect;"></div>
   <div ref="{{ lightsBleedRef }}" style="position: absolute; left: 0; top: 0; width: 453px; height: 802px; pointer-events: none; overflow: visible; opacity: {{ bleedOn }};"></div>
   <div class="park-machine-lights" ref="{{ lightsRef }}" style="position: absolute; left: 0; top: 0; width: 453px; height: 802px; pointer-events: none; overflow: visible;"></div>
-  <div class="park-prize-block" data-win-present="{{ winPresenter }}" style="--park-presenter-value-size:{{ winPresenterSize }};">
-    <div class="park-win-presenter" aria-hidden="true">
-      <img class="park-presenter-eyes-open" src="assets/king-rico/win-presenter/blink-v3/open.webp" alt="">
-      <img class="park-presenter-eyes-closed" src="assets/king-rico/win-presenter/blink-v3/closed.webp" alt="">
-    </div>
+  <div class="park-prize-block" data-win-active="{{ winPresenter }}" style="--park-presenter-value-size:{{ winPresenterSize }};">
     <div class="park-part-prize" aria-hidden="true"></div>
     <div class="park-prize-value" style="position: absolute; left: 165.333px; top: 180px; width: 125px; height: 32px; display: flex; align-items: center; justify-content: center;">
     <span style="font-size: 25px; font-weight: 800; color: #c1ff72; text-shadow: 0 0 10px rgba(170,255,110,.55), 0 1px 2px rgba(0,0,0,.55); white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.2px; line-height: 1; animation: {{ winAnim }};">{{ winText }}</span>
@@ -97,7 +92,7 @@ a:hover { color: #fff3c4; }
   <div class="park-mascot" style="position: absolute; z-index: 0; left: 60px; top: 0; width: 330px; height: 215px; pointer-events: none; opacity: {{ kingOn }}; transition: opacity .45s ease;">
     <div style="position: absolute; left: 33px; top: 0px; width: 264px; height: 205px; background-image: url('assets/symbols/sym-candy.webp'); background-size: 100% 100%; opacity: .9;"></div>
     <div style="position: absolute; left: 80px; top: 24px; width: 170px; height: 210px;">
-      <dc-import name="KingRico" posture="leaning-v5" mood="{{ kingMood }}" mood-key="{{ kingKey }}" size="{{ 170 }}" demo="{{ false }}" hint-size="170px,210px"></dc-import>
+      <dc-import name="KingRico" mood="{{ kingMood }}" mood-key="{{ kingKey }}" size="{{ 170 }}" demo="{{ false }}" hint-size="170px,210px"></dc-import>
     </div>
   </div>
   <div class="park-legacy-front" style="position: absolute; left: 0; top: 150px; width: 453px; height: 85px; background-image: url('assets/fx/machine-front5.webp'); background-size: 100% 100%; pointer-events: none;"></div>
@@ -323,7 +318,6 @@ a:hover { color: #fff3c4; }
       <div data-pay-specials style="display: grid; grid-template-columns: repeat(3, 112px); gap: 8px;">
         <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);"><div style="width: 54px; height: 54px; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position: 100% 50%;"></div></div>
         <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);"><div style="width: 54px; height: 54px; background-image: url('assets/symbols/shield-defense-rainbow-gold-v1.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;"></div></div>
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);"><div style="width: 54px; height: 54px; background-image: url('assets/machine/controller-symbol-v1.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;"></div></div>
       </div>
       <div style="width: 352px; display: flex; align-items: center; gap: 10px;"><div style="flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #ff7a7a);"></div><span style="font-size: 16px; font-weight: 800; letter-spacing: 2px; color: #ff7a7a;">VILÕES</span><div style="flex: 1; height: 2px; background: linear-gradient(90deg, #ff7a7a, transparent);"></div></div>
       <div style="display: grid; grid-template-columns: repeat(3, 112px); gap: 8px;">
@@ -651,7 +645,7 @@ class Component extends DCLogic {
     if (!on && this._autoPending) { this._autoPending = false; if (this.state.auto && !this.state.spinning && !this.state.feature && !this.state.showWin) this.later(() => { if (this.state.auto && !this.isCeleb()) this.doSpin(); }, 300); }
   }
   danceClear() {
-    (this._dances || []).forEach(o => { o.nodes.forEach(n => n.remove()); if (o.sym) o.sym.style.visibility = ''; this.cancelJob(o.t); });
+    (this._dances || []).forEach(o => { o.nodes.forEach(n => n.remove()); if (o.sym) (o.symbols||[o.sym]).forEach(n=>n.style.visibility=''); this.cancelJob(o.t); });
     this._dances = [];
     if (this.state.celeb && !this.isCeleb()) this.setState({ celeb: false });
   }
@@ -672,13 +666,20 @@ class Component extends DCLogic {
     if (!layer || !sym || !sym.animate) return;
     const stageEl = document.querySelector('.park-circus-stage'), stage = stageEl.getBoundingClientRect(), r = sym.getBoundingClientRect(), sc = stage.width / 453;
     const cx = (r.x + r.width / 2 - stage.x) / sc, cy = (r.y + r.height / 2 - stage.y) / sc;
+    const trio=(this._cloudSpin?.outcome?.wheelLines||[]).map(i=>LINES[i]).find(line=>line[1]===cell)||[cell];
+    const symbols=trio.map(i=>document.querySelector('[data-sym="'+i+'"]')).filter(Boolean);
     const S = 108, nodes = [];
     const el = (css, html, host = layer) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;' + css; if (html) d.innerHTML = html; host.appendChild(d); nodes.push(d); return d; };
     const T = 2300;
     const glow = el('left:' + (cx - 95) + 'px;top:' + (cy - 95) + 'px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,175,.95) 0%,rgba(255,190,60,.5) 42%,rgba(255,190,60,0) 70%);will-change:transform,opacity;');
     glow.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .28 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: T, easing: 'ease-out', fill: 'forwards' });
     const w = el('left:' + (cx - S / 2) + 'px;top:' + (cy - S / 2) + 'px;width:' + S + 'px;height:' + S + 'px;transform-origin:50% 50%;will-change:transform;', '<img src="' + FC_ASSET('assets/wheel/wheel-symbol-v1.webp') + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">');
-    sym.style.visibility = 'hidden';
+    symbols.forEach(n=>n.style.visibility='hidden');
+    for(const other of symbols.filter(n=>n!==sym)){
+      const b=other.getBoundingClientRect(),x=(b.x+b.width/2-stage.x)/sc,y=(b.y+b.height/2-stage.y)/sc;
+      const copy=el('left:'+(x-S/2)+'px;top:'+(y-S/2)+'px;width:'+S+'px;height:'+S+'px;',w.innerHTML);
+      copy.animate([{transform:'translate(0,0) scale(.85)',opacity:1},{transform:'translate('+(cx-x)+'px,'+(cy-y)+'px) scale(.35)',opacity:0}],{duration:450,easing:'ease-in',fill:'forwards'});
+    }
     w.animate([
       { offset: 0, transform: 'scale(.85) rotate(0deg)' },
       { offset: .35, transform: 'scale(1.22) rotate(260deg)' },
@@ -703,9 +704,9 @@ class Component extends DCLogic {
     w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, delay: FS, fill: 'forwards' });
     const pop = el('left:' + (tx - 32) + 'px;top:' + (ty - 32) + 'px;width:64px;height:64px;z-index:70;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,190,60,0) 70%);will-change:transform,opacity;opacity:0;', '', stageEl);
     pop.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: .3 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: 420, delay: FS + FD, fill: 'forwards' });
-    this.later(() => { this._peachLand && this._peachLand(cell); try { wheelCounter?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 230, easing: 'ease-out' }); } catch (e) {} try { this.bell(1760, 0.4, 0.07, 0.04); this.pluck(880, 0.06, 0.25); } catch (e) {} this.hap('basketIn'); }, FS + FD);
-    const rec = { nodes, sym, t: 0 };
-    rec.t = this.later(() => { nodes.forEach(n => n.remove()); sym.style.visibility = ''; this._dances = (this._dances || []).filter(o => o !== rec); if (!this._dances.length && !this._holdWin) { if (this._wheelTriggerV6) { this._wheelTriggerV6 = false; this.setState({ peaches: this._peachCarry || 0, peachShownBase: null, peachShownAdd: 0 }, this.save); } this._celebHold = false; } this.syncCeleb(); }, FS + FD + 360);
+    this.later(() => { this._peachLand && this._peachLand(cell); try { wheelCounter?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 230, easing: 'ease-out' }); } catch (e) {} try { if(trio.length===1){this.bell(1760, 0.4, 0.07, 0.04); this.pluck(880, 0.06, 0.25);} } catch (e) {} this.hap('basketIn'); }, FS + FD);
+    const rec = { nodes, sym, symbols, t: 0 };
+    rec.t = this.later(() => { nodes.forEach(n => n.remove()); symbols.forEach(n=>n.style.visibility=''); this._dances = (this._dances || []).filter(o => o !== rec); if (!this._dances.length && !this._holdWin) { if (this._wheelTriggerV6) { this._wheelTriggerV6 = false; this.setState({ peaches: this._peachCarry || 0, peachShownBase: null, peachShownAdd: 0 }, this.save); } this._celebHold = false; } this.syncCeleb(); }, FS + FD + 360);
     (this._dances = this._dances || []).push(rec); this.syncCeleb();
     this.sfxDance();
   }
@@ -1171,7 +1172,7 @@ class Component extends DCLogic {
         const s = this.lineSymbol(g, line);
         if (s >= 0 && this.payoutSymbols()[s].pay > 0) { sumTenths += Math.round(this.payoutSymbols()[s].pay * 10) * this.lineMult(li); lines.push(li); line.forEach(i => { cells[i] = true; }); }
       });
-      const peach = g.map((v, i) => (v === PEACH ? i : -1)).filter(i => i >= 0);
+      const peach = ver>=8?LINES.filter(line=>line.every(i=>g[i]===PEACH)).map(line=>line[1]):g.map((v, i) => (v === PEACH ? i : -1)).filter(i => i >= 0);
       const full = [0, 2, 6, 8, 10].includes(g[0]) && g.every(v => v === g[0]) && sumTenths > 0;
       const win = Math.round(Math.round(bet * 100) * sumTenths * (full ? 10 : 1) / 10) / 100;
       return { win, cells: Object.keys(cells).map(Number), lines, full, peach };
@@ -1229,8 +1230,8 @@ class Component extends DCLogic {
 
     if(cloudResult?.outcome?.feature&&this._parkBeginGoodLuck){this._parkBeginGoodLuck(cloudResult,bet);return;}
 
-    const target = cloudResult ? (cloudResult.outcome.defense?.beforeGrid || cloudResult.outcome.grid) : Array.from({ length: 9 }, () => this.pick());
-    { let pc = 0; for (let i = 0; i < 9; i++) if (target[i] === PEACH && ++pc > 2) { let v; do { v = this.pick(); } while (v === PEACH); target[i] = v; } } // no máximo 2 Happeach por giro
+    const target = cloudResult ? (cloudResult.outcome.defense?.beforeGrid || cloudResult.outcome.grid).slice() : Array.from({ length: 9 }, () => this.pick());
+    if(!cloudResult) { let pc = 0; for (let i = 0; i < 9; i++) if (target[i] === PEACH && ++pc > 2) { let v; do { v = this.pick(); } while (v === PEACH); target[i] = v; } } // no máximo 2 Happeach por giro
     const sp = this.speed();
     const near = (a, b) => a === b || a === WILD || b === WILD;
     const anticipate = LINES.slice(0,5).some(line => { const a = line.find(i => i % 3 === 0), b = line.find(i => i % 3 === 1); return target[a] !== PEACH && target[b] !== PEACH && near(target[a], target[b]); });
@@ -1850,7 +1851,7 @@ class Component extends DCLogic {
       ...(() => { const b = this.bet(), t = b.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); return { betText: t, betSize: (t.length <= 5 ? 46 : 38) + 'px' }; })(),
       winText: s.displayWin > 0 ? this.money(s.displayWin) : '',
       winPresenter: s.displayWin > 0 && !s.spinning && !s.queued && !feat ? 'true' : 'false',
-      winPresenterSize: (this.money(s.displayWin || 0).length <= 8 ? 32 : this.money(s.displayWin || 0).length <= 11 ? 30 : 28) + 'px',
+      winPresenterSize: (this.money(s.displayWin || 0).length <= 8 ? 32 : this.money(s.displayWin || 0).length <= 11 ? 28 : 26) + 'px',
       winAnim: s.displayWin > 0 ? 'fcBeat .5s ease-in-out infinite' : 'none',
       bigWinText: s.winBigText || '+' + this.money(s.displayWin),
       winSub: s.winSub || '', dismissWin: this.dismissTap,
@@ -1939,7 +1940,8 @@ class Component extends DCLogic {
       const line=LINES[i];if(!line)return false;
       const symbol=this.lineSymbol(s.grid,line);
       return symbol>=0&&this.payoutSymbols()[symbol]?.pay>0 ||
-        this._cloudSpin?.outcome?.cedarLines?.includes(i)&&line.every(c=>s.grid[c]===5);
+        this._cloudSpin?.outcome?.cedarLines?.includes(i)&&line.every(c=>s.grid[c]===5) ||
+        this._cloudSpin?.outcome?.wheelLines?.includes(i)&&line.every(c=>s.grid[c]===PEACH);
     });
     const shownCells=new Set(shownLines.flatMap(i=>LINES[i]));
     for(const i of this._cloudSpin?.outcome?.res.peach||[])if(s.grid[i]===PEACH)shownCells.add(i);

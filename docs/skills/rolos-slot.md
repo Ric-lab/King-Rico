@@ -53,3 +53,11 @@ Direção posterior06/12 (prevalece): FITA LISA. Curva dos assets rejeitada; per
 09/12: sombras amplas POR COLUNA no alto/baixo rejeitadas como rolos empilhados. Pintar um único gradiente de contato reto na janela386×384, posição34,333/283,5 no espaço dos rolos, com fade curto10/12px; desativar fundo do pseudo de cada coluna. Não voltar a arredondar/apagar20% de cada extremidade.
 
 09/12 diagnóstico complementar: park-reel-frame:after ainda pintava a sombra de um aro arredondado com inset4/5px mesmo após esconder border-image. Desativar esse pseudo na máquina sem moldura: a âncora invisível do pulso não pode pintar outra superfície dentro dos rolos.
+
+## Prévia10/12/2026 — trinca de roletas e ausência do controle
+`slotVersion:8`: `wheelLines` + um centro em `res.peach`,1 crédito por trinca.
+Fita corrente não contém15. Não alterar o grid confirmado da carteira para
+cumprir limites antigos de avulsas; usar cópia da grade no renderer. Restaurar
+todos os três sprites em conclusão/interrupção da animação. Som único por trio.
+Rejeitado10/12: roleta avulsa premiando, controle nos sorteios, apresentador
+subindo/descendo e nuvem que desaparece com o personagem. King reativo permanente.

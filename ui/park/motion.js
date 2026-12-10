@@ -57,6 +57,8 @@ export function installMotion(fc,rails,{refresh,showWheel}){
  const nativePayout=fc.payout.bind(fc);fc.payout=(res,...args)=>{
   const cloverLines=fc._cloudSpin?.outcome?.cedarLines||[];
   if(cloverLines.length){const cells=cloverLines.flatMap(i=>[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][i]);res={...res,cells:[...new Set([...res.cells,...cells])],lines:[...new Set([...res.lines,...cloverLines])]};}
+  const wheelLines=fc._cloudSpin?.outcome?.wheelLines||[];
+  if(wheelLines.length){const cells=wheelLines.flatMap(i=>[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][i]);res={...res,cells:[...new Set([...res.cells,...cells])],lines:[...new Set([...res.lines,...wheelLines])]};}
   nativePayout(res,...args);
   if(cloverLines.length){fc.setState({winDim:true,winCalm:false});celebrateClover(fc,cloverLines);}
 if(fc._cloudSpin?.outcome?.controllerLines?.length)setTimeout(()=>openControllerGame(fc),900);if(fc._parkTicketAward&&res.win<=0&&!fc._cloudSpin?.outcome?.feature)flyTickets(fc,refresh);};

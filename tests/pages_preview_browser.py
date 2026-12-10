@@ -36,7 +36,7 @@ with sync_playwright() as p:
  assert page.evaluate('KING_RICO_FIREBASE.enabled')==False
  before=page.evaluate('KingRicoCloud.player.balance')
  page.locator('[data-spin-btn]').click()
- page.wait_for_function('__fc._cloudSpin?.outcome?.slotVersion===7')
+ page.wait_for_function('__fc._cloudSpin?.outcome?.slotVersion===8')
  receipt=page.evaluate('__fc._cloudSpin');expected=round(before-10+receipt['outcome']['winUnits']/100-(receipt['outcome'].get('tony',{}).get('stolenUnits',0))/100,2)
  assert abs(page.evaluate('KingRicoCloud.player.balance')-expected)<.001
  replay=page.evaluate('''async()=>{const saved=JSON.parse(localStorage.getItem('kingRico.parque.mobile-preview.v1'));const [id,o]=saved.once.filter(([id,o])=>o.result.outcome?.slotVersion).at(-1);return (await fetch('/api/play',{method:'POST',body:JSON.stringify({...JSON.parse(o.fingerprint),requestId:id})})).json()}''')

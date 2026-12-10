@@ -26,11 +26,12 @@ with sync_playwright() as p:
   ready()
   page.evaluate('''values=>{const fc=__fc,win=fc.sfxWin.bind(fc);window.cashJingles=0;fc.sfxWin=(...a)=>{cashJingles++;return win(...a)};const fetch=window.fetch;let pending=true;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(!pending||d?.action!=='spin')return fetch(u,o);pending=false;const random=Math.random;let i=0;Math.random=()=>values[i++]??.99;try{return await fetch(u,o)}finally{Math.random=random}};}''',draws_for_grid([11,11,0,10,10,10,6,2,8]))
   page.locator('[data-spin-btn]').click()
-  page.wait_for_function('__fc._wheelDanceLog?.length===2',timeout=20000)
-  starts=page.evaluate('__fc._wheelDanceLog');assert starts[1]['start']-starts[0]['start']>=3200,starts
+  page.wait_for_function('__fc._wheelDanceLog?.length===1',timeout=20000)
+  starts=page.evaluate('__fc._wheelDanceLog');assert len(starts)==1,starts
+  assert page.evaluate('__fc._cloudSpin.outcome.grid.filter(s=>s===11).length')==3
   assert page.evaluate('cashJingles')==0
-  page.wait_for_function('document.querySelector("[data-wheels]").textContent==="2/5"',timeout=10000)
-  print(json.dumps({'wheels':2,'spacing':starts[1]['start']-starts[0]['start'],'cashJingles':0}),flush=True)
+  page.wait_for_function('document.querySelector("[data-wheels]").textContent==="1/5"',timeout=10000)
+  print(json.dumps({'wheelTrios':1,'credits':1,'cashJingles':0}),flush=True)
   ready()
   page.evaluate("""values=>{const fetch=window.fetch;window.fetch=async(u,o)=>{if(o?.body&&JSON.parse(o.body).action==='spin'){const r=Math.random;let i=0;Math.random=()=>values[i++]??.99;try{return await fetch(u,o)}finally{Math.random=r}}return fetch(u,o)}}""",draws_for_grid([5,5,5,11,0,11,10,10,10]))
   page.locator('[data-spin-btn]').click()

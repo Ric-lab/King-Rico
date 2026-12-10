@@ -5,24 +5,33 @@ let tail=Promise.resolve();
 // Prévia padrão: demo normal (aleatório). Para forçar eventos, o dono usa o seletor no jogo (⚙ → 🎯).
 const DEFAULT_DEMO=null;
 const demoMode=(q=>q==='off'?null:q||DEFAULT_DEMO)(new URLSearchParams(location.search).get('demo'));
-let demoSpin=['bigwin','spacewin','tony','tucker','ray','wheel','wheel-one','cedar','ticket','chest','controller','goodluck','villain-one','villain-pair','full-clover','dice-tony','dice-tucker','dice-ray'].includes(demoMode);
+let demoSpin=['bigwin','spacewin','tony','tucker','ray','wheel','wheel-one','cedar','ticket','chest','goodluck','villain-one','villain-pair','full-clover','dice-tony','dice-tucker','dice-ray'].includes(demoMode);
 // Seletor da prévia (menu → 🎯): o modo escolhido vale para TODOS os giros até trocar; recarregar zera (aleatório).
 let forced=null;
-const SYM={ticket:10,circus:2,cape:10,coin:2,diamond:0,crown:6,chest:8,cedar:5,controller:15};
+const SYM={ticket:10,circus:2,cape:10,coin:2,diamond:0,crown:6,chest:8,cedar:5};
 const trio=s=>{const f=[0,2,6,8,10].filter(x=>x!==s);return [s,s,s,f[0],f[1],f[2],f[3],f[0],f[1]];};
 const gridFor=m=>m==='full-clover'?trio(5):m in SYM?trio(SYM[m]):(m==='wheel'||m==='wheel-one')?[11,0,2,6,8,10,2,6,0]:m==='goodluck'||m==='lose'||m==='villain-one'||m==='villain-pair'?[0,2,6,8,10,0,2,6,8]:m==='spacewin'?Array(9).fill(8):m==='bigwin'?[8,8,8,8,8,8,0,2,6]:[8,8,8,8,8,8,0,2,6];
 const PICKS=[
  ['dice-tony','Dado do Tony','/assets/tony/head.webp|contain|50% 50%'],['dice-tucker','Dado do Tucker','/assets/tucker/head.webp|contain|50% 50%'],['dice-ray','Dado do Ray','/assets/ray/head-v1.webp|contain|50% 50%'],
  ['cape','Capa',"/assets/symbols-v7.webp|1200% 100%|0.000% 50%"],['coin','Moeda',"/assets/symbols-v7.webp|1200% 100%|54.545% 50%"],
  ['diamond','Diamante',"/assets/symbols-v7.webp|1200% 100%|72.727% 50%"],['crown','Coroa',"/assets/symbols-v7.webp|1200% 100%|63.636% 50%"],['chest','Tesouro','/assets/symbols/treasure-chest-v2.webp|contain|50% 50%'],['tony','Tony Tiger','/assets/tony/head.webp|contain|50% 50%'],['tucker','Tucker Toucan','/assets/tucker/head.webp|contain|50% 50%'],
- ['ray','Ray Raccoon','/assets/ray/head-v1.webp|contain|50% 50%'],['cedar','Escudo','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],['goodluck','Good Luck (barra cheia)','/assets/machine/meter-bolt-rainbow-v1.webp|contain|50% 50%'],['controller','Controle','/assets/machine/controller-symbol-v1.webp|contain|50% 50%'],
+ ['ray','Ray Raccoon','/assets/ray/head-v1.webp|contain|50% 50%'],['cedar','Escudo','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],['goodluck','Good Luck (barra cheia)','/assets/machine/meter-bolt-rainbow-v1.webp|contain|50% 50%'],
  ['full-clover','Escudos cheios','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],
- ['lose','Sem trinca',''],['bigwin','Big win',''],['spacewin','Super win',''],['wheel-one','1 roleta','/assets/wheel/wheel-symbol-v1.webp|contain|50% 50%'],['wheel','Completar 5 roletas',"/assets/symbols-v7.webp|1200% 100%|100.000% 50%"]];
+ ['lose','Sem trinca',''],['bigwin','Big win',''],['spacewin','Super win',''],['wheel-one','Trinca de roletas','/assets/wheel/wheel-symbol-v1.webp|contain|50% 50%'],['wheel','Completar 5 roletas',"/assets/symbols-v7.webp|1200% 100%|100.000% 50%"]];
 function badge(){let b=document.getElementById('kr-preview-pick');if(!forced){b?.remove();return;}if(!b){b=document.createElement('button');b.id='kr-preview-pick';b.type='button';b.onclick=openPicker;b.style.cssText='position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99998;padding:8px 16px;border:0;border-radius:999px;font:800 15px/1 Baloo\\ 2,system-ui,sans-serif;color:#4a1a00;background:linear-gradient(180deg,#fff1a8,#f0a018);box-shadow:0 3px 0 #8a4a05,0 6px 14px #0006';document.body.append(b);}b.textContent='🎯 '+(PICKS.find(p=>p[0]===forced)?.[1]||forced)+' · trocar';}
 function openPicker(){document.getElementById('kr-preview-picker')?.remove();const o=document.createElement('div');o.id='kr-preview-picker';o.setAttribute('role','dialog');
  o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,2,24,.88);font-family:Baloo\\ 2,system-ui,sans-serif';
  const card=document.createElement('div');card.style.cssText='width:min(92vw,420px);padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;border-radius:22px;background:linear-gradient(180deg,#5a1a86,#2a0846);box-shadow:0 0 0 3px #f0b41f,0 16px 40px #000a;display:flex;flex-direction:column;gap:12px';
  card.innerHTML='<div style="text-align:center;font-weight:800;font-size:18px;letter-spacing:1px;color:#ffd257">PRÓXIMOS GIROS (PRÉVIA)</div>';
+ const form=document.createElement('form');form.style.cssText='display:grid;grid-template-columns:1fr auto;gap:8px;color:#fff3c4';
+ form.innerHTML='<label for="kr-preview-balance" style="grid-column:1/-1;font-weight:800">Saldo de teste</label><input id="kr-preview-balance" name="balance" inputmode="decimal" aria-label="Saldo de teste" style="min-width:0;padding:10px;border-radius:10px;border:2px solid #d9a630;font:inherit;font-weight:700;font-size:18px;color:#4a1a00;background:#fff9e8"><button type="submit" style="border:0;border-radius:10px;padding:8px;color:#4a1a00;background:#ffd257;font-weight:800">APLICAR SALDO</button><output aria-live="polite" style="grid-column:1/-1;font-size:13px"></output>';
+ const input=form.elements.balance,status=form.querySelector('output'),apply=form.querySelector('button');
+ input.value=Number(globalThis.KingRicoCloud?.player?.balance||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ form.onsubmit=async e=>{e.preventDefault();const units=parseBalance(input.value),fc=globalThis.__fc;
+  if(units==null){status.textContent='Digite um saldo válido, de 0 a 10 bilhões.';return;}
+  if(fc?.cloudBusy?.()||fc?._parkCollecting){status.textContent='Conclua a jogada antes de trocar o saldo.';return;}
+  apply.disabled=true;try{await globalThis.KingRicoCloud.previewBalance(units);status.textContent='Saldo aplicado. Feche e teste o jogo.';}catch(error){status.textContent=error.message;}finally{apply.disabled=false;}
+ };card.append(form);
  const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px';
  const mk=(id,label,img,off)=>{const b=document.createElement('button');b.type='button';const on=forced===id;b.disabled=!!off;
   b.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:0;border-radius:14px;cursor:pointer;color:#fff3c4;font-weight:800;font-size:13px;line-height:1.1;font-family:inherit;background:'+(on?'linear-gradient(180deg,#fff1a8,#f0a018)':'rgba(255,255,255,.1)')+';box-shadow:inset 0 0 0 2px '+(on?'#fff':'rgba(255,210,87,.35)')+';opacity:'+(off?.4:1)+(on?';color:#4a1a00':'');
@@ -34,19 +43,25 @@ function openPicker(){document.getElementById('kr-preview-picker')?.remove();con
  o.onclick=e=>{if(e.target===o)o.remove();};o.append(card);document.body.append(o);}
 globalThis.KingRicoPreviewPicker=openPicker;
 // Prévia: ?saldo=999999999.99 ou ?saldo=999.999.999,99 define o saldo local uma vez por carregamento.
-let saldoUnits=(raw=>{if(!raw)return null;const t=/,\d{1,2}$/.test(raw)?raw.replace(/\./g,'').replace(',','.'):raw.replace(/,/g,'');const n=Math.round(Number(t)*100);return Number.isSafeInteger(n)&&n>=0?n:null;})(new URLSearchParams(location.search).get('saldo'));
+function parseBalance(raw){
+ const value=String(raw).trim();if(!/^[\d.,]+$/.test(value))return null;
+ const normalized=value.includes(',')?value.replace(/\./g,'').replace(',','.'): /^\d{1,3}(\.\d{3})+$/.test(value)?value.replace(/\./g,''):value;
+ const units=Math.round(Number(normalized)*100);return Number.isSafeInteger(units)&&units>=0&&units<=1e12?units:null;
+}
+let saldoUnits=parseBalance(new URLSearchParams(location.search).get('saldo')||'');
 async function execute(data){
  let saved;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
  if(saldoUnits!=null){saved=saved||{};const rec=(saved.records||[]).find(r=>r[0]==='players/preview');if(rec)rec[1].balanceUnits=saldoUnits;else saved.initialBalanceUnits=saldoUnits;saldoUnits=null;}
  if(demoMode==='tucker'&&data.action==='state')data.previewTuckerSetup=true;
  let mode=forced||demoMode;const demo=(forced||demoSpin)&&data.action==='spin'&&data.game==='circus';
  if(demo&&['dice-tony','dice-tucker','dice-ray'].includes(mode)){data.previewDiceKind=mode.slice(5);mode=data.previewDiceKind;}
- const symbols=engine.slotSymbols(7);
+ const symbols=engine.slotSymbols(8);
  const total=symbols.reduce((n,s)=>n+s.w,0),draws=demo?(forced||mode==='villain-one'||mode==='villain-pair'?gridFor(mode):mode==='ticket'?[10,10,10,0,2,6,8,2,5]:(mode==='cedar'||mode==='full-clover')?[5,5,5,0,2,6,8,10,2]:(mode==='wheel'||mode==='wheel-one')?[11,0,2,6,8,10,2,6,0]:mode==='goodluck'?[0,2,6,8,10,0,2,6,8]:mode==='spacewin'?Array(9).fill(8):[8,8,8,8,8,8,0,2,6]).flatMap(symbol=>symbol===5?[.1]:symbol===11?[.001]:[.99,(symbols.slice(0,symbol).reduce((n,s)=>n+s.w,0)+symbols[symbol].w/2)/total]):[];
  if(demo&&mode!=='tony')draws.unshift(.99);
  if(demo&&mode==='tony'){data.previewTony=true;draws.splice(0,draws.length,0,.5);}
  if(demo&&mode==='tucker')data.previewTucker=true;
  if(demo&&mode==='ray')data.previewRay=true;
+ if(demo&&['wheel','wheel-one'].includes(mode))draws.push(.5,0);
  if(demo&&mode==='wheel'){data.previewWheel=true;draws.push(.5,.5);}
  if(demo&&mode==='full-clover')data.previewFullClover=true;
  if(demo&&mode==='goodluck'){data.previewGoodLuck=true;draws.push(.99);}

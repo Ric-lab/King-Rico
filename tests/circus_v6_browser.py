@@ -12,7 +12,7 @@ with sync_playwright() as p:
  def ready():
   page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  page.goto(BASE+'/circus?demo=off');ready()
- assert page.evaluate('KingRicoCloud.slotVersion')==7
+ assert page.evaluate('KingRicoCloud.slotVersion')==8
  assert page.locator('.kr-hud-park').count()==0
  page.locator('.park-key-count-shield').click();page.get_by_role('dialog',name='Escudos de defesa').wait_for();page.get_by_role('button',name='ENTENDI').click()
  assert page.locator('.park-meter-goal .park-goal-cloud').count()==0

@@ -1,3 +1,11 @@
+## Prévia10/12/2026 — restauração do topo reativo
+
+King `violet-v3` permanente, nuvem central no pseudo do palco independente do
+estado de prêmio, esquerda com máscara cortando o fragmento deslocado. Placa
+`prize-v2.webp`240×48 fixa junto à máquina; valor dourado dentro dela. Apresentador
+`win-presenter` retirado da tela, fontes artísticas preservadas como histórico.
+Controle15 retirado das telas/sorteios/fita da v8; arquivo mantido para legado.
+
 # Peças da máquina Circus
 
 ## Controle v1 — proposta, 13/11/2026
@@ -634,7 +642,7 @@ sempre do recibo. Marcadores data-payline 0–7 têm camada 6 acima das células
 Voo de moedas resolve origem/destino na geometria atual, nunca por uma tabela
 parcial de cinco linhas.
 
-### Símbolo de controle (ID 15) — 13/11/2026
+### Símbolo de controle (ID15) — histórico13/11, retirado da prévia10/12
 
 `controller-symbol-v1.png` (1254 × 1254, RGBA) e `controller-symbol-v1.webp`
 (560 × 560, WebP lossless): símbolo especial do controle nos rolos (`ID 15`,

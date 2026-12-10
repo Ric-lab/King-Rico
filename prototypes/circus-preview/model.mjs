@@ -41,7 +41,11 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
   const fingerprint=JSON.stringify({...data,requestId:undefined});
   if(once.has(data.requestId)){const old=once.get(data.requestId);if(old.fingerprint!==fingerprint)fail('Pedido já utilizado.');return envelope({...old.result,replayed:true});}
   const p=records.get(ref);let result;
-  if(data.action==='entry'){
+  if(data.action==='previewBalance'){
+   if(!Number.isSafeInteger(data.balanceUnits)||data.balanceUnits<0||data.balanceUnits>1e12)fail('Saldo de teste inválido.');
+   if(park.wheel||park.royal||park.cloverFreeSpinId||Object.values(park.passes).some(pass=>pass.started)||['clown','penalty','flying','fingo','bounce'].some(game=>p[game+'Round']))fail('Conclua a rodada antes de trocar o saldo.');
+   p.balanceUnits=data.balanceUnits;p.revision++;result={};
+  }else if(data.action==='entry'){
    if(!ATTRACTIONS.includes(data.game))fail('Atração indisponível.');
    if(park.passes[data.game])return envelope();
    if(data.method==='ticket'){if(park.tickets<1)fail('Você não tem ingressos.');}
@@ -52,13 +56,13 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    if(!engine.BETS.includes(data.bet))fail('Aposta inválida.');
    if(park.wheel)fail('Gire a roleta que está pronta antes de continuar.');
    if((data.freeSpinId||park.cloverFreeSpinId)&&data.freeSpinId!==park.cloverFreeSpinId)fail('Esse giro grátis já foi utilizado em outro aparelho.');
-   const cost=parkRules.spinCost(park,data.bet,data.slotVersion||7),before=p.balanceUnits;if(before<cost)fail('Moedas insuficientes.');
+   const cost=parkRules.spinCost(park,data.bet,data.slotVersion||8),before=p.balanceUnits;if(before<cost)fail('Moedas insuficientes.');
    if(data.previewFullClover)park.cedros=5;
    // Explicit visual demo only: seed test history, never a real wallet.
    if(data.previewTony)park.economyV6={...controllerV6.freshEconomy(),paidUnits:cost*100};
    if(data.previewGoodLuck){park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;Object.defineProperty(park,'_barSpins',{value:25,writable:true,configurable:true});}
-   if(data.previewWheel&&!park.wheel){if((data.slotVersion||7)>=6){p.peaches=4;p.peachBank={count:4,units:cost*4};}else{park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;}}
-   const outcome=data.previewRay?rayDemo(p,park,data.bet,data.slotVersion||7):data.previewTucker?tuckerDemo(p,park,data.bet,data.slotVersion||7):parkRules.spin(p,park,data.bet,data.requestId,rng,data.slotVersion||7);
+   if(data.previewWheel&&!park.wheel){if((data.slotVersion||8)>=6){p.peaches=4;p.peachBank={count:4,units:cost*4};}else{park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;}}
+   const outcome=data.previewRay?rayDemo(p,park,data.bet,data.slotVersion||8):data.previewTucker?tuckerDemo(p,park,data.bet,data.slotVersion||8):parkRules.spin(p,park,data.bet,data.requestId,rng,data.slotVersion||8);
    p.balanceUnits=before-cost+outcome.winUnits-(outcome.tony?.stolenUnits||0);p.peaches=outcome.peaches;p.peachBank=outcome.peachBank;
    p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);p.revision++;
    result={game:'circus',bet:data.bet,balanceBefore:before/100,balanceDebited:(before-cost)/100,

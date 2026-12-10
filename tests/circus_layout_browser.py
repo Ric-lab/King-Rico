@@ -13,7 +13,7 @@ with sync_playwright() as p:
   page.goto(BASE+'/circus?demo=ticket');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
   def rect(s):return page.locator(s).first.evaluate('n=>{const {x,y,width,height}=n.getBoundingClientRect();return {x,y,width,height};}')
   prize=rect('.park-prize-value');cloud=rect('.park-part-prize')
-  assert cloud['width']>prize['width'] and cloud['height']>prize['height'],(cloud,prize)
+  assert abs(cloud['width']-prize['width'])<1 and abs(cloud['height']-prize['height'])<1,(cloud,prize)
   frame=rect('.park-reel-frame');spin=rect('[data-spin-btn]')
   assert page.locator('#kr-ad-banner').count()==0
   assert frame['width']>.95*rect('.park-circus-stage')['width'],frame
@@ -26,8 +26,8 @@ with sync_playwright() as p:
   button_gap=(spin['y']-frame['y']-frame['height'])/scale
   assert page.locator('.park-prize-block').is_visible(),'Cloud win must remain visible'
   assert abs(prize['x']+prize['width']/2-w/2)<4,(w,prize)
-  assert prize['y']+prize['height']+8*scale<frame['y'],(prize,frame)
-  assert not page.locator('.park-mascot').is_visible(),'Mascot removed from the main screen'
+  assert abs(prize['y']+prize['height']-frame['y'])<6*scale,(prize,frame)
+  assert page.locator('.park-mascot').is_visible(),'Permanent reactive King'
   assert 40<button_gap<85,button_gap  # owner red-line reference: breathing room; controls keep their positions
   assert .65*h<spin['y']<.80*h,(h,spin)
   assert spin['y']+spin['height']<.96*h,(h,spin)
@@ -49,7 +49,7 @@ with sync_playwright() as p:
   assert geometry['rebuilt'],geometry
   for k in ['x','y','width','height']:assert abs(geometry['frame'][k]-geometry['expected'][k])<.1,geometry
   for got,want in zip(geometry['glow'],[geometry['frame']['width'],geometry['frame']['height']]):assert abs(got-want)<.1,geometry
-  assert abs(geometry['prizeTop']-94)<.1,geometry
+  assert abs(geometry['prizeTop']-182)<.1,geometry
   assert abs(geometry['adTop']-geometry['adExpected'])<.1,geometry
   page.screenshot(path=f'work/preview-layout-live-pulse-{w}.png')
   page.evaluate('__fc._pulse.host.getAnimations({subtree:true}).forEach(a=>a.cancel())')
@@ -99,16 +99,7 @@ with sync_playwright() as p:
    page.wait_for_function('__fc.state.displayWin>0&&!__fc.state.spinning',timeout=15000)
    page.wait_for_function('document.querySelector(".park-prize-value>span").getAnimations().every(a=>a.playState!=="running")')
    prize=rect('.park-prize-value');text=rect('.park-prize-value>span')
-   assert page.locator('.park-prize-block').get_attribute('data-win-present')=='true'
-   assert page.locator('.park-win-presenter').is_visible()
-   assert page.locator('.park-win-presenter>img').evaluate_all('ns=>ns.length===2&&ns.every(n=>n.complete&&n.naturalWidth>0)')
-   blink=page.locator('.park-presenter-eyes-closed')
-   assert blink.evaluate('e=>getComputedStyle(e).maskImage')!='none'
-   assert blink.evaluate('e=>{const a=e.getAnimations()[0];a.pause();a.currentTime=0;return a.effect.getTiming().duration}')==3800
-   assert blink.evaluate('e=>+getComputedStyle(e).opacity')==0
-   blink.evaluate('e=>e.getAnimations()[0].currentTime=893')
-   assert blink.evaluate('e=>+getComputedStyle(e).opacity')==1
-   blink.evaluate('e=>e.getAnimations()[0].play()')
+   assert page.locator('.park-mascot').is_visible()
    assert prize['x']<text['x'] and text['x']+text['width']<prize['x']+prize['width'],(prize,text)
    assert prize['y']<text['y'] and text['y']+text['height']<prize['y']+prize['height'],(prize,text)
    assert page.locator('[data-payline]').count()>0
@@ -119,9 +110,8 @@ with sync_playwright() as p:
    assert 'Trevo' not in text and 'Escudo' in text and 'Completar 5 roletas' in text,text
    page.screenshot(path='work/preview-picker-updated.png')
    stock=page.evaluate('KingRicoCloud.player.peaches');assert stock<4,stock
-   picker.get_by_role('button',name='1 roleta',exact=True).click();page.locator('[data-spin-btn]').click()
+   picker.get_by_role('button',name='Trinca de roletas',exact=True).click();page.locator('[data-spin-btn]').click()
    assert page.locator('.park-prize-value>span').is_hidden(),'Old prize must not jump back onto the cloud when King leaves'
-   assert page.locator('.park-presenter-eyes-closed').evaluate('e=>e.getAnimations().length')==0,'Stop blinking when the sign leaves'
    page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending',timeout=25000)
    assert page.evaluate('KingRicoCloud.player.peaches')==stock+1
    assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1

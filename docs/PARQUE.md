@@ -1,3 +1,9 @@
+> **Prévia10/12 — King permanente + roletas em trinca (`slotVersion:8`):** restaurado King `violet-v3` com piscadas, olhar para o giro, reações e avião, sempre visível. Placa fina `prize-v2` fixa encostada na máquina; nuvem central independente e recorte do vestígio à direita da nuvem esquerda. Retirado apresentador que subia/descia.
+>
+> Seletor ⚙ → 🎯 agora tem **Saldo de teste / APLICAR SALDO**, aceita1.000 e100.000, persiste no navegador e atualiza a carteira/mostrador juntos. Bloqueado durante rodada pendente; não existe esse comando na carteira oficial.
+>
+> **Roleta:** três símbolos numa linha/coluna/diagonal concedem **1 crédito**;5 créditos abrem o bônus. Trio reúne-se numa única animação/som/voo. Sem símbolos avulsos premiados; recibo antigo não é alterado pelo renderer. Controle15 removido dos novos sorteios, fita, preload, tabela e seletor; Royal/Bubble já pagos continuam recuperáveis. Demais pagamentos e meta98% preservados. Auditoria e compatibilidade em ECONOMIA.md. Somente prévia; main não promovida.
+
 > **Direção ativa07/12 — três posições:** tentativa de5 posições rejeitada. Cada fita mostra só3 símbolos completos; pontas cortadas e sombra de áreas fora do jogo removidas. Largura, altura atual da moldura e controles preservados. Janela384, buffer lógico512 somente para movimento; sem alterar grid9/pagamentos.
 
 > **Controles07/12:** spin, +/− e contadores20 unidades nativas mais altos; vão até a máquina~40,7px em390px. Mantida a máquina na altura da linha vermelha. Substitui manter os controles imóveis do ajuste anterior.
@@ -100,11 +106,10 @@ visual/sonoro do botão no contato (não são os antigos feixes laterais).
 `featureBet = floor(cycleWagerUnits / 10) / 100`; símbolos pagantes reais ficam
 travados na grade. Mantida a conclusão antecipada quando a grade já está cheia.
 
-O controle de videogame (`assets/machine/controller-symbol-v1.webp`, arte v2
-aprovada, ID 15, peso 4) já está ativo nesta prévia. Uma trinca abre o convite
-para o antigo Penalty. Não restabelecer o estado reservado de versões anteriores. As três
-fitas contínuas usam a sequência dos seis pagamentos e dos especiais;
-Tony/Tucker/Ray passam visualmente durante o giro, sem antecipar o sorteio.
+Na prévia atual (`slotVersion:8`), controle15 está inativo e não aparece na fita,
+tabela ou seletor. Código/arte legados só permanecem para recuperar rodadas
+Royal/Bubble já reservadas. Tony/Tucker/Ray passam durante o giro sem antecipar
+o sorteio. Roletas premiam somente em trinca, com um crédito por linha completa.
 Cenas/sons aprovados (patada, raspagem, moedas, roleta, botão) ficam preservados.
 
 Economia v6 usa ledger separado (`economyV6`), moedas + Good Luck + roleta − Tony;

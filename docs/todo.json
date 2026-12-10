@@ -4,6 +4,36 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-roleta-trinca-1012",
+      "title": "Roleta em trinca, som único e remover controle",
+      "status": "preview",
+      "category": "Economia & Regras",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "V8:1 crédito por trinca,1 animação/voo/som; controle retirado.7M giros fixos97,994%,4M estresse97,960–98,423%, sem alterar pagamentos. Main intacta."
+    },
+    {
+      "id": "t-saldo-teste-1012",
+      "title": "Seletor da prévia com saldo editável",
+      "status": "preview",
+      "category": "Infra",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Saldo de teste no seletor;1.000/100.000, HUD, persistência e replay conferidos; só carteira local."
+    },
+    {
+      "id": "t-king-permanente-1012",
+      "title": "Restaurar King reativo permanente e corrigir nuvens",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "King anterior reativo sempre presente, nuvens independentes e sem fragmento solto; layout em4 celulares e reações conferidos."
+    },
+    {
       "id": "p-king-leaning-shadow-tapes",
       "title": "King apresenta o win e pulso mais visível na prévia",
       "status": "preview",

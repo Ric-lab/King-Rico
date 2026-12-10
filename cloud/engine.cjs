@@ -13,7 +13,8 @@ const SYMBOLS_V3=SYMBOLS.map((s,i)=>({...s,pay:circusProfile.PAYS[i]}));
 const SYMBOLS_V5=SYMBOLS.map((s,i)=>({...s,pay:circusProfile.PAYS_V5[i],w:i===5?0:s.w,active:i!==5}));
 const SYMBOLS_V6=Array.from({length:16},(_,i)=>({id:SYMBOLS[i]?.id||['ticket','happeach','tony','tucker','ray','controller'][i-10],pay:circusProfile.PAYS_V6[i],w:circusProfile.WEIGHTS_V6[i],active:[0,2,5,6,7,8,10,11,12,13,14,15].includes(i)}));
 const SYMBOLS_V7=Array.from({length:16},(_,i)=>({id:SYMBOLS[i]?.id||['ticket','happeach','tony','tucker','ray','controller'][i-10],pay:circusProfile.PAYS_V7[i],w:circusProfile.WEIGHTS_V7[i],active:[0,2,5,6,8,10,11,12,13,14,15].includes(i)}));
-const slotSymbols=version=>version>=7?SYMBOLS_V7:version>=6?SYMBOLS_V6:version>=5?SYMBOLS_V5:version>=3?SYMBOLS_V3:SYMBOLS;
+const SYMBOLS_V8=SYMBOLS_V7.map((s,i)=>({...s,w:circusProfile.WEIGHTS_V8[i],active:i===15?false:s.active}));
+const slotSymbols=version=>version>=8?SYMBOLS_V8:version>=7?SYMBOLS_V7:version>=6?SYMBOLS_V6:version>=5?SYMBOLS_V5:version>=3?SYMBOLS_V3:SYMBOLS;
 const cashIds=version=>version>=7?[0,2,6,8,10]:[0,2,6,7,8,10];
 const lineMultiplier=(li,version=1)=>version>=7?circusProfile.LINE_MULTS_V7[li]:1;
 const TARGET_RTP = .98;
@@ -138,7 +139,7 @@ function evaluate(grid, bet, version=1) {
     });
     const full=cashIds(version).includes(grid[0])&&grid.every(v=>v===grid[0])&&sumTenths>0;
     const winUnits=Math.round(units(bet)*sumTenths*(full?10:1)/10);
-    return {win:coins(winUnits),cells:[...cells].sort((a,b)=>a-b),lines,full,peach:grid.flatMap((v,i)=>v===PEACH?[i]:[])};
+    return {win:coins(winUnits),cells:[...cells].sort((a,b)=>a-b),lines,full,peach:version>=8?ALL_LINES.filter(line=>line.every(i=>grid[i]===PEACH)).map(line=>line[1]):grid.flatMap((v,i)=>v===PEACH?[i]:[])};
   }
   let win = 0; const cells = new Set(), lines = [];
   (version>=2?ALL_LINES:LINES).forEach((line, li) => {
@@ -181,8 +182,15 @@ function feature(bet, rng = random, version=1) {
 }
 function slot(bet, peaches = 0, rng = random, bank = null, version=1, onGrid = null) {
   const grid = Array.from({ length: 9 }, () => pick(rng,version));
+  // v8 resources pay only on a genuine line. One wheel trio deposits one credit.
+  // Keep old versions intact for saved receipts and unfinished rounds.
+  if(version>=8 && grid.includes(PEACH)){
+    for(let i=0;i<9;i++)if(grid[i]===PEACH)grid[i]=weighted(slotSymbols(version),rng);
+    const line=ALL_LINES[Math.min(7,Math.floor(rng()*8))];
+    line.forEach(i=>grid[i]=PEACH);
+  }
   let pc = 0;
-  for (let i = 0; i < 9; i++) if (grid[i] === PEACH && ++pc > 2) {
+  for (let i = 0; i < 9; i++) if (version<8 && grid[i] === PEACH && ++pc > 2) {
     do { grid[i] = pick(rng,version); } while (grid[i] === PEACH);
   }
   let res = evaluate(grid, bet, version);
@@ -198,7 +206,9 @@ function slot(bet, peaches = 0, rng = random, bank = null, version=1, onGrid = n
       // Keep every wheel symbol: its collection/bank was already determined.
       // At most two wheel symbols occur, so at least one of eight lines is free.
       const lines = ALL_LINES.filter(line => line.every(i => grid[i] !== PEACH));
-      const line = lines[Math.min(lines.length - 1, Math.floor(rng() * lines.length))];
+      // A diagonal wheel trio intersects all eight lines: that real trio is
+      // already the prize, so never overwrite it to manufacture a cash line.
+      const line = lines.length?lines[Math.min(lines.length - 1, Math.floor(rng() * lines.length))]:[];
       for (const i of line) grid[i] = 10; // Minimum current prize: Capa (0.2x..0.6x) or v6 ticket (0.4x).
       res = evaluate(grid, bet, version);
     }
@@ -215,6 +225,7 @@ function slot(bet, peaches = 0, rng = random, bank = null, version=1, onGrid = n
     const featureBet = barUnits > 0 ? Math.max(1, Math.floor(barUnits / 10)) / 100 : bet;
     const bonus = barUnits > 0 ? { ...feature(featureBet, rng, version), bet: featureBet } : null;
     return { grid, res, feature: bonus, peaches: remaining, peachBank, slotVersion: version, wheelUnits,
+      ...(version>=8?{wheelLines:ALL_LINES.flatMap((line,i)=>line.every(c=>grid[c]===PEACH)?[i]:[])}:{}),
       winUnits: units(res.win) + (bonus ? units(bonus.res.win) : 0) };
   }
   const featureUnits=(saved+(PEACH_GOAL-peaches)*stake)/PEACH_GOAL;

@@ -1,6 +1,6 @@
 /* Three continuous physical tapes. Identity belongs to a tape index, never a row. */
 (function(root){
- const PITCH=128,HEIGHT=512,ORDER=[10,2,0,6,8,5,11,12,13,14,15];
+ const PITCH=128,HEIGHT=512,ORDER=[10,2,0,6,8,5,11,12,13,14];
  let filterSerial=0;
  function movingWindows(column,cells){
   const rows=[...new Set(cells.filter(i=>i%3===column).map(i=>Math.floor(i/3)))].sort((a,b)=>a-b),windows=[];

@@ -1,6 +1,27 @@
+## Circus v8 — prévia10/12/2026: roleta por trinca, controle retirado
+
+`slotVersion:8` preserva os cinco pagamentos e multiplicadores direcionais da v7,
+com meta98%. `WEIGHTS_V8` tem peso0 para controle15. Uma ocorrência bruta de
+roleta forma exatamente uma trinca real entre as oito direções, substituindo
+avulsas. `wheelLines` identifica a linha; `res.peach` guarda somente seu centro:
+**1 trinca =1 crédito**, com uma aposta contribuinte ao banco.5 créditos abrem
+a roleta; valores apostados continuam guardados no banco antes do multiplicador.
+Na diagonal que cruza todas as linhas, a própria trinca é prêmio válido; não se
+sobrescreve a trinca para forçar uma linha monetária adicional.
+
+Sem nova entrada Royal por controle. Rodadas Royal/Bubble já pagas e versões1–7
+mantêm suas regras. Validação correspondente em Firestore e testes de trinca,
+banco, pagamento único/replay e rejeição de singleton/controle/crédito falso.
+Regras oficiais não são publicadas por este ajuste da prévia.
+
+Auditoria `circus-economy-v8-audit.json`:7 milhões de giros (1M por aposta,
+1/10/100/1000/2500/5000/10000), retorno **97,99396%**. Relatório de estresse em
+`circus-economy-v8-stress.json`. Escala de pagamentos intacta. Valores de saldo
+no seletor são testes locais; o servidor oficial rejeita `previewBalance`.
+
 ## Circus v7 (prévia, atualizado 08/12/2026) — 5 símbolos, direção da trinca e RTP 98%
 
-Ativo na **prévia (`codex/penalty-clown-preview`, `slotVersion: 7`)**; `main` permanece em `slotVersion: 6` até promoção explícita do dono, e recibos `v1–v6` preservam seus termos originais.
+Histórico anterior da prévia (`slotVersion:7`, substituída pela v8 acima); `main` permanece em `slotVersion: 6` até promoção explícita do dono, e recibos `v1–v6` preservam seus termos originais.
 
 - **5 símbolos pagantes universais** (`PAYS_V7` / `WEIGHTS_V7` em `cloud/circus-profile.cjs`, IDs estáveis):
   - `10` (**Capa**): base `0,2` (peso `78`)

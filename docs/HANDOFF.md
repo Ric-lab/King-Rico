@@ -1,3 +1,38 @@
+## King permanente, saldo de teste e roleta em trinca —10/12/2026
+Base5b686f8 publicada. Pedido do dono: retirar apresentador que sobe/desce,
+restaurar King reativo, nuvens permanentes/sem fragmento, saldo editável no
+seletor, roleta por trinca com som único e remover controle. Trabalho só na
+prévia; não promover main nem publicar regras oficiais.
+
+1. Visual concluído: postura `violet-v3`, reações existentes (pisca/olha/gira/
+festeja/lamenta/assusta/avião), sempre presente. Nuvem central no palco e nuvem
+esquerda mascarada independentemente do prêmio. Placa `prize-v2`240×48 fixa,
+texto32/28/26 dourado, vazia no zero; preservada exceção de perda Tony. Assets
+anteriores preservados como histórico. Layout4 celulares e reações passaram.
+2. Saldo concluído: seletor ⚙→🎯 tem input e APLICAR SALDO; usa carteira local,
+revisão/ID/replay/persistência e atualiza HUD junto. Bloqueia rodada pendente.
+Navegador1.000/100.000 + reload e testes de valor inválido/rodada passaram.
+Produção rejeita esse endpoint. Query `?saldo=` continua compatível.
+3. Trincas/controle: `slotVersion:8`, pesos v7 com15=0. Uma ocorrência bruta de
+roleta vira uma única trinca real entre8 direções; exatamente3 símbolos/1crédito,
+centro em `res.peach`, linha em `wheelLines`. Banco guarda1aposta por crédito.
+Coleção reúne3sprites,1jingle/1voo; cleanup restaura3originais. Corrigido limite
+legado da tela que cortava a3ª roleta e alterava recibo por referência: alvo é
+cópia, cap antigo só no fallback sem carteira. Controle saiu de picker/tabela/
+preload/fita/sorteio; código de recuperação Royal/Bubble pago mantido.
+
+Economia:7M apostas fixas em97,99396%,4M estresse em97,9600–98,4234%; nenhuma
+escala de pagamento alterada, todos<100%. Relatórios v8 em docs/. Reexecutadas
+v4/v5/v6/v7: resultados numericamente idênticos, hashes atualizados. Regras v8
+validam trio/centro/banco/sem15; singleton/crédito falso/controle rejeitados.
+Validação da feature só no ledger da operação vinculada para respeitar teto1000
+expressões do Spark, mantendo tamanho9/símbolo/grade/pagamento exatos. Não
+relaxar regras nem alterar termos legados. Testes de bônus/replay8direções e
+v6tenth passaram; suíte final de regras/publicação ainda em andamento.
+
+Publicação: confirmar novo run Pages antes de anunciar o link. Painel em preview,
+com tarefa por etapa. Mesma URL única; sem[skip ci] no commit de publicação.
+
 ## Placa mais alta, conjunto maior e piscadas —10/12/2026
 Basefaeabbc publicada. Dono pediu placa menos estreita na altura, conjunto um pouco maior e King piscando enquanto segura.
 - Fonte blink-v3 com dois estados de olhos na mesma folha. Runtime252×168, grupo252×44 (vs240×32); fonte32/30/28. Cabeça/placa ligeiramente maiores e interior com mais respiro. Base no recorte230. Para caber abaixo do saldo, gabinete e controles descem juntos37 nativas, mantendo rolos/ícones/vãos. Contadores cabem também em393×700.
