@@ -1,3 +1,11 @@
+## Impacto da roleta no contador igual ao escudo —10/12/2026
+Retirada a condição que silenciava bell1760/.4/.07/.04 + pluck880/.06/.25
+na chegada de trinca. Mesmos parâmetros do impacto do escudo em motion.js,
+no mesmo callback do contato/bump/háptico,1 vez por trio. Jingle de voo,
+pulsos, carteira e tempos intactos. Teste focado mede1impacto, notas exatas e
+sincronia com basketIn, mantendo1crédito e pulso nas3casas. Só prévia.
+Correção anterior d3ef8ba publicada: Pages48591428099 SUCCESS.
+
 ## Pulso da roleta central após coleta —10/12/2026
 Correção pequena na apresentação: `_peachLand` retirava apenas o centro de
 `winCells`, deixando as outras duas roletas pulsando quando os sprites voltavam.

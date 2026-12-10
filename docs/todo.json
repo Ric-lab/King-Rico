@@ -11,7 +11,7 @@
       "agent": "Codex",
       "commit": "268b2a8",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "V8:1 crédito por trinca,1 animação/voo/som; controle retirado. Corrigido pulso central: as3 roletas continuam selecionadas e sincronizadas após coleta até o próximo giro. Economia intacta."
+      "notes": "Trinca:1 crédito/voo/jingle e1impacto na chegada idêntico ao do escudo. Pulso das3casas permanece sincronizado após voo. Controle retirado; economia intacta."
     },
     {
       "id": "t-saldo-teste-1012",
