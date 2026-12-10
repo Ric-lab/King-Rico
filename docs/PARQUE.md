@@ -2,7 +2,7 @@
 
 > **Roleta10/12 — pulso após coleta:** as três casas da trinca permanecem selecionadas/pulsando depois do voo central, até o giro seguinte; a chegada ao contador não desliga só o centro.1 crédito/1 som preservados.
 
-> **Contato da placa10/12:** King8 unidades mais alto (top22); placa com deslocamento óptico+6, base dourada tocando o papel visível da máquina, tromba livre. Placa240×48 e fonte preservadas. Só prévia.
+> **Contato da placa10/12:** King12 unidades mais alto (top18); placa com deslocamento óptico+2, base dourada tocando o papel visível da máquina, tromba livre. Placa240×48 e fonte preservadas. Só prévia.
 
 > **Prévia10/12 — King permanente + roletas em trinca (`slotVersion:8`):** restaurado King `violet-v3` com piscadas, olhar para o giro, reações e avião, sempre visível. Placa fina `prize-v2` fixa encostada na máquina; nuvem central independente e recorte do vestígio à direita da nuvem esquerda. Retirado apresentador que subia/descia.
 >

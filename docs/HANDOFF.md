@@ -1,3 +1,10 @@
+## King e placa4 unidades acima —10/12/2026
+Dono apontou leve sobreposição do conjunto na máquina. Ambos sobem4 unidades
+nativas, preservando distância entre eles: King top22→18, placa translateY6→2.
+Base da placa alinhada ao topo do papel, sem cobrir o rolo. Só CSS; nuvens,
+reações, sons e valores intactos. Conferência visual em3 tamanhos de celular.
+Impacto anterior2218415 publicado: Pages48638057502 SUCCESS.
+
 ## Impacto da roleta no contador igual ao escudo —10/12/2026
 Retirada a condição que silenciava bell1760/.4/.07/.04 + pluck880/.06/.25
 na chegada de trinca. Mesmos parâmetros do impacto do escudo em motion.js,
