@@ -11,7 +11,7 @@
       "agent": "Codex",
       "commit": "268b2a8",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "V8:1 crédito por trinca,1 animação/voo/som; controle retirado.7M giros fixos97,994%,4M estresse97,960–98,423%, sem alterar pagamentos. Main intacta."
+      "notes": "V8:1 crédito por trinca,1 animação/voo/som; controle retirado. Corrigido pulso central: as3 roletas continuam selecionadas e sincronizadas após coleta até o próximo giro. Economia intacta."
     },
     {
       "id": "t-saldo-teste-1012",

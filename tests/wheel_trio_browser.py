@@ -27,6 +27,11 @@ with sync_playwright() as p:
  assert page.evaluate('Array.from(document.querySelectorAll("[data-sym]")).every(n=>n.style.visibility!=="hidden")')
  assert page.locator('.park-mascot').is_visible()
  assert page.evaluate('__fc._testWheelSounds')==1
+ # Collection must not deselect only the centre when its flight lands.
+ pulses=page.evaluate('''()=>__fc._cloudSpin.outcome.wheelLines.flatMap(li=>[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][li]).map(i=>{const n=document.querySelector('[data-sym="'+i+'"]'),a=n.getAnimations().find(a=>a.animationName==='fcBeat');return {cell:i,selected:__fc.state.winCells.includes(i),name:getComputedStyle(n).animationName,running:a?.playState,time:a?.currentTime};})''')
+ assert len(pulses)==3 and all(p['selected'] and p['name']=='fcBeat' and p['running']=='running' for p in pulses),pulses
+ assert max(p['time'] for p in pulses)-min(p['time'] for p in pulses)<50,pulses
+ page.screenshot(path='work/preview-wheel-trio-after-flight.png')
  assert not errors,errors
  print('Real wheel trio + one credit + unified sound + permanent King/cloud: PASS')
  b.close()

@@ -1280,7 +1280,7 @@ class Component extends DCLogic {
     this._wheelTriggerV6 = !!(v6 && peach);
     this._celebHold = !!(got || res.win > 0); this._holdWin = res.win > 0; this.syncCeleb();
     this._peachCarry = Math.max(0, tot - PEACH_GOAL);
-    if (got) { const prev = this.state.peaches || 0; let n = 0; this._peachLand = c => { n++; this.setState(s => ({ peachShownAdd: n, peachBump: Date.now(), winCells: s.winCells.filter(x => x !== c) })); }; this.setState({ peachShownBase: prev, peachShownAdd: 0 }); }
+    if (got) { const prev = this.state.peaches || 0; let n = 0; this._peachLand = c => { n++; this.setState(s => ({ peachShownAdd: n, peachBump: Date.now(), winCells: this._cloudSpin?.outcome?.wheelLines?.some(li => LINES[li][1] === c) ? s.winCells : s.winCells.filter(x => x !== c) })); }; this.setState({ peachShownBase: prev, peachShownAdd: 0 }); }
     this.setState({
       peaches: pc,
       spinning: false, winCalm: false, lineGone: false, winCells: got ? res.cells.concat(res.peach) : res.cells, winLines: res.lines, winAmount: res.win, winDim: res.win > 0,

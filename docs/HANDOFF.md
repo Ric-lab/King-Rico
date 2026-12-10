@@ -1,3 +1,12 @@
+## Pulso da roleta central após coleta —10/12/2026
+Correção pequena na apresentação: `_peachLand` retirava apenas o centro de
+`winCells`, deixando as outras duas roletas pulsando quando os sprites voltavam.
+Para trinca, preserva as três casas até o próximo giro; avulsas legadas mantêm
+seu comportamento. Sem mudar crédito, som, tempos ou pagamento. Teste focado
+confere3 pulsos `fcBeat` ativos/sincronizados após o voo,1 crédito e1 som.
+Prévia somente; main intacta. A correção anterior de contato da placa3f1c529
+foi publicada com sucesso pelo Pages48590362450.
+
 ## Contato da placa e tromba livre —10/12/2026
 Ajuste posterior ao268b2a8, só CSS: King sobe8 unidades nativas (top30→22),
 placa inteira desce6 por translate, preservando altura48, texto e alvo do prêmio.
