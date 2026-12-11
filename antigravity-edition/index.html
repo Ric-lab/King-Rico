@@ -7,28 +7,29 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230a3c58' stroke='%23ffbe26' stroke-width='4'/><text x='32' y='44' font-size='34' text-anchor='middle'>🔱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Rammetto+One&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Rammetto+One&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Filtro SVG de motion blur vertical exclusivo para os rolos em movimento -->
+  <!-- Filtros SVG individuais de motion blur vertical (proporcional à velocidade de cada rolo) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <filter id="reelMotionBlur">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="0.4,11" />
-      </filter>
+      <filter id="reelBlur0"><feGaussianBlur id="blurNode0" in="SourceGraphic" stdDeviation="0 0" /></filter>
+      <filter id="reelBlur1"><feGaussianBlur id="blurNode1" in="SourceGraphic" stdDeviation="0 0" /></filter>
+      <filter id="reelBlur2"><feGaussianBlur id="blurNode2" in="SourceGraphic" stdDeviation="0 0" /></filter>
     </defs>
   </svg>
 
   <div class="game-shell">
     <main class="stage" id="stage">
+      <div class="caustics-layer" aria-hidden="true"></div>
       <canvas class="vfx-canvas" id="vfxCanvas"></canvas>
       <div class="screen-flash" id="screenFlash"></div>
 
       <!-- Top HUD -->
       <header class="top-hud">
         <div class="balance-pill" id="balancePill" aria-label="Saldo">
-          <span class="balance-coin">🔱</span>
+          <img class="balance-coin-img" src="./assets/sym-coin.webp" alt="" draggable="false" />
           <span class="balance-val" id="balanceVal">1.000,00</span>
         </div>
 
@@ -40,9 +41,10 @@
         </div>
       </header>
 
-      <!-- Hero Mascot + Win Plaque -->
+      <!-- Hero Mascot + Win Plaque (acoplados sobre a máquina) -->
       <section class="hero-zone">
         <div class="hero-wrap" id="heroWrap">
+          <div class="hero-aura"></div>
           <img class="hero-img" src="./assets/hero-axo.webp" alt="Rei Axo Rex" draggable="false" />
         </div>
         <div class="win-plaque" id="winPlaque">
@@ -51,11 +53,30 @@
         </div>
       </section>
 
-      <!-- Slot Cabinet + Shield Rail + Wheel Rail -->
+      <!-- Máquina de Borda a Borda (sem barras laterais apertando os rolos) -->
       <section class="cabinet-section">
-        <!-- Escudos 0..5 -->
-        <div class="shield-rail" id="shieldRail" title="Escudos Aegis (0 a 5)">
-          <div class="shield-rail-icon" id="shieldRailIcon"></div>
+        <div class="slot-cabinet" id="slotCabinet">
+          <span class="cab-gem cab-gem--tl"></span>
+          <span class="cab-gem cab-gem--tr"></span>
+          <span class="cab-gem cab-gem--bl"></span>
+          <span class="cab-gem cab-gem--br"></span>
+
+          <div class="slot-window" id="slotWindow">
+            <div class="reel-col" data-col="0"><div class="reel-strip" id="strip0"></div></div>
+            <div class="reel-col" data-col="1"><div class="reel-strip" id="strip1"></div></div>
+            <div class="reel-col" data-col="2">
+              <div class="anticipation-beam" id="anticipationBeam"></div>
+              <div class="reel-strip" id="strip2"></div>
+            </div>
+            <svg class="payline-svg" id="paylineSvg" viewBox="0 0 300 288" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra Compacta de Power-ups (Escudos 3D + Roda de Atlântida 3D) -->
+      <section class="powerups-row">
+        <div class="shield-bar" id="shieldRail" title="Escudos Aegis (0 a 5)">
+          <img class="power-icon" src="./assets/sym-shield.webp" alt="" draggable="false" />
           <div class="shield-pips" id="shieldPips">
             <span class="shield-pip"></span>
             <span class="shield-pip"></span>
@@ -65,43 +86,39 @@
           </div>
         </div>
 
-        <!-- Máquina 3x3 -->
-        <div class="slot-cabinet" id="slotCabinet">
-          <div class="slot-window" id="slotWindow">
-            <div class="reel-col" data-col="0"><div class="reel-strip" id="strip0"></div></div>
-            <div class="reel-col" data-col="1"><div class="reel-strip" id="strip1"></div></div>
-            <div class="reel-col" data-col="2"><div class="reel-strip" id="strip2"></div></div>
-            <svg class="payline-svg" id="paylineSvg" viewBox="0 0 300 288" preserveAspectRatio="none"></svg>
-          </div>
-        </div>
-
-        <!-- Roleta 0..5 -->
-        <button type="button" class="wheel-rail" id="wheelRail" title="Roda de Atlântida (5/5 dispara bônus)">
-          <div class="wheel-rail-icon" id="wheelRailIcon"></div>
-          <span class="wheel-rail-count" id="wheelCount">0/5</span>
+        <button type="button" class="wheel-pill" id="wheelRail" title="Roda de Atlântida (5/5 dispara bônus)">
+          <img class="power-icon power-icon--wheel" src="./assets/sym-wheel.webp" alt="" draggable="false" />
+          <span class="wheel-pill-count" id="wheelCount">0/5</span>
         </button>
       </section>
 
-      <!-- Status / Feedback -->
-      <div class="status-bar" id="statusBar">Axo Treasure · Toque para girar</div>
+      <!-- Toast flutuante discreto (só para alertas breves / +1.000 / teste 🎯) -->
+      <div class="floating-toast" id="floatingToast"></div>
 
-      <!-- Bottom Controls -->
+      <!-- Deck de Controles Tátil AAA -->
       <footer class="controls-dock">
-        <button type="button" class="bet-btn" id="betMinus" aria-label="Diminuir aposta">−</button>
+        <button type="button" class="bet-btn bet-btn--minus" id="betMinus" aria-label="Diminuir aposta">−</button>
+
         <button type="button" class="spin-btn" id="spinBtn" aria-label="Girar">
+          <svg class="spin-hold-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" />
+          </svg>
+          <span class="spin-gloss"></span>
           <span class="spin-bet-val" id="betVal">5</span>
           <span class="spin-sub" id="spinSub">GIRAR</span>
         </button>
-        <button type="button" class="bet-btn" id="betPlus" aria-label="Aumentar aposta">+</button>
+
+        <button type="button" class="bet-btn bet-btn--plus" id="betPlus" aria-label="Aumentar aposta">+</button>
       </footer>
 
-      <!-- WIN / BIG WIN / SUPER WIN Overlay -->
+      <!-- Celebração Épica WIN / BIG WIN / SUPER WIN -->
       <div class="celebration-overlay" id="celebrationOverlay">
-        <div class="celebration-rays"></div>
+        <div class="celebration-rays celebration-rays--a"></div>
+        <div class="celebration-rays celebration-rays--b"></div>
         <div class="celebration-card">
-          <div class="celebration-tier" id="celebrationTier">BIG WIN</div>
+          <img class="celebration-hero" src="./assets/hero-axo.webp" alt="" draggable="false" />
+          <div class="celebration-tier" id="celebrationTier">BIG WIN!</div>
           <div class="celebration-value" id="celebrationValue">0,00</div>
-          <div class="celebration-tap">Toque para continuar</div>
         </div>
       </div>
     </main>
@@ -121,28 +138,28 @@
       </div>
 
       <div class="modal-section">
-        <h3>Os 3 Vilões do Oceano</h3>
+        <h3>Os 3 Vilões (Dado 0 a 5)</h3>
         <div class="villain-grid">
           <div class="villain-card">
             <img src="./assets/villain-krag.webp" alt="Krag" />
             <strong>Krag</strong>
-            Rouba Moedas<br/>(Escudo defende)
+            Moedas (0–5×)<br/>Escudo defende
           </div>
           <div class="villain-card">
             <img src="./assets/villain-vex.webp" alt="Vex" />
             <strong>Vex</strong>
-            Rouba Escudos<br/>(Sem defesa!)
+            Escudos (0–4)<br/>Sem defesa!
           </div>
           <div class="villain-card">
             <img src="./assets/villain-jawz.webp" alt="Jawz" />
             <strong>Jawz</strong>
-            Rouba Roletas<br/>(Escudo defende)
+            Roletas (0–N)<br/>Escudo defende
           </div>
         </div>
       </div>
 
       <div class="modal-section">
-        <h3>🎯 Escolher Próximo Giro (Teste)</h3>
+        <h3>🎯 Escolher Próximo Giro</h3>
         <div class="demo-grid" id="demoGrid">
           <button type="button" class="demo-btn is-selected" data-force="auto">🎲 Aleatório</button>
           <button type="button" class="demo-btn" data-force="win">✨ Win Comum</button>
@@ -156,10 +173,6 @@
           <button type="button" class="demo-btn" data-force="jawz">🦈 Vilão Jawz (Dado)</button>
         </div>
       </div>
-
-      <p class="rules-note">
-        Versão autoral criada em <strong>antigravity-edition/</strong> sobre o esqueleto do King Rico Circus v7. Segure <strong>GIRAR</strong> para ligar/desligar Auto-Spin.
-      </p>
     </div>
   </div>
 

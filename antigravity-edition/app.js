@@ -1,7 +1,11 @@
 /**
- * Coral Crown — Antigravity Edition
- * Controlador principal: rolos 3×3 com blur vertical, celebrações WIN/BIG WIN/SUPER WIN,
- * defesa por escudo, Roda de Atlântida (5/5), e os 3 vilões com mesa de dado 3D.
+ * Axo Treasure — Antigravity Edition v2 (AAA Polish)
+ * - Rolos 3×3 com blur proporcional à velocidade real + feixe de antecipação na coluna 3
+ * - Voos físicos em curva Bézier (escudos, roletas, defesa contra vilões)
+ * - Defesa reavalia a grade e paga linha transversal se formar prêmio
+ * - Base da roleta calculada pela média das 5 apostas coletadas
+ * - Dado 3D com face 0..5 + 1 golpe do Krag por unidade sorteada
+ * - Celebração progressiva WIN → BIG WIN → SUPER WIN com Axo Rex + chuva de moedas 3D
  */
 import {
   BETS,
@@ -16,19 +20,20 @@ import {
   roundCoins,
   formatCoins,
 } from './engine.js';
-import { SYMBOL_SVGS, renderSymbolMarkup } from './symbols.js';
+import { SYMBOL_ASSETS, renderSymbolMarkup } from './symbols.js';
 import { sfx } from './sfx.js';
 import { VfxLayer } from './vfx.js';
 import { openDiceScene } from './dice-scene.js';
 import { openWheelScene } from './wheel-scene.js';
 
-const STORAGE_KEY = 'coral_crown_antigravity_v1';
+const STORAGE_KEY = 'axo_treasure_antigravity_v2';
 
 const state = {
   balance: 1000,
   betIndex: 3, // 5
   shields: 2,
   wheels: 3,
+  wheelBetSum: 15, // média de 5 para as 3 fichas iniciais
   turbo: false,
   auto: false,
   muted: false,
@@ -46,6 +51,7 @@ function loadState() {
     if (typeof saved.betIndex === 'number' && BETS[saved.betIndex] !== undefined) state.betIndex = saved.betIndex;
     if (typeof saved.shields === 'number') state.shields = Math.max(0, Math.min(MAX_SHIELDS, saved.shields));
     if (typeof saved.wheels === 'number') state.wheels = Math.max(0, Math.min(MAX_WHEELS, saved.wheels));
+    if (typeof saved.wheelBetSum === 'number' && saved.wheelBetSum >= 0) state.wheelBetSum = roundCoins(saved.wheelBetSum);
   } catch (_) {}
 }
 
@@ -56,6 +62,7 @@ function saveState() {
       betIndex: state.betIndex,
       shields: state.shields,
       wheels: state.wheels,
+      wheelBetSum: state.wheelBetSum,
     }));
   } catch (_) {}
 }
@@ -72,13 +79,12 @@ const heroWrap = document.getElementById('heroWrap');
 const slotCabinet = document.getElementById('slotCabinet');
 const slotWindow = document.getElementById('slotWindow');
 const paylineSvg = document.getElementById('paylineSvg');
+const anticipationBeam = document.getElementById('anticipationBeam');
 const shieldRail = document.getElementById('shieldRail');
-const shieldRailIcon = document.getElementById('shieldRailIcon');
 const shieldPips = document.getElementById('shieldPips');
 const wheelRail = document.getElementById('wheelRail');
-const wheelRailIcon = document.getElementById('wheelRailIcon');
 const wheelCount = document.getElementById('wheelCount');
-const statusBar = document.getElementById('statusBar');
+const floatingToast = document.getElementById('floatingToast');
 const spinBtn = document.getElementById('spinBtn');
 const betVal = document.getElementById('betVal');
 const spinSub = document.getElementById('spinSub');
@@ -101,11 +107,22 @@ const strips = [
   document.getElementById('strip1'),
   document.getElementById('strip2'),
 ];
-const cols = Array.from(document.querySelectorAll('.reel-col'));
+const blurNodes = [
+  document.getElementById('blurNode0'),
+  document.getElementById('blurNode1'),
+  document.getElementById('blurNode2'),
+];
 
-const vfx = new VfxLayer(vfxCanvas);
-
+const vfx = new VfxLayer(vfxCanvas, stage);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let toastTimer = null;
+function showToast(text, ms = 1600) {
+  floatingToast.textContent = text;
+  floatingToast.classList.add('is-show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => floatingToast.classList.remove('is-show'), ms);
+}
 
 function currentBet() {
   return BETS[state.betIndex];
@@ -120,19 +137,28 @@ function getCenterInStage(el) {
   };
 }
 
-function setStatus(text) {
-  statusBar.textContent = text;
+function getCellCenter(cellIndex) {
+  const cell = slotWindow.querySelector(`.reel-cell[data-cell="${cellIndex}"]`);
+  return cell ? getCenterInStage(cell) : getCenterInStage(slotCabinet);
 }
 
 function setHeroMood(mood) {
-  heroWrap.classList.remove('is-happy', 'is-alert');
+  heroWrap.classList.remove('is-happy', 'is-alert', 'is-watching');
   if (mood === 'happy') heroWrap.classList.add('is-happy');
   if (mood === 'alert') heroWrap.classList.add('is-alert');
+  if (mood === 'watching') heroWrap.classList.add('is-watching');
 }
 
 function flashScreen(kind, ms = 360) {
   screenFlash.className = `screen-flash is-${kind}`;
   setTimeout(() => { screenFlash.className = 'screen-flash'; }, ms);
+}
+
+function bumpEl(el) {
+  el.classList.remove('is-bump');
+  void el.offsetWidth;
+  el.classList.add('is-bump');
+  setTimeout(() => el.classList.remove('is-bump'), 220);
 }
 
 function updateHud() {
@@ -153,7 +179,7 @@ function updateHud() {
   wheelRail.classList.toggle('is-ready', state.wheels >= MAX_WHEELS);
 }
 
-function animateNumber(el, from, to, duration = 650, withTicks = false) {
+function animateNumber(el, from, to, duration = 650, withTicks = false, onStep = null) {
   return new Promise((resolve) => {
     const t0 = performance.now();
     let lastTick = 0;
@@ -162,13 +188,15 @@ function animateNumber(el, from, to, duration = 650, withTicks = false) {
       const ease = 1 - Math.pow(1 - p, 3);
       const val = from + (to - from) * ease;
       el.textContent = formatCoins(val);
-      if (withTicks && now - lastTick > 75) {
+      if (onStep) onStep(val, p);
+      if (withTicks && now - lastTick > 72) {
         lastTick = now;
-        sfx.coinTick(0.95 + p * 0.35);
+        sfx.coinTick(0.95 + p * 0.4);
       }
       if (p < 1) requestAnimationFrame(step);
       else {
         el.textContent = formatCoins(to);
+        if (onStep) onStep(to, 1);
         resolve();
       }
     }
@@ -177,7 +205,7 @@ function animateNumber(el, from, to, duration = 650, withTicks = false) {
 }
 
 function cellHeight() {
-  return (slotWindow.clientHeight || 336) / 3;
+  return (slotWindow.clientHeight || 340) / 3;
 }
 
 function renderStaticGrid(grid) {
@@ -185,7 +213,9 @@ function renderStaticGrid(grid) {
   for (let c = 0; c < 3; c++) {
     const strip = strips[c];
     strip.style.transition = 'none';
+    strip.style.filter = 'none';
     strip.style.transform = 'translate3d(0, 0, 0)';
+    blurNodes[c].setAttribute('stdDeviation', '0 0');
     const cells = [grid[c], grid[c + 3], grid[c + 6]];
     strip.innerHTML = cells.map((symId, row) => `
       <div class="reel-cell" data-cell="${row * 3 + c}" style="height:${ch}px">
@@ -198,6 +228,7 @@ function renderStaticGrid(grid) {
 function clearWinVisuals() {
   paylineSvg.innerHTML = '';
   slotCabinet.classList.remove('is-win-glow', 'is-villain-glow');
+  anticipationBeam.className = 'anticipation-beam';
   slotWindow.querySelectorAll('.reel-cell.is-winner').forEach((el) => el.classList.remove('is-winner'));
 }
 
@@ -227,19 +258,19 @@ function drawPaylines(wins) {
   });
 }
 
-function animateReels(targetGrid) {
+function animateReels(targetGrid, anticipation) {
   const ch = cellHeight();
-  const baseCount = state.turbo ? 10 : 18;
+  const baseCount = state.turbo ? 12 : 20;
+  const useAnticipation = anticipation?.active && !state.turbo;
   const promises = [];
 
   for (let c = 0; c < 3; c++) {
     const strip = strips[c];
-    const colEl = cols[c];
-    const extraCount = baseCount + c * (state.turbo ? 4 : 7);
+    const blurNode = blurNodes[c];
+    const extraCount = baseCount + c * (state.turbo ? 4 : 8) + (c === 2 && useAnticipation ? 16 : 0);
     const prevCol = [state.grid[c], state.grid[c + 3], state.grid[c + 6]];
     const nextCol = [targetGrid[c], targetGrid[c + 3], targetGrid[c + 6]];
 
-    // Monta fita contínua: [novos 3 no topo] + [símbolos aleatórios no meio] + [anteriores 3 na base]
     const filler = Array.from({ length: extraCount }, () =>
       ALL_SYMBOL_IDS[Math.floor(Math.random() * ALL_SYMBOL_IDS.length)]
     );
@@ -254,33 +285,65 @@ function animateReels(targetGrid) {
     `).join('');
     strip.style.transform = `translate3d(0, ${startOffset}px, 0)`;
 
-    const duration = (state.turbo ? 460 : 840) + c * (state.turbo ? 160 : 280);
+    const duration = (state.turbo ? 440 : 800) + c * (state.turbo ? 150 : 280) + (c === 2 && useAnticipation ? 680 : 0);
 
     const p = new Promise((resolve) => {
       requestAnimationFrame(() => {
-        colEl.classList.add('is-blurring');
         const t0 = performance.now();
+        let prevY = startOffset;
+        let prevTime = t0;
+        let lastBlur = -1;
+
         function frame(now) {
           const t = Math.min(1, (now - t0) / duration);
-          // Ease-out com pequeno overshoot elástico na parada
+          const dt = Math.max(8, now - prevTime);
           let y;
+
           if (t < 0.88) {
             const k = t / 0.88;
-            const ease = 1 - Math.pow(1 - k, 2.6);
-            y = startOffset * (1 - ease) + (12 * Math.sin(k * Math.PI));
+            const ease = 1 - Math.pow(1 - k, 2.75);
+            y = startOffset * (1 - ease) + (14 * Math.sin(k * Math.PI));
           } else {
-            colEl.classList.remove('is-blurring');
             const k = (t - 0.88) / 0.12;
-            y = 10 * (1 - k);
+            y = 12 * (1 - k) * (1 - k);
           }
+
+          // Blur vertical proporcional à velocidade real (px/ms)
+          const vel = Math.abs(y - prevY) / dt;
+          const blurAmt = t > 0.86 ? 0 : Math.min(18, Math.max(0, (vel - 0.28) * 5.2));
+          const roundedBlur = Math.round(blurAmt * 2) / 2;
+          if (roundedBlur !== lastBlur) {
+            lastBlur = roundedBlur;
+            if (roundedBlur > 0) {
+              blurNode.setAttribute('stdDeviation', `0.35 ${roundedBlur}`);
+              strip.style.filter = `url(#reelBlur${c})`;
+            } else {
+              blurNode.setAttribute('stdDeviation', '0 0');
+              strip.style.filter = 'none';
+            }
+          }
+
           strip.style.transform = `translate3d(0, ${y}px, 0)`;
+          prevY = y;
+          prevTime = now;
 
           if (t < 1) {
             requestAnimationFrame(frame);
           } else {
-            colEl.classList.remove('is-blurring');
+            blurNode.setAttribute('stdDeviation', '0 0');
+            strip.style.filter = 'none';
             strip.style.transform = 'translate3d(0, 0, 0)';
             sfx.reelStop(c);
+
+            // Quando coluna 1 para e há antecipação, acende feixe luminoso na coluna 2!
+            if (c === 1 && useAnticipation) {
+              anticipationBeam.classList.add('is-active');
+              if (anticipation.isVillain) anticipationBeam.classList.add('is-villain');
+              sfx.anticipationRiser(anticipation.isVillain);
+            }
+            if (c === 2 && useAnticipation) {
+              anticipationBeam.className = 'anticipation-beam';
+            }
             resolve();
           }
         }
@@ -296,25 +359,25 @@ function animateReels(targetGrid) {
   });
 }
 
-function showCelebration(tier, amount) {
+function showCelebration(tier, amount, bet) {
   return new Promise((resolve) => {
-    const label = tier === 'super' ? 'SUPER WIN!' : tier === 'big' ? 'BIG WIN!' : 'WIN!';
     celebrationOverlay.classList.toggle('is-super', tier === 'super');
-    celebrationTier.textContent = label;
+    celebrationTier.textContent = 'WIN!';
+    celebrationTier.classList.remove('is-upgrade');
     celebrationValue.textContent = '0,00';
     celebrationOverlay.classList.add('is-open');
 
     if (tier === 'super') {
       sfx.superWin();
       vfx.spawnSuperFountain();
-    } else if (tier === 'big') {
-      sfx.bigWin();
-      vfx.spawnCoinBurst(stage.clientWidth / 2, stage.clientHeight * 0.55, 34);
     } else {
-      sfx.win();
+      sfx.bigWin();
+      vfx.spawnCoinBurst(stage.clientWidth / 2, stage.clientHeight * 0.65, 36);
     }
 
+    let stageReached = 0; // 0=WIN, 1=BIG WIN, 2=SUPER WIN
     let closed = false;
+
     const close = () => {
       if (closed) return;
       closed = true;
@@ -324,7 +387,31 @@ function showCelebration(tier, amount) {
     };
 
     celebrationOverlay.addEventListener('click', close);
-    animateNumber(celebrationValue, 0, amount, tier === 'super' ? 1300 : 900, true).then(() => {
+
+    animateNumber(
+      celebrationValue,
+      0,
+      amount,
+      tier === 'super' ? 1650 : 1150,
+      true,
+      (curVal) => {
+        const ratio = bet > 0 ? curVal / bet : 0;
+        if (stageReached < 1 && ratio >= 20) {
+          stageReached = 1;
+          celebrationTier.textContent = 'BIG WIN!';
+          celebrationTier.classList.add('is-upgrade');
+          vfx.shake(5, 220);
+          setTimeout(() => celebrationTier.classList.remove('is-upgrade'), 240);
+        }
+        if (stageReached < 2 && ratio >= 35) {
+          stageReached = 2;
+          celebrationTier.textContent = 'SUPER WIN!';
+          celebrationTier.classList.add('is-upgrade');
+          vfx.shake(8, 280);
+          setTimeout(() => celebrationTier.classList.remove('is-upgrade'), 260);
+        }
+      }
+    ).then(() => {
       setTimeout(close, tier === 'super' ? 1400 : 950);
     });
   });
@@ -338,49 +425,75 @@ async function creditCoinsWithVfx(amount, tier) {
   const cabCenter = getCenterInStage(slotCabinet);
   const balCenter = getCenterInStage(balancePill);
   winPlaque.classList.add('is-pop');
-  vfx.spawnCoinBurst(cabCenter.x, cabCenter.y, tier === 'super' ? 38 : tier === 'big' ? 26 : 16, balCenter.x, balCenter.y);
+  vfx.spawnCoinBurst(cabCenter.x, cabCenter.y, tier === 'super' ? 42 : tier === 'big' ? 28 : 18, balCenter.x, balCenter.y);
 
   await Promise.all([
-    animateNumber(winVal, 0, amount, 600, false),
-    animateNumber(balanceVal, prevBal, state.balance, 720, true),
+    animateNumber(winVal, 0, amount, 620, false),
+    animateNumber(balanceVal, prevBal, state.balance, 760, true),
   ]);
+  bumpEl(balancePill);
   setTimeout(() => winPlaque.classList.remove('is-pop'), 260);
 }
 
 async function handleVillainAttack(spinResult, bet) {
   const { villainHit } = spinResult.evaluation;
   const vId = villainHit.villain;
-  const vName = SYMBOLS[vId].name;
 
   slotCabinet.classList.add('is-villain-glow');
   setHeroMood('alert');
   sfx.villainAlert();
   drawPaylines([villainHit.line]);
 
-  // 1. Defesa pelo Escudo Aegis (Krag ou Jawz)
+  // 1. Defesa física em curva Bézier pelo Escudo Aegis (Krag ou Jawz com roletas)
   if (spinResult.defended) {
-    setStatus(`🛡️ Escudo Aegis bloqueou ${vName}!`);
-    await sleep(550);
+    await sleep(420);
+    sfx.defenseLaunch();
+
+    const shieldOrigin = getCenterInStage(shieldRail);
+    const targetCellIdx = spinResult.defenseReplacement.cell;
+    const targetPos = getCellCenter(targetCellIdx);
+
     state.shields = Math.max(0, state.shields - 1);
     updateHud();
     saveState();
 
-    const cabCenter = getCenterInStage(slotCabinet);
-    flashScreen('shield', 420);
-    sfx.shieldDefend();
-    vfx.spawnShieldWave(cabCenter.x, cabCenter.y);
+    await vfx.flyAsset({
+      imgSrc: SYMBOL_ASSETS.shield,
+      from: shieldOrigin,
+      to: targetPos,
+      size: 62,
+      arc: 95,
+      duration: 640,
+      trailColor: '#46f0d2',
+    });
 
-    // Quebra o vilão central da trinca
-    const { cell, newSymbol } = spinResult.defenseReplacement;
-    state.grid[cell] = newSymbol;
+    flashScreen('shield', 440);
+    sfx.shieldDefend();
+    vfx.spawnShieldWave(targetPos.x, targetPos.y);
+
+    // Substitui vilão central e REAVALIA se formou linha premiada transversal!
+    state.grid = [...spinResult.postDefenseGrid];
     renderStaticGrid(state.grid);
     clearWinVisuals();
     setHeroMood('happy');
-    await sleep(650);
+
+    const postEv = spinResult.postDefenseEval;
+    if (postEv && postEv.totalCash > 0) {
+      slotCabinet.classList.add('is-win-glow');
+      drawPaylines(postEv.wins);
+      if (postEv.tier === 'big' || postEv.tier === 'super') {
+        await showCelebration(postEv.tier, postEv.totalCash, bet);
+      } else {
+        sfx.win();
+      }
+      await creditCoinsWithVfx(postEv.totalCash, postEv.tier);
+    } else {
+      await sleep(520);
+    }
     return;
   }
 
-  // 2. Ataque sem defesa → abre Mesa do Dado 3D
+  // 2. Ataque sem defesa → verifica estoque e abre Mesa do Dado 3D
   const diceSetup = buildDiceSetup(vId, {
     bet,
     balance: state.balance,
@@ -389,28 +502,40 @@ async function handleVillainAttack(spinResult, bet) {
   });
 
   if (diceSetup.skipReason) {
-    setStatus(diceSetup.skipReason);
-    await sleep(1000);
+    showToast(diceSetup.skipReason);
+    await sleep(900);
     return;
   }
 
-  setStatus(`⚠️ ${vName} invadiu! Role o dado!`);
-  await sleep(620);
-
+  await sleep(520);
   const rolled = await openDiceScene(diceSetup);
 
-  // 3. Volta ao palco e aplica o golpe temático do vilão
+  // Face ZERO = escapou ileso!
+  if (rolled.isZero || rolled.units === 0) {
+    setHeroMood('happy');
+    showToast('🛡️ Escapou ileso!');
+    await sleep(750);
+    return;
+  }
+
+  // 3. Golpes de retorno ao palco
   if (vId === 'krag') {
-    const loss = Math.min(state.balance, rolled.value);
-    const prev = state.balance;
-    state.balance = roundCoins(Math.max(0, state.balance - loss));
+    // 1 golpe de tentáculo + desconto progressivo por unidade tirada no dado!
+    const hits = Math.max(1, rolled.units);
+    const totalLoss = Math.min(state.balance, rolled.value);
+    const perHit = roundCoins(totalLoss / hits);
+    for (let h = 0; h < hits; h++) {
+      const prev = state.balance;
+      const chunk = h === hits - 1 ? Math.min(state.balance, roundCoins(totalLoss - perHit * h)) : Math.min(state.balance, perHit);
+      state.balance = roundCoins(Math.max(0, state.balance - chunk));
+      flashScreen('krag', 320);
+      sfx.kragSlash();
+      vfx.spawnKragSlash(h);
+      await animateNumber(balanceVal, prev, state.balance, 280, false);
+      await sleep(160);
+    }
     saveState();
-    flashScreen('krag', 520);
-    sfx.kragSlash();
-    vfx.spawnKragSlash();
-    setStatus(`🐙 Krag golpeou e levou ${formatCoins(loss)} moedas!`);
-    await animateNumber(balanceVal, prev, state.balance, 650, false);
-    await sleep(500);
+    await sleep(260);
   } else if (vId === 'vex') {
     const loss = Math.min(state.shields, rolled.value);
     state.shields = Math.max(0, state.shields - loss);
@@ -420,40 +545,43 @@ async function handleVillainAttack(spinResult, bet) {
     sfx.vexZap();
     vfx.spawnVexLightning(pos.x, pos.y);
     updateHud();
-    setStatus(`⚡ Vex drenou ${loss} ${loss === 1 ? 'escudo' : 'escudos'}!`);
-    await sleep(750);
+    bumpEl(shieldRail);
+    await sleep(680);
   } else if (vId === 'jawz') {
     const loss = Math.min(state.wheels, rolled.value);
+    const avg = state.wheels > 0 ? state.wheelBetSum / state.wheels : currentBet();
     state.wheels = Math.max(0, state.wheels - loss);
+    state.wheelBetSum = roundCoins(avg * state.wheels);
     saveState();
     const pos = getCenterInStage(wheelRail);
     flashScreen('jawz', 520);
     sfx.jawzChomp();
     vfx.spawnJawzSplash(pos.x, pos.y);
     updateHud();
-    setStatus(`🦈 Jawz mordeu ${loss} ${loss === 1 ? 'ficha' : 'fichas'} da roleta!`);
-    await sleep(750);
+    bumpEl(wheelRail);
+    await sleep(680);
   }
 }
 
-async function triggerBonusWheel(bet) {
-  setStatus('🎡 5/5! Roda de Atlântida liberada!');
+async function triggerBonusWheel() {
   sfx.wheelCharge();
-  await sleep(500);
+  await sleep(420);
 
-  const wheelPrize = spinWheelPrize(bet);
-  const res = await openWheelScene({ bet, result: wheelPrize });
+  // Base calculada pela média das 5 apostas em que as fichas foram coletadas
+  const avgBet = state.wheelBetSum > 0 ? roundCoins(state.wheelBetSum / MAX_WHEELS) : currentBet();
+  const wheelPrize = spinWheelPrize(avgBet);
+  const res = await openWheelScene({ bet: avgBet, result: wheelPrize });
 
   state.wheels = 0;
+  state.wheelBetSum = 0;
   updateHud();
   saveState();
 
   setHeroMood('happy');
   if (res.tier === 'big' || res.tier === 'super') {
-    await showCelebration(res.tier, res.payout);
+    await showCelebration(res.tier, res.payout, avgBet);
   }
   await creditCoinsWithVfx(res.payout, res.tier);
-  setStatus(`🎡 Roda de Atlântida pagou ${res.slice.label} (+${formatCoins(res.payout)})!`);
 }
 
 async function doSpin() {
@@ -464,19 +592,18 @@ async function doSpin() {
   if (state.balance < bet) {
     state.auto = false;
     updateHud();
-    setStatus('Saldo insuficiente! Toque em +1.000 no topo.');
+    showToast('Saldo baixo! Toque em +1.000');
     return;
   }
 
   state.spinning = true;
   clearWinVisuals();
-  setHeroMood('idle');
+  setHeroMood('watching');
   winVal.textContent = '0,00';
 
   state.balance = roundCoins(state.balance - bet);
   saveState();
   updateHud();
-  setStatus('Girando os rolos...');
   sfx.spinStart();
 
   const force = state.forceNext;
@@ -490,77 +617,98 @@ async function doSpin() {
     force,
   });
 
-  await animateReels(spinRes.grid);
+  await animateReels(spinRes.grid, spinRes.anticipation);
 
   const ev = spinRes.evaluation;
 
   // 1. Prêmios em moedas
   if (ev.totalCash > 0) {
     slotCabinet.classList.add('is-win-glow');
-    drawPaylines(ev.wins);
+    drawPaylines(ev.wins.filter((w) => SYMBOLS[w.symbol]?.kind === 'cash'));
     setHeroMood('happy');
 
-    if (ev.fullScreen) {
-      setStatus(`💎 TELA CHEIA 150×! +${formatCoins(ev.totalCash)}`);
-    } else {
-      setStatus(`✨ Prêmio de ${formatCoins(ev.totalCash)}!`);
-    }
-
     if (ev.tier === 'big' || ev.tier === 'super') {
-      await showCelebration(ev.tier, ev.totalCash);
+      await showCelebration(ev.tier, ev.totalCash, bet);
     } else {
       sfx.win();
     }
     await creditCoinsWithVfx(ev.totalCash, ev.tier);
   }
 
-  // 2. Escudo ganho
+  // 2. Trinca de Escudo → voo físico em arco até o contador!
   if (ev.shieldsWon > 0) {
-    drawPaylines(ev.wins.filter((w) => w.symbol === 'shield'));
+    const shieldWins = ev.wins.filter((w) => w.symbol === 'shield');
+    drawPaylines(shieldWins);
+    sfx.shieldGain();
+    const midCell = shieldWins[0]?.cells[1] ?? 4;
+    await vfx.flyAsset({
+      imgSrc: SYMBOL_ASSETS.shield,
+      from: getCellCenter(midCell),
+      to: getCenterInStage(shieldRail),
+      size: 54,
+      arc: 70,
+      duration: 600,
+      trailColor: '#46f0d2',
+    });
     state.shields = Math.min(MAX_SHIELDS, state.shields + ev.shieldsWon);
     saveState();
     updateHud();
-    sfx.shieldGain();
-    const pos = getCenterInStage(shieldRail);
-    vfx.spawnSparkles(pos.x, pos.y, '#46f0d2', 22);
-    setStatus(`🛡️ +${ev.shieldsWon} Escudo Aegis (${state.shields}/${MAX_SHIELDS})!`);
-    await sleep(550);
+    bumpEl(shieldRail);
+    sfx.counterImpact();
+    await sleep(280);
   }
 
-  // 3. Ficha de Roleta ganha
+  // 3. Trinca de Roleta → voo físico até 0/5 mantendo as 3 casas pulsando!
   if (ev.wheelsWon > 0 || spinRes.forceWheelFull) {
-    drawPaylines(ev.wins.filter((w) => w.symbol === 'wheel'));
-    state.wheels = spinRes.forceWheelFull
-      ? MAX_WHEELS
-      : Math.min(MAX_WHEELS, state.wheels + ev.wheelsWon);
+    const wheelWins = ev.wins.filter((w) => w.symbol === 'wheel');
+    drawPaylines(wheelWins);
+    sfx.wheelCharge();
+    const midCell = wheelWins[0]?.cells[1] ?? 4;
+    await vfx.flyAsset({
+      imgSrc: SYMBOL_ASSETS.wheel,
+      from: getCellCenter(midCell),
+      to: getCenterInStage(wheelRail),
+      size: 56,
+      arc: 75,
+      duration: 620,
+      trailColor: '#ffe066',
+    });
+
+    if (spinRes.forceWheelFull) {
+      const missing = Math.max(0, MAX_WHEELS - state.wheels);
+      state.wheelBetSum = roundCoins(state.wheelBetSum + missing * bet);
+      state.wheels = MAX_WHEELS;
+    } else {
+      const added = Math.min(MAX_WHEELS - state.wheels, ev.wheelsWon);
+      state.wheels += added;
+      state.wheelBetSum = roundCoins(state.wheelBetSum + added * bet);
+    }
     saveState();
     updateHud();
-    sfx.wheelCharge();
-    const pos = getCenterInStage(wheelRail);
-    vfx.spawnSparkles(pos.x, pos.y, '#ffe066', 24);
-    setStatus(`🎡 Roleta ${state.wheels}/${MAX_WHEELS}!`);
-    await sleep(500);
+    bumpEl(wheelRail);
+    sfx.counterImpact();
+    await sleep(320);
   }
 
-  // 4. Vilão (defesa ou dado 3D)
+  // 4. Vilão (defesa física ou dado 3D)
   if (ev.villainHit) {
     await handleVillainAttack(spinRes, bet);
   }
 
-  // 5. Se completou 5/5 fichas de roleta → abre Roda de Atlântida
+  // 5. Completou 5/5 fichas de roleta → abre Roda de Atlântida em tela cheia!
   if (state.wheels >= MAX_WHEELS) {
-    await triggerBonusWheel(bet);
+    await triggerBonusWheel();
   }
 
   if (ev.totalCash === 0 && !ev.villainHit && ev.shieldsWon === 0 && ev.wheelsWon === 0) {
-    setStatus('Tente novamente · Coral Crown');
+    setHeroMood('idle');
   }
 
   state.spinning = false;
   updateHud();
 
   if (state.auto) {
-    await sleep(state.turbo ? 320 : 650);
+    await sleep(state.turbo ? 300 : 620);
     if (state.auto && !state.spinning) doSpin();
   }
 }
@@ -574,12 +722,9 @@ function syncDemoSelection() {
 function initUI() {
   loadState();
 
-  shieldRailIcon.innerHTML = SYMBOL_SVGS.shield;
-  wheelRailIcon.innerHTML = SYMBOL_SVGS.wheel;
-
   paytableGrid.innerHTML = CASH_IDS.map((id) => `
     <div class="pay-item">
-      ${SYMBOL_SVGS[id]}
+      <img src="${SYMBOL_ASSETS[id]}" alt="${SYMBOLS[id].name}" />
       <span>${SYMBOLS[id].pay}×</span>
     </div>
   `).join('');
@@ -587,14 +732,16 @@ function initUI() {
   renderStaticGrid(state.grid);
   updateHud();
 
-  // Hold Spin for Auto-Spin, tap for single spin
+  // Hold Spin para Auto-Spin com anel circular de progresso
   let holdTimer = null;
   let heldAuto = false;
 
   spinBtn.addEventListener('pointerdown', () => {
     heldAuto = false;
+    spinBtn.classList.add('is-holding');
     holdTimer = setTimeout(() => {
       heldAuto = true;
+      spinBtn.classList.remove('is-holding');
       state.auto = !state.auto;
       sfx.click();
       updateHud();
@@ -603,6 +750,7 @@ function initUI() {
   });
 
   const cancelHold = () => {
+    spinBtn.classList.remove('is-holding');
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
   };
 
@@ -639,16 +787,17 @@ function initUI() {
     state.balance = roundCoins(state.balance + 1000);
     saveState();
     updateHud();
+    bumpEl(balancePill);
     const pos = getCenterInStage(balancePill);
-    vfx.spawnSparkles(pos.x, pos.y, '#7affc2', 18);
-    setStatus('+1.000,00 moedas adicionadas!');
+    vfx.spawnSparkles(pos.x, pos.y, '#7affc2', 20);
+    showToast('+1.000,00 moedas');
   });
 
   turboBtn.addEventListener('click', () => {
     state.turbo = !state.turbo;
     sfx.click();
     updateHud();
-    setStatus(state.turbo ? '⚡ Modo Turbo ativado' : 'Modo normal');
+    showToast(state.turbo ? '⚡ Turbo ligado' : 'Modo normal');
   });
 
   muteBtn.addEventListener('click', () => {
@@ -661,12 +810,12 @@ function initUI() {
     if (state.spinning) return;
     if (state.wheels >= MAX_WHEELS) {
       state.spinning = true;
-      triggerBonusWheel(currentBet()).finally(() => {
+      triggerBonusWheel().finally(() => {
         state.spinning = false;
         updateHud();
       });
     } else {
-      setStatus(`Junte ${MAX_WHEELS - state.wheels} fichas de roleta para girar a Roda!`);
+      bumpEl(wheelRail);
     }
   });
 
@@ -691,7 +840,7 @@ function initUI() {
     sfx.click();
     syncDemoSelection();
     menuModal.hidden = true;
-    setStatus(`🎯 Próximo giro configurado: ${btn.textContent.trim()}`);
+    showToast(`🎯 ${btn.textContent.trim()}`);
   });
 
   window.addEventListener('resize', () => {

@@ -1,3 +1,12 @@
+## Axo Treasure v2 — salto de estética AAA e polimento (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
+Base `6221464` consumida. Evolução completa de estética premium e game feel em `antigravity-edition/` após feedback do dono:
+- **Arte 3D coesa em 100% dos rolos:** gerados e recortados em WebP transparente os 7 símbolos 3D glossy estilo Pixar/Supercell (`assets/sym-{pearl,coin,crystal,crown,chest,shield,wheel}.webp`), alinhados ao acabamento do Axo Rex e dos 3 vilões.
+- **Gabinete largo + HUD tátil sem poluição textual:** máquina expandida de borda a borda com gemas nos cantos; power-ups (Escudos 3D + Roda 3D `0/5`) deslocados para barra limpa abaixo da máquina; removida barra narrativa de texto; botões `−` / `SPIN` (com brilho vítreo e anel circular de Auto-Spin) / `+`.
+- **Game feel e regras corrigidas:** blur vertical proporcional à velocidade real por rolo, feixe de antecipação na coluna 3 + riser sonoro, voos físicos em curva Bézier (escudo, roleta e defesa), defesa que reavalia a grade e paga linha transversal, roleta pela média das 5 apostas + prêmio garantido na 5ª, dado 3D com intro de zoom do vilão + face `0` (`SALVO!`) + 1 golpe do Krag por unidade sorteada, celebração progressiva `WIN → BIG WIN → SUPER WIN` com Axo Rex e áudio com compressor master + reverb sintético.
+- **Validação local:** testado em `390×844` (zero erros no console, zero imagens quebradas, Super Win `250,00`, defesa com voo do escudo + linha transversal de Cristal `7,50`, dado 3D com face `0..25` e retorno limpo); `npm run build:preview` e `check-preview-build.mjs` PASS.
+- **Skills lidas:** `docs/skills/README.md`, `00-sempre.md`, `jogo-novo.md`, `visual.md`, `assets.md`, `rolos-slot.md`, `publicar.md`.
+- **Próximo passo:** dono avaliar a v2 em `https://ric-lab.github.io/King-Rico/Axo-Treasure`.
+
 ## Axo Treasure — versão autoral em `antigravity-edition/` (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
 Base `857e006` consumida. Pedido explícito do dono: criar pasta própria com versão autoral do jogo mantendo a dinâmica do Circus v7 (slot 3×3, 3 vilões, dados 3D, roleta, escudo, Win/Big Win/Super Win) e publicar na prévia em `https://ric-lab.github.io/King-Rico/Axo-Treasure`.
 - **Pasta fonte:** `antigravity-edition/` (`index.html`, `styles.css`, `app.js`, `engine.js`, `symbols.js`, `sfx.js`, `vfx.js`, `dice-scene.js`, `wheel-scene.js`, `README.md`, `assets/{bg-atlantis,hero-axo,villain-krag,villain-vex,villain-jawz}.webp`).

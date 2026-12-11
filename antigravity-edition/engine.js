@@ -1,12 +1,15 @@
 /**
- * Coral Crown — Antigravity Edition
- * Motor de jogo fiel à dinâmica do King Rico Circus v7:
- * - Grade 3×3 (8 linhas: 3 colunas ×1, 3 horizontais ×2, 2 diagonais ×3, tela cheia ×150)
- * - 5 símbolos pagantes (0.2, 0.5, 1.5, 2.5, 5.0)
- * - Escudo (0..5): defende Krag (moedas) e Jawz (roletas); NUNCA defende Vex (escudos)
- * - Roleta (0..5): ao atingir 5/5 dispara Roda de Atlântida em tela cheia
- * - 3 Vilões com dado interativo (Krag/moedas, Vex/escudos 1–4, Jawz/roletas)
- * - Classificação WIN (<20×), BIG WIN (20×–34.9×), SUPER WIN (≥35×)
+ * Axo Treasure — Antigravity Edition v2
+ * Motor com regras fiéis + polimento AAA:
+ * - Grade 3×3 (colunas ×1, horizontais ×2, diagonais ×3, tela cheia ×150)
+ * - 5 símbolos pagantes 3D (0.2, 0.5, 1.5, 2.5, 5.0)
+ * - Escudo Aegis (0..5): defende Krag e Jawz (se houver roletas); NUNCA defende Vex.
+ *   Quebra o vilão central e REAVALIA a grade (pode formar linha premiada transversal!).
+ * - Roda de Atlântida (0..5): base calculada pela média das 5 apostas coletadas;
+ *   5ª ficha garante prêmio em moedas na grade inicial.
+ * - Dado dos 3 Vilões com face 0..5 (0 = escapou!), distribuição justa 0..N para Vex/Jawz,
+ *   e 1 golpe do Krag por unidade sorteada.
+ * - Detecção de antecipação (suspense no 3º rolo quando 2 símbolos especiais/vilões alinham).
  */
 
 export const BETS = [0.5, 1, 2, 5, 10, 25, 50, 100];
@@ -19,24 +22,21 @@ export const SYMBOLS = {
   chest:   { id: 'chest',   name: 'Baú Abissal',     kind: 'cash',    pay: 5.0, color: '#ffb800' },
   shield:  { id: 'shield',  name: 'Escudo Aegis',    kind: 'special', pay: 0,   color: '#46f0d2' },
   wheel:   { id: 'wheel',   name: 'Roda Atlante',    kind: 'special', pay: 0,   color: '#c46bff' },
-  krag:    { id: 'krag',    name: 'Krag',            kind: 'villain', pay: 0,   color: '#ff3b30', target: 'coins',  defendable: true  },
+  krag:    { id: 'krag',    name: 'Krag',            kind: 'villain', pay: 0,   color: '#ff3b30', target: 'coins',   defendable: true  },
   vex:     { id: 'vex',     name: 'Vex',             kind: 'villain', pay: 0,   color: '#00d47e', target: 'shields', defendable: false },
-  jawz:    { id: 'jawz',    name: 'Jawz',            kind: 'villain', pay: 0,   color: '#0095ff', target: 'wheels', defendable: true  },
+  jawz:    { id: 'jawz',    name: 'Jawz',            kind: 'villain', pay: 0,   color: '#0095ff', target: 'wheels',  defendable: true  },
 };
 
 export const CASH_IDS = ['pearl', 'coin', 'crystal', 'crown', 'chest'];
 export const ALL_SYMBOL_IDS = Object.keys(SYMBOLS);
 
 export const LINES = [
-  // Colunas (×1)
-  { id: 'c0', cells: [0, 3, 6], dir: 'col', mult: 1 },
-  { id: 'c1', cells: [1, 4, 7], dir: 'col', mult: 1 },
-  { id: 'c2', cells: [2, 5, 8], dir: 'col', mult: 1 },
-  // Horizontais (×2)
-  { id: 'r0', cells: [0, 1, 2], dir: 'row', mult: 2 },
-  { id: 'r1', cells: [3, 4, 5], dir: 'row', mult: 2 },
-  { id: 'r2', cells: [6, 7, 8], dir: 'row', mult: 2 },
-  // Diagonais (×3)
+  { id: 'c0', cells: [0, 3, 6], dir: 'col',  mult: 1 },
+  { id: 'c1', cells: [1, 4, 7], dir: 'col',  mult: 1 },
+  { id: 'c2', cells: [2, 5, 8], dir: 'col',  mult: 1 },
+  { id: 'r0', cells: [0, 1, 2], dir: 'row',  mult: 2 },
+  { id: 'r1', cells: [3, 4, 5], dir: 'row',  mult: 2 },
+  { id: 'r2', cells: [6, 7, 8], dir: 'row',  mult: 2 },
   { id: 'd0', cells: [0, 4, 8], dir: 'diag', mult: 3 },
   { id: 'd1', cells: [2, 4, 6], dir: 'diag', mult: 3 },
 ];
@@ -46,17 +46,16 @@ export const MAX_SHIELDS = 5;
 export const MAX_WHEELS = 5;
 
 export const WHEEL_SLICES = [
-  { mult: 5,   color: '#18a8ff', accent: '#7ce0ff', label: '5×',   weight: 26 },
-  { mult: 8,   color: '#00c97d', accent: '#7affc2', label: '8×',   weight: 22 },
-  { mult: 10,  color: '#ff9500', accent: '#ffd37a', label: '10×',  weight: 18 },
-  { mult: 15,  color: '#a84dff', accent: '#dfb5ff', label: '15×',  weight: 13 },
-  { mult: 20,  color: '#ff3b7f', accent: '#ff9ec0', label: '20×',  weight: 9  },
-  { mult: 35,  color: '#ff4d2e', accent: '#ffaa8a', label: '35×',  weight: 6  },
-  { mult: 50,  color: '#00d9c0', accent: '#9effef', label: '50×',  weight: 4  },
+  { mult: 5,   color: '#1890ff', accent: '#7ce0ff', label: '5×',   weight: 26 },
+  { mult: 8,   color: '#00c478', accent: '#7affc2', label: '8×',   weight: 22 },
+  { mult: 10,  color: '#ff8c00', accent: '#ffd37a', label: '10×',  weight: 18 },
+  { mult: 15,  color: '#9b42ff', accent: '#dfb5ff', label: '15×',  weight: 13 },
+  { mult: 20,  color: '#ff2f7a', accent: '#ff9ec0', label: '20×',  weight: 9  },
+  { mult: 35,  color: '#ff4426', accent: '#ffaa8a', label: '35×',  weight: 6  },
+  { mult: 50,  color: '#00cfba', accent: '#9effef', label: '50×',  weight: 4  },
   { mult: 100, color: '#ffc400', accent: '#fff2a6', label: '100×', weight: 2  },
 ];
 
-// Pesos base dos símbolos para sorteio natural (RTP ~97-98% somando linhas + roleta + vilões)
 const BASE_WEIGHTS = [
   ['pearl',   28],
   ['coin',    23],
@@ -98,7 +97,6 @@ export function evaluateGrid(grid, bet) {
   let wheelsWon = 0;
   let villainHit = null;
 
-  // Tela cheia de símbolo pagante
   const first = grid[0];
   const isFullCash = SYMBOLS[first]?.kind === 'cash' && grid.every((id) => id === first);
   if (isFullCash) {
@@ -150,17 +148,38 @@ export function evaluateGrid(grid, bet) {
   };
 }
 
+/**
+ * Detecta se as colunas 0 e 1 já têm 2 símbolos de alto valor, especial ou vilão alinhados
+ * para ativar o feixe de antecipação (suspense) na coluna 2!
+ */
+export function detectAnticipation(grid) {
+  const exciting = new Set(['chest', 'crown', 'shield', 'wheel', 'krag', 'vex', 'jawz']);
+  // Checa linhas horizontais e diagonais nos 2 primeiros rolos (col 0 e col 1)
+  const pairs = [
+    [0, 1], [3, 4], [6, 7], // horizontais
+    [0, 4], [6, 4],         // diagonais
+  ];
+  for (const [a, b] of pairs) {
+    if (grid[a] && grid[a] === grid[b] && exciting.has(grid[a])) {
+      return {
+        active: true,
+        symbol: grid[a],
+        isVillain: SYMBOLS[grid[a]].kind === 'villain',
+      };
+    }
+  }
+  return { active: false, symbol: null, isVillain: false };
+}
+
 function fillNonWinning(grid, avoidSet = new Set()) {
   const pool = CASH_IDS.filter((id) => !avoidSet.has(id));
   for (let i = 0; i < 9; i++) {
     if (!grid[i]) {
-      // escolhe símbolo evitando criar trincas acidentais
       let picked = pool[Math.floor(Math.random() * pool.length)];
       for (let attempt = 0; attempt < 8; attempt++) {
         const cand = pool[(Math.floor(Math.random() * pool.length) + attempt) % pool.length];
         grid[i] = cand;
-        const ev = evaluateGrid(grid, 1);
-        if (ev.wins.length === 0) { picked = cand; break; }
+        if (evaluateGrid(grid, 1).wins.length === 0) { picked = cand; break; }
       }
       grid[i] = picked;
     }
@@ -168,31 +187,18 @@ function fillNonWinning(grid, avoidSet = new Set()) {
   return grid;
 }
 
-/**
- * Gera uma grade para o próximo giro (natural ou forçada pelo seletor de demonstração 🎯)
- */
 export function generateSpin({ bet, shields, wheels, force = 'auto' }) {
   let grid = Array(9).fill(null);
 
   if (force === 'fullscreen') {
-    const sym = 'chest';
-    grid = Array(9).fill(sym);
+    grid = Array(9).fill('chest');
   } else if (force === 'superwin') {
-    // Duas diagonais + linha central de Baú/Coroa (>= 35×)
     grid = [
       'chest', 'crown', 'chest',
       'chest', 'chest', 'chest',
       'chest', 'crown', 'chest',
     ];
   } else if (force === 'bigwin') {
-    // Diagonal de Baú (15×) + linha horizontal de Coroa (5×) + coluna = ~25×
-    grid = [
-      'chest', 'crown', 'pearl',
-      'coin',  'chest', 'crystal',
-      'crown', 'crown', 'chest',
-    ];
-    // Ajustar para garantir >= 20× e < 35×:
-    // r0: chest(5)*2=10 + d0: chest(5)*3=15 => 25×!
     grid = [
       'chest', 'chest', 'chest',
       'coin',  'chest', 'pearl',
@@ -211,38 +217,35 @@ export function generateSpin({ bet, shields, wheels, force = 'auto' }) {
       'crystal','pearl',  'coin',
     ];
   } else if (force === 'wheel' || force === 'wheel_full') {
+    // 5ª roleta garante prêmio em moedas na grade inicial (linha 0: moedas)
     grid = [
-      'coin',  'pearl', 'crystal',
+      'coin',  'coin',  'coin',
       'wheel', 'wheel', 'wheel',
-      'crown', 'coin',  'pearl',
+      'crown', 'pearl', 'crystal',
     ];
   } else if (force === 'krag' || force === 'vex' || force === 'jawz') {
+    // Coloca coluna central com potencial de formar prêmio se defendido!
     grid = [
-      'pearl', 'coin', 'crystal',
-      force,   force,  force,
-      'crown', 'pearl','coin',
+      'pearl', 'crystal', 'coin',
+      force,   force,     force,
+      'crown', 'crystal', 'pearl',
     ];
   } else {
-    // Giro natural
     const roll = Math.random();
     if (roll < 0.085) {
-      // Ataque de vilão (8.5%)
       const v = VILLAIN_IDS[Math.floor(Math.random() * VILLAIN_IDS.length)];
-      const line = LINES[3 + Math.floor(Math.random() * 3)]; // linha horizontal para leitura clara
+      const line = LINES[3 + Math.floor(Math.random() * 3)];
       line.cells.forEach((idx) => { grid[idx] = v; });
       fillNonWinning(grid, new Set([v]));
-    } else if (roll < 0.145) {
-      // Trinca de escudo ou roleta (6%)
+    } else if (roll < 0.15) {
       const sp = Math.random() < 0.5 ? 'shield' : 'wheel';
-      const line = LINES[Math.floor(Math.random() * 6)];
+      const line = LINES[3 + Math.floor(Math.random() * 3)];
       line.cells.forEach((idx) => { grid[idx] = sp; });
       fillNonWinning(grid, new Set([sp]));
     } else {
-      // Sorteio orgânico de símbolos + possível vilão avulso para suspense
       for (let i = 0; i < 9; i++) {
         grid[i] = pickWeighted(BASE_WEIGHTS);
       }
-      // 25% de chance de colocar 1 ou 2 vilões avulsos em posições que não estraguem prêmio
       if (Math.random() < 0.28) {
         const evCheck = evaluateGrid(grid, bet);
         const protectedCells = new Set(evCheck.wins.flatMap((w) => w.cells));
@@ -259,75 +262,123 @@ export function generateSpin({ bet, shields, wheels, force = 'auto' }) {
     }
   }
 
-  const evaluation = evaluateGrid(grid, bet);
+  let evaluation = evaluateGrid(grid, bet);
 
-  // Checa defesa por escudo contra Krag / Jawz (NUNCA contra Vex)
+  // Regra da 5ª roleta: garante linha mínima pagante se a grade não premiou moedas
+  const willReachWheel5 = (wheels + evaluation.wheelsWon >= MAX_WHEELS) || force === 'wheel_full';
+  if (willReachWheel5 && evaluation.totalCash === 0 && !evaluation.villainHit) {
+    const wheelCells = new Set(evaluation.wins.flatMap((w) => w.cells));
+    for (const row of [[0,1,2], [6,7,8]]) {
+      if (row.every((idx) => !wheelCells.has(idx))) {
+        row.forEach((idx) => { grid[idx] = 'coin'; });
+        evaluation = evaluateGrid(grid, bet);
+        break;
+      }
+    }
+  }
+
+  // Checa defesa por escudo:
+  // - Krag: defende se shields > 0
+  // - Jawz: defende se shields > 0 E wheels > 0 (sem roletas não consome escudo!)
+  // - Vex: NUNCA defende
   let defended = false;
   let defenseReplacement = null;
+  let postDefenseGrid = null;
+  let postDefenseEval = null;
+
   if (evaluation.villainHit) {
-    const vInfo = SYMBOLS[evaluation.villainHit.villain];
-    if (vInfo.defendable && shields > 0) {
+    const vId = evaluation.villainHit.villain;
+    const vInfo = SYMBOLS[vId];
+    const hasTargetStock = vId === 'jawz' ? wheels > 0 : true;
+    if (vInfo.defendable && shields > 0 && hasTargetStock) {
       defended = true;
-      // Escudo quebra o vilão central da trinca e coloca uma Moeda/Cristal de bônus
       const midCell = evaluation.villainHit.line.cells[1];
-      defenseReplacement = { cell: midCell, newSymbol: 'crystal' };
+      const replacementSym = 'crystal';
+      defenseReplacement = { cell: midCell, newSymbol: replacementSym };
+      postDefenseGrid = [...grid];
+      postDefenseGrid[midCell] = replacementSym;
+      postDefenseEval = evaluateGrid(postDefenseGrid, bet);
     }
   }
 
   return {
     grid,
     evaluation,
+    anticipation: detectAnticipation(grid),
     defended,
     defenseReplacement,
+    postDefenseGrid,
+    postDefenseEval,
     forceWheelFull: force === 'wheel_full',
   };
 }
 
 /**
- * Calcula faces e resultado do dado de cada vilão
+ * Monta as 6 faces do dado com a regra real 0..N (incluindo ZERO para escapar!)
  */
+function buildResourceDiceValues(stock) {
+  const n = Math.min(5, Math.max(1, stock));
+  if (n === 5) return [0, 1, 2, 3, 4, 5];
+  if (n === 1) return [0, 0, 0, 1, 1, 1];
+  if (n === 2) return [0, 0, 1, 1, 2, 2];
+  // Para N=3 (0,1,2,3) ou N=4 (0,1,2,3,4): todos aparecem 1× e extras variam aleatoriamente
+  const base = Array.from({ length: n + 1 }, (_, i) => i);
+  const pool = [...base];
+  while (base.length < 6) {
+    const pick = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    base.push(pick);
+  }
+  return base.sort((a, b) => a - b);
+}
+
 export function buildDiceSetup(villainId, { bet, balance, shields, wheels }) {
   if (villainId === 'krag') {
-    // Rouba moedas: 6 faces = 1×, 2×, 3×, 4×, 5×, 6× da aposta (limitado ao saldo)
-    const mults = [1, 2, 3, 4, 5, 6];
-    const faces = mults.map((m) => ({
-      face: m,
-      value: roundCoins(Math.min(balance, bet * m)),
-      label: formatCoinsShort(Math.min(balance, bet * m)),
-      pips: m,
-    }));
+    if (balance <= 0) {
+      return { villain: 'krag', skipReason: 'Cofre vazio!', faces: [], rolledFace: { value: 0, units: 0 } };
+    }
+    const unitsList = [0, 1, 2, 3, 4, 5];
+    const faces = unitsList.map((u) => {
+      const val = roundCoins(Math.min(balance, bet * u));
+      return {
+        face: u,
+        units: u,
+        value: val,
+        label: u === 0 ? '0' : formatCoinsShort(val),
+        isZero: u === 0,
+      };
+    });
     const rolledIdx = Math.floor(Math.random() * 6);
     return {
       villain: 'krag',
-      title: 'Krag ataca seu tesouro!',
-      subtitle: 'Arraste o dado para rolar',
-      feltColor: '#e8382e',
-      feltDark: '#8a1414',
+      title: 'KRAG',
+      feltColor: '#f24329',
+      feltDark: '#8f130d',
       pipIcon: 'coin',
       faces,
       rolledIndex: rolledIdx,
       rolledFace: faces[rolledIdx],
-      skipReason: balance <= 0 ? 'Cofre vazio!' : null,
+      skipReason: null,
     };
   }
 
   if (villainId === 'vex') {
-    // Rouba de 1 a 4 escudos (limitado ao estoque atual) — NUNCA defendido
     if (shields <= 0) {
-      return { villain: 'vex', skipReason: 'Sem escudos para Vex roubar!', faces: [], rolledFace: { value: 0 } };
+      return { villain: 'vex', skipReason: 'Sem escudos!', faces: [], rolledFace: { value: 0, units: 0 } };
     }
-    const maxSteal = Math.min(4, shields);
-    const faces = Array.from({ length: 6 }, (_, i) => {
-      const val = (i % maxSteal) + 1;
-      return { face: i + 1, value: val, label: `-${val}`, pips: val };
-    });
+    const vals = buildResourceDiceValues(Math.min(4, shields));
+    const faces = vals.map((u) => ({
+      face: u,
+      units: u,
+      value: u,
+      label: u === 0 ? '0' : `-${u}`,
+      isZero: u === 0,
+    }));
     const rolledIdx = Math.floor(Math.random() * 6);
     return {
       villain: 'vex',
-      title: 'Vex quer seus Escudos!',
-      subtitle: 'Arraste o dado para rolar',
-      feltColor: '#06b569',
-      feltDark: '#055e38',
+      title: 'VEX',
+      feltColor: '#06ba6b',
+      feltDark: '#045733',
       pipIcon: 'shield',
       faces,
       rolledIndex: rolledIdx,
@@ -336,22 +387,24 @@ export function buildDiceSetup(villainId, { bet, balance, shields, wheels }) {
     };
   }
 
-  // jawz: rouba fichas de roleta (1..estoque)
+  // jawz
   if (wheels <= 0) {
-    return { villain: 'jawz', skipReason: 'Sem fichas de roleta para Jawz!', faces: [], rolledFace: { value: 0 } };
+    return { villain: 'jawz', skipReason: 'Sem roletas!', faces: [], rolledFace: { value: 0, units: 0 } };
   }
-  const maxSteal = Math.min(4, wheels);
-  const faces = Array.from({ length: 6 }, (_, i) => {
-    const val = (i % maxSteal) + 1;
-    return { face: i + 1, value: val, label: `-${val}`, pips: val };
-  });
+  const vals = buildResourceDiceValues(wheels);
+  const faces = vals.map((u) => ({
+    face: u,
+    units: u,
+    value: u,
+    label: u === 0 ? '0' : `-${u}`,
+    isZero: u === 0,
+  }));
   const rolledIdx = Math.floor(Math.random() * 6);
   return {
     villain: 'jawz',
-    title: 'Jawz mira sua Roleta!',
-    subtitle: 'Arraste o dado para rolar',
-    feltColor: '#1285f5',
-    feltDark: '#0a3f82',
+    title: 'JAWZ',
+    feltColor: '#1288ff',
+    feltDark: '#073c85',
     pipIcon: 'wheel',
     faces,
     rolledIndex: rolledIdx,
@@ -360,16 +413,17 @@ export function buildDiceSetup(villainId, { bet, balance, shields, wheels }) {
   };
 }
 
-export function spinWheelPrize(bet) {
+export function spinWheelPrize(baseBet) {
   const entries = WHEEL_SLICES.map((s, idx) => [idx, s.weight]);
   const index = pickWeighted(entries);
   const slice = WHEEL_SLICES[index];
-  const payout = roundCoins(bet * slice.mult);
+  const payout = roundCoins(baseBet * slice.mult);
   return {
     index,
     slice,
+    baseBet,
     payout,
-    tier: classifyWin(payout, bet),
+    tier: classifyWin(payout, baseBet),
   };
 }
 
