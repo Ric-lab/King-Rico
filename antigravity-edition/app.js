@@ -227,9 +227,22 @@ function renderStaticGrid(grid) {
 
 function clearWinVisuals() {
   paylineSvg.innerHTML = '';
+  slotWindow.classList.remove('has-win');
   slotCabinet.classList.remove('is-win-glow', 'is-villain-glow');
   anticipationBeam.className = 'anticipation-beam';
   slotWindow.querySelectorAll('.reel-cell.is-winner').forEach((el) => el.classList.remove('is-winner'));
+}
+
+function spawnWinPopup(amount, cellIndex = 4) {
+  if (!amount || amount <= 0) return;
+  const pos = getCellCenter(cellIndex);
+  const el = document.createElement('div');
+  el.className = 'win-float-popup';
+  el.textContent = `+${formatCoins(amount)}`;
+  el.style.left = `${pos.x}px`;
+  el.style.top = `${pos.y}px`;
+  stage.appendChild(el);
+  setTimeout(() => el.remove(), 1100);
 }
 
 function drawPaylines(wins) {
@@ -252,6 +265,7 @@ function drawPaylines(wins) {
     paylineSvg.appendChild(p2);
   });
 
+  if (winnerCells.size > 0) slotWindow.classList.add('has-win');
   winnerCells.forEach((idx) => {
     const cell = slotWindow.querySelector(`.reel-cell[data-cell="${idx}"]`);
     if (cell) cell.classList.add('is-winner');
@@ -624,8 +638,10 @@ async function doSpin() {
   // 1. Prêmios em moedas
   if (ev.totalCash > 0) {
     slotCabinet.classList.add('is-win-glow');
-    drawPaylines(ev.wins.filter((w) => SYMBOLS[w.symbol]?.kind === 'cash'));
+    const cashWins = ev.wins.filter((w) => SYMBOLS[w.symbol]?.kind === 'cash');
+    drawPaylines(cashWins);
     setHeroMood('happy');
+    spawnWinPopup(ev.totalCash, cashWins[0]?.cells[1] ?? 4);
 
     if (ev.tier === 'big' || ev.tier === 'super') {
       await showCelebration(ev.tier, ev.totalCash, bet);

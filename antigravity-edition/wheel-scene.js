@@ -115,17 +115,26 @@ export function openWheelScene({ bet, result }) {
         ctx.restore();
       }
 
-      // Pegs on slice boundaries
-      for (let i = 0; i < count; i++) {
-        const a = i * arc;
+      // 24 chasing golden LED lights on outer rim
+      const ledCount = 24;
+      for (let i = 0; i < ledCount; i++) {
+        const a = (i / ledCount) * Math.PI * 2;
         const px = Math.cos(a) * (r + 12);
         const py = Math.sin(a) * (r + 12);
+        const lit = (i + Math.floor(pulseTick / 6)) % 2 === 0;
         ctx.beginPath();
-        ctx.arc(px, py, 7, 0, Math.PI * 2);
-        ctx.fillStyle = (i + Math.floor(pulseTick / 10)) % 2 === 0 ? '#fffbe0' : '#ff9f1a';
+        ctx.arc(px, py, lit ? 7.5 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = lit ? '#fffde8' : '#d98000';
+        if (lit) {
+          ctx.shadowColor = '#ffe675';
+          ctx.shadowBlur = 12;
+        } else {
+          ctx.shadowBlur = 0;
+        }
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#783c00';
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#703400';
         ctx.stroke();
       }
 

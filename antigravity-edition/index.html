@@ -53,14 +53,9 @@
         </div>
       </section>
 
-      <!-- Máquina de Borda a Borda (sem barras laterais apertando os rolos) -->
+      <!-- Máquina com Moldura 3D Esculpida de Atlântida -->
       <section class="cabinet-section">
         <div class="slot-cabinet" id="slotCabinet">
-          <span class="cab-gem cab-gem--tl"></span>
-          <span class="cab-gem cab-gem--tr"></span>
-          <span class="cab-gem cab-gem--bl"></span>
-          <span class="cab-gem cab-gem--br"></span>
-
           <div class="slot-window" id="slotWindow">
             <div class="reel-col" data-col="0"><div class="reel-strip" id="strip0"></div></div>
             <div class="reel-col" data-col="1"><div class="reel-strip" id="strip1"></div></div>
@@ -70,6 +65,7 @@
             </div>
             <svg class="payline-svg" id="paylineSvg" viewBox="0 0 300 288" preserveAspectRatio="none"></svg>
           </div>
+          <img class="cabinet-frame-img" src="./assets/frame-cabinet.webp" alt="" draggable="false" />
         </div>
       </section>
 
@@ -100,10 +96,10 @@
         <button type="button" class="bet-btn bet-btn--minus" id="betMinus" aria-label="Diminuir aposta">−</button>
 
         <button type="button" class="spin-btn" id="spinBtn" aria-label="Girar">
+          <img class="spin-btn-art" src="./assets/btn-spin.webp" alt="" draggable="false" />
           <svg class="spin-hold-ring" viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="54" />
           </svg>
-          <span class="spin-gloss"></span>
           <span class="spin-bet-val" id="betVal">5</span>
           <span class="spin-sub" id="spinSub">GIRAR</span>
         </button>

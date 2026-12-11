@@ -1,3 +1,11 @@
+## Axo Treasure v3 — UI 3D esculpida (moldura, placa WIN e botão SPIN) (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
+Base `d4809c4` consumida. Novo salto de estética premium em `antigravity-edition/`:
+- **UI 3D esculpida em ouro 24k (`assets/{frame-cabinet,plaque-win,btn-spin}.webp`):** moldura ornamental de Atlântida com conchas, tridentes e 4 gemas turquesa nos cantos sobreposta aos rolos; placa `WIN` 3D de ouro e pérola; botão circular `SPIN` 3D de gema rubi-coral com aro de pérolas.
+- **Polimento fino nos rolos e roleta:** dimmer suave nas casas não-vencedoras para a linha premiada saltar, popup flutuante de valor (`+15,00`) sobre a linha vencedora, vilões com aura radial suave (sem caixa quadrada) e 24 LEDs dourados piscando em sequência na Roda de Atlântida.
+- **Validação local:** testado em `390×844` (zero erros no console, zero imagens quebradas, alinhamento conferido e ajustado `max-height: 92%` nos símbolos para eliminar leve corte inferior na última fileira); `npm run build:preview` e `check-preview-build.mjs` PASS.
+- **Skills lidas:** `docs/skills/README.md`, `00-sempre.md`, `jogo-novo.md`, `visual.md`, `assets.md`, `rolos-slot.md`, `publicar.md`.
+- **Próximo passo:** dono avaliar a v3 em `https://ric-lab.github.io/King-Rico/Axo-Treasure`.
+
 ## Axo Treasure v2 — salto de estética AAA e polimento (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
 Base `6221464` consumida. Evolução completa de estética premium e game feel em `antigravity-edition/` após feedback do dono:
 - **Arte 3D coesa em 100% dos rolos:** gerados e recortados em WebP transparente os 7 símbolos 3D glossy estilo Pixar/Supercell (`assets/sym-{pearl,coin,crystal,crown,chest,shield,wheel}.webp`), alinhados ao acabamento do Axo Rex e dos 3 vilões.
