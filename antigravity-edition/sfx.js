@@ -55,6 +55,55 @@ class SoundEngine {
 
   setMuted(m) {
     this.muted = !!m;
+    if (this.ambGain && this.ctx) {
+      this.ambGain.gain.setTargetAtTime(this.muted ? 0.0001 : 0.028, this.ctx.currentTime, 0.25);
+    }
+  }
+
+  haptic(pattern = 12) {
+    try {
+      if (!this.muted && typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate(pattern);
+      }
+    } catch (_) {}
+  }
+
+  startAmbience() {
+    if (this.ambStarted) return;
+    this.unlock();
+    if (!this.ctx || !this.master) return;
+    this.ambStarted = true;
+
+    const g = this.ctx.createGain();
+    g.gain.value = this.muted ? 0.0001 : 0.028;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 420;
+    lp.connect(g);
+    g.connect(this.reverb || this.master);
+    this.ambGain = g;
+
+    // Acorde aquático quente em Dó maior 9 (C3, G3, D4, E4) com LFO lentíssimo
+    const freqs = [130.81, 196.0, 293.66, 329.63];
+    freqs.forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = f;
+      const og = this.ctx.createGain();
+      og.gain.value = idx === 0 ? 0.45 : 0.18;
+      osc.connect(og);
+      og.connect(lp);
+      osc.start();
+    });
+
+    // LFO modulando suavemente o filtro (sensação de maré subaquática)
+    const lfo = this.ctx.createOscillator();
+    const lfoGain = this.ctx.createGain();
+    lfo.frequency.value = 0.14;
+    lfoGain.gain.value = 180;
+    lfo.connect(lfoGain);
+    lfoGain.connect(lp.frequency);
+    lfo.start();
   }
 
   _tone({ type = 'sine', freq = 440, endFreq = null, duration = 0.16, gain = 0.18, delay = 0, attack = 0.006, wet = true }) {

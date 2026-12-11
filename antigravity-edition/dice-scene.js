@@ -16,12 +16,12 @@ const PIP_IMAGES = {
 };
 
 // BoxGeometry material order: 0:+X (right), 1:-X (left), 2:+Y (top), 3:-Y (bottom), 4:+Z (front), 5:-Z (back)
-// Com rotation.order = 'YXZ', (rx, rz) traz a face para +Y e ry alinha a face 100% em pé para a câmera
+// Com rotation.order = 'YXZ', (rx, rz) traz a face para +Y e ry alinha 100% em pé para a câmera (verificado via Three.js)
 const TOP_ROTATIONS = [
-  { rx: 0,            ry: Math.PI / 2,  rz: Math.PI / 2 },  // 0: +X -> +Y upright
-  { rx: 0,            ry: -Math.PI / 2, rz: -Math.PI / 2 }, // 1: -X -> +Y upright
+  { rx: 0,            ry: -Math.PI / 2, rz: Math.PI / 2 },  // 0: +X -> +Y upright
+  { rx: 0,            ry: Math.PI / 2,  rz: -Math.PI / 2 }, // 1: -X -> +Y upright
   { rx: 0,            ry: 0,            rz: 0 },            // 2: +Y -> +Y upright
-  { rx: Math.PI,      ry: Math.PI,      rz: 0 },            // 3: -Y -> +Y upright
+  { rx: Math.PI,      ry: 0,            rz: 0 },            // 3: -Y -> +Y upright
   { rx: -Math.PI / 2, ry: 0,            rz: 0 },            // 4: +Z -> +Y upright
   { rx: Math.PI / 2,  ry: Math.PI,      rz: 0 },            // 5: -Z -> +Y upright
 ];
@@ -278,19 +278,46 @@ export function openDiceScene(setup) {
     frameMesh.receiveShadow = true;
     scene.add(frameMesh);
 
-    // Dado 3D PBR (cubo sólido com 6 texturas 512×512 — ZERO frestas!)
-    const diceSize = 1.48;
+    // Dado 3D PBR com quinas arredondadas de cassino (RoundedBoxGeometry dourado + 6 faces embutidas)
+    const diceSize = 1.52;
+    const diceMesh = new THREE.Group();
+    diceMesh.rotation.order = 'YXZ';
+
+    const bodyGeo = new THREE.RoundedBoxGeometry(diceSize, diceSize, diceSize, 5, 0.22);
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: '#f5be3b',
+      metalness: 0.62,
+      roughness: 0.24,
+    });
+    const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+    bodyMesh.castShadow = true;
+    bodyMesh.receiveShadow = true;
+    diceMesh.add(bodyMesh);
+
     const faceTextures = setup.faces.map((f) => makeFaceTexture(f, iconImg));
+    const faceGeo = new THREE.PlaneGeometry(diceSize * 0.78, diceSize * 0.78);
+    const half = diceSize / 2 + 0.008;
+    // Mesmo mapeamento de índices 0..5 de TOP_ROTATIONS (+X, -X, +Y, -Y, +Z, -Z)
+    const faceConfigs = [
+      { pos: [half, 0, 0],  rot: [0, Math.PI / 2, 0] },  // 0: +X
+      { pos: [-half, 0, 0], rot: [0, -Math.PI / 2, 0] }, // 1: -X
+      { pos: [0, half, 0],  rot: [-Math.PI / 2, 0, 0] }, // 2: +Y
+      { pos: [0, -half, 0], rot: [Math.PI / 2, 0, 0] },  // 3: -Y
+      { pos: [0, 0, half],  rot: [0, 0, 0] },            // 4: +Z
+      { pos: [0, 0, -half], rot: [0, Math.PI, 0] },      // 5: -Z
+    ];
     const faceMaterials = faceTextures.map((tex) => new THREE.MeshStandardMaterial({
       map: tex,
-      roughness: 0.24,
-      metalness: 0.12,
+      roughness: 0.22,
+      metalness: 0.08,
     }));
-    const diceGeo = new THREE.BoxGeometry(diceSize, diceSize, diceSize);
-    const diceMesh = new THREE.Mesh(diceGeo, faceMaterials);
-    diceMesh.rotation.order = 'YXZ';
-    diceMesh.castShadow = true;
-    diceMesh.receiveShadow = true;
+    faceConfigs.forEach((cfg, idx) => {
+      const plane = new THREE.Mesh(faceGeo, faceMaterials[idx]);
+      plane.position.set(...cfg.pos);
+      plane.rotation.set(...cfg.rot);
+      diceMesh.add(plane);
+    });
+
     diceMesh.position.set(0, diceSize / 2, 2.35);
     diceMesh.rotation.set(0.32, 0.44, -0.18);
     scene.add(diceMesh);
@@ -487,7 +514,9 @@ export function openDiceScene(setup) {
         feltMat.dispose();
         frameGeo.dispose();
         frameMat.dispose();
-        diceGeo.dispose();
+        bodyGeo.dispose();
+        bodyMat.dispose();
+        faceGeo.dispose();
         faceTextures.forEach((t) => t.dispose());
         faceMaterials.forEach((m) => m.dispose());
         renderer.dispose();

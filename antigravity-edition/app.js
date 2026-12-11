@@ -19,12 +19,12 @@ import {
   spinWheelPrize,
   roundCoins,
   formatCoins,
-} from './engine.js?v=4';
-import { SYMBOL_ASSETS, renderSymbolMarkup } from './symbols.js?v=4';
-import { sfx } from './sfx.js?v=4';
-import { VfxLayer } from './vfx.js?v=4';
-import { openDiceScene } from './dice-scene.js?v=4';
-import { openWheelScene } from './wheel-scene.js?v=4';
+} from './engine.js?v=5';
+import { SYMBOL_ASSETS, VILLAIN_ASSETS, renderSymbolMarkup } from './symbols.js?v=5';
+import { sfx } from './sfx.js?v=5';
+import { VfxLayer } from './vfx.js?v=5';
+import { openDiceScene } from './dice-scene.js?v=5';
+import { openWheelScene } from './wheel-scene.js?v=5';
 
 const STORAGE_KEY = 'axo_treasure_antigravity_v2';
 
@@ -33,7 +33,7 @@ const state = {
   betIndex: 3, // 5
   shields: 2,
   wheels: 3,
-  wheelBetSum: 15, // média de 5 para as 3 fichas iniciais
+  wheelBetSum: 15,
   turbo: false,
   auto: false,
   muted: false,
@@ -68,14 +68,21 @@ function saveState() {
 }
 
 // DOM refs
+const splashScreen = document.getElementById('splashScreen');
+const splashFill = document.getElementById('splashFill');
 const stage = document.getElementById('stage');
 const vfxCanvas = document.getElementById('vfxCanvas');
 const screenFlash = document.getElementById('screenFlash');
+const villainActor = document.getElementById('villainActor');
+const villainActorImg = document.getElementById('villainActorImg');
 const balancePill = document.getElementById('balancePill');
 const balanceVal = document.getElementById('balanceVal');
 const winPlaque = document.getElementById('winPlaque');
 const winVal = document.getElementById('winVal');
 const heroWrap = document.getElementById('heroWrap');
+const heroPoseIdle = heroWrap.querySelector('.hero-img--idle');
+const heroPoseHappy = heroWrap.querySelector('.hero-img--happy');
+const heroPoseAlert = heroWrap.querySelector('.hero-img--alert');
 const slotCabinet = document.getElementById('slotCabinet');
 const slotWindow = document.getElementById('slotWindow');
 const paylineSvg = document.getElementById('paylineSvg');
@@ -147,6 +154,48 @@ function setHeroMood(mood) {
   if (mood === 'happy') heroWrap.classList.add('is-happy');
   if (mood === 'alert') heroWrap.classList.add('is-alert');
   if (mood === 'watching') heroWrap.classList.add('is-watching');
+
+  heroPoseIdle.classList.toggle('is-shown', mood !== 'happy' && mood !== 'alert');
+  heroPoseHappy.classList.toggle('is-shown', mood === 'happy');
+  heroPoseAlert.classList.toggle('is-shown', mood === 'alert');
+}
+
+function triggerVillainActor(villainId) {
+  const src = VILLAIN_ASSETS[villainId];
+  if (!src) return;
+  villainActorImg.src = src;
+  villainActor.className = 'villain-actor';
+  void villainActor.offsetWidth;
+  villainActor.classList.add(`is-${villainId}`);
+}
+
+function preloadAssets() {
+  const urls = [
+    './assets/bg-atlantis.webp',
+    './assets/hero-axo.webp',
+    './assets/hero-axo-happy.webp',
+    './assets/hero-axo-alert.webp',
+    './assets/frame-cabinet.webp',
+    './assets/plaque-win.webp',
+    './assets/btn-spin.webp',
+    './assets/btn-bet.webp',
+    ...Object.values(SYMBOL_ASSETS),
+  ];
+  let loaded = 0;
+  const step = () => {
+    loaded++;
+    if (splashFill) splashFill.style.width = `${Math.min(100, Math.round((loaded / urls.length) * 100))}%`;
+  };
+  const all = Promise.all(urls.map((u) => new Promise((res) => {
+    const img = new Image();
+    img.onload = img.onerror = () => { step(); res(); };
+    img.src = u;
+  })));
+  const timeout = sleep(1800);
+  Promise.race([all, timeout]).then(() => {
+    if (splashFill) splashFill.style.width = '100%';
+    setTimeout(() => splashScreen && splashScreen.classList.add('is-done'), 220);
+  });
 }
 
 function flashScreen(kind, ms = 360) {
@@ -375,7 +424,7 @@ function animateReels(targetGrid, anticipation) {
 
 function showCelebration(tier, amount, bet) {
   return new Promise((resolve) => {
-    celebrationOverlay.classList.toggle('is-super', tier === 'super');
+    celebrationOverlay.classList.remove('is-big', 'is-super');
     celebrationTier.textContent = 'WIN!';
     celebrationTier.classList.remove('is-upgrade');
     celebrationValue.textContent = '0,00';
@@ -395,7 +444,7 @@ function showCelebration(tier, amount, bet) {
     const close = () => {
       if (closed) return;
       closed = true;
-      celebrationOverlay.classList.remove('is-open');
+      celebrationOverlay.classList.remove('is-open', 'is-big', 'is-super');
       celebrationOverlay.removeEventListener('click', close);
       setTimeout(resolve, 220);
     };
@@ -412,16 +461,20 @@ function showCelebration(tier, amount, bet) {
         const ratio = bet > 0 ? curVal / bet : 0;
         if (stageReached < 1 && ratio >= 20) {
           stageReached = 1;
+          celebrationOverlay.classList.add('is-big');
           celebrationTier.textContent = 'BIG WIN!';
           celebrationTier.classList.add('is-upgrade');
           vfx.shake(5, 220);
+          sfx.haptic([24, 30, 35]);
           setTimeout(() => celebrationTier.classList.remove('is-upgrade'), 240);
         }
         if (stageReached < 2 && ratio >= 35) {
           stageReached = 2;
+          celebrationOverlay.classList.add('is-super');
           celebrationTier.textContent = 'SUPER WIN!';
           celebrationTier.classList.add('is-upgrade');
           vfx.shake(8, 280);
+          sfx.haptic([35, 35, 55]);
           setTimeout(() => celebrationTier.classList.remove('is-upgrade'), 260);
         }
       }
@@ -456,6 +509,7 @@ async function handleVillainAttack(spinResult, bet) {
   slotCabinet.classList.add('is-villain-glow');
   setHeroMood('alert');
   sfx.villainAlert();
+  sfx.haptic([35, 30, 35]);
   drawPaylines([villainHit.line]);
 
   // 1. Defesa física em curva Bézier pelo Escudo Aegis (Krag ou Jawz com roletas)
@@ -483,6 +537,7 @@ async function handleVillainAttack(spinResult, bet) {
 
     flashScreen('shield', 440);
     sfx.shieldDefend();
+    sfx.haptic([40]);
     vfx.spawnShieldWave(targetPos.x, targetPos.y);
 
     // Substitui vilão central e REAVALIA se formou linha premiada transversal!
@@ -495,6 +550,7 @@ async function handleVillainAttack(spinResult, bet) {
     if (postEv && postEv.totalCash > 0) {
       slotCabinet.classList.add('is-win-glow');
       drawPaylines(postEv.wins);
+      spawnWinPopup(postEv.totalCash, postEv.wins[0]?.cells[1] ?? 4);
       if (postEv.tier === 'big' || postEv.tier === 'super') {
         await showCelebration(postEv.tier, postEv.totalCash, bet);
       } else {
@@ -532,9 +588,8 @@ async function handleVillainAttack(spinResult, bet) {
     return;
   }
 
-  // 3. Golpes de retorno ao palco
+  // 3. Golpes físicos dos vilões aparecendo em cena no palco!
   if (vId === 'krag') {
-    // 1 golpe de tentáculo + desconto progressivo por unidade tirada no dado!
     const hits = Math.max(1, rolled.units);
     const totalLoss = Math.min(state.balance, rolled.value);
     const perHit = roundCoins(totalLoss / hits);
@@ -542,11 +597,13 @@ async function handleVillainAttack(spinResult, bet) {
       const prev = state.balance;
       const chunk = h === hits - 1 ? Math.min(state.balance, roundCoins(totalLoss - perHit * h)) : Math.min(state.balance, perHit);
       state.balance = roundCoins(Math.max(0, state.balance - chunk));
+      triggerVillainActor('krag');
       flashScreen('krag', 320);
       sfx.kragSlash();
+      sfx.haptic([35]);
       vfx.spawnKragSlash(h);
       await animateNumber(balanceVal, prev, state.balance, 280, false);
-      await sleep(160);
+      await sleep(180);
     }
     saveState();
     await sleep(260);
@@ -555,12 +612,14 @@ async function handleVillainAttack(spinResult, bet) {
     state.shields = Math.max(0, state.shields - loss);
     saveState();
     const pos = getCenterInStage(shieldRail);
+    triggerVillainActor('vex');
     flashScreen('vex', 520);
     sfx.vexZap();
+    sfx.haptic([30, 25, 30]);
     vfx.spawnVexLightning(pos.x, pos.y);
     updateHud();
     bumpEl(shieldRail);
-    await sleep(680);
+    await sleep(740);
   } else if (vId === 'jawz') {
     const loss = Math.min(state.wheels, rolled.value);
     const avg = state.wheels > 0 ? state.wheelBetSum / state.wheels : currentBet();
@@ -568,12 +627,14 @@ async function handleVillainAttack(spinResult, bet) {
     state.wheelBetSum = roundCoins(avg * state.wheels);
     saveState();
     const pos = getCenterInStage(wheelRail);
+    triggerVillainActor('jawz');
     flashScreen('jawz', 520);
     sfx.jawzChomp();
+    sfx.haptic([45]);
     vfx.spawnJawzSplash(pos.x, pos.y);
     updateHud();
     bumpEl(wheelRail);
-    await sleep(680);
+    await sleep(740);
   }
 }
 
@@ -601,6 +662,8 @@ async function triggerBonusWheel() {
 async function doSpin() {
   if (state.spinning) return;
   sfx.unlock();
+  sfx.startAmbience();
+  sfx.haptic(12);
 
   const bet = currentBet();
   if (state.balance < bet) {
@@ -737,6 +800,7 @@ function syncDemoSelection() {
 
 function initUI() {
   loadState();
+  preloadAssets();
 
   paytableGrid.innerHTML = CASH_IDS.map((id) => `
     <div class="pay-item">

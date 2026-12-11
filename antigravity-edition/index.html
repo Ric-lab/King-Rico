@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Rammetto+One&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <!-- Filtros SVG individuais de motion blur vertical (proporcional à velocidade de cada rolo) -->
@@ -20,11 +20,24 @@
     </defs>
   </svg>
 
+  <!-- Tela de Abertura / Preload de Assets -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-rays"></div>
+    <img class="splash-hero" src="./assets/hero-axo.webp" alt="Axo Rex" draggable="false" />
+    <div class="splash-logo">AXO TREASURE</div>
+    <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
+  </div>
+
   <div class="game-shell">
     <main class="stage" id="stage">
       <div class="caustics-layer" aria-hidden="true"></div>
       <canvas class="vfx-canvas" id="vfxCanvas"></canvas>
       <div class="screen-flash" id="screenFlash"></div>
+
+      <!-- Ator físico dos 3 Vilões para ataques no palco -->
+      <div class="villain-actor" id="villainActor" aria-hidden="true">
+        <img id="villainActorImg" src="" alt="" draggable="false" />
+      </div>
 
       <!-- Top HUD -->
       <header class="top-hud">
@@ -41,11 +54,13 @@
         </div>
       </header>
 
-      <!-- Hero Mascot + Win Plaque (acoplados sobre a máquina) -->
+      <!-- Hero Mascot (3 poses reais com crossfade suave) + Win Plaque 3D -->
       <section class="hero-zone">
         <div class="hero-wrap" id="heroWrap">
           <div class="hero-aura"></div>
-          <img class="hero-img" src="./assets/hero-axo.webp" alt="Rei Axo Rex" draggable="false" />
+          <img class="hero-img hero-img--idle is-shown" src="./assets/hero-axo.webp" alt="Rei Axo Rex" draggable="false" />
+          <img class="hero-img hero-img--happy" src="./assets/hero-axo-happy.webp" alt="" draggable="false" />
+          <img class="hero-img hero-img--alert" src="./assets/hero-axo-alert.webp" alt="" draggable="false" />
         </div>
         <div class="win-plaque" id="winPlaque">
           <span class="win-label">WIN</span>
@@ -88,15 +103,19 @@
         </button>
       </section>
 
-      <!-- Toast flutuante discreto (só para alertas breves / +1.000 / teste 🎯) -->
+      <!-- Toast flutuante discreto -->
       <div class="floating-toast" id="floatingToast"></div>
 
-      <!-- Deck de Controles Tátil AAA -->
+      <!-- Deck de Controles Tátil 100% 3D -->
       <footer class="controls-dock">
-        <button type="button" class="bet-btn bet-btn--minus" id="betMinus" aria-label="Diminuir aposta">−</button>
+        <button type="button" class="bet-btn bet-btn--minus" id="betMinus" aria-label="Diminuir aposta">
+          <img class="bet-btn-art" src="./assets/btn-bet.webp" alt="" draggable="false" />
+          <span class="bet-btn-glyph">−</span>
+        </button>
 
         <button type="button" class="spin-btn" id="spinBtn" aria-label="Girar">
           <img class="spin-btn-art" src="./assets/btn-spin.webp" alt="" draggable="false" />
+          <span class="spin-sheen" aria-hidden="true"></span>
           <svg class="spin-hold-ring" viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="54" />
           </svg>
@@ -104,15 +123,19 @@
           <span class="spin-sub" id="spinSub">GIRAR</span>
         </button>
 
-        <button type="button" class="bet-btn bet-btn--plus" id="betPlus" aria-label="Aumentar aposta">+</button>
+        <button type="button" class="bet-btn bet-btn--plus" id="betPlus" aria-label="Aumentar aposta">
+          <img class="bet-btn-art" src="./assets/btn-bet.webp" alt="" draggable="false" />
+          <span class="bet-btn-glyph">+</span>
+        </button>
       </footer>
 
-      <!-- Celebração Épica WIN / BIG WIN / SUPER WIN -->
+      <!-- Celebração Épica com Cena de Ascensão (WIN → BIG WIN → SUPER WIN) -->
       <div class="celebration-overlay" id="celebrationOverlay">
+        <div class="ascent-streams" aria-hidden="true"></div>
         <div class="celebration-rays celebration-rays--a"></div>
         <div class="celebration-rays celebration-rays--b"></div>
         <div class="celebration-card">
-          <img class="celebration-hero" src="./assets/hero-axo.webp" alt="" draggable="false" />
+          <img class="celebration-hero" src="./assets/hero-axo-happy.webp" alt="" draggable="false" />
           <div class="celebration-tier" id="celebrationTier">BIG WIN!</div>
           <div class="celebration-value" id="celebrationValue">0,00</div>
         </div>
@@ -172,6 +195,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=4"></script>
+  <script type="module" src="./app.js?v=5"></script>
 </body>
 </html>

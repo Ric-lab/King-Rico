@@ -1,3 +1,14 @@
+## Axo Treasure v5 Ultimate — Poses do Axo Rex, Ataques Físicos, Dado Arredondado, Botões 3D e Cena de Ascensão (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
+Base `ec6c30b` consumida. Pacote completo de polimento AAA em `antigravity-edition/`:
+- **Axo Rex vivo com 3 poses reais (`hero-axo.webp`, `hero-axo-happy.webp`, `hero-axo-alert.webp`):** troca suave por crossfade entre neutro, comemoração (erguendo o tridente) e alerta/susto em vilões; recortes limpos sem furos verdes internos.
+- **Botões `−` e `+` 3D safira-ouro (`btn-bet.webp`) + sheen no `SPIN`:** deck de controles 100% 3D esculpido na mesma linguagem da moldura e do botão `SPIN`, com brilho especular diagonal periódico convidando ao toque.
+- **Dado 3D arredondado em Three.js (`RoundedBoxGeometry`):** corpo dourado chanfrado arredondado com 6 faces 512×512 embutidas e rotações `TOP_ROTATIONS` provadas matematicamente para todas as 6 faces pousarem 100% em pé para a câmera.
+- **Ataques físicos dos 3 vilões + Ascensão Big/Super Win:** Krag, Vex e Jawz surgem fisicamente no palco executando cada golpe; Big/Super Win sobe do oceano à superfície solar com correntes de bolhas em paralaxe e Axo Rex comemorando.
+- **Jogo vivo (`?v=5`):** tela de abertura/preload de todos os 16 assets WebP, trilha ambiente aquática suave (desliga no mudo) e vibração háptica no Android.
+- **Validação local:** testado em `390×844` (zero erros console/WebGL/imagens, splash, botões 3D, Super Win `250,00`, Dado 3D arredondado do Vex); corrigidos buracos verdes nos sprites do Axo e orientação exata das 6 faces do dado; `npm run build:preview` e `check-preview-build.mjs` PASS.
+- **Skills lidas:** `docs/skills/README.md`, `00-sempre.md`, `jogo-novo.md`, `visual.md`, `assets.md`, `rolos-slot.md`, `publicar.md`.
+- **Próximo passo:** dono testar a v5 Ultimate em `https://ric-lab.github.io/King-Rico/Axo-Treasure`.
+
 ## Axo Treasure v4 Prime — Dado 3D PBR em Three.js, Roleta Show AAA e Modal Atlântida (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
 Base `cb4e811` consumida. Elevação de todas as telas secundárias ao nível Prime:
 - **Dado 3D real em Three.js (`dice-scene.js` + `vendor/three-mini.js`):** substitui o cubo CSS por WebGL PBR sem frestas, câmera a ~48°, feltro vivo com fibras + emblema do vilão, aro dourado contínuo chanfrado (`ExtrudeGeometry`), sombra projetada real (`PCFSoftShadowMap`), texturas 512×512 com os ícones 3D reais e face `0 SALVO!`, todas as 6 faces pousando em pé (`YXZ`).

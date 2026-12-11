@@ -216,26 +216,159 @@ html, body {
   50% { transform: scale(1.12); opacity: 1; }
 }
 
-.hero-img {
+/* ==================== SPLASH / PRELOAD SCREEN ==================== */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 38%, #0f6b94 0%, #05263d 65%, #02121f 100%);
+  transition: opacity 0.36s ease, visibility 0.36s ease;
+}
+
+.splash-screen.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-rays {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 224, 110, 0.16) 0deg 14deg, transparent 14deg 28deg);
+  -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: slowSpin 16s linear infinite;
+  pointer-events: none;
+}
+
+.splash-hero {
   position: relative;
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.55));
+  animation: heroFloat 2.4s ease-in-out infinite;
+}
+
+.splash-logo {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 32px;
+  letter-spacing: 1px;
+  background: linear-gradient(180deg, #fffbd1 0%, #ffc426 55%, #ff8000 100%);
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #5e2200) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+}
+
+.splash-bar {
+  position: relative;
+  width: 210px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(2, 16, 28, 0.72);
+  border: 2px solid var(--gold-mid);
+  overflow: hidden;
+  padding: 2px;
+}
+
+.splash-fill {
+  width: 12%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2ef2e0, #ffe066);
+  transition: width 0.2s ease;
+}
+
+/* ==================== PHYSICAL VILLAIN STAGE ACTOR ==================== */
+.villain-actor {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+.villain-actor img {
+  width: 250px;
+  height: 250px;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65));
+}
+
+.villain-actor.is-krag {
+  animation: actorKragStrike 0.42s cubic-bezier(0.2, 1.35, 0.4, 1) forwards;
+}
+
+.villain-actor.is-vex {
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 0 0 118px 8px;
+  animation: actorVexDive 0.72s cubic-bezier(0.2, 1.15, 0.4, 1) forwards;
+}
+
+.villain-actor.is-jawz {
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 8px 118px 0;
+  animation: actorJawzChomp 0.72s cubic-bezier(0.2, 1.15, 0.4, 1) forwards;
+}
+
+@keyframes actorKragStrike {
+  0%   { opacity: 0; transform: scale(0.65) translateY(-30px) rotate(-6deg); }
+  30%  { opacity: 1; transform: scale(1.14) translateY(8px) rotate(4deg); }
+  75%  { opacity: 1; transform: scale(1.02) translateY(0) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.9) translateY(20px); }
+}
+
+@keyframes actorVexDive {
+  0%   { opacity: 0; transform: translateX(-140px) scale(0.75) rotate(-14deg); }
+  30%  { opacity: 1; transform: translateX(12px) scale(1.06) rotate(4deg); }
+  72%  { opacity: 1; transform: translateX(6px) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translateX(-120px) scale(0.82); }
+}
+
+@keyframes actorJawzChomp {
+  0%   { opacity: 0; transform: translateX(140px) scale(0.75) rotate(14deg); }
+  30%  { opacity: 1; transform: translateX(-12px) scale(1.08) rotate(-6deg); }
+  72%  { opacity: 1; transform: translateX(-4px) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translateX(120px) scale(0.82); }
+}
+
+.hero-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.13s ease, transform 0.22s ease;
   animation: heroFloat 3.1s ease-in-out infinite;
   transform-origin: center bottom;
 }
 
-.hero-wrap.is-watching .hero-img {
+.hero-img.is-shown { opacity: 1; }
+
+.hero-wrap.is-watching .hero-img.is-shown {
   animation: none;
   transform: translateY(4px) scale(0.98) rotate(2deg);
-  transition: transform 0.25s ease;
 }
 
-.hero-wrap.is-happy .hero-img {
+.hero-wrap.is-happy .hero-img.is-shown {
   animation: heroCheer 0.48s ease-in-out infinite;
 }
 
-.hero-wrap.is-alert .hero-img {
+.hero-wrap.is-alert .hero-img.is-shown {
   animation: heroShake 0.22s ease-in-out infinite;
   filter: drop-shadow(0 0 18px rgba(255, 64, 64, 0.9));
 }
@@ -637,37 +770,49 @@ html, body {
 }
 
 .bet-btn {
-  width: 66px;
-  height: 58px;
-  border: 3px solid var(--gold-light);
-  background: linear-gradient(180deg, #1d96cc 0%, #0a4e78 100%);
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border: none;
+  background: transparent;
+  padding: 0;
   color: #fff;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 30px;
   cursor: pointer;
   display: grid;
   place-items: center;
-  box-shadow:
-    0 6px 0 #04253b,
-    0 10px 20px rgba(0, 0, 0, 0.5),
-    inset 0 2.5px 0 rgba(255, 255, 255, 0.45);
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.56));
+  transition: transform 0.08s ease, filter 0.12s ease;
 }
 
-.bet-btn--minus { border-radius: 28px 14px 14px 28px; }
-.bet-btn--plus  { border-radius: 14px 28px 28px 14px; }
+.bet-btn-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.bet-btn-glyph {
+  position: relative;
+  z-index: 2;
+  line-height: 1;
+  text-shadow: 0 3px 5px rgba(0, 18, 48, 0.85);
+}
 
 .bet-btn:active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #04253b, 0 4px 8px rgba(0, 0, 0, 0.45);
+  transform: translateY(4px) scale(0.94);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.52));
 }
 
 .bet-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .spin-btn {
   position: relative;
-  width: 114px;
-  height: 114px;
+  width: 116px;
+  height: 116px;
   border: none;
   background: transparent;
   padding: 0;
@@ -689,6 +834,33 @@ html, body {
   object-fit: contain;
   pointer-events: none;
   transition: filter 0.18s ease;
+}
+
+/* Brilho especular diagonal periódico convidando ao toque */
+.spin-sheen {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.spin-sheen::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 60%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.52), transparent);
+  transform: rotate(24deg);
+  animation: spinSheen 3.8s ease-in-out infinite;
+}
+
+@keyframes spinSheen {
+  0%, 62% { left: -120%; }
+  100%    { left: 165%; }
 }
 
 .spin-hold-ring {
@@ -730,7 +902,7 @@ html, body {
 
 .spin-bet-val {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   font-family: var(--font-display);
   font-size: 28px;
   line-height: 1;
@@ -739,7 +911,7 @@ html, body {
 
 .spin-sub {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -747,7 +919,7 @@ html, body {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
 }
 
-/* ==================== EPIC CELEBRATION OVERLAY ==================== */
+/* ==================== EPIC CELEBRATION WITH ASCENT SCENE ==================== */
 .celebration-overlay {
   position: absolute;
   inset: 0;
@@ -756,13 +928,42 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle, rgba(12, 52, 82, 0.78) 0%, rgba(2, 12, 24, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(16, 120, 165, 0.88) 0%, rgba(5, 36, 62, 0.94) 100%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.24s ease;
+  overflow: hidden;
+  transition: opacity 0.24s ease, background 0.5s ease;
 }
 
 .celebration-overlay.is-open { opacity: 1; pointer-events: auto; }
+
+.celebration-overlay.is-big {
+  background: linear-gradient(180deg, rgba(28, 178, 196, 0.88) 0%, rgba(10, 56, 92, 0.94) 100%);
+}
+
+.celebration-overlay.is-super {
+  background: linear-gradient(180deg, rgba(255, 196, 48, 0.86) 0%, rgba(20, 128, 168, 0.92) 55%, rgba(8, 28, 56, 0.96) 100%);
+}
+
+/* Correnteza de bolhas/luz descendo rápido para sensação de ascensão até a superfície */
+.ascent-streams {
+  position: absolute;
+  inset: -40% 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.35) 0 4px, transparent 5px),
+    radial-gradient(circle at 78% 35%, rgba(255, 240, 160, 0.4) 0 6px, transparent 7px),
+    radial-gradient(circle at 42% 65%, rgba(180, 255, 250, 0.32) 0 5px, transparent 6px),
+    radial-gradient(circle at 86% 80%, rgba(255, 255, 255, 0.28) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 14% 75%, rgba(255, 232, 130, 0.35) 0 5px, transparent 6px);
+  background-size: 180px 220px;
+  animation: ascentFlow 1.2s linear infinite;
+}
+
+@keyframes ascentFlow {
+  from { transform: translateY(-220px); }
+  to   { transform: translateY(0); }
+}
 
 .celebration-rays {
   position: absolute;
