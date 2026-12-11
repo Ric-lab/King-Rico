@@ -19,12 +19,12 @@ import {
   spinWheelPrize,
   roundCoins,
   formatCoins,
-} from './engine.js';
-import { SYMBOL_ASSETS, renderSymbolMarkup } from './symbols.js';
-import { sfx } from './sfx.js';
-import { VfxLayer } from './vfx.js';
-import { openDiceScene } from './dice-scene.js';
-import { openWheelScene } from './wheel-scene.js';
+} from './engine.js?v=4';
+import { SYMBOL_ASSETS, renderSymbolMarkup } from './symbols.js?v=4';
+import { sfx } from './sfx.js?v=4';
+import { VfxLayer } from './vfx.js?v=4';
+import { openDiceScene } from './dice-scene.js?v=4';
+import { openWheelScene } from './wheel-scene.js?v=4';
 
 const STORAGE_KEY = 'axo_treasure_antigravity_v2';
 

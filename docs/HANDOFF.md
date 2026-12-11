@@ -1,3 +1,12 @@
+## Axo Treasure v4 Prime — Dado 3D PBR em Three.js, Roleta Show AAA e Modal Atlântida (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
+Base `cb4e811` consumida. Elevação de todas as telas secundárias ao nível Prime:
+- **Dado 3D real em Three.js (`dice-scene.js` + `vendor/three-mini.js`):** substitui o cubo CSS por WebGL PBR sem frestas, câmera a ~48°, feltro vivo com fibras + emblema do vilão, aro dourado contínuo chanfrado (`ExtrudeGeometry`), sombra projetada real (`PCFSoftShadowMap`), texturas 512×512 com os ícones 3D reais e face `0 SALVO!`, todas as 6 faces pousando em pé (`YXZ`).
+- **Roda de Atlântida Prime (`wheel-scene.js`):** fatias lapidadas com faceta de gema, 24 LEDs dourados correndo no aro, faíscas douradas saindo do ponteiro a cada tique, explosão de confetes no prêmio e botão 3D rubi-ouro no centro (`btn-spin.webp`).
+- **Modal Atlântida + Cache-busting (`?v=4`):** visual de livro real com vidro fosco e borda dourada; todos os 9 símbolos ajustados sem clipping na moldura 3D.
+- **Validação local:** testado no navegador `390×844` (zero erros console/WebGL/imagens, tela principal sem clipping, Dado 3D Three.js do Vex rolando e pousando, Roda de Atlântida `15×` com 24 LEDs e coleta); `npm run build:preview` e `check-preview-build.mjs` PASS.
+- **Skills lidas:** `docs/skills/README.md`, `00-sempre.md`, `jogo-novo.md`, `visual.md`, `assets.md`, `rolos-slot.md`, `publicar.md`.
+- **Próximo passo:** dono testar a v4 Prime em `https://ric-lab.github.io/King-Rico/Axo-Treasure`.
+
 ## Axo Treasure v3 — UI 3D esculpida (moldura, placa WIN e botão SPIN) (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
 Base `d4809c4` consumida. Novo salto de estética premium em `antigravity-edition/`:
 - **UI 3D esculpida em ouro 24k (`assets/{frame-cabinet,plaque-win,btn-spin}.webp`):** moldura ornamental de Atlântida com conchas, tridentes e 4 gemas turquesa nos cantos sobreposta aos rolos; placa `WIN` 3D de ouro e pérola; botão circular `SPIN` 3D de gema rubi-coral com aro de pérolas.

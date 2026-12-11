@@ -1,20 +1,13 @@
 /**
- * Axo Treasure — Cena do Dado 3D v2 dos 3 Vilões
- * - Transição cinematográfica: rosto do vilão cresce até cobrir a tela → revela mesa de feltro vivo!
- * - Faces 0..5 (face 0 = escapou sem perder nada!)
- * - Cubo 3D volumoso com iluminação e sombras realistas, swipe responsivo e quiques nas bordas douradas.
+ * Axo Treasure — Cena do Dado 3D REAL em Three.js (v4 Prime)
+ * - Transição cinematográfica: rosto do vilão cresce até cobrir a tela → mesa 3D a ~45°
+ * - Mesa com feltro texturizado vivo + emblema do vilão + aro dourado 3D contínuo chanfrado
+ * - Dado 3D PBR sem nenhuma fresta, texturas 512×512 com os ícones 3D reais e face 0 SALVO!
+ * - Sombra projetada real (PCFSoftShadowMap), arraste em tempo real, quiques nas paredes e pouso exato.
  */
+import * as THREE from './vendor/three-mini.js';
 import { VILLAIN_ASSETS, SYMBOL_ASSETS } from './symbols.js';
 import { sfx } from './sfx.js';
-
-const FACE_ROTATIONS = [
-  { rx: 0,    ry: 0    },
-  { rx: 0,    ry: -90  },
-  { rx: 0,    ry: 180  },
-  { rx: 0,    ry: 90   },
-  { rx: -90,  ry: 0    },
-  { rx: 90,   ry: 0    },
-];
 
 const PIP_IMAGES = {
   coin:   SYMBOL_ASSETS.coin,
@@ -22,50 +15,150 @@ const PIP_IMAGES = {
   wheel:  SYMBOL_ASSETS.wheel,
 };
 
-export function openDiceScene(setup) {
+// BoxGeometry material order: 0:+X (right), 1:-X (left), 2:+Y (top), 3:-Y (bottom), 4:+Z (front), 5:-Z (back)
+// Com rotation.order = 'YXZ', (rx, rz) traz a face para +Y e ry alinha a face 100% em pé para a câmera
+const TOP_ROTATIONS = [
+  { rx: 0,            ry: Math.PI / 2,  rz: Math.PI / 2 },  // 0: +X -> +Y upright
+  { rx: 0,            ry: -Math.PI / 2, rz: -Math.PI / 2 }, // 1: -X -> +Y upright
+  { rx: 0,            ry: 0,            rz: 0 },            // 2: +Y -> +Y upright
+  { rx: Math.PI,      ry: Math.PI,      rz: 0 },            // 3: -Y -> +Y upright
+  { rx: -Math.PI / 2, ry: 0,            rz: 0 },            // 4: +Z -> +Y upright
+  { rx: Math.PI / 2,  ry: Math.PI,      rz: 0 },            // 5: -Z -> +Y upright
+];
+
+function loadImage(src) {
   return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function makeFeltTexture(feltHex, darkHex, villainImg) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 768;
+  const ctx = c.getContext('2d');
+
+  const g = ctx.createRadialGradient(256, 360, 40, 256, 384, 460);
+  g.addColorStop(0, feltHex);
+  g.addColorStop(1, darkHex);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Fibras finas de feltro
+  ctx.fillStyle = 'rgba(255,255,255,0.035)';
+  for (let i = 0; i < 4200; i++) {
+    ctx.fillRect(Math.random() * c.width, Math.random() * c.height, 2, 1.5);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.045)';
+  for (let i = 0; i < 3200; i++) {
+    ctx.fillRect(Math.random() * c.width, Math.random() * c.height, 1.5, 2);
+  }
+
+  // Moldura interna decorativa sutil no feltro
+  ctx.strokeStyle = 'rgba(255, 232, 150, 0.22)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(32, 32, c.width - 64, c.height - 64);
+
+  // Emblema do vilão impresso no centro do feltro
+  if (villainImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    const s = 270;
+    ctx.drawImage(villainImg, (c.width - s) / 2, (c.height - s) / 2 - 20, s, s);
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeFaceTexture(face, iconImg) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  // Fundo da face
+  const bg = ctx.createRadialGradient(200, 180, 30, 256, 256, 360);
+  if (face.isZero) {
+    bg.addColorStop(0, '#ebfff8');
+    bg.addColorStop(0.65, '#9effdc');
+    bg.addColorStop(1, '#36d9a0');
+  } else {
+    bg.addColorStop(0, '#fffef8');
+    bg.addColorStop(0.65, '#f7e5be');
+    bg.addColorStop(1, '#dfbd7c');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Moldura dourada interna chanfrada
+  const rim = ctx.createLinearGradient(0, 0, 512, 512);
+  rim.addColorStop(0, '#fff7bd');
+  rim.addColorStop(0.5, '#f5ae2b');
+  rim.addColorStop(1, '#a85200');
+  ctx.strokeStyle = face.isZero ? '#00b87a' : rim;
+  ctx.lineWidth = 28;
+  ctx.strokeRect(20, 20, 472, 472);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(42, 42, 428, 428);
+
+  if (face.isZero) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 220px "Rammetto One", "Baloo 2", system-ui, sans-serif';
+    ctx.fillStyle = '#006b46';
+    ctx.fillText('0', 256, 225);
+    ctx.font = '900 68px "Baloo 2", system-ui, sans-serif';
+    ctx.fillStyle = '#008557';
+    ctx.fillText('SALVO!', 256, 376);
+  } else {
+    if (iconImg) {
+      ctx.drawImage(iconImg, 156, 72, 200, 200);
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 132px "Rammetto One", "Baloo 2", system-ui, sans-serif';
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = '#fff9df';
+    ctx.strokeText(face.label, 256, 368);
+    ctx.fillStyle = '#291200';
+    ctx.fillText(face.label, 256, 368);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+export function openDiceScene(setup) {
+  return new Promise(async (resolve) => {
     const root = document.createElement('div');
     root.className = 'dice-overlay';
     root.style.setProperty('--felt', setup.feltColor);
     root.style.setProperty('--felt-dark', setup.feltDark);
 
-    const pipImg = PIP_IMAGES[setup.pipIcon] || SYMBOL_ASSETS.coin;
-    const facesHtml = setup.faces.map((f, idx) => `
-      <div class="dice-face dice-face--${idx} ${f.isZero ? 'dice-face--zero' : ''}">
-        ${f.isZero
-          ? `<span class="dice-face-zero">0</span><span class="dice-face-safe">SALVO!</span>`
-          : `<img class="dice-face-img" src="${pipImg}" alt="" draggable="false" /><span class="dice-face-val">${f.label}</span>`
-        }
-      </div>
-    `).join('');
-
     root.innerHTML = `
       <div class="dice-zoom-intro" id="diceIntro">
         <img src="${VILLAIN_ASSETS[setup.villain]}" alt="${setup.villain}" draggable="false" />
       </div>
-      <div class="dice-table-frame" id="diceTable">
-        <div class="dice-felt">
-          <div class="dice-header">
-            <div class="dice-title">${setup.title}</div>
-          </div>
-          <div class="dice-emblem">
-            <img src="${VILLAIN_ASSETS[setup.villain]}" alt="${setup.villain}" draggable="false" />
-          </div>
-          <div class="dice-arena" id="diceArena">
-            <div class="dice-shadow" id="diceShadow"></div>
-            <div class="dice-stage" id="diceStage">
-              <div class="dice-cube" id="diceCube">
-                ${facesHtml}
-              </div>
-            </div>
-          </div>
-          <div class="dice-hint" id="diceHint">
-            <span class="dice-hand">👆</span> ARRASTE OU TOQUE
-          </div>
-          <div class="dice-result-banner" id="diceBanner" hidden>
-            <div class="dice-result-num" id="diceResultNum"></div>
-            <button type="button" class="dice-continue-btn" id="diceContinue">CONTINUAR</button>
-          </div>
+      <div class="dice-3d-shell" id="diceShell">
+        <canvas class="dice-webgl-canvas" id="diceCanvas"></canvas>
+        <div class="dice-hud-top">
+          <div class="dice-title">${setup.title}</div>
+        </div>
+        <div class="dice-hint" id="diceHint">👆 ARRASTE OU TOQUE PARA ROLAR</div>
+        <div class="dice-result-banner" id="diceBanner" hidden>
+          <div class="dice-result-num" id="diceResultNum"></div>
+          <button type="button" class="dice-continue-btn" id="diceContinue">CONTINUAR</button>
         </div>
       </div>
     `;
@@ -74,108 +167,252 @@ export function openDiceScene(setup) {
     requestAnimationFrame(() => root.classList.add('is-open'));
 
     const intro = root.querySelector('#diceIntro');
-    const table = root.querySelector('#diceTable');
-    const arena = root.querySelector('#diceArena');
-    const stage = root.querySelector('#diceStage');
-    const cube = root.querySelector('#diceCube');
-    const shadow = root.querySelector('#diceShadow');
+    const shell = root.querySelector('#diceShell');
+    const canvas = root.querySelector('#diceCanvas');
     const hint = root.querySelector('#diceHint');
     const banner = root.querySelector('#diceBanner');
     const resultNum = root.querySelector('#diceResultNum');
     const continueBtn = root.querySelector('#diceContinue');
 
-    // Transição cinematográfica: rosto do vilão cresce e dá lugar à mesa
+    const [villainImg, iconImg] = await Promise.all([
+      loadImage(VILLAIN_ASSETS[setup.villain]),
+      loadImage(PIP_IMAGES[setup.pipIcon] || SYMBOL_ASSETS.coin),
+    ]);
+
+    // Inicializa Three.js WebGL
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (_) {
+      // Fallback imediato se WebGL indisponível
+      intro.classList.add('is-gone');
+      resultNum.textContent = setup.rolledFace.isZero ? '0 · ESCAPOU!' : setup.rolledFace.label;
+      banner.hidden = false;
+      banner.classList.add('is-visible');
+      continueBtn.addEventListener('click', () => { root.remove(); resolve(setup.rolledFace); });
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(setup.feltDark);
+
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+    // Câmera intermediária a ~48° mostrando topo e frente do dado
+    camera.position.set(0, 9.2, 8.2);
+    camera.lookAt(0, 0, 0.4);
+
+    // Iluminação de estúdio quente
+    scene.add(new THREE.HemisphereLight('#fff8e6', '#2b1a0c', 0.95));
+    const dirLight = new THREE.DirectionalLight('#fff5db', 1.65);
+    dirLight.position.set(4.5, 11, 5.5);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 26;
+    const d = 6.5;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.001;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.PointLight('#ffe28a', 1.1, 22);
+    rimLight.position.set(-4.5, 5, -4);
+    scene.add(rimLight);
+
+    // Mesa de feltro vivo
+    const tableW = 6.2;
+    const tableH = 9.4;
+    const feltTex = makeFeltTexture(setup.feltColor, setup.feltDark, villainImg);
+    const feltMat = new THREE.MeshStandardMaterial({
+      map: feltTex,
+      roughness: 0.88,
+      metalness: 0.04,
+    });
+    const feltMesh = new THREE.Mesh(new THREE.PlaneGeometry(tableW, tableH), feltMat);
+    feltMesh.rotation.x = -Math.PI / 2;
+    feltMesh.receiveShadow = true;
+    scene.add(feltMesh);
+
+    // Aro dourado contínuo chanfrado (Shape + Path furo interno + ExtrudeGeometry)
+    const outerW = tableW + 0.72;
+    const outerH = tableH + 0.72;
+    const shape = new THREE.Shape();
+    shape.moveTo(-outerW / 2, -outerH / 2);
+    shape.lineTo(outerW / 2, -outerH / 2);
+    shape.lineTo(outerW / 2, outerH / 2);
+    shape.lineTo(-outerW / 2, outerH / 2);
+    shape.closePath();
+
+    const hole = new THREE.Path();
+    hole.moveTo(-tableW / 2, -tableH / 2);
+    hole.lineTo(-tableW / 2, tableH / 2);
+    hole.lineTo(tableW / 2, tableH / 2);
+    hole.lineTo(tableW / 2, -tableH / 2);
+    hole.closePath();
+    shape.holes.push(hole);
+
+    const frameGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.52,
+      bevelEnabled: true,
+      bevelThickness: 0.14,
+      bevelSize: 0.12,
+      bevelSegments: 3,
+    });
+    const frameMat = new THREE.MeshStandardMaterial({
+      color: '#f5b832',
+      metalness: 0.76,
+      roughness: 0.26,
+    });
+    const frameMesh = new THREE.Mesh(frameGeo, frameMat);
+    frameMesh.rotation.x = -Math.PI / 2;
+    frameMesh.position.y = -0.06;
+    frameMesh.castShadow = true;
+    frameMesh.receiveShadow = true;
+    scene.add(frameMesh);
+
+    // Dado 3D PBR (cubo sólido com 6 texturas 512×512 — ZERO frestas!)
+    const diceSize = 1.48;
+    const faceTextures = setup.faces.map((f) => makeFaceTexture(f, iconImg));
+    const faceMaterials = faceTextures.map((tex) => new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.24,
+      metalness: 0.12,
+    }));
+    const diceGeo = new THREE.BoxGeometry(diceSize, diceSize, diceSize);
+    const diceMesh = new THREE.Mesh(diceGeo, faceMaterials);
+    diceMesh.rotation.order = 'YXZ';
+    diceMesh.castShadow = true;
+    diceMesh.receiveShadow = true;
+    diceMesh.position.set(0, diceSize / 2, 2.35);
+    diceMesh.rotation.set(0.32, 0.44, -0.18);
+    scene.add(diceMesh);
+
+    function resize() {
+      const w = shell.clientWidth || window.innerWidth;
+      const h = shell.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Intro zoom-in
     setTimeout(() => {
       intro.classList.add('is-gone');
-      table.classList.add('is-ready');
-    }, 520);
+      shell.classList.add('is-ready');
+    }, 500);
 
+    let alive = true;
     let rolled = false;
     let dragging = false;
     let startX = 0, startY = 0;
-    let curX = 0, curY = 115;
     let lastX = 0, lastY = 0, lastT = 0;
-    let vx = 0, vy = 0;
+    let vxScreen = 0, vyScreen = 0;
+    let idlePhase = 0;
 
-    function applyPos(x, y, z = 0, rx = -22, ry = 26) {
-      stage.style.transform = `translate3d(${x}px, ${y - z}px, 0) scale(${1 + z / 400})`;
-      shadow.style.transform = `translate3d(${x}px, ${y + 46}px, 0) scale(${Math.max(0.55, 1 - z / 280)})`;
-      shadow.style.opacity = String(Math.max(0.2, 0.56 - z / 310));
-      cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    function renderLoop() {
+      if (!alive) return;
+      if (!rolled && !dragging) {
+        idlePhase += 0.035;
+        diceMesh.position.y = diceSize / 2 + Math.sin(idlePhase) * 0.06;
+        diceMesh.rotation.y = 0.44 + Math.sin(idlePhase * 0.6) * 0.08;
+      }
+      renderer.render(scene, camera);
+      requestAnimationFrame(renderLoop);
     }
+    requestAnimationFrame(renderLoop);
 
-    applyPos(0, 115, 0, -24, 28);
-
-    function launchRoll(impulseX, impulseY) {
+    function launchRoll(impX, impZ) {
       if (rolled) return;
       rolled = true;
       hint.style.opacity = '0';
       sfx.diceBounce(1);
 
-      const target = FACE_ROTATIONS[setup.rolledIndex] || FACE_ROTATIONS[0];
-      const duration = 1480;
+      const targetRot = TOP_ROTATIONS[setup.rolledIndex] || TOP_ROTATIONS[2];
+      const duration = 1520;
       const startTime = performance.now();
 
-      const boundX = Math.min(118, (arena.clientWidth || 320) * 0.34);
-      const boundY = Math.min(148, (arena.clientHeight || 380) * 0.34);
+      let px = diceMesh.position.x;
+      let pz = diceMesh.position.z;
+      let vx = Math.max(-9.5, Math.min(9.5, impX || (Math.random() - 0.5) * 6.5));
+      let vz = Math.max(-13.5, Math.min(-5.5, impZ || -9.8));
 
-      let px = curX;
-      let py = curY;
-      let velX = Math.max(-720, Math.min(720, impulseX || (Math.random() - 0.5) * 440));
-      let velY = Math.max(-920, Math.min(-280, impulseY || -680));
+      const boundX = tableW / 2 - diceSize * 0.65;
+      const boundZ = tableH / 2 - diceSize * 0.65;
 
-      const extraSpinsX = 360 * (2 + Math.floor(Math.random() * 2));
-      const extraSpinsY = 360 * (2 + Math.floor(Math.random() * 2));
-      const startRx = -24;
-      const startRy = 28;
-      const endRx = target.rx + extraSpinsX;
-      const endRy = target.ry + extraSpinsY;
+      const startRx = diceMesh.rotation.x;
+      const startRy = diceMesh.rotation.y;
+      const startRz = diceMesh.rotation.z;
+
+      const extraX = Math.PI * 2 * (2 + Math.floor(Math.random() * 2));
+      const extraZ = Math.PI * 2 * (1 + Math.floor(Math.random() * 2));
+      // Giro natural para frente (negativo em X quando vai para -Z)
+      const endRx = targetRot.rx - extraX;
+      const endRy = targetRot.ry || 0;
+      const endRz = targetRot.rz + extraZ;
 
       let prevTime = startTime;
-      let bounced1 = false, bounced2 = false;
+      let b1 = false, b2 = false;
 
       function step(now) {
+        if (!alive) return;
         const elapsed = now - startTime;
         const dt = Math.min(0.04, (now - prevTime) / 1000);
         prevTime = now;
         const t = Math.min(1, elapsed / duration);
 
-        const drag = Math.pow(0.08, dt);
-        px += velX * dt;
-        py += velY * dt;
-        velX *= drag;
-        velY *= drag;
+        const drag = Math.pow(0.09, dt);
+        px += vx * dt;
+        pz += vz * dt;
+        vx *= drag;
+        vz *= drag;
 
-        if (px > boundX)  { px = boundX;  velX = -Math.abs(velX) * 0.72; sfx.diceBounce(0.75); }
-        if (px < -boundX) { px = -boundX; velX =  Math.abs(velX) * 0.72; sfx.diceBounce(0.75); }
-        if (py < -boundY) { py = -boundY; velY =  Math.abs(velY) * 0.74; sfx.diceBounce(0.85); }
-        if (py > boundY)  { py = boundY;  velY = -Math.abs(velY) * 0.65; sfx.diceBounce(0.6); }
+        if (px > boundX)  { px = boundX;  vx = -Math.abs(vx) * 0.72; sfx.diceBounce(0.75); }
+        if (px < -boundX) { px = -boundX; vx =  Math.abs(vx) * 0.72; sfx.diceBounce(0.75); }
+        if (pz < -boundZ) { pz = -boundZ; vz =  Math.abs(vz) * 0.75; sfx.diceBounce(0.85); }
+        if (pz > boundZ)  { pz = boundZ;  vz = -Math.abs(vz) * 0.65; sfx.diceBounce(0.6); }
 
-        if (t > 0.65) {
-          const pull = (t - 0.65) / 0.35;
-          px *= (1 - pull * 0.085);
-          py *= (1 - pull * 0.085);
+        // Centraliza suavemente no final para leitura limpa
+        if (t > 0.62) {
+          const pull = (t - 0.62) / 0.38;
+          px *= (1 - pull * 0.08);
+          pz += (0.2 - pz) * (pull * 0.08);
         }
 
-        let z = 0;
-        if (t < 0.54) {
-          z = Math.sin((t / 0.54) * Math.PI) * 120;
-        } else if (t < 0.81) {
-          if (!bounced1) { bounced1 = true; sfx.diceBounce(0.8); }
-          z = Math.sin(((t - 0.54) / 0.27) * Math.PI) * 40;
-        } else if (t < 0.94) {
-          if (!bounced2) { bounced2 = true; sfx.diceBounce(0.45); }
-          z = Math.sin(((t - 0.81) / 0.13) * Math.PI) * 12;
+        // Quiques parabólicos realistas
+        let py = diceSize / 2;
+        if (t < 0.52) {
+          py += Math.sin((t / 0.52) * Math.PI) * 2.55;
+        } else if (t < 0.79) {
+          if (!b1) { b1 = true; sfx.diceBounce(0.82); }
+          py += Math.sin(((t - 0.52) / 0.27) * Math.PI) * 0.82;
+        } else if (t < 0.93) {
+          if (!b2) { b2 = true; sfx.diceBounce(0.45); }
+          py += Math.sin(((t - 0.79) / 0.14) * Math.PI) * 0.22;
         }
 
         const ease = 1 - Math.pow(1 - t, 3);
-        applyPos(px, py, z, startRx + (endRx - startRx) * ease, startRy + (endRy - startRy) * ease);
+        diceMesh.position.set(px, py, pz);
+        diceMesh.rotation.set(
+          startRx + (endRx - startRx) * ease,
+          startRy + (endRy - startRy) * ease,
+          startRz + (endRz - startRz) * ease
+        );
 
         if (t < 1) {
           requestAnimationFrame(step);
         } else {
-          applyPos(px, py, 0, target.rx, target.ry);
-          cube.classList.add('is-landed');
+          diceMesh.position.set(px, diceSize / 2, pz);
+          diceMesh.rotation.set(targetRot.rx, targetRot.ry || 0, targetRot.rz);
           setTimeout(() => {
             if (setup.rolledFace.isZero) {
               sfx.diceZeroSafe();
@@ -186,7 +423,7 @@ export function openDiceScene(setup) {
             }
             banner.hidden = false;
             requestAnimationFrame(() => banner.classList.add('is-visible'));
-          }, 300);
+          }, 280);
         }
       }
 
@@ -194,13 +431,14 @@ export function openDiceScene(setup) {
     }
 
     function onDown(e) {
-      if (rolled) return;
+      if (rolled || !shell.classList.contains('is-ready')) return;
       dragging = true;
       const pt = e.touches ? e.touches[0] : e;
       startX = lastX = pt.clientX;
       startY = lastY = pt.clientY;
       lastT = performance.now();
-      vx = 0; vy = 0;
+      vxScreen = 0; vyScreen = 0;
+      diceMesh.position.y = diceSize / 2 + 0.55;
     }
 
     function onMove(e) {
@@ -208,11 +446,14 @@ export function openDiceScene(setup) {
       const pt = e.touches ? e.touches[0] : e;
       const now = performance.now();
       const dt = Math.max(0.008, (now - lastT) / 1000);
-      vx = (pt.clientX - lastX) / dt;
-      vy = (pt.clientY - lastY) / dt;
-      curX = Math.max(-105, Math.min(105, pt.clientX - startX));
-      curY = Math.max(-85, Math.min(135, 115 + (pt.clientY - startY)));
-      applyPos(curX, curY, 26, -24 + (pt.clientY - lastY) * 1.4, 28 + (pt.clientX - lastX) * 1.4);
+      vxScreen = (pt.clientX - lastX) / dt;
+      vyScreen = (pt.clientY - lastY) / dt;
+      const dx = (pt.clientX - startX) / 55;
+      const dz = (pt.clientY - startY) / 55;
+      diceMesh.position.x = Math.max(-2.1, Math.min(2.1, dx));
+      diceMesh.position.z = Math.max(-1.8, Math.min(3.4, 2.35 + dz));
+      diceMesh.rotation.x = 0.32 + dz * 0.45;
+      diceMesh.rotation.z = -0.18 - dx * 0.45;
       lastX = pt.clientX;
       lastY = pt.clientY;
       lastT = now;
@@ -221,24 +462,35 @@ export function openDiceScene(setup) {
     function onUp() {
       if (!dragging || rolled) return;
       dragging = false;
-      const speed = Math.hypot(vx, vy);
-      if (speed > 140) {
-        launchRoll(vx * 0.78, Math.min(-340, vy * 0.85));
+      const speed = Math.hypot(vxScreen, vyScreen);
+      if (speed > 130) {
+        launchRoll(vxScreen / 110, Math.min(-5.5, vyScreen / 95));
       } else {
-        launchRoll((Math.random() - 0.5) * 340, -700);
+        launchRoll((Math.random() - 0.5) * 5.2, -9.8);
       }
     }
 
-    arena.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
 
     function finish() {
+      alive = false;
+      window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       sfx.click();
       root.classList.remove('is-open');
       setTimeout(() => {
+        // Libera recursos WebGL
+        feltTex.dispose();
+        feltMat.dispose();
+        frameGeo.dispose();
+        frameMat.dispose();
+        diceGeo.dispose();
+        faceTextures.forEach((t) => t.dispose());
+        faceMaterials.forEach((m) => m.dispose());
+        renderer.dispose();
         root.remove();
         resolve(setup.rolledFace);
       }, 280);
