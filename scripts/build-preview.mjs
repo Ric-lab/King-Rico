@@ -1,5 +1,5 @@
 // Rebuild the visual preview entirely from this checkout; no Firebase connection.
-import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,readdir,cp} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
@@ -50,5 +50,6 @@ await writeFile('dist/todo/todo.json',await readFile('docs/todo.json','utf8'));
 // Standalone source-preserving pose editor; preview only, no game code or production build change.
 execFileSync('python3',['scripts/characters/package-king-rico-2d.py','--output','dist/king-rico-2d/index.html'],{stdio:'inherit'});
 execFileSync('python3',['scripts/characters/package-king-rico-face.py','--output','dist/king-rico-2d/rosto/index.html'],{stdio:'inherit'});
+await cp('antigravity-edition','dist/Axo-Treasure',{recursive:true});
 await relocatePreview('dist',process.argv.find(a=>a.startsWith('--base='))?.slice(7)||'');
 console.log('Local preview ready in dist/; use a static server on port 4178.');

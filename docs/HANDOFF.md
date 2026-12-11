@@ -1,3 +1,11 @@
+## Axo Treasure — versão autoral em `antigravity-edition/` (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
+Base `857e006` consumida. Pedido explícito do dono: criar pasta própria com versão autoral do jogo mantendo a dinâmica do Circus v7 (slot 3×3, 3 vilões, dados 3D, roleta, escudo, Win/Big Win/Super Win) e publicar na prévia em `https://ric-lab.github.io/King-Rico/Axo-Treasure`.
+- **Pasta fonte:** `antigravity-edition/` (`index.html`, `styles.css`, `app.js`, `engine.js`, `symbols.js`, `sfx.js`, `vfx.js`, `dice-scene.js`, `wheel-scene.js`, `README.md`, `assets/{bg-atlantis,hero-axo,villain-krag,villain-vex,villain-jawz}.webp`).
+- **Rota na prévia (`scripts/build-preview.mjs`):** copia `antigravity-edition/` para `dist/Axo-Treasure/` somente no build de prévia (sem alterar Circus, `/Preview`, `main` ou produção Firebase).
+- **Validação local:** testado em navegador real `390×844` (tela inicial, Big Win, defesa por escudo contra Krag, dado 3D do Vex e do Krag, Roda de Atlântida, zero erros no console); `npm run build:preview` e `node scripts/check-preview-build.mjs` PASS.
+- **Skills lidas:** `docs/skills/README.md`, `00-sempre.md`, `jogo-novo.md`, `visual.md`, `assets.md`, `rolos-slot.md`, `publicar.md`.
+- **Próximo passo:** dono testar em `https://ric-lab.github.io/King-Rico/Axo-Treasure` e dar feedback.
+
 ## King e placa4 unidades acima —10/12/2026
 Dono apontou leve sobreposição do conjunto na máquina. Ambos sobem4 unidades
 nativas, preservando distância entre eles: King top22→18, placa translateY6→2.
