@@ -291,3 +291,63 @@
 .park-circus-stage .park-reel-effects{background:linear-gradient(to bottom,#251a3038,transparent 10px,transparent calc(100% - 12px),#251a3045) 34.333px 283.5px/386px 384px no-repeat}
 .park-circus-stage .park-reel-window-back{box-shadow:0 2px 4px -2px #25180c40}
 .park-circus-stage .park-reel-frame:after{display:none}
+
+/* === AAA Polish Pass (11/12/2026 — Antigravity, 100% reversível em bloco) === */
+/* 1. Acabamento dourado fino no topo e na base dos rolos (sela céu -> máquina -> gramado sem moldura grossa). */
+.park-circus-stage .park-reel-frame::before,
+.park-circus-stage .park-reel-frame::after{
+  content:'';display:block;position:absolute;inset:auto;left:-12.5px;right:-12.5px;border-radius:0;pointer-events:none;z-index:12;
+  background:linear-gradient(180deg,#fff9cc 0%,#ffd352 38%,#c9780a 78%,#7a3c00 100%);
+  box-shadow:0 1px 0 rgba(255,252,222,.82) inset,0 2px 5px rgba(24,10,36,.38);
+}
+.park-circus-stage .park-reel-frame::before{top:-10px;bottom:auto;height:4.2px}
+.park-circus-stage .park-reel-frame::after{top:auto;bottom:-10px;height:4.8px;box-shadow:0 1px 0 rgba(255,252,222,.82) inset,0 4px 7px rgba(18,32,12,.44)}
+
+/* Divisórias dos rolos em fio dourado champanhe + sombra interna quente em vez de cinza-escuro. */
+.park-circus-stage .park-reel-effects{background:linear-gradient(to bottom,rgba(54,24,14,.24),transparent 13px,transparent calc(100% - 15px),rgba(54,24,14,.28)) 34.333px 283.5px/386px 384px no-repeat}
+.park-circus-stage .park-reel-effects::before,
+.park-circus-stage .park-reel-effects::after{width:4px;background:linear-gradient(90deg,transparent,rgba(202,142,38,.42) 45%,rgba(255,244,198,.55) 55%,transparent)}
+.park-circus-stage .park-reel-effects::before{left:160.333px}
+.park-circus-stage .park-reel-effects::after{left:290.333px}
+
+/* Repouso em veludo lilás teatral mais luminoso (mantém max RGB < 220 no teste e #fff9ec exato quando aceso). */
+.park-circus-stage .park-grid-shade{background:linear-gradient(180deg,rgba(46,16,88,.25),rgba(34,12,68,.29))!important}
+
+/* 2. Placa WIN e HUD com profundidade 3D de estúdio. */
+.park-circus-stage .park-prize-block{filter:drop-shadow(0 5px 6px rgba(30,12,50,.32))}
+.park-circus-scene .kr-hud-row .kr-hud-balance{box-shadow:0 4px 10px rgba(14,26,56,.34),inset 0 1.5px 0 rgba(255,255,255,.78)}
+
+/* 3. Botão SPIN com brilho vítreo 3D estático (zero repintura contínua; silhueta Coin Master e curso intactos). */
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim{filter:drop-shadow(0 8px 8px rgba(24,36,16,.44))!important}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-wash{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.09) 38%,transparent 50%,rgba(34,6,68,.24) 100%),
+    linear-gradient(118deg,transparent 24%,rgba(255,255,255,.16) 40%,rgba(255,248,214,.08) 48%,transparent 58%);
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{text-shadow:0 3px 0 #3f1369,0 5px 10px rgba(26,4,52,.52)}
+
+/* Barra Good Luck sob o SPIN mais legível e luminosa. */
+.park-spin-luck-track{stroke:#593006;opacity:.52;stroke-width:7}
+.park-spin-luck-fill{stroke-width:7;filter:drop-shadow(0 0 4px rgba(255,232,120,.95))}
+.park-spin-luck-bolt{opacity:.88;filter:saturate(1.25) drop-shadow(0 1px 2px rgba(74,30,0,.65))}
+
+/* 4. Teclas − / + com brilho vítreo 3D acompanhando o contorno exato. */
+.park-circus-stage .park-bet-step{filter:drop-shadow(0 6px 6px rgba(22,38,16,.38))}
+.park-bet-key-face::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.06) 46%,transparent 54%,rgba(12,48,96,.18) 100%);
+  -webkit-mask:var(--park-key-cap) center/100% 100% no-repeat;
+  mask:var(--park-key-cap) center/100% 100% no-repeat;
+}
+.park-bet-key-face>svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.65))}
+
+/* 5. Contadores 0/5 como medalhões 3D de pérola e ouro. */
+.park-circus-stage .park-key-count{
+  background:radial-gradient(115% 88% at 50% 22%,#ffffff 0%,#fff4d2 56%,#ecc272 100%)!important;
+  border:2.5px solid #f0b02e!important;
+  box-shadow:inset 0 2.5px 1px #fff,inset 0 -3px 5px rgba(178,108,20,.42),0 4px 0 #c7831e,0 6px 0 #7a480d,0 10px 10px rgba(18,32,12,.42)!important;
+}
+.park-circus-stage .park-key-count img{filter:drop-shadow(0 2px 2px rgba(42,16,8,.3))}
+.park-circus-stage .park-key-count b{color:#521c28;text-shadow:0 1px 0 #fff}
+/* === Fim AAA Polish Pass === */
+

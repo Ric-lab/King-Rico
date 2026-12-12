@@ -306,3 +306,19 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
  .park-wheel-scene .park-wheel-heading{grid-column:2;grid-row:1;align-self:end;height:60px}
  .park-wheel-scene .park-wheel-panel>.park-action{grid-column:2;grid-row:2;align-self:start}
 }
+
+/* === AAA Polish Pass (11/12/2026 — Antigravity, reversível em bloco) === */
+.kr-menu-dialog{scrollbar-width:none;-ms-overflow-style:none}
+.kr-menu-dialog::-webkit-scrollbar{display:none}
+.park-tony-result .park-panel{
+  background:linear-gradient(180deg,#fffaf0 0%,#ffeccc 100%);
+  border:3px solid #f0b41f;
+  box-shadow:0 18px 44px rgba(16,4,28,.65),inset 0 2px 0 rgba(255,255,255,.85);
+}
+.park-tony-result .park-portrait,.park-tony-result .park-tony-portrait{filter:drop-shadow(0 8px 14px rgba(42,10,8,.35))}
+.park-tony-result .park-action{
+  border-radius:999px;
+  box-shadow:0 5px 0 #14488a,0 10px 18px rgba(10,20,48,.38),inset 0 2px 0 rgba(255,255,255,.45);
+}
+/* === Fim AAA Polish Pass === */
+

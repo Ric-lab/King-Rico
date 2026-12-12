@@ -1,3 +1,13 @@
+## Polimento visual AAA reversível no King Rico Circus (`/Preview`) — Antigravity/Gemini, 11/12/2026
+Base `d90c8c4` consumida (tag local de rollback `backup/pre-circus-polish-20261211`). Passada 100% CSS e 100% reversível em bloco único (apenas `ui/park/spin-v7.css` e `ui/park/park.css`, preservando geometria, matemática, regras, áudios, JS e via rápida de publicação):
+- **Filetes dourados 24k no topo e na base dos rolos (`ui/park/spin-v7.css`):** `.park-reel-frame::before` (`top:-10px`, `4.2px`) e `::after` (`bottom:-10px`, `4.8px`, `left/right:-12.5px`) selam a transição céu → rolos → gramado sem moldura lateral grossa, alinhados no subpixel em mobile (`390×844`) e tablet (`768×1024`).
+- **Divisórias champanhe + sombra quente + repouso teatral:** fios verticais dourado-champanhe em `.park-reel-effects::before/::after`, vinheta âmbar quente nas bordas e véu de repouso veludo-lilás mais luminoso em `.park-grid-shade` (mantendo `[255,249,236]` exato aceso e `max(RGB) < 220` em repouso).
+- **Profundidade 3D no deck e HUD:** sombra de estúdio na placa WIN e saldo, brilho vítreo 3D estático no `SPIN` (zero repintura contínua de CPU) e nas teclas `−`/`+`, barra Good Luck e raio mais legíveis, e medalhões `0/5` em acabamento 3D pérola e ouro.
+- **Modais mais limpos (`ui/park/park.css`):** ocultada scrollbar desktop feia em `.kr-menu-dialog` e polido `.park-tony-result` (cartão, retrato e botão pill glossy).
+- **Validação local:** `npm run build:preview`, `node scripts/check-preview-build.mjs`, inspeção visual real em `390×844` e `768×1024`, e 4/4 testes Playwright PASS (`circus_layout_browser.py`, `reel_fit_browser.py`, `tony_browser.py`, `spin_press_browser.py` em `no-preference` e `reduce`).
+- **Skills lidas:** `docs/skills/README.md`, `00-sempre.md`, `visual.md`, `assets.md`, `rolos-slot.md`, `publicar.md`.
+- **Próximo passo:** dono avaliar em `https://ric-lab.github.io/King-Rico/Preview` (reversão instantânea via `git revert <commit>` ou remoção do bloco marcado `AAA Polish Pass`).
+
 ## Axo Treasure v5 Ultimate — Poses do Axo Rex, Ataques Físicos, Dado Arredondado, Botões 3D e Cena de Ascensão (`/Axo-Treasure`) — Antigravity/Gemini, 11/12/2026
 Base `ec6c30b` consumida. Pacote completo de polimento AAA em `antigravity-edition/`:
 - **Axo Rex vivo com 3 poses reais (`hero-axo.webp`, `hero-axo-happy.webp`, `hero-axo-alert.webp`):** troca suave por crossfade entre neutro, comemoração (erguendo o tridente) e alerta/susto em vilões; recortes limpos sem furos verdes internos.
