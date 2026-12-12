@@ -322,7 +322,7 @@ export function installCircusAaaFx(fc, stage) {
       requestAnimationFrame(renderSky);
       return;
     }
-    const dt = Math.min(0.08, (now - (skyLast || now)) / 1000);
+    const dt = Math.max(0, Math.min(0.08, (now - (skyLast || now)) / 1000));
     skyLast = now;
 
     sctx.clearRect(0, 0, W, SKY_H);
@@ -345,12 +345,13 @@ export function installCircusAaaFx(fc, stage) {
           puffs.splice(i, 1);
           continue;
         }
-        const p = pf.life / pf.dur;
+        const p = Math.max(0, Math.min(1, pf.life / pf.dur));
+        const rad = Math.max(0.5, pf.r + p * pf.grow);
         sctx.save();
         sctx.globalAlpha = (1 - p) * pf.alpha;
         sctx.fillStyle = pf.color;
         sctx.beginPath();
-        sctx.arc(pf.x, pf.y, pf.r + p * pf.grow, 0, Math.PI * 2);
+        sctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
         sctx.fill();
         sctx.restore();
       }
@@ -469,7 +470,7 @@ export function installCircusAaaFx(fc, stage) {
 
   let anticAccum = 0;
   function tickVfx(now) {
-    const dt = Math.min(0.05, (now - vfxLast) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - vfxLast) / 1000));
     vfxLast = now;
 
     if (fc.state?.pays || fc.state?.homeOpen || fc._parkWheelVisible || fc._parkBigWinFlight) {
@@ -497,9 +498,9 @@ export function installCircusAaaFx(fc, stage) {
         rings.splice(i, 1);
         continue;
       }
-      const p = rg.life / rg.dur;
+      const p = Math.max(0, Math.min(1, rg.life / rg.dur));
       const ease = 1 - Math.pow(1 - p, 3);
-      const rad = rg.r + (rg.maxR - rg.r) * ease;
+      const rad = Math.max(0.5, rg.r + (rg.maxR - rg.r) * ease);
       vctx.save();
       vctx.globalAlpha = (1 - p) * 0.72;
       vctx.strokeStyle = rg.color;
@@ -521,7 +522,7 @@ export function installCircusAaaFx(fc, stage) {
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
       pt.rot += pt.vrot * dt;
-      const p = pt.life / pt.dur;
+      const p = Math.max(0, Math.min(1, pt.life / pt.dur));
       const alpha = p < 0.15 ? p / 0.15 : 1 - (p - 0.15) / 0.85;
       if (pt.kind === 'coin') {
         vctx.save();
@@ -530,7 +531,7 @@ export function installCircusAaaFx(fc, stage) {
         vctx.rotate(pt.rot);
         const sx = Math.max(0.25, Math.abs(Math.cos(pt.life * 11)));
         vctx.scale(sx, 1);
-        const rad = pt.size * 0.82;
+        const rad = Math.max(1, pt.size * 0.82);
         const g = vctx.createRadialGradient(-rad * 0.3, -rad * 0.3, 1, 0, 0, rad);
         g.addColorStop(0, '#fff9d0');
         g.addColorStop(0.55, '#ffd040');

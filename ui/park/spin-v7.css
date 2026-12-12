@@ -340,7 +340,8 @@
 }
 /* Valor gravado/esculpido (debossed) no corpo ametista do botão: sombra escura na parede superior + luz especular na quina inferior. */
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{
-  color:#410f78;
+  color:#fffaf0;
+  -webkit-text-fill-color:#410f78;
   -webkit-text-stroke:.8px rgba(34,5,66,.55);
   paint-order:stroke fill;
   text-shadow:
@@ -350,7 +351,8 @@
     0 3px 4px rgba(235,208,255,.32);
 }
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label-lit{
-  color:#521894;
+  color:#fffef5;
+  -webkit-text-fill-color:#521894;
   -webkit-text-stroke:.8px rgba(38,6,74,.5);
   text-shadow:
     0 -2px 1px rgba(26,4,54,.78),
