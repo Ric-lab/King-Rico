@@ -188,6 +188,15 @@ espaço local do efeito; invalidar o bitmap por largura/altura e testar resize.
 
 - 08/12: bordas douradas da mesa do dado rejeitadas por acabamento ruim: barras separadas deixavam emendas e metal sem reflexo ficava marrom. Aro contínuo chanfrado, com ambiente de reflexão leve e limites físicos preservados.
 
+## Aprendizados de estética AAA / "jogo grande" (Axo Treasure v1→v5, 11/12/2026)
+
+1. **Coesão 100% 3D:** misturar personagem/cenário 3D glossy com símbolos SVG chapados ou moldura/placa/botões em CSS simples quebra a ilusão de jogo grande. Fundo, mascote, símbolos, moldura da máquina, placa `WIN` e botões `SPIN`/`−`/`+` precisam compartilhar o mesmo acabamento 3D e direção de luz.
+2. **Máquina larga e quase sem texto:** não espremer os rolos com barras laterais (power-ups vão em barra limpa abaixo) e não usar barra de texto narrando o óbvio — comunicar por voos físicos (curva Bézier), dimmer das casas não-vencedoras, popups flutuantes de valor e som sincronizado.
+3. **Personagens e telas secundárias no mesmo nível da principal:** mascote precisa de poses reais (neutro, comemoração, alerta) em crossfade; vilões devem aparecer fisicamente no palco ao aplicar o golpe; roleta e Big/Super Win precisam de presença própria (LEDs, faíscas, confete, cena de ascensão).
+4. **Camada de "jogo vivo":** blur vertical proporcional à velocidade real, feixe de antecipação na 3ª coluna, sheen periódico no botão principal, preload/splash para nada piscar no 4G, trilha ambiente suave mutável e háptico no Android.
+5. **Armadilhas técnicas evitadas:** nunca usar CSS `filter` sobre `preserve-3d` (achata no Chromium); no dado 3D usar `RoundedBoxGeometry` com rotações de pouso validadas matematicamente (`normal + up`) para todas as 6 faces ficarem em pé; no chroma-key de personagens com braços/objetos, limpar também furos internos fechados da cor-chave; versionar módulos ESM/CSS (`?v=N`) para evitar mistura de cache.
+
+
 09/12: saldo do Circus deve acender/apagar pela mesma frameOff/frameOffT dos rolos. Usar máscara no mostrador todo (aro/moeda/dígitos), sem filtro que altere os voos de moedas nem timers/flags independentes. Botões sobem apenas5 unidades nativas no pedido de ajuste bem pequeno.
 
 09/12: correção explícita do dono — SALDO fica normal. A luz acompanha o mostrador de WIN, atualmente oculto enquanto ele decide nova posição. King maior(1,75), sem recorte inferior artificial; os rolos cobrem o tronco. Manter DOM do win para não quebrar crédito/animações, sem inventar outra posição.
