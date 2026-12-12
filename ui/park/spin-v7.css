@@ -292,54 +292,77 @@
 .park-circus-stage .park-reel-window-back{box-shadow:0 2px 4px -2px #25180c40}
 .park-circus-stage .park-reel-frame:after{display:none}
 
-/* === AAA Polish Pass (11/12/2026 — Antigravity, 100% reversível em bloco) === */
-/* 1. Acabamento dourado fino no topo e na base dos rolos (sela céu -> máquina -> gramado sem moldura grossa). */
+/* === AAA Polish Pass (11-12/12/2026 — Antigravity, 100% reversível em bloco) === */
+/* 1. Frisos reais 3D esculpidos em ouro 24k no topo e na base dos rolos (sem moldura lateral grossa). */
 .park-circus-stage .park-reel-frame::before,
 .park-circus-stage .park-reel-frame::after{
   content:'';display:block;position:absolute;inset:auto;left:-12.5px;right:-12.5px;border-radius:0;pointer-events:none;z-index:12;
-  background:linear-gradient(180deg,#fff9cc 0%,#ffd352 38%,#c9780a 78%,#7a3c00 100%);
-  box-shadow:0 1px 0 rgba(255,252,222,.82) inset,0 2px 5px rgba(24,10,36,.38);
+  background:url('/assets/machine/rail-gold-aaa-v1.webp') center/412px 100% repeat-x;
+  filter:drop-shadow(0 2px 3px rgba(24,10,36,.42));
 }
-.park-circus-stage .park-reel-frame::before{top:-10px;bottom:auto;height:4.2px}
-.park-circus-stage .park-reel-frame::after{top:auto;bottom:-10px;height:4.8px;box-shadow:0 1px 0 rgba(255,252,222,.82) inset,0 4px 7px rgba(18,32,12,.44)}
+.park-circus-stage .park-reel-frame::before{top:-10px;bottom:auto;height:10px}
+.park-circus-stage .park-reel-frame::after{top:auto;bottom:-10px;height:11px;filter:drop-shadow(0 4px 6px rgba(14,32,8,.52))}
 
 /* Divisórias dos rolos em fio dourado champanhe + sombra interna quente em vez de cinza-escuro. */
 .park-circus-stage .park-reel-effects{background:linear-gradient(to bottom,rgba(54,24,14,.24),transparent 13px,transparent calc(100% - 15px),rgba(54,24,14,.28)) 34.333px 283.5px/386px 384px no-repeat}
 .park-circus-stage .park-reel-effects::before,
-.park-circus-stage .park-reel-effects::after{width:4px;background:linear-gradient(90deg,transparent,rgba(202,142,38,.42) 45%,rgba(255,244,198,.55) 55%,transparent)}
+.park-circus-stage .park-reel-effects::after{width:4px;background:linear-gradient(90deg,transparent,rgba(202,142,38,.48) 45%,rgba(255,244,198,.62) 55%,transparent)}
 .park-circus-stage .park-reel-effects::before{left:160.333px}
 .park-circus-stage .park-reel-effects::after{left:290.333px}
 
 /* Repouso em veludo lilás teatral mais luminoso (mantém max RGB < 220 no teste e #fff9ec exato quando aceso). */
 .park-circus-stage .park-grid-shade{background:linear-gradient(180deg,rgba(46,16,88,.25),rgba(34,12,68,.29))!important}
 
-/* 2. Placa WIN e HUD com profundidade 3D de estúdio. */
-.park-circus-stage .park-prize-block{filter:drop-shadow(0 5px 6px rgba(30,12,50,.32))}
-.park-circus-scene .kr-hud-row .kr-hud-balance{box-shadow:0 4px 10px rgba(14,26,56,.34),inset 0 1.5px 0 rgba(255,255,255,.78)}
-
-/* 3. Botão SPIN com brilho vítreo 3D estático (zero repintura contínua; silhueta Coin Master e curso intactos). */
-.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim{filter:drop-shadow(0 8px 8px rgba(24,36,16,.44))!important}
-.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-wash{
-  background:
-    linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.09) 38%,transparent 50%,rgba(34,6,68,.24) 100%),
-    linear-gradient(118deg,transparent 24%,rgba(255,255,255,.16) 40%,rgba(255,248,214,.08) 48%,transparent 58%);
+/* 2. Placa WIN real esculpida em ouro 24k + barra de saldo 3D de estúdio. */
+.park-circus-stage .park-prize-block{filter:drop-shadow(0 6px 8px rgba(24,8,44,.38));z-index:3}
+.park-circus-stage .park-prize-block>.park-part-prize{background:none!important;overflow:visible}
+.park-circus-stage .park-prize-block>.park-part-prize::before{
+  content:'';position:absolute;inset:-14px -18px -11px -18px;pointer-events:none;
+  background:url('/assets/machine/prize-aaa-v1.webp') center/100% 100% no-repeat;
 }
-.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{text-shadow:0 3px 0 #3f1369,0 5px 10px rgba(26,4,52,.52)}
+.park-circus-scene .kr-hud-row .kr-hud-balance{
+  border:2px solid #f4bc38;
+  box-shadow:0 3px 0 #9c5b0e,0 6px 14px rgba(10,22,48,.42),inset 0 2px 0 rgba(255,255,255,.88);
+}
+
+/* 3. Botão SPIN 3D esculpido (base ouro 24k escovado + tampa ametista vítrea 3D sempre visível; silhueta Coin Master e curso intactos). */
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim{filter:drop-shadow(0 9px 9px rgba(18,34,10,.5))!important}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:url('/assets/machine/spin-base-aaa-v1.svg') center/100% 100% no-repeat;
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-face{
+  background:url('/assets/machine/spin-cap-gloss-aaa-v1.svg') center/100% 100% no-repeat,url('/assets/machine/spin-king-cap-purple-v1.svg') center/100% 100% no-repeat;
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-edge{
+  background-image:url('/assets/machine/spin-side-gloss-aaa-v1.svg'),url('/assets/machine/spin-king-side-purple-v2.svg');
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-wash{
+  background:radial-gradient(ellipse at 50% 35%,rgba(255,250,214,.32),rgba(255,232,160,.08) 65%,transparent);
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-side-wash{
+  background:rgba(255,233,215,.12);
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{
+  text-shadow:0 3px 0 #3a0f66,0 5px 10px rgba(22,4,48,.62),0 0 12px rgba(255,244,200,.25);
+}
 
 /* Barra Good Luck sob o SPIN mais legível e luminosa. */
-.park-spin-luck-track{stroke:#593006;opacity:.52;stroke-width:7}
-.park-spin-luck-fill{stroke-width:7;filter:drop-shadow(0 0 4px rgba(255,232,120,.95))}
-.park-spin-luck-bolt{opacity:.88;filter:saturate(1.25) drop-shadow(0 1px 2px rgba(74,30,0,.65))}
+.park-spin-luck-track{stroke:#593006;opacity:.58;stroke-width:7.5}
+.park-spin-luck-fill{stroke-width:7.5;filter:drop-shadow(0 0 4px rgba(255,232,120,.95))}
+.park-spin-luck-bolt{opacity:.92;filter:saturate(1.3) drop-shadow(0 1px 2px rgba(74,30,0,.72))}
 
-/* 4. Teclas − / + com brilho vítreo 3D acompanhando o contorno exato. */
-.park-circus-stage .park-bet-step{filter:drop-shadow(0 6px 6px rgba(22,38,16,.38))}
+/* 4. Teclas − / + com acabamento 3D safira cristal acompanhando o contorno exato. */
+.park-circus-stage .park-bet-step{filter:drop-shadow(0 7px 7px rgba(18,36,12,.45))}
 .park-bet-key-face::after{
   content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.06) 46%,transparent 54%,rgba(12,48,96,.18) 100%);
+  background:
+    radial-gradient(88% 48% at 50% 16%,rgba(255,255,255,.55) 0%,rgba(210,242,255,.16) 52%,transparent 62%),
+    linear-gradient(180deg,rgba(255,255,255,.28) 0%,transparent 48%,rgba(10,44,96,.28) 100%);
   -webkit-mask:var(--park-key-cap) center/100% 100% no-repeat;
   mask:var(--park-key-cap) center/100% 100% no-repeat;
 }
-.park-bet-key-face>svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.65))}
+.park-bet-key-face>svg{color:#0f3e72;filter:drop-shadow(0 1.5px 0 rgba(255,255,255,.78))}
 
 /* 5. Contadores 0/5 como medalhões 3D de pérola e ouro. */
 .park-circus-stage .park-key-count{
@@ -350,10 +373,29 @@
 .park-circus-stage .park-key-count img{filter:drop-shadow(0 2px 2px rgba(42,16,8,.3))}
 .park-circus-stage .park-key-count b{color:#521c28;text-shadow:0 1px 0 #fff}
 
-/* 6. Placa WIN viva (brilho dourado em vitória e alerta carmim em golpe do Tony). */
-.park-circus-stage .park-prize-block[data-win-active="true"]{filter:drop-shadow(0 0 12px rgba(255,212,72,.78)) drop-shadow(0 5px 6px rgba(30,12,50,.32))}
-.park-circus-stage .park-prize-block:has(.is-tony-loss){filter:drop-shadow(0 0 11px rgba(236,48,70,.62)) drop-shadow(0 5px 6px rgba(30,12,50,.32))}
-.park-circus-stage .park-prize-block[data-win-active="true"]>.park-prize-value:not(.is-tony-loss)>span{text-shadow:0 1px 0 #fff,0 0 8px rgba(255,214,82,.55)!important}
+/* 6. Placa WIN viva + Palco ambiente vivo + Popup flutuante de vitória. */
+.park-circus-stage .park-prize-block[data-win-active="true"]{filter:drop-shadow(0 0 14px rgba(255,212,72,.88)) drop-shadow(0 6px 8px rgba(24,8,44,.38))}
+.park-circus-stage .park-prize-block:has(.is-tony-loss){filter:drop-shadow(0 0 12px rgba(236,48,70,.68)) drop-shadow(0 6px 8px rgba(24,8,44,.38))}
+.park-circus-stage .park-prize-block[data-win-active="true"]>.park-prize-value:not(.is-tony-loss)>span{text-shadow:0 1px 0 #fff,0 0 8px rgba(255,214,82,.58)!important}
+.park-aaa-ambient-canvas{position:absolute;left:0;top:0;width:453px;height:960px;pointer-events:none;z-index:-1}
+.park-aaa-vfx-host{position:absolute;left:0;top:0;width:453px;height:960px;pointer-events:none;z-index:24;overflow:visible}
+.park-aaa-vfx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.park-aaa-win-pop{
+  position:absolute;transform:translate(-50%,-50%);
+  font:900 38px/1 'Baloo 2',system-ui,sans-serif;letter-spacing:-.5px;white-space:nowrap;
+  color:#fff8c4;-webkit-text-stroke:2px #7c3f04;paint-order:stroke fill;
+  text-shadow:0 4px 0 #7a3b04,0 7px 14px rgba(24,6,38,.58),0 0 18px rgba(255,216,74,.85);
+  animation:krWinPop 1.15s cubic-bezier(.18,.89,.32,1.18) forwards;
+}
+.park-aaa-win-pop.is-big{font-size:48px;color:#fffbe0;animation-duration:1.4s}
+@keyframes krWinPop{
+  0%{opacity:.72;transform:translate(-50%,-35%) scale(.58)}
+  14%{opacity:1;transform:translate(-50%,-62%) scale(1.18)}
+  28%{opacity:1;transform:translate(-50%,-68%) scale(1)}
+  78%{opacity:1;transform:translate(-50%,-104%) scale(1.02)}
+  100%{opacity:0;transform:translate(-50%,-135%) scale(.94)}
+}
+@media(prefers-reduced-motion:reduce){.park-aaa-win-pop{animation:none;opacity:1}}
 
 /* 7. Espetáculo nos momentos de pico: antecipação elétrica no 3º rolo e brilho rico nas vitórias. */
 .park-circus-stage .park-antic-fx{

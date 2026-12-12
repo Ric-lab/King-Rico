@@ -19,6 +19,7 @@ import {installCloverFreeSpin} from './clover-free-spin.js';
 import {installGoodLuckEnergy} from './goodluck-energy.js';
 import {createWheelScene,enterWheel,enterGameRight} from './wheel-transition.js';
 import {holdMultiplier,applyMultiplier,flyMultipliedPrize} from './wheel-award.js';
+import {installCircusAaaFx} from './circus-aaa-fx.js';
 const Cloud=window.KingRicoCloud,id=()=>crypto.randomUUID();
 const empty=()=>({version:1,revision:0,tickets:0,spins:0,wheel:null,passes:{},price:25,meterSpins:10});
 let state=Cloud.park||empty();
@@ -105,7 +106,7 @@ function bootCircus(){
   installTony(fc);
   installTucker(fc);
   installRay(fc);
-  installDefense(fc,rails);installGoodLuckEnergy(fc,rails,{refresh:renderRails});installCloverFreeSpin(fc);installRecharge(fc);
+  installDefense(fc,rails);installGoodLuckEnergy(fc,rails,{refresh:renderRails});installCloverFreeSpin(fc);installRecharge(fc);installCircusAaaFx(fc,stage);
   shieldWallet.onclick=e=>{e.preventDefault();const m=modal('<img class="park-defense-art" src="/assets/symbols/shield-defense-rainbow-gold-v1.webp" alt=""><h2>Seus escudos</h2><p>Guarde até 5 escudos.</p><p>Um escudo é gasto automaticamente quando bloqueia um ataque.</p><button class="park-action park-action-blue">ENTENDI</button>','Escudos de defesa');m.querySelector('button').onclick=m.close;};
   const original=fc.spin;fc.spin=()=>{if(state.wheel&&!fc.cloudBusy()&&!fc.state.showWin){showWheel();return;}original();};
   // Native save keeps sound, vibration and stake preferences in the shared account.

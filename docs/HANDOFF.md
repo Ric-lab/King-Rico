@@ -1,3 +1,18 @@
+## Salto visual AAA 3D no King Rico Circus (assets 3D, palco vivo, VFX de vitória e cache-busting CSS) (`/Preview`) — Antigravity/Gemini, 12/12/2026
+Base `11e8363` consumida (tag local de rollback `backup/pre-circus-aaa-v3-20261212`; todos os assets novos são aditivos com sufixo `-aaa-v1`, sem sobrescrever nada existente):
+- **Arte 3D esculpida na tela principal (`assets/machine/*-aaa-v1.*`, `ui/park/spin-v7.css`):**
+  - Placa `WIN` barroca 3D em ouro 24k e pérola (`prize-aaa-v1.webp`) via pseudo-elemento mantendo a caixa exata `240×48` de `.park-part-prize`.
+  - Frisos reais barrocos 3D em ouro 24k (`rail-gold-aaa-v1.webp`) selando topo (`10px`) e base (`11px`) dos rolos sem moldura lateral grossa.
+  - Botão `SPIN` 3D permanente (em repouso e em ação): base ouro 24k escovado (`spin-base-aaa-v1.svg`), tampa ametista vítrea 3D (`spin-cap-gloss-aaa-v1.svg`) e lateral cilíndrica (`spin-side-gloss-aaa-v1.svg`) em camada dupla preservando os SVGs originais e o curso mecânico exato.
+  - Teclas `−`/`+` em safira cristal 3D, barra de saldo com aro dourado 3D e medalhões `0/5` pérola-ouro.
+- **Palco vivo + espetáculo de vitórias (`ui/park/circus-aaa-fx.js`, conectado em `ui/park/index.js`):**
+  - Canvas ambiente atrás da máquina (`z-index: -1`) com raios solares dourados atrás do King Rico e 22 partículas/estrelas flutuantes no céu e gramado (sem tocar pixels dos rolos; respeita `prefers-reduced-motion`).
+  - Em cada vitória: popup 3D dourado flutuante (`+X,XX`) subindo direto da linha premiada + explosão de estrelas, mini-moedas girando e anel dourado de impacto; faíscas elétricas na antecipação do 3º rolo e micro-brilho no toque do `SPIN`.
+- **Correção definitiva do cache de CSS na prévia (`scripts/build-preview.mjs`):** hash SHA-256 `?v=` aplicado agora em `.css` além de `.js` em `dist/*.html`, eliminando o cache antigo de 10 minutos no celular ao abrir `/Preview`.
+- **Validação local:** `npm run build:preview`, `check-preview-build.mjs`, conferência visual real (`390×844` repouso/vitória e `768×1024`), e **6/6 suítes Playwright PASS** (`circus_layout_browser.py`, `spin_press_browser.py`, `reel_fit_browser.py` com erro `0.000`, `preview_motion_browser.py`, `bigwin_flight_browser.py`, `tony_browser.py`).
+- **Skills lidas:** `docs/skills/README.md`, `00-sempre.md`, `visual.md`, `assets.md`, `rolos-slot.md`, `publicar.md`.
+- **Próximo passo:** dono testar em `https://ric-lab.github.io/King-Rico/Preview` (reversível via `git revert <commit>` ou volta para `backup/pre-circus-aaa-v3-20261212` / `backup/pre-circus-polish-20261211`).
+
 ## Polimento visual AAA Prime (fase 2 — telas secundárias, vitórias e Big Win) no King Rico Circus (`/Preview`) — Antigravity/Gemini, 11/12/2026
 Base `ecb1720` consumida (100% CSS, 100% reversível em bloco único e via rápida no Pages; apenas `ui/park/spin-v7.css`, `ui/park/park.css` e `ui/park/bigwin-flight.css`):
 - **Menu `⚙` nível jogo nativo (`ui/park/park.css`):** borda dupla dourada 3D, cabeçalho veludo radial, botão fechar rubi-ouro 3D, seletores `OFF / 50% / 100%` com pílulas douradas 3D em trilho rebaixado, cartão embutido em "Seu progresso" e botões de conta biselados.

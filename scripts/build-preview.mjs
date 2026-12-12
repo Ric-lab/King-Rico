@@ -27,8 +27,8 @@ for(const name of await readdir('dist'))if(name.endsWith('.html')){
  const file=path.join('dist',name),html=await readFile(file,'utf8');
  let updated=html.replace(/<script\b[^>]*\bsrc=["'][^"']*ui\/park\/client\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/g,'');
  updated=updated.replace('src="/ui/app-shell.js"',`src="/ui/app-shell.js?v=${appShellRevision}"`);
- // Pages may cache scripts for minutes; tie changed preview modules to their bytes.
- for(const [,url] of updated.matchAll(/(?:src|from)="(\.\/[^"?]+\.js)"/g)){
+ // Pages may cache scripts and styles for minutes; tie changed preview assets to their bytes.
+ for(const [,url] of updated.matchAll(/(?:src|from|href)="(\.\/[^"?]+\.(?:js|css))"/g)){
   const revision=createHash('sha256').update(await readFile(path.join('dist',url))).digest('hex').slice(0,12);
   updated=updated.replaceAll('="'+url+'"','="'+url+'?v='+revision+'"');
  }

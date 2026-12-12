@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 277 143">
+  <defs>
+    <linearGradient id="cyl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2c094f" stop-opacity=".75"/>
+      <stop offset="22%" stop-color="#8b42df" stop-opacity=".45"/>
+      <stop offset="48%" stop-color="#5d1fa0" stop-opacity=".35"/>
+      <stop offset="78%" stop-color="#9e54f2" stop-opacity=".4"/>
+      <stop offset="100%" stop-color="#2a084c" stop-opacity=".78"/>
+    </linearGradient>
+    <linearGradient id="vert" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d0436" stop-opacity=".38"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity=".12"/>
+      <stop offset="85%" stop-color="#280747" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="#150229" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <path d="M28 84Q26 94 40 96Q139 111 237 95Q251 92 248 83L253 130Q139 149 25 131Z" fill="url(#cyl)"/>
+  <path d="M28 84Q26 94 40 96Q139 111 237 95Q251 92 248 83L253 130Q139 149 25 131Z" fill="url(#vert)"/>
+  <path d="M34 128Q139 146 244 128" fill="none" stroke="#c390ff" stroke-width="1.6" opacity=".32"/>
+</svg>
