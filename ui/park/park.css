@@ -308,17 +308,80 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 }
 
 /* === AAA Polish Pass (11/12/2026 — Antigravity, reversível em bloco) === */
-.kr-menu-dialog{scrollbar-width:none;-ms-overflow-style:none}
+.kr-menu-shade{background:radial-gradient(110% 70% at 50% 18%,rgba(46,10,74,.84),rgba(10,2,22,.88))!important}
+.kr-menu-dialog{
+  scrollbar-width:none;-ms-overflow-style:none;
+  border-radius:24px!important;
+  border:3px solid #f7ca4f!important;
+  background:radial-gradient(130% 60% at 50% 0%,#5f1796 0%,#360959 48%,#220439 100%)!important;
+  box-shadow:0 0 0 2px #7a4208,inset 0 2px 0 rgba(255,250,214,.55),0 24px 56px rgba(6,1,16,.84)!important;
+}
 .kr-menu-dialog::-webkit-scrollbar{display:none}
+.kr-menu-header{
+  background:linear-gradient(180deg,rgba(255,222,118,.14),transparent);
+  border-bottom:1.5px solid rgba(255,214,96,.36)!important;
+}
+.kr-menu-header h2{text-shadow:0 2px 0 #3a0b5c,0 0 14px rgba(255,218,96,.32)}
+.kr-menu-close{
+  border:2px solid #ffd86b!important;
+  background:linear-gradient(180deg,#d9385a,#8c1230)!important;
+  color:#fff8dc!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 3px 0 #520719,0 5px 12px rgba(0,0,0,.45)!important;
+}
+.kr-menu-levels{
+  background:rgba(16,3,30,.58)!important;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.52),0 1px 0 rgba(255,255,255,.12);
+}
+.kr-menu-levels button[aria-pressed=true]{
+  background:linear-gradient(180deg,#fff2a4 0%,#ffd04a 45%,#e59412 100%)!important;
+  color:#4a1a00!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.78),0 2.5px 0 #8a4a05,0 4px 8px rgba(0,0,0,.35)!important;
+}
+.kr-menu-progress{
+  margin:8px 14px 12px;border-radius:16px;
+  background:rgba(14,2,28,.45)!important;
+  border:1px solid rgba(255,214,96,.24);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.36);
+}
+.kr-menu-account button{
+  border:1.5px solid rgba(255,214,96,.55)!important;
+  border-radius:14px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 0 rgba(12,2,24,.55);
+}
+
+/* Resultado dos vilões, Dado 3D, Roleta Bônus e Toast com acabamento AAA. */
 .park-tony-result .park-panel{
   background:linear-gradient(180deg,#fffaf0 0%,#ffeccc 100%);
   border:3px solid #f0b41f;
-  box-shadow:0 18px 44px rgba(16,4,28,.65),inset 0 2px 0 rgba(255,255,255,.85);
+  box-shadow:0 0 0 2px #8a4a05,0 20px 48px rgba(16,4,28,.72),inset 0 2px 0 rgba(255,255,255,.88);
 }
 .park-tony-result .park-portrait,.park-tony-result .park-tony-portrait{filter:drop-shadow(0 8px 14px rgba(42,10,8,.35))}
 .park-tony-result .park-action{
   border-radius:999px;
   box-shadow:0 5px 0 #14488a,0 10px 18px rgba(10,20,48,.38),inset 0 2px 0 rgba(255,255,255,.45);
+}
+.park-dice-table:after{box-shadow:inset 0 0 120px rgba(12,4,22,.46);opacity:.38}
+.park-dice-caption{text-shadow:0 3px 0 rgba(24,8,34,.62),0 6px 16px rgba(0,0,0,.45)}
+.park-dice-throw{
+  border-radius:999px!important;
+  background:linear-gradient(180deg,#fffcf0 0%,#ffe7a8 52%,#f4c55a 100%)!important;
+  border:2.5px solid #fff5c8!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 5px 0 #8a4f12,0 12px 24px rgba(12,4,22,.48)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.65);
+}
+.park-wheel-scene .park-wheel-rays{opacity:.82;background:repeating-conic-gradient(from 0deg,rgba(255,214,82,.26) 0 10deg,transparent 10deg 26deg)}
+.park-wheel:after{background:radial-gradient(circle at 36% 22%,rgba(255,255,255,.28),transparent 42%,rgba(44,8,38,.22) 100%)}
+.park-wheel-bulb{box-shadow:inset 0 -1px 1px #d49619,0 0 6px #fff8c8,0 0 13px #ffbe3b}
+.park-wheel-panel>.park-action{
+  border:2.5px solid #fff4ba;
+  background:linear-gradient(180deg,#78d45a 0%,#2fa342 48%,#156b32 100%);
+  box-shadow:inset 0 2px 0 rgba(235,255,190,.75),0 5px 0 #0e4224,0 0 0 3px #9c6218,0 14px 28px rgba(10,2,22,.56);
+}
+.park-toast{
+  border:2px solid #f0b41f;
+  background:linear-gradient(180deg,#fffcf0,#ffecc2);
+  box-shadow:inset 0 1.5px 0 #fff,0 4px 0 #9a5d16,0 12px 28px rgba(12,2,24,.58);
 }
 /* === Fim AAA Polish Pass === */
 

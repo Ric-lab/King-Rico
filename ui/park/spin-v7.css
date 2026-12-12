@@ -349,5 +349,51 @@
 }
 .park-circus-stage .park-key-count img{filter:drop-shadow(0 2px 2px rgba(42,16,8,.3))}
 .park-circus-stage .park-key-count b{color:#521c28;text-shadow:0 1px 0 #fff}
+
+/* 6. Placa WIN viva (brilho dourado em vitória e alerta carmim em golpe do Tony). */
+.park-circus-stage .park-prize-block[data-win-active="true"]{filter:drop-shadow(0 0 12px rgba(255,212,72,.78)) drop-shadow(0 5px 6px rgba(30,12,50,.32))}
+.park-circus-stage .park-prize-block:has(.is-tony-loss){filter:drop-shadow(0 0 11px rgba(236,48,70,.62)) drop-shadow(0 5px 6px rgba(30,12,50,.32))}
+.park-circus-stage .park-prize-block[data-win-active="true"]>.park-prize-value:not(.is-tony-loss)>span{text-shadow:0 1px 0 #fff,0 0 8px rgba(255,214,82,.55)!important}
+
+/* 7. Espetáculo nos momentos de pico: antecipação elétrica no 3º rolo e brilho rico nas vitórias. */
+.park-circus-stage .park-antic-fx{
+  background:linear-gradient(180deg,rgba(255,236,132,.62) 0%,rgba(255,198,56,.22) 18%,rgba(255,174,38,.12) 50%,rgba(255,198,56,.22) 82%,rgba(255,236,132,.62) 100%)!important;
+  box-shadow:inset 0 0 24px 4px rgba(255,204,64,.78),inset 0 0 8px 2px rgba(255,250,214,.92)!important;
+}
+.park-circus-stage .park-win-fx{
+  background:radial-gradient(ellipse,rgba(255,246,184,.12) 28%,rgba(255,216,78,.34) 64%,rgba(255,184,36,.62) 88%,rgba(255,184,36,0) 100%)!important;
+  box-shadow:inset 0 0 18px 4px rgba(255,204,64,.78),inset 0 0 0 1.5px rgba(255,246,192,.72)!important;
+}
+.park-circus-stage .park-reels [data-payline]{filter:drop-shadow(0 0 6px rgba(255,218,86,.95))}
+
+/* 8. Tabela de pagamentos ([data-overlay="pays"]) com acabamento de jogo nativo AAA. */
+.park-circus-stage [data-overlay="pays"]{
+  background:radial-gradient(115% 70% at 50% 18%,rgba(116,24,162,.96) 0%,rgba(44,8,74,.98) 58%,rgba(14,2,28,.99) 100%)!important;
+}
+.park-circus-stage [data-overlay="pays"] [data-pay-prizes]>div,
+.park-circus-stage [data-overlay="pays"] [data-pay-specials]>div,
+.park-circus-stage [data-overlay="pays"]>div:nth-of-type(6)>div{
+  border-radius:16px!important;
+  background:radial-gradient(120% 90% at 50% 18%,rgba(255,244,200,.18),rgba(255,255,255,.04) 68%,rgba(18,4,34,.28) 100%)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,250,218,.42),inset 0 0 0 1.5px rgba(255,210,87,.58),0 6px 14px rgba(8,2,20,.48)!important;
+}
+.park-circus-stage [data-overlay="pays"] [data-pay-prizes]>div>div,
+.park-circus-stage [data-overlay="pays"] [data-pay-specials]>div>div,
+.park-circus-stage [data-overlay="pays"]>div:nth-of-type(6)>div>div{
+  filter:drop-shadow(0 4px 5px rgba(10,2,22,.58));
+}
+.park-circus-stage [data-overlay="pays"] [data-pay-prizes]>div>span{
+  text-shadow:0 2px 0 rgba(74,26,0,.85),0 0 10px rgba(255,210,87,.35);
+}
+.park-circus-stage [data-overlay="pays"] [data-pay-directions]{
+  background:linear-gradient(180deg,rgba(255,218,98,.26),rgba(130,52,18,.26))!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,250,218,.55),inset 0 0 0 1.5px rgba(255,214,92,.78),0 6px 14px rgba(8,2,20,.48)!important;
+}
+.park-circus-stage [data-overlay="pays"]>div:last-child{
+  border:2px solid #fff3b8!important;
+  background:linear-gradient(180deg,#fff3a8 0%,#ffd24c 42%,#e59412 100%)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 5px 0 #8a4a05,0 10px 22px rgba(8,2,20,.58)!important;
+  text-shadow:0 1px 0 rgba(255,248,214,.65);
+}
 /* === Fim AAA Polish Pass === */
 
