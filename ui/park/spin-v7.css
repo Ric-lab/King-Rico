@@ -401,39 +401,38 @@
 .park-circus-stage .park-key-count img{filter:drop-shadow(0 2px 2px rgba(42,16,8,.3))}
 .park-circus-stage .park-key-count b{color:#521c28;text-shadow:0 1px 0 #fff}
 
-/* 6. Nuvens grandes da frente animadas visivelmente + Placa WIN viva + VFX e etiqueta de valor legível. */
-.park-circus-stage::before{animation:krCloudFrontL 9s ease-in-out -3s infinite alternate}
-.park-circus-stage::after{animation:krCloudFrontC 11s ease-in-out -5s infinite alternate}
-@keyframes krCloudFrontL{from{transform:translate3d(-6px,0,0)}to{transform:translate3d(26px,-3px,0)}}
-@keyframes krCloudFrontC{from{transform:translate3d(-22px,2px,0)}to{transform:translate3d(22px,-3px,0)}}
-@media(prefers-reduced-motion:reduce){.park-circus-stage::before,.park-circus-stage::after{animation:none!important}}
+/* 6. Nuvens em círculo gigante invisível (renderizadas no canvas do céu) + remoção do mostrador WIN fixo + balão de prêmio fixo sem pulsar que sobe pro espaço do WIN. */
+.park-circus-stage::before,.park-circus-stage::after{content:none!important;animation:none!important}
 
-.park-circus-stage .park-prize-block[data-win-active="true"]{filter:drop-shadow(0 0 14px rgba(255,212,72,.88)) drop-shadow(0 5px 6px rgba(24,8,44,.34))}
-.park-circus-stage .park-prize-block:has(.is-tony-loss){filter:drop-shadow(0 0 12px rgba(236,48,70,.68)) drop-shadow(0 5px 6px rgba(24,8,44,.34))}
-.park-circus-stage .park-prize-block[data-win-active="true"]>.park-prize-value:not(.is-tony-loss)>span{text-shadow:0 1px 0 #fff,0 0 8px rgba(255,214,82,.58)!important}
+.park-circus-stage .park-prize-block{filter:none!important;z-index:3}
+.park-circus-stage .park-prize-block>.park-part-prize{opacity:0!important}
+.park-circus-stage .park-prize-block>.park-prize-value:not(.is-tony-loss)>span{opacity:0!important}
+.park-circus-stage .park-prize-block:has(.is-tony-loss){filter:drop-shadow(0 0 12px rgba(236,48,70,.68)) drop-shadow(0 5px 6px rgba(24,8,44,.34))!important}
+.park-circus-stage .park-prize-block>.park-prize-value.is-tony-loss>span{opacity:1!important}
 .park-aaa-ambient-canvas{position:absolute;left:0;top:0;width:453px;height:216px;pointer-events:none;z-index:-1}
 .park-aaa-vfx-host{position:absolute;left:0;top:0;width:453px;height:960px;pointer-events:none;z-index:24;overflow:visible}
 .park-aaa-vfx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .park-aaa-win-pop{
   position:absolute;transform:translate(-50%,-50%);
-  padding:5px 16px 4px;border-radius:999px;
+  padding:6px 18px 5px;border-radius:999px;
   border:2px solid #ffe074;
-  background:linear-gradient(180deg,rgba(74,16,116,.95),rgba(32,6,56,.97));
-  box-shadow:inset 0 1.5px 0 rgba(255,250,218,.45),0 4px 0 #7a3e06,0 9px 18px rgba(10,2,22,.62);
+  background:linear-gradient(180deg,rgba(74,16,116,.96),rgba(32,6,56,.98));
+  box-shadow:inset 0 1.5px 0 rgba(255,250,218,.48),0 4px 0 #7a3e06,0 9px 18px rgba(10,2,22,.62);
   font:900 32px/1.05 'Baloo 2',system-ui,sans-serif;letter-spacing:-.4px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
   color:#fff8c8;-webkit-text-stroke:1.4px #6b3404;paint-order:stroke fill;
-  text-shadow:0 2.5px 0 #6b3404,0 0 12px rgba(255,216,74,.68);
-  animation:krWinPop 1.15s cubic-bezier(.18,.89,.32,1.18) forwards;
+  text-shadow:0 2.5px 0 #6b3404,0 0 10px rgba(255,216,74,.62);
+  opacity:0;
+  transition:opacity 160ms ease-out,left 440ms cubic-bezier(.22,1,.36,1),top 440ms cubic-bezier(.22,1,.36,1),transform 440ms cubic-bezier(.22,1,.36,1);
 }
-.park-aaa-win-pop.is-big{font-size:40px;padding:6px 20px 5px;color:#fffbe0;border-width:2.5px;animation-duration:1.4s}
-@keyframes krWinPop{
-  0%{opacity:.78;transform:translate(-50%,-35%) scale(.58)}
-  14%{opacity:1;transform:translate(-50%,-62%) scale(1.16)}
-  28%{opacity:1;transform:translate(-50%,-68%) scale(1)}
-  78%{opacity:1;transform:translate(-50%,-104%) scale(1.02)}
-  100%{opacity:0;transform:translate(-50%,-135%) scale(.94)}
+.park-aaa-win-pop.is-shown{opacity:1}
+.park-aaa-win-pop.is-big{font-size:38px;padding:7px 22px 6px;color:#fffbe0;border-width:2.5px}
+.park-aaa-win-pop.is-docked{
+  transform:translate(-50%,-50%) scale(.84);
+  box-shadow:inset 0 1.5px 0 rgba(255,250,218,.52),0 3px 0 #7a3e06,0 0 16px rgba(255,212,72,.78);
 }
-@media(prefers-reduced-motion:reduce){.park-aaa-win-pop{animation:none;opacity:1}}
+.park-aaa-win-pop.is-fading{opacity:0;transition:opacity 340ms ease-in}
+@media(prefers-reduced-motion:reduce){.park-aaa-win-pop{transition:none;opacity:1}}
 
 /* 7. Antecipação na 3ª fita: dourado (prêmio) ou vermelho perigo (vilão). Premiação original preservada limpa. */
 .park-circus-stage .park-antic-fx{

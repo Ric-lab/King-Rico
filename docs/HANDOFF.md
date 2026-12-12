@@ -1,3 +1,10 @@
+## Nuvens em círculo gigante giratório + balão de prêmio fixo que ocupa o espaço do WIN (sem mostrador WIN fixo) (`/Preview`) — Antigravity/Gemini, 12/12/2026
+
+- **Nuvens em círculo gigante invisível (`ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** desativados os pseudo-elementos estáticos `.park-circus-stage::before/::after`; o céu agora gira dois círculos gigantes invisíveis (`backWheel` R=1055 atrás dos visitantes 3D e `frontWheel` R=955 com 12 nuvens grandes de `central.webp` + `left-center.webp` na frente), onde apenas o arco superior atravessa continuamente a tela em loop suave (desenha 1 frame estático em `prefers-reduced-motion`).
+- **Balão de prêmio fixo sem pulsar + encaixe no espaço do WIN (`ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** `.park-aaa-win-pop` agora nasce uma única vez por vitória (chaveado por `winAmount + winCells`, sem reiniciar nem pulsar a cada tick do `countUp`), atualiza o número subindo no lugar (`tabular-nums`), segura mais tempo na tela (~1,15–1,35 s após finalizar a contagem) e depois desliza suavemente até o espaço do mostrador WIN (`226.5, 206`, classe `.is-docked`), permanece ali ~1,45 s e desaparece.
+- **Mostrador WIN fixo removido visualmente (`ui/park/spin-v7.css`):** `.park-part-prize` e `.park-prize-value:not(.is-tony-loss)>span` ocultos via `opacity: 0` (mantendo geometria para `circus_layout_browser.py` e perda vermelha do Tony `.is-tony-loss`).
+- Desfazer: `git revert` deste commit.
+
 ## Correções do dono: pulso centralizado, SPIN maior e iluminado, −/+ centralizados e nuvens em movimento (`/Preview`) — Antigravity/Gemini, 12/12/2026
 
 - **Pulso torto:** `spinFx` em `Fortune Circus.dc.html` media a tampa inclinada (`.park-spin-face`); agora ancora no `[data-spin-btn]` (centro X real, Y = topo + 52) e os cometas 46×46 usam meio-tamanho correto (−23, antes −17). Removidos os anéis extras de `circus-aaa-fx.js` que nasciam fora de centro (y fixo 762); as faíscas medem o botão ao vivo.

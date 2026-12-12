@@ -22,6 +22,7 @@ export function installCircusAaaFx(fc, stage) {
   const imgUfo = loadImg('/assets/circus/sky-ufo-v1.webp');
   const imgCoin = loadImg('/assets/symbols/sym-coin.webp');
   const imgCloud = loadImg('/assets/circus/cloud-win/central.webp');
+  const imgCloudLeft = loadImg('/assets/circus/cloud-win/left-center.webp');
 
   // 1. Living sky canvas BEHIND King Rico & cabinet (strictly y: 0..216, never touches reel pixels).
   const sky = document.createElement('canvas');
@@ -121,14 +122,39 @@ export function installCircusAaaFx(fc, stage) {
     ctx.restore();
   }
 
-  // Real Pixar painted clouds gliding smoothly across the blue sky behind King Rico.
-  const skyClouds = [
-    { x: 40,  y: 10, w: 158, vx: 15, alpha: 0.72, flip: false },
-    { x: 280, y: 34, w: 185, vx: 21, alpha: 0.80, flip: true },
-    { x: -110, y: 74, w: 142, vx: 12, alpha: 0.65, flip: false },
-  ];
+  // Giant invisible rotating cloud wheels: only the top arc passes across the 453px sky.
+  // Back wheel (soft distant clouds behind flyers) + Front wheel (big lush foreground clouds).
+  const WHEEL_CX = W * 0.5;
+  const backWheel = {
+    cy: 1150,
+    radius: 1055,
+    angle: 0.12,
+    omega: 0.020,
+    clouds: Array.from({ length: 10 }, (_, i) => ({
+      offset: (Math.PI * 2 * i) / 10,
+      rOff: ((i % 3) - 1) * 16,
+      w: 170 + (i % 3) * 26,
+      alpha: 0.62 + (i % 3) * 0.06,
+      flip: i % 2 === 1,
+      variant: i % 2,
+    })),
+  };
+  const frontWheel = {
+    cy: 1095,
+    radius: 955,
+    angle: 0.04,
+    omega: 0.036,
+    clouds: Array.from({ length: 12 }, (_, i) => ({
+      offset: (Math.PI * 2 * i) / 12,
+      rOff: ((i % 4) - 1.5) * 11,
+      w: 270 + (i % 3) * 34,
+      alpha: 0.94 + (i % 2) * 0.06,
+      flip: i % 2 === 0,
+      variant: i % 2,
+    })),
+  };
 
-  // Real 3D Pixar sky visitors passing behind King Rico and the moving clouds.
+  // Real 3D Pixar sky visitors passing between the back and front rotating cloud circles.
   const VISITOR_KINDS = ['plane', 'ufo', 'rocket'];
   let visitorIdx = 0;
   let nextVisitorIn = 3.2;
@@ -176,47 +202,51 @@ export function installCircusAaaFx(fc, stage) {
     ctx.restore();
   }
 
-  let cloudSprite = null;
-  function getCloudSprite() {
-    if (cloudSprite) return cloudSprite;
-    if (!imgCloud.complete || !imgCloud.naturalWidth) return null;
+  const cloudSprites = [null, null];
+  function getCloudSprite(variant) {
+    const idx = variant ? 1 : 0;
+    if (cloudSprites[idx]) return cloudSprites[idx];
+    const src = idx === 0 ? imgCloud : imgCloudLeft;
+    if (!src.complete || !src.naturalWidth) return null;
     const c = document.createElement('canvas');
-    c.width = 210;
-    c.height = 107;
-    c.getContext('2d').drawImage(imgCloud, 260, 0, 840, imgCloud.naturalHeight, 0, 0, 210, 107);
-    cloudSprite = c;
-    return cloudSprite;
+    c.width = 240;
+    c.height = 124;
+    c.getContext('2d').drawImage(src, 260, 0, 830, src.naturalHeight, 0, 0, 240, 124);
+    cloudSprites[idx] = c;
+    return c;
   }
 
-  let skyLast = 0;
-  function renderSky(now) {
-    if (!stage.isConnected || REDUCED()) return;
-    if (now - skyLast < 48) {
-      requestAnimationFrame(renderSky);
-      return;
+  function drawCloudWheel(ctx, wheel) {
+    for (const cl of wheel.clouds) {
+      let ang = (wheel.angle + cl.offset) % (Math.PI * 2);
+      if (ang > Math.PI) ang -= Math.PI * 2;
+      if (ang < -Math.PI) ang += Math.PI * 2;
+      // Only draw clouds currently traversing the visible top arc of the giant invisible circle.
+      if (Math.abs(ang) > 0.56) continue;
+      const sp = getCloudSprite(cl.variant) || getCloudSprite(0);
+      if (!sp) continue;
+      const r = wheel.radius + cl.rOff;
+      const x = WHEEL_CX + r * Math.sin(ang);
+      const y = wheel.cy - r * Math.cos(ang);
+      const h = (cl.w * sp.height) / sp.width;
+      ctx.save();
+      ctx.globalAlpha = cl.alpha;
+      ctx.translate(x, y);
+      ctx.rotate(ang * 0.55);
+      if (cl.flip) ctx.scale(-1, 1);
+      ctx.drawImage(sp, -cl.w / 2, -h * 0.52, cl.w, h);
+      ctx.restore();
     }
-    const dt = Math.max(0, Math.min(0.08, (now - (skyLast || now)) / 1000));
-    skyLast = now;
+  }
 
+  function drawSkyFrame(dt) {
     sctx.clearRect(0, 0, W, SKY_H);
 
-    // Passing Pixar painted clouds (pre-scaled once from central.webp)
-    const csp = getCloudSprite();
-    if (csp) {
-      for (const cl of skyClouds) {
-        cl.x += cl.vx * dt;
-        if (cl.x > W + cl.w * 0.65) cl.x = -cl.w * 0.65;
-        const h = (cl.w * csp.height) / csp.width;
-        sctx.save();
-        sctx.globalAlpha = cl.alpha;
-        sctx.translate(cl.x, cl.y);
-        if (cl.flip) sctx.scale(-1, 1);
-        sctx.drawImage(csp, -cl.w / 2, 0, cl.w, h);
-        sctx.restore();
-      }
-    }
+    // 1. Back giant rotating cloud circle (soft distant clouds)
+    backWheel.angle = (backWheel.angle + backWheel.omega * dt) % (Math.PI * 2);
+    drawCloudWheel(sctx, backWheel);
 
-    // Soft contrail / rocket puffs
+    // 2. Soft contrail / rocket puffs + 3D sky visitors (plane, UFO, rocket)
     for (let i = puffs.length - 1; i >= 0; i--) {
       const pf = puffs[i];
       pf.life += dt;
@@ -235,33 +265,57 @@ export function installCircusAaaFx(fc, stage) {
       sctx.restore();
     }
 
-    if (!visitor) {
-      nextVisitorIn -= dt;
-      if (nextVisitorIn <= 0) spawnVisitor();
-    } else {
-      visitor.t += dt;
-      visitor.x += visitor.vx * dt;
-      visitor.y += visitor.vy * dt;
-      visitor.puffAcc += dt;
-      if (visitor.kind === 'plane' && visitor.puffAcc >= 0.14) {
-        visitor.puffAcc = 0;
-        puffs.push({ x: visitor.x - visitor.dir * 26, y: visitor.y + 4, r: 2.5, grow: 5.5, life: 0, dur: 1.25, color: '#ffffff', alpha: 0.42 });
-      } else if (visitor.kind === 'rocket' && visitor.puffAcc >= 0.065) {
-        visitor.puffAcc = 0;
-        puffs.push({ x: visitor.x - visitor.dir * 24, y: visitor.y + 6, r: 3.0, grow: 7.0, life: 0, dur: 0.85, color: '#fff3c4', alpha: 0.52 });
-      }
+    if (dt > 0) {
+      if (!visitor) {
+        nextVisitorIn -= dt;
+        if (nextVisitorIn <= 0) spawnVisitor();
+      } else {
+        visitor.t += dt;
+        visitor.x += visitor.vx * dt;
+        visitor.y += visitor.vy * dt;
+        visitor.puffAcc += dt;
+        if (visitor.kind === 'plane' && visitor.puffAcc >= 0.14) {
+          visitor.puffAcc = 0;
+          puffs.push({ x: visitor.x - visitor.dir * 26, y: visitor.y + 4, r: 2.5, grow: 5.5, life: 0, dur: 1.25, color: '#ffffff', alpha: 0.42 });
+        } else if (visitor.kind === 'rocket' && visitor.puffAcc >= 0.065) {
+          visitor.puffAcc = 0;
+          puffs.push({ x: visitor.x - visitor.dir * 24, y: visitor.y + 6, r: 3.0, grow: 7.0, life: 0, dur: 0.85, color: '#fff3c4', alpha: 0.52 });
+        }
 
-      drawSkyVisitor(sctx, visitor);
+        drawSkyVisitor(sctx, visitor);
 
-      if (visitor.x < -85 || visitor.x > W + 85 || visitor.y < -60) {
-        visitor = null;
-        nextVisitorIn = 7.5 + Math.random() * 5.5;
+        if (visitor.x < -85 || visitor.x > W + 85 || visitor.y < -60) {
+          visitor = null;
+          nextVisitorIn = 7.5 + Math.random() * 5.5;
+        }
       }
     }
 
+    // 3. Front giant rotating cloud circle (big foreground clouds passing continuously)
+    frontWheel.angle = (frontWheel.angle + frontWheel.omega * dt) % (Math.PI * 2);
+    drawCloudWheel(sctx, frontWheel);
+  }
+
+  let skyLast = 0;
+  function renderSky(now) {
+    if (!stage.isConnected || REDUCED()) return;
+    if (now - skyLast < 48) {
+      requestAnimationFrame(renderSky);
+      return;
+    }
+    const dt = Math.max(0, Math.min(0.08, (now - (skyLast || now)) / 1000));
+    skyLast = now;
+    drawSkyFrame(dt);
     requestAnimationFrame(renderSky);
   }
-  if (!REDUCED()) requestAnimationFrame(renderSky);
+  if (!REDUCED()) {
+    requestAnimationFrame(renderSky);
+  } else {
+    const drawOnce = () => { if (stage.isConnected) drawSkyFrame(0); };
+    imgCloud.addEventListener('load', drawOnce, { once: true });
+    imgCloudLeft.addEventListener('load', drawOnce, { once: true });
+    drawOnce();
+  }
 
   // Foreground burst particles + expanding shockwave rings.
   const particles = [];
@@ -281,7 +335,7 @@ export function installCircusAaaFx(fc, stage) {
     particles.length = 0;
     rings.length = 0;
     vctx.clearRect(0, 0, W, H);
-    fxHost.querySelectorAll('.park-aaa-win-pop').forEach(n => n.remove());
+    clearWinBalloon();
   }
 
   function spawnWinSpray(x, y, count, big = false) {
@@ -366,17 +420,65 @@ export function installCircusAaaFx(fc, stage) {
     ensureVfxLoop();
   }
 
-  function showWinPopup(amount, x, y, big) {
-    if (!amount || amount <= 0) return;
+  const WIN_SPOT_X = 226.5;
+  const WIN_SPOT_Y = 206;
+  let activeWin = null;
+
+  function formatWin(amount) {
+    return '+' + Number(amount).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function clearWinBalloon() {
+    if (activeWin) {
+      clearTimeout(activeWin.dockTimer);
+      clearTimeout(activeWin.fadeTimer);
+      clearTimeout(activeWin.removeTimer);
+      activeWin.el?.remove();
+      activeWin = null;
+    }
     fxHost.querySelectorAll('.park-aaa-win-pop').forEach(n => n.remove());
+  }
+
+  function scheduleWinDock(win) {
+    if (!win || win.docked) return;
+    clearTimeout(win.dockTimer);
+    clearTimeout(win.fadeTimer);
+    clearTimeout(win.removeTimer);
+    const holdMs = win.big ? 1350 : 1150;
+    win.dockTimer = setTimeout(() => {
+      if (activeWin !== win || !win.el?.isConnected) return;
+      win.docked = true;
+      win.el.classList.add('is-docked');
+      win.el.style.left = WIN_SPOT_X + 'px';
+      win.el.style.top = WIN_SPOT_Y + 'px';
+      win.fadeTimer = setTimeout(() => {
+        if (activeWin !== win || !win.el?.isConnected) return;
+        win.el.classList.add('is-fading');
+        win.removeTimer = setTimeout(() => {
+          if (activeWin === win) clearWinBalloon();
+        }, 360);
+      }, 1450);
+    }, holdMs);
+  }
+
+  function startWinBalloon(id, amount, x, y, big) {
+    if (!amount || amount <= 0) return;
+    clearWinBalloon();
     const pop = document.createElement('div');
     pop.className = 'park-aaa-win-pop' + (big ? ' is-big' : '');
-    const formatted = Number(amount).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    pop.textContent = '+' + formatted;
+    pop.textContent = formatWin(amount);
     pop.style.left = Math.max(92, Math.min(W - 92, x)) + 'px';
     pop.style.top = Math.max(255, Math.min(585, y)) + 'px';
     fxHost.append(pop);
-    setTimeout(() => pop.remove(), big ? 1450 : 1200);
+    requestAnimationFrame(() => pop.classList.add('is-shown'));
+    activeWin = { id, el: pop, big, docked: false, dockTimer: 0, fadeTimer: 0, removeTimer: 0 };
+    scheduleWinDock(activeWin);
+  }
+
+  function updateWinBalloon(amount) {
+    if (!activeWin || !activeWin.el?.isConnected) return;
+    activeWin.el.textContent = formatWin(amount);
+    if (!activeWin.docked) scheduleWinDock(activeWin);
   }
 
   let anticAccum = 0;
@@ -508,11 +610,13 @@ export function installCircusAaaFx(fc, stage) {
     prevAntic = anticNow;
 
     if (s.spinning) {
+      if (prevWinKey || activeWin) clearWinBalloon();
       prevWinKey = '';
     } else if (s.displayWin > 0 && !s.showWin && !fc._parkBigWinFlight && !fc._parkWheelVisible && (s.winCells?.length > 0)) {
-      const key = `${s.displayWin}:${(s.winCells || []).join(',')}`;
-      if (key !== prevWinKey) {
-        prevWinKey = key;
+      const total = Number(s.winAmount || s.displayWin);
+      const winId = `${total}:${(s.winCells || []).join(',')}`;
+      if (winId !== prevWinKey) {
+        prevWinKey = winId;
         const cells = s.winCells || [4];
         let sx = 0;
         let sy = 0;
@@ -524,8 +628,8 @@ export function installCircusAaaFx(fc, stage) {
         const cx = sx / cells.length;
         const cy = sy / cells.length;
         const bet = Number(fc.bet?.() || 10);
-        const big = s.displayWin >= bet * 3;
-        showWinPopup(s.displayWin, cx, cy - 16, big);
+        const big = total >= bet * 3;
+        startWinBalloon(winId, s.displayWin, cx, cy - 16, big);
         spawnWinSpray(cx, cy, big ? 32 : 18, big);
         if (big) {
           for (const c of cells.slice(0, 3)) {
@@ -533,6 +637,8 @@ export function installCircusAaaFx(fc, stage) {
             spawnWinSpray(pt.x, pt.y, 8, false);
           }
         }
+      } else if (activeWin && activeWin.id === winId) {
+        updateWinBalloon(s.displayWin);
       }
     }
     return vals;
