@@ -67,7 +67,9 @@ body:has(.park-bigwin-flight) [data-bigwin-modal]{visibility:hidden!important;po
 .park-bigwin-flight[data-phase=result] .park-bigwin-score:before{background:repeating-conic-gradient(from 12deg,#fff1a533 0deg 7deg,transparent 7deg 30deg);animation:parkFlightRays 7s linear infinite}
 @keyframes parkFlightRays{to{transform:rotate(360deg)}}
 
-/* === AAA Polish Pass (11/12/2026 — Antigravity, reversível em bloco) === */
+/* === AAA Polish Pass (11-12/12/2026 — Antigravity, reversível em bloco) === */
+.park-bigwin-sky{inset:0}
+.park-bigwin-sky:after{display:none}
 .park-flight-trail-area{fill:rgba(255,207,94,.05)}
 .park-bigwin-score>span{
   color:#fff8cc;-webkit-text-stroke:1.4px #7d480a;

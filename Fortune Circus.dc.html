@@ -543,7 +543,7 @@ class Component extends DCLogic {
     const sv = this.loadSave();
     if (sv) this.setState({
       balance: typeof sv.balance === 'number' ? sv.balance : null,
-      betIdx: typeof sv.betIdx === 'number' ? sv.betIdx : null,
+      betIdx: typeof sv.betIdx === 'number' ? (sv.betIdx === 1 ? 2 : sv.betIdx) : null,
       sfxLvl: typeof sv.sfxLvl === 'number' ? sv.sfxLvl : (sv.sound === false ? 0 : 2),
       vibLvl: typeof sv.vibLvl === 'number' ? sv.vibLvl : (sv.vibrate === false ? 0 : 2),
       sound: typeof sv.sfxLvl === 'number' ? sv.sfxLvl > 0 : sv.sound !== false,
@@ -598,7 +598,7 @@ class Component extends DCLogic {
   applyCloudPlayer() {
     const p = this._cloudDeferred; if (!p) return; this._cloudDeferred = null;
     const first = this._cloudUid !== window.KingRicoCloud.uid; this._cloudUid = window.KingRicoCloud.uid;
-    this.setState({ balance: p.balance, peaches: p.peaches, sfxLvl: p.settings.sfxLvl, vibLvl: p.settings.vibLvl, sound: p.settings.sfxLvl > 0, vibrate: p.settings.vibLvl > 0, ...(first ? {betIdx:p.settings.slotBetIdx} : {}) });
+    this.setState({ balance: p.balance, peaches: p.peaches, sfxLvl: p.settings.sfxLvl, vibLvl: p.settings.vibLvl, sound: p.settings.sfxLvl > 0, vibrate: p.settings.vibLvl > 0, ...(first ? {betIdx: p.settings.slotBetIdx === 1 ? 2 : p.settings.slotBetIdx} : {}) });
   }
   componentDidUpdate() {
     if (this._cloudDeferred && !this.cloudBusy()) this.applyCloudPlayer();
@@ -1373,24 +1373,24 @@ class Component extends DCLogic {
     const P = this._pulse || (this._pulse = (() => {
       const bmp = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c.toDataURL('image/png'); };
       const wave = bmp(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-        g.addColorStop(0, 'rgba(255,240,180,0)'); g.addColorStop(.4, 'rgba(255,240,180,0)'); g.addColorStop(.53, 'rgba(255,236,160,.95)'); g.addColorStop(.63, 'rgba(255,190,70,.55)'); g.addColorStop(.74, 'rgba(255,190,70,0)'); g.addColorStop(1, 'rgba(255,190,70,0)');
+        g.addColorStop(0, 'rgba(255,248,200,0)'); g.addColorStop(.32, 'rgba(255,248,200,0)'); g.addColorStop(.48, 'rgba(255,252,224,1)'); g.addColorStop(.58, 'rgba(255,214,72,.92)'); g.addColorStop(.72, 'rgba(255,168,28,.45)'); g.addColorStop(.86, 'rgba(255,168,28,0)'); g.addColorStop(1, 'rgba(255,168,28,0)');
         x.fillStyle = g; x.fillRect(0, 0, w, w); });
       const PAD = 34, glow = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
         // Put the bright core inside the visible paper: the old outer rim was clipped by the viewport.
         const r = 10, X = PAD + 3, Y = PAD + 2, W = frame.width - 6, H = frame.height - 4;
-        for (const [width,blur,color] of [[7,28,'#ffc64d'],[4,14,'#ffe291'],[2,3,'#fffbe3']]) {
+        for (const [width,blur,color] of [[12,32,'#ffba26'],[7,16,'#ffe27a'],[3.5,5,'#ffffff']]) {
           x.shadowColor=color;x.shadowBlur=blur;x.strokeStyle=color;x.lineWidth=width;
           x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();x.stroke();
         }
       });
       const comet = bmp(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-        g.addColorStop(0, '#fffbe8'); g.addColorStop(.22, '#ffe08a'); g.addColorStop(.4, 'rgba(255,214,100,.7)'); g.addColorStop(.7, 'rgba(255,200,80,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+        g.addColorStop(0, '#ffffff'); g.addColorStop(.26, '#fff4b0'); g.addColorStop(.52, 'rgba(255,208,68,.88)'); g.addColorStop(.82, 'rgba(255,176,32,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
       const host = document.createElement('div'); host.style.cssText = 'position:absolute;inset:0;pointer-events:none;isolation:isolate;z-index:4;'; layer.appendChild(host);
       const img = (src, css) => { const i = new Image(); i.src = src; i.alt = ''; i.decoding = 'sync';
         i.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform:translateZ(0);' + css; host.appendChild(i); return i; };
-      const star = c0 => bmp(24, 24, x => { x.fillStyle = c0; x.beginPath(); [[12,0],[15,9],[24,12],[15,15],[12,24],[9,15],[0,12],[9,9]].forEach(([u, v], k) => k ? x.lineTo(u, v) : x.moveTo(u, v)); x.closePath(); x.fill(); });
+      const star = c0 => bmp(24, 24, x => { x.fillStyle = c0; x.beginPath(); x.moveTo(12,0); x.quadraticCurveTo(12,12,24,12); x.quadraticCurveTo(12,12,12,24); x.quadraticCurveTo(12,12,0,12); x.quadraticCurveTo(12,12,12,0); x.closePath(); x.fill(); });
       const stars = ['#fff6c8', '#ffd257', '#ffb347', '#ffffff'].map(star);
-      const sparks = Array.from({ length: 8 }, (_, k) => { const s = 7 + (k % 3) * 3, d = img(stars[k % 4], 'width:' + s + 'px;height:' + s + 'px;'); d._s = s; return d; });
+      const sparks = Array.from({ length: 8 }, (_, k) => { const s = 9 + (k % 3) * 4, d = img(stars[k % 4], 'width:' + s + 'px;height:' + s + 'px;'); d._s = s; return d; });
       // luz própria do botão de giro (337×60,5 em 58,3/693, raio 13): aro dourado + clarão interno, ambos bitmaps
       const BW = 337, BH = 60.5, rr = (x, X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
       const core = bmp(BW * 2, Math.ceil(BH * 2), x => { x.scale(2, 2); rr(x, 0, 0, BW, BH, 13); x.clip();
@@ -1398,7 +1398,7 @@ class Component extends DCLogic {
         x.fillStyle = g; x.fillRect(0, 0, BW, BH); });
       const bc = 'translate3d(58.333px,' + (693 - cut) + 'px,0)';
       return { host, frameKey, sparks, PAD, bc, core: img(core, 'width:337px;height:60.5px;'), wave: img(wave, 'width:60px;height:60px;'), glow: img(glow, 'width:' + (frame.width + PAD * 2) + 'px;height:' + (frame.height + PAD * 2) + 'px;'),
-        c1: img(comet, 'width:34px;height:34px;'), c2: img(comet, 'width:34px;height:34px;') };
+        c1: img(comet, 'width:46px;height:46px;'), c2: img(comet, 'width:46px;height:46px;') };
     })());
     if (late === 'prebuild') { this.buildLights(); return; } // built at load so the first spin has no build/decode hitch
     this.lightsPulse(D);
@@ -1782,8 +1782,8 @@ class Component extends DCLogic {
       shake: 'none', auto: false, free: null, hint: 'Saldo recarregado — boa sorte!'
     }, this.save);
   };
-  incBet = () => { if (!this.state.spinning && !this.state.feature) { this.sfxClick(); this.setState(s => ({ betIdx: Math.min(BETS.length - 1, (s.betIdx ?? this.startIdx()) + 1), hint: 'Aposta alterada' }), this.save); } };
-  decBet = () => { if (!this.state.spinning && !this.state.feature) { this.sfxClick(); this.setState(s => ({ betIdx: Math.max(0, (s.betIdx ?? this.startIdx()) - 1), hint: 'Aposta alterada' }), this.save); } };
+  incBet = () => { if (!this.state.spinning && !this.state.feature) { this.sfxClick(); this.setState(s => { const cur = s.betIdx ?? this.startIdx(); const next = cur === 0 ? 2 : Math.min(BETS.length - 1, cur + 1); return { betIdx: next, hint: 'Aposta alterada' }; }, this.save); } };
+  decBet = () => { if (!this.state.spinning && !this.state.feature) { this.sfxClick(); this.setState(s => { const cur = s.betIdx ?? this.startIdx(); const next = cur === 2 ? 0 : Math.max(0, cur - 1); return { betIdx: next, hint: 'Aposta alterada' }; }, this.save); } };
   toggleTurbo = () => { if (!this._pressed) this.click(true); this.setState(s => ({ turbo: !s.turbo, hint: !s.turbo ? 'Turbo ligado' : 'Turbo desligado' })); };
   toggleAuto = () => {
     const on = !this.state.auto;
