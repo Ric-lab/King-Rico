@@ -1,3 +1,14 @@
+## Ajustes de direção do dono no Circus (sem barroco, SPIN gravado, estrelas Gemini e céu vivo) (`/Preview`) — Antigravity/Gemini, 12/12/2026
+Base `51be3aa` consumida. Ajustes diretos ao feedback do dono (100% reversíveis):
+- **Sem barroco na placa `WIN` nem nos rolos (`ui/park/spin-v7.css`):** restaurada a placa `WIN` limpa (`prize-v2.webp`) com profundidade de estúdio; removidos os assets barrocos rejeitados (`prize-aaa-v1.webp`, `rail-gold-aaa-v1.webp`) e aplicados filetes dourados lisos e limpos (4px / 4.5px) no topo e base dos rolos.
+- **Valor da aposta esculpido/gravado no botão `SPIN` (`ui/park/spin-v7.css`):** `.park-spin-label` e `.park-spin-label-lit` agora usam relevo cavado (debossed) na tampa roxa 3D (sulco ametista escuro com sombra interna superior e quina inferior iluminada em lilás especular), integrado ao botão em vez de branco colado por cima.
+- **Estrelas de 4 pontas (estilo Gemini `✦`) na 3ª fita e vitórias (`ui/park/circus-aaa-fx.js`):** partículas da antecipação na última fita e explosões de vitória agora desenham a estrela côncava de 4 pontas em ouro vibrante com brilho central.
+- **Fundo de céu animado sem partículas soltas no alto (`ui/park/circus-aaa-fx.js`):** removidos os raios/pontinhos do céu; canvas leve em meia resolução (`226×108`, atrás do King Rico e dos rolos) anima nuvens fofas em paralaxe e visitantes ocasionais cruzando o céu (aviãozinho com rastro, disco voador e foguetinho retrô).
+- **Documentação atualizada:** decisão estética registrada em `docs/skills/visual.md`.
+- **Validação local:** `npm run build:preview`, `check-preview-build.mjs`, inspeção visual real em `390×844` (repouso, vitória, céu animado e 3ª fita com estrelas Gemini) e 3/3 suítes Playwright PASS (`circus_layout_browser.py`, `spin_press_browser.py`, `reel_fit_browser.py`).
+- **Skills lidas:** `docs/skills/README.md`, `00-sempre.md`, `visual.md`, `assets.md`, `rolos-slot.md`, `publicar.md`.
+- **Próximo passo:** dono conferir na prévia `https://ric-lab.github.io/King-Rico/Preview`.
+
 ## Salto visual AAA 3D no King Rico Circus (assets 3D, palco vivo, VFX de vitória e cache-busting CSS) (`/Preview`) — Antigravity/Gemini, 12/12/2026
 Base `11e8363` consumida (tag local de rollback `backup/pre-circus-aaa-v3-20261212`; todos os assets novos são aditivos com sufixo `-aaa-v1`, sem sobrescrever nada existente):
 - **Arte 3D esculpida na tela principal (`assets/machine/*-aaa-v1.*`, `ui/park/spin-v7.css`):**

@@ -293,15 +293,15 @@
 .park-circus-stage .park-reel-frame:after{display:none}
 
 /* === AAA Polish Pass (11-12/12/2026 — Antigravity, 100% reversível em bloco) === */
-/* 1. Frisos reais 3D esculpidos em ouro 24k no topo e na base dos rolos (sem moldura lateral grossa). */
+/* 1. Acabamento dourado liso e limpo (estilo cartoon-3D, sem barroco) selando topo e base dos rolos. */
 .park-circus-stage .park-reel-frame::before,
 .park-circus-stage .park-reel-frame::after{
   content:'';display:block;position:absolute;inset:auto;left:-12.5px;right:-12.5px;border-radius:0;pointer-events:none;z-index:12;
-  background:url('/assets/machine/rail-gold-aaa-v1.webp') center/412px 100% repeat-x;
-  filter:drop-shadow(0 2px 3px rgba(24,10,36,.42));
+  background:linear-gradient(180deg,#fff9d2 0%,#ffd75c 34%,#dda022 72%,#9b5c0c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,254,236,.9),0 2px 5px rgba(24,10,36,.34);
 }
-.park-circus-stage .park-reel-frame::before{top:-10px;bottom:auto;height:10px}
-.park-circus-stage .park-reel-frame::after{top:auto;bottom:-10px;height:11px;filter:drop-shadow(0 4px 6px rgba(14,32,8,.52))}
+.park-circus-stage .park-reel-frame::before{top:-10px;bottom:auto;height:4px}
+.park-circus-stage .park-reel-frame::after{top:auto;bottom:-10px;height:4.5px;box-shadow:inset 0 1px 0 rgba(255,254,236,.9),0 4px 7px rgba(18,34,10,.42)}
 
 /* Divisórias dos rolos em fio dourado champanhe + sombra interna quente em vez de cinza-escuro. */
 .park-circus-stage .park-reel-effects{background:linear-gradient(to bottom,rgba(54,24,14,.24),transparent 13px,transparent calc(100% - 15px),rgba(54,24,14,.28)) 34.333px 283.5px/386px 384px no-repeat}
@@ -313,19 +313,14 @@
 /* Repouso em veludo lilás teatral mais luminoso (mantém max RGB < 220 no teste e #fff9ec exato quando aceso). */
 .park-circus-stage .park-grid-shade{background:linear-gradient(180deg,rgba(46,16,88,.25),rgba(34,12,68,.29))!important}
 
-/* 2. Placa WIN real esculpida em ouro 24k + barra de saldo 3D de estúdio. */
-.park-circus-stage .park-prize-block{filter:drop-shadow(0 6px 8px rgba(24,8,44,.38));z-index:3}
-.park-circus-stage .park-prize-block>.park-part-prize{background:none!important;overflow:visible}
-.park-circus-stage .park-prize-block>.park-part-prize::before{
-  content:'';position:absolute;inset:-14px -18px -11px -18px;pointer-events:none;
-  background:url('/assets/machine/prize-aaa-v1.webp') center/100% 100% no-repeat;
-}
+/* 2. Placa WIN limpa original (sem barroco) com profundidade 3D + barra de saldo com aro dourado limpo. */
+.park-circus-stage .park-prize-block{filter:drop-shadow(0 5px 6px rgba(24,8,44,.34));z-index:3}
 .park-circus-scene .kr-hud-row .kr-hud-balance{
   border:2px solid #f4bc38;
   box-shadow:0 3px 0 #9c5b0e,0 6px 14px rgba(10,22,48,.42),inset 0 2px 0 rgba(255,255,255,.88);
 }
 
-/* 3. Botão SPIN 3D esculpido (base ouro 24k escovado + tampa ametista vítrea 3D sempre visível; silhueta Coin Master e curso intactos). */
+/* 3. Botão SPIN 3D esculpido (base ouro 24k escovado + tampa ametista vítrea 3D + valor gravado/esculpido na tampa). */
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim{filter:drop-shadow(0 9px 9px rgba(18,34,10,.5))!important}
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim::after{
   content:'';position:absolute;inset:0;pointer-events:none;
@@ -343,8 +338,24 @@
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-side-wash{
   background:rgba(255,233,215,.12);
 }
+/* Valor gravado/esculpido (debossed) no corpo ametista do botão: sombra escura na parede superior + luz especular na quina inferior. */
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{
-  text-shadow:0 3px 0 #3a0f66,0 5px 10px rgba(22,4,48,.62),0 0 12px rgba(255,244,200,.25);
+  color:#410f78;
+  -webkit-text-stroke:.8px rgba(34,5,66,.55);
+  paint-order:stroke fill;
+  text-shadow:
+    0 -2px 1px rgba(26,4,54,.82),
+    0 -1px 0 rgba(36,6,72,.92),
+    0 1.8px 0 rgba(214,174,255,.88),
+    0 3px 4px rgba(235,208,255,.32);
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label-lit{
+  color:#521894;
+  -webkit-text-stroke:.8px rgba(38,6,74,.5);
+  text-shadow:
+    0 -2px 1px rgba(26,4,54,.78),
+    0 1.8px 0 rgba(246,226,255,.95),
+    0 0 8px rgba(234,196,255,.45);
 }
 
 /* Barra Good Luck sob o SPIN mais legível e luminosa. */

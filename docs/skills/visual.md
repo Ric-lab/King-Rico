@@ -7,6 +7,7 @@
 5. Contraste e legibilidade para idosos acima de efeito.
 
 Rejeitado:
+-12/12: bordas barrocas/ornamentadas na placa WIN e nos frisos superior/inferior dos rolos rejeitadas (não combinam com a estética cartoon-3D limpa do jogo). Aprovado/pedido pelo dono: placa WIN limpa sem filigrana barroca, valor da aposta gravado/esculpido na própria tampa do botão SPIN (não colado por cima), faíscas de 4 pontas estilo estrela Gemini na última fita/vitórias, sem partículas soltas no céu alto — em vez disso, fundo do céu vivo com nuvens passando e visitantes ocasionais (avião, foguete, disco voador).
 -10/12: placa aparentemente encostada só pelo retângulo DOM, mas com faixa de céu sob a arte; conferir a borda dourada visível contra o papel e manter a tromba livre.
 -10/12: King como apresentador que sobe/desce e remove nuvem; restaurar `violet-v3` permanente e reativo, nuvens independentes do estado de prêmio.
 - Raspagem direta continuou muda no primeiro arrasto do Android do dono. Decisão de 15/11: restaurar véu esbranquiçado e botão TOQUE PARA RASPAR para liberar feedback antes da raspagem; não voltar a remover esse passo sem pedido.
