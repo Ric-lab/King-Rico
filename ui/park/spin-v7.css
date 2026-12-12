@@ -338,29 +338,30 @@
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-side-wash{
   background:rgba(255,233,215,.12);
 }
-/* Valor gravado/esculpido (debossed) e deitado em perspectiva 3D na face superior do botão SPIN. */
+/* Valor maior, esculpido na face superior do SPIN e iluminado por dentro (luz dourada quente). */
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{
-  inset:4px 24px 12px!important;height:auto!important;
+  inset:2px 20px 10px!important;height:auto!important;
   color:#fffaf0;
-  -webkit-text-fill-color:#3f0e76;
-  -webkit-text-stroke:.85px rgba(32,5,64,.58);
+  -webkit-text-fill-color:#fff8dc;
+  -webkit-text-stroke:2.2px #3b0c70;
   paint-order:stroke fill;
-  transform:perspective(220px) rotateX(36deg) scaleY(.94);
+  transform:perspective(220px) rotateX(33deg) scaleY(.94);
   transform-origin:50% 50%;
   text-shadow:
-    0 -2px 1px rgba(24,4,52,.86),
-    0 -1px 0 rgba(36,6,72,.94),
-    0 1.8px 0 rgba(218,180,255,.9),
-    0 3px 4px rgba(235,208,255,.34);
+    0 -1.8px 0 rgba(26,4,54,.92),
+    0 1.6px 0 rgba(235,196,255,.88),
+    0 0 6px rgba(255,245,190,.96),
+    0 0 12px rgba(255,212,96,.78);
 }
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label-lit{
   color:#fffef5;
-  -webkit-text-fill-color:#541996;
-  -webkit-text-stroke:.85px rgba(38,6,74,.52);
+  -webkit-text-fill-color:#ffffff;
+  -webkit-text-stroke:2px #4a1288;
   text-shadow:
-    0 -2px 1px rgba(24,4,52,.8),
-    0 1.8px 0 rgba(248,228,255,.96),
-    0 0 10px rgba(238,200,255,.55);
+    0 -1.8px 0 rgba(26,4,54,.84),
+    0 1.6px 0 rgba(255,244,210,.96),
+    0 0 8px rgba(255,250,214,1),
+    0 0 14px rgba(255,218,108,.92);
 }
 /* Pulso no contorno do SPIN mais forte e marcante. */
 .park-circus-stage [data-spin-btn] .park-spin-rim-pulse{
@@ -373,7 +374,7 @@
 .park-spin-luck-fill{stroke-width:7.5;filter:drop-shadow(0 0 4px rgba(255,232,120,.95))}
 .park-spin-luck-bolt{opacity:.92;filter:saturate(1.3) drop-shadow(0 1px 2px rgba(74,30,0,.72))}
 
-/* 4. Teclas − / + em safira cristal 3D com símbolos deitados e gravados no topo da tecla. */
+/* 4. Teclas − / + em safira cristal 3D com símbolos centralizados e deitados no topo da tecla. */
 .park-circus-stage .park-bet-step{filter:drop-shadow(0 7px 7px rgba(18,36,12,.45))}
 .park-bet-key-face::after{
   content:'';position:absolute;inset:0;pointer-events:none;
@@ -384,11 +385,12 @@
   mask:var(--park-key-cap) center/100% 100% no-repeat;
 }
 .park-bet-key-face>svg{
-  top:17px;color:#114278;
+  top:23.5px;color:#114278;
+  transform-origin:50% 50%;
   filter:drop-shadow(0 -1.2px 0 rgba(8,28,58,.65)) drop-shadow(0 1.6px 0 rgba(210,242,255,.88));
 }
-.park-bet-minus .park-bet-key-face>svg{transform:perspective(135px) rotateX(34deg) rotateZ(4deg) scaleY(.92)!important}
-.park-bet-plus .park-bet-key-face>svg{transform:perspective(135px) rotateX(34deg) rotateZ(-4deg) scaleY(.92)!important}
+.park-bet-minus .park-bet-key-face>svg{left:26.5px;transform:perspective(140px) rotateX(32deg) scaleY(.92)!important}
+.park-bet-plus .park-bet-key-face>svg{left:33.5px;transform:perspective(140px) rotateX(32deg) scaleY(.92)!important}
 
 /* 5. Contadores 0/5 como medalhões 3D de pérola e ouro. */
 .park-circus-stage .park-key-count{
@@ -399,11 +401,11 @@
 .park-circus-stage .park-key-count img{filter:drop-shadow(0 2px 2px rgba(42,16,8,.3))}
 .park-circus-stage .park-key-count b{color:#521c28;text-shadow:0 1px 0 #fff}
 
-/* 6. Nuvens grandes da frente animadas suavemente + Placa WIN viva + VFX e etiqueta de valor legível. */
-.park-circus-stage::before{animation:krCloudFrontL 22s ease-in-out infinite alternate}
-.park-circus-stage::after{animation:krCloudFrontC 30s ease-in-out infinite alternate}
-@keyframes krCloudFrontL{from{transform:translate3d(0,0,0)}to{transform:translate3d(14px,-2px,0)}}
-@keyframes krCloudFrontC{from{transform:translate3d(0,0,0)}to{transform:translate3d(-10px,2px,0)}}
+/* 6. Nuvens grandes da frente animadas visivelmente + Placa WIN viva + VFX e etiqueta de valor legível. */
+.park-circus-stage::before{animation:krCloudFrontL 9s ease-in-out -3s infinite alternate}
+.park-circus-stage::after{animation:krCloudFrontC 11s ease-in-out -5s infinite alternate}
+@keyframes krCloudFrontL{from{transform:translate3d(-6px,0,0)}to{transform:translate3d(26px,-3px,0)}}
+@keyframes krCloudFrontC{from{transform:translate3d(-22px,2px,0)}to{transform:translate3d(22px,-3px,0)}}
 @media(prefers-reduced-motion:reduce){.park-circus-stage::before,.park-circus-stage::after{animation:none!important}}
 
 .park-circus-stage .park-prize-block[data-win-active="true"]{filter:drop-shadow(0 0 14px rgba(255,212,72,.88)) drop-shadow(0 5px 6px rgba(24,8,44,.34))}

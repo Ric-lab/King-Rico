@@ -1,3 +1,11 @@
+## Correções do dono: pulso centralizado, SPIN maior e iluminado, −/+ centralizados e nuvens em movimento (`/Preview`) — Antigravity/Gemini, 12/12/2026
+
+- **Pulso torto:** `spinFx` em `Fortune Circus.dc.html` media a tampa inclinada (`.park-spin-face`); agora ancora no `[data-spin-btn]` (centro X real, Y = topo + 52) e os cometas 46×46 usam meio-tamanho correto (−23, antes −17). Removidos os anéis extras de `circus-aaa-fx.js` que nasciam fora de centro (y fixo 762); as faíscas medem o botão ao vivo.
+- **Número do SPIN:** `betSize` 46/38 → 56/44 px; preenchimento creme com contorno roxo e brilho dourado interno (`text-shadow` curto, para não pesar no toque — raios grandes atrasavam o afundar no teste `spin_press_browser.py`).
+- **−/+:** sem `rotateZ`, centralizados no topo da tecla (`left` 26,5/33,5 px, `top` 23,5 px).
+- **Nuvens:** as nuvens da frente (`::before/::after`) agora deslizam ±22–26 px em 9–11 s; além disso, 3 nuvens pintadas (recorte de `cloud-win/central.webp`, pré-escalado uma vez em canvas 210×107) atravessam o céu no canvas de fundo. Desligado em `prefers-reduced-motion`.
+- Desfazer: `git revert` deste commit.
+
 ## Lote completo de 8 ajustes do dono no Circus (botões no topo 3D, céu 3D Pixar, vilão vermelho+X, moedas 3D, pulso forte, Big Win tela cheia, sem 2,5 e tabela original) (`/Preview`) — Antigravity/Gemini, 12/12/2026
 Base `98acdb7` consumida. Todos os 8 itens pedidos pelo dono implementados e validados:
 1. **Valor do `SPIN` e `−`/`+` deitados no topo dos botões (`ui/park/spin-v7.css`):** perspectiva 3D (`rotateX(36deg)` / `rotateX(34deg)`) com `inset: 4px 24px 12px` no `.park-spin-label` (mantendo `labelInside: true` e relevo gravado/debossed) e `−`/`+` inclinados e gravados no topo das teclas azuis.

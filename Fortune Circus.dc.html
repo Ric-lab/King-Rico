@@ -1363,8 +1363,9 @@ class Component extends DCLogic {
     // then reused every spin — creating/destroying GPU layers mid-animation is what flashed black on mobile.
     const D = late ? 0 : 280, cut = this.machineCut(), frame = this.reelFrameBox();
     const modernButton = document.querySelector('.park-circus-stage .park-spin-face');
-    const button = this.effectBox(modernButton || document.querySelector('[data-spin-btn]')) || {x:58.333,y:693-cut,width:337,height:60.5};
-    const originX = button.x + button.width/2, originY = button.y + button.height/2;
+    const spinHost = document.querySelector('.park-circus-stage [data-spin-btn]');
+    const button = this.effectBox(spinHost || modernButton) || {x:88,y:724-cut,width:277,height:165};
+    const originX = button.x + button.width/2, originY = modernButton ? button.y + 52 : button.y + button.height/2;
     const frameKey = frame.width.toFixed(2) + ':' + frame.height.toFixed(2);
     if (this._pulse && this._pulse.frameKey !== frameKey) {
       this._pulse.host.getAnimations({subtree:true}).forEach(a => a.cancel());
@@ -1373,7 +1374,10 @@ class Component extends DCLogic {
     const P = this._pulse || (this._pulse = (() => {
       const bmp = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c.toDataURL('image/png'); };
       const wave = bmp(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-        g.addColorStop(0, 'rgba(255,248,200,0)'); g.addColorStop(.32, 'rgba(255,248,200,0)'); g.addColorStop(.48, 'rgba(255,252,224,1)'); g.addColorStop(.58, 'rgba(255,214,72,.92)'); g.addColorStop(.72, 'rgba(255,168,28,.45)'); g.addColorStop(.86, 'rgba(255,168,28,0)'); g.addColorStop(1, 'rgba(255,168,28,0)');
+        g.addColorStop(0, 'rgba(255,248,200,0)'); g.addColorStop(.30, 'rgba(255,248,200,0)');
+        g.addColorStop(.40, 'rgba(255,255,232,.75)'); g.addColorStop(.46, 'rgba(255,214,72,.28)');
+        g.addColorStop(.54, 'rgba(255,252,224,1)'); g.addColorStop(.64, 'rgba(255,204,54,.92)');
+        g.addColorStop(.78, 'rgba(255,168,28,.40)'); g.addColorStop(.92, 'rgba(255,168,28,0)'); g.addColorStop(1, 'rgba(255,168,28,0)');
         x.fillStyle = g; x.fillRect(0, 0, w, w); });
       const PAD = 34, glow = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
         // Put the bright core inside the visible paper: the old outer rim was clipped by the viewport.
@@ -1406,15 +1410,15 @@ class Component extends DCLogic {
     // a luz nasce no botão: clarão interno + aro acende no toque, depois a energia sai pelas pontas do botão
     if (!modernButton) P.core.animate([{ transform: P.bc, opacity: 0 }, { transform: P.bc, opacity: .9, offset: .15 }, { transform: P.bc, opacity: 0 }], { duration: D + 160, easing: 'ease-out', fill: 'forwards' });
     const WX = originX - 30, WY = originY - 30, wt = s => 'translate3d(' + WX + 'px,' + WY + 'px,0) scale(' + s + ')';
-    if (!late) P.wave.animate([{ transform: wt(.3), opacity: 0 }, { transform: wt(2), opacity: 1, offset: .2 }, { transform: wt(9), opacity: .9, offset: .85 }, { transform: wt(10.5), opacity: 0 }], { duration: D + 60, easing: 'cubic-bezier(.3,.5,.4,1)', fill: 'forwards' });
+    if (!late) P.wave.animate([{ transform: wt(.3), opacity: 0 }, { transform: wt(2.2), opacity: 1, offset: .2 }, { transform: wt(9.5), opacity: .95, offset: .85 }, { transform: wt(11), opacity: 0 }], { duration: D + 60, easing: 'cubic-bezier(.3,.5,.4,1)', fill: 'forwards' });
     const gt = 'translate3d(' + (frame.x - P.PAD) + 'px,' + (frame.y - P.PAD) + 'px,0)';
     P.glow.animate([{ transform: gt, opacity: 0 }, { transform: gt, opacity: 1, offset: .12 }, { transform: gt, opacity: .85, offset: .55 }, { transform: gt, opacity: 0 }], { duration: 800, delay: D + 34, easing: 'ease-out', fill: 'forwards' });
     const T = frame.y, R = frame.x + frame.width, B = frame.y + frame.height, CX = frame.x + frame.width / 2, s1 = (R - CX), s2 = (B - T), tot = s1 * 2 + s2, o1 = s1 / tot, o2 = (s1 + s2) / tot;
     // cometas: saem do meio do botão, correm o aro dele até a ponta, sobem para o canto da moldura e dão a volta nela
     [[P.c1, 1], [P.c2, -1]].forEach(([el, side]) => {
-      const X = v => CX + (v - CX) * side, K = (x, y, o, op) => ({ offset: o, transform: 'translate3d(' + (X(x) - 17) + 'px,' + (y - 17) + 'px,0)', opacity: op });
+      const X = v => CX + (v - CX) * side, K = (x, y, o, op) => ({ offset: o, transform: 'translate3d(' + (X(x) - 23) + 'px,' + (y - 23) + 'px,0)', opacity: op });
       if (late) { el.animate([K(CX, B, 0, 0), K(CX + 30, B, .04, 1), K(R, B, o1, 1), K(R, T, o2, 1), K(CX + 8, T, .97, 1), K(CX, T, 1, 0)], { duration: 520, delay: 50, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' }); return; }
-      const BY = originY, BR = button.x + button.width*.98, lead = D + 50, tt = lead + 520, f = t => t / tt;
+      const BY = originY, BR = button.x + button.width*.96, lead = D + 50, tt = lead + 520, f = t => t / tt;
       el.animate([K(CX, BY, 0, 0), K(CX + 20, BY, f(30), 1), K(BR, BY, f(lead * .7), 1), K(R - 6, B + 6, f(lead), 1),
         K(R, B, f(lead) + (1 - f(lead)) * o1 * .15, 1), K(R, T, f(lead) + (1 - f(lead)) * o2, 1), K(CX + 8, T, .97, 1), K(CX, T, 1, 0)], { duration: tt, easing: 'linear', fill: 'forwards' });
     });
@@ -1848,7 +1852,7 @@ class Component extends DCLogic {
       reelMoving: s.spinning || !!this._rs ? 'true' : 'false',
       balanceSize: (() => { const l = this.shownBalance().toLocaleString('pt-BR', { maximumFractionDigits: 2 }).length; return (l <= 6 ? 19 : l <= 8 ? 16.5 : 14) + 'px'; })(),
       walletProps:{value: this.shownBalance().toLocaleString('pt-BR',{maximumFractionDigits:2}),hold:s.showWin,external:!!(this._cfRun||s.winDim)}, balanceText: this.shownBalance().toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
-      ...(() => { const b = this.bet(), t = b.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); return { betText: t, betSize: (t.length <= 5 ? 46 : 38) + 'px' }; })(),
+      ...(() => { const b = this.bet(), t = b.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); return { betText: t, betSize: (t.length <= 5 ? 56 : 44) + 'px' }; })(),
       winText: s.displayWin > 0 ? this.money(s.displayWin) : '',
       winPresenter: s.displayWin > 0 && !s.spinning && !s.queued && !feat ? 'true' : 'false',
       winPresenterSize: (this.money(s.displayWin || 0).length <= 8 ? 32 : this.money(s.displayWin || 0).length <= 11 ? 28 : 26) + 'px',

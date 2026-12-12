@@ -21,6 +21,7 @@ export function installCircusAaaFx(fc, stage) {
   const imgRocket = loadImg('/assets/circus/sky-rocket-v1.webp');
   const imgUfo = loadImg('/assets/circus/sky-ufo-v1.webp');
   const imgCoin = loadImg('/assets/symbols/sym-coin.webp');
+  const imgCloud = loadImg('/assets/circus/cloud-win/central.webp');
 
   // 1. Living sky canvas BEHIND King Rico & cabinet (strictly y: 0..216, never touches reel pixels).
   const sky = document.createElement('canvas');
@@ -120,6 +121,13 @@ export function installCircusAaaFx(fc, stage) {
     ctx.restore();
   }
 
+  // Real Pixar painted clouds gliding smoothly across the blue sky behind King Rico.
+  const skyClouds = [
+    { x: 40,  y: 10, w: 158, vx: 15, alpha: 0.72, flip: false },
+    { x: 280, y: 34, w: 185, vx: 21, alpha: 0.80, flip: true },
+    { x: -110, y: 74, w: 142, vx: 12, alpha: 0.65, flip: false },
+  ];
+
   // Real 3D Pixar sky visitors passing behind King Rico and the moving clouds.
   const VISITOR_KINDS = ['plane', 'ufo', 'rocket'];
   let visitorIdx = 0;
@@ -168,10 +176,22 @@ export function installCircusAaaFx(fc, stage) {
     ctx.restore();
   }
 
+  let cloudSprite = null;
+  function getCloudSprite() {
+    if (cloudSprite) return cloudSprite;
+    if (!imgCloud.complete || !imgCloud.naturalWidth) return null;
+    const c = document.createElement('canvas');
+    c.width = 210;
+    c.height = 107;
+    c.getContext('2d').drawImage(imgCloud, 260, 0, 840, imgCloud.naturalHeight, 0, 0, 210, 107);
+    cloudSprite = c;
+    return cloudSprite;
+  }
+
   let skyLast = 0;
   function renderSky(now) {
     if (!stage.isConnected || REDUCED()) return;
-    if (now - skyLast < 38) {
+    if (now - skyLast < 48) {
       requestAnimationFrame(renderSky);
       return;
     }
@@ -179,6 +199,22 @@ export function installCircusAaaFx(fc, stage) {
     skyLast = now;
 
     sctx.clearRect(0, 0, W, SKY_H);
+
+    // Passing Pixar painted clouds (pre-scaled once from central.webp)
+    const csp = getCloudSprite();
+    if (csp) {
+      for (const cl of skyClouds) {
+        cl.x += cl.vx * dt;
+        if (cl.x > W + cl.w * 0.65) cl.x = -cl.w * 0.65;
+        const h = (cl.w * csp.height) / csp.width;
+        sctx.save();
+        sctx.globalAlpha = cl.alpha;
+        sctx.translate(cl.x, cl.y);
+        if (cl.flip) sctx.scale(-1, 1);
+        sctx.drawImage(csp, -cl.w / 2, 0, cl.w, h);
+        sctx.restore();
+      }
+    }
 
     // Soft contrail / rocket puffs
     for (let i = puffs.length - 1; i >= 0; i--) {
@@ -276,20 +312,29 @@ export function installCircusAaaFx(fc, stage) {
 
   function spawnSpinPulseBurst() {
     if (REDUCED()) return;
-    rings.push({ x: 226.5, y: 762, r: 34, maxR: 225, life: 0, dur: 0.46, color: '#ffe88a', width: 8.5 });
-    rings.push({ x: 226.5, y: 762, r: 22, maxR: 168, life: 0, dur: 0.36, color: '#ffffff', width: 5.5 });
+    // Measure exact live SPIN cap center so sparkles always align dead-center with spinFx's wave.
+    let cx = 226.5, cy = 772;
+    const btn = stage.querySelector('[data-spin-btn]');
+    if (btn) {
+      const br = btn.getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      if (sr.width && sr.height) {
+        cx = ((br.left + br.width / 2) - sr.left) * (W / sr.width);
+        cy = ((br.top - sr.top) * (H / sr.height)) + 52;
+      }
+    }
     for (let i = 0; i < 12; i++) {
-      const a = Math.PI + (i / 11) * Math.PI + (Math.random() - 0.5) * 0.18;
-      const sp = 110 + Math.random() * 140;
+      const a = Math.PI + (i / 11) * Math.PI + (Math.random() - 0.5) * 0.16;
+      const sp = 115 + Math.random() * 140;
       particles.push({
-        x: 226.5 + (Math.random() - 0.5) * 160,
-        y: 748 + (Math.random() - 0.5) * 28,
+        x: cx + (Math.random() - 0.5) * 150,
+        y: cy - 16 + (Math.random() - 0.5) * 20,
         vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 40,
-        g: 180,
-        size: 8 + Math.random() * 6,
+        vy: Math.sin(a) * sp - 42,
+        g: 185,
+        size: 8.5 + Math.random() * 6,
         rot: 0,
-        vrot: (Math.random() - 0.5) * 2.5,
+        vrot: (Math.random() - 0.5) * 2.2,
         life: 0,
         dur: 0.48 + Math.random() * 0.24,
         kind: 'gemini',
