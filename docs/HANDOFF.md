@@ -1,3 +1,10 @@
+## Polimento AAA final no topo e moldura (parque mais visível, halo + raios de sol giratórios no King Rico, frisos 3D nos rolos e corredor livre para visitantes do céu) (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Horizonte do parque elevado (`ui/park/spin-v7.css`):** `.park-circus-ambient::after` ajustado (`height: 24.8%`, `background-position: 50% 88%`) para as tendas de circo, árvores 3D e colinas verdes aparecerem com mais destaque nas laterais do King Rico.
+- **Halo solar + raios volumétricos giratórios + partículas de luz (`ui/park/spin-v7.css`, `ui/park/circus-aaa-fx.js`):** adicionados halo dourado pulsante suave atrás do King Rico (`.park-mascot::before`, sincronizado com `krKingBreathe`), 10 raios solares lentos girando no céu e 8 pontos suaves de luz flutuando ao sol; visitantes 3D (avião/disco/foguete) deslocados para `y = 76..118` para passarem limpos abaixo do saldo `5.000`.
+- **Acabamento 3D na moldura e tambores (`ui/park/spin-v7.css`):** barras superior (`9px`) e inferior (`8px`) em ouro 3D escovado com sombra projetada real sobre o gramado, divisórias douradas 3D de `5px` entre os rolos e sombreamento cilíndrico quente nas bordas dos tambores.
+- Desfazer: `git revert` deste commit.
+
 ## Cenário AAA diurno de parque de circo + nuvens retina sem dupla camada + barra dourada 3D + respiração do King Rico (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Céu diurno AAA com horizonte de parque ([sky-horizon-aaa-v1.webp](file:///home/antigravity/Ric-lab/King-Rico/assets/circus/sky-horizon-aaa-v1.webp), [spin-v7.css](file:///home/antigravity/Ric-lab/King-Rico/ui/park/spin-v7.css)):** trocado o pôr-do-sol com nuvens fixas por um céu aberto de meio-dia ensolarado (mesma luz do gramado verde abaixo), com árvores 3D e tendas reais de circo ao longe no horizonte nas laterais — eliminando o conflito de nuvens estáticas por baixo das giratórias.

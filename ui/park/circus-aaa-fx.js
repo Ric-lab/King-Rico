@@ -161,16 +161,27 @@ export function installCircusAaaFx(fc, stage) {
   let visitor = null;
   const puffs = [];
 
+  // Soft rotating volumetric sunbeams behind King Rico + gentle sunlit motes.
+  let rayAngle = 0;
+  const skyMotes = Array.from({ length: 8 }, (_, i) => ({
+    x: 40 + ((i * 57) % 375),
+    y: 52 + ((i * 23) % 120),
+    r: 1.6 + (i % 3) * 0.9,
+    vy: -(5 + (i % 3) * 3.5),
+    vx: (i % 2 === 0 ? 1 : -1) * (3 + (i % 3) * 2),
+    phase: i * 1.1,
+  }));
+
   function spawnVisitor() {
     const kind = VISITOR_KINDS[visitorIdx % VISITOR_KINDS.length];
     visitorIdx++;
     const dir = visitorIdx % 2 === 1 ? 1 : -1;
     if (kind === 'plane') {
-      visitor = { kind, dir, x: dir > 0 ? -56 : W + 56, y: 54 + (visitorIdx % 3) * 18, vx: dir * 46, vy: 0, t: 0, puffAcc: 0 };
+      visitor = { kind, dir, x: dir > 0 ? -56 : W + 56, y: 76 + (visitorIdx % 3) * 16, vx: dir * 46, vy: 0, t: 0, puffAcc: 0 };
     } else if (kind === 'rocket') {
-      visitor = { kind, dir, x: dir > 0 ? -48 : W + 48, y: 148, vx: dir * 64, vy: -22, t: 0, puffAcc: 0 };
+      visitor = { kind, dir, x: dir > 0 ? -48 : W + 48, y: 144, vx: dir * 64, vy: -20, t: 0, puffAcc: 0 };
     } else {
-      visitor = { kind: 'ufo', dir, x: dir > 0 ? -56 : W + 56, y: 62 + (visitorIdx % 2) * 24, vx: dir * 38, vy: 0, t: 0, puffAcc: 0 };
+      visitor = { kind: 'ufo', dir, x: dir > 0 ? -56 : W + 56, y: 78 + (visitorIdx % 2) * 22, vx: dir * 38, vy: 0, t: 0, puffAcc: 0 };
     }
   }
 
@@ -242,6 +253,27 @@ export function installCircusAaaFx(fc, stage) {
   function drawSkyFrame(dt) {
     sctx.clearRect(0, 0, W, SKY_H);
 
+    // 0. Subtle rotating sunlit rays behind King Rico
+    rayAngle = (rayAngle + 0.045 * dt) % (Math.PI * 2);
+    sctx.save();
+    sctx.translate(WHEEL_CX, 168);
+    sctx.rotate(rayAngle);
+    for (let i = 0; i < 10; i++) {
+      sctx.rotate((Math.PI * 2) / 10);
+      const rg = sctx.createLinearGradient(0, 0, 0, -230);
+      rg.addColorStop(0, 'rgba(255,250,210,0.16)');
+      rg.addColorStop(0.55, 'rgba(255,248,200,0.06)');
+      rg.addColorStop(1, 'rgba(255,248,200,0)');
+      sctx.fillStyle = rg;
+      sctx.beginPath();
+      sctx.moveTo(0, 0);
+      sctx.lineTo(-16, -230);
+      sctx.lineTo(16, -230);
+      sctx.closePath();
+      sctx.fill();
+    }
+    sctx.restore();
+
     // 1. Back giant rotating cloud circle (soft distant clouds)
     backWheel.angle = (backWheel.angle + backWheel.omega * dt) % (Math.PI * 2);
     drawCloudWheel(sctx, backWheel);
@@ -294,6 +326,25 @@ export function installCircusAaaFx(fc, stage) {
     // 3. Front giant rotating cloud circle (big foreground clouds passing continuously)
     frontWheel.angle = (frontWheel.angle + frontWheel.omega * dt) % (Math.PI * 2);
     drawCloudWheel(sctx, frontWheel);
+
+    // 4. Subtle sunlit floating golden dust motes
+    for (const m of skyMotes) {
+      m.phase += dt * 1.8;
+      m.y += m.vy * dt;
+      m.x += (m.vx + Math.sin(m.phase) * 4) * dt;
+      if (m.y < 18) { m.y = 185; m.x = 35 + Math.random() * 380; }
+      if (m.x < 10) m.x = W - 10;
+      if (m.x > W - 10) m.x = 10;
+      const a = 0.28 + 0.34 * Math.sin(m.phase * 1.3);
+      if (a <= 0.04) continue;
+      sctx.save();
+      sctx.globalAlpha = a;
+      sctx.fillStyle = '#fffbe0';
+      sctx.beginPath();
+      sctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      sctx.fill();
+      sctx.restore();
+    }
   }
 
   let skyLast = 0;
