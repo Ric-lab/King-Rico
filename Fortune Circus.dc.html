@@ -642,7 +642,7 @@ class Component extends DCLogic {
     const on = this.isCeleb();
     if (!on && !this.state.spinning && !this._parkBigWinFlight && !this._tonyPlaying && !this._tuckerPlaying && !this._rayPlaying && ['happy','cheer'].includes(this.state.kingMood)) this.kingSet('idle');
     if (on !== !!this.state.celeb) this.setState({ celeb: on });
-    if (!on && this._autoPending) { this._autoPending = false; if (this.state.auto && !this.state.spinning && !this.state.feature && !this.state.showWin) this.later(() => { if (this.state.auto && !this.isCeleb()) this.doSpin(); }, 300); }
+    if (!on && this._autoPending) { this._autoPending = false; if (this.state.auto && !this.state.spinning && !this.state.feature && !this.state.showWin) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.isCeleb()) this.doSpin(); }, 600); } }
   }
   danceClear() {
     (this._dances || []).forEach(o => { o.nodes.forEach(n => n.remove()); if (o.sym) (o.symbols||[o.sym]).forEach(n=>n.style.visibility=''); this.cancelJob(o.t); });
@@ -969,7 +969,8 @@ class Component extends DCLogic {
   }
   pressDown = (kind) => { this._pressed = true; this._spinTouchHeld = kind === 'spin'; if (this._spinTouchHeld) this._spinTouchAt = performance.now(); this.hap(this._spinTouchHeld ? 'spinPress' : 'press'); this.click(true, kind); };
   pressUp = () => { this.holdEnd(); if (this._pressed) { const spin = this._spinTouchHeld; this._pressed = false; if (spin) { this._spinTouchAt = performance.now(); this._spinTouchUp?.(); this.hap('spinRelease'); } this.click(false, spin ? 'spin' : null); this._spinTouchHeld = false; } if (this.state.pressed) setTimeout(() => this.setState({ pressed: null }), 0); };
-  pressSpin = () => { if (this.state.featReady || this.state.featLock) return; if (this.isCeleb() && !this.state.showWin) return; if (this.state.spinning || this.state.feature || this._spinQueued) return; this.setState({ pressed: 'spin' }); this._spinTouchDown?.(); this.pressDown('spin'); this.holdStart(); };
+  stopAuto = () => { this.cancelJob(this._autoTimer); this._autoTimer = null; this._autoPending = false; this.setState({ auto: false, hint: 'Automático parado' }); this.click(true, 'spin'); };
+  pressSpin = () => { if (this.state.auto && !this.state.feature && !this.state.featLock) { this._autoStoppedOnDown = true; this.stopAuto(); return; } if (this.state.featReady || this.state.featLock) return; if (this.isCeleb() && !this.state.showWin) return; if (this.state.spinning || this.state.feature || this._spinQueued) return; this.setState({ pressed: 'spin' }); this._spinTouchDown?.(); this.pressDown('spin'); this.holdStart(); };
   // Segurar o spin ~0,65 s liga o automático; tocar com o automático ligado desliga.
   holdStart = () => { clearTimeout(this._holdT); this._holdFired = false; const b = typeof document !== 'undefined' && document.querySelector('[data-spin-btn]'); if (b) b.dataset.hold = '1';
     this._holdT = setTimeout(() => { if (b) delete b.dataset.hold; this._holdFired = true; if (!this.state.auto) { this.hap('winMid'); this.toggleAuto(); } }, this._spinHoldMs || 650); };
@@ -1203,8 +1204,9 @@ class Component extends DCLogic {
 
   /* ---------- base spin ---------- */
   spin = () => {
+    if (this._autoStoppedOnDown) { this._autoStoppedOnDown = false; return; }
     if (this._holdFired) { this._holdFired = false; return; }
-    if (this.state.auto) { this.setState({ auto: false, hint: 'Automático parado' }); this.click(true); return; }
+    if (this.state.auto) { this.stopAuto(); return; }
     if (this._featPending || this.state.featLock) { if (this.state.showWin) { this._spinAfterFly = false; this.dismissWin(); } return; }
     if (this.state.showWin) { const manual = !this.state.auto && !this.state.free && !this._afterWinChains; this._spinAfterFly = manual; this.dismissWin(); return; }
     if (this.state.spinning || this.state.feature || this.state.free || this._spinQueued || this.isCeleb()) return;
@@ -1315,7 +1317,7 @@ class Component extends DCLogic {
       const f2 = this.state.free;
       if (f2) return f2.left > 0 ? this.later(() => this.doSpin(), 500) : this.endFree();
       if (trigger) { this.setState({ featLock: true }); return this.later(() => this.startFeature(bet), 300); }
-      if (this.state.auto) this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 300);
+      if (this.state.auto) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 600); }
     };
     // modal only for big prizes; regular prizes count up inside the message bar
     const lbls = res.win > 0 ? this.lineLabels(res, bet, this.state.grid) : null, modal = res.win >= bet * 20;
@@ -1374,27 +1376,27 @@ class Component extends DCLogic {
     const P = this._pulse || (this._pulse = (() => {
       const bmp = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c.toDataURL('image/png'); };
       const wave = bmp(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-        g.addColorStop(0, 'rgba(255,248,200,0)'); g.addColorStop(.30, 'rgba(255,248,200,0)');
-        g.addColorStop(.40, 'rgba(255,255,232,.75)'); g.addColorStop(.46, 'rgba(255,214,72,.28)');
-        g.addColorStop(.54, 'rgba(255,252,224,1)'); g.addColorStop(.64, 'rgba(255,204,54,.92)');
-        g.addColorStop(.78, 'rgba(255,168,28,.40)'); g.addColorStop(.92, 'rgba(255,168,28,0)'); g.addColorStop(1, 'rgba(255,168,28,0)');
+        g.addColorStop(0, 'rgba(255,252,216,0)'); g.addColorStop(.24, 'rgba(255,248,196,0)');
+        g.addColorStop(.34, 'rgba(255,255,240,.92)'); g.addColorStop(.43, 'rgba(255,212,64,.55)');
+        g.addColorStop(.52, 'rgba(255,255,240,1)'); g.addColorStop(.64, 'rgba(255,204,48,1)');
+        g.addColorStop(.80, 'rgba(255,164,20,.58)'); g.addColorStop(.94, 'rgba(255,164,20,0)'); g.addColorStop(1, 'rgba(255,164,20,0)');
         x.fillStyle = g; x.fillRect(0, 0, w, w); });
       const PAD = 34, glow = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
         // Put the bright core inside the visible paper: the old outer rim was clipped by the viewport.
         const r = 10, X = PAD + 3, Y = PAD + 2, W = frame.width - 6, H = frame.height - 4;
-        for (const [width,blur,color] of [[12,32,'#ffba26'],[7,16,'#ffe27a'],[3.5,5,'#ffffff']]) {
+        for (const [width,blur,color] of [[20,40,'#ffaa14'],[12,22,'#ffe066'],[5.5,8,'#ffffff']]) {
           x.shadowColor=color;x.shadowBlur=blur;x.strokeStyle=color;x.lineWidth=width;
           x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();x.stroke();
         }
       });
       const comet = bmp(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(.26, '#fff4b0'); g.addColorStop(.52, 'rgba(255,208,68,.88)'); g.addColorStop(.82, 'rgba(255,176,32,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+        g.addColorStop(0, '#ffffff'); g.addColorStop(.32, '#fff8c4'); g.addColorStop(.58, 'rgba(255,204,54,.95)'); g.addColorStop(.86, 'rgba(255,168,24,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
       const host = document.createElement('div'); host.style.cssText = 'position:absolute;inset:0;pointer-events:none;isolation:isolate;z-index:4;'; layer.appendChild(host);
       const img = (src, css) => { const i = new Image(); i.src = src; i.alt = ''; i.decoding = 'sync';
         i.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform:translateZ(0);' + css; host.appendChild(i); return i; };
       const star = c0 => bmp(24, 24, x => { x.fillStyle = c0; x.beginPath(); x.moveTo(12,0); x.quadraticCurveTo(12,12,24,12); x.quadraticCurveTo(12,12,12,24); x.quadraticCurveTo(12,12,0,12); x.quadraticCurveTo(12,12,12,0); x.closePath(); x.fill(); });
       const stars = ['#fff6c8', '#ffd257', '#ffb347', '#ffffff'].map(star);
-      const sparks = Array.from({ length: 8 }, (_, k) => { const s = 9 + (k % 3) * 4, d = img(stars[k % 4], 'width:' + s + 'px;height:' + s + 'px;'); d._s = s; return d; });
+      const sparks = Array.from({ length: 8 }, (_, k) => { const s = 11 + (k % 3) * 4, d = img(stars[k % 4], 'width:' + s + 'px;height:' + s + 'px;'); d._s = s; return d; });
       // luz própria do botão de giro (337×60,5 em 58,3/693, raio 13): aro dourado + clarão interno, ambos bitmaps
       const BW = 337, BH = 60.5, rr = (x, X, Y, W, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); };
       const core = bmp(BW * 2, Math.ceil(BH * 2), x => { x.scale(2, 2); rr(x, 0, 0, BW, BH, 13); x.clip();
@@ -1402,7 +1404,7 @@ class Component extends DCLogic {
         x.fillStyle = g; x.fillRect(0, 0, BW, BH); });
       const bc = 'translate3d(58.333px,' + (693 - cut) + 'px,0)';
       return { host, frameKey, sparks, PAD, bc, core: img(core, 'width:337px;height:60.5px;'), wave: img(wave, 'width:60px;height:60px;'), glow: img(glow, 'width:' + (frame.width + PAD * 2) + 'px;height:' + (frame.height + PAD * 2) + 'px;'),
-        c1: img(comet, 'width:46px;height:46px;'), c2: img(comet, 'width:46px;height:46px;') };
+        c1: img(comet, 'width:58px;height:58px;'), c2: img(comet, 'width:58px;height:58px;') };
     })());
     if (late === 'prebuild') { this.buildLights(); return; } // built at load so the first spin has no build/decode hitch
     this.lightsPulse(D);
@@ -1410,13 +1412,13 @@ class Component extends DCLogic {
     // a luz nasce no botão: clarão interno + aro acende no toque, depois a energia sai pelas pontas do botão
     if (!modernButton) P.core.animate([{ transform: P.bc, opacity: 0 }, { transform: P.bc, opacity: .9, offset: .15 }, { transform: P.bc, opacity: 0 }], { duration: D + 160, easing: 'ease-out', fill: 'forwards' });
     const WX = originX - 30, WY = originY - 30, wt = s => 'translate3d(' + WX + 'px,' + WY + 'px,0) scale(' + s + ')';
-    if (!late) P.wave.animate([{ transform: wt(.3), opacity: 0 }, { transform: wt(2.2), opacity: 1, offset: .2 }, { transform: wt(9.5), opacity: .95, offset: .85 }, { transform: wt(11), opacity: 0 }], { duration: D + 60, easing: 'cubic-bezier(.3,.5,.4,1)', fill: 'forwards' });
+    if (!late) P.wave.animate([{ transform: wt(.4), opacity: 0 }, { transform: wt(2.4), opacity: 1, offset: .18 }, { transform: wt(9.8), opacity: 1, offset: .78 }, { transform: wt(11.8), opacity: 0 }], { duration: D + 220, easing: 'cubic-bezier(.25,.5,.35,1)', fill: 'forwards' });
     const gt = 'translate3d(' + (frame.x - P.PAD) + 'px,' + (frame.y - P.PAD) + 'px,0)';
-    P.glow.animate([{ transform: gt, opacity: 0 }, { transform: gt, opacity: 1, offset: .12 }, { transform: gt, opacity: .85, offset: .55 }, { transform: gt, opacity: 0 }], { duration: 800, delay: D + 34, easing: 'ease-out', fill: 'forwards' });
+    P.glow.animate([{ transform: gt, opacity: 0 }, { transform: gt, opacity: 1, offset: .1 }, { transform: gt, opacity: .95, offset: .58 }, { transform: gt, opacity: 0 }], { duration: 950, delay: D + 34, easing: 'ease-out', fill: 'forwards' });
     const T = frame.y, R = frame.x + frame.width, B = frame.y + frame.height, CX = frame.x + frame.width / 2, s1 = (R - CX), s2 = (B - T), tot = s1 * 2 + s2, o1 = s1 / tot, o2 = (s1 + s2) / tot;
     // cometas: saem do meio do botão, correm o aro dele até a ponta, sobem para o canto da moldura e dão a volta nela
     [[P.c1, 1], [P.c2, -1]].forEach(([el, side]) => {
-      const X = v => CX + (v - CX) * side, K = (x, y, o, op) => ({ offset: o, transform: 'translate3d(' + (X(x) - 23) + 'px,' + (y - 23) + 'px,0)', opacity: op });
+      const X = v => CX + (v - CX) * side, K = (x, y, o, op) => ({ offset: o, transform: 'translate3d(' + (X(x) - 29) + 'px,' + (y - 29) + 'px,0)', opacity: op });
       if (late) { el.animate([K(CX, B, 0, 0), K(CX + 30, B, .04, 1), K(R, B, o1, 1), K(R, T, o2, 1), K(CX + 8, T, .97, 1), K(CX, T, 1, 0)], { duration: 520, delay: 50, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' }); return; }
       const BY = originY, BR = button.x + button.width*.96, lead = D + 50, tt = lead + 520, f = t => t / tt;
       el.animate([K(CX, BY, 0, 0), K(CX + 20, BY, f(30), 1), K(BR, BY, f(lead * .7), 1), K(R - 6, B + 6, f(lead), 1),
@@ -1905,7 +1907,7 @@ class Component extends DCLogic {
       adOp: 1,
       tonyNote: 'Junte 5 roletas para abrir a Roleta Bônus. A barra lateral cheia ativa 5 giros Good Luck. Três trevos alinhados dão 1 defesa, até 5. O trevo defende do Tony e do Tucker, nunca do Ray. Ray leva de 1 a 4 trevos.',
       ...(() => { const busy = s.featReady && s.feature ? false : !!(s.spinning || s.queued || s.feature || s.featLock || s.free || s.pressed === 'spin' || (this.isCeleb() && !s.showWin)); const lockC = this.isCeleb() && !s.showWin, intro = s.introLit !== false, iF = s.introFade; return {
-        spinCursor: (s.feature || s.featLock || lockC || (busy && s.pressed !== 'spin')) ? 'default' : 'pointer', spinEvents: (s.feature || s.featLock || lockC || (busy && s.pressed !== 'spin')) ? 'none' : 'auto',
+        spinCursor: (s.feature || s.featLock || (!s.auto && (lockC || (busy && s.pressed !== 'spin')))) ? 'default' : 'pointer', spinEvents: (s.feature || s.featLock || (!s.auto && (lockC || (busy && s.pressed !== 'spin')))) ? 'none' : 'auto',
         spinPressedOp: busy ? 0 : 1, spinTextOp: busy ? 0.6 : 1, spinPulseActive: busy || s.queued ? '1' : '0',
         spinBgPos: busy ? '-48px -683px' : '-48px -685px',
         spinShadow: busy ? 'inset 0 14px 16px -6px rgba(0,0,0,.55)' : 'none',

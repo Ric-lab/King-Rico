@@ -8,7 +8,7 @@ export function installCircusAaaFx(fc, stage) {
   const REDUCED = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const W = 453;
   const H = 960;
-  const SKY_H = 216;
+  const SKY_H = 260;
   const ANTIC_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 4, 8], [6, 4, 2]];
 
   const loadImg = src => {
@@ -126,7 +126,7 @@ export function installCircusAaaFx(fc, stage) {
   // Back wheel (soft distant clouds behind flyers) + Front wheel (big lush foreground clouds).
   const WHEEL_CX = W * 0.5;
   const backWheel = {
-    cy: 1150,
+    cy: 1134,
     radius: 1055,
     angle: 0.12,
     omega: 0.020,
@@ -140,7 +140,7 @@ export function installCircusAaaFx(fc, stage) {
     })),
   };
   const frontWheel = {
-    cy: 1095,
+    cy: 1078,
     radius: 955,
     angle: 0.04,
     omega: 0.036,
@@ -366,8 +366,8 @@ export function installCircusAaaFx(fc, stage) {
 
   function spawnSpinPulseBurst() {
     if (REDUCED()) return;
-    // Measure exact live SPIN cap center so sparkles always align dead-center with spinFx's wave.
-    let cx = 226.5, cy = 772;
+    // Measure exact live SPIN cap center so rings & sparkles always align dead-center with spinFx's wave.
+    let cx = 226.5, cy = 744;
     const btn = stage.querySelector('[data-spin-btn]');
     if (btn) {
       const br = btn.getBoundingClientRect();
@@ -377,20 +377,22 @@ export function installCircusAaaFx(fc, stage) {
         cy = ((br.top - sr.top) * (H / sr.height)) + 52;
       }
     }
-    for (let i = 0; i < 12; i++) {
-      const a = Math.PI + (i / 11) * Math.PI + (Math.random() - 0.5) * 0.16;
-      const sp = 115 + Math.random() * 140;
+    rings.push({ x: cx, y: cy, r: 42, maxR: 260, life: 0, dur: 0.52, color: '#fff6b8', width: 11 });
+    rings.push({ x: cx, y: cy, r: 24, maxR: 210, life: 0, dur: 0.42, color: '#ffca38', width: 7.5 });
+    for (let i = 0; i < 16; i++) {
+      const a = Math.PI + (i / 15) * Math.PI + (Math.random() - 0.5) * 0.16;
+      const sp = 125 + Math.random() * 155;
       particles.push({
         x: cx + (Math.random() - 0.5) * 150,
         y: cy - 16 + (Math.random() - 0.5) * 20,
         vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 42,
+        vy: Math.sin(a) * sp - 46,
         g: 185,
-        size: 8.5 + Math.random() * 6,
+        size: 9.5 + Math.random() * 6.5,
         rot: 0,
         vrot: (Math.random() - 0.5) * 2.2,
         life: 0,
-        dur: 0.48 + Math.random() * 0.24,
+        dur: 0.52 + Math.random() * 0.26,
         kind: 'gemini',
         color: i % 2 === 0 ? '#fff9cc' : '#ffd24c',
       });
@@ -405,7 +407,7 @@ export function installCircusAaaFx(fc, stage) {
     const side = Math.random() < 0.5 ? rightColLeft : rightColRight;
     particles.push({
       x: side + (Math.random() - 0.5) * 16,
-      y: 230 + Math.random() * 380,
+      y: 202 + Math.random() * 380,
       vx: (Math.random() - 0.5) * 24,
       vy: -(68 + Math.random() * 88),
       g: -18,
@@ -420,8 +422,6 @@ export function installCircusAaaFx(fc, stage) {
     ensureVfxLoop();
   }
 
-  const WIN_SPOT_X = 226.5;
-  const WIN_SPOT_Y = 206;
   let activeWin = null;
 
   function formatWin(amount) {
@@ -430,7 +430,6 @@ export function installCircusAaaFx(fc, stage) {
 
   function clearWinBalloon() {
     if (activeWin) {
-      clearTimeout(activeWin.dockTimer);
       clearTimeout(activeWin.fadeTimer);
       clearTimeout(activeWin.removeTimer);
       activeWin.el?.remove();
@@ -439,25 +438,17 @@ export function installCircusAaaFx(fc, stage) {
     fxHost.querySelectorAll('.park-aaa-win-pop').forEach(n => n.remove());
   }
 
-  function scheduleWinDock(win) {
-    if (!win || win.docked) return;
-    clearTimeout(win.dockTimer);
+  function scheduleWinFade(win) {
+    if (!win) return;
     clearTimeout(win.fadeTimer);
     clearTimeout(win.removeTimer);
-    const holdMs = win.big ? 1350 : 1150;
-    win.dockTimer = setTimeout(() => {
+    const holdMs = win.big ? 1800 : 1550;
+    win.fadeTimer = setTimeout(() => {
       if (activeWin !== win || !win.el?.isConnected) return;
-      win.docked = true;
-      win.el.classList.add('is-docked');
-      win.el.style.left = WIN_SPOT_X + 'px';
-      win.el.style.top = WIN_SPOT_Y + 'px';
-      win.fadeTimer = setTimeout(() => {
-        if (activeWin !== win || !win.el?.isConnected) return;
-        win.el.classList.add('is-fading');
-        win.removeTimer = setTimeout(() => {
-          if (activeWin === win) clearWinBalloon();
-        }, 360);
-      }, 1450);
+      win.el.classList.add('is-fading');
+      win.removeTimer = setTimeout(() => {
+        if (activeWin === win) clearWinBalloon();
+      }, 360);
     }, holdMs);
   }
 
@@ -468,17 +459,17 @@ export function installCircusAaaFx(fc, stage) {
     pop.className = 'park-aaa-win-pop' + (big ? ' is-big' : '');
     pop.textContent = formatWin(amount);
     pop.style.left = Math.max(92, Math.min(W - 92, x)) + 'px';
-    pop.style.top = Math.max(255, Math.min(585, y)) + 'px';
+    pop.style.top = Math.max(225, Math.min(555, y)) + 'px';
     fxHost.append(pop);
     requestAnimationFrame(() => pop.classList.add('is-shown'));
-    activeWin = { id, el: pop, big, docked: false, dockTimer: 0, fadeTimer: 0, removeTimer: 0 };
-    scheduleWinDock(activeWin);
+    activeWin = { id, el: pop, big, fadeTimer: 0, removeTimer: 0 };
+    scheduleWinFade(activeWin);
   }
 
   function updateWinBalloon(amount) {
     if (!activeWin || !activeWin.el?.isConnected) return;
     activeWin.el.textContent = formatWin(amount);
-    if (!activeWin.docked) scheduleWinDock(activeWin);
+    scheduleWinFade(activeWin);
   }
 
   let anticAccum = 0;
@@ -572,7 +563,7 @@ export function installCircusAaaFx(fc, stage) {
   function cellCenter(cellIndex) {
     const col = cellIndex % 3;
     const row = Math.floor(cellIndex / 3);
-    return { x: 78 + col * 148, y: 288 + row * 134 };
+    return { x: 78 + col * 148, y: 260 + row * 134 };
   }
 
   function detectVillainAnticipation(grid) {

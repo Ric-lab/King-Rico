@@ -1,3 +1,13 @@
+## Lote de 6 correções do dono no Circus (nuvem sem corte, máquina/botões mais altos, pulso mais visível, parar Auto fácil, seletor limpo, King Rico sem cara brava) (`/Preview`) — Antigravity/Gemini, 12/12/2026
+
+- **Sem barra azul cortando a nuvem (`ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** `SKY_H` e `.park-aaa-ambient-canvas` subiram de `216px` para `260px` (`z-index: -1`), fazendo as nuvens encaixarem por trás da borda superior da máquina sem recorte horizontal.
+- **Balão WIN fixo no lugar + slot e botões mais altos (`ui/park/spin-v7.css`, `ui/park/circus-aaa-fx.js`):** o balão `.park-aaa-win-pop` não viaja mais para o antigo espaço do WIN (conta e segura ~1,55–1,8 s sobre os rolos e some suavemente); máquina (`.park-cabinet-body`), botões (`--park-game-lift: -21px`) e mascote (`top: 6px`) subiram 28px (e 12px no mascote).
+- **Pulso mais visível (`Fortune Circus.dc.html`, `ui/park/spin-v7.css`, `ui/park/circus-aaa-fx.js`):** onda `wave` mais densa e longa (`D + 220ms`), halo do quadro mais espesso (`20/12/5.5`), cometas `58×58`, `.park-spin-rim-pulse` com `stroke-width: 8` e duplo anel dourado centralizado no toque.
+- **Parar o Automático no primeiro toque (`Fortune Circus.dc.html`):** `spinEvents` permanece `'auto'` enquanto `s.auto` está ligado (antes ficava `'none'` durante giro/celebração, bloqueando o toque), `pressSpin` chama `stopAuto()` imediatamente no `pointerdown` cancelando `_autoTimer`, e a pausa entre giros automáticos subiu de `300ms` para `600ms`.
+- **Seletor da prévia organizado (`prototypes/circus-preview/browser-wallet.mjs`):** removidos os 3 botões duplicados de vilões (`Dado do Tony/Tucker/Ray`), mantendo 1× cada vilão e agrupando `Escudo` ao lado de `Escudos cheios` e `Trinca de roletas` ao lado de `Completar 5 roletas`.
+- **King Rico sem frame bravo ao comemorar (`KingRico.dc.html`, `ui/park/king-boarding.js`):** substituído o frame `crouch2` (sobrancelhas franzidas) por `land` (sorrindo) nos modos `cheer`/`dance` e embarque.
+- Desfazer: `git revert` deste commit.
+
 ## Nuvens em círculo gigante giratório + balão de prêmio fixo que ocupa o espaço do WIN (sem mostrador WIN fixo) (`/Preview`) — Antigravity/Gemini, 12/12/2026
 
 - **Nuvens em círculo gigante invisível (`ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** desativados os pseudo-elementos estáticos `.park-circus-stage::before/::after`; o céu agora gira dois círculos gigantes invisíveis (`backWheel` R=1055 atrás dos visitantes 3D e `frontWheel` R=955 com 12 nuvens grandes de `central.webp` + `left-center.webp` na frente), onde apenas o arco superior atravessa continuamente a tela em loop suave (desenha 1 frame estático em `prefers-reduced-motion`).

@@ -89,7 +89,7 @@ class Component extends DCLogic {
       f = 'surprised'; r = -1.8*Math.max(0,1-u/.28); y = -3*Math.sin(Math.min(1,u/.28)*Math.PI);
     } else if (m === 'cheer' || m === 'dance') {
       const p = (u % 1.25)/1.25;
-      if (p < .15) f = 'crouch2';
+      if (p < .15) f = 'land';
       else if (p < .64) {
         const a = (p-.15)/.49;
         f = a < .22 ? 'cheerRise' : a < .7 ? 'cheer' : 'cheerFall';

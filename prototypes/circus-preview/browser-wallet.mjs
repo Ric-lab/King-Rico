@@ -12,12 +12,14 @@ const SYM={ticket:10,circus:2,cape:10,coin:2,diamond:0,crown:6,chest:8,cedar:5};
 const trio=s=>{const f=[0,2,6,8,10].filter(x=>x!==s);return [s,s,s,f[0],f[1],f[2],f[3],f[0],f[1]];};
 const gridFor=m=>m==='full-clover'?trio(5):m in SYM?trio(SYM[m]):(m==='wheel'||m==='wheel-one')?[11,0,2,6,8,10,2,6,0]:m==='goodluck'||m==='lose'||m==='villain-one'||m==='villain-pair'?[0,2,6,8,10,0,2,6,8]:m==='spacewin'?Array(9).fill(8):m==='bigwin'?[8,8,8,8,8,8,0,2,6]:[8,8,8,8,8,8,0,2,6];
 const PICKS=[
- ['dice-tony','Dado do Tony','/assets/tony/head.webp|contain|50% 50%'],['dice-tucker','Dado do Tucker','/assets/tucker/head.webp|contain|50% 50%'],['dice-ray','Dado do Ray','/assets/ray/head-v1.webp|contain|50% 50%'],
  ['cape','Capa',"/assets/symbols-v7.webp|1200% 100%|0.000% 50%"],['coin','Moeda',"/assets/symbols-v7.webp|1200% 100%|54.545% 50%"],
- ['diamond','Diamante',"/assets/symbols-v7.webp|1200% 100%|72.727% 50%"],['crown','Coroa',"/assets/symbols-v7.webp|1200% 100%|63.636% 50%"],['chest','Tesouro','/assets/symbols/treasure-chest-v2.webp|contain|50% 50%'],['tony','Tony Tiger','/assets/tony/head.webp|contain|50% 50%'],['tucker','Tucker Toucan','/assets/tucker/head.webp|contain|50% 50%'],
- ['ray','Ray Raccoon','/assets/ray/head-v1.webp|contain|50% 50%'],['cedar','Escudo','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],['goodluck','Good Luck (barra cheia)','/assets/machine/meter-bolt-rainbow-v1.webp|contain|50% 50%'],
- ['full-clover','Escudos cheios','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],
- ['lose','Sem trinca',''],['bigwin','Big win',''],['spacewin','Super win',''],['wheel-one','Trinca de roletas','/assets/wheel/wheel-symbol-v1.webp|contain|50% 50%'],['wheel','Completar 5 roletas',"/assets/symbols-v7.webp|1200% 100%|100.000% 50%"]];
+ ['diamond','Diamante',"/assets/symbols-v7.webp|1200% 100%|72.727% 50%"],['crown','Coroa',"/assets/symbols-v7.webp|1200% 100%|63.636% 50%"],
+ ['chest','Tesouro','/assets/symbols/treasure-chest-v2.webp|contain|50% 50%'],['tony','Tony Tiger','/assets/tony/head.webp|contain|50% 50%'],
+ ['tucker','Tucker Toucan','/assets/tucker/head.webp|contain|50% 50%'],['ray','Ray Raccoon','/assets/ray/head-v1.webp|contain|50% 50%'],
+ ['cedar','Escudo','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],['full-clover','Escudos cheios','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],
+ ['wheel-one','Trinca de roletas','/assets/wheel/wheel-symbol-v1.webp|contain|50% 50%'],['wheel','Completar 5 roletas',"/assets/symbols-v7.webp|1200% 100%|100.000% 50%"],
+ ['goodluck','Good Luck (barra cheia)','/assets/machine/meter-bolt-rainbow-v1.webp|contain|50% 50%'],['bigwin','Big win',''],
+ ['spacewin','Super win',''],['lose','Sem trinca','']];
 function badge(){let b=document.getElementById('kr-preview-pick');if(!forced){b?.remove();return;}if(!b){b=document.createElement('button');b.id='kr-preview-pick';b.type='button';b.onclick=openPicker;b.style.cssText='position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99998;padding:8px 16px;border:0;border-radius:999px;font:800 15px/1 Baloo\\ 2,system-ui,sans-serif;color:#4a1a00;background:linear-gradient(180deg,#fff1a8,#f0a018);box-shadow:0 3px 0 #8a4a05,0 6px 14px #0006';document.body.append(b);}b.textContent='🎯 '+(PICKS.find(p=>p[0]===forced)?.[1]||forced)+' · trocar';}
 function openPicker(){document.getElementById('kr-preview-picker')?.remove();const o=document.createElement('div');o.id='kr-preview-picker';o.setAttribute('role','dialog');
  o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,2,24,.88);font-family:Baloo\\ 2,system-ui,sans-serif';
