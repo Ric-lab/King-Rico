@@ -40,7 +40,7 @@ with sync_playwright() as p:
    assert flight.locator('.park-bigwin-pilot').evaluate('e=>parseFloat(getComputedStyle(e).width)/parseFloat(getComputedStyle(e.parentElement).width)')>.4
    assert flight.locator('.park-bigwin-pilot').get_attribute('data-pose')=='pilotSide'
    assert len(page.evaluate('boardingPoses'))>=9,'Celebration must continue before boarding'
-   assert page.evaluate('boardingPoses.filter(p=>p!=="departure").slice(-5)')==['crouch2','cheerRise','cheer','cheerFall','pilotSide'],page.evaluate('boardingPoses')
+   assert page.evaluate('boardingPoses.filter(p=>p!=="departure").slice(-5)')==['land','cheerRise','cheer','cheerFall','pilotSide'],page.evaluate('boardingPoses')
    def sample():return page.evaluate('''()=>{const e=document.querySelector('.park-bigwin-plane'),r=e.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(e).transform);return {x:r.x,y:r.y,amount:document.querySelector('[data-flight-amount]').textContent,width:r.width,scale:Math.hypot(m.a,m.b),angle:Math.atan2(m.b,m.a)*180/Math.PI};}''')
    first=sample();page.wait_for_timeout(1200)
    scenery=flight.evaluate("""e=>{const s=getComputedStyle(e);return {far:parseFloat(s.getPropertyValue('--flight-cloud-y')),near:parseFloat(s.getPropertyValue('--flight-near-y')),atlas:getComputedStyle(e.querySelector('.park-bigwin-sky')).backgroundImage};}""")

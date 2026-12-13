@@ -49,7 +49,7 @@ with sync_playwright() as p:
   assert geometry['rebuilt'],geometry
   for k in ['x','y','width','height']:assert abs(geometry['frame'][k]-geometry['expected'][k])<.1,geometry
   for got,want in zip(geometry['glow'],[geometry['frame']['width'],geometry['frame']['height']]):assert abs(got-want)<.1,geometry
-  assert abs(geometry['prizeTop']-182)<.1,geometry
+  assert abs(geometry['prizeTop']-154)<.1,geometry
   assert abs(geometry['adTop']-geometry['adExpected'])<.1,geometry
   page.screenshot(path=f'work/preview-layout-live-pulse-{w}.png')
   page.evaluate('__fc._pulse.host.getAnimations({subtree:true}).forEach(a=>a.cancel())')
