@@ -290,7 +290,7 @@
 /* Clouds are part of the stage; neither reacts to win or disappears with the King. */
 .park-circus-stage::before{content:'';position:absolute;left:-40px;top:48px;width:104px;height:151px;background:url('/assets/circus/cloud-win/left-center.webp') left top/453px 151px no-repeat;mask-image:linear-gradient(90deg,#000 62%,transparent 78%);-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent 78%);pointer-events:none}
 .park-circus-stage::after{content:'';position:absolute;left:0;top:41px;width:453px;height:151px;background:url('/assets/circus/cloud-win/central.webp') center/contain no-repeat;mask-image:linear-gradient(90deg,transparent 21%,#000 27%);-webkit-mask-image:linear-gradient(90deg,transparent 21%,#000 27%);pointer-events:none;z-index:-1}
-.park-circus-ambient::after{content:'';position:absolute;left:0;right:0;top:0;height:24.8%;background:url('/assets/circus/sky-horizon-aaa-v1.webp') 50% 88%/cover no-repeat;mask-image:linear-gradient(#000 0%,#000 90%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 90%,transparent 100%)}
+.park-circus-ambient::after{content:'';position:absolute;left:0;right:0;top:0;height:36%;background:linear-gradient(180deg,#1a7be3 0%,#3ba0f6 55%,#7fd0ff 100%);mask-image:linear-gradient(#000 0%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 72%,transparent 100%)}
 .park-circus-stage .park-reel-fx-column:after{background:none}
 .park-circus-stage .park-reel-effects{background:linear-gradient(to bottom,#251a3038,transparent 10px,transparent calc(100% - 12px),#251a3045) 34.333px 283.5px/386px 384px no-repeat}
 .park-circus-stage .park-reel-window-back{box-shadow:0 2px 4px -2px #25180c40}
@@ -413,6 +413,8 @@
 .park-circus-stage .park-prize-block>.park-prize-value:not(.is-tony-loss)>span{opacity:0!important}
 .park-circus-stage .park-prize-block:has(.is-tony-loss){filter:drop-shadow(0 0 12px rgba(236,48,70,.68)) drop-shadow(0 5px 6px rgba(24,8,44,.34))!important}
 .park-circus-stage .park-prize-block>.park-prize-value.is-tony-loss>span{opacity:1!important}
+.park-aaa-sky-backdrop{position:absolute;left:-140px;right:-140px;top:-160px;height:366px;pointer-events:none;z-index:-2;background:url('/assets/circus/sky-horizon-aaa-v1.webp') 50% 96%/520px auto no-repeat,linear-gradient(180deg,#1978e0 0%,#3b9ef5 60%,#8ad4ff 100%)}
+@media(min-width:601px){.park-aaa-sky-backdrop{left:0;right:0;mask-image:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%)}.park-circus-ambient::after{display:none}}
 .park-aaa-ambient-canvas{position:absolute;left:0;top:0;width:453px;height:260px;pointer-events:none;z-index:-1}
 .park-aaa-vfx-host{position:absolute;left:0;top:0;width:453px;height:960px;pointer-events:none;z-index:24;overflow:visible}
 .park-aaa-vfx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

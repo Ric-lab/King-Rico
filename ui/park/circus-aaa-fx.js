@@ -24,13 +24,19 @@ export function installCircusAaaFx(fc, stage) {
   const imgCloud = loadImg('/assets/circus/cloud-win/central.webp');
   const imgCloudLeft = loadImg('/assets/circus/cloud-win/left-center.webp');
 
-  // 1. Living sky canvas BEHIND King Rico & cabinet (strictly y: 0..216, never touches reel pixels).
+  // 0. Stage-locked AAA daylight park horizon (stays pixel-locked above the slot machine in fullscreen and non-fullscreen).
+  const skyBg = document.createElement('div');
+  skyBg.className = 'park-aaa-sky-backdrop';
+  skyBg.setAttribute('aria-hidden', 'true');
+  stage.prepend(skyBg);
+
+  // 1. Living sky canvas BEHIND King Rico & cabinet (strictly y: 0..260, never touches reel pixels).
   const sky = document.createElement('canvas');
   sky.className = 'park-aaa-ambient-canvas';
   sky.setAttribute('aria-hidden', 'true');
   sky.width = W;
   sky.height = SKY_H;
-  stage.prepend(sky);
+  stage.insertBefore(sky, skyBg.nextSibling);
   const sctx = sky.getContext('2d');
 
   // 2. Foreground VFX canvas + floating win popup host (active only during bursts/anticipation).

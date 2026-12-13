@@ -1,3 +1,9 @@
+## Céu/parque travado ao palco (tela cheia, barra de navegador e desktop) + conceito texturizado do King Rico (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Fundo superior consistente fora da tela cheia (`ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** movido o horizonte de parque/tendas de `.park-circus-ambient::after` (que usava `%` da altura da janela e desalinhava com barra de endereço) para `.park-aaa-sky-backdrop` dentro de `.park-circus-stage` (`top: -160px; height: 366px`, travado exatamente atrás da barra dourada `y=204`), com suavização lateral em desktop (`>=601px`). Conferido visualmente em `390×844` (tela cheia), `390×660` (celular com barra do navegador) e `1100×720` (desktop).
+- **Conceito texturizado do King Rico:** gerado conceito de textura Pixar (pele de elefante aveludada, capa de veludo com bordado dourado e ouro escovado na coroa/cetro, mantendo 100% do desenho `violet-v3`) aguardando aprovação do dono antes de aplicar nos frames de `violet-v3/`.
+- Desfazer: `git revert` deste commit.
+
 ## Polimento AAA final no topo e moldura (parque mais visível, halo + raios de sol giratórios no King Rico, frisos 3D nos rolos e corredor livre para visitantes do céu) (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Horizonte do parque elevado (`ui/park/spin-v7.css`):** `.park-circus-ambient::after` ajustado (`height: 24.8%`, `background-position: 50% 88%`) para as tendas de circo, árvores 3D e colinas verdes aparecerem com mais destaque nas laterais do King Rico.
