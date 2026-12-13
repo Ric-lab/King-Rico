@@ -1,3 +1,10 @@
+## Cenário AAA diurno de parque de circo + nuvens retina sem dupla camada + barra dourada 3D + respiração do King Rico (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Céu diurno AAA com horizonte de parque ([sky-horizon-aaa-v1.webp](file:///home/antigravity/Ric-lab/King-Rico/assets/circus/sky-horizon-aaa-v1.webp), [spin-v7.css](file:///home/antigravity/Ric-lab/King-Rico/ui/park/spin-v7.css)):** trocado o pôr-do-sol com nuvens fixas por um céu aberto de meio-dia ensolarado (mesma luz do gramado verde abaixo), com árvores 3D e tendas reais de circo ao longe no horizonte nas laterais — eliminando o conflito de nuvens estáticas por baixo das giratórias.
+- **Nuvens giratórias em resolução retina ([circus-aaa-fx.js](file:///home/antigravity/Ric-lab/King-Rico/ui/park/circus-aaa-fx.js), [spin-v7.css](file:///home/antigravity/Ric-lab/King-Rico/ui/park/spin-v7.css)):** sprites pré-escalados em 2× (`480×248`), sem filtro sépia, passando mais altas no céu azul aberto acima das árvores/tendas.
+- **Barra dourada 3D escovada + King Rico vivo ([spin-v7.css](file:///home/antigravity/Ric-lab/King-Rico/ui/park/spin-v7.css)):** barra superior do quadro elevada de 4px chapados para 8px cilíndricos com brilho e sombra de contato, e respiração suave contínua (`krKingBreathe`, 3,4s, respeitando `prefers-reduced-motion`) no King Rico (`violet-v3` preservado) para tirar o aspecto estático de adesivo.
+- Desfazer: `git revert` deste commit.
+
 ## Harmonização estética do céu Pixar + iluminação e enquadramento do King Rico (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Novo céu Pixar quente (`assets/circus/sky-horizon-aaa-v1.webp`, `ui/park/spin-v7.css`):** substituído o fundo azul-ciano chapado (`sky-clean.webp`) por um céu Pixar em hora dourada (azul-real no topo descendo para lavanda suave e brilho solar dourado no horizonte com raios quentes atrás do King Rico), integrando-se à paleta dourada/roxa/verde-esmeralda da máquina, dos símbolos e do gramado.

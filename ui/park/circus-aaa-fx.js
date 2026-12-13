@@ -126,29 +126,29 @@ export function installCircusAaaFx(fc, stage) {
   // Back wheel (soft distant clouds behind flyers) + Front wheel (big lush foreground clouds).
   const WHEEL_CX = W * 0.5;
   const backWheel = {
-    cy: 1134,
+    cy: 1108,
     radius: 1055,
     angle: 0.12,
     omega: 0.020,
     clouds: Array.from({ length: 10 }, (_, i) => ({
       offset: (Math.PI * 2 * i) / 10,
-      rOff: ((i % 3) - 1) * 16,
-      w: 170 + (i % 3) * 26,
-      alpha: 0.62 + (i % 3) * 0.06,
+      rOff: ((i % 3) - 1) * 14,
+      w: 155 + (i % 3) * 24,
+      alpha: 0.68 + (i % 3) * 0.06,
       flip: i % 2 === 1,
       variant: i % 2,
     })),
   };
   const frontWheel = {
-    cy: 1078,
+    cy: 1046,
     radius: 955,
     angle: 0.04,
     omega: 0.036,
     clouds: Array.from({ length: 12 }, (_, i) => ({
       offset: (Math.PI * 2 * i) / 12,
-      rOff: ((i % 4) - 1.5) * 11,
-      w: 255 + (i % 3) * 32,
-      alpha: 0.78 + (i % 2) * 0.08,
+      rOff: ((i % 4) - 1.5) * 10,
+      w: 225 + (i % 3) * 28,
+      alpha: 0.88 + (i % 2) * 0.08,
       flip: i % 2 === 0,
       variant: i % 2,
     })),
@@ -209,9 +209,9 @@ export function installCircusAaaFx(fc, stage) {
     const src = idx === 0 ? imgCloud : imgCloudLeft;
     if (!src.complete || !src.naturalWidth) return null;
     const c = document.createElement('canvas');
-    c.width = 240;
-    c.height = 124;
-    c.getContext('2d').drawImage(src, 260, 0, 830, src.naturalHeight, 0, 0, 240, 124);
+    c.width = 480;
+    c.height = 248;
+    c.getContext('2d').drawImage(src, 260, 0, 830, src.naturalHeight, 0, 0, 480, 248);
     cloudSprites[idx] = c;
     return c;
   }
