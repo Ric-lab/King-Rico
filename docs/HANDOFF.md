@@ -1,3 +1,9 @@
+## King Rico texturizado e vibrante no padrão Pixar dos vilões (11 poses ativas em `violet-v3/`) (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Textura tátil + cor vibrante (`assets/king-rico/violet-v3/*.webp`):** aplicados pelúcia/pele aveludada de elefante, capa em veludo vermelho vivo com borda dourada e coroa/cetro em ouro escovado mantendo 100% do desenho, proporções e cores saturadas (`Color 1.26`, `Contrast 1.05`) alinhadas a Tony Tiger e Tucker Toucan em todos os 11 frames ativos (`master`, `blink`, `wink`, `look`, `happy`, `sad`, `surprised`, `land`, `cheerRise`, `cheer`, `cheerFall`), com recorte de fundo sem halo branco e alinhamento exato de `bbox` `512×512`.
+- **Validação local:** `npm run build:preview`, `check-preview-build.mjs`, `tests/king_reactions_browser.py` PASS e inspeção visual em repouso, vitória e vilão.
+- Desfazer: `git revert` deste commit.
+
 ## Céu/parque travado ao palco (tela cheia, barra de navegador e desktop) + conceito texturizado do King Rico (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Fundo superior consistente fora da tela cheia (`ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** movido o horizonte de parque/tendas de `.park-circus-ambient::after` (que usava `%` da altura da janela e desalinhava com barra de endereço) para `.park-aaa-sky-backdrop` dentro de `.park-circus-stage` (`top: -160px; height: 366px`, travado exatamente atrás da barra dourada `y=204`), com suavização lateral em desktop (`>=601px`). Conferido visualmente em `390×844` (tela cheia), `390×660` (celular com barra do navegador) e `1100×720` (desktop).
