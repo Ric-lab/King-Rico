@@ -147,8 +147,8 @@ export function installCircusAaaFx(fc, stage) {
     clouds: Array.from({ length: 12 }, (_, i) => ({
       offset: (Math.PI * 2 * i) / 12,
       rOff: ((i % 4) - 1.5) * 11,
-      w: 270 + (i % 3) * 34,
-      alpha: 0.94 + (i % 2) * 0.06,
+      w: 255 + (i % 3) * 32,
+      alpha: 0.78 + (i % 2) * 0.08,
       flip: i % 2 === 0,
       variant: i % 2,
     })),

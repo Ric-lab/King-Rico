@@ -1,3 +1,10 @@
+## Harmonização estética do céu Pixar + iluminação e enquadramento do King Rico (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Novo céu Pixar quente (`assets/circus/sky-horizon-aaa-v1.webp`, `ui/park/spin-v7.css`):** substituído o fundo azul-ciano chapado (`sky-clean.webp`) por um céu Pixar em hora dourada (azul-real no topo descendo para lavanda suave e brilho solar dourado no horizonte com raios quentes atrás do King Rico), integrando-se à paleta dourada/roxa/verde-esmeralda da máquina, dos símbolos e do gramado.
+- **Nuvens giratórias aquecidas (`ui/park/spin-v7.css`, `ui/park/circus-aaa-fx.js`):** aplicadas leve gradação quente (`sepia(.16) saturate(1.16) brightness(1.02)`) no canvas das nuvens giratórias e opacidade levemente mais suave (`0.78–0.86`) na roda frontal para fundir com os raios de sol.
+- **Integração e enquadramento do King Rico (`ui/park/spin-v7.css`):** mantida a arte oficial `violet-v3` intacta; ajustado o enquadramento (`top: 12px`, `scale(1.38)`, `translateY(-14px)`) para dar respiro na coroa sem cortar o trevo no meio, e adicionados brilho dourado de contraluz + sombra projetada suave (`drop-shadow` + `saturate(1.06) contrast(1.04)`) para tirar o aspecto "colado" e casar com o acabamento 3D do resto da tela.
+- Desfazer: `git revert` deste commit.
+
 ## Lote de 6 correções do dono no Circus (nuvem sem corte, máquina/botões mais altos, pulso mais visível, parar Auto fácil, seletor limpo, King Rico sem cara brava) (`/Preview`) — Antigravity/Gemini, 12/12/2026
 
 - **Sem barra azul cortando a nuvem (`ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** `SKY_H` e `.park-aaa-ambient-canvas` subiram de `216px` para `260px` (`z-index: -1`), fazendo as nuvens encaixarem por trás da borda superior da máquina sem recorte horizontal.
