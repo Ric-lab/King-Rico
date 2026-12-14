@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-14",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-tony-peek-discreto",
+      "title": "Easter egg pequeno: Tony espiando na vegetação",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Primeiro teste:Tony26 unidades, ponto fixo, aparição breve/sem som só em descanso; recolhe ao girar. Retiradas as travessias de Ray/Tony/Tucker; ataques reais intactos."
+    },
     {
       "id": "t-roleta-trinca-1012",
       "title": "Roleta em trinca, som único e remover controle",

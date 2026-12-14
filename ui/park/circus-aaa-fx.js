@@ -24,8 +24,6 @@ export function installCircusAaaFx(fc, stage) {
   const imgCloud = loadImg('/assets/circus/cloud-win/central.webp');
   const imgCloudLeft = loadImg('/assets/circus/cloud-win/left-center.webp');
   const imgTony = loadImg('/assets/tony/head.webp');
-  const imgRay = loadImg('/assets/ray/body-v1.webp');
-  const imgTucker = loadImg('/assets/tucker/body.webp');
 
   // 0. Stage-locked AAA daylight sky backdrop (z-index: -3, behind clouds & park horizon).
   const skyBg = document.createElement('div');
@@ -264,62 +262,34 @@ export function installCircusAaaFx(fc, stage) {
     }
   }
 
-  // Forest Easter-egg cameos: Ray & Tony sneaking half-hidden behind the bushes, Tucker flying among the treetops.
-  const FOREST_KINDS = ['ray', 'tony', 'tucker'];
-  let forestIdx = 0;
-  let nextForestIn = 4.5;
+  // A tiny, anchored peek behind the left foreground shrub; no walking sprites.
+  let nextForestIn = 18 + Math.random() * 12;
   let forestCameo = null;
-
-  function spawnForestCameo() {
-    const kind = FOREST_KINDS[forestIdx % FOREST_KINDS.length];
-    forestIdx++;
-    const dir = (forestIdx % 2 === 1) ? 1 : -1;
-    if (kind === 'ray') {
-      forestCameo = { kind, dir, x: dir > 0 ? -42 : W + 42, y: 148, vx: dir * 34, t: 0, pauseAt: dir > 0 ? 115 : 332, pausedFor: 0 };
-    } else if (kind === 'tony') {
-      forestCameo = { kind, dir, x: dir > 0 ? -36 : W + 36, y: 156, vx: dir * 28, t: 0, pauseAt: dir > 0 ? 115 : 332, pausedFor: 0 };
-    } else {
-      forestCameo = { kind: 'tucker', dir, x: dir > 0 ? -46 : W + 46, y: 118, vx: dir * 56, t: 0, pauseAt: -999, pausedFor: 0 };
+  const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  function drawForestCameo(ctx, dt) {
+    const busy = fc.cloudBusy?.() || fc.isCeleb?.() || fc.state?.menu || fc.state?.pays ||
+      fc._tonyPlaying || fc._tuckerPlaying || fc._rayPlaying || window.KingRicoCloud?.dailyRewardActive;
+    if (!forestCameo) {
+      if (busy) { nextForestIn = Math.max(nextForestIn, 18); return; }
+      nextForestIn -= dt;
+      if (dt <= 0 || nextForestIn > 0) return;
+      forestCameo = { age: 0, reveal: 0 };
     }
-  }
-
-  function drawForestCameo(ctx, c) {
-    const im = c.kind === 'ray' ? imgRay : (c.kind === 'tony' ? imgTony : imgTucker);
-    if (!im.complete || !im.naturalWidth) return;
+    const c = forestCameo;
+    if (busy) c.reveal = Math.max(0, c.reveal - dt / .18);
+    else {
+      c.age += dt;
+      c.reveal = c.age < .55 ? smooth(c.age / .55) : 1 - smooth((c.age - 1.9) / .7);
+    }
+    if ((busy && c.reveal === 0) || c.age >= 2.6) {
+      forestCameo = null; nextForestIn = 60 + Math.random() * 40; return;
+    }
+    if (!imgTony.complete || !imgTony.naturalWidth) return;
+    const w = 26, h = w * imgTony.naturalHeight / imgTony.naturalWidth;
     ctx.save();
-    if (c.kind === 'ray') {
-      // Sneaky tiptoe bob half-hidden behind the bushes (native asset faces left)
-      const moving = c.pausedFor <= 0 || c.pausedFor >= 0.85;
-      const bob = moving ? -Math.abs(Math.sin(c.t * 7.6)) * 5.5 : -Math.sin(c.t * 3.0) * 1.5;
-      const tilt = moving ? Math.sin(c.t * 7.6) * 0.08 : Math.sin(c.t * 5.0) * 0.06;
-      ctx.translate(c.x, c.y + bob);
-      ctx.rotate(tilt);
-      if (c.dir > 0) ctx.scale(-1, 1);
-      const w = 54;
-      const h = (w * im.naturalHeight) / im.naturalWidth;
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    } else if (c.kind === 'tony') {
-      // Prowling low, peeking mischievously up and down out of the bushes
-      const bob = Math.sin(c.t * 4.0) * 5.5;
-      const tilt = Math.sin(c.t * 2.6) * 0.07 * c.dir;
-      ctx.translate(c.x, c.y + bob);
-      ctx.rotate(tilt);
-      if (c.dir < 0) ctx.scale(-1, 1);
-      const w = 42;
-      const h = (w * im.naturalHeight) / im.naturalWidth;
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    } else {
-      // Tucker swooping playfully among the treetops (native asset faces right)
-      const swoop = Math.sin(c.t * 3.3) * 11;
-      const flapY = 0.90 + 0.13 * Math.sin(c.t * 14);
-      const tilt = Math.cos(c.t * 3.3) * 0.14 * c.dir;
-      ctx.translate(c.x, c.y + swoop);
-      ctx.rotate(tilt);
-      ctx.scale(c.dir < 0 ? -1 : 1, flapY);
-      const w = 54;
-      const h = (w * im.naturalHeight) / im.naturalWidth;
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    }
+    ctx.translate(36, 150 - c.reveal * 24);
+    ctx.rotate(-.055 * Math.sin(Math.PI * smooth((c.age - .55) / 1.35)));
+    ctx.drawImage(imgTony, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
 
@@ -379,29 +349,8 @@ export function installCircusAaaFx(fc, stage) {
     frontWheel.angle = (frontWheel.angle + frontWheel.omega * dt) % (Math.PI * 2);
     drawCloudWheel(sctx, frontWheel);
 
-    // 4. Forest Easter-egg cameos (behind .park-aaa-park-fg trees/bushes so they peek naturally out of the foliage)
-    const villainBusy = !!(fc._tonyPlaying || fc._tuckerPlaying || fc._rayPlaying);
-    if (dt > 0 && !villainBusy) {
-      if (!forestCameo) {
-        nextForestIn -= dt;
-        if (nextForestIn <= 0) spawnForestCameo();
-      } else {
-        forestCameo.t += dt;
-        const nearPause = forestCameo.pauseAt > 0 && Math.abs(forestCameo.x - forestCameo.pauseAt) < 12;
-        if (nearPause && forestCameo.pausedFor < 0.85) {
-          forestCameo.pausedFor += dt;
-        } else {
-          forestCameo.x += forestCameo.vx * dt;
-        }
-        drawForestCameo(sctx, forestCameo);
-        if (forestCameo.x < -70 || forestCameo.x > W + 70) {
-          forestCameo = null;
-          nextForestIn = 11 + Math.random() * 7;
-        }
-      }
-    } else if (villainBusy) {
-      forestCameo = null;
-    }
+    // Behind the fixed foreground; retreats promptly when play resumes.
+    drawForestCameo(sctx, dt);
 
     // 5. Subtle sunlit floating golden dust motes
     for (const m of skyMotes) {

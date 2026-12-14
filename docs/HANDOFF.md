@@ -1,3 +1,16 @@
+## Easter egg discreto: primeiro Tony espiando —14/12/2026
+Dono rejeitou as travessias e aprovou aparições pequenas/discretas, começando
+pelo Tony. Substituídas as3travessias por1peek ancorado na vegetação esquerda:
+26 unidades nativas de largura (~22px em390), x36, baseY150, subida24,
+revelação0,55s/pausa1,35s/recolhimento0,7s. Leve inclinação única da cabeça;
+sem corpo deslizando, deformação de asas, som ou moedas.
+Primeira aparição depois de18–30s ociosos, seguintes60–100s. Espera durante
+jogada, prêmio, ataques, roleta, menu/tabela e bônus diário; se o giro começar,
+recolhe em até180ms. Usa o canvas/RAF existente e a oclusão real do foreground;
+sem timer/loop extra, sem imagens novas. Ray/Tucker retirados deste teste.
+Arte dos3vilões e ataques reais preservados. Só prévia, nenhuma regra alterada.
+Capturas390/320 e recolhimento ao iniciar giro conferidos localmente.
+
 ## Easter egg dos vilões na floresta do fundo (Ray e Tony nos arbustos + Tucker voando nas árvores) (`/Preview`) — Antigravity/Gemini, 14/12/2026
 
 - **Cameos periódicos na floresta (`ui/park/circus-aaa-fx.js`):** a cada 11–18 s (primeiro em 6,5 s), um dos três vilões cruza discretamente a floresta atrás da camada frontal de arbustos e árvores (`.park-aaa-park-fg`), ficando naturalmente meio escondido na folhagem:

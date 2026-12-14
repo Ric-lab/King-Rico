@@ -1,3 +1,5 @@
+> **Easter egg14/12 — versão discreta:** só Tony espiando num ponto fixo atrás da vegetação esquerda,26 unidades nativas. Surge por2,6s após18–30s de descanso; próximos intervalos60–100s. Recolhe rapidamente quando começa jogada. Sem som, recompensa ou novas travessias. Ray/Tucker ficam fora desta primeira amostra; ataques reais intactos.
+
 > **Som da chegada10/12:** trinca de roletas mantém1jingle e toca1impacto ao encostar no contador, com o mesmo bell+pluck do escudo. Volume/silêncio do menu preservados.
 
 > **Roleta10/12 — pulso após coleta:** as três casas da trinca permanecem selecionadas/pulsando depois do voo central, até o giro seguinte; a chegada ao contador não desliga só o centro.1 crédito/1 som preservados.
