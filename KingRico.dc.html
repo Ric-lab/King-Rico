@@ -74,27 +74,38 @@ class Component extends DCLogic {
   pose(t, u, m) {
     let f = 'master', y = 0, r = 0, sx = 1, sy = 1;
     if (m === 'idle') {
-      // Two normal blinks, then a gentle one-eye wink. Nothing else moves.
+      // Two normal blinks, then a gentle one-eye wink.
       const p = u % 4.8, cycle = Math.floor(u / 4.8);
       if (p > 4.55 && p < (cycle % 3 === 2 ? 4.75 : 4.69)) f = cycle % 3 === 2 ? 'wink' : 'blink';
     } else if (m === 'root') {
-      f = 'look'; // Hold until the LAST reel actually stops, including suspense.
+      f = 'look'; // Gentle eager lean forward watching the spinning reels.
+      const ease = Math.min(1, u / .24);
+      y = 3.5 * ease; sx = 1 + .018 * ease; sy = 1 - .016 * ease; r = .8 * ease;
     } else if (m === 'happy' || m === 'wave' || m === 'tap') {
-      f = 'happy'; const h = Math.sin(Math.min(1,u/.72)*Math.PI);
-      y = -7*h; r = -1*h;
+      f = 'happy';
+      const h = Math.sin(Math.min(1, u / .58) * Math.PI);
+      const bob = u > .58 ? Math.sin((u - .58) * 5.2) * 2.5 : 0;
+      y = -11 * h + bob; r = -1.8 * h; sx = 1 - .032 * h; sy = 1 + .042 * h;
     } else if (m === 'sad') {
-      if (u >= .48) return this.pose(t,u-.48,'idle');
-      f = 'sad'; y = 3*Math.sin(u/.48*Math.PI);
+      if (u >= .56) return this.pose(t, u - .56, 'idle');
+      f = 'sad'; const h = Math.sin(u / .56 * Math.PI);
+      y = 4.5 * h; sx = 1 + .026 * h; sy = 1 - .032 * h; r = 1.2 * h;
     } else if (m === 'surprise') {
-      f = 'surprised'; r = -1.8*Math.max(0,1-u/.28); y = -3*Math.sin(Math.min(1,u/.28)*Math.PI);
+      f = 'surprised';
+      const h = Math.sin(Math.min(1, u / .30) * Math.PI);
+      r = -2.2 * Math.max(0, 1 - u / .32); y = -8 * h; sx = 1 - .035 * h; sy = 1 + .048 * h;
     } else if (m === 'cheer' || m === 'dance') {
       const p = (u % 1.25)/1.25;
-      if (p < .15) f = 'land';
+      if (p < .15) { f = 'land'; const sq = Math.sin(p / .15 * Math.PI); y = 4 * sq; sx = 1 + .04 * sq; sy = 1 - .045 * sq; }
       else if (p < .64) {
         const a = (p-.15)/.49;
         f = a < .22 ? 'cheerRise' : a < .7 ? 'cheer' : 'cheerFall';
-        y = -65*Math.sin(a*Math.PI);
-      } else f = p < .78 ? 'land' : 'happy';
+        const arc = Math.sin(a * Math.PI);
+        y = -65 * arc; sx = 1 - .03 * arc; sy = 1 + .04 * arc;
+      } else {
+        f = p < .78 ? 'land' : 'happy';
+        if (p < .78) { const sq = Math.sin((p - .64) / .14 * Math.PI); y = 4 * sq; sx = 1 + .04 * sq; sy = 1 - .045 * sq; }
+      }
     }
     return {f,y,r,sx,sy};
   }
@@ -102,7 +113,7 @@ class Component extends DCLogic {
     const stage = this.rStage.current; if (!stage || !this._frames) return;
     const m = this.mood(), u = Math.max(0,(now-this.mt)/1000), q = this.pose(now/1000,u,m);
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) { q.y = 0; q.r = 0; }
+    if (reduced) { q.y = 0; q.r = 0; q.sx = 1; q.sy = 1; }
     const next = this._frames[q.f];
     // Do not fade to an undecoded sprite on a cold/mobile connection.
     if (next?.complete && next.naturalWidth && q.f !== this._cur) {
@@ -113,16 +124,18 @@ class Component extends DCLogic {
       next.style.transition='none'; next.style.opacity='1'; next.style.zIndex='1';
       if (old) {
         const eyelid = ['blink','wink'].includes(q.f) || ['blink','wink'].includes(this._cur);
-        old.style.zIndex='2'; old.style.transition='opacity '+(reduced ? 0 : eyelid ? 35 : 100)+'ms ease-out';
+        old.style.zIndex='2'; old.style.transition='opacity '+(reduced ? 0 : eyelid ? 35 : 180)+'ms ease-in-out';
         void old.offsetWidth; old.style.opacity='0';
       }
       this._cur=q.f;
     }
     const dt = Math.min(.05,(now-(this._last || now))/1000); this._last=now;
-    const smooth=this._smooth || (this._smooth={y:0,r:0}), a=1-Math.exp(-dt*22);
+    const smooth=this._smooth || (this._smooth={y:0,r:0,sx:1,sy:1}), a=1-Math.exp(-dt*18);
     smooth.y+=(q.y-smooth.y)*a; smooth.r+=(q.r-smooth.r)*a;
+    smooth.sx+=(q.sx-smooth.sx)*a; smooth.sy+=(q.sy-smooth.sy)*a;
     const k=(stage.clientWidth || 512)/512;
-    this._body.style.transform=`translateY(${smooth.y*k}px) rotate(${smooth.r}deg)`;
+    this._body.style.transformOrigin='50% 92%';
+    this._body.style.transform=`translateY(${smooth.y*k}px) rotate(${smooth.r}deg) scale(${smooth.sx.toFixed(4)},${smooth.sy.toFixed(4)})`;
     stage.dataset.kingReaction=m; stage.dataset.kingPose=this._cur || 'master';
   }
   renderVals() {

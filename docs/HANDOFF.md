@@ -1,3 +1,9 @@
+## Transições fluidas no King Rico: corpo 100% travado nas expressões faciais + squash-and-stretch (`KingRico.dc.html`, `violet-v3/`) (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Zero mudança de corpo/orelha/capa nas expressões (`assets/king-rico/violet-v3/{blink,wink,look,sad}.webp`):** recompostas apenas a região facial (máscara oval suavizada) diretamente sobre `master.webp`, zerando o deslocamento fora do rosto (`0 px`), e alinhado `surprised.webp` ao broche azul da capa (`-1, +4 px`).
+- **Movimento orgânico sem corte seco (`KingRico.dc.html`):** adicionada interpolação suave de `scale(sx, sy)` (squash-and-stretch), inclinação leve ao acompanhar os rolos (`root`), salto elástico em `happy`/`surprise`/`cheer` e crossfade de `180ms ease-in-out` entre poses de braço/corpo (mantendo `35ms` para piscadas).
+- Desfazer: `git revert` deste commit.
+
 ## Registro subpixel dos 11 frames do King Rico (zero salto entre poses) (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Causa do "pulo":** no passo anterior, cada pose tinha sido ajustada ao `getbbox()` individual dos arquivos antigos (que variava de `x=0` a `x=33` por pixels quase transparentes na borda), deslocando o corpo 11–23 px para o lado ao piscar/olhar/sorrir.
