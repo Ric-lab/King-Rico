@@ -265,27 +265,6 @@ export function installCircusAaaFx(fc, stage) {
   function drawSkyFrame(dt) {
     sctx.clearRect(0, 0, W, SKY_H);
 
-    // 0. Subtle rotating sunlit rays behind King Rico
-    rayAngle = (rayAngle + 0.045 * dt) % (Math.PI * 2);
-    sctx.save();
-    sctx.translate(WHEEL_CX, 168);
-    sctx.rotate(rayAngle);
-    for (let i = 0; i < 10; i++) {
-      sctx.rotate((Math.PI * 2) / 10);
-      const rg = sctx.createLinearGradient(0, 0, 0, -230);
-      rg.addColorStop(0, 'rgba(255,250,210,0.16)');
-      rg.addColorStop(0.55, 'rgba(255,248,200,0.06)');
-      rg.addColorStop(1, 'rgba(255,248,200,0)');
-      sctx.fillStyle = rg;
-      sctx.beginPath();
-      sctx.moveTo(0, 0);
-      sctx.lineTo(-16, -230);
-      sctx.lineTo(16, -230);
-      sctx.closePath();
-      sctx.fill();
-    }
-    sctx.restore();
-
     // 1. Back giant rotating cloud circle (soft distant clouds)
     backWheel.angle = (backWheel.angle + backWheel.omega * dt) % (Math.PI * 2);
     drawCloudWheel(sctx, backWheel);

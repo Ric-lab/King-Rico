@@ -1,3 +1,9 @@
+## Remoção da luz dourada atrás do King Rico + limpeza do vão branco entre cetro e orelha (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Sem luz dourada sobrando atrás do King Rico (`ui/park/spin-v7.css`, `ui/park/circus-aaa-fx.js`):** removidos o halo radial amarelo `.park-mascot::before` e os raios giratórios no canvas do céu, mantendo apenas sombra natural suave atrás do personagem.
+- **Vão entre cetro e orelha transparente (`assets/king-rico/violet-v3/*.webp`):** removidos os bolsões brancos fechados entre o cetro, a orelha e a capa nos 11 frames ativos com suavização de borda.
+- Desfazer: `git revert` deste commit.
+
 ## Nuvens no céu atrás das árvores e tendas (3 camadas de profundidade real) (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Recorte do horizonte em primeiro plano (`assets/circus/park-horizon-fg-v1.webp`, `ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** separadas as colinas verdes, árvores 3D e tendas de circo em camada transparente própria (`.park-aaa-park-fg`, `z-index: -1`) sobre o canvas das nuvens giratórias e visitantes 3D (`.park-aaa-ambient-canvas`, `z-index: -2`) e o fundo do céu (`.park-aaa-sky-backdrop`, `z-index: -3`). Agora as nuvens e aviões/foguetes/discos passam **por trás** das árvores e tendas, dentro do céu.
