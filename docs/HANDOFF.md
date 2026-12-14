@@ -1,3 +1,8 @@
+## Nuvens no céu atrás das árvores e tendas (3 camadas de profundidade real) (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Recorte do horizonte em primeiro plano (`assets/circus/park-horizon-fg-v1.webp`, `ui/park/circus-aaa-fx.js`, `ui/park/spin-v7.css`):** separadas as colinas verdes, árvores 3D e tendas de circo em camada transparente própria (`.park-aaa-park-fg`, `z-index: -1`) sobre o canvas das nuvens giratórias e visitantes 3D (`.park-aaa-ambient-canvas`, `z-index: -2`) e o fundo do céu (`.park-aaa-sky-backdrop`, `z-index: -3`). Agora as nuvens e aviões/foguetes/discos passam **por trás** das árvores e tendas, dentro do céu.
+- Desfazer: `git revert` deste commit.
+
 ## Transições fluidas no King Rico: corpo 100% travado nas expressões faciais + squash-and-stretch (`KingRico.dc.html`, `violet-v3/`) (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Zero mudança de corpo/orelha/capa nas expressões (`assets/king-rico/violet-v3/{blink,wink,look,sad}.webp`):** recompostas apenas a região facial (máscara oval suavizada) diretamente sobre `master.webp`, zerando o deslocamento fora do rosto (`0 px`), e alinhado `surprised.webp` ao broche azul da capa (`-1, +4 px`).
