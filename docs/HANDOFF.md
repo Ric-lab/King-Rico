@@ -7,6 +7,14 @@
   3. `ui/park/circus-aaa-fx.js`: removida variável morta `rayAngle`, pausado `renderSky` quando `document.hidden || fc._paused` (economia de bateria) e limpos o balão/partículas de prêmio ao iniciar ataque de vilões (`_tonyPlaying/_tuckerPlaying/_rayPlaying`).
 - Desfazer: `git revert` deste commit.
 
+## Som do dado dos vilões + música de fundo do Circus com volume próprio no menu (`/Preview`) — Claude, 14/12/2026
+
+- **Som do dado (`ui/park/circus-sfx.js`, `ui/park/villain-dice.js`):** novos `fc.sfxDiceThrow` (sopro no arremesso, no lugar do clique de botão), `fc.sfxDiceHit(n)` (pancada no feltro + estalo do dado a cada quique, cada vez mais fraco e com afinação variando) e `fc.sfxDiceSettle` (assentamento antes do aviso de resultado). Tudo pelo bus `fc.out` e respeitando Efeitos sonoros OFF/50%/100%.
+- **Música de fundo (`ui/park/circus-music.js`, novo):** valsa de carrossel em Fá maior (108 bpm, 16 compassos) gerada por Web Audio, sem arquivo de áudio; alterna caixinha de música, calíope, volta só com acompanhamento e caixinha uma oitava acima. Usa o mesmo `fc._ac`, então pausa com menu/tabela/aba escondida; abaixa durante o dado (`fc.musicDuck`).
+- **Menu (`ui/menu.js`):** linha opcional **Música OFF/50%/100%** (`musLvl`/`onMus`), só aparece no Circus; padrão 50%. Preferência salva só no aparelho (`fortuneCircus.music.v1`), de propósito fora de `cloud.settings` para não esbarrar nas regras do Firestore.
+- **Validação:** `npm run build:preview` ok; giro com dado do Tony no navegador: arremesso, 5 quiques, assentamento e ducking disparados, sem erro de página. `npm test`: 314 ok, 2 falhas já existentes em poses do King Rico (`crouch2` → `land`, `bigwin-flight.test.mjs` e `king-reactions.test.cjs`), sem relação com este commit.
+- Desfazer: `git revert` deste commit.
+
 ## Remoção da luz dourada atrás do King Rico + limpeza do vão branco entre cetro e orelha (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Sem luz dourada sobrando atrás do King Rico (`ui/park/spin-v7.css`, `ui/park/circus-aaa-fx.js`):** removidos o halo radial amarelo `.park-mascot::before` e os raios giratórios no canvas do céu, mantendo apenas sombra natural suave atrás do personagem.

@@ -61,4 +61,17 @@ export function installCircusSfx(fc){
   [1047,1319,1568,2093].forEach((f,i)=>B(f,.9,.1-i*.012,d+i*.035));
   [2637,3136,3520].forEach((f,i)=>B(f,.35,.03,d+.18+i*.08));
  });
+ // Dado dos vilões: arremesso (sopro rápido), cada quique no feltro (pancada surda + estalo do dado, cada vez mais fraco)
+ // e o assentamento final. Quiques seguidos têm afinação e timbre levemente diferentes para não soar como metrônomo.
+ fc.sfxDiceThrow=play(1.6,()=>{hiss(700,.9,.06,.2,0,'bandpass',2400);hiss(5200,1.4,.025,.08,0,'highpass');});
+ fc.sfxDiceHit=play(1,(n=0)=>{const ac=fc.ac(),out=fc.out(),t=ac.currentTime,k=Math.max(.18,Math.pow(.72,n)),j=()=>.85+Math.random()*.3;
+  // pancada no feltro: grave curto que cai
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150*j(),t);o.frequency.exponentialRampToValueAtTime(62,t+.07);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32*k*K,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(out);o.start(t);o.stop(t+.12);
+  // estalo do dado (canto acrílico batendo): ruído curto + duas ressonâncias
+  hiss(2600*j(),1.8,.22*k,.035,0,'bandpass');
+  [1850*j(),3150*j()].forEach((f,i)=>{const r=ac.createOscillator(),rg=ac.createGain();r.type='sine';r.frequency.value=f;
+   rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime((i?.035:.06)*k*K,t+.002);rg.gain.exponentialRampToValueAtTime(.0001,t+.045);r.connect(rg);rg.connect(out);r.start(t);r.stop(t+.06);});
+ });
+ fc.sfxDiceSettle=play(1,()=>{hiss(2200,1.6,.05,.03,0,'bandpass');hiss(2400,1.6,.03,.025,.07,'bandpass');});
 }

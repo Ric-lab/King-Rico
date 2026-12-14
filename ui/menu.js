@@ -43,7 +43,7 @@ function MenuButton({onClick,style,hidden,disabled,onPointerDown,onPointerUp}) {
     onPointerLeave:onPointerUp,onPointerCancel:onPointerUp});
 }
 
-function MenuPanel({open,onClose,onPaytable,onNewRound,newRoundLabel='Nova cartela',screen,details,sfxLvl=2,vibLvl=2,onSfx,onVib}) {
+function MenuPanel({open,onClose,onPaytable,onNewRound,newRoundLabel='Nova cartela',screen,details,sfxLvl=2,vibLvl=2,onSfx,onVib,musLvl=1,onMus}) {
   const cloud=window.KingRicoCloud;
   const [player,setPlayer]=React.useState(cloud?.player);
   const app=window.KingRicoApp;
@@ -100,7 +100,7 @@ function MenuPanel({open,onClose,onPaytable,onNewRound,newRoundLabel='Nova carte
         appState && !appState.installed && appState.canInstall !== false && appButton('Instalar no celular','↓',app.install),
         appHelp && h('p',{className:'kr-menu-app-help',role:'status'},appHelp),
         window.KingRicoPreviewPicker && h('button',{type:'button',className:'kr-menu-row kr-menu-app-button',onClick:()=>window.KingRicoPreviewPicker()},h('span',{className:'kr-menu-icon','aria-hidden':true},'🎯'),h('span',{className:'kr-menu-label'},'Prévia: escolher próximos giros')),
-        levels('Efeitos sonoros','♫',sfxLvl,onSfx),levels('Vibração','≈',vibLvl,onVib),
+        onMus && levels('Música','♪',musLvl,onMus),levels('Efeitos sonoros','♫',sfxLvl,onSfx),levels('Vibração','≈',vibLvl,onVib),
         onNewRound && h('button',{type:'button',className:'kr-menu-row kr-menu-app-button',onClick:onNewRound},h('span',{className:'kr-menu-label'},newRoundLabel),h('span',{className:'kr-menu-arrow','aria-hidden':true},'›')),
         onPaytable && h('button',{type:'button',className:'kr-menu-row kr-menu-paytable',
           'aria-label':'Tabela de pagamentos',onClick:onPaytable},
