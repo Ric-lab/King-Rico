@@ -1,3 +1,9 @@
+## Registro subpixel dos 11 frames do King Rico (zero salto entre poses) (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Causa do "pulo":** no passo anterior, cada pose tinha sido ajustada ao `getbbox()` individual dos arquivos antigos (que variava de `x=0` a `x=33` por pixels quase transparentes na borda), deslocando o corpo 11–23 px para o lado ao piscar/olhar/sorrir.
+- **Correção (`assets/king-rico/violet-v3/*.webp`):** re-exportados todos os 11 frames ativos com **escala única fixa** (`0.7928`) e âncora travada no centro da esfera superior da coroa (`orb_top=16`, `orb_cx=255.6±0.2px` em `512×512`), eliminando qualquer salto horizontal ou de escala nas transições (`master`, `blink`, `wink`, `look`, `happy`, `sad`, `surprised`, `land`, `cheerRise`, `cheer`, `cheerFall`).
+- Desfazer: `git revert` deste commit.
+
 ## King Rico texturizado e vibrante no padrão Pixar dos vilões (11 poses ativas em `violet-v3/`) (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Textura tátil + cor vibrante (`assets/king-rico/violet-v3/*.webp`):** aplicados pelúcia/pele aveludada de elefante, capa em veludo vermelho vivo com borda dourada e coroa/cetro em ouro escovado mantendo 100% do desenho, proporções e cores saturadas (`Color 1.26`, `Contrast 1.05`) alinhadas a Tony Tiger e Tucker Toucan em todos os 11 frames ativos (`master`, `blink`, `wink`, `look`, `happy`, `sad`, `surprised`, `land`, `cheerRise`, `cheer`, `cheerFall`), com recorte de fundo sem halo branco e alinhamento exato de `bbox` `512×512`.
