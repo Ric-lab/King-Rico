@@ -173,8 +173,7 @@ export function installCircusAaaFx(fc, stage) {
   let visitor = null;
   const puffs = [];
 
-  // Soft rotating volumetric sunbeams behind King Rico + gentle sunlit motes.
-  let rayAngle = 0;
+  // Gentle sunlit floating motes in the open sky.
   const skyMotes = Array.from({ length: 8 }, (_, i) => ({
     x: 40 + ((i * 57) % 375),
     y: 52 + ((i * 23) % 120),
@@ -341,6 +340,11 @@ export function installCircusAaaFx(fc, stage) {
   let skyLast = 0;
   function renderSky(now) {
     if (!stage.isConnected || REDUCED()) return;
+    if (document.hidden || fc._paused) {
+      skyLast = now;
+      requestAnimationFrame(renderSky);
+      return;
+    }
     if (now - skyLast < 48) {
       requestAnimationFrame(renderSky);
       return;
@@ -519,7 +523,7 @@ export function installCircusAaaFx(fc, stage) {
     const dt = Math.max(0, Math.min(0.05, (now - vfxLast) / 1000));
     vfxLast = now;
 
-    if (fc.state?.pays || fc.state?.homeOpen || fc._parkWheelVisible || fc._parkBigWinFlight) {
+    if (fc.state?.pays || fc.state?.homeOpen || fc._parkWheelVisible || fc._parkBigWinFlight || fc._tonyPlaying || fc._tuckerPlaying || fc._rayPlaying) {
       clearForeground();
       vfxRunning = false;
       return;

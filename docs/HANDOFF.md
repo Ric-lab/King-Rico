@@ -1,3 +1,12 @@
+## Remoção do prejuízo do Tony no antigo mostrador WIN + 3 correções de auditoria de código (`/Preview`) — Antigravity/Gemini, 13/12/2026
+
+- **Sem prejuízo do Tony no antigo espaço do WIN (`ui/park/spin-v7.css`):** ocultado também `.park-prize-value.is-tony-loss > span` e o brilho vermelho residual (mantendo o texto no DOM para `tony_browser.py` e o modal final do Tony intacto).
+- **Correções de auditoria de código:**
+  1. `Fortune Circus.dc.html`: `pressUp` agora limpa `_autoStoppedOnDown` via `setTimeout(0)` — antes, se o jogador tocasse para parar o Auto e deslizasse o dedo para fora (`pointercancel`), a flag ficava presa em `true` e engolia o próximo giro manual.
+  2. `Fortune Circus.dc.html`: `endFree()` e o fim da feature agora guardam o agendamento em `_autoTimer` e revalidam `this.state.auto`, impedindo um giro automático extra se o Auto for desligado no fim de giros grátis/feature.
+  3. `ui/park/circus-aaa-fx.js`: removida variável morta `rayAngle`, pausado `renderSky` quando `document.hidden || fc._paused` (economia de bateria) e limpos o balão/partículas de prêmio ao iniciar ataque de vilões (`_tonyPlaying/_tuckerPlaying/_rayPlaying`).
+- Desfazer: `git revert` deste commit.
+
 ## Remoção da luz dourada atrás do King Rico + limpeza do vão branco entre cetro e orelha (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Sem luz dourada sobrando atrás do King Rico (`ui/park/spin-v7.css`, `ui/park/circus-aaa-fx.js`):** removidos o halo radial amarelo `.park-mascot::before` e os raios giratórios no canvas do céu, mantendo apenas sombra natural suave atrás do personagem.

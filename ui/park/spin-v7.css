@@ -408,9 +408,7 @@
 
 .park-circus-stage .park-prize-block{filter:none!important;z-index:3}
 .park-circus-stage .park-prize-block>.park-part-prize{opacity:0!important}
-.park-circus-stage .park-prize-block>.park-prize-value:not(.is-tony-loss)>span{opacity:0!important}
-.park-circus-stage .park-prize-block:has(.is-tony-loss){filter:drop-shadow(0 0 12px rgba(236,48,70,.68)) drop-shadow(0 5px 6px rgba(24,8,44,.34))!important}
-.park-circus-stage .park-prize-block>.park-prize-value.is-tony-loss>span{opacity:1!important}
+.park-circus-stage .park-prize-block>.park-prize-value>span{opacity:0!important}
 .park-aaa-sky-backdrop{position:absolute;left:-140px;right:-140px;top:-160px;height:366px;pointer-events:none;z-index:-3;background:url('/assets/circus/sky-horizon-aaa-v1.webp') 50% 96%/520px auto no-repeat,linear-gradient(180deg,#1978e0 0%,#3b9ef5 60%,#8ad4ff 100%)}
 .park-aaa-ambient-canvas{position:absolute;left:0;top:0;width:453px;height:260px;pointer-events:none;z-index:-2}
 .park-aaa-park-fg{position:absolute;left:-140px;right:-140px;top:-160px;height:366px;pointer-events:none;z-index:-1;background:url('/assets/circus/park-horizon-fg-v1.webp') 50% 96%/520px auto no-repeat}

@@ -968,7 +968,7 @@ class Component extends DCLogic {
     }
   }
   pressDown = (kind) => { this._pressed = true; this._spinTouchHeld = kind === 'spin'; if (this._spinTouchHeld) this._spinTouchAt = performance.now(); this.hap(this._spinTouchHeld ? 'spinPress' : 'press'); this.click(true, kind); };
-  pressUp = () => { this.holdEnd(); if (this._pressed) { const spin = this._spinTouchHeld; this._pressed = false; if (spin) { this._spinTouchAt = performance.now(); this._spinTouchUp?.(); this.hap('spinRelease'); } this.click(false, spin ? 'spin' : null); this._spinTouchHeld = false; } if (this.state.pressed) setTimeout(() => this.setState({ pressed: null }), 0); };
+  pressUp = () => { this.holdEnd(); if (this._autoStoppedOnDown) setTimeout(() => { this._autoStoppedOnDown = false; }, 0); if (this._pressed) { const spin = this._spinTouchHeld; this._pressed = false; if (spin) { this._spinTouchAt = performance.now(); this._spinTouchUp?.(); this.hap('spinRelease'); } this.click(false, spin ? 'spin' : null); this._spinTouchHeld = false; } if (this.state.pressed) setTimeout(() => this.setState({ pressed: null }), 0); };
   stopAuto = () => { this.cancelJob(this._autoTimer); this._autoTimer = null; this._autoPending = false; this.setState({ auto: false, hint: 'Automático parado' }); this.click(true, 'spin'); };
   pressSpin = () => { if (this.state.auto && !this.state.feature && !this.state.featLock) { this._autoStoppedOnDown = true; this.stopAuto(); return; } if (this.state.featReady || this.state.featLock) return; if (this.isCeleb() && !this.state.showWin) return; if (this.state.spinning || this.state.feature || this._spinQueued) return; this.setState({ pressed: 'spin' }); this._spinTouchDown?.(); this.pressDown('spin'); this.holdStart(); };
   // Segurar o spin ~0,65 s liga o automático; tocar com o automático ligado desliga.
@@ -1663,7 +1663,7 @@ class Component extends DCLogic {
     const fr = this.state.free;
     this.setState({ free: null, auto: !!this._freeWasAuto, showWin: true, winTitle: 'GIROS GRÁTIS', winBigText: '+' + this.money(fr.won), winSub: this._freeWasAuto ? '' : 'OK', displayWin: fr.won, hint: 'Giros grátis: +' + this.money(fr.won) });
     if (fr.won > 0) { try { this.sfxWin(true); this.sfxCoins(); } catch (e) {} }
-    this._afterWin = () => { if (this.state.auto) this.later(() => this.doSpin(), 500); };
+    this._afterWin = () => { if (this.state.auto) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 600); } };
     if (this._freeWasAuto) this.later(this.dismissWin, 2000);
   }
 
@@ -1761,7 +1761,7 @@ class Component extends DCLogic {
         this.setState({ grid: g, winCells: [], winLines: [], lineLbl: null, winDim: false, goldGrid: false });
         this._celebHold = false; this.syncCeleb(); this.kingSet('idle');
         this.save();
-        if (this.state.auto) this.later(() => this.doSpin(), 400);
+        if (this.state.auto) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 600); }
       }, 1800);
     };
     if (big) this.later(() => this.showPrize(res.win, res.full ? 'TELA CHEIA x10' : 'GOOD LUCK', after, false, bet), 950);
