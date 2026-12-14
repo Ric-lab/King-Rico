@@ -1,3 +1,12 @@
+## Easter egg dos vilões na floresta do fundo (Ray e Tony nos arbustos + Tucker voando nas árvores) (`/Preview`) — Antigravity/Gemini, 14/12/2026
+
+- **Cameos periódicos na floresta (`ui/park/circus-aaa-fx.js`):** a cada 11–18 s (primeiro em 6,5 s), um dos três vilões cruza discretamente a floresta atrás da camada frontal de arbustos e árvores (`.park-aaa-park-fg`), ficando naturalmente meio escondido na folhagem:
+  - **Ray Raccoon (`assets/ray/body-v1.webp`):** caminha na ponta dos pés com o saco nas costas, dando uma paradinha suspeita entre os arbustos.
+  - **Tony Tiger (`assets/tony/head.webp`):** espia sorrateiramente subindo e descendo atrás dos arbustos.
+  - **Tucker Toucan (`assets/tucker/body.webp`):** sobrevoa as copas das árvores em voo ondulado batendo as asas.
+- Desativa automaticamente enquanto algum ataque real de vilão está em andamento (`_tonyPlaying/_tuckerPlaying/_rayPlaying`) e respeita `prefers-reduced-motion` / pausa.
+- Desfazer: `git revert` deste commit.
+
 ## Música de fundo animada (128 BPM) + som dos dados bem audível no celular (`/Preview`) — Antigravity/Gemini, 14/12/2026
 
 - **Música animada (`ui/park/circus-music.js`):** substituída a valsa lenta (108 BPM em 3/4 com volta sem melodia) por tema alegre e saltitante em 4/4 a **128 BPM** com swing leve (7%), 16 compassos (seção A + B em Dó maior, sempre com melodia): marimba brilhante de madeira, sininho na oitava de cima no refrão/seção B, acordes estilo ukulele no contratempo, baixo pizzicato saltitante e groove leve (bumbo fofo, rimshot em 2/4 e chocalho). Níveis calibrados para `[0, 0.24, 0.44]` mantendo volume próprio no menu (`OFF/50%/100%`), ducking durante o dado e pausa automática.
