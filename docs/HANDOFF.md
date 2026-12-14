@@ -1,3 +1,9 @@
+## Música de fundo animada (128 BPM) + som dos dados bem audível no celular (`/Preview`) — Antigravity/Gemini, 14/12/2026
+
+- **Música animada (`ui/park/circus-music.js`):** substituída a valsa lenta (108 BPM em 3/4 com volta sem melodia) por tema alegre e saltitante em 4/4 a **128 BPM** com swing leve (7%), 16 compassos (seção A + B em Dó maior, sempre com melodia): marimba brilhante de madeira, sininho na oitava de cima no refrão/seção B, acordes estilo ukulele no contratempo, baixo pizzicato saltitante e groove leve (bumbo fofo, rimshot em 2/4 e chocalho). Níveis calibrados para `[0, 0.24, 0.44]` mantendo volume próprio no menu (`OFF/50%/100%`), ducking durante o dado e pausa automática.
+- **Som dos dados nítido e audível (`ui/park/circus-sfx.js`):** `sfxDiceThrow` (`K=2.8`: sopro encorpado + chacoalhada seca antes de soltar), `sfxDiceHit(n)` (`K=2.8`: corpo médio-grave 260→95 Hz que aparece bem no alto-falante do celular + estalo crocante de dado de acrílico em 1,48/2,38/3,65 kHz com decaimento natural `0.78^n`, piso `0.32`) e `sfxDiceSettle` (`K=2.6`: duplo toque seco ao parar na face final).
+- Desfazer: `git revert` deste commit.
+
 ## Remoção do prejuízo do Tony no antigo mostrador WIN + 3 correções de auditoria de código (`/Preview`) — Antigravity/Gemini, 13/12/2026
 
 - **Sem prejuízo do Tony no antigo espaço do WIN (`ui/park/spin-v7.css`):** ocultado também `.park-prize-value.is-tony-loss > span` e o brilho vermelho residual (mantendo o texto no DOM para `tony_browser.py` e o modal final do Tony intacto).

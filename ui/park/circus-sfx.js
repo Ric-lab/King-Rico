@@ -61,17 +61,27 @@ export function installCircusSfx(fc){
   [1047,1319,1568,2093].forEach((f,i)=>B(f,.9,.1-i*.012,d+i*.035));
   [2637,3136,3520].forEach((f,i)=>B(f,.35,.03,d+.18+i*.08));
  });
- // Dado dos vilões: arremesso (sopro rápido), cada quique no feltro (pancada surda + estalo do dado, cada vez mais fraco)
- // e o assentamento final. Quiques seguidos têm afinação e timbre levemente diferentes para não soar como metrônomo.
- fc.sfxDiceThrow=play(1.6,()=>{hiss(700,.9,.06,.2,0,'bandpass',2400);hiss(5200,1.4,.025,.08,0,'highpass');});
- fc.sfxDiceHit=play(1,(n=0)=>{const ac=fc.ac(),out=fc.out(),t=ac.currentTime,k=Math.max(.18,Math.pow(.72,n)),j=()=>.85+Math.random()*.3;
-  // pancada no feltro: grave curto que cai
-  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150*j(),t);o.frequency.exponentialRampToValueAtTime(62,t+.07);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32*k*K,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(out);o.start(t);o.stop(t+.12);
-  // estalo do dado (canto acrílico batendo): ruído curto + duas ressonâncias
-  hiss(2600*j(),1.8,.22*k,.035,0,'bandpass');
-  [1850*j(),3150*j()].forEach((f,i)=>{const r=ac.createOscillator(),rg=ac.createGain();r.type='sine';r.frequency.value=f;
-   rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime((i?.035:.06)*k*K,t+.002);rg.gain.exponentialRampToValueAtTime(.0001,t+.045);r.connect(rg);rg.connect(out);r.start(t);r.stop(t+.06);});
+ // Dado dos vilões: arremesso encorpado (chacoalhada + sopro), quiques secos e bem audíveis no celular
+ // (corpo médio-grave + estalo crocante de dado de acrílico) e duplo toque nítido ao assentar.
+ fc.sfxDiceThrow=play(2.8,()=>{
+  hiss(420,.8,.32,.22,0,'bandpass',2200);
+  [0,.045].forEach((d,i)=>{hiss(2400+i*500,1.2,.24,.032,d,'bandpass');sweep(1400+i*250,900,.028,'triangle',.12,d);});
  });
- fc.sfxDiceSettle=play(1,()=>{hiss(2200,1.6,.05,.03,0,'bandpass');hiss(2400,1.6,.03,.025,.07,'bandpass');});
+ fc.sfxDiceHit=play(2.8,(n=0)=>{const ac=fc.ac(),out=fc.out(),t=ac.currentTime,k=Math.max(.32,Math.pow(.78,n)),j=()=>.88+Math.random()*.24;
+  // corpo na mesa (médio-grave 260→95Hz que sai claro no alto-falante do celular)
+  const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(260*j(),t);o.frequency.exponentialRampToValueAtTime(95,t+.065);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.42*k*K,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.085);o.connect(g);g.connect(out);o.start(t);o.stop(t+.1);
+  // estalo seco do dado de acrílico/marfim ("CLACK!")
+  hiss(2300*j(),.9,.52*k,.032,0,'bandpass');
+  [1480*j(),2380*j(),3650*j()].forEach((f,i)=>{const r=ac.createOscillator(),rg=ac.createGain();r.type='triangle';r.frequency.value=f;
+   const amp=(i===0?.22:i===1?.16:.10)*k*K;
+   rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(amp,t+.0015);rg.gain.exponentialRampToValueAtTime(.0001,t+.042);r.connect(rg);rg.connect(out);r.start(t);r.stop(t+.055);});
+ });
+ fc.sfxDiceSettle=play(2.6,()=>{
+  [0,.06].forEach((d,i)=>{
+   const v=i?.20:.34;
+   hiss(2100+i*450,1.0,v,.03,d,'bandpass');
+   sweep(1750+i*350,1150,.035,'triangle',v*.55,d);
+  });
+ });
 }
