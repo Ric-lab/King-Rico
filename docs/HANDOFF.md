@@ -1,3 +1,7 @@
+## Nuvens alternadas na prévia
+
+As duas camadas compartilham o avanço e ficam separadas por meio intervalo. A altura, o tamanho e a transparência continuam variando. Verificação em Chromium e 7.201 posições do ciclo com um centro de nuvem em cada metade do palco.
+
 ## Tony atrás da folhagem na prévia
 
 O Tony para no centro do arbusto esquerdo, com os pés abaixo do gramado. Uma extensão baixa da folhagem cobre a entrada e a saída. Conferido em cinco fases pelo seletor em 390 × 844.

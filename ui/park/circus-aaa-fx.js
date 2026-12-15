@@ -150,37 +150,20 @@ export function installCircusAaaFx(fc, stage) {
     ctx.restore();
   }
 
-  // Giant invisible rotating cloud wheels: only the top arc passes across the 453px sky.
-  // Back wheel (soft distant clouds behind flyers) + Front wheel (big lush foreground clouds).
-  const WHEEL_CX = W * 0.5;
-  const backWheel = {
-    cy: 1108,
-    radius: 1055,
-    angle: 0.12,
-    omega: 0.020,
-    clouds: Array.from({ length: 10 }, (_, i) => ({
-      offset: (Math.PI * 2 * i) / 10,
-      rOff: ((i % 3) - 1) * 14,
-      w: 155 + (i % 3) * 24,
-      alpha: 0.68 + (i % 3) * 0.06,
-      flip: i % 2 === 1,
-      variant: i % 2,
-    })),
-  };
-  const frontWheel = {
-    cy: 1046,
-    radius: 955,
-    angle: 0.04,
-    omega: 0.036,
-    clouds: Array.from({ length: 12 }, (_, i) => ({
-      offset: (Math.PI * 2 * i) / 12,
-      rOff: ((i % 4) - 1.5) * 10,
-      w: 225 + (i % 3) * 28,
-      alpha: 0.88 + (i % 2) * 0.08,
-      flip: i % 2 === 0,
-      variant: i % 2,
-    })),
-  };
+  // One turn advances both layers. A half-step keeps each distant cloud
+  // between two foreground clouds, including across the wrap.
+  const cloudStep = Math.PI * 2 / 12;
+  const cloudRadius = W / cloudStep;
+  let cloudAngle = -cloudStep / 4;
+  const cloudLayer = front => Array.from({ length: 12 }, (_, i) => ({
+    offset: (i + (front ? 0 : .5)) * cloudStep,
+    height: front ? 91 - ((i % 4) - 1.5) * 10 : 53 - ((i % 3) - 1) * 14,
+    w: front ? 225 + (i % 3) * 28 : 155 + (i % 3) * 24,
+    alpha: front ? .88 + (i % 2) * .08 : .68 + (i % 3) * .06,
+    flip: front ? i % 2 === 0 : i % 2 === 1,
+    variant: i % 2,
+  }));
+  const backClouds = cloudLayer(false), frontClouds = cloudLayer(true);
 
   // Real 3D Pixar sky visitors passing between the back and front rotating cloud circles.
   const VISITOR_KINDS = ['plane', 'ufo', 'rocket'];
@@ -254,18 +237,17 @@ export function installCircusAaaFx(fc, stage) {
     return c;
   }
 
-  function drawCloudWheel(ctx, wheel) {
-    for (const cl of wheel.clouds) {
-      let ang = (wheel.angle + cl.offset) % (Math.PI * 2);
+  function drawCloudLayer(ctx, clouds) {
+    for (const cl of clouds) {
+      let ang = (cloudAngle + cl.offset) % (Math.PI * 2);
       if (ang > Math.PI) ang -= Math.PI * 2;
       if (ang < -Math.PI) ang += Math.PI * 2;
       // Only draw clouds currently traversing the visible top arc of the giant invisible circle.
       if (Math.abs(ang) > 0.56) continue;
       const sp = getCloudSprite(cl.variant) || getCloudSprite(0);
       if (!sp) continue;
-      const r = wheel.radius + cl.rOff;
-      const x = WHEEL_CX + r * Math.sin(ang);
-      const y = wheel.cy - r * Math.cos(ang);
+      const x = W / 2 + cloudRadius * Math.sin(ang);
+      const y = cl.height + cloudRadius * (1 - Math.cos(ang));
       const h = (cl.w * sp.height) / sp.width;
       ctx.save();
       ctx.globalAlpha = cl.alpha;
@@ -395,8 +377,8 @@ export function installCircusAaaFx(fc, stage) {
     sctx.clearRect(0, 0, W, SKY_H);
 
     // 1. Back giant rotating cloud circle (soft distant clouds)
-    backWheel.angle = (backWheel.angle + backWheel.omega * dt) % (Math.PI * 2);
-    drawCloudWheel(sctx, backWheel);
+    cloudAngle = (cloudAngle + 27 * dt / cloudRadius) % (Math.PI * 2);
+    drawCloudLayer(sctx, backClouds);
 
     // 2. Soft contrail / rocket puffs + 3D sky visitors (plane, UFO, rocket)
     for (let i = puffs.length - 1; i >= 0; i--) {
@@ -444,8 +426,7 @@ export function installCircusAaaFx(fc, stage) {
     }
 
     // 3. Front giant rotating cloud circle (big foreground clouds passing continuously)
-    frontWheel.angle = (frontWheel.angle + frontWheel.omega * dt) % (Math.PI * 2);
-    drawCloudWheel(sctx, frontWheel);
+    drawCloudLayer(sctx, frontClouds);
 
     // Behind the fixed foreground; retreats promptly when play resumes.
     drawForestCameo(dt);
