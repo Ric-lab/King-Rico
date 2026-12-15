@@ -333,12 +333,12 @@ export function installCircusAaaFx(fc, stage) {
     const w=c.kind==='tony'?64:bird?45:58,h=w*im.naturalHeight/im.naturalWidth;
     if (bird) {
       // Land on the inner branches, clear of the Park and reward buttons.
-      const perchX = c.right ? W - 98 : 98;
-      const perchY = c.right ? 139 : 137;
+      const perchX = c.right ? 331 : 98;
+      const perchY = c.right ? 141 : 137;
       const perched = c.age-entry, departing = busy || c.age>=leave;
       const pulse = (start,duration) => Math.sin(Math.PI*Math.max(0,Math.min(1,(c.age-start)/duration)));
       const hop = 3.5*pulse(2.05,.38);
-      const travel = (1-c.reveal)*(98+30)-2*smooth((c.age-2.05)/.38)*c.reveal;
+      const travel = (1-c.reveal)*((c.right ? W-perchX : perchX)+30)-2*smooth((c.age-2.05)/.38)*c.reveal;
       const x = perchX + (c.right ? travel : -travel);
       const approach = smooth((c.age-.69)/.41);
       const press = 1.5*pulse(entry,.26);
