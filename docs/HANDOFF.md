@@ -1,3 +1,25 @@
+## Três aparições no primeiro plano + testes imediatos —15/12/2026
+Dono viu Tony longe atrás das tendas; pediu3personagens,3botões e corpo completo
+para Tony. Novo `assets/tony/body-v1.webp`512px/~59KB com alfa; mestre e origem
+em `art-source/tony/forest-body-v1/`. Gerado com referência do rosto atual, sem
+alterar cabeça dos rolos/ataque. Ray/Tucker reaproveitam os corpos existentes.
+
+- Canvas de aparições separado, z0, antes do grupo do King; paisagem continua
+z−1. Não desenhar personagens novamente no canvas do céu(z−2), que os escondia
+atrás das tendas. Canvas2× com largura453/altura260nativas, mesmo RAF existente.
+- Tony46n de largura à esquerda e Ray43n à direita aparecem na vegetação da
+frente; base recortada antes da máquina. Folhas locais são repintadas da MESMA
+paisagem/projeção, sem trocar cenário. Tucker42n pousa no ramo esquerdo; asas
+recortadas e rotacionadas em partes usando os polígonos já usados no ataque,
+sem comprimir o corpo todo. Um ator por vez,3,3s; intervalos18–30/60–100s.
+- Seletor da prévia: seção APARIÇÕES NO CENÁRIO com Tony/Ray/Tucker, nomes
+acessíveis `Testar [nome] no cenário`. Fecha menu e dispara imediatamente;
+não troca preset de sorteio nem usa carteira/API. Espera jogada ativa; respeita
+redução de movimento e informa isso no controle. Ataques reais preservados.
+- Conferência: seis capturas reais(3×390/320), acionamento pelo menu real, troca
+imediata, preset/saldo intactos e recolhimento no giro PASS, sem erros de página.
+Build da prévia PASS. Mudança só na prévia, sem matemática/regra/som alterados.
+
 ## Easter egg discreto: primeiro Tony espiando —14/12/2026
 Dono rejeitou as travessias e aprovou aparições pequenas/discretas, começando
 pelo Tony. Substituídas as3travessias por1peek ancorado na vegetação esquerda:

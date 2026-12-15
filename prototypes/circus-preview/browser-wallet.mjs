@@ -34,6 +34,18 @@ function openPicker(){document.getElementById('kr-preview-picker')?.remove();con
   if(fc?.cloudBusy?.()||fc?._parkCollecting){status.textContent='Conclua a jogada antes de trocar o saldo.';return;}
   apply.disabled=true;try{await globalThis.KingRicoCloud.previewBalance(units);status.textContent='Saldo aplicado. Feche e teste o jogo.';}catch(error){status.textContent=error.message;}finally{apply.disabled=false;}
  };card.append(form);
+ const cameoGroup=document.createElement('section');cameoGroup.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+ const cameoTitle=document.createElement('div');cameoTitle.textContent='APARIÇÕES NO CENÁRIO';cameoTitle.style.cssText='grid-column:1/-1;text-align:center;color:#ffd257;font-size:14px;font-weight:800';cameoGroup.append(cameoTitle);
+ for(const [kind,label,src]of [['tony','Tony','/assets/tony/head.webp'],['ray','Ray','/assets/ray/head-v1.webp'],['tucker','Tucker','/assets/tucker/head.webp']]){
+  const b=document.createElement('button');b.type='button';b.dataset.cameoTest=kind;b.setAttribute('aria-label','Testar '+label+' no cenário');
+  b.style.cssText='display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 3px;border:1.5px solid #ffd25788;border-radius:12px;background:#ffffff19;color:#fff3c4;font:inherit;font-weight:800';
+  const img=document.createElement('img');img.src=src;img.alt='';img.style.cssText='width:30px;height:30px;object-fit:contain';b.append(img,document.createTextNode(label));
+  b.onclick=()=>{const fc=globalThis.__fc;
+   if(fc?.cloudBusy?.()||fc?._parkCollecting){status.textContent='Conclua a jogada antes de testar a aparição.';return;}
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){status.textContent='Ative as animações do aparelho para testar as aparições.';return;}
+   fc?.setState({menu:false,pays:false},()=>{if(fc._parkShowSceneryCameo?.(kind))o.remove();else status.textContent='Aguarde o carregamento dos personagens e tente novamente.';});
+  };cameoGroup.append(b);
+ }card.append(cameoGroup);
  const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px';
  const mk=(id,label,img,off)=>{const b=document.createElement('button');b.type='button';const on=forced===id;b.disabled=!!off;
   b.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:0;border-radius:14px;cursor:pointer;color:#fff3c4;font-weight:800;font-size:13px;line-height:1.1;font-family:inherit;background:'+(on?'linear-gradient(180deg,#fff1a8,#f0a018)':'rgba(255,255,255,.1)')+';box-shadow:inset 0 0 0 2px '+(on?'#fff':'rgba(255,210,87,.35)')+';opacity:'+(off?.4:1)+(on?';color:#4a1a00':'');

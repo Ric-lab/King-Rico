@@ -598,3 +598,9 @@ máscaras locais dessa placa; recortes visuais e restante do personagem vêm do
 PNG original intacto. Sem geração durante uso; custo da edição não informado.
 Não é aprovação de nova mestre nem rig corporal final. Saída JSON permite
 reprodução das posições pelos três colaboradores sem outra geração.
+
+15/12/2026 — Tony, corpo completo para aparições:1geração GPT Image usando
+assets/tony/head.webp como referência. Mestre RGBA preservado em
+art-source/tony/forest-body-v1/source.png; runtime WebP512px/~59KB em
+assets/tony/body-v1.webp. Rosto dos rolos e ataque intactos. Candidato aplicado
+somente na prévia para avaliação; custo não informado pela ferramenta.

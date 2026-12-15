@@ -23,7 +23,10 @@ export function installCircusAaaFx(fc, stage) {
   const imgCoin = loadImg('/assets/symbols/sym-coin.webp');
   const imgCloud = loadImg('/assets/circus/cloud-win/central.webp');
   const imgCloudLeft = loadImg('/assets/circus/cloud-win/left-center.webp');
-  const imgTony = loadImg('/assets/tony/head.webp');
+  const imgTony = loadImg('/assets/tony/body-v1.webp');
+  const imgRay = loadImg('/assets/ray/body-v1.webp');
+  const imgTucker = loadImg('/assets/tucker/body.webp');
+  const imgFoliage = loadImg('/assets/circus/park-horizon-fg-v1.webp');
 
   // 0. Stage-locked AAA daylight sky backdrop (z-index: -3, behind clouds & park horizon).
   const skyBg = document.createElement('div');
@@ -45,6 +48,14 @@ export function installCircusAaaFx(fc, stage) {
   parkFg.className = 'park-aaa-park-fg';
   parkFg.setAttribute('aria-hidden', 'true');
   stage.insertBefore(parkFg, sky.nextSibling);
+
+  // Small visitors sit in front of the distant park, but behind King and the reels.
+  const cameos = document.createElement('canvas');
+  cameos.className = 'park-aaa-cameo-canvas'; cameos.setAttribute('aria-hidden', 'true');
+  cameos.width = W * 2; cameos.height = SKY_H * 2;
+  cameos.style.cssText = 'position:absolute;left:0;top:0;width:453px;height:260px;z-index:0;pointer-events:none';
+  stage.insertBefore(cameos, parkFg.nextSibling);
+  const cctx = cameos.getContext('2d'); cctx.scale(2, 2);
 
   // 2. Foreground VFX canvas + floating win popup host (active only during bursts/anticipation).
   const fxHost = document.createElement('div');
@@ -262,35 +273,78 @@ export function installCircusAaaFx(fc, stage) {
     }
   }
 
-  // A tiny, anchored peek behind the left foreground shrub; no walking sprites.
-  let nextForestIn = 18 + Math.random() * 12;
-  let forestCameo = null;
+  const CAMEO_KINDS = ['tony', 'ray', 'tucker'];
+  const cameoImages = { tony: imgTony, ray: imgRay, tucker: imgTucker };
+  let nextForestIn = 18 + Math.random() * 12, forestCameo = null, cameoIndex = 0;
   const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-  function drawForestCameo(ctx, dt) {
-    const busy = fc.cloudBusy?.() || fc.isCeleb?.() || fc.state?.menu || fc.state?.pays ||
-      fc._tonyPlaying || fc._tuckerPlaying || fc._rayPlaying || window.KingRicoCloud?.dailyRewardActive;
+  const cameoBusy = () => !!(fc.cloudBusy?.() || fc.isCeleb?.() || fc.state?.menu || fc.state?.pays ||
+    fc._tonyPlaying || fc._tuckerPlaying || fc._rayPlaying || window.KingRicoCloud?.dailyRewardActive);
+  function beginCameo(kind) {
+    forestCameo = { kind, age: 0, reveal: 0 }; cameos.dataset.cameo = kind;
+  }
+  // The preview picker calls this directly; no outcome, wager or wallet request.
+  fc._parkShowSceneryCameo = kind => {
+    if (!CAMEO_KINDS.includes(kind) || cameoBusy() || REDUCED() || !cameoImages[kind].naturalWidth) return false;
+    beginCameo(kind); return true;
+  };
+  function polygon(ctx, points, w = 1, h = 1) {
+    points.forEach(([x,y],i) => i ? ctx.lineTo(x*w,y*h) : ctx.moveTo(x*w,y*h)); ctx.closePath();
+  }
+  const leftWing = [[0,.49],[.27,.49],[.41,.55],[.43,.65],[.36,.71],[.08,.83],[0,.83]];
+  const rightWing = [[.63,.53],[.81,.44],[1,.34],[1,.76],[.63,.75]];
+  function drawPerchedTucker(ctx, w, h, age) {
+    const flap = Math.sin(age * Math.PI * 6) * (age < .7 || age > 2.3 ? .3 : .025);
+    for (const [points,x,y,angle] of [[leftWing,.43,.58,-flap],[rightWing,.63,.55,flap]]) {
+      ctx.save(); ctx.translate(x*w,y*h); ctx.rotate(angle); ctx.translate(-x*w,-y*h);
+      ctx.beginPath(); polygon(ctx,points,w,h); ctx.clip(); ctx.drawImage(imgTucker,0,0,w,h); ctx.restore();
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,h); polygon(ctx,leftWing,w,h); polygon(ctx,rightWing,w,h);
+    ctx.clip('evenodd'); ctx.drawImage(imgTucker,0,0,w,h); ctx.restore();
+  }
+  function foregroundLeaves(ctx, kind) {
+    if (!imgFoliage.naturalWidth) return;
+    // Repaint just nearby leaves from the SAME scenery/projection over the feet.
+    // Everything else remains in front of the distant tents and trees.
+    const points = kind === 'tony'
+      ? [[42,206],[42,198],[53,193],[59,184],[68,187],[76,181],[83,188],[94,187],[103,196],[112,201],[112,206]]
+      : kind === 'ray'
+      ? [[371,206],[376,201],[386,197],[392,190],[402,193],[410,184],[418,188],[430,179],[440,186],[453,182],[453,206]]
+      : [[83,141],[83,136],[89,133],[96,133],[100,136],[108,138],[108,143]];
+    ctx.save(); ctx.beginPath(); polygon(ctx,points); ctx.clip();
+    const h = 520 * imgFoliage.naturalHeight / imgFoliage.naturalWidth;
+    ctx.drawImage(imgFoliage,-33.5,-160+(366-h)*.96,520,h); ctx.restore();
+  }
+  function drawForestCameo(dt) {
+    cctx.clearRect(0,0,W,SKY_H);
+    const busy = cameoBusy();
     if (!forestCameo) {
-      if (busy) { nextForestIn = Math.max(nextForestIn, 18); return; }
+      if (busy) { nextForestIn = Math.max(nextForestIn,18); return; }
       nextForestIn -= dt;
       if (dt <= 0 || nextForestIn > 0) return;
-      forestCameo = { age: 0, reveal: 0 };
+      beginCameo(CAMEO_KINDS[cameoIndex++ % CAMEO_KINDS.length]);
     }
     const c = forestCameo;
-    if (busy) c.reveal = Math.max(0, c.reveal - dt / .18);
-    else {
-      c.age += dt;
-      c.reveal = c.age < .55 ? smooth(c.age / .55) : 1 - smooth((c.age - 1.9) / .7);
+    if (busy) c.reveal = Math.max(0,c.reveal-dt/.18);
+    else { c.age += dt; c.reveal = c.age < .55 ? smooth(c.age/.55) : 1-smooth((c.age-2.5)/.8); }
+    if ((busy && c.reveal === 0) || c.age >= 3.3) {
+      forestCameo = null; delete cameos.dataset.cameo; nextForestIn = 60+Math.random()*40; return;
     }
-    if ((busy && c.reveal === 0) || c.age >= 2.6) {
-      forestCameo = null; nextForestIn = 60 + Math.random() * 40; return;
+    const im = cameoImages[c.kind]; if (!im.naturalWidth) return;
+    cctx.save(); cctx.beginPath(); cctx.rect(0,0,W,206); cctx.clip();
+    const w = c.kind === 'tony' ? 46 : c.kind === 'ray' ? 43 : 42;
+    const h = w * im.naturalHeight / im.naturalWidth;
+    if (c.kind === 'tucker') {
+      cctx.save(); cctx.globalAlpha = Math.min(1,c.reveal*4);
+      cctx.translate(94,133); cctx.rotate(.018*Math.sin(c.age*3));
+      cctx.translate(-w/2,-h-(1-c.reveal)*8); drawPerchedTucker(cctx,w,h,c.age); cctx.restore();
+    } else {
+      const x = c.kind === 'tony' ? 77 : 405, floor = 206+(1-c.reveal)*(h+8);
+      cctx.save(); cctx.globalAlpha = .14*c.reveal; cctx.fillStyle = '#203913';
+      cctx.beginPath(); cctx.ellipse(x,202,w*.31,1.7,0,0,Math.PI*2); cctx.fill(); cctx.restore();
+      cctx.save(); cctx.translate(x,floor); cctx.rotate((c.kind==='tony'?.025:-.035)*Math.sin(Math.PI*smooth((c.age-.55)/1.7)));
+      cctx.drawImage(im,-w/2,-h,w,h); cctx.restore();
     }
-    if (!imgTony.complete || !imgTony.naturalWidth) return;
-    const w = 26, h = w * imgTony.naturalHeight / imgTony.naturalWidth;
-    ctx.save();
-    ctx.translate(36, 150 - c.reveal * 24);
-    ctx.rotate(-.055 * Math.sin(Math.PI * smooth((c.age - .55) / 1.35)));
-    ctx.drawImage(imgTony, -w / 2, -h / 2, w, h);
-    ctx.restore();
+    foregroundLeaves(cctx,c.kind); cctx.restore();
   }
 
   function drawSkyFrame(dt) {
@@ -350,7 +404,7 @@ export function installCircusAaaFx(fc, stage) {
     drawCloudWheel(sctx, frontWheel);
 
     // Behind the fixed foreground; retreats promptly when play resumes.
-    drawForestCameo(sctx, dt);
+    drawForestCameo(dt);
 
     // 5. Subtle sunlit floating golden dust motes
     for (const m of skyMotes) {

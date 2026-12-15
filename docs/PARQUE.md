@@ -1,3 +1,5 @@
+> **Aparições15/12 — versão atual:** Tony(com corpo novo), Ray e Tucker pequenos no PRIMEIRO plano, acima da paisagem e atrás do King/máquina. Tony/Ray espiam na vegetação lateral; Tucker no ramo esquerdo, asas em partes. Seletor da prévia tem3botões APARIÇÕES NO CENÁRIO para disparar cada um na hora, preservando preset do próximo giro e saldo. Uma aparição por vez,3,3s, com intervalos ociosos longos; recolhe ao girar. Substitui o teste anterior só com a cabeça distante do Tony.
+
 > **Easter egg14/12 — versão discreta:** só Tony espiando num ponto fixo atrás da vegetação esquerda,26 unidades nativas. Surge por2,6s após18–30s de descanso; próximos intervalos60–100s. Recolhe rapidamente quando começa jogada. Sem som, recompensa ou novas travessias. Ray/Tucker ficam fora desta primeira amostra; ataques reais intactos.
 
 > **Som da chegada10/12:** trinca de roletas mantém1jingle e toca1impacto ao encostar no contador, com o mesmo bell+pluck do escudo. Volume/silêncio do menu preservados.
