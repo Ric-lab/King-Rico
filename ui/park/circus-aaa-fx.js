@@ -343,21 +343,41 @@ export function installCircusAaaFx(fc, stage) {
     }
     const im=cameoImages[c.kind]; if(!im.naturalWidth)return;
     cctx.save();cctx.beginPath();cctx.rect(0,0,W,206);cctx.clip();
-    const w=c.kind==='tony'?64:bird?54:58,h=w*im.naturalHeight/im.naturalWidth;
+    const w=c.kind==='tony'?64:bird?45:58,h=w*im.naturalHeight/im.naturalWidth;
     if (bird) {
-      const flying=c.age<entry?1-smooth((c.age-entry+.2)/.2):smooth((c.age-leave)/.2);
-      const pulse=(start,duration)=>Math.sin(Math.PI*Math.max(0,Math.min(1,(c.age-start)/duration)));
-      const hopProgress=Math.max(0,Math.min(1,(c.age-1.85)/.42)),hop=4.5*Math.sin(Math.PI*hopProgress);
-      const adjust=pulse(2.6,.7),leaving=c.age>=leave;
-      const x=-40+(96+40)*c.reveal+3*smooth(hopProgress)*c.reveal;
-      const feet=leaving?133-(1-c.reveal)*30-Math.sin(c.reveal*Math.PI)*9:
-        133+(1-c.reveal)*17-Math.sin(c.reveal*Math.PI)*6;
-      const settle=.055*pulse(1.1,.3),look=.045*pulse(1.45,.3)-.04*pulse(2.3,.3);
-      cctx.save();cctx.translate(x,feet-hop*(1-flying));cctx.rotate((settle+look-.055*adjust)*(1-flying));
-      cctx.translate(-w/2,-h*.985);drawPerchedTucker(cctx,w,h,c.age,Math.max(flying,hop*.045),adjust);cctx.restore();
-      // A little of the existing canopy covers the toes at the perch.
-      if(imgFoliage.naturalWidth){cctx.save();cctx.beginPath();cctx.ellipse(90,136,7,3,0,0,Math.PI*2);cctx.ellipse(101,137,7,3,0,0,Math.PI*2);cctx.clip();
-        const fh=520*imgFoliage.naturalHeight/imgFoliage.naturalWidth;cctx.drawImage(imgFoliage,-33.5,-160+(366-fh)*.96,520,fh);cctx.restore();}
+      // The crown of the left tree is centred at (72, 114) in stage coordinates.
+      const perched = c.age-entry, departing = busy || c.age>=leave;
+      const pulse = (start,duration) => Math.sin(Math.PI*Math.max(0,Math.min(1,(c.age-start)/duration)));
+      const hop = 3.5*pulse(2.05,.38);
+      const x = -30+103*c.reveal+2*smooth((c.age-2.05)/.38)*c.reveal;
+      const approach = smooth((c.age-.69)/.41);
+      const press = 1.5*pulse(entry,.26);
+      const feet = departing ? 118-9*Math.sin(Math.PI*c.reveal) :
+        115+3*approach-6*pulse(.24,.86)+press-hop;
+      // Brake above the leaves, keep the wings spread through contact, then fold.
+      const flying = Math.max(1-smooth((perched-.04)/.34),
+        smooth((c.age-leave+.14)/.22),busy ? 1-c.reveal : 0);
+      const adjust = pulse(2.78,.58);
+      const lean = -.11*pulse(.76,.34)+.085*pulse(entry,.32)+.045*pulse(1.6,.32)-.055*adjust;
+      const contact = smooth((feet-112)/6)*smooth((c.reveal-.93)/.07);
+      cctx.save();
+      cctx.globalAlpha=.38*contact;
+      cctx.fillStyle='#183d0e';
+      cctx.beginPath();cctx.ellipse(x-2,118,11,2.4,0,0,Math.PI*2);cctx.fill();
+      cctx.restore();
+      cctx.save();cctx.translate(x,feet);cctx.rotate(lean);
+      cctx.translate(-w/2,-h*.985);
+      drawPerchedTucker(cctx,w,h,c.age,Math.max(flying,hop*.055),adjust);
+      cctx.restore();
+      if (contact && imgFoliage.naturalWidth) {
+        const fh=520*imgFoliage.naturalHeight/imgFoliage.naturalWidth;
+        cctx.save();cctx.globalAlpha=contact;
+        cctx.beginPath();
+        cctx.moveTo(56,124);cctx.quadraticCurveTo(61,114,68,118);
+        cctx.quadraticCurveTo(73,114,77,117);cctx.quadraticCurveTo(85,115,87,124);
+        cctx.closePath();cctx.clip();
+        cctx.drawImage(imgFoliage,-33.5,-160+(366-fh)*.96,520,fh);cctx.restore();
+      }
     } else {
       const tony=c.kind==='tony',x=tony?-40+(64+40)*c.reveal:W+40-(W+40-365)*c.reveal;
       const walking=c.age<entry?1-smooth((c.age-entry+.24)/.24):smooth((c.age-leave)/.2),phase=c.age*Math.PI*6.6;

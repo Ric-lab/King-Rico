@@ -1,3 +1,7 @@
+## Pouso do Tucker na prévia · 15/12/2026
+
+Tucker com largura 45 na escala da cena. Pousa no topo da árvore esquerda, mantém as asas abertas até apoiar os pés e decola abaixo do saldo. Conferido no Chromium em 390 × 844 pelo seletor de aparições.
+
 ## Aplicação da revisão geral · 15/12/2026
 
 Somente prévia. A suíte Firestore passou 105/105 incluindo v7 com quatro créditos de 10, v8 com o quinto de 25, base 13 e coleta concorrente após reabrir. O primeiro ensaio do novo teste disparou antes dos 700 ms permitidos. O teste agora respeita o intervalo. Nenhuma mudança nas regras ou pagamentos.

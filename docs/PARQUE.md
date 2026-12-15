@@ -1,3 +1,7 @@
+## Pouso do Tucker na prévia · 15/12/2026
+
+Tucker com largura 45 na escala da cena. Pousa no topo da árvore esquerda, mantém as asas abertas até apoiar os pés e decola abaixo do saldo. Conferido no Chromium em 390 × 844 pelo seletor de aparições.
+
 ## Experimento de 15/12 · somente prévia
 
 Em Configurações → Prévia → Abrir parque, a roda-gigante custa 1.000 moedas de teste. Rende uma por minuto completo, até 120. O relógio do dispositivo e a carteira local simulam o período fechado. Apagar os dados do site reinicia a compra. Preço, ritmo e capacidade provisórios ficam em `prototypes/circus-preview/ride.mjs`. Sem alteração no RTP. Antes de levar ao oficial, definir a emissão, usar tempo confiável e validar as operações na carteira persistente.
