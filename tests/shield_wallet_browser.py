@@ -17,13 +17,16 @@ with sync_playwright() as p:
   assert wallet.locator('img').count()==5
   assert wallet.locator('img').evaluate_all("es=>es.every(n=>n.complete&&n.naturalWidth>0&&n.src.includes('shield-defense-rainbow-gold-v1.webp'))")
   assert wallet.locator('[data-shield-slot].is-filled').count()==3
-  # Coluna do header saiu (dono, 21/11): estoque visível no contador redondo sob o −, que abre o modal.
+  # Coluna do header saiu (dono, 21/11): estoque visível no contador redondo acima do −, que abre o modal.
   counter=page.locator('.park-key-count-shield');counter.wait_for()
   assert counter.locator('b').text_content()=='3/5'
-  box=counter.bounding_box();minus=page.locator('.park-bet-minus').bounding_box()
-  assert box['y']>=minus['y']+minus['height']-2,(box,minus)
-  assert 0<=box['x']-minus['x']<8,(box,minus)  # borda externa alinhada à tecla
-  assert box['width']>box['height']>30,box  # face oval (perspectiva no gramado)
+  box=counter.bounding_box()
+  for kind,step in [('shield','minus'),('wheel','plus')]:
+   badge=page.locator('.park-key-count-'+kind).bounding_box()
+   key=page.locator('.park-bet-'+step).bounding_box()
+   assert badge['y']+badge['height']<key['y'],(badge,key)
+   assert abs(badge['x']+badge['width']/2-key['x']-key['width']/2)<2,(badge,key)
+   assert badge['width']>badge['height']>30,badge
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
   counter.click();page.get_by_role('dialog',name='Escudos de defesa',exact=True).wait_for()
   page.get_by_role('button',name='ENTENDI',exact=True).click()
