@@ -1,3 +1,7 @@
+## Tony atrás da folhagem na prévia
+
+O Tony para no centro do arbusto esquerdo, com os pés abaixo do gramado. Uma extensão baixa da folhagem cobre a entrada e a saída. Conferido em cinco fases pelo seletor em 390 × 844.
+
 ## Pouso do Tucker na prévia · 15/12/2026
 
 Tucker com largura 45 na escala da cena. Pousa no topo da árvore esquerda, mantém as asas abertas até apoiar os pés e decola abaixo do saldo. Conferido no Chromium em 390 × 844 pelo seletor de aparições.

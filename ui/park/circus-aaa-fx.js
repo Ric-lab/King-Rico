@@ -312,6 +312,7 @@ export function installCircusAaaFx(fc, stage) {
   function foregroundPlants(ctx) {
     if (!imgShrub.naturalWidth) return;
     const h = 82*imgShrub.naturalHeight/imgShrub.naturalWidth;
+    ctx.drawImage(imgShrub,-15,206-h*.72,62,h*.72);
     ctx.drawImage(imgShrub,35,206-h,82,h);
     ctx.save(); ctx.translate(411,0); ctx.scale(-1,1); ctx.drawImage(imgShrub,0,206-h,82,h); ctx.restore();
   }
@@ -379,9 +380,10 @@ export function installCircusAaaFx(fc, stage) {
         cctx.drawImage(imgFoliage,-33.5,-160+(366-fh)*.96,520,fh);cctx.restore();
       }
     } else {
-      const tony=c.kind==='tony',x=tony?-40+(64+40)*c.reveal:W+40-(W+40-365)*c.reveal;
+      const tony=c.kind==='tony',x=tony?-40+(75+40)*c.reveal:W+40-(W+40-365)*c.reveal;
       const walking=c.age<entry?1-smooth((c.age-entry+.24)/.24):smooth((c.age-leave)/.2),phase=c.age*Math.PI*6.6;
-      const floor=202,foot=tony?1:.985;
+      // Tony's wide stance stays below the grass line, even before reaching the shrub.
+      const floor=tony?221:202,foot=tony?1:.985;
       cctx.save();cctx.globalAlpha=.15;cctx.fillStyle='#203913';cctx.beginPath();cctx.ellipse(x,floor,w*.28,1.6,0,0,Math.PI*2);cctx.fill();cctx.restore();
       cctx.save();cctx.translate(x,floor-Math.abs(Math.sin(phase))*.7*walking);cctx.rotate((tony?.018:-.02)*Math.sin(c.age*2)*(1-walking));
       cctx.translate(-w/2,-h*foot);drawWalker(cctx,im,w,h,c.kind,phase,walking);cctx.restore();
