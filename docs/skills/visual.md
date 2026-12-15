@@ -7,6 +7,7 @@
 5. Contraste e legibilidade para idosos acima de efeito.
 
 Rejeitado:
+-15/12: ponta de asa não incluída na máscara ficou estática junto ao bico do Tucker. Conferir cada membro recolhido e aberto em tamanho de uso e ampliado; o complemento da máscara também precisa ficar limpo.
 -15/12: dono rejeitou AMBOS, corpo cabeçudo/arredondado do Tony e aparições por elevação vertical do sprite inteiro. Novo corpo deve equilibrar proporções com o elenco; conferir entrada/apoio/saída em sequência, não só uma captura parada.
 -15/12: easter egg do Tony no canvas do céu ficou atrás das tendas. Aparições precisam de camada frontal própria e oclusão local das folhas; manter pequenas e sem cobrir King/rolos. Controle da prévia deve permitir testar cada uma imediatamente.
 -14/12: travessias de vilões usando imagens estáticas, cabeça deslizando e corpo do Tucker comprimido para simular asas. Dono quer easter eggs pequenos/discretos: aparição curta, ancorada no cenário, sem competir com a jogada. Primeiro teste só Tony espiando.

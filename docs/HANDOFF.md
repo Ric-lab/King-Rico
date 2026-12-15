@@ -1,3 +1,15 @@
+## Tucker: recorte do bico e ação no pouso —15/12/2026
+Correção pontual em `ui/park/circus-aaa-fx.js`, só prévia. O objeto junto ao
+bico era uma ponta da asa que sobrava na camada do corpo quando a asa girava.
+Máscara refeita contornando o bico e incluindo todas as penas, sem alterar o
+asset original usado no ataque. Amostra ampliada conferida sem o fragmento.
+Tucker agora pousa, se acomoda, dá um pequeno salto lateral, ajusta uma asa e
+parte para cima; duração4,8s. Tony/Ray,3botões imediatos, retirada ao girar,
+reduced-motion e carteira preservados. Build da prévia e teste Chromium do
+botão real:5fases, término limpo, sem erro de página. Evidências locais em
+`work/tucker-mask-new.png` e `work/tucker-cameo-*.png`. Publicação pelo workflow
+normal da branch de prévia; main intocada. Avaliação estética ainda do dono.
+
 ## Refazer corpo e cenas após rejeição dos dois —15/12/2026
 Dono respondeu Ambos: corpo do Tony e aparições ruins. Execução49433807391
 (commit50d744c) cancelada antes de publicar; não apresentar aquela amostra como
