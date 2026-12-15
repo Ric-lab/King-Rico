@@ -87,6 +87,7 @@ function bootCircus(){
   globalThis.KingRicoCircusEconomy={symbols:circusProfile.slotSymbols,pick:circusProfile.pick,tier:circusProfile.circusProfile.tier,lineMultiplier:circusProfile.lineMultiplier,cashIds:circusProfile.cashIds};
   fc._parkHook=true;fc.setState({homeOpen:false});
   const stage=fc.lightsRef.current.parentElement;
+  Cloud.installDestinations?.(stage,fc,Cloud);
   const backdrop=[...document.querySelectorAll('div')].find(e=>e.style.backgroundImage.includes('stage-bleed-v5-lossless.webp'));
   if(backdrop){backdrop.classList.add('park-circus-backdrop');const scene=backdrop.parentElement;scene.classList.add('park-circus-scene');[...scene.children].find(e=>e.style.filter.includes('blur(34px)'))?.classList.add('park-circus-ambient');fc.lightsBleedRef?.current?.classList.add('park-circus-bleed-lights');}
   fc._parkPrizeTarget=[...stage.querySelectorAll('span')].find(n=>n.parentElement.style.top==='180px'&&n.parentElement.style.left==='165.333px')?.parentElement;fc._parkPrizeTarget?.setAttribute('data-park-prize','');

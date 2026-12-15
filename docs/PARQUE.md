@@ -1,3 +1,7 @@
+## Navegação inferior da prévia
+
+Factory, King Rico e Park compartilham a barra no gramado. A área atual fica dourada. O escudo está acima do − e a roleta acima do +. O seletor mantém o antigo acesso de teste à roda-gigante. A Factory é uma apresentação do fluxo previsto. Compra da roda e coleta ainda usam as moedas de teste do protótipo, sem ferro. Arquivos em `prototypes/circus-preview/destinations.*`. A prévia preserva o palco montado ao navegar. Testes de posição e de retorno em `tests/park_ride_browser.py`.
+
 ## Nuvens alternadas na prévia
 
 As duas camadas compartilham o avanço e ficam separadas por meio intervalo. A altura, o tamanho e a transparência continuam variando. Verificação em Chromium e 7.201 posições do ciclo com um centro de nuvem em cada metade do palco.

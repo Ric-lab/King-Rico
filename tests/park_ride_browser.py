@@ -14,7 +14,20 @@ with sync_playwright() as pw:
     page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending')
     page.wait_for_timeout(900)
     assert not page.evaluate('performance.getEntriesByType("resource").some(r=>r.name.includes("/runtime/babel.js"))')
+    page.wait_for_function('!__fc.state.balPending && !__fc.cloudBusy()')
     page.screenshot(path='work/review-small.png')
+    for kind,step in [('shield','minus'),('wheel','plus')]:
+        counter=page.locator('.park-key-count-'+kind).bounding_box()
+        key=page.locator('.park-bet-'+step).bounding_box()
+        assert counter['y']+counter['height']<key['y']
+        assert abs(counter['x']+counter['width']/2-key['x']-key['width']/2)<2
+    snapshot='[KingRicoCloud.player.balance,__fc.state.grid,document.querySelector(".park-spin-label").textContent]'
+    saved=page.evaluate(snapshot)
+    for area in ('factory','park','slot'):
+        tab=page.locator('[data-area='+area+']')
+        tab.click()
+        assert tab.get_attribute('aria-current')=='page'
+    assert page.evaluate(snapshot)==saved
     for kind in ('tony','ray','tucker'):
         page.evaluate('KingRicoPreviewPicker()')
         page.locator(f'[data-cameo-test={kind}]').click()

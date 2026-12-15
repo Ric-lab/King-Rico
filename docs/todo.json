@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-nav-factory-park",
+      "title": "Avaliar menu Factory, King Rico e Park",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Contadores acima das teclas. Factory em apresentação, Park com a roda de teste. Verificar navegação e proporções no aparelho."
+    },
+    {
       "id": "t-revisao-geral-1512",
       "title": "Testar abertura, aparições, contadores e roda-gigante",
       "status": "preview",

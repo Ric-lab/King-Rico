@@ -1,3 +1,4 @@
+import {installDestinations} from '../prototypes/circus-preview/destinations.mjs';
 const watchers=new Set();let pending=Promise.resolve(),state,readyResolve;
 const Cloud=window.KingRicoCloud={enabled:true,slotVersion:8,uid:'park-preview',player:null,ready:new Promise(r=>readyResolve=r),
  watch(fn){watchers.add(fn);if(this.player)fn(this.player);return()=>watchers.delete(fn);},
@@ -48,3 +49,5 @@ Cloud.royalComplete=(roundId,quit=false)=>{
 };
 
 Cloud.previewRide=command=>call({action:'previewRide',command,requestId:id()});
+
+Cloud.installDestinations=installDestinations;

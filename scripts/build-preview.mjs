@@ -8,6 +8,8 @@ import {relocatePreview} from './preview-base.mjs';
 const root=path.resolve(import.meta.dirname,'..');process.chdir(root);
 execFileSync(process.execPath,['scripts/build.mjs','--emulator'],{stdio:'inherit'});
 await mkdir('work',{recursive:true});
+const spinStyle='dist/ui/park/spin-v7.css';
+await writeFile(spinStyle,await readFile(spinStyle,'utf8')+'\n'+await readFile('prototypes/circus-preview/destinations.css','utf8'));
 const native=await readFile('ui/park/index.js','utf8');
 const imports=[...native.matchAll(/^import .*;$/gm)].map(m=>m[0].replace(/from '([^']+)'/,(_,p)=>'from '+JSON.stringify(path.resolve('ui/park',p))));
 const prefix=await readFile('prototypes/circus-preview/wallet-client.js','utf8');

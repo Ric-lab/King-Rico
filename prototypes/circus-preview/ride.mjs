@@ -4,8 +4,8 @@ export function rideIncome(ride,now){
  return Math.min(RIDE.capacity,Math.max(0,Math.floor((now-ride.since)/RIDE.period))*100);
 }
 
-export function openRide(cloud){
- const dialog=document.createElement('dialog');
+export function openRide(cloud,host){
+ const dialog=document.createElement(host?'section':'dialog');
  const cabins=Array.from({length:10},(_,i)=>{
   const angle=i*Math.PI/5,x=160+110*Math.sin(angle),y=135-110*Math.cos(angle);
   return '<path d="M160 135L'+x+' '+y+'" stroke="#fff5bc" stroke-width="4"/>'+
@@ -24,7 +24,7 @@ export function openRide(cloud){
  #rico-ride p{margin:12px;font-size:16px}
  #rico-ride button{font:inherit;color:#472051;background:linear-gradient(#fff7a5,#ffb62b);border:2px solid #ffde71;border-radius:24px;padding:10px 22px;min-height:44px;cursor:pointer}
  #rico-ride button:disabled{opacity:.65}
- #rico-ride button:last-child{background:none;border:none;color:white;display:block;margin:6px auto}
+ #rico-ride button+button{background:none;border:none;color:white;display:block;margin:6px auto}
  </style><h2>Roda-gigante</h2>
  <svg viewBox="0 0 320 310" aria-hidden="true">
  <ellipse cx="160" cy="288" rx="108" ry="12" fill="#237645" opacity=".45"/>
@@ -59,6 +59,11 @@ export function openRide(cloud){
  };
  back.onclick=()=>dialog.close();
  const timer=setInterval(render,1000);
+ if(host){
+  back.remove();host.append(dialog);
+  render();
+  return ()=>clearInterval(timer);
+ }
  dialog.onclose=()=>{clearInterval(timer);dialog.remove();};
  document.body.append(dialog);render();dialog.showModal();
 }
