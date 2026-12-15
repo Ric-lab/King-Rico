@@ -1,3 +1,5 @@
+> REJEITADO pelo dono em15/12: corpo cabeçudo/arredondado. Não usar como proposta atual.
+
 # Tony — corpo completo para aparições no cenário
 
 Gerado com GPT Image a partir de `assets/tony/head.webp`, preservando a identidade

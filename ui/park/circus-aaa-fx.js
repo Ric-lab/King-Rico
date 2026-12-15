@@ -23,10 +23,11 @@ export function installCircusAaaFx(fc, stage) {
   const imgCoin = loadImg('/assets/symbols/sym-coin.webp');
   const imgCloud = loadImg('/assets/circus/cloud-win/central.webp');
   const imgCloudLeft = loadImg('/assets/circus/cloud-win/left-center.webp');
-  const imgTony = loadImg('/assets/tony/body-v1.webp');
-  const imgRay = loadImg('/assets/ray/body-v1.webp');
-  const imgTucker = loadImg('/assets/tucker/body.webp');
+  const imgTony = loadImg('/assets/tony/body-v2.webp');
+  const imgRay = loadImg('/assets/ray/cameo-body-v1.webp');
+  const imgTucker = loadImg('/assets/tucker/cameo-body-v1.webp');
   const imgFoliage = loadImg('/assets/circus/park-horizon-fg-v1.webp');
+  const imgShrub = loadImg('/assets/circus/cameo-shrub.webp');
 
   // 0. Stage-locked AAA daylight sky backdrop (z-index: -3, behind clouds & park horizon).
   const skyBg = document.createElement('div');
@@ -292,30 +293,34 @@ export function installCircusAaaFx(fc, stage) {
   }
   const leftWing = [[0,.49],[.27,.49],[.41,.55],[.43,.65],[.36,.71],[.08,.83],[0,.83]];
   const rightWing = [[.63,.53],[.81,.44],[1,.34],[1,.76],[.63,.75]];
-  function drawPerchedTucker(ctx, w, h, age) {
-    const flap = Math.sin(age * Math.PI * 6) * (age < .7 || age > 2.3 ? .3 : .025);
-    for (const [points,x,y,angle] of [[leftWing,.43,.58,-flap],[rightWing,.63,.55,flap]]) {
+  function drawPerchedTucker(ctx, w, h, age, flying) {
+    const flap = Math.sin(age*Math.PI*7) * (.012 + flying*.30);
+    for (const [points,x,y,angle] of [[leftWing,.43,.58,-.65*(1-flying)-flap],[rightWing,.63,.55,1.35*(1-flying)+flap]]) {
       ctx.save(); ctx.translate(x*w,y*h); ctx.rotate(angle); ctx.translate(-x*w,-y*h);
       ctx.beginPath(); polygon(ctx,points,w,h); ctx.clip(); ctx.drawImage(imgTucker,0,0,w,h); ctx.restore();
     }
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,h); polygon(ctx,leftWing,w,h); polygon(ctx,rightWing,w,h);
     ctx.clip('evenodd'); ctx.drawImage(imgTucker,0,0,w,h); ctx.restore();
   }
-  function foregroundLeaves(ctx, kind) {
-    if (!imgFoliage.naturalWidth) return;
-    // Repaint just nearby leaves from the SAME scenery/projection over the feet.
-    // Everything else remains in front of the distant tents and trees.
-    const points = kind === 'tony'
-      ? [[42,206],[42,198],[53,193],[59,184],[68,187],[76,181],[83,188],[94,187],[103,196],[112,201],[112,206]]
-      : kind === 'ray'
-      ? [[371,206],[376,201],[386,197],[392,190],[402,193],[410,184],[418,188],[430,179],[440,186],[453,182],[453,206]]
-      : [[83,141],[83,136],[89,133],[96,133],[100,136],[108,138],[108,143]];
-    ctx.save(); ctx.beginPath(); polygon(ctx,points); ctx.clip();
-    const h = 520 * imgFoliage.naturalHeight / imgFoliage.naturalWidth;
-    ctx.drawImage(imgFoliage,-33.5,-160+(366-h)*.96,520,h); ctx.restore();
+  function foregroundPlants(ctx) {
+    if (!imgShrub.naturalWidth) return;
+    const h = 82*imgShrub.naturalHeight/imgShrub.naturalWidth;
+    ctx.drawImage(imgShrub,35,206-h,82,h);
+    ctx.save(); ctx.translate(411,0); ctx.scale(-1,1); ctx.drawImage(imgShrub,0,206-h,82,h); ctx.restore();
+  }
+  function drawWalker(ctx, im, w, h, kind, phase, walking) {
+    // Leg joints move separately; the body keeps its planted ground level.
+    const legs = kind === 'tony' ? [[.24,.65,.46],[.62,1,.80]] : [[.10,.51,.37],[.48,.79,.63]];
+    legs.forEach(([left,right,pivot],i) => {
+      ctx.save(); ctx.translate(pivot*w,.77*h); ctx.rotate(Math.sin(phase+i*Math.PI)*.34*walking); ctx.translate(-pivot*w,-.77*h);
+      ctx.beginPath();ctx.rect(left*w,.74*h,(right-left)*w,.26*h);ctx.clip();ctx.drawImage(im,0,0,w,h);ctx.restore();
+    });
+    ctx.save();ctx.beginPath();ctx.rect(0,0,w,.78*h);
+    if(kind==='ray')ctx.rect(.78*w,.6*h,.22*w,.4*h); // tail remains attached to the torso
+    ctx.clip();ctx.drawImage(im,0,0,w,h);ctx.restore();
   }
   function drawForestCameo(dt) {
-    cctx.clearRect(0,0,W,SKY_H);
+    cctx.clearRect(0,0,W,SKY_H); foregroundPlants(cctx);
     const busy = cameoBusy();
     if (!forestCameo) {
       if (busy) { nextForestIn = Math.max(nextForestIn,18); return; }
@@ -323,28 +328,32 @@ export function installCircusAaaFx(fc, stage) {
       if (dt <= 0 || nextForestIn > 0) return;
       beginCameo(CAMEO_KINDS[cameoIndex++ % CAMEO_KINDS.length]);
     }
-    const c = forestCameo;
+    const c = forestCameo, bird=c.kind==='tucker', entry=bird?1.1:1.3, leave=bird?2.7:3.1, duration=leave+entry;
     if (busy) c.reveal = Math.max(0,c.reveal-dt/.18);
-    else { c.age += dt; c.reveal = c.age < .55 ? smooth(c.age/.55) : 1-smooth((c.age-2.5)/.8); }
-    if ((busy && c.reveal === 0) || c.age >= 3.3) {
-      forestCameo = null; delete cameos.dataset.cameo; nextForestIn = 60+Math.random()*40; return;
+    else { c.age += dt; c.reveal = c.age<entry?smooth(c.age/entry):1-smooth((c.age-leave)/entry); }
+    if ((busy && c.reveal===0) || c.age>=duration) {
+      forestCameo=null; delete cameos.dataset.cameo; nextForestIn=60+Math.random()*40; return;
     }
-    const im = cameoImages[c.kind]; if (!im.naturalWidth) return;
-    cctx.save(); cctx.beginPath(); cctx.rect(0,0,W,206); cctx.clip();
-    const w = c.kind === 'tony' ? 46 : c.kind === 'ray' ? 43 : 42;
-    const h = w * im.naturalHeight / im.naturalWidth;
-    if (c.kind === 'tucker') {
-      cctx.save(); cctx.globalAlpha = Math.min(1,c.reveal*4);
-      cctx.translate(94,133); cctx.rotate(.018*Math.sin(c.age*3));
-      cctx.translate(-w/2,-h-(1-c.reveal)*8); drawPerchedTucker(cctx,w,h,c.age); cctx.restore();
+    const im=cameoImages[c.kind]; if(!im.naturalWidth)return;
+    cctx.save();cctx.beginPath();cctx.rect(0,0,W,206);cctx.clip();
+    const w=c.kind==='tony'?64:bird?54:58,h=w*im.naturalHeight/im.naturalWidth;
+    if (bird) {
+      const flying=c.age<entry?1-smooth((c.age-entry+.2)/.2):smooth((c.age-leave)/.2);
+      const x=-40+(96+40)*c.reveal,feet=133+(1-c.reveal)*17-Math.sin(c.reveal*Math.PI)*6;
+      cctx.save();cctx.translate(x,feet);cctx.rotate(.014*Math.sin(c.age*3)*(1-flying));
+      cctx.translate(-w/2,-h*.985);drawPerchedTucker(cctx,w,h,c.age,flying);cctx.restore();
+      // A little of the existing canopy covers the toes at the perch.
+      if(imgFoliage.naturalWidth){cctx.save();cctx.beginPath();cctx.ellipse(90,136,7,3,0,0,Math.PI*2);cctx.ellipse(101,137,7,3,0,0,Math.PI*2);cctx.clip();
+        const fh=520*imgFoliage.naturalHeight/imgFoliage.naturalWidth;cctx.drawImage(imgFoliage,-33.5,-160+(366-fh)*.96,520,fh);cctx.restore();}
     } else {
-      const x = c.kind === 'tony' ? 77 : 405, floor = 206+(1-c.reveal)*(h+8);
-      cctx.save(); cctx.globalAlpha = .14*c.reveal; cctx.fillStyle = '#203913';
-      cctx.beginPath(); cctx.ellipse(x,202,w*.31,1.7,0,0,Math.PI*2); cctx.fill(); cctx.restore();
-      cctx.save(); cctx.translate(x,floor); cctx.rotate((c.kind==='tony'?.025:-.035)*Math.sin(Math.PI*smooth((c.age-.55)/1.7)));
-      cctx.drawImage(im,-w/2,-h,w,h); cctx.restore();
+      const tony=c.kind==='tony',x=tony?-40+(64+40)*c.reveal:W+40-(W+40-365)*c.reveal;
+      const walking=c.age<entry?1-smooth((c.age-entry+.24)/.24):smooth((c.age-leave)/.2),phase=c.age*Math.PI*6.6;
+      const floor=202,foot=tony?1:.985;
+      cctx.save();cctx.globalAlpha=.15;cctx.fillStyle='#203913';cctx.beginPath();cctx.ellipse(x,floor,w*.28,1.6,0,0,Math.PI*2);cctx.fill();cctx.restore();
+      cctx.save();cctx.translate(x,floor-Math.abs(Math.sin(phase))*.7*walking);cctx.rotate((tony?.018:-.02)*Math.sin(c.age*2)*(1-walking));
+      cctx.translate(-w/2,-h*foot);drawWalker(cctx,im,w,h,c.kind,phase,walking);cctx.restore();
     }
-    foregroundLeaves(cctx,c.kind); cctx.restore();
+    foregroundPlants(cctx);cctx.restore();
   }
 
   function drawSkyFrame(dt) {
@@ -449,6 +458,7 @@ export function installCircusAaaFx(fc, stage) {
     const drawOnce = () => { if (stage.isConnected) drawSkyFrame(0); };
     imgCloud.addEventListener('load', drawOnce, { once: true });
     imgCloudLeft.addEventListener('load', drawOnce, { once: true });
+    imgShrub.addEventListener('load', drawOnce, { once: true });
     drawOnce();
   }
 

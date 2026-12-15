@@ -604,3 +604,10 @@ assets/tony/head.webp como referência. Mestre RGBA preservado em
 art-source/tony/forest-body-v1/source.png; runtime WebP512px/~59KB em
 assets/tony/body-v1.webp. Rosto dos rolos e ataque intactos. Candidato aplicado
 somente na prévia para avaliação; custo não informado pela ferramenta.
+
+15/12/2026 — Após rejeição do dono:1nova geração do corpo Tony(v2) com rosto
+original+Ray como referências;1geração de arbusto com o cenário como referência.
+Mestres preservados em art-source/tony/forest-body-v2 e art-source/circus/cameo-shrub.
+Exportações com alfa normalizado;512px para Tony e256px para a folhagem. V1
+não aprovada. Corpos Ray/Tucker só exportados em256px para o canvas de cameo;
+arquivos usados nos ataques intactos. Custos monetários não informados.

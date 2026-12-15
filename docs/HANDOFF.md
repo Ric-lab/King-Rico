@@ -1,3 +1,25 @@
+## Refazer corpo e cenas após rejeição dos dois —15/12/2026
+Dono respondeu Ambos: corpo do Tony e aparições ruins. Execução49433807391
+(commit50d744c) cancelada antes de publicar; não apresentar aquela amostra como
+aprovada. V1 preservada como rejeitada. Nova proposta: corpo-v2 baseado no
+rosto original e proporções do Ray, colete vermelho, sem a barriga redonda.
+Mestre/source e README em art-source/tony/forest-body-v2; rosto dos rolos intacto.
+
+- Eliminada subida vertical do corpo inteiro. Tony e Ray fazem uma entrada
+curta pelo canto com pernas articuladas em máscaras separadas e contato no
+mesmo nível do chão, param perto da vegetação e recuam. Tony64n,Ray58n; a
+frequência continua rara. As plantas de primeiro plano são assets próprios
+com alfa e permanecem no cenário, evitando cortes poligonais sobre os corpos.
+- Tucker54n entra com asas articuladas, pousa no ramo, recolhe as asas e parte.
+Não comprimir a imagem inteira. Sua base usa a copa existente para ocultar os
+dedos no contato. Corpos originais Ray/Tucker preservados; derivadas256px só
+para cameo reduzem memória de decodificação, mantendo proporção/polígonos.
+- Três botões APARIÇÕES NO CENÁRIO preservados, acionamento imediato sem mudar
+preset, saldo ou sorteio. Duração local4,4s(Tony/Ray)/3,8s(Tucker); saída rápida
+ao girar. Uma animação por vez; menu/ataque/prêmio respeitados. Só prévia.
+- Capturas e fluxo local conferidos em390/320. Fontes/corpo/folhagem continuam
+candidatos para avaliação do dono, nunca alegar aprovação estética por teste.
+
 ## Três aparições no primeiro plano + testes imediatos —15/12/2026
 Dono viu Tony longe atrás das tendas; pediu3personagens,3botões e corpo completo
 para Tony. Novo `assets/tony/body-v1.webp`512px/~59KB com alfa; mestre e origem
