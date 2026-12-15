@@ -5,6 +5,8 @@ O código, os testes e o histórico Git resolvem divergências com textos antigo
 
 ## Começar e manter
 
+- [Revisão geral e prioridades de melhoria de 15/12/2026](REVISAO-GERAL.md)
+
 - [Mapa e organização do repositório](ORGANIZACAO.md)
 - [Desenvolvimento e testes](DESENVOLVIMENTO.md)
 - [Publicação](PUBLICACAO.md)

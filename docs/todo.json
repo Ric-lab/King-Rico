@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-revisao-geral-1512",
+      "title": "Priorizar melhorias da revisão geral do King Rico",
+      "status": "todo",
+      "category": "Ideias",
+      "agent": "",
+      "commit": "",
+      "demoUrl": "https://github.com/Ric-lab/King-Rico/blob/codex/penalty-clown-preview/docs/REVISAO-GERAL.md",
+      "notes": "Ver docs/REVISAO-GERAL.md. Começar pela transição v7 para v8, abertura no celular e legibilidade. Recomendações para triagem, sem alteração no jogo."
+    },
+    {
       "id": "t-tony-peek-discreto",
       "title": "Três vilões pequenos no primeiro plano e botões de teste",
       "status": "preview",

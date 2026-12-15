@@ -1,3 +1,7 @@
+## Revisão geral de 15/12/2026
+
+[Dez recomendações priorizadas](REVISAO-GERAL.md) com medições locais e critérios de verificação. Painel t-revisao-geral-1512. Apenas documentação. Nenhuma promoção ou alteração no jogo.
+
 ## Tucker: recorte do bico e ação no pouso —15/12/2026
 Correção pontual em `ui/park/circus-aaa-fx.js`, só prévia. O objeto junto ao
 bico era uma ponta da asa que sobrava na camada do corpo quando a asa girava.
