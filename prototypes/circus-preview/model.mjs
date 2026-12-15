@@ -1,3 +1,4 @@
+import {RIDE,rideIncome} from './ride.mjs';
 import {randomUUID} from 'node:crypto';
 import {Timestamp} from 'firebase/firestore';
 import {createGameStore,publicPlayer} from '../../cloud/store.mjs';
@@ -41,7 +42,24 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
   const fingerprint=JSON.stringify({...data,requestId:undefined});
   if(once.has(data.requestId)){const old=once.get(data.requestId);if(old.fingerprint!==fingerprint)fail('Pedido já utilizado.');return envelope({...old.result,replayed:true});}
   const p=records.get(ref);let result;
-  if(data.action==='previewBalance'){
+  if(data.action==='previewRide'){
+   if(park.wheel||park.royal||park.cloverFreeSpinId)fail('Conclua a rodada antes de entrar no parque.');
+   const now=clock(),ride=park.ferris;
+   if(data.command==='buy'){
+    if(ride)fail('Esta atração já é sua.');
+    if(p.balanceUnits<RIDE.price)fail('Saldo insuficiente.');
+    p.balanceUnits-=RIDE.price;
+    park.ferris={since:now};
+   }else if(data.command==='collect'&&ride){
+    const amount=rideIncome(ride,now);
+    if(!amount)fail('Ainda não há moedas para recolher.');
+    p.balanceUnits+=amount;
+    ride.since=amount===RIDE.capacity?now:ride.since+amount/100*RIDE.period;
+    result={collected:amount/100};
+   }else fail('Ação indisponível.');
+   p.revision++;
+   result??={};
+  }else if(data.action==='previewBalance'){
    if(!Number.isSafeInteger(data.balanceUnits)||data.balanceUnits<0||data.balanceUnits>1e12)fail('Saldo de teste inválido.');
    if(park.wheel||park.royal||park.cloverFreeSpinId||Object.values(park.passes).some(pass=>pass.started)||['clown','penalty','flying','fingo','bounce'].some(game=>p[game+'Round']))fail('Conclua a rodada antes de trocar o saldo.');
    p.balanceUnits=data.balanceUnits;p.revision++;result={};

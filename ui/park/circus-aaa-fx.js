@@ -5,27 +5,30 @@ export function installCircusAaaFx(fc, stage) {
   if (!fc || !stage || fc._aaaFxInstalled) return;
   fc._aaaFxInstalled = true;
 
-  const REDUCED = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const REDUCED = () => motion?.matches;
   const W = 453;
   const H = 960;
   const SKY_H = 260;
   const ANTIC_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 4, 8], [6, 4, 2]];
 
-  const loadImg = src => {
+  const optionalArt = [];
+  const loadImg = (src, defer = false) => {
     const im = new Image();
     im.decoding = 'async';
-    im.src = src;
+    if (defer) optionalArt.push(() => { im.src = src; });
+    else im.src = src;
     return im;
   };
-  const imgPlane = loadImg('/assets/circus/bonus-plane.webp');
-  const imgRocket = loadImg('/assets/circus/sky-rocket-v1.webp');
-  const imgUfo = loadImg('/assets/circus/sky-ufo-v1.webp');
+  const imgPlane = loadImg('/assets/circus/bonus-plane.webp', true);
+  const imgRocket = loadImg('/assets/circus/sky-rocket-v1.webp', true);
+  const imgUfo = loadImg('/assets/circus/sky-ufo-v1.webp', true);
   const imgCoin = loadImg('/assets/symbols/sym-coin.webp');
   const imgCloud = loadImg('/assets/circus/cloud-win/central.webp');
   const imgCloudLeft = loadImg('/assets/circus/cloud-win/left-center.webp');
-  const imgTony = loadImg('/assets/tony/body-v2.webp');
-  const imgRay = loadImg('/assets/ray/cameo-body-v1.webp');
-  const imgTucker = loadImg('/assets/tucker/cameo-body-v1.webp');
+  const imgTony = loadImg('/assets/tony/body-v2.webp', true);
+  const imgRay = loadImg('/assets/ray/cameo-body-v1.webp', true);
+  const imgTucker = loadImg('/assets/tucker/cameo-body-v1.webp', true);
   const imgFoliage = loadImg('/assets/circus/park-horizon-fg-v1.webp');
   const imgShrub = loadImg('/assets/circus/cameo-shrub.webp');
 
@@ -286,6 +289,9 @@ export function installCircusAaaFx(fc, stage) {
   // The preview picker calls this directly; no outcome, wager or wallet request.
   fc._parkShowSceneryCameo = kind => {
     if (!CAMEO_KINDS.includes(kind) || cameoBusy() || REDUCED() || !cameoImages[kind].naturalWidth) return false;
+    visitor = null;
+    puffs.length = 0;
+    nextVisitorIn = 6;
     beginCameo(kind); return true;
   };
   function polygon(ctx, points, w = 1, h = 1) {
@@ -326,7 +332,7 @@ export function installCircusAaaFx(fc, stage) {
     if (!forestCameo) {
       if (busy) { nextForestIn = Math.max(nextForestIn,18); return; }
       nextForestIn -= dt;
-      if (dt <= 0 || nextForestIn > 0) return;
+      if (dt <= 0 || visitor || nextForestIn > 0) return;
       beginCameo(CAMEO_KINDS[cameoIndex++ % CAMEO_KINDS.length]);
     }
     const c = forestCameo, bird=c.kind==='tucker', entry=bird?1.1:1.3, leave=bird?3.7:3.1, duration=leave+entry;
@@ -390,10 +396,10 @@ export function installCircusAaaFx(fc, stage) {
     }
 
     if (dt > 0) {
-      if (!visitor) {
+      if (!visitor && !forestCameo) {
         nextVisitorIn -= dt;
         if (nextVisitorIn <= 0) spawnVisitor();
-      } else {
+      } else if (visitor) {
         visitor.t += dt;
         visitor.x += visitor.vx * dt;
         visitor.y += visitor.vy * dt;
@@ -442,32 +448,44 @@ export function installCircusAaaFx(fc, stage) {
     }
   }
 
-  let skyLast = 0;
+  let skyLast = 0, skyFrame;
   function renderSky(now) {
     if (!stage.isConnected || REDUCED()) return;
     if (document.hidden || fc._paused) {
       skyLast = now;
-      requestAnimationFrame(renderSky);
+      skyFrame = requestAnimationFrame(renderSky);
       return;
     }
     if (now - skyLast < 48) {
-      requestAnimationFrame(renderSky);
+      skyFrame = requestAnimationFrame(renderSky);
       return;
     }
     const dt = Math.max(0, Math.min(0.08, (now - (skyLast || now)) / 1000));
     skyLast = now;
     drawSkyFrame(dt);
-    requestAnimationFrame(renderSky);
+    skyFrame = requestAnimationFrame(renderSky);
   }
-  if (!REDUCED()) {
-    requestAnimationFrame(renderSky);
-  } else {
-    const drawOnce = () => { if (stage.isConnected) drawSkyFrame(0); };
-    imgCloud.addEventListener('load', drawOnce, { once: true });
-    imgCloudLeft.addEventListener('load', drawOnce, { once: true });
-    imgShrub.addEventListener('load', drawOnce, { once: true });
-    drawOnce();
+  function updateMotion() {
+    cancelAnimationFrame(skyFrame);
+    if (!stage.isConnected) return;
+    if (!REDUCED()) {
+      skyLast = 0;
+      skyFrame = requestAnimationFrame(renderSky);
+      return;
+    }
+    forestCameo = visitor = null;
+    delete cameos.dataset.cameo;
+    puffs.length = 0;
+    drawSkyFrame(0);
   }
+  for (const image of [imgCloud,imgCloudLeft,imgShrub]) {
+    image.addEventListener('load', () => { if (REDUCED() && stage.isConnected) drawSkyFrame(0); }, {once:true});
+  }
+  motion?.addEventListener?.('change', updateMotion);
+  updateMotion();
+  requestAnimationFrame(() => setTimeout(() => {
+    if (stage.isConnected) optionalArt.forEach(load => load());
+  }, 0));
 
   // Foreground burst particles + expanding shockwave rings.
   const particles = [];

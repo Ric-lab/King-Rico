@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "t-revisao-geral-1512",
-      "title": "Priorizar melhorias da revisão geral do King Rico",
-      "status": "todo",
+      "title": "Testar abertura, aparições, contadores e roda-gigante",
+      "status": "preview",
       "category": "Ideias",
       "agent": "",
       "commit": "",
-      "demoUrl": "https://github.com/Ric-lab/King-Rico/blob/codex/penalty-clown-preview/docs/REVISAO-GERAL.md",
-      "notes": "Ver docs/REVISAO-GERAL.md. Começar pela transição v7 para v8, abertura no celular e legibilidade. Recomendações para triagem, sem alteração no jogo."
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Prévia → Abrir parque. Compra local 1.000, renda 1/min, teto 120. Avaliar visual e ritmo no aparelho. Regras 105/105 e recursos iniciais locais 15% menores."
     },
     {
       "id": "t-tony-peek-discreto",
@@ -126,12 +126,12 @@
     {
       "id": "t-rules-preexisting-v7-defense",
       "title": "Resolver falhas antigas de regras antes de promover v7 ao oficial",
-      "status": "todo",
+      "status": "done",
       "category": "Matemática & Economia",
       "agent": "Equipe",
       "commit": "",
       "demoUrl": "",
-      "notes": "08/12: suíte completa98/101. Defesa v7 reproduzida com regras originais f9e8ca7: excede1000 expressões. Também falharam spin Circus legado e entrada ticket do Bounce. RTP98 dedicado PASS (orçamento/débito/replay/forgery); não confundir com suíte completa PASS. Ver HANDOFF."
+      "notes": "15/12. Regras 105/105 no emulador com a correção já existente da main. Migração v7 para v8, apostas mistas e coleta concorrente passaram."
     },
     {
       "id": "p-reel-fit-all-states",

@@ -21,7 +21,7 @@ no seletor são testes locais; o servidor oficial rejeita `previewBalance`.
 
 ## Circus v7 (prévia, atualizado 08/12/2026) — 5 símbolos, direção da trinca e RTP 98%
 
-Histórico anterior da prévia (`slotVersion:7`, substituída pela v8 acima); `main` permanece em `slotVersion: 6` até promoção explícita do dono, e recibos `v1–v6` preservam seus termos originais.
+Histórico anterior da prévia (`slotVersion:7`, substituída pela v8 acima); `main` em 4deb0a6 usa a v7, e recibos `v1–v6` preservam seus termos originais.
 
 - **5 símbolos pagantes universais** (`PAYS_V7` / `WEIGHTS_V7` em `cloud/circus-profile.cjs`, IDs estáveis):
   - `10` (**Capa**): base `0,2` (peso `78`)

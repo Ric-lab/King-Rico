@@ -82,7 +82,8 @@ await build({entryPoints:['ui/park/index.js'],outfile:path.join(destination,'ui/
 await build({entryPoints:['ui/park/home.js'],outfile:path.join(destination,'ui/park/home.js'),bundle:true,format:'iife',target:'es2022',minify:true});
 // The DC loader has no CommonJS dependency resolver; bundle the preview's shared components.
 await build({entryPoints:['ui/bridge-game.js'],outfile:path.join(destination,'ui/bridge-game.js'),bundle:true,format:'cjs',target:'es2022',minify:true});
-await cp('assets',path.join(destination,'assets'),{recursive:true});
+await cp('assets',path.join(destination,'assets'),{recursive:true,
+  filter:src=>!['assets/king-rico/model-sheet','assets/symbols/drafts'].includes(path.relative(root,src).split(path.sep).join('/'))});
 await mkdir(path.join(destination,'games/race'),{recursive:true});
 await copyFile('games/race/style.css',path.join(destination,'games/race/style.css'));
 await build({entryPoints:['games/race/game.js'],outfile:path.join(destination,'games/race/game.js'),bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'three',external:true}));}}]});
@@ -131,7 +132,9 @@ for(const {file,game,title,archived} of routes) {
 <script defer src="/ui/app-shell.js"></script>`;
   const parkTags=['home','circus','clown','penalty','flying','fingo','bounce'].includes(game)?'<link rel="stylesheet" href="./ui/park/park.css"><link rel="stylesheet" href="./ui/park/daily-reward.css"><link rel="stylesheet" href="./ui/park/bigwin-flight.css"><script defer src="./ui/park/client.js"></script>':'';
   const cabinetTag=['home','circus'].includes(game)?'<link rel="stylesheet" href="./ui/park/cabinet.css">':'';
-  let html=source.replace(/<title>[^<]*<\/title>/g,'').replace('<head>','<head>\n'+appTags+'\n'+bannerTags+'\n'+tags.join('\n')+'\n'+cloudTags+'\n'+parkTags+'\n'+cabinetTag);
+  // support.js only transforms JSX/TSX imports. Plain JS routes need no compiler.
+  const routeTags=/\.[jt]sx\b/i.test(source)?tags:tags.filter(tag=>!tag.includes('/runtime/babel.js'));
+  let html=source.replace(/<title>[^<]*<\/title>/g,'').replace('<head>','<head>\n'+appTags+'\n'+bannerTags+'\n'+routeTags.join('\n')+'\n'+cloudTags+'\n'+parkTags+'\n'+cabinetTag);
   if(['home','circus'].includes(game))html=html.replace('<head>','<head>\n<script defer src="./runtime/fingo-layout.js"></script>');
   // The illustrated loading screen can paint while the large runtime downloads.
   // Deferred scripts retain their document order: React/Babel, cloud, then DC support.

@@ -8,7 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import sys
 
 TESTS = [
-    'preview_balance_browser.py', 'wheel_trio_browser.py',
+    'park_ride_browser.py', 'preview_balance_browser.py', 'wheel_trio_browser.py',
     'reel_fit_browser.py',
     'reel_motion_browser.py',
     'wheel_scene_browser.py',

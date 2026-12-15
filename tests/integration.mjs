@@ -1504,3 +1504,27 @@ test('v8 Rules reject singleton wheels, fake credits and removed controller',asy
  }
  await assert.rejects(c.call(request({action:'previewBalance',balanceUnits:100000})),{code:'king-rico/invalid-argument'});
 });
+
+test('Circus v7 to v8 preserves four stakes through reload and two tabs claiming the same wheel',async()=>{
+ const user='upgrade-'+randomUUID(),q=[];
+ const first=await client(user,user,{rng:()=>q.shift()??.99});
+ await first.call(request({action:'bootstrap'}));
+ for(const [version,bet] of [[7,10],[7,10],[8,25]]){
+  const sy=engine.slotSymbols(version),total=sy.reduce((a,s)=>a+s.w,0);
+  const grid=[11,0,2,6,8,10,2,6,version===7?11:0];
+  q.length=0;
+  q.push(.99,...grid.flatMap(s=>s===11?[0]:[.99,(sy.slice(0,s).reduce((a,x)=>a+x.w,0)+sy[s].w/2)/total]),.5,.1);
+  const r=await first.call(request({action:'spin',game:'circus',park:true,slotVersion:version,bet}));
+  if(version===7){assert.equal(r.outcome.res.peach.length,2);await new Promise(resolve=>setTimeout(resolve,750));continue;}
+  assert.deepEqual(r.player.peachBank,{count:0,units:0});
+  assert.equal(r.park.wheel.baseUnits,1300);
+  const tab=await client(user+'-reload',user);
+  const resumed=await tab.call(request({action:'bootstrap'}));
+  assert.equal(resumed.park.wheel.id,r.park.wheel.id);
+  const claim=()=>request({action:'parkBonus',wheelId:r.park.wheel.id});
+  const results=await Promise.allSettled([first.call(claim()),tab.call(claim())]);
+  const paid=results.find(x=>x.status==='fulfilled').value;
+  const final=await tab.call(request({action:'bootstrap'}));
+  assert.equal(final.player.balance,r.player.balance+paid.wheel.result.extraUnits/100);
+ }
+});

@@ -46,3 +46,5 @@ Cloud.royalComplete=(roundId,quit=false)=>{
  if(data.quit!==quit)return Promise.reject(Error('A conclusão anterior está sendo confirmada.'));
  sessionStorage.setItem(key,JSON.stringify(data));return call(data);
 };
+
+Cloud.previewRide=command=>call({action:'previewRide',command,requestId:id()});

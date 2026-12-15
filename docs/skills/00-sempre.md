@@ -9,7 +9,7 @@
 - Fonte oficial = GitHub `main`. Cópias de trabalho (projeto do Claude, VM do Codex) não valem até o commit.
 - Nunca mexer no que não foi pedido. Mudança pequena = só aquilo.
 - Antes de dizer "pronto": ver o resultado (print/teste). Sem ver, dizer "não conferi".
-- Catálogo desta versão: Circus (/circus = abertura), Penalty, Flying Clown, Bounce; Fingo só na rota direta. Clown guardado. Basquete/Bubble Plinko/Race Horse são cards Em breve. Arquivados: ver docs/ARQUIVADOS.md.
+- Catálogo em `site/routes.json`. Circus abre o jogo, Penalty tem acesso direto. Park, Flying Clown, Bounce e Fingo redirecionam para Circus. O experimento da roda-gigante fica no seletor da prévia.
 
 ## Lista de tarefas (Painel Web + JSON/MD)
 - Site compartilhado: **https://ric-lab.github.io/King-Rico/todo/** (3 colunas: **A Fazer**, **Na Prévia (Testar)**, **Feito**).

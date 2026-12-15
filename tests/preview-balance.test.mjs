@@ -17,3 +17,22 @@ test('preview balance cannot replace the wallet of an unfinished bonus',async()=
  await assert.rejects(model.run({action:'previewBalance',balanceUnits:100000,requestId:randomUUID()}),/Conclua/);
  assert.equal((await model.run({action:'state'})).player.balance,5000);
 });
+
+test('Preview ride survives offline, caps income and pays once',async()=>{
+ let now=Date.now();
+ const open=saved=>createPreview(saved,Math.random,()=>now);
+ let m=open(),start=await m.run({action:'state'});
+ const req=command=>({action:'previewRide',command,requestId:randomUUID()});
+ const buy=req('buy'),bought=await m.run(buy);
+ assert.equal(bought.player.balance,start.player.balance-1000);
+ assert.equal((await m.run(buy)).player.balance,bought.player.balance);
+ await assert.rejects(m.run(req('buy')));
+ now+=86400000;m=open(JSON.parse(JSON.stringify(m.exportState())));
+ const claim=req('collect'),r=await m.run(claim);
+ assert.equal(r.collected,120);
+ assert.equal(r.player.balance,bought.player.balance+120);
+ assert.equal((await m.run(claim)).player.balance,r.player.balance);
+ await assert.rejects(m.run(req('collect')));
+ now+=90000;assert.equal((await m.run(req('collect'))).collected,1);
+ now+=30000;assert.equal((await m.run(req('collect'))).collected,1);
+});

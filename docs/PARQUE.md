@@ -1,3 +1,9 @@
+## Experimento de 15/12 · somente prévia
+
+Em Configurações → Prévia → Abrir parque, a roda-gigante custa 1.000 moedas de teste. Rende uma por minuto completo, até 120. O relógio do dispositivo e a carteira local simulam o período fechado. Apagar os dados do site reinicia a compra. Preço, ritmo e capacidade provisórios ficam em `prototypes/circus-preview/ride.mjs`. Sem alteração no RTP. Antes de levar ao oficial, definir a emissão, usar tempo confiável e validar as operações na carteira persistente.
+
+As aparições automáticas aguardam o céu livre. O disparo manual tem prioridade. A troca de movimento reduzido limpa a cena e permite retomar sem recarregar.
+
 > **Tucker15/12 — ajuste atual:** máscara da asa inclui as pontas que sobravam junto ao bico. Pouso com acomodação, pequeno salto lateral, ajuste de asa e decolagem para cima,4,8s. Tony/Ray4,4s; mantém botões imediatos, frequência rara e recolhimento ao girar. Original do ataque intacto. Só prévia.
 
 > **Revisão15/12 após rejeição:** Tony com corpo-v2/colete vermelho e proporções equilibradas; entradas curtas laterais com pernas articuladas para Tony/Ray; Tucker pousa e recolhe asas. Plantas fixas com alfa dão apoio/oclusão natural no primeiro plano.3botões de teste imediato mantidos. A tentativa50d744c foi rejeitada/cancelada, não aprovada. Proposta atual continua para avaliação, só na prévia.

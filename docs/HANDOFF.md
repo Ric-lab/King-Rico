@@ -1,3 +1,9 @@
+## Aplicação da revisão geral · 15/12/2026
+
+Somente prévia. A suíte Firestore passou 105/105 incluindo v7 com quatro créditos de 10, v8 com o quinto de 25, base 13 e coleta concorrente após reabrir. O primeiro ensaio do novo teste disparou antes dos 700 ms permitidos. O teste agora respeita o intervalo. Nenhuma mudança nas regras ou pagamentos.
+
+Abertura local do Circus em Chromium 320 × 568 após presente diário caiu de 20.917.946 para 17.783.718 bytes descomprimidos sem carregar Babel em páginas JS. Pacote local de 190 para 173 MiB, mantendo as artes-fonte no Git. Sem medição de velocidade em aparelho físico. Testes de layout e parque locais passaram. Ver PARQUE.md para os limites da roda-gigante e parâmetros de teste. Penalty continua direto para compatibilidade.
+
 ## Revisão geral de 15/12/2026
 
 [Dez recomendações priorizadas](REVISAO-GERAL.md) com medições locais e critérios de verificação. Painel t-revisao-geral-1512. Apenas documentação. Nenhuma promoção ou alteração no jogo.
