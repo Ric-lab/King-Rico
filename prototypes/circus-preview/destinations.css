@@ -1,22 +1,27 @@
-.park-circus-stage .park-key-count{top:660px!important}
-.park-circus-stage .park-key-count-shield{left:25px!important}
-.park-circus-stage .park-key-count-wheel{left:360px!important}
-.park-circus-stage .park-bet-step{top:738px!important}
-.rico-dock{position:absolute;top:865px;left:0;width:453px;height:73px;z-index:59}
-.park-circus-stage:has([data-overlay]) .rico-dock,body:has(.park-wheel-scene,.park-hoist-rig) .rico-dock{visibility:hidden}
-.rico-nav{position:relative;display:flex;justify-content:space-between;width:453px;height:73px;box-sizing:border-box;padding:0 23px;isolation:isolate}
-.rico-nav button{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:end;width:119px;height:100%;padding:0;border:none;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.kr-hud-row .rico-park-entry{left:7.667px!important;right:auto!important;pointer-events:auto}
+.rico-park-entry svg{width:48px;height:46px;position:absolute;left:9px;top:5px;filter:drop-shadow(0 2px 1px #391247)}
+.rico-park-entry:active{translate:0 2px}
+.park-circus-stage:has([data-overlay]) .rico-park-entry,body:has(.park-wheel-scene,.park-hoist-rig) .rico-park-entry{visibility:hidden}
+.rico-nav{position:relative;display:flex;justify-content:space-between;width:min(100%,453px);height:73px;box-sizing:border-box;padding:0 6px;isolation:isolate}
+.rico-nav button{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:end;width:33.33%;height:100%;padding:0;border:none;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .rico-nav button:active{translate:0 3px}
 .rico-nav button:focus-visible{outline:3px solid white;border-radius:20px}
 .rico-nav :is(svg,img){position:absolute;width:56px;height:54px;bottom:19px;object-fit:contain;filter:drop-shadow(0 3px 2px #342010a6)}
 .rico-nav img{width:76px;height:62px;bottom:17px}
-.rico-nav span{position:relative;font:800 21px/25px 'Baloo 2',system-ui,sans-serif;color:white;letter-spacing:.2px;text-shadow:0 2px #361749;min-width:96px;padding:0 6px;box-sizing:border-box;border-radius:18px;background:linear-gradient(#9149cc,#54218b);box-shadow:0 3px #371559,0 5px 6px #28260680,inset 0 1px 2px #edbfff; border:2px solid #f8bc39}
-.rico-nav [aria-current] span{min-width:115px;color:#662708;text-shadow:0 1px #fff9b2;background:linear-gradient(#fffbc9,#ffcf45 60%,#f49c16);border-color:#ffe781;box-shadow:0 3px #a04b0a,0 5px 6px #3b250a99}
+.rico-nav span{position:relative;font:800 19px/25px 'Baloo 2',system-ui,sans-serif;color:white;letter-spacing:.2px;text-shadow:0 2px #361749;min-width:96px;padding:0 6px;box-sizing:border-box;border-radius:18px;background:linear-gradient(#9149cc,#54218b);box-shadow:0 3px #371559,0 5px 6px #28260680,inset 0 1px 2px #edbfff; border:2px solid #f8bc39}
+.rico-nav [aria-current] span{min-width:96px;color:#662708;text-shadow:0 1px #fff9b2;background:linear-gradient(#fffbc9,#ffcf45 60%,#f49c16);border-color:#ffe781;box-shadow:0 3px #a04b0a,0 5px 6px #3b250a99}
 .rico-nav [aria-current]::before{content:'';position:absolute;inset:0 -10px;background:radial-gradient(ellipse,#fff69c 4%,#ffdf40aa 38%,transparent 70%)}
-.rico-nav .ready::after{content:'';position:absolute;top:1px;right:21px;width:14px;height:14px;background:radial-gradient(circle at 35% 24%,#ff969a,#fb2143 48%,#ac0421);border:2px solid #ffe37b;border-radius:50%}
+.rico-park-entry.ready::after,.rico-nav .ready::after{content:'';position:absolute;top:1px;right:21px;width:14px;height:14px;background:radial-gradient(circle at 35% 24%,#ff969a,#fb2143 48%,#ac0421);border:2px solid #ffe37b;border-radius:50%}
 .rico-destination{position:fixed;inset:0;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;overflow:hidden;color:white;background:linear-gradient(#4815751a,#33034c45),url('/assets/scenes/circus-park-lawn-v1.webp') center/cover #3ca0d9}
-.rico-destination .rico-nav{position:absolute;top:var(--dock-y);left:50%;margin-left:-226.5px;transform:scale(var(--dock-scale));transform-origin:top center}
-.rico-content{height:var(--dock-y);box-sizing:border-box;overflow:auto;display:flex;padding:max(12px,env(safe-area-inset-top)) 8px 15px}
+.rico-park-entry.ready::after{right:1px}
+.rico-destination[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;padding:env(safe-area-inset-top) 0 max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
+.rico-destination header{position:relative;width:min(100%,460px);text-align:center;padding-top:10px;font:800 32px/48px 'Baloo 2',sans-serif;text-shadow:0 3px 0 #3c1369}
+.rico-destination header button{position:absolute;left:14px;top:10px;width:46px;height:46px;color:#672c08;background:linear-gradient(#fffcdb,#ffb123);border:3px solid #ffcf53;border-radius:50%;font:800 38px/32px sans-serif;box-shadow:0 3px #893e0e;cursor:pointer}
+.rico-content{width:100%;box-sizing:border-box;overflow:auto;display:flex;padding:12px 0 18px}
+.rico-content #rico-ride svg{max-height:clamp(120px,100dvh - 405px,310px)}
+.rico-content #rico-ride p{margin:8px 12px}
+.rico-foundry img{display:block;margin:0 auto 12px;width:100px}
+.rico-foundry button{font:inherit;color:#472051;background:linear-gradient(#fff7a5,#ffb62b);border:2px solid #ffde71;border-radius:24px;padding:10px 22px;margin-top:12px;cursor:pointer}
 .rico-content #rico-ride,.rico-foundry{margin:auto;flex-shrink:0;max-height:none;box-sizing:border-box;padding-bottom:18px}
 .rico-foundry{width:min(90vw,380px);text-align:center;border-radius:28px;background:linear-gradient(#842ec6,#46167b);border:4px solid #ffce51;box-shadow:0 14px 45px #14062a88;font:700 18px/1.25 'Baloo 2',sans-serif}
 .rico-foundry svg{display:block;width:min(45vw,32dvh);margin:12px auto 20px;filter:drop-shadow(0 6px 4px #24083488)}

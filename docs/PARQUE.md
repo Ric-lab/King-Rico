@@ -1,6 +1,6 @@
-## Navegação inferior da prévia
+## Acesso ao Park na prévia
 
-Factory, King Rico e Park compartilham a barra no gramado. A área atual fica dourada. O escudo está acima do − e a roleta acima do +. O seletor mantém o antigo acesso de teste à roda-gigante. A Factory é uma apresentação do fluxo previsto. Compra da roda e coleta ainda usam as moedas de teste do protótipo, sem ferro. Arquivos em `prototypes/circus-preview/destinations.*`. A prévia preserva o palco montado ao navegar. Testes de posição e de retorno em `tests/park_ride_browser.py`.
+King Rico abre na slot. O balão Park fica à esquerda, espelhado ao +1.000. Escudo e roleta ficam abaixo de − e +. Dentro do Park, Factory apresenta a futura produção de ferro, Coletar abre a roda-gigante com moedas de teste e Jogar abre Bubble Rico livre, sem alterar o saldo. A seta retorna à mesma partida. Arquivos em `prototypes/circus-preview/destinations.*` e `ui/park/bubble.js`. Teste em `tests/park_ride_browser.py`.
 
 ## Nuvens alternadas na prévia
 

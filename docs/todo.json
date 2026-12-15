@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "t-nav-factory-park",
-      "title": "Avaliar menu Factory, King Rico e Park",
+      "title": "Balão Park espelhado ao +1.000 na prévia",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Contadores acima das teclas. Factory em apresentação, Park com a roda de teste. Verificar navegação e proporções no aparelho."
+      "notes": "King Rico sem barra inferior. Dentro do Park ficam Factory em construção, coleta da roda-gigante e Bubble Rico livre."
     },
     {
       "id": "t-revisao-geral-1512",

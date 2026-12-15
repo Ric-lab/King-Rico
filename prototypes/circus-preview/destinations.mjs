@@ -1,3 +1,4 @@
+import {openBubble} from '../../ui/park/bubble.js';
 import {openRide,rideIncome} from './ride.mjs';
 
 const factory=`<svg aria-hidden="true" viewBox="0 0 100 92">
@@ -40,60 +41,80 @@ const park=`<svg aria-hidden="true" viewBox="0 0 100 92">
  <rect x="15" y="80" width="70" height="9" rx="4" fill="#ffbb21" stroke="#9c4930" stroke-width="3"/></svg>`;
 
 export function installDestinations(stage,fc,cloud){
- const nav=document.createElement('nav');
- nav.className='rico-nav';
- nav.setAttribute('aria-label','Áreas do jogo');
- nav.innerHTML=[['factory','Factory',factory],['slot','King Rico','<img alt="" src="/assets/symbols/sym-crown-lossless.webp">'],['park','Park',park]]
-  .map(([id,label,art])=>`<button type="button" data-area="${id}">${art}<span>${label}</span></button>`).join('');
- const dock=document.createElement('div');
- dock.className='rico-dock';
- stage.append(dock);
- dock.append(nav);
+ const entry=document.createElement('button');
+ entry.type='button';
+ entry.className='rico-park-entry';
+ entry.setAttribute('aria-label','Abrir Park');
+ entry.innerHTML=`<i class="kr-ad-disc"></i>${park}<span class="kr-ad-pill"><b>Park</b></span>`;
+ stage.querySelector('.kr-hud-row').append(entry);
  const dialog=document.createElement('dialog');
  dialog.className='rico-destination';
- const content=document.createElement('div');
- content.className='rico-content';
- dialog.append(content);
+ dialog.setAttribute('aria-label','Park');
+ dialog.innerHTML=`<header><button type="button" aria-label="Voltar ao King Rico">‹</button>Park</header>
+ <div class="rico-content"></div>
+ <nav class="rico-nav" aria-label="Atividades do parque">
+ <button data-area="factory">${factory}<span>Factory</span></button>
+ <button data-area="park">${park.replaceAll('fair-','inside-fair-')}<span>Coletar</span></button>
+ <button data-area="play"><img alt="" src="/assets/symbols/sym-gem.png"><span>Jogar</span></button>
+ </nav>`;
  document.body.append(dialog);
- const tab=id=>nav.querySelector('[data-area="'+id+'"]');
- let current='slot',dispose;
- function mark(id){
-  tab(current).removeAttribute('aria-current');
-  current=id;tab(id).setAttribute('aria-current','page');
-  updateIncome();
- }
- function fit(){
-  const box=dock.getBoundingClientRect();
-  dialog.style.setProperty('--dock-y',box.y+'px');
-  dialog.style.setProperty('--dock-scale',box.width/453);
- }
- function go(id){
-  if(id===current)return;
-  if(current==='slot'&&(fc.cloudBusy()||fc.state.auto||fc.state.menu||fc.state.pays||
-    fc.state.balPending||fc._parkCollecting||cloud.dailyRewardActive||cloud.park?.wheel))return;
-  dispose?.();dispose=null;content.replaceChildren();
-  if(id==='slot'){
-   dock.append(nav);dialog.close();
-  }else{
-   if(!dialog.open){fit();dialog.append(nav);dialog.showModal();}
-   dialog.setAttribute('aria-label',id==='factory'?'Factory':'Park');
-   if(id==='factory'){
-    content.innerHTML=`<section class="rico-foundry"><h2>Factory</h2>${factory.replaceAll('forge-','large-forge-')}<strong>Em construção</strong><p>Aqui você vai transformar moedas em barras de ferro para construir o Park.</p></section>`;
-   }else dispose=openRide(cloud,content);
-   content.scrollTop=0;
-  }
-  mark(id);
-  tab(id).focus({preventScroll:true});
- }
- dialog.oncancel=e=>{e.preventDefault();go('slot');};
- nav.onclick=e=>{const b=e.target.closest('[data-area]');if(b)go(b.dataset.area);};
- new MutationObserver(()=>{if(dialog.open)fit();}).observe(stage,{attributes:true,attributeFilter:['style']});
+ const content=dialog.querySelector('.rico-content'),nav=dialog.querySelector('nav');
+ let dispose,playing=false;
  function updateIncome(){
   const ride=cloud.park?.ferris;
-  tab('park').classList.toggle('ready',!!ride&&rideIncome(ride,Date.now())>0);
+  const ready=!!ride&&rideIncome(ride,Date.now())>0;
+  entry.classList.toggle('ready',ready);
+  nav.querySelector('[data-area="park"]').classList.toggle('ready',ready);
  }
- mark('slot');
- const timer=setInterval(()=>{if(!stage.isConnected){clearInterval(timer);dispose?.();dialog.remove();return;}
+ function go(id){
+  if(playing)return;
+  dispose?.();dispose=null;content.replaceChildren();
+  for(const tab of nav.children){
+   if(tab.dataset.area===id)tab.setAttribute('aria-current','page');
+   else tab.removeAttribute('aria-current');
+  }
+  if(id==='park')dispose=openRide(cloud,content);
+  else if(id==='factory'){
+   content.innerHTML=`<section class="rico-foundry"><h2>Factory</h2>${factory.replaceAll('forge-','large-forge-')}<strong>Em construção</strong><p>Aqui você vai transformar moedas em barras de ferro para construir o Park.</p></section>`;
+  }else{
+   content.innerHTML=`<section class="rico-foundry"><h2>Bubble Rico</h2>
+    <img src="/assets/symbols/sym-gem.png" alt=""><strong>Jogo livre</strong>
+    <p>Junte 3 bolhas iguais e encha a barra em 12 tiros. Sem custo ou prêmio em moedas.</p>
+    <button type="button">Jogar agora</button></section>`;
+   const start=content.querySelector('button');
+   start.onclick=async()=>{
+    if(playing)return;
+    playing=true;start.disabled=true;
+    content.inert=nav.inert=dialog.querySelector('header').inert=true;
+    try{await openBubble(fc,{practiceHost:dialog});}
+    finally{
+     content.inert=nav.inert=dialog.querySelector('header').inert=false;
+     playing=false;start.disabled=false;start.focus({preventScroll:true});
+    }
+   };
+  }
+  content.scrollTop=0;
+  updateIncome();
+ }
+ entry.onclick=()=>{
+  if(fc.cloudBusy()||fc.state.auto||fc.state.menu||fc.state.pays||fc.state.balPending||
+    fc._parkCollecting||cloud.dailyRewardActive||cloud.park?.wheel||fc._royalPlaying)return;
+  go('park');dialog.showModal();
+ };
+ dialog.querySelector('header button').onclick=()=>dialog.close();
+ dialog.oncancel=e=>{
+  if(!playing)return;
+  e.preventDefault();
+  dialog.querySelector('#kr-controller-game [aria-label="Fechar e voltar"]')?.click();
+ };
+ dialog.onclose=()=>{dispose?.();dispose=null;content.replaceChildren();updateIncome();};
+ nav.onclick=e=>{
+  const tab=e.target.closest('[data-area]');
+  if(tab&&!tab.hasAttribute('aria-current'))go(tab.dataset.area);
+ };
+ updateIncome();
+ const timer=setInterval(()=>{
+  if(!stage.isConnected){clearInterval(timer);dispose?.();dialog.remove();return;}
   updateIncome();
  },10000);
 }

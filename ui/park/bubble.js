@@ -9,7 +9,8 @@ const COLORS=[
  {id:'tiger',c:'#ff7a3a',d:'#c0341a',src:'/assets/tony/head.webp',w:.55}];
 const TIGER=4,COLS=8,ROWS=15,START_ROWS=7;
 
-export function openBubble(fc,{round=window.KingRicoPark?.state?.royal}={}){return new Promise(done=>{
+export function openBubble(fc,{practiceHost,round=window.KingRicoPark?.state?.royal}={}){return new Promise(done=>{
+ if(practiceHost)round={moves:12};
  if(!round){done({won:false});return;}
  const rnd=Math.random,win=round.won,moves=round.moves,endAt=round.endAt;
  const snd=(f,d=.18,v=.06,w=0)=>{try{fc.bell?.(f,d,v,w);}catch{}},vib=p=>{try{navigator.vibrate?.(p);}catch{}};
@@ -35,11 +36,11 @@ export function openBubble(fc,{round=window.KingRicoPark?.state?.royal}={}){retu
  @keyframes bbIn{from{opacity:0;transform:scale(.9)}}
  #kr-controller-game .tr-end b{font-family:'Rammetto One','Baloo 2',sans-serif;font-size:34px;color:#ffb21a;text-shadow:0 3px 0 #8a4a05}
  #kr-controller-game .tr-end button{padding:14px 56px;border:0;border-radius:999px;font:800 26px/1 'Baloo 2',sans-serif;color:#fff;background:linear-gradient(180deg,#6cf096,#2ec962 60%,#22a650);box-shadow:0 5px 0 #147a36;cursor:pointer}
- </style><div class="tr-top"><div class="tr-moves"><b>${moves}</b><small>TIROS</small></div><div class="tr-bar"><div class="tr-fill"></div></div><div class="tr-goal"><b style="position:absolute;bottom:-8px;right:-8px;border-radius:10px;padding:1px 7px;background:#6829a8;color:#fff;border:2px solid #ffd257;font-size:18px">10×</b></div></div><div class="bb-board" aria-busy="false"><canvas></canvas><i class="bb-hand"></i></div>`;
- document.body.append(o);
+ </style><div class="tr-top"><div class="tr-moves"><b>${moves}</b><small>TIROS</small></div><div class="tr-bar"><div class="tr-fill"></div></div><div class="tr-goal"><b style="position:absolute;bottom:-8px;right:-8px;border-radius:10px;padding:1px 7px;background:#6829a8;color:#fff;border:2px solid #ffd257;font-size:18px">${practiceHost?'★':'10×'}</b></div></div><div class="bb-board" aria-busy="false"><canvas></canvas><i class="bb-hand"></i></div>`;
+ (practiceHost||document.body).append(o);
  let over=false;
  {const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Fechar e voltar');x.textContent='✕';x.style.cssText="position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:50;width:46px;height:46px;border-radius:50%;border:0;font:800 22px/1 'Baloo 2',sans-serif;color:#fff;background:rgba(40,8,60,.8);box-shadow:0 0 0 2.5px #ffd257,0 4px 8px #0006;cursor:pointer";
-  x.onclick=async()=>{if(!o.isConnected||over)return;over=true;x.disabled=true;try{await window.KingRicoCloud.royalComplete(round.id,true);stop();o.remove();done({won:false,quit:true});}catch(e){over=false;x.disabled=false;window.KingRicoCloud.error(e);}};o.append(x);}
+  x.onclick=async()=>{if(!o.isConnected||over)return;over=true;x.disabled=true;try{if(!practiceHost)await window.KingRicoCloud.royalComplete(round.id,true);stop();o.remove();done({won:false,quit:true});}catch(e){over=false;x.disabled=false;window.KingRicoCloud.error(e);}};o.append(x);}
  const board=o.querySelector('.bb-board'),cv=board.querySelector('canvas'),ctx=cv.getContext('2d'),fillEl=o.querySelector('.tr-fill'),movesEl=o.querySelector('.tr-moves b');
  let W=0,H=0,d=0,r=0,h=0,SX=0,SY=0;
  const fit=()=>{const b=board.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);W=b.width;H=b.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);d=W/8.5;r=d/2;h=d*.866;SX=W/2;SY=H-d*1.05;};
@@ -96,22 +97,28 @@ export function openBubble(fc,{round=window.KingRicoPark?.state?.royal}={}){retu
   used++;movesEl.textContent=String(moves-used);
   if(tiger){setBar(bar-9);fillEl.classList.add('is-hurt');snd(196,.3,.08);vib([50,40,50]);await wait(420);fillEl.classList.remove('is-hurt');}
   await wait(popped?520:220);
-  const units=popped?1+(popped-3)*.25+dropped*.5:0;if(!tiger)setBar(Math.min(win?100:94,Math.max(plan(used),bar+6*Math.max(0,units-1))));
+  const units=popped?1+(popped-3)*.25+dropped*.5:0;if(!tiger){
+   if(practiceHost)setBar(Math.min(100,bar+4*(popped+2*dropped)));
+   else setBar(Math.min(win?100:94,Math.max(plan(used),bar+6*Math.max(0,units-1))));
+  }
   // Pouca bolha na tela: entram 2 linhas novas no topo (mantém o desafio sem acabar o tabuleiro).
   let count=0,low=0;for(let a=0;a<ROWS;a++)for(let b=0;b<COLS;b++)if(g[a][b]>=0){count++;low=Math.max(low,a);}
   if(count<14&&low<ROWS-3){for(let a=ROWS-1;a>=2;a--)g[a]=g[a-2];g[0]=Array(COLS).fill(-1);g[1]=Array(COLS).fill(-1);for(let a=0;a<2;a++)for(let b=0;b<COLS;b++)g[a][b]=pickColor();snd(660,.1,.04);}
   cur=next;next=pickColor(present());
   busy=false;board.setAttribute('aria-busy','false');if(bar>=100)return finish(true);if(used>=moves)return finish(false);};
  const finish=async won=>{over=true;await wait(350);const end=document.createElement('div');end.className='tr-end';
-  let result;
-  try{result=await window.KingRicoCloud.royalComplete(round.id,false);}catch(e){
-   end.innerHTML='<b>CONFIRMAR PRÊMIO</b><button type="button">TENTAR NOVAMENTE</button>';board.append(end);
-   end.querySelector('button').onclick=()=>{end.remove();finish(won);};window.KingRicoCloud.error(e);return;}
-  won=result.royal.won;
-  let prize='';if(won){const coins=result.royal.winUnits/100;
-   prize=`<img src="/assets/symbols/sym-coin.webp" alt="" style="width:96px;height:96px;object-fit:contain"><span style="font-size:28px;font-weight:800;color:#8a4a05">+${coins.toLocaleString('pt-BR',{maximumFractionDigits:2})} MOEDAS</span>`;
-   try{fc.sfxWin?.(true);}catch{}vib([40,40,90]);}
-  else{snd(330,.4,.07);snd(262,.5,.07,.18);vib([60,60,60]);}
+  let prize='';
+  if(!practiceHost){
+   let result;
+   try{result=await window.KingRicoCloud.royalComplete(round.id,false);}catch(e){
+    end.innerHTML='<b>CONFIRMAR PRÊMIO</b><button type="button">TENTAR NOVAMENTE</button>';board.append(end);
+    end.querySelector('button').onclick=()=>{end.remove();finish(won);};window.KingRicoCloud.error(e);return;}
+   won=result.royal.won;
+   if(won){const coins=result.royal.winUnits/100;
+    prize=`<img src="/assets/symbols/sym-coin.webp" alt="" style="width:96px;height:96px;object-fit:contain"><span style="font-size:28px;font-weight:800;color:#8a4a05">+${coins.toLocaleString('pt-BR',{maximumFractionDigits:2})} MOEDAS</span>`;
+    try{fc.sfxWin?.(true);}catch{}vib([40,40,90]);}
+   else{snd(330,.4,.07);snd(262,.5,.07,.18);vib([60,60,60]);}
+  }
   end.innerHTML=`<b>${won?'VOCÊ CONSEGUIU!':'QUASE!'}</b>${prize}<button type="button">OK</button>`;board.append(end);
   end.querySelector('button').onclick=()=>{try{fc.sfxClick?.();}catch{}stop();o.remove();done({won});};};
  const angleAt=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;if(y>SY-r*.5)return null;const a=Math.atan2(SY-y,x-SX);return Math.max(.2,Math.min(Math.PI-.2,a));};

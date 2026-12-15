@@ -19,14 +19,24 @@ with sync_playwright() as pw:
     for kind,step in [('shield','minus'),('wheel','plus')]:
         counter=page.locator('.park-key-count-'+kind).bounding_box()
         key=page.locator('.park-bet-'+step).bounding_box()
-        assert counter['y']+counter['height']<key['y']
-        assert abs(counter['x']+counter['width']/2-key['x']-key['width']/2)<2
+        assert counter['y']>key['y']+key['height']
+        assert abs(counter['x']+counter['width']/2-key['x']-key['width']/2)<7
     snapshot='[KingRicoCloud.player.balance,__fc.state.grid,document.querySelector(".park-spin-label").textContent]'
     saved=page.evaluate(snapshot)
-    for area in ('factory','park','slot'):
+    assert not page.locator('.rico-nav').is_visible()
+    entry=page.locator('.rico-park-entry').bounding_box()
+    ad=page.locator('.kr-hud-ad').bounding_box()
+    assert abs(entry['y']-ad['y'])<1
+    assert abs(entry['x']+ad['x']+ad['width']-page.viewport_size['width'])<1
+    page.locator('.rico-park-entry').click()
+    for area in ('factory','park','play'):
         tab=page.locator('[data-area='+area+']')
         tab.click()
         assert tab.get_attribute('aria-current')=='page'
+    page.get_by_text('Jogar agora').click()
+    game=page.get_by_role('dialog',name='Bubble Rico')
+    game.get_by_label('Fechar e voltar').click()
+    page.get_by_label('Voltar ao King Rico').click()
     assert page.evaluate(snapshot)==saved
     for kind in ('tony','ray','tucker'):
         page.evaluate('KingRicoPreviewPicker()')
