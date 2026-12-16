@@ -130,6 +130,32 @@ finish('Ore');
 box(purple,0,0,0,1.56,.12,1.41,.055);
 for(let i=-3;i<=3;i++)box(green,0,.078,i*.188,1.46,.135,.176,.049);
 finish('Spring');
+const plum=mat(0x6821ce),teal=mat(0x02b6d9);
+box(plum,0,0,0,1.87,.152,1.87,.075);
+disk(teal,0,.12,0,.854,.14);
+disk(porcelain,0,.201,0,.69,.035);
+disk(purple,0,.226,0,.62,.041);
+for(let i=0;i<6;i++){
+ const a=i*Math.PI/3;
+ disk(gold,.716*Math.cos(a),.22,.716*Math.sin(a),.09,.08);
+}
+finish('Carousel');
+for(let i=0;i<6;i++){
+ const a=i*Math.PI/3;
+ add(new RoundedBoxGeometry(.61,.24,.088,1,.04),orange,.41*Math.cos(a),0,.41*Math.sin(a),0,-a);
+}
+disk(gold,0,0,0,.204,.31);
+disk(porcelain,0,.15,0,.127,.062);
+finish('Rotor');
+box(plum,0,0,0,1.93,3.26,.133,.066);
+box(purple,0,0,.072,1.78,3.07,.051,.025);
+for(const side of [-1,1])box(teal,side*.915,0,.115,.096,3.24,.18,.046);
+for(let r=0;r<5;r++)for(let i=0;i<3+(r%2);i++){
+ const x=(i-1-(r%2)*.5)*.446;
+ disk(r%2?gold:orange,x,1.18-r*.572,.245,.098,.3,'z');
+ disk(lamp,x,1.18-r*.572,.396,.059,.013,'z');
+}
+finish('Plinko');
 for(const [name,color] of [['Entry',gold],['Exit',water]]){
  add(new T.TorusGeometry(.53,.072,8,28),color,0,0,0);
  for(let i=0;i<6;i++){

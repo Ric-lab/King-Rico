@@ -60,3 +60,13 @@ test('Factory pushes rows, persists upgrades and spends iron once',async()=>{
  assert.equal(result.park.forge.iron,2);
  await assert.rejects(m.run(build()));
 });
+
+test('Factory stages follow lifetime production even after iron is spent',async()=>{
+ const {stageOf}=await import('../prototypes/circus-preview/forge.mjs');
+ for(const [index,total] of [0,30,90,180,300,450].entries()){
+  assert.equal(stageOf({total,iron:0}),index+1);
+  if(index)assert.equal(stageOf({total:total-1,iron:500}),index);
+ }
+ assert.equal(stageOf({iron:0}),1);
+ assert.equal(stageOf({total:1000}),6);
+});

@@ -2,7 +2,19 @@ export const COSTS=[100,250,500,1000,2000];
 export const IRON_PRICE=30;
 export const freshForge=()=>({iron:0,power:0,speed:0,rows:[0,0,0],turn:0,total:0});
 export const cycleMs=f=>1900-240*f.speed;
-export const stageOf=f=>f.total>=90?3:f.total>=30?2:1;
+export const stages=[
+ {name:'Triturador',start:0},
+ {name:'Salto duplo',start:30},
+ {name:'Portais',start:90},
+ {name:'Cascata',start:180},
+ {name:'Carrossel',start:300},
+ {name:'Resfriamento',start:450}
+];
+export function stageOf(f){
+ let phase=1;
+ while(phase<stages.length&&(f.total??0)>=stages[phase].start)phase++;
+ return phase;
+}
 export const autoLane=f=>1<<[2,0,4,1,3][f.turn%5];
 export const count=bits=>bits.toString(2).replaceAll('0','').length;
 

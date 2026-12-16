@@ -5,16 +5,24 @@ import {stageOf} from './forge.mjs';
 
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-const kitUrl=new URL('./forge-kit.glb?v=3',import.meta.url);
+const kitUrl=new URL('./forge-kit.glb?v=4',import.meta.url);
 export async function createWorkshop(host,signal){
  const {scene:kit}=await new GLTFLoader().loadAsync(kitUrl.href);
  if(signal.aborted)return;
- // Orthographic light study. Bake the warm/cool split into the enamel,
- // while the metal parts reflect the surrounding room.
+ // Display-space enamel colors. Keep the work surface darker than the silver.
+ const palettes=[
+  [0x8543db,0x401b89,0x6431bd],
+  [0x2686ee,0x1546aa,0x185acd],
+  [0xe43964,0x941449,0xbb204c],
+  [0x4a60df,0x27278e,0x3738ad],
+  [0xa53ede,0x591795,0x7920b0],
+  [0x138eae,0x0b436e,0x07638f]
+ ];
+ const colors={face:{value:new T.Color()},side:{value:new T.Color()},surface:{value:new T.Color()}};
  // Reuse Three's directional shadow lookup on the painted, sRGB surfaces.
  function painted(fragment){
   return new T.ShaderMaterial({
-   lights:true,uniforms:T.UniformsUtils.clone(T.UniformsLib.lights),
+   lights:true,uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...colors},
    vertexShader:`
     #include <common>
     #include <shadowmap_pars_vertex>
@@ -28,6 +36,7 @@ export async function createWorkshop(host,signal){
     }`,
    fragmentShader:`
     #include <common>
+    uniform vec3 face,side,surface;
     #include <bsdfs>
     #include <lights_pars_begin>
     #include <shadowmap_pars_fragment>
@@ -42,18 +51,18 @@ export async function createWorkshop(host,signal){
   });
  }
  const enamel=painted(`
-   vec3 c=mix(vec3(.783,.62,.558),vec3(.941,.732,.591),smoothstep(.0,.97,N.z));
+   vec3 c=mix(side,face,smoothstep(.0,.97,N.z));
    float rim=pow(1.-clamp(abs(dot(N,normalize(vec3(.44,.61,.66)))),0.,1.),3.);
-   c+=.21*rim+.09*max(N.y,0.);
+   c+=.17*rim+.08*max(N.y,0.)+.073*local.y;
    float ao=smoothstep(0.,2.9,p.y);
    c*=mix(vec3(.78,.7,.77),vec3(1.),ao);
-   c-=.029*(1.-smoothstep(.0,.023,fract(p.y*.84)));
+
    c+=.095*max(N.z,0.)*exp(-16.*abs(abs(local.x)-1.));
    c+=.062*max(N.x,0.)*exp(-16.*abs(abs(local.z)-1.));
    c-=.047*(1.-smoothstep(0.,.33,local.y));
  `);
  const worktop=painted(`
-   vec3 c=mix(vec3(.882,.84,1.),vec3(.727,.69,.931),.51+.13*local.x-.31*local.z);
+   vec3 c=mix(surface+.13,surface-.045,.51+.13*local.x-.31*local.z);
  `);
  // Broad light cards reflected in the bevels, with a moving glint on the top.
  const silver=new T.ShaderMaterial({
@@ -118,10 +127,10 @@ export async function createWorkshop(host,signal){
    float grid=smoothstep(.484,.50,max(d.x,d.y));
    float front=dot(v,vec2(.55,-.835));
    float ao=smoothstep(0.,2.,length(max(abs(v-vec2(3.,0.))-vec2(3.,2.),0.)));
-   vec3 tint=mix(vec3(.13,.105,.27),vec3(.455,.47,.654),ao);
+   vec3 tint=mix(vec3(.13,.105,.27),vec3(.389,.264,.57),ao);
    float track=abs(v.y+3.19);
    tint*=.67+.33*smoothstep(.67,1.23,track);
-   gl_FragColor=vec4(tint-grid*.065,smoothstep(-3.2,.4,front));
+   gl_FragColor=vec4(tint-grid*.065,smoothstep(.7,3.95,front));
   }`
  }));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.03;scene.add(floor);
@@ -136,34 +145,37 @@ export async function createWorkshop(host,signal){
   const m=new T.Mesh(shadowGeometry,shadowMaterial);
   m.rotation.x=-Math.PI/2;m.position.set(x,y+.012,z);m.scale.set(w,d,1);scene.add(m);return m;
  }
- // Two-metre bays. The feed, crusher, kiln and quench run clockwise.
+ // Keep the first and last bays fixed while switching the equipment between them.
+ const bays=[];
  const top=7.15,mid=5.48,kiln=3.58,bath=2.02;
  for(const [x,z,h] of [[1,-1,top],[1,1,mid],[3,-1,4.5],[3,1,kiln],[5,0,bath]]){
   const tower=put('Tower',x,0,z);
   const deck=put('Deck',x,h,z);
   tower.scale.y=h-.12;
-  if(x===5)tower.scale.z=deck.scale.z=2;
+  bays.push({tower,deck});
  }
  put('Tray',1,top,-1);
  const outlet=put('Outlet',1,9.37,-1.63);
  const rams=[.39,1,1.61].map(x=>put('Push',x,top,-1.56));
- put('Crusher',1,mid,1);
+ const crusher=put('Crusher',1,mid,1);
  const rolls=[1.33,1.7].map(x=>put('Roll',x,mid+.355,1));
  put('Kiln',3,kiln,1);
  const flame=Array.from({length:9},(_,i)=>{
   const m=new T.Mesh(new T.ConeGeometry(.089,.29,6),new T.MeshBasicMaterial({color:i%2?0xffc200:0xff7400}));
   m.position.set(3.949,kiln+.26,.49+i*.128);scene.add(m);return m;
  });
- put('Pump',5,bath,-1.37);
- const trampoline=put('Spring',3,4.6,-1);
- const portals=[put('Entry',2.12,5.32,-.88),put('Exit',3.05,5.21,-.44)];
- portals[0].rotation.y=1.42;
+ const pump=put('Pump',5,bath,-1.37);
+ const springs=[put('Spring',1,mid+.076,1),put('Spring',3,4.58,-1)];
+ const cascade=put('Plinko',1,5.46,.105);
+ const carousel=put('Carousel',3,mid,-1),rotor=put('Rotor',3,mid+.358,-1);
+ const portals=[put('Entry',1,mid+.78,.87),put('Exit',3,5.36,-.57)];
+ portals[0].rotation.x=-Math.PI/2;
  const pipe=put('Pipe',5,bath+.52,-.84);
  pipe.rotation.x=.29;
  const spray=new T.InstancedMesh(kit.getObjectByName('Water').children[0].geometry,kit.getObjectByName('Water').children[0].material,38);
  const transform=new T.Object3D();
  spray.frustumCulled=false;scene.add(spray);
- contact(5,bath+.01,-1.37,.98,.81);
+ const pumpShadow=contact(5,bath+.01,-1.37,.98,.81);
  put('Track',-.25,0,3.19);
  const ripple=new T.Mesh(new T.RingGeometry(.155,.193,26),new T.MeshBasicMaterial({color:0xaaf3ff,transparent:true,opacity:.73}));
  ripple.rotation.x=-Math.PI/2;ripple.position.set(5,bath+.036,.99);scene.add(ripple);
@@ -184,11 +196,42 @@ export async function createWorkshop(host,signal){
  }));
  const pickup=document.createElement('span');pickup.className='forge-pickup';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- function draw(t,f,feed,drops,flash){
-  const u=reduced.matches?.41:t,stage=stageOf(f);
-  trampoline.visible=stage===2;
-  trampoline.position.y=4.6+.134*Math.sin(Math.PI*clamp((u-.35)*4));
-  for(const gate of portals){gate.visible=stage===3;gate.rotation.z=u*Math.PI/3;}
+ let active=0;
+ function setStage(stage){
+  active=stage;
+  const [front,edge,deckColor]=palettes[stage-1];
+  colors.face.value.setHex(front,T.LinearSRGBColorSpace);
+  colors.side.value.setHex(edge,T.LinearSRGBColorSpace);
+  colors.surface.value.setHex(deckColor,T.LinearSRGBColorSpace);
+  const heights=[top,stage===5?0:stage===4?3.74:mid,
+   stage===5?mid:stage===2||stage===3?4.5:0,kiln,bath];
+  bays.forEach(({tower,deck},i)=>{
+   const h=heights[i];
+   tower.visible=deck.visible=h>0;
+   if(!h)return;
+   tower.scale.y=h-.12;
+   deck.position.y=h;
+   if(i===4){
+    tower.scale.z=deck.scale.z=stage===6?2:1;
+    tower.position.z=deck.position.z=stage===6?0:1;
+   }
+  });
+  for(const m of [crusher,...rolls])m.visible=stage===1;
+  for(const m of springs)m.visible=stage===2;
+  for(const m of portals)m.visible=stage===3;
+  cascade.visible=stage===4;
+  rotor.visible=carousel.visible=stage===5;
+  for(const m of [pump,pipe,pumpShadow,spray,ripple])m.visible=stage===6;
+ }
+ function draw(t,f,feed,drops,flash,stage=stageOf(f)){
+  const u=reduced.matches?.41:t;
+  if(active!==stage)setStage(stage);
+  rotor.rotation.y=Math.PI*.5*smooth(u/.55)+Math.PI/6*smooth((u-.55)/.45);
+  for(const gate of portals)gate.rotation.z=u*Math.PI/3;
+  springs.forEach((pad,i)=>{
+   const stroke=Math.sin(Math.PI*clamp((u-(i?.46:0))/.2));
+   pad.scale.y=1+stroke*.63;
+  });
   const ring=u*3%1;
   ripple.scale.setScalar(.33+ring*1.45);ripple.material.opacity=.86*(1-ring);
   const jump=Math.max(0,...drops.map(d=>1-(performance.now()-d)/240));
@@ -198,14 +241,14 @@ export async function createWorkshop(host,signal){
   pile.forEach((m,i)=>{m.position.z=-.24-Math.floor(i/5)*.34+push(i%3)*.22;m.rotation.x=.4*i+push(i%3)*.41;});
   rolls.forEach((m,i)=>m.rotation.z=(i?1:-1)*u*4*Math.PI);
   flame.forEach((m,i)=>m.scale.y=.47+.94*(.5+.5*Math.sin(i*17+u*8*Math.PI)));
-  for(let i=0;i<spray.count;i++){
+  if(stage===6)for(let i=0;i<spray.count;i++){
    const v=(i*.618+u*3)%1;
    const r=.025+.156*v*v;
    transform.position.set(5+Math.sin(i*9)*r,bath+Math.max(.043,.45-.72*v*v),-.57+2*v+.14*Math.cos(i*16)*v);
    transform.scale.setScalar(.54+.54*Math.sin(i*92)**2);
    transform.updateMatrix();spray.setMatrixAt(i,transform.matrix);
   }
-  spray.instanceMatrix.needsUpdate=true;
+  if(stage===6)spray.instanceMatrix.needsUpdate=true;
   const trip=f.turn>3&&f.turn%4===0&&!reduced.matches;
   cart.position.x=cartShadow.position.x=5.15+(trip?5.7*Math.sin(Math.PI*clamp(u/.66))**2:0);
   bars.forEach((m,i)=>{
@@ -227,37 +270,79 @@ export async function createWorkshop(host,signal){
     y=top;
     m.position.set(1+lane*smooth(a),y+.16+2.03*(1-a*a)+.14*Math.sin(Math.PI*clamp((v-.65)/.35)),-1.37+.63*a);
     m.rotation.set(a*5,i,a*3);
-   }else if(j===1){
-    const a=clamp((v-.39)/.61);
-    const z=-.74+1.68*v;
-    y=z<0?top:mid+.42;
-    m.position.set(1+lane+(.51-lane)*smooth(a),top+.16+.18*Math.sin(Math.PI*a)-1.25*a*a,z);
-    m.rotation.x=8*v;
-   }else if(j===2&&stage>1){
-    y=4.5;
-    const a=clamp(v/.48),b=clamp((v-.48)/.52);
+   }else if(j===1||j===2){
+    // Two cycles per route. Each segment starts where the preceding batch landed.
+    const first=j===1, arc=4*v*(1-v);
+    const dx=lane*.61;
+    m.rotation.set(v*6,i,-v*5);
     m.scale.setScalar(.62);
-    if(stage===2){
-     m.position.set(1.51+1.49*a+lane*.61,mid+.58-1.24*a+2.7*a*(1-a)-.99*b+3.1*b*(1-b),.94-1.94*a+2*b);
+    y=-5;
+    if(stage===1){
+     if(first){
+      const z=-.74+1.68*v,a=clamp((v-.39)/.61);
+      y=z<0?top:mid+.42;
+      m.position.set(1+lane+(.51-lane)*smooth(a),top+.16+.18*Math.sin(Math.PI*a)-1.25*a*a,z);
+     }else{
+      const a=clamp((v-.23)/.63);
+      m.position.set(1.51+.05*Math.sin(18*v)+1.69*smooth(a),mid+.58+.35*a-2.66*a*a,.94+lane*.8);
+      m.scale.multiplyScalar(1-smooth((v-.81)/.19));
+     }
+    }else if(stage===2){
+     if(first){
+      const a=clamp((v-.38)/.62);
+      m.position.set(1+lane,top+.16-1.43*a*a,-.74+1.74*v);
+     }else{
+      const a=clamp(v/.5),b=clamp((v-.5)/.5);
+      m.position.set(1+lane+2*a-(lane-dx)*a,mid+.4-.98*a+5*a*(1-a)-1.06*b+4*b*(1-b),1-2*a+2*b);
+     }
+    }else if(stage===3){
+     if(first){
+      m.position.set(1+lane*(1-.48*v),top+.16-1.05*v*v,-.74+1.61*v);
+      m.scale.multiplyScalar(1-smooth((v-.82)/.18));
+     }else{
+      m.position.set(3+dx,5.36-1.51*v*v,-.57+1.57*v);
+      m.scale.multiplyScalar(smooth(v/.17));
+     }
+    }else if(stage===4){
+     if(first){
+      // Cross each row through its .446-wide gaps. Shift lanes halfway between rows.
+      const q=clamp((v-.22)/.78)*5.6;
+      const shift=(i%2?1:-1)*.223;
+      const laneX=(i%3-1)*.446;
+      const offset=shift*(.5-.5*Math.cos(q*Math.PI));
+      m.scale.setScalar(.44);
+      m.position.set(1+laneX+offset,top+.16-.572*q,-.74+1.1*smooth(v/.25));
+     }else{
+      const offset=(i%3-1)*.446+(i%2?1:-1)*.077;
+      m.scale.setScalar(.44);
+      m.position.set(1+offset+(2-offset+dx)*v,4.11-.27*v+.44*arc,.36+.64*v);
+     }
+    }else if(stage===5){
+
+     const radius=.47+lane*.21;
+     if(first){
+      const a=clamp(v/.51);
+      m.position.set(1+lane+(2-radius-lane)*a,top+.16-1.43*a*a,-.74-.26*a);
+     }else{
+      const a=clamp(v/.55),b=clamp((v-.55)/.45);
+      const theta=Math.PI*(1-.5*smooth(a));
+      m.position.set(3+radius*Math.cos(theta)+dx*b,mid+.4-2.03*b*b,-1+radius*Math.sin(theta)+(2-radius)*b);
+     }
     }else{
-     const enter=clamp(v/.42),exit=clamp((v-.48)/.52);
-     m.scale.multiplyScalar(1-smooth((v-.34)/.08)+smooth((v-.48)/.08));
-     m.position.set(1.51+.61*enter+(v>.44?.93:0)+lane*.55,mid+.58-.74*enter-1.49*exit*exit,.94-1.82*enter+(v>.44?.44:0)+1.44*exit);
+     if(first){
+      const a=clamp((v-.4)/.6);
+      m.position.set(1+lane,top+.16-(top-mid)*a*a,-.74+1.74*v);
+      y=v<.4?top:mid;
+     }else m.position.set(1+lane+2*v,mid+.16-1.79*v*v+.54*arc,1+dx*v);
     }
-    m.rotation.x=9*v;
-   }else if(j===2){
-    const a=clamp((v-.23)/.63);
-    y=a<.25?mid+.42:kiln+.095;
-    m.position.set(1.51+.05*Math.sin(18*v)+1.69*smooth(a),mid+.58+.35*a-2.66*a*a,.94+lane*.8);
-    m.rotation.z=-10*v;
-    if(v>.81)m.scale.setScalar(.62*(1-smooth((v-.81)/.19)));
-    else m.scale.setScalar(.62);
    }else{
     const release=clamp(v/.47),fall=clamp((v-.71)/.29);
     const x=3.75+(1.25+lane*.61)*smooth(release);
     y=release<.52?kiln:bath;
+    const travel=stage===6?1.32:1.03;
+    const entry=stage===6?.38:.8;
     m.position.set(x,kiln+.11+.25*release-1.9*release*release+.18*fall-1.55*fall*fall,
-      .8+lane*.51+1.03*smooth((v-.34)/.45)+1.36*fall);
+      entry+lane*.51*(1-fall)+travel*smooth((v-.34)/.45)+(3.19-entry-travel)*fall);
     m.rotation.z=-.38*Math.sin(Math.PI*release);m.rotation.x=fall*.37;
    }
    const height=m.position.y-y;
