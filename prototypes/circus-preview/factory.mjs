@@ -1,39 +1,33 @@
 import {mineralBank} from './mineral-bank.mjs';
-import {freshForge,cycleMs,COSTS,IRON_PRICE,count,autoLane,stageOf,stages} from './forge.mjs';
+import {freshForge,cycleMs,intervals,upgradeFor,IRON_PRICE,count,autoLane,stageOf,stages} from './forge.mjs';
 
 const silver=['#fff','#dceefe','#9eaeca','#f8ffff','#b8cde8'];
 const gold=['#fff4ac','#ffca25','#ed8105','#ffd546','#9e4308'];
 const wine=['#c74584','#88215b','#5a1043','#370e38'];
 const fmt=n=>n.toLocaleString('pt-BR');
 
-function upgradeIcon(speed){
- const shape=speed
-  ? '<path d="M26 3 6 27h13l-3 17 23-27H25z" fill="#ffbd00"/><path d="M26 3 6 27l16-7z" fill="#fff59b" stroke="none"/>'
-  : '<path d="M2 34 14 23l14 10-12 10z" fill="#799ad9"/><path d="m14 23 14 10 15-11-14-9z" fill="#bfeaff"/><path d="M16 43V31l27-9v10z" fill="#517acc"/><path d="m3 26 5-11 23-8 7 9-24 18z" fill="#d8f6ff"/><path d="m3 26 11 8 2-11-8-8z" fill="#7799de"/><path d="m14 34 25-11-1-7-22 7z" fill="#4672c5"/>';
- return `<svg aria-hidden="true" viewBox="0 0 46 46" stroke="#34115d" stroke-width="2" stroke-linejoin="round">${shape}</svg>`;
-}
 export function openFactory(cloud,host,fc){
  const root=document.createElement('section');
  root.className='kr-forge';
  root.innerHTML=`<div class="forge-stock"><span><img src="/assets/symbols/sym-coin.webp" alt="Moedas"><b></b></span><span><i></i><b></b></span></div>
  <div class="forge-level"><b></b><div><i></i></div>
- <select aria-label="Testar fase da Factory"><option value="0">Automático · acompanhar progresso</option>
+ <select aria-label="Testar fase da Factory"><option value="0">Seguir meu progresso</option>
  ${stages.map(({name},i)=>`<option value="${i+1}">Fase ${i+1} · ${name}</option>`).join('')}</select></div>
  <button class="forge-machine" aria-label="Soltar minério"><canvas width="720" height="920"></canvas>${mineralBank()}</button>
  <div class="forge-hint" role="status"></div>
- <div class="forge-shop">${['power','speed'].map((id,i)=>`<button data-upgrade="${id}">${upgradeIcon(i)}${i?'Velocidade':'Produção'}<small></small><strong></strong></button>`).join('')}</div>`;
+ <div class="forge-shop">${['power','speed','auto'].map((id,i)=>`<button data-upgrade="${id}">${['Produção','Velocidade','Auto'][i]}<small></small><strong></strong></button>`).join('')}</div>`;
  host.append(root);
  const [coins,iron]=root.querySelectorAll('b'),machine=root.querySelector('.forge-machine'),hint=root.querySelector('.forge-hint');
  const ctx=machine.firstElementChild.getContext('2d');
  ctx.scale(2,2);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const upgrades=root.querySelectorAll('[data-upgrade]');
- let f=cloud.park.forge??freshForge(),mask=0,alive=true,pending=false,start=performance.now(),frame,flash=0;
+ let f=cloud.park.forge??freshForge(),mask=0,queuedMask=0,alive=true,pending=false,start=performance.now(),frame,flash=0;
  let draw3D,loading=true;
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
  const controller=new AbortController();
- const sceneURL='/ui/park/factory-three.js?v=5';
+ const sceneURL='/ui/park/factory-three.js?v=6';
  import(sceneURL).then(async scene=>{
   if(!alive)return;
   draw3D=await scene.createWorkshop(machine,controller.signal);
@@ -45,34 +39,41 @@ export function openFactory(cloud,host,fc){
   start=performance.now();
   machine.removeAttribute('aria-busy');
  });
- const drops=Array(5).fill(-1000);
  let drawnAt=-Infinity;
  const chooser=root.querySelector('.forge-level select');
  const currentStage=()=>Number(chooser.value)||stageOf(f);
  chooser.onchange=refresh;
- let shown;
+ let shown,phaseTime=0;
  const incoming=()=>mask|autoLane(f);
  function refresh(){
   coins.textContent=fmt(cloud.player.balance);
   iron.textContent=fmt(f.iron)+(f.iron===1?' barra':' barras');
-  const phase=currentStage(),{name,start:from}=stages[phase-1],to=stages[phase]?.start;
-  const progress=to?Math.max(0,Math.min((f.total??0)-from,to-from)):0;
+  const phase=currentStage(),{name,start:from,route,goal}=stages[phase-1];
+  const progress=Math.max(0,Math.min((f.total??0)-from,goal));
   const testing=!!Number(chooser.value);
   root.querySelector('.forge-level b').textContent='Fase '+phase+' · '+name+
-    (testing?' · teste':to?'  '+progress+'/'+(to-from):'')+' ▾';
-  root.querySelector('.forge-level i').style.width=(testing?100*phase/stages.length:to?100*progress/(to-from):100)+'%';
-  root.dataset.phase=phase;
+    (testing?' · teste':progress===goal?' · concluída':'  '+fmt(progress)+'/'+fmt(goal))+' ▾';
+  root.querySelector('.forge-level i').style.width=(testing?100*phase/stages.length:100*progress/goal)+'%';
+  root.dataset.phase=phase;root.dataset.route=route;
   if(shown&&shown!==phase&&!reduced.matches){
-   machine.animate([{opacity:.2,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+   machine.animate([{opacity:.4},{opacity:1}],{duration:320,easing:'ease-out'});
   }
   shown=phase;
-  hint.textContent=!cloud.park.ferris&&f.iron>=IRON_PRICE?'Construa a roda-gigante no Parque!':'Toque para soltar minério';
+  showFeed();
   for(const btn of upgrades){
-   const key=btn.dataset.upgrade,level=f[key],cost=COSTS[level];
-   btn.querySelector('small').textContent=key==='power'?'×'+(level+1)+' por barra':fmt(cycleMs(f)/1000)+' s por ciclo';
-   btn.querySelector('strong').textContent=cost?fmt(cost):'Máximo';
-   btn.disabled=!cost||cloud.player.balance<cost||pending;
+   const key=btn.dataset.upgrade,{level,cost,phase:required}=upgradeFor(f,key);
+   const locked=required>stageOf(f);
+   btn.querySelector('small').textContent=key==='power'?'×'+(level+1)+' por toque':key==='speed'?fmt(cycleMs(f)/1000)+' s por ciclo':
+    level?'1 a cada '+intervals[level]+' ciclos':'Desligado';
+   btn.querySelector('strong').textContent=locked?'Fase '+required:cost?fmt(cost):'Máximo';
+   btn.classList.toggle('no-price',locked||!cost);
+   btn.disabled=locked||!cost||cloud.player.balance<cost||pending;
   }
+ }
+ function showFeed(){
+  const n=count(queuedMask||incoming());
+  hint.textContent=n?(queuedMask?'Próxima carga':'Caçamba')+' · '+n+'/5':
+   !cloud.park.ferris&&f.iron>=IRON_PRICE?'Construa a roda-gigante no Parque!':'Toque para carregar a caçamba';
  }
  function paint(x,y,w,h,colors,vertical=true){
   if(!Array.isArray(colors))return colors;
@@ -150,7 +151,7 @@ export function openFactory(cloud,host,fc){
  }
  function draw(t){
   ctx.clearRect(0,0,360,460);
-  const phase=currentStage(),feed=incoming(),now=reduced.matches?0:t;
+  const phase=stages[currentStage()-1].route,feed=incoming(),now=reduced.matches?0:t;
   const progress=reduced.matches?.48:t;
   const run=(bits,fn)=>{
    for(let i=0;i<5;i++)if(bits&(1<<i))fn(i,(i-2)*11);
@@ -169,7 +170,8 @@ export function openFactory(cloud,host,fc){
   const rx=74+ram,ry=91+ram*.42;
   path([rx-22,ry+11,rx+22,ry-11,rx+22,ry-21,rx-22,ry+1],paint(rx,ry-18,1,25,gold),'#853533');
   // Canvas fallback for phones without WebGL.
-  const reach=Math.min(1,progress/.31,(1-progress)/.34);
+  const armTime=feed?progress:0;
+  const reach=Math.min(1,armTime/.31,(1-armTime)/.34);
   const wrist=156-57*reach,wy=19+23*reach;
   box(225,14,41,24,6,gold,'#241c38',3);
   ctx.save();
@@ -181,7 +183,7 @@ export function openFactory(cloud,host,fc){
   for(const [x,y] of [[241,28],[179,10],[wrist,wy]]){
    oval(x,y,8,8,'#363353');oval(x,y,4,4,'#d1e4f9');
   }
-  ctx.translate(wrist,wy);ctx.rotate(.7-1.62*Math.sin(Math.PI*Math.min(1,progress/.85))**4);
+  ctx.translate(wrist,wy);ctx.rotate(.7-1.62*Math.sin(Math.PI*Math.min(1,armTime/.85))**4);
   path([-4,0,6,0,4,19,-6,24,-34,21,-22,12,-6,13],'#ffac20','#543022',2);
   ctx.restore();
   run(feed,(i,k)=>{
@@ -257,14 +259,14 @@ export function openFactory(cloud,host,fc){
   if(pending||!alive)return;
   pending=true;
   const queued=mask;
-  if(command==='press')mask=0;
-  else upgrades.forEach(b=>b.disabled=true);
+  if(command!=='press')upgrades.forEach(b=>b.disabled=true);
   try{
    const r=await cloud.previewFactory(command,queued);
    if(!alive)return;
    f=r.park.forge;
+   if(command!=='press')start=performance.now()-phaseTime*cycleMs(f);
    if(command==='press'){
-    flash=r.produced;start=performance.now();
+    mask=queuedMask;queuedMask=0;phaseTime=0;flash=r.produced;start=performance.now();
     if(flash&&!document.hidden)fc.bell?.(740,.1,.022);
    }else fc.sfxClick?.();
    pending=false;refresh();
@@ -273,10 +275,12 @@ export function openFactory(cloud,host,fc){
  function tick(now){
   if(!alive)return;
   if(loading){frame=requestAnimationFrame(tick);return;}
-  const t=Math.min(1,Math.max(0,(now-start)/cycleMs(f)));
+  const resting=!f.auto&&!mask&&!queuedMask&&!f.rows.some(Boolean);
+  if(resting){start=now;flash=0;}
+  const t=phaseTime=Math.min(1,Math.max(0,(now-start)/cycleMs(f)));
   if(t>=1&&!pending&&!document.hidden)submit('press');
-  if(now-drawnAt>=30){
-   if(draw3D)draw3D(t,f,incoming(),drops,flash,currentStage());
+  if(now-drawnAt>=(resting?100:30)){
+   if(draw3D)draw3D(t,f,incoming(),flash,currentStage());
    else draw(t);
    drawnAt=now;
   }
@@ -285,9 +289,15 @@ export function openFactory(cloud,host,fc){
  machine.onclick=e=>{
   const b=machine.getBoundingClientRect();
   const lane=e.detail?Math.max(0,Math.min(4,Math.floor(5*(e.clientX-b.left)/b.width))):2;
-  const free=[0,1,2,3,4].filter(i=>!(incoming()&(1<<i))).sort((a,b)=>Math.abs(a-lane)-Math.abs(b-lane));
-  if(free.length){mask|=1<<free[0];drops[free[0]]=performance.now();}
-  else start-=cycleMs(f)*.13;
+  // Once the bucket leaves the bank, queue new taps for the following pass.
+  const next=phaseTime>.24||incoming()===31||queuedMask!==0;
+  const occupied=next?queuedMask|autoLane({...f,turn:f.turn+1}):incoming();
+  const free=[0,1,2,3,4].filter(i=>!(occupied&(1<<i))).sort((a,b)=>Math.abs(a-lane)-Math.abs(b-lane));
+  if(!free.length)return;
+  if(!mask&&!queuedMask&&!f.auto&&!f.rows.some(Boolean))start=performance.now();
+  if(next)queuedMask|=1<<free[0];
+  else mask|=1<<free[0];
+  showFeed();
   fc.bell?.(440+count(incoming())*60,.065,.035);
  };
  upgrades.forEach(btn=>btn.onclick=()=>submit(btn.dataset.upgrade));

@@ -38,7 +38,7 @@ test('Preview ride survives offline, caps income and pays once',async()=>{
 });
 
 test('Factory pushes rows, persists upgrades and spends iron once',async()=>{
- let m=createPreview({initialBalanceUnits:10000});
+ let m=createPreview({initialBalanceUnits:150000});
  const request=(command,mask)=>({action:'previewFactory',command,mask,requestId:randomUUID()});
  const build=()=>({action:'previewRide',command:'build',requestId:randomUUID()});
  await assert.rejects(m.run(build()));
@@ -54,19 +54,37 @@ test('Factory pushes rows, persists upgrades and spends iron once',async()=>{
  m=createPreview(JSON.parse(JSON.stringify(m.exportState())));
  await m.run(request('press',0));
  await m.run(request('press',0));
- assert.equal((await m.run(request('press',31))).produced,2);
+ assert.equal((await m.run(request('press',31))).produced,0);
  const result=await m.run(build());
  assert.equal(result.player.balance,0);
- assert.equal(result.park.forge.iron,2);
+ assert.equal(result.park.forge.iron,0);
  await assert.rejects(m.run(build()));
 });
 
 test('Factory stages follow lifetime production even after iron is spent',async()=>{
- const {stageOf}=await import('../prototypes/circus-preview/forge.mjs');
- for(const [index,total] of [0,30,90,180,300,450].entries()){
-  assert.equal(stageOf({total,iron:0}),index+1);
-  if(index)assert.equal(stageOf({total:total-1,iron:500}),index);
+ const {stageOf,stages}=await import('../prototypes/circus-preview/forge.mjs');
+ assert.equal(stages.length,36);
+ for(const [index,{start,goal}] of stages.entries()){
+  assert.equal(stageOf({total:start,iron:0}),index+1);
+  assert.equal(stageOf({total:start+goal-1,iron:500}),index+1);
+  if(index)assert.equal(stageOf({total:start-1,iron:500}),index);
  }
  assert.equal(stageOf({iron:0}),1);
- assert.equal(stageOf({total:1000}),6);
+ assert.equal(stageOf({total:1e9}),36);
+});
+
+test('Factory needs taps and ignores preview phase overrides for purchases',async()=>{
+ const {runForge,freshForge,stages}=await import('../prototypes/circus-preview/forge.mjs');
+ const park={forge:freshForge()},player={balanceUnits:2500000};
+ for(let i=0;i<30;i++)runForge(park,player,'press',0);
+ assert.equal(park.forge.iron,0);
+ park.forge.phase=36;
+ assert.throws(()=>runForge(park,player,'auto'),/fase 6/);
+ assert.equal(player.balanceUnits,2500000);
+ park.forge.total=stages[5].start;
+ runForge(park,player,'auto');
+ assert.equal(player.balanceUnits,0);
+ for(let i=0;i<23;i++)runForge(park,player,'press',0);
+ assert.equal(park.forge.iron,2);
+ assert.throws(()=>runForge(park,player,'auto'),/fase 14/);
 });

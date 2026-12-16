@@ -1,7 +1,7 @@
 // A cut through the ore deposit. The lower contour follows the excavator base.
 export function mineralBank(){
  const gems=[[12,82,.79,-23],[24,86,1.19,11],[35,86,.65,37],[72,59,.62,-28],
-  [302,81,.76,-24],[311,85,1.05,14],[385,105,1.25,-16],[396,111,.88,19]];
+  [302,81,.76,-24],[311,85,1.05,14],[385,105,1.25,-16],[391,111,.88,19]];
  const nuggets=[[48,73,5],[54,69,3],[61,73,2],[84,67,3],[99,78,4],[105,74,2],[111,73,2],[133,71,3],
   [215,78,3],[231,80,2],[254,85,5],[264,84,3],[276,90,2],[326,89,5],[337,94,4],[345,90,2],[366,103,6],[373,98,3],[8,106,3],[16,99,2],[38,93,4],[60,86,2],[392,129,4]];
  return `<svg class="forge-bank" aria-hidden="true" viewBox="0 0 400 151" preserveAspectRatio="none">
@@ -13,6 +13,8 @@ export function mineralBank(){
  <g id="kr-nugget"><path fill="#773219" d="M-1 .4L-.6-.7.3-1 1-.3.8.6-.4 1z"/><path fill="#ffbf23" d="M-1 0l.4-.85.9-.32.7.7-.4.93-.93.14z"/><path fill="#fff798" d="M-1 0l.4-.85.9-.32.22.55-.8.47z"/></g>
  <g id="kr-flash"><path fill="#fff6ad" d="M0-7Q.5-.8 6 0 .6.3 0 7-.4.5-6 0-.7-.5 0-7"/><circle r="1.55" fill="white"/></g>
  </defs>
+ <clipPath id="kr-bank-edge"><path d="M0 0H400V150L382 143 372 132 352 135 333 126 319 126 292 113 262 109 245 100 206 96 194 91 162 94 126 88 92 92 81 98 62 97 43 111 19 115 0 128Z"/></clipPath>
+ <g clip-path="url(#kr-bank-edge)">
  <path fill="#271529" d="M0 0H400V150L382 143 372 132 352 135 333 126 319 126 292 113 262 109 245 100 206 96 194 91 162 94 126 88 92 92 81 98 62 97 43 111 19 115 0 128Z"/>
  <path fill="url(#kr-earth)" d="M0 0H400V144L384 137 374 126 354 130 329 119 314 119 295 108 268 103 248 96 219 92 185 87 159 90 127 84 90 88 73 95 58 94 40 106 18 109 0 122Z"/>
  <path fill="#aa5030" d="M0 40Q74 14 199 36T400 48V89Q327 59 260 62Q134 32 0 80Z"/>
@@ -23,5 +25,5 @@ export function mineralBank(){
  ${gems.map(([x,y,s,a])=>`<use href="#kr-crystal" transform="translate(${x} ${y}) rotate(${a}) scale(${s})"/>`).join('')}
  ${nuggets.map(([x,y,s])=>`<use href="#kr-nugget" transform="translate(${x} ${y}) scale(${s})"/>`).join('')}
  ${[[26,68],[49,72],[100,76],[308,67],[335,94],[383,88],[252,84],[10,105]].map(([x,y],i)=>`<use href="#kr-flash" x="${x}" y="${y}" style="animation-delay:-${i*.79}s"/>`).join('')}
- </svg>`;
+ </g></svg>`;
 }

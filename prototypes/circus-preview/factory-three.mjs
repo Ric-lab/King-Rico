@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {stageOf} from './forge.mjs';
+import {stageOf,stages} from './forge.mjs';
 
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-const kitUrl=new URL('./forge-kit.glb?v=5',import.meta.url);
+const kitUrl=new URL('./forge-kit.glb?v=6',import.meta.url);
 export async function createWorkshop(host,signal){
  const {scene:kit}=await new GLTFLoader().loadAsync(kitUrl.href);
  if(signal.aborted)return;
@@ -169,24 +169,31 @@ export async function createWorkshop(host,signal){
  }
  const pivot=link('Pivot'),upper=link('Boom'),lower=link('Boom'),elbow=link('Hinge'),bucket=link('Bucket');
  const lip=new T.Vector3(),landing=new T.Vector3(),axisZ=new T.Vector3(0,0,1),axisX=new T.Vector3(1,0,0);
- const dumpPoint=new T.Vector3(.41,2.35,0);
+ const dumpPoint=new T.Vector3();
  bucket.rotation.x=.39;bucket.scale.setScalar(1.12);
- function connect(part,from,to){
+ // Forward kinematics: both steel links keep their length. The bucket
+ // curls to collect, lowers under load, tips, then takes a higher return arc.
+ function swing(part,from,to,length,angle){
   part.position.copy(from.position);
-  const dx=to.position.x-from.position.x,dy=to.position.y-from.position.y;
-  part.rotation.set(.24,0,Math.atan2(dy,dx),'ZXY');
-  part.scale.x=Math.hypot(dx,dy);
+  part.rotation.set(.24,0,angle,'ZXY');
+  part.scale.x=length;
+  to.position.set(from.position.x+length*Math.cos(angle),from.position.y+length*Math.sin(angle),0);
  }
- function excavate(u,impact){
-  const reach=smooth(u/.31)-smooth((u-.66)/.34);
-  const tip=smooth((u-.26)/.115)-smooth((u-.55)/.175);
-  // The bedrock meets the top of the viewport even on taller phones.
+ const curl=t=>-.43-.37*smooth(t/.115)+1.89*smooth((t-.27)/.17)-1.52*smooth((t-.56)/.42);
+ function excavate(u){
   const lift=camera.top-7.31;
-  pivot.position.set(3.07,2.91+lift+.43*clamp(camera.right-4.75),0);
-  elbow.position.set(1.67,3.58+lift-.44*reach,0);
-  bucket.position.set(1.03+.16*Math.sin(reach*Math.PI)-.62*reach,3.47+lift-(1.12+lift)*reach+.043*impact,0);
-  bucket.rotation.z=-.87+.85*reach+1.012*tip;
-  connect(upper,pivot,elbow);connect(lower,elbow,bucket);
+  const down=smooth((u-.085)/.23);
+  const back=smooth((u-.55)/.45);
+  const extend=smooth((u-.035)/.275)-smooth((u-.605)/.395);
+  pivot.position.set(3.07,2.91+lift+.31*clamp(camera.right-4.75),0);
+  const shoulder=2.65+.15*(down-back)-.086*Math.sin(Math.PI*back);
+  swing(upper,pivot,elbow,1.55,shoulder);
+  swing(lower,elbow,bucket,1.44,3.31+.69*extend);
+  bucket.rotation.z=curl(u);
+  // Capture the exact wrist pose at release, even on skipped render frames.
+  dumpPoint.copy(pivot.position);
+  dumpPoint.x+=1.55*Math.cos(2.8)+1.44*Math.cos(4);
+  dumpPoint.y+=1.55*Math.sin(2.8)+1.44*Math.sin(4);
  }
  const rams=[.39,1,1.61].map(x=>put('Push',x,top,-1.56));
  const crusher=put('Crusher',1,mid,1);
@@ -229,13 +236,17 @@ export async function createWorkshop(host,signal){
  const pickup=document.createElement('span');pickup.className='forge-pickup';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let active=0;
- function setStage(stage){
-  active=stage;
+ function setStage(level){
+  active=level;
+  const {route:stage,depth}=stages[level-1];
   floor.material.uniforms.cool.value=stage===3?1:0;
   const [front,edge,deckColor]=palettes[stage-1];
   colors.face.value.setHex(front,T.LinearSRGBColorSpace);
   colors.side.value.setHex(edge,T.LinearSRGBColorSpace);
   colors.surface.value.setHex(deckColor,T.LinearSRGBColorSpace);
+  // New seams vary the ore trajectories as well as the order of stations.
+  const hue=[0,.032,-.04,.067,-.072,.014][depth];
+  for(const color of Object.values(colors))color.value.offsetHSL(hue,0,0);
   const heights=[top,stage===5?0:stage===4?3.74:mid,
    stage===5?mid:stage===2||stage===3?4.5:0,kiln,bath];
   bays.forEach(({tower,deck},i)=>{
@@ -256,9 +267,10 @@ export async function createWorkshop(host,signal){
   rotor.visible=carousel.visible=stage===5;
   for(const m of [pump,pipe,pumpShadow,spray,ripple])m.visible=stage===6;
  }
- function draw(t,f,feed,drops,flash,stage=stageOf(f)){
+ function draw(t,f,feed,flash,level=stageOf(f)){
+  const {route:stage,depth}=stages[level-1];
   const u=reduced.matches?.41:t;
-  if(active!==stage)setStage(stage);
+  if(active!==level)setStage(level);
   rotor.rotation.y=Math.PI*.5*smooth(u/.55)+Math.PI/6*smooth((u-.55)/.45);
   for(const gate of portals)gate.rotation.z=u*Math.PI/3;
   springs.forEach((pad,i)=>{
@@ -267,8 +279,7 @@ export async function createWorkshop(host,signal){
   });
   const ring=u*3%1;
   ripple.scale.setScalar(.33+ring*1.45);ripple.material.opacity=.86*(1-ring);
-  const jump=Math.max(0,...drops.map(d=>1-(performance.now()-d)/240));
-  excavate(u,reduced.matches?0:jump);
+  excavate(feed?u:0);
   const push=i=>.175*(1-Math.cos(2*Math.PI*(u+i/3)));
   rams.forEach((m,i)=>m.position.z=-1.61+push(i));
   pile.forEach((m,i)=>{m.position.z=-.24-Math.floor(i/5)*.34+push(i%3)*.22;m.rotation.x=.4*i+push(i%3)*.41;});
@@ -295,7 +306,7 @@ export async function createWorkshop(host,signal){
    m.visible=!!((j?f.rows[j-1]:feed)&(1<<i));
    if(!m.visible)return;
    const lane=(i-2)*.32;
-   const delay=[0,.16,.08,.32,.24][i];
+   const delay=[0,.16,.08,.32,.24][(i+depth)%5];
    const v=clamp((u-delay)/(1-delay));
    let y;
    if(j===0){
@@ -304,7 +315,7 @@ export async function createWorkshop(host,signal){
     const release=.349+i*.022;
     const a=clamp((u-release)/.36);
     const pour=smooth((u-release+.067)/.067);
-    const angle=-.02+1.012*smooth((Math.min(u,release)-.26)/.115);
+    const angle=curl(release);
     lip.set(-.343-.443*pour,-.213-.176*pour,lane*.29)
       .multiplyScalar(bucket.scale.x)
       .applyAxisAngle(axisZ,u<release?bucket.rotation.z:angle)
@@ -332,7 +343,7 @@ export async function createWorkshop(host,signal){
       m.position.set(1+lane+(.51-lane)*smooth(a),top+.16+.18*Math.sin(Math.PI*a)-1.25*a*a,z);
      }else{
       const a=clamp((v-.23)/.63);
-      m.position.set(1.51+.05*Math.sin(18*v)+1.69*smooth(a),mid+.58+.35*a-2.66*a*a,.94+lane*.8);
+      m.position.set(1.51+.05*Math.sin((18+depth*4)*v)+1.69*smooth(a),mid+.58+.35*a-2.66*a*a,.94+lane*.8);
       m.scale.multiplyScalar(1-smooth((v-.81)/.19));
      }
     }else if(stage===2){
@@ -341,7 +352,7 @@ export async function createWorkshop(host,signal){
       m.position.set(1+lane,top+.16-1.43*a*a,-.74+1.74*v);
      }else{
       const a=clamp(v/.5),b=clamp((v-.5)/.5);
-      m.position.set(1+lane+2*a-(lane-dx)*a,mid+.4-.98*a+5*a*(1-a)-1.06*b+4*b*(1-b),1-2*a+2*b);
+      m.position.set(1+lane+2*a-(lane-dx)*a,mid+.4-.98*a+(5+.44*depth)*a*(1-a)-1.06*b+(4+.26*depth)*b*(1-b),1-2*a+2*b);
      }
     }else if(stage===3){
      if(first){
@@ -355,13 +366,13 @@ export async function createWorkshop(host,signal){
      if(first){
       // Cross each row through its .446-wide gaps. Shift lanes halfway between rows.
       const q=clamp((v-.22)/.78)*5.6;
-      const shift=(i%2?1:-1)*.223;
+      const shift=((i+depth)%2?1:-1)*.223;
       const laneX=(i%3-1)*.446;
       const offset=shift*(.5-.5*Math.cos(q*Math.PI));
       m.scale.setScalar(.44);
       m.position.set(1+laneX+offset,top+.16-.572*q,-.74+1.1*smooth(v/.25));
      }else{
-      const offset=(i%3-1)*.446+(i%2?1:-1)*.077;
+      const offset=(i%3-1)*.446+((i+depth)%2?1:-1)*.077;
       m.scale.setScalar(.44);
       m.position.set(1+offset+(2-offset+dx)*v,4.11-.27*v+.44*arc,.36+.64*v);
      }

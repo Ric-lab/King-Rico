@@ -90,18 +90,28 @@
 .in-factory .forge-stock span{background:linear-gradient(#fff,#f3ecff);border-color:#e2c4ff;color:#33154e}
 
 /* A cooler backdrop separates the scarlet portal bays from the surrounding UI. */
-.rico-destination.in-factory:has(.kr-forge[data-phase="3"]){
+.rico-destination.in-factory:has(.kr-forge[data-route="3"]){
  background:repeating-linear-gradient(90deg,#ffffff03 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 48% 42%,#165272,transparent 67%),linear-gradient(#071e34,#0e354c 72%,#071c33)
 }
-.in-factory:has(.kr-forge[data-phase="3"]) .rico-nav{background:#061b30}
-.in-factory:has(.kr-forge[data-phase="3"]) :is(.rico-nav [aria-current],header button){
+.in-factory:has(.kr-forge[data-route="3"]) .rico-nav{background:#061b30}
+.in-factory:has(.kr-forge[data-route="3"]) :is(.rico-nav [aria-current],header button){
  background:linear-gradient(#37c5eb,#0864ba);border-color:#9ceaff;box-shadow:inset 0 2px #8ce8ff,0 3px #033e70
 }
-.in-factory .kr-forge[data-phase="3"] .forge-level div{background:#061b30;border-color:#66c5e8}
+.in-factory .kr-forge[data-route="3"] .forge-level div{background:#061b30;border-color:#66c5e8}
 
 .in-factory .forge-machine{overflow:visible;isolation:isolate}
-.forge-bank{position:absolute;pointer-events:none;top:-82px;left:0;width:100%;height:calc(82px + 18%);z-index:-1;filter:drop-shadow(0 5px 4px #12062355)}
+.forge-bank{position:absolute;pointer-events:none;top:-82px;left:0;width:100%;height:calc(82px + 18%);z-index:-1;overflow:hidden;clip-path:inset(0)}
 .in-factory .forge-stock,.in-factory .forge-level{z-index:1}
 .in-factory .forge-level b{text-shadow:0 2px 2px #2d0c10,0 0 5px #361122}
 @keyframes kr-sparkle{0%,35%,100%{opacity:.09}46%{opacity:1}58%{opacity:.26}}
 @media(prefers-reduced-motion:no-preference){.forge-bank use[href="#kr-flash"]{animation:kr-sparkle 3.3s ease-in-out infinite}}
+.in-factory .forge-level{width:96%;font-size:clamp(13px,3.65vw,16px);white-space:nowrap}
+.in-factory .forge-level div{width:74%;margin:auto}
+.in-factory .forge-shop{gap:7px;padding:0 6px}
+.in-factory .forge-shop button{min-width:0;padding:3px 4px;grid-template-columns:1fr;font-size:clamp(14px,4vw,17px)}
+.in-factory .forge-shop svg{display:none}
+.in-factory .forge-shop small{grid-column:1;font-size:clamp(11px,3.3vw,14px)}
+.in-factory .forge-shop button:last-child{background:linear-gradient(#18bda5,#076983);border-color:#80fff0;box-shadow:0 4px #064965,0 6px 0 2px #030b3a,inset 0 3px #ffffff42}
+.in-factory .forge-shop .no-price strong{color:#fff;background:#16093766;box-shadow:inset 0 2px 2px #16093766;font-size:14px}
+.in-factory .forge-shop .no-price strong::before{display:none}
+.in-factory .forge-shop strong::before{width:19px;height:19px}
