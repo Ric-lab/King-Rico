@@ -120,14 +120,15 @@ export async function createWorkshop(host,signal){
  }
  // Tiled workshop floor fading into the blue backdrop.
  const floor=new T.Mesh(new T.PlaneGeometry(38,38),new T.ShaderMaterial({
-  transparent:true,depthWrite:false,
+  uniforms:{cool:{value:0}},transparent:true,depthWrite:false,
   vertexShader:'varying vec2 v; void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 v; void main(){
+  fragmentShader:`uniform float cool; varying vec2 v; void main(){
    vec2 d=abs(fract(v*.64)-.5);
    float grid=smoothstep(.484,.50,max(d.x,d.y));
    float front=dot(v,vec2(.55,-.835));
    float ao=smoothstep(0.,2.,length(max(abs(v-vec2(3.,0.))-vec2(3.,2.),0.)));
    vec3 tint=mix(vec3(.13,.105,.27),vec3(.389,.264,.57),ao);
+   tint=mix(tint,mix(vec3(.04,.1,.17),vec3(.21,.33,.46),ao),cool);
    float track=abs(v.y+3.19);
    tint*=.67+.33*smoothstep(.67,1.23,track);
    gl_FragColor=vec4(tint-grid*.065,smoothstep(.7,3.95,front));
@@ -199,6 +200,7 @@ export async function createWorkshop(host,signal){
  let active=0;
  function setStage(stage){
   active=stage;
+  floor.material.uniforms.cool.value=stage===3?1:0;
   const [front,edge,deckColor]=palettes[stage-1];
   colors.face.value.setHex(front,T.LinearSRGBColorSpace);
   colors.side.value.setHex(edge,T.LinearSRGBColorSpace);

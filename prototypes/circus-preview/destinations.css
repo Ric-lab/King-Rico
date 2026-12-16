@@ -88,3 +88,13 @@
 .in-factory .forge-level div{background:#1c0c37;border-color:#b07bff}
 .in-factory .forge-level i{background:linear-gradient(#fffabd,#ffbc30 55%,#ff7300)}
 .in-factory .forge-stock span{background:linear-gradient(#fff,#f3ecff);border-color:#e2c4ff;color:#33154e}
+
+/* A cooler backdrop separates the scarlet portal bays from the surrounding UI. */
+.rico-destination.in-factory:has(.kr-forge[data-phase="3"]){
+ background:repeating-linear-gradient(90deg,#ffffff03 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 48% 42%,#165272,transparent 67%),linear-gradient(#071e34,#0e354c 72%,#071c33)
+}
+.in-factory:has(.kr-forge[data-phase="3"]) .rico-nav{background:#061b30}
+.in-factory:has(.kr-forge[data-phase="3"]) :is(.rico-nav [aria-current],header button){
+ background:linear-gradient(#37c5eb,#0864ba);border-color:#9ceaff;box-shadow:inset 0 2px #8ce8ff,0 3px #033e70
+}
+.in-factory .kr-forge[data-phase="3"] .forge-level div{background:#061b30;border-color:#66c5e8}
