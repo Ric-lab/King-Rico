@@ -330,7 +330,8 @@ export function installCircusAaaFx(fc, stage) {
     }
     const im=cameoImages[c.kind]; if(!im.naturalWidth)return;
     cctx.save();cctx.beginPath();cctx.rect(0,0,W,206);cctx.clip();
-    const w=c.kind==='tony'?64:bird?45:58,h=w*im.naturalHeight/im.naturalWidth;
+    const scale = bird && c.right ? 0.8 : 1;
+    const w = (c.kind === 'tony' ? 64 : bird ? 45 : 58) * scale, h = w * im.naturalHeight / im.naturalWidth;
     if (bird) {
       // Land on the inner branches, clear of the Park and reward buttons.
       const perchX = c.right ? 331 : 98;
@@ -353,7 +354,7 @@ export function installCircusAaaFx(fc, stage) {
       cctx.save();
       cctx.globalAlpha=.38*contact;
       cctx.fillStyle='#183d0e';
-      cctx.beginPath();cctx.ellipse(x,perchY,11,2.4,0,0,Math.PI*2);cctx.fill();
+      cctx.beginPath();cctx.ellipse(x,perchY,11*scale,2.4*scale,0,0,Math.PI*2);cctx.fill();
       cctx.restore();
       cctx.save();cctx.translate(x,feet);if(c.right)cctx.scale(-1,1);cctx.rotate(lean);
       cctx.translate(-w/2,-h*.985);
