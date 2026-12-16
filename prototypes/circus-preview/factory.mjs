@@ -5,14 +5,20 @@ const gold=['#fff4ac','#ffca25','#ed8105','#ffd546','#9e4308'];
 const wine=['#c74584','#88215b','#5a1043','#370e38'];
 const fmt=n=>n.toLocaleString('pt-BR');
 
+function upgradeIcon(speed){
+ const shape=speed
+  ? '<path d="M26 3 6 27h13l-3 17 23-27H25z" fill="#ffbd00"/><path d="M26 3 6 27l16-7z" fill="#fff59b" stroke="none"/>'
+  : '<path d="M2 34 14 23l14 10-12 10z" fill="#799ad9"/><path d="m14 23 14 10 15-11-14-9z" fill="#bfeaff"/><path d="M16 43V31l27-9v10z" fill="#517acc"/><path d="m3 26 5-11 23-8 7 9-24 18z" fill="#d8f6ff"/><path d="m3 26 11 8 2-11-8-8z" fill="#7799de"/><path d="m14 34 25-11-1-7-22 7z" fill="#4672c5"/>';
+ return `<svg aria-hidden="true" viewBox="0 0 46 46" stroke="#34115d" stroke-width="2" stroke-linejoin="round">${shape}</svg>`;
+}
 export function openFactory(cloud,host,fc){
  const root=document.createElement('section');
  root.className='kr-forge';
- root.innerHTML=`<div class="forge-stock"><span><img src="/assets/symbols/sym-coin.webp" alt="Moedas"><b></b></span><span><i></i><b></b> barras</span></div>
- <div class="forge-level"><i></i><b></b></div>
+ root.innerHTML=`<div class="forge-stock"><span><img src="/assets/symbols/sym-coin.webp" alt="Moedas"><b></b></span><span><i></i><b></b></span></div>
+ <div class="forge-level"><b></b><div><i></i></div></div>
  <button class="forge-machine" aria-label="Soltar minério"><canvas width="720" height="920"></canvas></button>
  <div class="forge-hint" role="status"></div>
- <div class="forge-shop">${['power','speed'].map((id,i)=>`<button data-upgrade="${id}">${i?'Velocidade':'Produção'}<small></small><strong></strong></button>`).join('')}</div>`;
+ <div class="forge-shop">${['power','speed'].map((id,i)=>`<button data-upgrade="${id}">${upgradeIcon(i)}${i?'Velocidade':'Produção'}<small></small><strong></strong></button>`).join('')}</div>`;
  host.append(root);
  const [coins,iron]=root.querySelectorAll('b'),machine=root.querySelector('.forge-machine'),hint=root.querySelector('.forge-hint');
  const ctx=machine.firstElementChild.getContext('2d');
@@ -24,7 +30,7 @@ export function openFactory(cloud,host,fc){
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
  const controller=new AbortController();
- const sceneURL='/ui/park/factory-three.js?v=1';
+ const sceneURL='/ui/park/factory-three.js?v=3';
  import(sceneURL).then(async scene=>{
   if(!alive)return;
   draw3D=await scene.createWorkshop(machine,controller.signal);
@@ -41,7 +47,7 @@ export function openFactory(cloud,host,fc){
  const incoming=()=>mask|autoLane(f);
  function refresh(){
   coins.textContent=fmt(cloud.player.balance);
-  iron.textContent=fmt(f.iron);
+  iron.textContent=fmt(f.iron)+(f.iron===1?' barra':' barras');
   const phase=stageOf(f),goal=[0,30,90,90][phase],total=f.total??0;
   root.querySelector('.forge-level b').textContent='Fase '+phase+' · '+['','Fundição','Trampolim','Portais'][phase]+(phase===3?'':'  '+total+'/'+goal);
   root.querySelector('.forge-level i').style.width=Math.min(100,100*total/goal)+'%';
