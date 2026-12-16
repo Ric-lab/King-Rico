@@ -86,19 +86,24 @@ for(const k of [-1,1]){
  box(gold,0,.94,k*.89,1.78,.15,.16,.06);
  box(gold,k*.81,.94,0,.16,.15,1.78,.06);
  for(const x of [-.52,.52]){
-  disk(rubber,x,.08,k*.9,.255,.18,'z');
-  disk(gold,x,.08,k*1.01,.155,.05,'z');
-  disk(steel,x,.08,k*1.045,.08,.03,'z');
+  disk(rubber,k*.755,.08,x,.255,.18,'x');
+  disk(gold,k*.85,.08,x,.155,.05,'x');
+  disk(steel,k*.89,.08,x,.08,.03,'x');
  }
 }
 badge(0,.56,.96,.26);
 finish('Wagon');
+for(let i=-18;i<=18;i++)box(blue,0,.04,i*.49,1.86,.08,.26);
+for(const k of [-1,1])box(steel,k*.755,.115,0,.12,.08,18);
+finish('Railway');
 const white=mat(0xfff6ff),orange=mat(0xff8206),lilac=mat(0xaaa3df);
 box(white,0,-.099,0,5,.19,1.97,.08);
 box(ivory,0,-.29,0,4.96,.26,1.94,.05);
 box(lilac,0,-.009,0,4.83,.02,1.80,.009);
 for(const k of [-1,1]){
- box(orange,0,.025,k*.941,4.94,.12,.09,.04);
+ // Leave an opening for the transfer to the lower conveyor.
+ if(k<0)box(orange,0,.025,k*.941,4.94,.12,.09,.04);
+ else box(orange,-.85,.025,k*.941,3.24,.12,.09,.04);
  for(const a of [-2.28,2.28])box(gold,a,.08,k*.941,.23,.18,.13,.04);
 }
 lilac.name='Worktop';
@@ -115,8 +120,26 @@ box(ivory,0,.5,0,4.96,1,1.94,.036);
 finish('Tier');
 box(orange,0,.155,0,.36,.31,1.7,.074);
 box(white,0,.33,0,.32,.08,1.59,.036);
-box(steel,-.43,.13,0,.68,.14,.41,.049);
+
 finish('Ram');
+box(steel,.5,0,0,1,.145,.37,.05);
+finish('Rod');
+// Paired luminous gates with protective segmented housings.
+for(const [name,color,glow] of [['Amber',0xff8700,0xffb01a],['Ice',0x0096ff,0x35eaff]]){
+ const casing=mat(color,.24,.26),core=mat(glow);
+ core.emissive.set(glow);
+ add(new T.TorusGeometry(.79,.095,8,36),casing,0,0,0,0,Math.PI/2);
+ add(new T.TorusGeometry(.713,.042,8,36),core,.049,0,0,0,Math.PI/2);
+ for(let k=0;k<8;k++){
+  const a=k*Math.PI/4;
+  add(new RoundedBoxGeometry(.27,.18,.22,1,.04),blue,0,.84*Math.cos(a),.84*Math.sin(a),a);
+  disk(core,.14,.84*Math.cos(a),.84*Math.sin(a),.05,.02,'x');
+ }
+ finish(name);
+}
+box(blue,0,0,0,.95,.13,1.7,.06);
+for(let i=-3;i<=3;i++)box(jade,0,.072,i*.225,.88,.12,.207,.056);
+finish('Spring');
 const g=new RoundedBoxGeometry(.69,.28,.4,1,.06);
 const pos=g.attributes.position;
 for(let i=0;i<pos.count;i++){

@@ -11,29 +11,52 @@ export async function createWorkshop(host,signal){
  if(signal.aborted)return;
  // Orthographic light study. Bake the warm/cool split into the enamel,
  // while the metal parts reflect the surrounding room.
- const enamel=new T.ShaderMaterial({
-  vertexShader:`varying vec3 n;varying vec3 p;
-  void main(){n=mat3(modelMatrix)*normal;p=(modelMatrix*vec4(position,1.)).xyz;
-   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader:`varying vec3 n;varying vec3 p;
-  void main(){
-   vec3 N=normalize(n);
-   vec3 c=mix(vec3(.686,.522,.486),vec3(.992,.8,.663),smoothstep(.04,1.,N.z));
-   float rim=pow(1.-abs(dot(N,normalize(vec3(.44,.61,.66)))),3.);
-   c+=.25*rim+.08*max(N.y,0.);
-   c*=.68+.32*smoothstep(-.45,1.22,p.y);
-   c*=1.-.08*smoothstep(1.2,2.6,p.x);
-   gl_FragColor=vec4(c,1.);
-  }`
- });
- const worktop=new T.ShaderMaterial({
-  vertexShader:`varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec2 p;void main(){
-   vec3 c=mix(vec3(.835,.8,1.),vec3(.747,.707,.946),.5+.18*p.x);
-   float edge=smoothstep(.79,.91,abs(p.y));
-   gl_FragColor=vec4(c-.08*edge,1.);
-  }`
- });
+ // Reuse Three's directional shadow lookup on the painted, sRGB surfaces.
+ function painted(fragment){
+  return new T.ShaderMaterial({
+   lights:true,uniforms:T.UniformsUtils.clone(T.UniformsLib.lights),
+   vertexShader:`
+    #include <common>
+    #include <shadowmap_pars_vertex>
+    varying vec3 n, local, p;
+    void main(){
+     vec3 transformedNormal=normalMatrix*normal;
+     vec4 worldPosition=modelMatrix*vec4(position,1.);
+     #include <shadowmap_vertex>
+     local=position;p=worldPosition.xyz;n=inverseTransformDirection(transformedNormal,viewMatrix);
+     gl_Position=projectionMatrix*viewMatrix*worldPosition;
+    }`,
+   fragmentShader:`
+    #include <common>
+    #include <bsdfs>
+    #include <lights_pars_begin>
+    #include <shadowmap_pars_fragment>
+    #include <shadowmask_pars_fragment>
+    varying vec3 n, local, p;
+    void main(){
+     vec3 N=normalize(n);
+     ${fragment}
+     c*=mix(vec3(.77,.72,.83),vec3(1.),getShadowMask());
+     gl_FragColor=vec4(c,1.);
+    }`
+  });
+ }
+ const enamel=painted(`
+   vec3 c=mix(vec3(.69,.516,.475),vec3(1.,.816,.694),smoothstep(.0,.97,N.z));
+   float rim=pow(1.-clamp(abs(dot(N,normalize(vec3(.44,.61,.66)))),0.,1.),3.);
+   c+=.21*rim+.09*max(N.y,0.);
+   float level=p.z<-.99?3.44:p.z<1.0?1.46:0.;
+   float ground=smoothstep(0.,1.85,p.y-level);
+   c*=mix(vec3(.76,.68,.7),vec3(1.),ground);
+   c*=.94+.06*smoothstep(0.,.38,local.y);
+   c+=.035*(1.-smoothstep(-2.,2.,p.x));
+   c+=.06*smoothstep(.97,1.,local.y);
+ `);
+ const worktop=painted(`
+   vec3 c=mix(vec3(.91,.88,1.),vec3(.73,.70,.925),.5+.16*local.x-.25*local.z);
+   c-=.083*smoothstep(.68,.91,abs(local.z));
+   c-=.18*(1.-smoothstep(.65,1.65,abs(p.x+(p.z<0.?2.26:1.56))));
+ `);
  // Broad light cards reflected in the bevels, with a moving glint on the top.
  const silver=new T.ShaderMaterial({
   vertexShader:`varying vec3 n;varying vec3 p;
@@ -57,20 +80,20 @@ export async function createWorkshop(host,signal){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  renderer.toneMapping=T.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.08;
+ renderer.toneMappingExposure=1.0;
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=T.PCFShadowMap;
  const canvas=renderer.domElement;
  canvas.className='forge-gl';
  const env=new RoomEnvironment(),pm=new T.PMREMGenerator(renderer);
  const reflections=pm.fromScene(env,.04);
- scene.environment=reflections.texture;scene.environmentIntensity=.37;
+ scene.environment=reflections.texture;scene.environmentIntensity=.48;
  pm.dispose();env.dispose();
  const sun=new T.DirectionalLight(0xfffbf7,2.55);
- sun.position.set(-5,12,7);sun.castShadow=true;
+ sun.position.set(-4,14,4);sun.castShadow=true;
  sun.shadow.mapSize.set(768,768);
  Object.assign(sun.shadow.camera,{left:-6,right:6,top:8,bottom:-6,near:1,far:28});
- sun.shadow.normalBias=.026;sun.shadow.bias=-.00035;
+ sun.shadow.radius=3;sun.shadow.normalBias=.026;sun.shadow.bias=-.00035;
  const rim=new T.DirectionalLight(0xa9ceff,1.55);rim.position.set(5,4,-6);
  scene.add(sun,rim,new T.HemisphereLight(0xfff7f5,0xad99ff,.85));
  const target=new T.Vector3(0,3.47,0);
@@ -115,23 +138,25 @@ export async function createWorkshop(host,signal){
  }
  contact(-1.94,5.42,-2.12,2.9,1.88);
  contact(-1.21,1.46,2.12,2.7,1.9);
- contact(2.92,.04,2.12,2.56,2.55);
+ const wagonShade=contact(2.87,.16,2.12,2.56,2.55);
  const ram=put('Ram',-1.27,5.42,-2.12);
+ const rod=put('Rod',-1.47,5.56,-2.12);
  const belts=[];
  const decks=[[-.47,5.42,-2.12],[0,3.44,0],[-.02,1.46,2.12]];
  for(const [j,[x,y,z]] of decks.entries()){
+  const width=[.93,.81,.77][j];
   const blocks=3-j;
   for(let k=0;k<blocks;k++){
    const tier=put('Tier',x,k*(y-.36)/blocks,z);
    tier.scale.y=(y-.36)/blocks;
-   if(j===2)tier.scale.x=.77;
+   tier.scale.x=width;
   }
-  const track=put(j===1?'Belt':'Track',x,y,z);if(j===2)track.scale.x=.77;
+  const track=put(j===1?'Belt':'Track',x,y,z);track.scale.x=width;
   const pads=[];
   if(j!==1){belts.push(pads);continue;}
   for(let k=0;k<13;k++){
    const pad=put('Tread',x,y,z);
-   if(j===2)pad.scale.x=.77;pad.traverse(o=>{o.castShadow=false;});pads.push(pad);
+   pad.scale.x=width;pad.traverse(o=>{o.castShadow=false;});pads.push(pad);
   }
   belts.push(pads);
  }
@@ -143,26 +168,18 @@ export async function createWorkshop(host,signal){
  put('Furnace',-1.56,1.46,2.12);
  const piston=put('Piston',-1.56,2.36,2.12);
  const hot=new T.PointLight(0xff580a,1.6,2.2);hot.position.set(-1.48,2.14,2.93);scene.add(hot);
- const railMat=new T.MeshStandardMaterial({color:0x394472});
- for(const side of [-1,1]){
-  const rail=new T.Mesh(new T.BoxGeometry(.095,.07,13),railMat);
-  rail.position.set(2.87+side*.51,.031,2.12);scene.add(rail);
- }
- const wagon=put('Wagon',2.87,.19,2.12);
+ put('Railway',2.87,0,2.12);
+ const wagon=put('Wagon',2.87,.33,2.12);
+ const ramShade=contact(0,5.42,-2.12,1.1,1.91);
  const goods=Array.from({length:4},(_,j)=>Array.from({length:5},(_,i)=>{
   const m=put(j===3?'Ingot':'Ore');
   m.userData.shadow=contact(0,0,0,j===3?.92:.75,.61);
   m.scale.setScalar(j===3?.9:.96);
   return m;
  }));
- const stack=Array.from({length:6},(_,i)=>put('Ingot',2.54+i%2*.66,.59+Math.floor(i/4)*.26,1.85+(i%4>=2?.49:0)));
- const portals=[1.06,-.96].map((x,i)=>{
-  const hoop=new T.Mesh(new T.TorusGeometry(.86,.091,10,40),new T.MeshStandardMaterial({color:i?0x36faff:0xffb920,emissive:i?0x00aac9:0xff6410}));
-  hoop.rotation.y=Math.PI/2;hoop.position.set(x,4.1,0);scene.add(hoop);
-  return hoop;
- });
- const spring=new T.Mesh(new T.BoxGeometry(.91,.16,1.68),new T.MeshStandardMaterial({color:0x10d5be}));
- scene.add(spring);
+ const stack=Array.from({length:6},(_,i)=>put('Ingot',2.54+i%2*.66,.735+Math.floor(i/4)*.26,1.85+(i%4>=2?.49:0)));
+ const portals=[put('Amber',.94,4.02,0),put('Ice',-.96,4.02,0)];
+ const spring=put('Spring');
  const steam=Array.from({length:6},()=>{
   const puff=new T.Mesh(new T.IcosahedronGeometry(.13,1),new T.MeshBasicMaterial({color:0xffedf8,transparent:true,depthWrite:false}));
   scene.add(puff);return puff;
@@ -174,19 +191,33 @@ export async function createWorkshop(host,signal){
   for(let j=0;j<3;j++){
    const dir=j===1?-1:1;
    belts[j].forEach((pad,i)=>{
-    pad.position.x=decks[j][0]+dir*((i+u*9)%13-6.5)*.385*(j===2?.77:1);
+    pad.position.x=decks[j][0]+dir*((i+u*9)%13-6.5)*.385*.81;
    });
   }
-  const push=smooth(u/.55);
-  const retract=smooth((u-.55)/.39);
-  ram.position.x=-1.39+2.31*(push-retract);
-  const squeeze=Math.sin(Math.PI*clamp((u-.55)*2.4))**2;
+  const push=smooth(u/.56);
+  const retract=smooth((u-.56)/.31);
+  ram.position.x=-1.23+2.02*(push-retract);
+  rod.scale.x=ram.position.x-rod.position.x;
+  ramShade.position.x=ram.position.x;
+  const squeeze=f.rows[2]?Math.sin(Math.PI*clamp(u/.34))**2:0;
   piston.position.y=2.53-.63*squeeze;hot.intensity=1.4+4*squeeze;
   hopper.position.y=5.42+.04*Math.sin(Math.PI*2*u);
-  wagon.position.y=.19-.056*Math.sin(Math.PI*clamp((u-.9)*10));
-  stack.forEach((m,i)=>m.visible=i<Math.min(6,f.iron));
-  for(const hoop of portals)hoop.visible=phase===3;
-  spring.visible=phase===2;spring.position.set(.65,3.51+.18*Math.sin(Math.PI*clamp((u-.2)*7)),0);
+  // The loaded cart departs every fourth batch. Unload it off camera.
+  const delivery=f.turn>3 && f.turn%4===0 && !reduced.matches;
+  const travel=delivery?10*Math.sin(Math.PI*clamp(u/.68))**2:0;
+  wagon.position.z=wagonShade.position.z=2.12+travel;
+  const load=f.rows[2] ? .044*Math.sin(Math.PI*clamp((u-.87)*8)):0;
+  wagon.position.y=.33-load;
+  stack.forEach((m,i)=>{
+   m.visible=i<Math.min(6,f.iron,delivery&&u<.31?6:(f.turn%4)*2);
+   m.position.z=wagon.position.z+(i%4>=2?.24:-.24);
+   m.position.y=wagon.position.y+.405+Math.floor(i/4)*.26;
+  });
+  for(const hoop of portals){
+   hoop.visible=phase===3;
+   hoop.rotation.x=u*Math.PI/2;
+  }
+  spring.visible=phase===2;spring.position.set(.54,3.51+.18*Math.sin(Math.PI*clamp((u-.2)*7)),0);
   steam.forEach((p,i)=>{
    const a=(u+i/6)%1;
    p.position.set(-2.24-.41*a,4.4+a*.93,1.55);
@@ -203,9 +234,11 @@ export async function createWorkshop(host,signal){
    const shade=m.userData.shadow;shade.visible=false;
    if(!m.visible)return;
    const dz=(i-2)*.31,dx=i%2?.21:-.21;
-   const x0=-.91+dx;
+   const lag=[.068,.019,0,.089,.041][i];
+   const v=clamp((u-lag)/(1-lag));
+   const x0=-.69+dx*.65;
    if(j===0){
-    const a=reduced.matches?1:Math.min(clamp((ms-drops[i])/250),smooth((u-.78)/.2));
+    const a=reduced.matches?1:Math.min(clamp((ms-drops[i])/250),smooth((v-.83)/.17));
     if(!a){
      const launch=clamp((ms-drops[i])/330);
      m.visible=launch<1;
@@ -217,24 +250,34 @@ export async function createWorkshop(host,signal){
 
     m.rotation.z=-a*3;
    }else if(j===1){
-    const fall=clamp((u-.66)/.34);
-    m.position.set(x0+2.48*push,5.65-1.98*fall*fall,-2.12+dz+2.12*smooth(clamp(fall*1.65)));
-    m.rotation.z=-u*9;
+    const fall=clamp((v-.54)/.46);
+    const descend=clamp((fall-.27+.38*dz)/(.73+.38*dz));
+    m.position.set(x0+2.02*push,5.65+.12*Math.sin(Math.PI*fall)-1.98*descend*descend,-2.12+dz+2.12*smooth(clamp(fall*1.65)));
+    m.rotation.z=-push*4-fall*5;
    }else if(j===2){
-    const fall=clamp((u-.67)/.33);
-    let p=clamp(u/.7);
-    if(phase===3)p=p<.5?p*.36:.82+(p-.5)*.36;
-    const jump=phase===2?clamp((u-.21)/.43):0;
-    m.position.set(1.57+dx-3.13*p,3.67+4*jump*(1-jump)*1.22-1.52*fall*fall,dz+2.12*smooth(clamp(fall*1.65)));
-    m.rotation.z=u*9;
-    if(fall>.69)m.visible=false;
+    const fall=clamp((v-.56)/.44);
+    let p=clamp(v/.61);
+    if(phase===3){
+     const scale=Math.abs(2*p-1);
+     m.scale.setScalar(.96*smooth(scale*4));
+     p=p<.5?p*.28:.79+(p-.5)*.42;
+    }else m.scale.setScalar(.96);
+    const jump=phase===2?clamp((v-.16)/.43):0;
+    m.position.set(1.33+dx*.65-2.89*p,3.67+4*jump*(1-jump)*1.22-1.52*fall*fall,dz+2.12*smooth(clamp(fall*1.65)));
+    m.rotation.z=v*9;
+    // Feed the covered inlet behind the press.
+    m.position.z=dz*(1-fall)+1.12*smooth(fall);
+    m.scale.multiplyScalar(1-smooth((fall-.68)/.32));
    }else{
-    const fall=clamp((u-.72)/.28);
-    m.position.set(-1.44+dx+4.30*smooth(u/.95),1.47+.30*Math.sin(Math.PI*fall)-.7*fall*fall,2.12+dz);
+    const fall=clamp((v-.77)/.23);
+    const release=smooth((v-.23)/.59);
+    if(v<.23){m.visible=false;return;}
+    m.position.set(-1.44+dx+4.30*release,1.47+.46*(1-smooth((release-.17)*3))+.16*Math.sin(Math.PI*fall)-.6*fall*fall,2.12+dz*.86);
     m.rotation.z=-fall*.34;
    }
-   const floorY=decks[Math.max(0,j-1)][1];
-   shade.visible=m.visible && m.position.y>=floorY && m.position.y<floorY+.6;
+   const deck=j===1 && m.position.z>-1.1?1:Math.max(0,j-1);
+   const floorY=decks[deck][1];
+   shade.visible=m.visible && m.position.y>=floorY && m.position.y<floorY+.6 && (j!==3 || m.position.x<1.8) && Math.abs(m.position.z-decks[deck][2])<.92;
    shade.position.set(m.position.x+.025,floorY+.017,m.position.z+.03);
   });
   pickup.hidden=!flash||t>.51;

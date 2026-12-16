@@ -1,3 +1,7 @@
+## Estudo local da Factory, sem publicação
+
+Vídeos do Drive, pasta Fortune Tiger. Aos 15 e 31 s do primeiro, observar os degraus sombreados, a ferramenta conectada e o vagão. Aos 4–6 s do segundo, acompanhar a queda e o trampolim. Aplicados receptores de sombra do Three.js e sombras de contato, haste retrátil, carga escalonada, trilhos, mola e portais. Verificado no Chromium em 390×844 e 320×568 e nas três fases. A passagem pela prensa ainda usa ocultação da carga. Antes de publicar, avaliar o encaixe lateral da alimentação e desempenho no celular. Sem mudança na carteira.
+
 ## Factory 3D na prévia
 
 A aba Factory carrega Three.js sob demanda. O build gera `dist/ui/park/forge-kit.glb` com os modelos de `prototypes/circus-preview/factory-assets.mjs`. O arquivo `factory-three.mjs` controla a câmera, os materiais, as sombras e o movimento. A versão 2D continua disponível se a inicialização 3D falhar. Ambas usam as mesmas regras em `forge.mjs`.
