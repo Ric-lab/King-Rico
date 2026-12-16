@@ -14,10 +14,21 @@ mantêm suas regras. Validação correspondente em Firestore e testes de trinca,
 banco, pagamento único/replay e rejeição de singleton/controle/crédito falso.
 Regras oficiais não são publicadas por este ajuste da prévia.
 
-Auditoria `circus-economy-v8-audit.json`:7 milhões de giros (1M por aposta,
-1/10/100/1000/2500/5000/10000), retorno **97,99396%**. Relatório de estresse em
-`circus-economy-v8-stress.json`. Escala de pagamentos intacta. Valores de saldo
-no seletor são testes locais; o servidor oficial rejeita `previewBalance`.
+Auditoria `circus-economy-v8-audit.json` (recalibrada em 16/12/2026 para reduzir
+interrupções dos vilões mantendo o jogo fluido em **98%**): `WEIGHTS_V8` ajustado
+para `[9,0,17,0,0,0,7,0,5,0,70,0,0,0,0,0]` (Capa 78→70, Moeda 15→17, reduzindo o
+excesso bruto de ~109% para ~102,3% sem perder taxa de acerto de 64,3%), curva do
+Tony suavizada em dois níveis (`1,2%–8,2%` no jogo normal, subindo gradualmente só
+em excedentes extremos `>60×`), Tucker e Ray reduzidos para `0,9%` cada (antes
+`2,5%`) e vilões avulsos de suspense reduzidos de `35%` para `18%`. Resultado em
+7 milhões de giros (1M por aposta, 1/10/100/1000/2500/5000/10000): retorno
+**97,99406%**, com Tony em **1,85%** (antes 4,73%), Tucker em **0,90%** (antes
+2,49%) e Ray em **0,91%** (antes 2,48%) — total de ataques de vilões caiu de
+9,70% para **3,66%**. Estresse (`circus-economy-v8-stress.json`, 1M cada):
+`tenth-high` **97,746%**, `armor-farm` **98,159%**, `alternating` **97,939%**,
+`armor: true` **98,011%**. Escala de pagamentos e regras Firestore intactas.
+Valores de saldo no seletor são testes locais; o servidor oficial rejeita
+`previewBalance`.
 
 ## Circus v7 (prévia, atualizado 08/12/2026) — 5 símbolos, direção da trinca e RTP 98%
 

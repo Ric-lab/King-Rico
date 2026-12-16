@@ -1,3 +1,15 @@
+## Menos Tony e vilões no Circus v8 + promoção da prévia para oficial (`main`) — Antigravity/Gemini, 16/12/2026
+
+- **Ritmo mais leve e divertido no Circus v8 (`cloud/circus-profile.cjs`, `cloud/circus-control-v6.cjs`, `cloud/engine.cjs`):**
+  - `WEIGHTS_V8` recalibrado (`Capa 78→70`, `Moeda 15→17`), baixando o bruto de ~109,1% para ~102,3% e mantendo a taxa de acerto em **64,3%** com mais variedade de moedas.
+  - **Tony (Tiger):** curva suavizada em dois níveis (`1,2%–8,2%` no jogo normal, sem rajadas de 50% após prêmios; sobe só em excessos extremos `>60×` para segurar `armor-farm`). Frequência real caiu de **4,73% → 1,85%** (~2,6× menos).
+  - **Tucker e Ray:** reduzidos de `2,5%` para **`0,9%`** cada (**0,90%** e **0,91%** reais). Total de ataques de vilões caiu de **9,70% → 3,66%** (quase 3× menos interrupções).
+  - **Vilões avulsos (suspense nos rolos):** reduzidos de `35%` para **`18%`** na v8 (`16,8%` efetivos contra `30,3%` antes).
+  - **Compatibilidade:** `v1–v7`, tabela de pagamentos (`PAYS_V7`) e `firestore.rules` 100% intactos; auditoria `v8` (11M giros) cravada em **97,994%** (`tenth-high` 97,746%, `armor-farm` 98,159%, `alternating` 97,939%, `armor:true` 98,011%).
+- **Sincronização de testes pré-existentes para liberação na `main`:** espelhado o script de `KingRico.dc.html` em `King Rico.dc.html` (`tests/king-reactions.test.cjs`) e atualizada a expectativa da pose inicial do embarque de `crouch2` para `land` (`tests/bigwin-flight.test.mjs`).
+- **Promoção:** publicar e confirmar `Prévia no GitHub Pages` verde primeiro, depois fast-forward do mesmo commit em `main` e confirmar `Publicar King Rico no Firebase`.
+- Desfazer: `git revert` deste commit.
+
 ## Acesso ao Park na prévia
 
 King Rico abre na slot. O balão Park fica à esquerda, espelhado ao +1.000. Escudo e roleta ficam abaixo de − e +. As abas no topo dão acesso à Factory, ao Parque e ao Bubble Rico livre. Com a Factory aberta, a esteira recebe minério a cada ciclo. Toques extras adicionam minério e aceleram a esteira quando o lote está cheio. A prensa produz ferro. Produção e velocidade usam moedas de teste. A fase muda com 30 e 90 barras produzidas no total. Construir a roda-gigante consome 30 barras do estoque e preserva a fase. O seletor antigo ainda permite testar a compra direta por moedas. A Factory salva o progresso localmente e pausa ao sair. A roda-gigante continua acumulando moedas fora da tela. Valores provisórios em `prototypes/circus-preview/forge.mjs`. A seta retorna à mesma partida. Arquivos em `prototypes/circus-preview/destinations.*` e `ui/park/bubble.js`. Teste em `tests/park_ride_browser.py`.

@@ -17,8 +17,11 @@ function candidate(p,s,bet,rng,version=6){
  const c=control(p,s,bet,version),draw=rng();
  // Resource attacks remain visible without a balance. Tony needs actual excess;
  // the rate rises with excess return, never with a fabricated presentation outcome.
- const tigerChance=c.maxTiger>=c.stake?.05+.45*Math.min(1,c.budget/(c.stake*25)):0;
- const kind=draw<tigerChance?'tony':draw<tigerChance+.025?'tucker':draw<tigerChance+.05?'ray':null;
+ const tigerChance=c.maxTiger>=c.stake?(version>=8
+  ?.012+.07*Math.min(1,c.budget/(c.stake*40))+.22*Math.min(1,Math.max(0,c.budget-c.stake*60)/(c.stake*120))
+  :.05+.45*Math.min(1,c.budget/(c.stake*25))):0;
+ const resChance=version>=8?.009:.025;
+ const kind=draw<tigerChance?'tony':draw<tigerChance+resChance?'tucker':draw<tigerChance+2*resChance?'ray':null;
  if(!kind)return null;
  const cells=[...engine.ALL_LINES[Math.min(7,Math.floor(rng()*8))]],symbol={tony:12,tucker:13,ray:14}[kind];
  const grid=version>=7?[10,2,0,6,8,10,2,0,6]:[10,2,0,6,8,7,10,0,2];cells.forEach(i=>grid[i]=symbol);

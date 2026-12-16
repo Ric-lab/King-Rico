@@ -216,7 +216,7 @@ function slot(bet, peaches = 0, rng = random, bank = null, version=1, onGrid = n
     // cell and all clovers, wheels and controller symbols; never fabricate an attack.
     const protectedCells = new Set(res.cells);
     const available = grid.flatMap((s,i) => !protectedCells.has(i) && cashIds(version).includes(s) ? [i] : []);
-    if (available.length && rng() < .35) {
+    if (available.length && rng() < (version >= 8 ? .18 : .35)) {
       const villain = 12 + Math.min(2, Math.floor(rng() * 3));
       const count = Math.min(available.length, rng() < .3 ? 2 : 1);
       for (let n=0;n<count;n++) { const at=Math.min(available.length-1,Math.floor(rng()*available.length));grid[available.splice(at,1)[0]]=villain; }

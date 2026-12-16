@@ -21,5 +21,7 @@ const PAYS_V7=Object.freeze([1.5,0,.5,0,0,0,2.5,0,5,0,.2,0,0,0,0,0]);
 const WEIGHTS_V7=Object.freeze([9,0,15,0,0,0,7,0,5,0,78,0,0,0,0,4]);
 const LINE_MULTS_V7=Object.freeze([2,2,2,3,3,1,1,1]);
 const TARGET_RTP_V7=.98;
-const WEIGHTS_V8=Object.freeze(WEIGHTS_V7.map((w,i)=>i===15?0:w));
+// V8 removes controller (15) and trims Capa concentration (78->70, Moeda 15->17)
+// so gross return stays near ~101.5% instead of ~109%, letting Tony appear ~3x less often at 98% RTP.
+const WEIGHTS_V8=Object.freeze([9,0,17,0,0,0,7,0,5,0,70,0,0,0,0,0]);
 module.exports={WEIGHTS_V8,FEATURE_HIT_V6,PAYS_V6,WEIGHTS_V6,PAYS_V7,WEIGHTS_V7,LINE_MULTS_V7,TARGET_RTP_V7,CEDAR_P,PEACH_P_V6,WHEEL_SHARE_V6,BAR_P1_V6,BAR_P2_V6,VERSION,TARGET_COIN_RTP,PEACH_P,FEATURE_MIN,PAYS,PAYS_V5,tier};
