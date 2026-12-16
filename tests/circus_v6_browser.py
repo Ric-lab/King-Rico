@@ -35,7 +35,7 @@ with sync_playwright() as p:
  assert page.evaluate('KingRicoPark.state.cedros')==1
  assert page.locator('[data-tickets]').text_content()=='1/5'
  page.screenshot(path='work/preview-cedar-collected.png')
- for kind,draw in [('tony',0),('tucker',.51)]:  # trevo NÃO defende o Ray (dono, 13/11)
+ for kind,draw in [('tony',0),('tucker',.305)]:  # trevo NÃO defende o Ray (dono, 13/11)
   page.evaluate('''()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=2;s.park.economyV6={version:1,rounds:0,wageredUnits:0,paidUnits:1000000,tigerUnits:0};const p=s.records.find(([k])=>k==='players/preview')[1];p.peaches=3;p.peachBank={count:3,units:3000};localStorage.setItem(k,JSON.stringify(s));}''')
   page.reload();ready()
   page.evaluate('''r=>{const fetch=window.fetch;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin')return fetch(u,o);const random=Math.random;Math.random=()=>r;try{return await fetch(u,o)}finally{Math.random=random}}}''',draw)
@@ -62,7 +62,7 @@ with sync_playwright() as p:
  # Ray: sem defesa; leva 1 a 2 dos 2 trevos guardados
  page.evaluate('''()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=2;s.park.economyV6={version:1,rounds:0,wageredUnits:0,paidUnits:1000000,tigerUnits:0};localStorage.setItem(k,JSON.stringify(s));}''')
  page.reload();ready()
- page.evaluate('''r=>{const fetch=window.fetch;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin')return fetch(u,o);const random=Math.random;Math.random=()=>r;try{return await fetch(u,o)}finally{Math.random=random}}}''',.54)
+ page.evaluate('''r=>{const fetch=window.fetch;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin')return fetch(u,o);const random=Math.random;Math.random=()=>r;try{return await fetch(u,o)}finally{Math.random=random}}}''',.315)
  page.locator('[data-spin-btn]').click()
  page.wait_for_function('__fc._cloudSpin?.outcome?.ray',timeout=15000)
  ray=page.evaluate('__fc._cloudSpin.outcome')

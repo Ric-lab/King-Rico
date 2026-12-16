@@ -122,7 +122,7 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':w,'height':height});page.wait_for_function('(h)=>__fc.state.vh===h',arg=height)
     for lit in [True,False]:
      page.evaluate('(v)=>new Promise(r=>__fc.setState({introLit:v,introFade:false,goldGrid:false},r))',lit)
-     page.wait_for_timeout(150);paper=rect('.park-reel-shell-0')
+     page.wait_for_function('(exp)=>{const n=document.querySelector(".park-grid-shade");return n&&getComputedStyle(n).maskPosition===exp;}',arg=('0px 100%' if lit else '0px 0%'),timeout=5000);paper=rect('.park-reel-shell-0')
      wallet=page.locator('.kr-hud-balance').first
      assert wallet.evaluate('n=>getComputedStyle(n,"::after").content') in ['none','normal'],'Balance must remain normally lit'
      shade=page.locator('.park-prize-block').evaluate('n=>{const s=getComputedStyle(n,"::after");return {position:s.maskPosition,transition:s.transition,pointer:s.pointerEvents};}')
