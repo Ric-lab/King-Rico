@@ -40,14 +40,47 @@ finish('Tower');
 box(porcelain,0,-.09,0,2.02,.18,2.02,.08);
 box(lavender,0,-.012,0,1.91,.04,1.91,.02);
 finish('Deck');
-// Recessed square outlet, ceramic sleeve and four mounting bolts.
-box(purple,0,0,-.34,.69,.71,.1,.04);
-box(lavender,0,0,-.16,.53,.55,.36,.046);
-box(orange,0,0,.06,.68,.66,.18,.06);
-box(charcoal,0,0,.15,.43,.39,.04,.019);
-box(rubber,0,-.127,.177,.325,.08,.04,.013);
-for(const x of [-.289,.289])for(const y of [-.29,.29])disk(steel,x,y,-.277,.021,.03,'z');
-finish('Outlet');
+// Local +X points along each link. The hydraulic rod changes length at runtime.
+const yellow=mat(0xffb300,.27,.23), darkSteel=mat(0x303955,.42,.32);
+function joint(radius){
+ disk(darkSteel,0,0,0,radius,.44,'z');
+ disk(yellow,0,0,.232,radius*.82,.061,'z');
+ disk(steel,0,0,.273,radius*.5,.061,'z');
+ disk(charcoal,0,0,.304,radius*.22,.035,'z');
+}
+box(darkSteel,0,0,0,.88,.66,.55,.085);
+box(yellow,0,.25,0,1.04,.26,.63,.06);
+for(let i=-1;i<=1;i++)add(new T.BoxGeometry(.108,.232,.035),rubber,i*.244,.25,.322,0,0,-.38);
+joint(.284);
+finish('Pivot');
+box(yellow,.5,0,0,1,.292,.286,.064);
+box(orange,.5,.112,.145,.83,.065,.03,.014);
+box(darkSteel,.5,0,.156,.64,.082,.024,.011);
+disk(steel,.5,-.241,0,.057,.88,'x');
+disk(darkSteel,.32,-.241,0,.091,.45,'x');
+for(const x of [.135,.895])box(yellow,x,-.16,0,.073,.206,.163,.034);
+finish('Boom');
+joint(.205);
+finish('Hinge');
+const scoop=new T.Shape();
+scoop.moveTo(-.12,.075);
+scoop.lineTo(.137,-.05);
+scoop.quadraticCurveTo(.214,-.58,-.225,-.62);
+scoop.lineTo(-.754,-.54);
+scoop.lineTo(-.487,-.325);
+scoop.lineTo(-.186,-.33);
+scoop.closePath();
+for(const z of [-.29,.24]){
+ add(new T.ExtrudeGeometry(scoop,{depth:.055,bevelSize:.018,bevelThickness:.015,bevelSegments:2}),yellow,0,0,z);
+}
+box(darkSteel,-.31,-.539,0,.756,.12,.501,.04);
+box(darkSteel,.052,-.299,0,.155,.475,.487,.042);
+for(const z of [-.231,0,.231])box(steel,-.74,-.523,z,.233,.116,.098,.023);
+disk(darkSteel,0,0,0,.146,.65,'z');
+disk(steel,0,0,.34,.085,.05,'z');
+add(new RoundedBoxGeometry(.44,.069,.036,1,.015),orange,-.322,-.463,.327,0,0,.07);
+for(const x of [-.48,-.185])disk(darkSteel,x,-.467,.352,.033,.027,'z');
+finish('Bucket');
 for(const x of [-.97,.97])box(gold,x,.099,0,.073,.205,2,.018);
 box(orange,0,.295,-.971,2.16,.58,.1,.033);
 box(blue,0,.3,-.914,2.1,.36,.018);

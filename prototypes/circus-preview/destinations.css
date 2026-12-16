@@ -98,3 +98,10 @@
  background:linear-gradient(#37c5eb,#0864ba);border-color:#9ceaff;box-shadow:inset 0 2px #8ce8ff,0 3px #033e70
 }
 .in-factory .kr-forge[data-phase="3"] .forge-level div{background:#061b30;border-color:#66c5e8}
+
+.in-factory .forge-machine{overflow:visible;isolation:isolate}
+.forge-bank{position:absolute;pointer-events:none;top:-82px;left:0;width:100%;height:calc(82px + 18%);z-index:-1;filter:drop-shadow(0 5px 4px #12062355)}
+.in-factory .forge-stock,.in-factory .forge-level{z-index:1}
+.in-factory .forge-level b{text-shadow:0 2px 2px #2d0c10,0 0 5px #361122}
+@keyframes kr-sparkle{0%,35%,100%{opacity:.09}46%{opacity:1}58%{opacity:.26}}
+@media(prefers-reduced-motion:no-preference){.forge-bank use[href="#kr-flash"]{animation:kr-sparkle 3.3s ease-in-out infinite}}

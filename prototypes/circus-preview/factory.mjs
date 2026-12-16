@@ -1,3 +1,4 @@
+import {mineralBank} from './mineral-bank.mjs';
 import {freshForge,cycleMs,COSTS,IRON_PRICE,count,autoLane,stageOf,stages} from './forge.mjs';
 
 const silver=['#fff','#dceefe','#9eaeca','#f8ffff','#b8cde8'];
@@ -18,7 +19,7 @@ export function openFactory(cloud,host,fc){
  <div class="forge-level"><b></b><div><i></i></div>
  <select aria-label="Testar fase da Factory"><option value="0">Automático · acompanhar progresso</option>
  ${stages.map(({name},i)=>`<option value="${i+1}">Fase ${i+1} · ${name}</option>`).join('')}</select></div>
- <button class="forge-machine" aria-label="Soltar minério"><canvas width="720" height="920"></canvas></button>
+ <button class="forge-machine" aria-label="Soltar minério"><canvas width="720" height="920"></canvas>${mineralBank()}</button>
  <div class="forge-hint" role="status"></div>
  <div class="forge-shop">${['power','speed'].map((id,i)=>`<button data-upgrade="${id}">${upgradeIcon(i)}${i?'Velocidade':'Produção'}<small></small><strong></strong></button>`).join('')}</div>`;
  host.append(root);
@@ -32,7 +33,7 @@ export function openFactory(cloud,host,fc){
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
  const controller=new AbortController();
- const sceneURL='/ui/park/factory-three.js?v=4';
+ const sceneURL='/ui/park/factory-three.js?v=5';
  import(sceneURL).then(async scene=>{
   if(!alive)return;
   draw3D=await scene.createWorkshop(machine,controller.signal);
@@ -167,16 +168,25 @@ export function openFactory(cloud,host,fc){
   const ram=22*Math.sin(Math.PI*Math.min(1,now*3));
   const rx=74+ram,ry=91+ram*.42;
   path([rx-22,ry+11,rx+22,ry-11,rx+22,ry-21,rx-22,ry+1],paint(rx,ry-18,1,25,gold),'#853533');
-  // Royal ore hopper.
-  box(37,15,87,64,15,wine,'#471131',3);
-  box(33,11,95,13,6,gold,'#782648');
-  box(41,56,79,26,9,gold);
-  box(45,60,71,21,7,'#220c29');
-  crown(80,39,.9,paint(0,26,0,26,gold));
+  // Canvas fallback for phones without WebGL.
+  const reach=Math.min(1,progress/.31,(1-progress)/.34);
+  const wrist=156-57*reach,wy=19+23*reach;
+  box(225,14,41,24,6,gold,'#241c38',3);
+  ctx.save();
+  ctx.lineCap='round';
+  for(const [color,width] of [['#28203a',16],['#ffb321',11]]){
+   ctx.beginPath();ctx.moveTo(241,28);ctx.lineTo(179,10);ctx.lineTo(wrist,wy);
+   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+  }
+  for(const [x,y] of [[241,28],[179,10],[wrist,wy]]){
+   oval(x,y,8,8,'#363353');oval(x,y,4,4,'#d1e4f9');
+  }
+  ctx.translate(wrist,wy);ctx.rotate(.7-1.62*Math.sin(Math.PI*Math.min(1,progress/.85))**4);
+  path([-4,0,6,0,4,19,-6,24,-34,21,-22,12,-6,13],'#ffac20','#543022',2);
+  ctx.restore();
   run(feed,(i,k)=>{
-   const bounce=reduced.matches?0:Math.max(0,1-(performance.now()-drops[i])/270);
-   const stagger=i%2?6:-6;
-   ore(80+k+stagger,91-k*.48+stagger*.5-21*bounce*bounce,i,bounce*2);
+   const t=Math.max(0,Math.min(1,(progress-.35-.02*i)/.38));
+   ore(wrist-11+(91+k-wrist)*t,wy+9+(82-k*.48-wy)*t*t,i,t*5);
   });
   run(f.rows[0],(i,k)=>{
    const u=Math.min(1,progress*1.14);

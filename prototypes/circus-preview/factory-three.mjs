@@ -5,7 +5,7 @@ import {stageOf} from './forge.mjs';
 
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-const kitUrl=new URL('./forge-kit.glb?v=4',import.meta.url);
+const kitUrl=new URL('./forge-kit.glb?v=5',import.meta.url);
 export async function createWorkshop(host,signal){
  const {scene:kit}=await new GLTFLoader().loadAsync(kitUrl.href);
  if(signal.aborted)return;
@@ -103,11 +103,11 @@ export async function createWorkshop(host,signal){
  sun.shadow.radius=3;sun.shadow.normalBias=.026;sun.shadow.bias=-.00035;
  const rim=new T.DirectionalLight(0xa9ceff,1.55);rim.position.set(5,4,-6);
  scene.add(sun,rim,new T.HemisphereLight(0xfff7f5,0xad99ff,.85));
- const target=new T.Vector3(3,4.62,1);
- camera.position.set(13.1,19.14,16.3);camera.lookAt(target);
+ const target=new T.Vector3(3,5.22,1);
+ camera.position.set(13.1,19.74,16.3);camera.lookAt(target);
  function resize(){
   const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
-  const span=Math.max(8.51,13.41*w/h);
+  const span=Math.max(8.51,14.62*w/h);
   camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
   camera.updateProjectionMatrix();renderer.setSize(w,h,false);
  }
@@ -156,7 +156,38 @@ export async function createWorkshop(host,signal){
   bays.push({tower,deck});
  }
  put('Tray',1,top,-1);
- const outlet=put('Outlet',1,9.37,-1.63);
+ // Work in the plane parallel to the camera through the receiving tray.
+ const rig=new T.Group();
+ rig.position.set(1,top+.16,-.74);
+ rig.quaternion.copy(camera.quaternion);
+ scene.add(rig);
+ function link(name){
+  const part=put(name);
+  rig.add(part);
+  part.traverse(o=>o.castShadow=false);
+  return part;
+ }
+ const pivot=link('Pivot'),upper=link('Boom'),lower=link('Boom'),elbow=link('Hinge'),bucket=link('Bucket');
+ const lip=new T.Vector3(),landing=new T.Vector3(),axisZ=new T.Vector3(0,0,1),axisX=new T.Vector3(1,0,0);
+ const dumpPoint=new T.Vector3(.41,2.35,0);
+ bucket.rotation.x=.39;bucket.scale.setScalar(1.12);
+ function connect(part,from,to){
+  part.position.copy(from.position);
+  const dx=to.position.x-from.position.x,dy=to.position.y-from.position.y;
+  part.rotation.set(.24,0,Math.atan2(dy,dx),'ZXY');
+  part.scale.x=Math.hypot(dx,dy);
+ }
+ function excavate(u,impact){
+  const reach=smooth(u/.31)-smooth((u-.66)/.34);
+  const tip=smooth((u-.26)/.115)-smooth((u-.55)/.175);
+  // The bedrock meets the top of the viewport even on taller phones.
+  const lift=camera.top-7.31;
+  pivot.position.set(3.07,2.91+lift+.43*clamp(camera.right-4.75),0);
+  elbow.position.set(1.67,3.58+lift-.44*reach,0);
+  bucket.position.set(1.03+.16*Math.sin(reach*Math.PI)-.62*reach,3.47+lift-(1.12+lift)*reach+.043*impact,0);
+  bucket.rotation.z=-.87+.85*reach+1.012*tip;
+  connect(upper,pivot,elbow);connect(lower,elbow,bucket);
+ }
  const rams=[.39,1,1.61].map(x=>put('Push',x,top,-1.56));
  const crusher=put('Crusher',1,mid,1);
  const rolls=[1.33,1.7].map(x=>put('Roll',x,mid+.355,1));
@@ -237,7 +268,7 @@ export async function createWorkshop(host,signal){
   const ring=u*3%1;
   ripple.scale.setScalar(.33+ring*1.45);ripple.material.opacity=.86*(1-ring);
   const jump=Math.max(0,...drops.map(d=>1-(performance.now()-d)/240));
-  outlet.position.y=9.37+(reduced.matches?0:jump*.074);
+  excavate(u,reduced.matches?0:jump);
   const push=i=>.175*(1-Math.cos(2*Math.PI*(u+i/3)));
   rams.forEach((m,i)=>m.position.z=-1.61+push(i));
   pile.forEach((m,i)=>{m.position.z=-.24-Math.floor(i/5)*.34+push(i%3)*.22;m.rotation.x=.4*i+push(i%3)*.41;});
@@ -268,10 +299,25 @@ export async function createWorkshop(host,signal){
    const v=clamp((u-delay)/(1-delay));
    let y;
    if(j===0){
-    const a=reduced.matches?1:clamp(Math.min(v/.52,(performance.now()-drops[i])/430));
-    y=top;
-    m.position.set(1+lane*smooth(a),y+.16+2.03*(1-a*a)+.14*Math.sin(Math.PI*clamp((v-.65)/.35)),-1.37+.63*a);
+    // A single tipping bucket feeds all five lanes. Keep the stones in the
+    // scoop through pickup and release them in sequence during the dump.
+    const release=.349+i*.022;
+    const a=clamp((u-release)/.36);
+    const pour=smooth((u-release+.067)/.067);
+    const angle=-.02+1.012*smooth((Math.min(u,release)-.26)/.115);
+    lip.set(-.343-.443*pour,-.213-.176*pour,lane*.29)
+      .multiplyScalar(bucket.scale.x)
+      .applyAxisAngle(axisZ,u<release?bucket.rotation.z:angle)
+      .applyAxisAngle(axisX,bucket.rotation.x);
+    if(u<release)lip.add(bucket.position);
+    else lip.add(dumpPoint);
+    lip.applyQuaternion(rig.quaternion).add(rig.position);
+    landing.set(1+lane,top+.16,-.74);
+    m.position.copy(lip).lerp(landing,a);
+    m.position.y+=(lip.y-landing.y)*a*(1-a)+.092*Math.sin(Math.PI*clamp((u-release-.36)/.152));
     m.rotation.set(a*5,i,a*3);
+    m.scale.setScalar(.62*(.78+.22*pour));
+    y=top;
    }else if(j===1||j===2){
     // Two cycles per route. Each segment starts where the preceding batch landed.
     const first=j===1, arc=4*v*(1-v);
