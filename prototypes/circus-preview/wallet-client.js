@@ -51,3 +51,5 @@ Cloud.royalComplete=(roundId,quit=false)=>{
 Cloud.previewRide=command=>call({action:'previewRide',command,requestId:id()});
 
 Cloud.installDestinations=installDestinations;
+
+Cloud.previewFactory=(command,mask)=>call({action:'previewFactory',command,mask,requestId:id()});

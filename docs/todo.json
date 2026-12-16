@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
       "id": "t-nav-factory-park",
-      "title": "Balão Park espelhado ao +1.000 na prévia",
+      "title": "Factory, Parque e Jogar nas abas superiores",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "King Rico sem barra inferior. Dentro do Park ficam Factory em construção, coleta da roda-gigante e Bubble Rico livre."
+      "notes": "Minério vira ferro. Produção e velocidade usam moedas de teste. Trampolim com 30 barras e portais com 90. Roda-gigante por 30 barras."
     },
     {
       "id": "t-revisao-geral-1512",

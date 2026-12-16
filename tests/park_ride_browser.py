@@ -33,6 +33,10 @@ with sync_playwright() as pw:
         tab=page.locator('[data-area='+area+']')
         tab.click()
         assert tab.get_attribute('aria-current')=='page'
+        if area=='factory':
+            page.get_by_role('button',name='Soltar minério').click()
+            page.wait_for_function('KingRicoCloud.park.forge?.turn>0',timeout=8000)
+            assert page.evaluate('KingRicoCloud.park.forge.rows[0]') > 0
     page.get_by_text('Jogar agora').click()
     game=page.get_by_role('dialog',name='Bubble Rico')
     game.get_by_label('Fechar e voltar').click()

@@ -1,6 +1,6 @@
 ## Acesso ao Park na prévia
 
-King Rico abre na slot. O balão Park fica à esquerda, espelhado ao +1.000. Escudo e roleta ficam abaixo de − e +. Dentro do Park, Factory apresenta a futura produção de ferro, Coletar abre a roda-gigante com moedas de teste e Jogar abre Bubble Rico livre, sem alterar o saldo. A seta retorna à mesma partida. Arquivos em `prototypes/circus-preview/destinations.*` e `ui/park/bubble.js`. Teste em `tests/park_ride_browser.py`.
+King Rico abre na slot. O balão Park fica à esquerda, espelhado ao +1.000. Escudo e roleta ficam abaixo de − e +. As abas no topo dão acesso à Factory, ao Parque e ao Bubble Rico livre. Com a Factory aberta, a esteira recebe minério a cada ciclo. Toques extras adicionam minério e aceleram a esteira quando o lote está cheio. A prensa produz ferro. Produção e velocidade usam moedas de teste. A fase muda com 30 e 90 barras produzidas no total. Construir a roda-gigante consome 30 barras do estoque e preserva a fase. O seletor antigo ainda permite testar a compra direta por moedas. A Factory salva o progresso localmente e pausa ao sair. A roda-gigante continua acumulando moedas fora da tela. Valores provisórios em `prototypes/circus-preview/forge.mjs`. A seta retorna à mesma partida. Arquivos em `prototypes/circus-preview/destinations.*` e `ui/park/bubble.js`. Teste em `tests/park_ride_browser.py`.
 
 ## Nuvens alternadas na prévia
 

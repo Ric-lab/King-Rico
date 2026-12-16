@@ -1,3 +1,4 @@
+import {runForge,IRON_PRICE} from './forge.mjs';
 import {RIDE,rideIncome} from './ride.mjs';
 import {randomUUID} from 'node:crypto';
 import {Timestamp} from 'firebase/firestore';
@@ -42,10 +43,19 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
   const fingerprint=JSON.stringify({...data,requestId:undefined});
   if(once.has(data.requestId)){const old=once.get(data.requestId);if(old.fingerprint!==fingerprint)fail('Pedido já utilizado.');return envelope({...old.result,replayed:true});}
   const p=records.get(ref);let result;
-  if(data.action==='previewRide'){
+  if(data.action==='previewFactory'){
+   if(park.wheel||park.royal||park.cloverFreeSpinId)fail('Conclua a rodada antes de entrar no parque.');
+   result=runForge(park,p,data.command,data.mask);
+   if(data.command!=='press')p.revision++;
+  }else if(data.action==='previewRide'){
    if(park.wheel||park.royal||park.cloverFreeSpinId)fail('Conclua a rodada antes de entrar no parque.');
    const now=clock(),ride=park.ferris;
-   if(data.command==='buy'){
+   if(data.command==='build'){
+    if(ride)fail('Esta atração já é sua.');
+    if((park.forge?.iron??0)<IRON_PRICE)fail('Faltam barras de ferro.');
+    park.forge.iron-=IRON_PRICE;
+    park.ferris={since:now};
+   }else if(data.command==='buy'){
     if(ride)fail('Esta atração já é sua.');
     if(p.balanceUnits<RIDE.price)fail('Saldo insuficiente.');
     p.balanceUnits-=RIDE.price;
@@ -139,6 +149,12 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    result=await call({...data,settings});
   }else if(['recharge','bonus'].includes(data.action))result=await call(data);
   else fail('Ação indisponível nesta prévia.');
+  // Keep only recent automatic press receipts in the local preview save.
+  if(data.action==='previewFactory'&&data.command==='press'){
+   const ids=park.pressIds??=[];
+   ids.push(data.requestId);
+   if(ids.length>32)once.delete(ids.shift());
+  }
   const out=envelope(result);once.set(data.requestId,{fingerprint,result:structuredClone(result)});return out;
  }
  function charge(game){const pass=park.passes[game],p=records.get(ref);if(pass.started)return;

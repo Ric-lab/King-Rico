@@ -1,10 +1,11 @@
+import {IRON_PRICE} from './forge.mjs';
 // Trial values in wallet units. One coin per minute, capped at two hours.
 export const RIDE={price:100000,period:60000,capacity:12000};
 export function rideIncome(ride,now){
  return Math.min(RIDE.capacity,Math.max(0,Math.floor((now-ride.since)/RIDE.period))*100);
 }
 
-export function openRide(cloud,host){
+export function openRide(cloud,host,toFactory){
  const dialog=document.createElement(host?'section':'dialog');
  const cabins=Array.from({length:10},(_,i)=>{
   const angle=i*Math.PI/5,x=160+110*Math.sin(angle),y=135-110*Math.cos(angle);
@@ -45,14 +46,22 @@ export function openRide(cloud,host){
   const amount=ride?rideIncome(ride,Date.now())/100:0;
   dialog.classList.toggle('owned',!!ride);
   info.textContent='Saldo '+fmt(balance)+' · '+(ride?'Cofre '+amount+'/120':balance>=price?'Após a compra '+fmt(balance-price):'Faltam '+fmt(price-balance));
+  if(toFactory&&!ride){
+   const iron=cloud.park.forge?.iron??0;
+   info.textContent=fmt(iron)+' de '+IRON_PRICE+' barras de ferro';
+   action.textContent=iron>=IRON_PRICE?'Construir por '+IRON_PRICE+' barras':'Produzir ferro';
+   action.disabled=pending;
+   return;
+  }
   action.textContent=ride?'Recolher '+amount:'Comprar por '+fmt(price);
   action.disabled=pending||(ride?!amount:balance<price);
  }
  action.onclick=async()=>{
   if(pending)return;
+  if(toFactory&&!cloud.park.ferris&&(cloud.park.forge?.iron??0)<IRON_PRICE)return toFactory();
   pending=true;render();
   try{
-   const r=await cloud.previewRide(cloud.park.ferris?'collect':'buy');
+   const r=await cloud.previewRide(cloud.park.ferris?'collect':toFactory?'build':'buy');
    message.textContent=r.collected?'+'+r.collected+' no saldo':'A roda-gigante é sua!';
   }catch(e){message.textContent=e.message;}
   finally{pending=false;render();}

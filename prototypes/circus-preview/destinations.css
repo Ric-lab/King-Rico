@@ -2,22 +2,16 @@
 .rico-park-entry svg{width:48px;height:46px;position:absolute;left:9px;top:5px;filter:drop-shadow(0 2px 1px #391247)}
 .rico-park-entry:active{translate:0 2px}
 .park-circus-stage:has([data-overlay]) .rico-park-entry,body:has(.park-wheel-scene,.park-hoist-rig) .rico-park-entry{visibility:hidden}
-.rico-nav{position:relative;display:flex;justify-content:space-between;width:min(100%,453px);height:73px;box-sizing:border-box;padding:0 6px;isolation:isolate}
-.rico-nav button{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:end;width:33.33%;height:100%;padding:0;border:none;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.rico-nav button:active{translate:0 3px}
-.rico-nav button:focus-visible{outline:3px solid white;border-radius:20px}
-.rico-nav :is(svg,img){position:absolute;width:56px;height:54px;bottom:19px;object-fit:contain;filter:drop-shadow(0 3px 2px #342010a6)}
-.rico-nav img{width:76px;height:62px;bottom:17px}
-.rico-nav span{position:relative;font:800 19px/25px 'Baloo 2',system-ui,sans-serif;color:white;letter-spacing:.2px;text-shadow:0 2px #361749;min-width:96px;padding:0 6px;box-sizing:border-box;border-radius:18px;background:linear-gradient(#9149cc,#54218b);box-shadow:0 3px #371559,0 5px 6px #28260680,inset 0 1px 2px #edbfff; border:2px solid #f8bc39}
-.rico-nav [aria-current] span{min-width:96px;color:#662708;text-shadow:0 1px #fff9b2;background:linear-gradient(#fffbc9,#ffcf45 60%,#f49c16);border-color:#ffe781;box-shadow:0 3px #a04b0a,0 5px 6px #3b250a99}
-.rico-nav [aria-current]::before{content:'';position:absolute;inset:0 -10px;background:radial-gradient(ellipse,#fff69c 4%,#ffdf40aa 38%,transparent 70%)}
+.rico-nav{grid-area:1/1;align-self:center;margin-left:54px;width:min(calc(100% - 74px),380px);border-radius:30px;padding:4px;background:linear-gradient(#301035,#582260);box-shadow:inset 0 3px 6px #17091e,0 2px 0 #ffffff40;display:flex;box-sizing:border-box}
+.rico-nav button{flex:1;position:relative;border:0;cursor:pointer;padding:0;background:none;color:#fff8ff;font:800 clamp(15px,4.6vw,19px)/40px 'Baloo 2',sans-serif;text-shadow:0 2px #351145;border-radius:24px}
+.rico-nav [aria-current]{background:linear-gradient(#fff7b3,#ffd34a 55%,#ffa21d);box-shadow:inset 0 2px #fff8d1,0 3px #aa5108;color:#732409;text-shadow:0 1px #ffefac}
 .rico-park-entry.ready::after,.rico-nav .ready::after{content:'';position:absolute;top:1px;right:21px;width:14px;height:14px;background:radial-gradient(circle at 35% 24%,#ff969a,#fb2143 48%,#ac0421);border:2px solid #ffe37b;border-radius:50%}
 .rico-destination{position:fixed;inset:0;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;border:0;overflow:hidden;color:white;background:linear-gradient(#4815751a,#33034c45),url('/assets/scenes/circus-park-lawn-v1.webp') center/cover #3ca0d9}
 .rico-park-entry.ready::after{right:1px}
-.rico-destination[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;padding:env(safe-area-inset-top) 0 max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
-.rico-destination header{position:relative;width:min(100%,460px);text-align:center;padding-top:10px;font:800 32px/48px 'Baloo 2',sans-serif;text-shadow:0 3px 0 #3c1369}
-.rico-destination header button{position:absolute;left:14px;top:10px;width:46px;height:46px;color:#672c08;background:linear-gradient(#fffcdb,#ffb123);border:3px solid #ffcf53;border-radius:50%;font:800 38px/32px sans-serif;box-shadow:0 3px #893e0e;cursor:pointer}
-.rico-content{width:100%;box-sizing:border-box;overflow:auto;display:flex;padding:12px 0 18px}
+.rico-destination[open]{display:grid;grid-template-rows:62px minmax(0,1fr);grid-template-columns:100%;justify-items:center;padding:env(safe-area-inset-top) 0 max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
+.rico-destination header{grid-area:1/1;position:relative;width:min(100%,460px);text-align:center;padding-top:10px;font:800 32px/48px 'Baloo 2',sans-serif;text-shadow:0 3px 0 #3c1369}
+.rico-destination header button{position:absolute;left:8px;top:9px;width:42px;height:42px;color:#672c08;background:linear-gradient(#fffcdb,#ffb123);border:3px solid #ffcf53;border-radius:50%;font:800 38px/32px sans-serif;box-shadow:0 3px #893e0e;cursor:pointer}
+.rico-content{grid-area:2/1;width:100%;box-sizing:border-box;overflow:auto;display:flex;padding:12px 0 18px}
 .rico-content #rico-ride svg{max-height:clamp(120px,100dvh - 405px,310px)}
 .rico-content #rico-ride p{margin:8px 12px}
 .rico-foundry img{display:block;margin:0 auto 12px;width:100px}
@@ -28,3 +22,27 @@
 .rico-foundry h2{margin:14px 0;color:#ffdf77;font-size:27px}
 .rico-foundry strong{font-size:22px;color:#ffdf77}
 .rico-foundry p{margin:6px 22px}
+
+.rico-destination.in-factory{background:radial-gradient(ellipse at 50% 54%,#754594,#3c205f 59%,#1c1039)}
+.in-factory .rico-content{padding:6px 0 12px}
+.kr-forge{margin:auto;width:min(96%,420px);height:min(100%,850px);min-height:360px;display:grid;grid-template-rows:38px 28px minmax(0,1fr) 22px 82px;gap:3px;font:800 18px/1 'Baloo 2',sans-serif;text-align:center}
+.kr-forge button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.forge-stock,.forge-shop{display:flex;justify-content:space-evenly;gap:8px}
+.forge-stock span{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;border-radius:24px;border:2px solid #ffd968;background:#271132;box-shadow:inset 0 2px 5px #100721;color:#fff4da;font-size:clamp(14px,4vw,18px)}
+.forge-stock img{width:30px;height:30px;object-fit:contain}
+.forge-stock i{width:29px;height:16px;background:linear-gradient(120deg,#829bb7,#fff,#adbeda,#f4ffff);border-radius:4px;clip-path:polygon(16% 0,84% 0,100% 60%,100% 100%,0 100%,0 60%);box-shadow:inset 0 -6px #758aa8,inset 0 -7px #fff}
+.forge-machine{padding:0;border:none;background:none;min-height:0}
+.forge-machine canvas{width:100%;height:100%;object-fit:contain;display:block}
+.forge-hint{color:#ffe596;font-size:16px;line-height:24px}
+.forge-shop button{width:47%;border-radius:19px;color:white;background:linear-gradient(#b95485,#7d164e 65%,#480f40);border:2px solid #ffdc74;box-shadow:0 3px #a55121,inset 0 2px 4px #ffcaff91;text-shadow:0 2px #350c4f}
+.forge-shop button:active{transform:translateY(2px)}
+.forge-shop small{display:block;font-size:14px;color:#ffedc3;margin:3px auto}
+.forge-shop strong{display:flex;align-items:center;justify-content:center;background:linear-gradient(#fff494,#ffae26);border-radius:16px;margin:auto;width:85%;height:28px;color:#672b09;text-shadow:none}
+.forge-shop strong::before{content:'';width:24px;height:24px;background:url('/assets/symbols/sym-coin.webp') center/contain no-repeat;margin-right:3px}
+.forge-shop button:disabled{filter:saturate(.35)}
+
+.forge-level{position:relative;margin:4px auto 0;border-radius:16px;background:#1c102b;box-shadow:inset 0 2px 3px #10061b;width:80%;font-size:14px;line-height:24px;overflow:hidden}
+.forge-level i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#37e7ca,#007989);border-radius:16px}
+.forge-level b{position:relative;text-shadow:0 1px 3px #220022}
+.in-factory .forge-shop button{position:relative}
+.in-factory .forge-hint{line-height:20px;font-size:15px}

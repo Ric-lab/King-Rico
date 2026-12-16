@@ -36,3 +36,27 @@ test('Preview ride survives offline, caps income and pays once',async()=>{
  now+=90000;assert.equal((await m.run(req('collect'))).collected,1);
  now+=30000;assert.equal((await m.run(req('collect'))).collected,1);
 });
+
+test('Factory pushes rows, persists upgrades and spends iron once',async()=>{
+ let m=createPreview({initialBalanceUnits:10000});
+ const request=(command,mask)=>({action:'previewFactory',command,mask,requestId:randomUUID()});
+ const build=()=>({action:'previewRide',command:'build',requestId:randomUUID()});
+ await assert.rejects(m.run(build()));
+ await assert.rejects(m.run(request('press',32)));
+ const upgrade=request('power');
+ assert.equal((await m.run(upgrade)).player.balance,0);
+ assert.equal((await m.run(upgrade)).park.forge.power,1);
+ await assert.rejects(m.run(request('speed')));
+ for(let i=0;i<3;i++)assert.equal((await m.run(request('press',31))).produced,0);
+ const press=request('press',0);
+ assert.equal((await m.run(press)).produced,10);
+ assert.equal((await m.run(press)).park.forge.iron,10);
+ m=createPreview(JSON.parse(JSON.stringify(m.exportState())));
+ await m.run(request('press',0));
+ await m.run(request('press',0));
+ assert.equal((await m.run(request('press',31))).produced,2);
+ const result=await m.run(build());
+ assert.equal(result.player.balance,0);
+ assert.equal(result.park.forge.iron,2);
+ await assert.rejects(m.run(build()));
+});
