@@ -20,6 +20,22 @@ export function openFactory(cloud,host,fc){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const upgrades=root.querySelectorAll('[data-upgrade]');
  let f=cloud.park.forge??freshForge(),mask=0,alive=true,pending=false,start=performance.now(),frame,flash=0;
+ let draw3D,loading=true;
+ machine.setAttribute('aria-busy','true');
+ machine.firstElementChild.hidden=true;
+ const controller=new AbortController();
+ const sceneURL='/ui/park/factory-three.js?v=1';
+ import(sceneURL).then(async scene=>{
+  if(!alive)return;
+  draw3D=await scene.createWorkshop(machine,controller.signal);
+ }).catch(error=>{
+  console.warn('Factory 2D',error);
+  machine.firstElementChild.hidden=false;
+ }).finally(()=>{
+  loading=false;
+  start=performance.now();
+  machine.removeAttribute('aria-busy');
+ });
  const drops=Array(5).fill(-1000);
  let drawnAt=-Infinity;
  const incoming=()=>mask|autoLane(f);
@@ -222,9 +238,14 @@ export function openFactory(cloud,host,fc){
  }
  function tick(now){
   if(!alive)return;
+  if(loading){frame=requestAnimationFrame(tick);return;}
   const t=Math.min(1,Math.max(0,(now-start)/cycleMs(f)));
   if(t>=1&&!pending&&!document.hidden)submit('press');
-  if(now-drawnAt>=30){draw(t);drawnAt=now;}
+  if(now-drawnAt>=30){
+   if(draw3D)draw3D(t,f,incoming(),drops,flash);
+   else draw(t);
+   drawnAt=now;
+  }
   frame=requestAnimationFrame(tick);
  }
  machine.onclick=e=>{
@@ -237,5 +258,5 @@ export function openFactory(cloud,host,fc){
  };
  upgrades.forEach(btn=>btn.onclick=()=>submit(btn.dataset.upgrade));
  refresh();frame=requestAnimationFrame(tick);
- return ()=>{alive=false;cancelAnimationFrame(frame);};
+ return ()=>{alive=false;controller.abort();cancelAnimationFrame(frame);};
 }

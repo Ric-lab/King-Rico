@@ -1,3 +1,7 @@
+## Factory 3D na prévia
+
+A aba Factory carrega Three.js sob demanda. O build gera `dist/ui/park/forge-kit.glb` com os modelos de `prototypes/circus-preview/factory-assets.mjs`. O arquivo `factory-three.mjs` controla a câmera, os materiais, as sombras e o movimento. A versão 2D continua disponível se a inicialização 3D falhar. Ambas usam as mesmas regras em `forge.mjs`.
+
 ## Menos Tony e vilões no Circus v8 + promoção da prévia para oficial (`main`) — Antigravity/Gemini, 16/12/2026
 
 - **Ritmo mais leve e divertido no Circus v8 (`cloud/circus-profile.cjs`, `cloud/circus-control-v6.cjs`, `cloud/engine.cjs`):**

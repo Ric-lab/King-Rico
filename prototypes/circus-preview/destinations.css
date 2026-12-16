@@ -23,18 +23,17 @@
 .rico-foundry strong{font-size:22px;color:#ffdf77}
 .rico-foundry p{margin:6px 22px}
 
-.rico-destination.in-factory{background:radial-gradient(ellipse at 50% 54%,#754594,#3c205f 59%,#1c1039)}
 .in-factory .rico-content{padding:6px 0 12px}
 .kr-forge{margin:auto;width:min(96%,420px);height:min(100%,850px);min-height:360px;display:grid;grid-template-rows:38px 28px minmax(0,1fr) 22px 82px;gap:3px;font:800 18px/1 'Baloo 2',sans-serif;text-align:center}
 .kr-forge button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .forge-stock,.forge-shop{display:flex;justify-content:space-evenly;gap:8px}
-.forge-stock span{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;border-radius:24px;border:2px solid #ffd968;background:#271132;box-shadow:inset 0 2px 5px #100721;color:#fff4da;font-size:clamp(14px,4vw,18px)}
-.forge-stock img{width:30px;height:30px;object-fit:contain}
+.forge-stock span{display:flex;align-items:center;justify-content:center;gap:4px}
+.forge-stock img{object-fit:contain}
 .forge-stock i{width:29px;height:16px;background:linear-gradient(120deg,#829bb7,#fff,#adbeda,#f4ffff);border-radius:4px;clip-path:polygon(16% 0,84% 0,100% 60%,100% 100%,0 100%,0 60%);box-shadow:inset 0 -6px #758aa8,inset 0 -7px #fff}
 .forge-machine{padding:0;border:none;background:none;min-height:0}
 .forge-machine canvas{width:100%;height:100%;object-fit:contain;display:block}
 .forge-hint{color:#ffe596;font-size:16px;line-height:24px}
-.forge-shop button{width:47%;border-radius:19px;color:white;background:linear-gradient(#b95485,#7d164e 65%,#480f40);border:2px solid #ffdc74;box-shadow:0 3px #a55121,inset 0 2px 4px #ffcaff91;text-shadow:0 2px #350c4f}
+.forge-shop button{width:47%;color:white}
 .forge-shop button:active{transform:translateY(2px)}
 .forge-shop small{display:block;font-size:14px;color:#ffedc3;margin:3px auto}
 .forge-shop strong{display:flex;align-items:center;justify-content:center;background:linear-gradient(#fff494,#ffae26);border-radius:16px;margin:auto;width:85%;height:28px;color:#672b09;text-shadow:none}
@@ -46,3 +45,27 @@
 .forge-level b{position:relative;text-shadow:0 1px 3px #220022}
 .in-factory .forge-shop button{position:relative}
 .in-factory .forge-hint{line-height:20px;font-size:15px}
+.forge-machine{position:relative}
+.forge-machine canvas[hidden]{display:none}
+.forge-machine .forge-gl{position:absolute;inset:0;object-fit:fill;mask-image:linear-gradient(black 94%,transparent)}
+.forge-pickup{position:absolute;bottom:18%;right:9%;font:900 26px/1 'Baloo 2',sans-serif;color:#ffef88;text-shadow:1px 2px 2px #491036,-1px -1px #491036}
+
+.rico-destination.in-factory{background:radial-gradient(ellipse at 62% 50%,#20376c,transparent 65%),linear-gradient(110deg,#08184a 34%,#142554 74%,#213362)}
+.in-factory .rico-nav{background:#0b1232;box-shadow:inset 0 2px 5px #0006,0 1px 2px #83cfff47}
+.in-factory .rico-nav [aria-current],.in-factory header button{background:linear-gradient(#4bcfff,#0972ef);color:#fff;border:1px solid #87dfff;text-shadow:0 2px #1648ae;box-shadow:inset 0 2px #9beaff,0 3px #183777}
+.in-factory .forge-stock{justify-content:space-between;padding:0 7%;align-items:center}
+.in-factory .forge-stock span{flex:0 1 auto;min-width:34%;padding:0 10px 0 0;height:27px;font-size:16px;background:#f2efff;color:#141c4f;box-shadow:0 3px #0b123b;border:none;border-radius:9px}
+.in-factory .forge-stock img,.in-factory .forge-stock i{margin-right:auto;margin-left:-8px}
+.in-factory .forge-stock img{width:37px;height:37px}
+.in-factory .forge-level{background:#3a396f;border:2px solid #a295fd;border-radius:9px;width:68%;line-height:20px}
+.in-factory .forge-level i{background:linear-gradient(#ffdc50,#ff8000)}
+.in-factory .forge-shop button{border:2px solid #5ed9ff;box-shadow:0 4px #072566,inset 0 2px 2px #ffffff82;background:linear-gradient(#22adff,#1554de);border-radius:15px;text-shadow:0 2px #062e82}
+.in-factory .forge-shop button:first-child{background:linear-gradient(#bc53ff,#6a27df);border-color:#db9eff}
+.in-factory .forge-shop small{color:white}
+.in-factory .forge-shop strong{border-radius:10px}
+.in-factory .forge-hint{color:white;text-shadow:0 2px 3px #160b3d}
+
+.in-factory .kr-forge{width:min(100%,460px)}
+.in-factory .forge-machine{width:100%}
+.forge-machine[aria-busy=true]::before{content:'Preparando a fábrica…';color:white;font:800 18px 'Baloo 2',sans-serif}
+@media(min-width:461px){.forge-machine .forge-gl{mask-image:linear-gradient(black 94%,transparent),linear-gradient(to right,transparent,black 4%,black 96%,transparent);mask-composite:intersect}}

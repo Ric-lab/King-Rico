@@ -1,3 +1,7 @@
+## Factory 3D na prévia
+
+A aba Factory carrega Three.js sob demanda. O build gera `dist/ui/park/forge-kit.glb` com os modelos de `prototypes/circus-preview/factory-assets.mjs`. O arquivo `factory-three.mjs` controla a câmera, os materiais, as sombras e o movimento. A versão 2D continua disponível se a inicialização 3D falhar. Ambas usam as mesmas regras em `forge.mjs`.
+
 ## Acesso ao Park na prévia
 
 King Rico abre na slot. O balão Park fica à esquerda, espelhado ao +1.000. Escudo e roleta ficam abaixo de − e +. As abas no topo dão acesso à Factory, ao Parque e ao Bubble Rico livre. Com a Factory aberta, a esteira recebe minério a cada ciclo. Toques extras adicionam minério e aceleram a esteira quando o lote está cheio. A prensa produz ferro. Produção e velocidade usam moedas de teste. A fase muda com 30 e 90 barras produzidas no total. Construir a roda-gigante consome 30 barras do estoque e preserva a fase. O seletor antigo ainda permite testar a compra direta por moedas. A Factory salva o progresso localmente e pausa ao sair. A roda-gigante continua acumulando moedas fora da tela. Valores provisórios em `prototypes/circus-preview/forge.mjs`. A seta retorna à mesma partida. Arquivos em `prototypes/circus-preview/destinations.*` e `ui/park/bubble.js`. Teste em `tests/park_ride_browser.py`.
