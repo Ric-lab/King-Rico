@@ -438,3 +438,26 @@
   .park-circus-stage{--park-ad-drop:20px}
   .park-circus-stage .park-key-count b{font-size:19px!important}
 }
+
+/* Optical push around the visible reel centre. Keep layout transforms and HUD independent. */
+@media (prefers-reduced-motion:no-preference){
+  .park-circus-stage .park-cabinet-body{
+    transition:scale .29s cubic-bezier(.2,.65,.35,1),translate .29s cubic-bezier(.2,.65,.35,1);
+  }
+  .park-circus-stage[data-camera="roll"] .park-cabinet-body{
+    scale:1.023;translate:0 -4px;transition-duration:.83s;transition-timing-function:ease-in-out;
+  }
+  .park-circus-stage[data-camera="prize"] .park-cabinet-body{
+    scale:1.035;translate:0 -6px;transition-duration:.29s;
+  }
+  .park-circus-stage[data-camera="prize"] .park-reel-frame::before,
+  .park-circus-stage[data-camera="prize"] .park-reel-frame::after{
+    animation:krRimCatch .58s ease-in-out 2;
+  }
+  @keyframes krRimCatch{
+    50%{filter:brightness(1.22) drop-shadow(0 0 6px #ffc338)}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .park-circus-stage .kr-cabinet-impact{animation:none!important}
+}

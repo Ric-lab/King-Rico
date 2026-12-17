@@ -71,8 +71,8 @@ a:hover { color: #fff3c4; }
  <!-- palco com sangria: mesma escala do quadro, centro alinhado a ele (151 unidades de cada lado, 130 em cima, 200 embaixo) -->
  <div class="park-circus-backdrop" style="position: absolute; left: {{ bleedL }}; top: {{ bleedT }}; width: {{ bleedW }}; height: {{ bleedH }}; background-image: url('assets/bleed/stage-bleed-v5-lossless.webp'); background-size: 100% 100%; opacity: {{ bleedOn }}; pointer-events: none;"></div>
  <sc-if value="{{ pageDim }}" hint-placeholder-val="{{ false }}"><div onClick="{{ pageDimClick }}" style="position: absolute; inset: 0; background: {{ pageDimBg }}; cursor: pointer; animation: fcFade .2s ease-out;"></div></sc-if>
- <div class="park-circus-stage" data-pressed="{{ pressedButton }}" style="--park-view-scale: {{ scale }}; --park-view-width: {{ vw }}; position: relative; flex: 0 0 auto; width: 453px; height: 960px; overflow: visible; font-family: 'Baloo 2', system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: {{ stageBg }}; border-radius: {{ radius }}; box-shadow: {{ frameShadow }}; transform-origin: top center; margin-top: {{ stageTop }}; transform: scale({{ scale }}); opacity: {{ stageOpacity }}; transition: opacity .5s ease;">
- <div style="position: absolute; inset: 0; animation: {{ shake }};">
+ <div class="park-circus-stage" data-camera="{{ reelCamera }}" data-pressed="{{ pressedButton }}" style="--park-view-scale: {{ scale }}; --park-view-width: {{ vw }}; position: relative; flex: 0 0 auto; width: 453px; height: 960px; overflow: visible; font-family: 'Baloo 2', system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: {{ stageBg }}; border-radius: {{ radius }}; box-shadow: {{ frameShadow }}; transform-origin: top center; margin-top: {{ stageTop }}; transform: scale({{ scale }}); opacity: {{ stageOpacity }}; transition: opacity .5s ease;">
+ <div style="position: absolute; inset: 0;">
   <div class="park-part-base" aria-hidden="true"></div>
   <div class="park-machine-plate" style="position: absolute; inset: 0; background-image: url('assets/stage-lit.webp'); background-size: 453px 802px; background-repeat: no-repeat; -webkit-mask-image: {{ edgeMask }}; mask-image: {{ edgeMask }}; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none;"></div>
   <!-- palco APAGADO (Meshy: stage-off gerado de stage-lit, mesmo enquadramento). Parado = apagado; o toque acende de baixo para cima -->
@@ -92,7 +92,7 @@ a:hover { color: #fff3c4; }
   <div class="park-mascot" style="position: absolute; z-index: 0; left: 60px; top: 0; width: 330px; height: 215px; pointer-events: none; opacity: {{ kingOn }}; transition: opacity .45s ease;">
     <div style="position: absolute; left: 33px; top: 0px; width: 264px; height: 205px; background-image: url('assets/symbols/sym-candy.webp'); background-size: 100% 100%; opacity: .9;"></div>
     <div style="position: absolute; left: 80px; top: 24px; width: 170px; height: 210px;">
-      <dc-import name="KingRico" mood="{{ kingMood }}" mood-key="{{ kingKey }}" size="{{ 170 }}" demo="{{ false }}" hint-size="170px,210px"></dc-import>
+      <dc-import name="KingRico" mood="{{ kingMood }}" mood-key="{{ kingKey }}" remaining="{{ movingCells }}" size="{{ 170 }}" demo="{{ false }}" hint-size="170px,210px"></dc-import>
     </div>
   </div>
   <div class="park-legacy-front" style="position: absolute; left: 0; top: 150px; width: 453px; height: 85px; background-image: url('assets/fx/machine-front5.webp'); background-size: 100% 100%; pointer-events: none;"></div>
@@ -102,6 +102,7 @@ a:hover { color: #fff3c4; }
   </div>
   <div class="park-machine-lights" ref="{{ lightsTopRef }}" style="position: absolute; left: 0; top: 0; width: 453px; height: 802px; pointer-events: none; overflow: visible;"></div>
 
+  <div class="kr-cabinet-impact" style="position:absolute;inset:0;pointer-events:none;animation: {{ shake }};">
   <div class="park-cabinet-body">
   <div class="park-reel-window-back" aria-hidden="true"></div>
   <div class="park-reels" data-reel-moving="{{ reelMoving }}">
@@ -205,6 +206,7 @@ a:hover { color: #fff3c4; }
     </div>
   </div>
   <div class="park-reel-frame" aria-hidden="true"></div>
+  </div>
   </div>
   <div class="kr-hud-row">
 <div class="kr-hud-balance" data-bal="1" style="position: absolute; left: 19.333px; top: 30px; margin-top: {{ hudLift }}; width: 130px; height: 36px; border-radius: 18px; overflow: hidden; background-image: url('assets/stage-lit.webp'); background-size: 453px 802px; background-position: -19.333px -30px; background-repeat: no-repeat; transform: scale(1.25); transform-origin: 17.5px 18px;">
@@ -1068,12 +1070,26 @@ class Component extends DCLogic {
     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.016, t + 0.18);
     src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(out);
     src.start(t);
-    this._whirr = { src, g };
+    // Air starts low, brightens with the spool and falls away at each latch.
+    bp.frequency.setValueAtTime(270, t);
+    bp.frequency.exponentialRampToValueAtTime(810, t + .29);
+    this._whirr = { src, g, bp, latches: 0 };
+    this.tone(148, .105, 'triangle', .044);
+    this.burst(1240, 1.3, .048, .06);
     // A muted ratchet follows tape travel, including braking and pauses.
     this._whirr.tooth = 0;
   }
   reelLatch(note, last) {
-    const gain = last ? 1.15 : 1;
+    const gain = last ? 1.12 : 1;
+    const w = this._whirr;
+    if (w) {
+      const t = w.g.context.currentTime;
+      w.bp.frequency.setTargetAtTime(last ? 210 : ++w.latches === 1 ? 610 : 405, t, .044);
+      w.g.gain.setTargetAtTime(last ? .0001 : .016 - w.latches * .004, t, .036);
+    }
+    // Body, metal contact and a quiet return click at the end of the rebound.
+    this.tone(last ? 132 : 171, .115, 'triangle', .056 * gain);
+    this.burst(2720, 2.1, .026 * gain, .043, .092);
     this.burst(1850, 1.4, .058 * gain, .042);
     this.burst(360, 1.1, .095 * gain, .105, .006);
     this.pluck(note / 2, .074 * gain, .15);
@@ -1114,7 +1130,8 @@ class Component extends DCLogic {
       this.tone(84, 0.5, 'sine', 0.1);
       [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => { this.bell(f, 0.75, 0.13, i * 0.085); this.burst(5200, 3, 0.012, 0.09, i * 0.085); });
     } else {
-      [659, 880, 1319].forEach((f, i) => this.bell(f, 0.42, 0.12, i * 0.075));
+      this.pluck(330, .048, .26);
+      [659, 880, 1319].forEach((f, i) => this.bell(f, .39, .094, i * .085));
     }
   }
   sfxRoll(i) { this.bell(1046 + (i % 6) * 55, 0.1, 0.035); }
@@ -1876,6 +1893,10 @@ class Component extends DCLogic {
       radius: s.inset ? '20px' : '0px',
       frameShadow: s.inset && !(s.showWin || s.menu || s.pays) ? '0 0 0 1px rgba(255,210,120,.18), 0 30px 80px rgba(0,0,0,.6)' : 'none',
       stageOpacity: s.ready ? 1 : 0,
+      // Follow visible stops only. Begin returning as the second reel locks.
+      reelCamera: s.spinning ? (!feat && s.spinCells.length > 3 ? 'roll' : 'rest')
+        : !s.queued && s.winDim && s.winAmount > 0 && !s.winCalm ? 'prize' : 'rest',
+      movingCells: s.spinCells.length,
       reelMoving: s.spinning || !!this._rs ? 'true' : 'false',
       balanceSize: (() => { const l = this.shownBalance().toLocaleString('pt-BR', { maximumFractionDigits: 2 }).length; return (l <= 6 ? 19 : l <= 8 ? 16.5 : 14) + 'px'; })(),
       walletProps:{value: this.shownBalance().toLocaleString('pt-BR',{maximumFractionDigits:2}),hold:s.showWin,external:!!(this._cfRun||s.winDim)}, balanceText: this.shownBalance().toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }),

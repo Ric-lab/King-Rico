@@ -1,3 +1,7 @@
+## Circus • câmera e áudio do giro
+
+Somente prévia. O estado data-camera acompanha as fitas ainda em movimento e o prêmio confirmado. A câmera volta na segunda parada, o olhar acompanha as três colunas e a luz da vitória pulsa com o King. Saldo e comandos ficam fora do impacto. Testados reel_motion, king_reactions, circus_layout e redução de movimento. Nenhuma mudança na Factory ou economia.
+
 ## Revert da física livre `cannon-es` na Factory (`0863b0a`) — Antigravity/Gemini, 17/12/2026
 
 - Revertido `0863b0a` após rejeição do dono: a física solta gerava minérios sem toque, desincronizava lingotes do contador real e vazava peças fora das máquinas (especialmente Portais, Carrossel e Resfriamento).
