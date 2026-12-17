@@ -69,9 +69,9 @@ with sync_playwright() as p:
    page.locator('.park-reel-cell').evaluate_all('ns=>ns.forEach(n=>n.setAttribute("data-held","false"))')
 
   page.evaluate('''()=>new Promise(resolve=>__fc.setState({winDim:true},resolve))''')
-  page.wait_for_function('[...document.querySelectorAll("[data-sym]")].every(n=>getComputedStyle(n).filter.includes("brightness(0.58)"))')
+  page.wait_for_function('[...document.querySelectorAll("[data-sym]")].every(n=>getComputedStyle(n).filter.includes("brightness(0.64)"))')
   dimmed=page.locator('[data-sym]').evaluate_all('ns=>ns.map(n=>getComputedStyle(n).filter)')
-  assert len(set(dimmed))==1 and 'brightness(0.58)' in dimmed[0],(sid,dimmed)
+  assert len(set(dimmed))==1 and 'brightness(0.64)' in dimmed[0],(sid,dimmed)
   page.evaluate('''()=>new Promise(resolve=>__fc.setState({winCells:[0,1,2,3,4,5,6,7,8],winLines:[0,1,2,3,4,5,6,7],winCalm:false},resolve))''')
   beats=page.locator('[data-sym]').evaluate_all('ns=>ns.map(n=>getComputedStyle(n).animationName)')
   expected='fcBeat' if sid in [0,2,6,8,10] else 'none'
