@@ -65,3 +65,5 @@ subindo/descendo e nuvem que desaparece com o personagem. King reativo permanent
 V-2 da prévia. Giro comum em Fortune Circus.dc.html com partida a cada 85 ms, encaixes espaçados em 305 ms e recuo de 10 px para passo de 128 px. Coroa 6 em camada sincronizada no mesmo recorte de ui/park/reel-tape.js. Preservar o mesmo índice e destino em ambas as camadas.
 
 Câmera da slot em spin-v7.css. Scale e translate independentes do transform de layout. Respeitar movimento reduzido, manter os comandos fora de kr-cabinet-impact e sincronizar o personagem pelo número de casas ainda girando.
+
+O giro usa setRolling na trilha. Manter separado do duck dos vilões e preservar os controles individuais de música e efeitos.

@@ -1,7 +1,7 @@
 // Música de fundo do Fortune Circus: tema alegre e saltitante de parque/circo (128 BPM, 4/4 com swing leve).
 // Só som (Web Audio, sem arquivo): não muda tempo, saldo, animação nem regra. Volume próprio no menu (OFF/50%/100%),
 // salvo só neste aparelho. Usa o mesmo AudioContext do jogo (fc._ac), pausando junto com menu/tabela/aba escondida.
-const KEY='fortuneCircus.music.v1',LEVELS=[0,.24,.44],BPM=128,STEP=60/BPM/2,SWING=.07;
+const KEY='fortuneCircus.music.v1',LEVELS=[0,.12,.24],BPM=128,STEP=60/BPM/2,SWING=.07;
 const hz=m=>440*Math.pow(2,(m-69)/12);
 // 16 compassos em Dó maior (A + B alegres e cativantes, estilo parque ensolarado / Royal Match).
 const CHORDS=[
@@ -17,7 +17,7 @@ const BASS=[
  [41,48,45],[43,50,47],[40,47,43],[45,52,48],
  [50,45,48],[43,50,47],[48,55,52],[43,50,55]
 ];
-// Melodia principal (marimba brilhante): pares [step 0..7 em colcheias, nota MIDI, duração em steps]
+// Melodia principal (marimba suave): pares [step 0..7 em colcheias, nota MIDI, duração em steps]
 const MEL=[
  [[0,72,1],[1,76,1],[2,79,1.5],[4,81,1],[5,79,1],[6,76,1.5]],
  [[0,74,1],[1,79,1],[2,83,1.5],[4,79,1.5],[6,74,1.5]],
@@ -41,17 +41,17 @@ const MEL=[
 export function installCircusMusic(fc){
  if(fc._music)return;
  let lvl=1;try{const v=Number(localStorage.getItem(KEY));if(localStorage.getItem(KEY)!==null&&[0,1,2].includes(v))lvl=v;}catch{}
- let bus=null,lp=null,timer=0,next=0,bar=0,loop=0,duck=false,noise=null;
+ let bus=null,lp=null,timer=0,next=0,bar=0,loop=0,duck=false,rolling=false,noise=null;
  const ctx=()=>{
   try{
    if(!fc._ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;fc._ac=new C();}
    return fc._ac;
   }catch{return null;}
  };
- const target=()=>LEVELS[lvl]*(duck?.28:1)*(document.hidden?0:1);
+ const target=()=>LEVELS[lvl]*(duck ? .28 : rolling ? .52 : 1)*(document.hidden?0:1);
  const ensureBus=ac=>{
   if(bus&&bus.context===ac)return bus;
-  lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6800;lp.Q.value=.4;
+  lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.4;
   bus=ac.createGain();bus.gain.value=.0001;lp.connect(bus);bus.connect(ac.destination);
   return bus;
  };
@@ -63,12 +63,12 @@ export function installCircusMusic(fc){
   return noise;
  };
  const env=(g,t,peak,att,dec)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);};
- // Marimba brilhante de madeira (ataque percussivo + fundamental redonda + harmônico 2x curto).
+ // Marimba com ataque suave e segundo harmônico curto.
  const marimba=(ac,m,t,v,len)=>{
   const f=hz(m);
-  [[1,1,Math.min(.42,len*1.1)],[2,.26,Math.min(.16,len*.45)],[4,.06,.045]].forEach(([k,a,d])=>{
+  [[1,1,Math.min(.42,len*1.1)],[2,.13,Math.min(.14,len*.45)]].forEach(([k,a,d])=>{
    const o=ac.createOscillator(),g=ac.createGain();o.type=k===1?'triangle':'sine';o.frequency.value=f*k;
-   env(g,t,v*a,.004,d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.04);
+   env(g,t,v*a,.009,d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.04);
   });
  };
  // Sininho / flauta alegre para dobrar o refrão (dá sensação de parque festivo).
@@ -121,11 +121,11 @@ export function installCircusMusic(fc){
   // Baixo saltitante + acordes no contratempo.
   bass(ac,b1,stepAt(t,0),.38,.24);bass(ac,b2,stepAt(t,4),.34,.22);bass(ac,b3,stepAt(t,7),.24,.15);
   strum(ac,CHORDS[i],stepAt(t,2),.095);strum(ac,CHORDS[i],stepAt(t,6),.095);
-  // Melodia de marimba (+ brilho uma oitava acima nas voltas pares / seção B).
+  // Marimba uma oitava abaixo. Sininho discreto só nos acentos.
   MEL[i].forEach(([s,m,d])=>{
    const at=stepAt(t,s),len=d*STEP;
-   marimba(ac,m,at,.34,len);
-   if(bright||i>=8)chime(ac,m+12,at,.10,len);
+   marimba(ac,m-12,at,.29,len);
+   if((bright||i>=8)&&s===0)chime(ac,m,at,.042,len);
   });
  };
  const BAR=STEP*8;
@@ -153,7 +153,7 @@ export function installCircusMusic(fc){
  };
  const original=fc.renderVals.bind(fc);
  fc.renderVals=(...args)=>{const vals=original(...args);if(vals&&vals.menuProps)vals.menuProps={...vals.menuProps,musLvl:lvl,onMus:setLevel};return vals;};
- fc._music={setLevel,get level(){return lvl;},duck(on){duck=!!on;level(on?.22:.8);}};
+ fc._music={setLevel,setRolling(on){rolling=on;level(on ? .14 : .65);},get level(){return lvl;},duck(on){duck=!!on;level(on?.22:.8);}};
  fc.musicDuck=on=>fc._music.duck(on);
  try{fc.forceUpdate?.();}catch{}
  start();

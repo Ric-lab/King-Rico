@@ -2999,3 +2999,7 @@ quadro e folha do primeiro clique no README da mesma pasta. Referência de estud
 fora do runtime; nenhuma interface ou economia alterada. Commit de fontes apenas.
 Próximo passo: usar a referência ao receber o pedido de ajustar o clique;
 preservar a geometria atual até essa iteração, sem copiar a arte comercial.
+
+## Circus • mixagem
+
+Marimba uma oitava abaixo, trilha reduzida durante o giro e ruído contínuo dos rolos reforçado. Web Audio conferido em Chromium.
