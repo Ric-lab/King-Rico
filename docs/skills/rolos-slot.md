@@ -61,3 +61,5 @@ cumprir limites antigos de avulsas; usar cópia da grade no renderer. Restaurar
 todos os três sprites em conclusão/interrupção da animação. Som único por trio.
 Rejeitado10/12: roleta avulsa premiando, controle nos sorteios, apresentador
 subindo/descendo e nuvem que desaparece com o personagem. King reativo permanente.
+
+V-2 da prévia. Giro comum em Fortune Circus.dc.html com partida a cada 85 ms, encaixes espaçados em 305 ms e recuo de 10 px para passo de 128 px. Coroa 6 em camada sincronizada no mesmo recorte de ui/park/reel-tape.js. Preservar o mesmo índice e destino em ambas as camadas.

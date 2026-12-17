@@ -150,8 +150,8 @@
 .park-circus-stage .park-basket,.park-circus-stage .park-basket[data-park-side="true"]{right:5px!important;top:calc(var(--park-prize-top) + 56px - 52px)!important;width:112px!important;height:52px!important;transform:none!important;translate:0 0}
 .park-basket .park-ticket-wallet-face,.park-tucker-carried-basket .park-ticket-wallet-face{transform-origin:100% 100%}
 
-.park-reel-cell>[data-sym]{transition:filter .18s ease-out}
-.park-reel-cell[data-dimmed="true"]>[data-sym]{filter:brightness(.58) saturate(.85)}
+.park-reel-cell>[data-sym]{transition:filter .14s ease-out}
+.park-reel-cell[data-dimmed="true"]>[data-sym]{filter:brightness(.64) saturate(.78)}
 /* A held feature symbol is an opaque stationary window above the shared tape. */
 .park-reel-cell[data-held="true"]{transform:none!important;background-image:url('/assets/machine/reel-paper-v2.webp')!important;background-size:151.343px 407.247px!important;background-position:50% calc(-12.075px - var(--park-held-row,0px))!important;background-repeat:no-repeat}
 .park-part-reel-middle{--park-held-row:128px}.park-part-reel-bottom{--park-held-row:256px}

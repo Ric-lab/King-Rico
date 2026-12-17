@@ -1,3 +1,7 @@
+## Prévia V-2 • Giro do Circus
+
+Partida em onda, frenagem e retorno curto nas fitas comuns, coroa com menos desfoque, som mecânico e pulso de prêmio de 580 ms. Mantidas as regras e as rodadas especiais. Conferir com tests/reel_motion_browser.py. Avaliação somente na prévia.
+
 ## Prévia V-1
 
 Factory abre direto com setas e seletor de fase, Parque bloqueado na barra e Jogar removido. Versão automática ao lado do título Menu pelo histórico da branch após 1786cd4. A cada envio, informar ao dono o número calculado pelo build e distinguir envio de publicação.

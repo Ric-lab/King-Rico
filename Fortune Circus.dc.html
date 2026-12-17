@@ -629,7 +629,7 @@ class Component extends DCLogic {
     if (this._reelSwipe) { window.removeEventListener('pointerdown', this._reelSwipe.down); window.removeEventListener('pointermove', this._reelSwipe.move); window.removeEventListener('pointerup', this._reelSwipe.up); window.removeEventListener('pointercancel', this._reelSwipe.up); }
     this._unwatchCloud && this._unwatchCloud();
     clearTimeout(this._flashT);
-    this.stopAll(); clearInterval(this._arpTimer);
+    this.stopAll();
     if (this._ro) this._ro.disconnect();
     window.removeEventListener('resize', this.fit);
     window.removeEventListener('orientationchange', this.fit);
@@ -750,7 +750,7 @@ class Component extends DCLogic {
   reelsStart(cells,target=this.state.grid) {
     this.reelsHalt();
     const turbo = !!this.state.turbo, spT = turbo ? 0.6 : 1;
-    this._rs = { t0: this.now(), spT, v0: 3.35 * (turbo ? 1.35 : 1), A: 180 * spT, cells: {} };
+    this._rs = { t0: this.now(), spT, v0: 3.35 * (turbo ? 1.35 : 1), A: turbo ? 115 : 155, cells: {} };
     this._rs.groups=this.reelColumns(cells);this._rs.tapes={};this._rs.from=this.state.grid.slice();this._rs.target=target.slice();
     this._rs.groups.forEach(group=>{this._rs.cells[group[0]]=null;});
     // rAF freezes in background tabs; fall back to a timer so a spin always resolves
@@ -768,6 +768,9 @@ class Component extends DCLogic {
 
   reelStop(i, T, o) {
     const R = this._rs, v0 = R.v0, A = R.A, K = 4.2, P0 = -v0 * A / 2, Dmin = 900 * R.spT;
+    // Start the main tapes in a wave. T remains an absolute deadline.
+    const delay = this.state.feature ? 0 : (i % 3) * 85;
+    T -= delay;
     const pAt = t => t < A ? v0 * t * t / (2 * A) : P0 + v0 * t;
     let s0 = Math.max(A, T - Dmin), pe = Math.floor((pAt(s0) + v0 * (T - s0) / K) / 128) * 128;
     let s = (pe - P0 - v0 * T / K) / (v0 * (1 - 1 / K)), D = T - s;
@@ -778,7 +781,16 @@ class Component extends DCLogic {
       pe = Math.floor((pAt(T - D1) + r * v0 * D1) / 128) * 128;
       s = Math.max(A, (pe - P0 - r * v0 * T) / ((1 - r) * v0)); D = T - s;
     }
-    R.cells[i] = Object.assign({ s, D, ps: pAt(s), pe, pf: pe + (o.suspense ? 128 : 0), H: 420 * R.spT, L: 700 * R.spT, S2: 950 * R.spT, vT: 0.25, pAt, tile: false, hit: false }, o);
+    const quick = !o.suspense && !this.state.feature;
+    const settle = 135, overshoot = 10;
+    if (quick) {
+      // Match both position and velocity at the brake. Quantize travel, never the bounce.
+      const end = T - settle;
+      pe = Math.floor((pAt(end - 85) - overshoot) / 128) * 128;
+      D = 2 * (pAt(end) - pe - overshoot) / v0;
+      s = end - D;
+    }
+    R.cells[i] = Object.assign({ delay, quick, settle, overshoot, s, D, ps: pAt(s), pe, pf: pe + (o.suspense ? 128 : 0), H: 420 * R.spT, L: 700 * R.spT, S2: 950 * R.spT, vT: 0.25, pAt, tile: false, hit: false }, o);
     const container=typeof document!=='undefined'&&document.querySelector('.park-circus-stage .park-reels');
     if(container&&window.KingRicoReelTape){
       const col=i%3,group=R.groups.find(g=>g[0]===i),ticket=!this.state.feature&&this._cloudSpin?.outcome?.ticketAward===3;
@@ -788,11 +800,12 @@ class Component extends DCLogic {
   }
   reelsFrame() {
     const R = this._rs; if (!R) return;
-    const t = this.now() - R.t0, v0 = R.v0, A = R.A;
+    const elapsed = this.now() - R.t0, v0 = R.v0, A = R.A;
     const eob = u => { const x = u - 1; return 1 + 2.2 * x * x * x + 1.2 * x * x; };
     const deob = u => { const x = u - 1; return 6.6 * x * x + 2.4 * x; };
     Object.keys(R.cells).forEach(key => {
       const i = +key, c = R.cells[key];
+      const t = Math.max(0, elapsed - (c?.delay || 0));
       let p, v, land = false;
       if (!c || t < c.s) { p = t < A ? v0 * t * t / (2 * A) : -v0 * A / 2 + v0 * t; v = t < A ? v0 * t / A : v0; }
       else {
@@ -800,7 +813,18 @@ class Component extends DCLogic {
         const d = c.pe - c.ps, e1 = c.s + c.D;
         const herm = (u, p0, p1, m0, m1) => { const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1; };
         const dherm = (u, p0, p1, m0, m1) => { const u2 = u * u; return (6 * u2 - 6 * u) * p0 + (3 * u2 - 4 * u + 1) * m0 + (-6 * u2 + 6 * u) * p1 + (3 * u2 - 2 * u) * m1; };
-        if (c.suspense === 'soft') {
+        if (c.quick) {
+          if (t < e1) {
+            const u = (t - c.s) / c.D;
+            p = c.ps + v0 * c.D * u * (1 - u / 2);
+            v = v0 * (1 - u);
+          } else {
+            const u = Math.min(1, (t - e1) / c.settle);
+            p = c.pf + c.overshoot * (1 - u * u * (3 - 2 * u));
+            v = 0; land = u >= 1;
+          }
+          if (!c.hit && p >= c.pf) { c.hit = true; c.onImpact?.(); }
+        } else if (c.suspense === 'soft') {
           const m0 = v0 * c.D, m1 = c.vT * c.D, e2 = e1 + c.S2, B = 240 * R.spT;
           if (t < e1) { const u = (t - c.s) / c.D; p = herm(u, c.ps, c.pe, m0, m1); v = Math.abs(dherm(u, c.ps, c.pe, m0, m1) / c.D); if (!c.teased && u > 0.9) { c.teased = true; c.onTease && c.onTease(); } }
           else if (t < e2) { const u = (t - e1) / c.S2, n0 = c.vT * c.S2; p = herm(u, c.pe, c.pf, n0, 0); v = Math.abs(dherm(u, c.pe, c.pf, n0, 0) / c.S2); if (!c.hit && u > 0.985) { c.hit = true; c.onImpact && c.onImpact(); } }
@@ -811,6 +835,11 @@ class Component extends DCLogic {
         else if (c.suspense && t < e1 + c.H) { const u = (t - e1) / c.H; p = c.pe + 10 * u * u; v = 20 * u / c.H; }
         else if (c.suspense && t < e1 + c.H + c.L) { const u = (t - e1 - c.H) / c.L, w = u * u * (3 - 2 * u); p = c.pe + 10 + 118 * eob(w); v = Math.abs(118 * deob(w) * 6 * u * (1 - u) / c.L); if (!c.hit && eob(w) >= 1) { c.hit = true; c.onImpact && c.onImpact(); } }
         else { p = c.pf; v = 0; land = true; }
+      }
+      const w = this._whirr;
+      if (w && !this._paused && v > 1 && Math.floor(p / 384) > w.tooth) {
+        w.tooth = Math.floor(p / 384);
+        try { this.burst(w.tooth % 2 ? 1080 : 860, 1.6, .021, .057); } catch {}
       }
       const tape=R.tapes?.[i%3];tape?.draw(p,v);
       if(land){delete R.cells[key];c.onDone?.();tape?.dispose();}
@@ -1040,24 +1069,17 @@ class Component extends DCLogic {
     src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(out);
     src.start(t);
     this._whirr = { src, g };
-    this._arp = 0;
-    clearInterval(this._arpTimer);
-    this._arpTimer = setInterval(() => {
-      if (this._paused) return;
-      try {
-        if (!this._whirr) return;
-        const live = STOP_ORDER.filter(i => this.state.spinCells.indexOf(i) >= 0);
-        if (!live.length) return;
-        const cell = live[this._arp % live.length];
-        const n = NOTES[STOP_ORDER.indexOf(cell)];
-        this.pluck(n, 0.03, 0.26);
-        if (live.length <= 3) this.pluck(n * 2, 0.014, 0.18, 0.05);
-        this._arp++;
-      } catch (e) {}
-    }, 168);
+    // A muted ratchet follows tape travel, including braking and pauses.
+    this._whirr.tooth = 0;
+  }
+  reelLatch(note, last) {
+    const gain = last ? 1.15 : 1;
+    this.burst(1850, 1.4, .058 * gain, .042);
+    this.burst(360, 1.1, .095 * gain, .105, .006);
+    this.pluck(note / 2, .074 * gain, .15);
+    this.pluck(note, .035 * gain, .20, .012);
   }
   stopWhirr() {
-    clearInterval(this._arpTimer);
     if (!this._whirr) return;
     const w = this._whirr; this._whirr = null;
     const t = w.g.context.currentTime;
@@ -1256,15 +1278,18 @@ class Component extends DCLogic {
     columns.forEach((cells, k) => {
       const suspense = k === columns.length - 1 && anticipate ? (this.state.auto ? 'big' : 'soft') : false;
       const note = NOTES[k * 3 + 2];
-      this.reelColumnStop(cells, spT * (1800 + k * 620), {
+      this.reelColumnStop(cells, (this.state.turbo ? 1190 : 1810) + k * 305, {
         suspense,
         onTile: () => this.setState(s => { const grid = s.grid.slice(); cells.forEach(cell => { grid[cell] = target[cell]; }); return { grid }; }),
         onTease: () => { try { if (suspense === 'big') { this.sfxAntic(); this.hap('tease'); } else this.pluck(note * 0.75, 0.03, 0.3); } catch (e) {} },
-        onImpact: () => { try { this.pluck(note, 0.085, 0.5); this.burst(900, 2.5, 0.016, 0.05); } catch (e) {} this.hap(k === columns.length - 1 ? 'lastStop' : 'reelStop'); },
+        onImpact: () => { try { this.reelLatch(note, k === columns.length - 1); } catch (e) {} this.hap(k === columns.length - 1 ? 'lastStop' : 'reelStop'); },
         onDone: () => {
           this.setState(s => ({ spinCells: s.spinCells.filter(cell => !cells.includes(cell)), antic: k === 1 ? anticipate : (k === 2 ? false : s.antic) }));
           if (k === 1 && anticipate) this.later(() => this.sfxAntic(), 40);
-          if (--left === 0) this.later(() => { this.stopWhirr(); this.payout(cloudResult ? cloudResult.outcome.res : this.evaluate(target, bet), bet, trigger); }, 240);
+          if (--left === 0) {
+            this.stopWhirr();
+            this.later(() => this.payout(cloudResult ? cloudResult.outcome.res : this.evaluate(target, bet), bet, trigger), 65);
+          }
         }
       });
     });
@@ -1858,7 +1883,7 @@ class Component extends DCLogic {
       winText: s.displayWin > 0 ? this.money(s.displayWin) : '',
       winPresenter: s.displayWin > 0 && !s.spinning && !s.queued && !feat ? 'true' : 'false',
       winPresenterSize: (this.money(s.displayWin || 0).length <= 8 ? 32 : this.money(s.displayWin || 0).length <= 11 ? 28 : 26) + 'px',
-      winAnim: s.displayWin > 0 ? 'fcBeat .5s ease-in-out infinite' : 'none',
+      winAnim: s.displayWin > 0 ? 'fcBeat .58s ease-in-out infinite' : 'none',
       bigWinText: s.winBigText || '+' + this.money(s.displayWin),
       winSub: s.winSub || '', dismissWin: this.dismissTap,
       free: !!s.free, freeText: s.free ? 'GRÁTIS ' + (s.free.total - s.free.left) + '/' + s.free.total + (s.free.won > 0 ? ' · +' + this.money(s.free.won) : '') : '',
@@ -1963,8 +1988,8 @@ class Component extends DCLogic {
         lbl: (s.lineLbl && s.lineLbl[i]) || '', empty: !!(feat && v < 0 && !spinning),
         spin: spinning,
         anim: spinning || s.stopped.indexOf(i) >= 0 ? 'none'
-          : win && !s.winCalm ? 'fcBeat .5s ease-in-out infinite' : 'none',
-        winFx: win && !s.winCalm ? 'parkReelWin .7s ease-in-out infinite' : 'none'
+          : win && !s.winCalm ? 'fcBeat .58s ease-in-out infinite' : 'none',
+        winFx: win && !s.winCalm ? 'parkReelWin .58s ease-in-out infinite' : 'none'
       };
     });
     return vals;

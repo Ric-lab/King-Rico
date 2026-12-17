@@ -79,13 +79,13 @@ class Component extends DCLogic {
       if (p > 4.55 && p < (cycle % 3 === 2 ? 4.75 : 4.69)) f = cycle % 3 === 2 ? 'wink' : 'blink';
     } else if (m === 'root') {
       f = 'look'; // Gentle eager lean forward watching the spinning reels.
-      const ease = Math.min(1, u / .24);
+      const ease = 1 - Math.pow(1 - Math.min(1, u / .26), 3);
       y = 3.5 * ease; sx = 1 + .018 * ease; sy = 1 - .016 * ease; r = .8 * ease;
     } else if (m === 'happy' || m === 'wave' || m === 'tap') {
       f = 'happy';
       const h = Math.sin(Math.min(1, u / .58) * Math.PI);
       const bob = u > .58 ? Math.sin((u - .58) * 5.2) * 2.5 : 0;
-      y = -11 * h + bob; r = -1.8 * h; sx = 1 - .032 * h; sy = 1 + .042 * h;
+      y = 3.5 * Math.max(0, 1 - u / .12) - 11 * h + bob; r = -1.8 * h; sx = 1 - .032 * h; sy = 1 + .042 * h;
     } else if (m === 'sad') {
       if (u >= .56) return this.pose(t, u - .56, 'idle');
       f = 'sad'; const h = Math.sin(u / .56 * Math.PI);
