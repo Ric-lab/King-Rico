@@ -115,3 +115,18 @@
 .in-factory .forge-shop .no-price strong{color:#fff;background:#16093766;box-shadow:inset 0 2px 2px #16093766;font-size:14px}
 .in-factory .forge-shop .no-price strong::before{display:none}
 .in-factory .forge-shop strong::before{width:19px;height:19px}
+
+/* Coins Clicker-inspired Shake button, stage-up banner and route themes */
+.kr-forge{position:relative}
+.forge-shake{position:absolute;right:10px;bottom:112px;z-index:3;width:58px;height:58px;padding:4px 0 2px;border-radius:50%;border:3px solid #ffe996;background:linear-gradient(#ff6f42,#d41f49);color:#fff;box-shadow:0 4px #6b0c27,inset 0 2px #ffb899;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .12s,opacity .15s}
+.forge-shake svg{width:26px;height:26px;display:block}
+.forge-shake span{font:800 11px/1 'Baloo 2',sans-serif;text-shadow:0 1px 2px #580b1f}
+.forge-shake:active{transform:translateY(2px) scale(.95)}
+.forge-shake:disabled{opacity:.45;filter:saturate(.35);cursor:default}
+.forge-shake.is-pop{animation:forgeShakePop .32s ease-out}
+@keyframes forgeShakePop{0%{transform:scale(1)}25%{transform:scale(1.12) rotate(-8deg)}60%{transform:scale(1.06) rotate(7deg)}100%{transform:scale(1)}}
+.forge-banner{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:4;padding:8px 20px;border-radius:20px;background:linear-gradient(#fff196,#ff9f1c);color:#661f04;border:3px solid #fffbe0;box-shadow:0 8px 24px #10042699;font:900 19px/1.1 'Baloo 2',sans-serif;pointer-events:none;white-space:nowrap}
+.rico-destination.in-factory:has(.kr-forge[data-route="2"]){background:repeating-linear-gradient(90deg,#ffffff04 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 50% 43%,#1b4f9c,transparent 65%),linear-gradient(#0b1e4d,#13326b 72%,#091a3d)}
+.rico-destination.in-factory:has(.kr-forge[data-route="4"]){background:repeating-linear-gradient(90deg,#ffffff04 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 50% 43%,#323ca3,transparent 65%),linear-gradient(#131854,#1f266e 72%,#101442)}
+.rico-destination.in-factory:has(.kr-forge[data-route="5"]){background:repeating-linear-gradient(90deg,#ffffff04 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 50% 43%,#6e217c,transparent 65%),linear-gradient(#2d0c3b,#441454 72%,#24092e)}
+.rico-destination.in-factory:has(.kr-forge[data-route="6"]){background:repeating-linear-gradient(90deg,#ffffff04 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 50% 43%,#116655,transparent 65%),linear-gradient(#072b25,#0d4239 72%,#06221d)}

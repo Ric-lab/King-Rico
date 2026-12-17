@@ -2,6 +2,15 @@
 
 Vídeos do Drive, pasta Fortune Tiger. Aos 15 e 31 s do primeiro, observar os degraus sombreados, a ferramenta conectada e o vagão. Aos 4–6 s do segundo, acompanhar a queda e o trampolim. Aplicados receptores de sombra do Three.js e sombras de contato, haste retrátil, carga escalonada, trilhos, mola e portais. Verificado no Chromium em 390×844 e 320×568 e nas três fases. A passagem pela prensa ainda usa ocultação da carga. Antes de publicar, avaliar o encaixe lateral da alimentação e desempenho no celular. Sem mudança na carteira.
 
+## Factory 3D na prévia: botão Sacudir, faíscas de coleta, celebração de fase e fundos por percurso — Antigravity/Gemini, 16/12/2026
+
+- **Integrado sobre a Factory de 36 fases com escavadeira articulada (`588f915`, `prototypes/circus-preview/factory-three.mjs`, `factory.mjs`, `destinations.css`):**
+  - **Botão Sacudir (Shake):** botão redondo flutuante (recarga de 3 s) inspirado no *Coins Clicker: Idle Collector* que aplica tremor físico na câmera 3D, carrega até 2 raias da caçamba, adianta o ciclo em 32% e toca alerta sonoro.
+  - **Faíscas na coleta + celebração de fase:** 8 partículas douradas/ciano saltando do vagão quando barras são produzidas e banner dourado + fanfarra curta ao avançar naturalmente de fase.
+  - **Fundos listrados por percurso (rotas 1–6):** preserva roxo (rota 1) e azul-petróleo (rota 3) e adiciona azul-marinho (Salto duplo), índigo (Cascata), púrpura (Carrossel) e verde-esmeralda (Resfriamento).
+- **Próximo passo:** avaliação do dono em https://ric-lab.github.io/King-Rico/Preview (abrir Park → Factory e testar as 36 fases no seletor + botão Sacudir).
+- Desfazer: `git revert` deste commit.
+
 ## Factory 3D na prévia
 
 A aba Factory carrega Three.js sob demanda. O build gera `dist/ui/park/forge-kit.glb` com os modelos de `prototypes/circus-preview/factory-assets.mjs`. O arquivo `factory-three.mjs` controla a câmera, os materiais, as sombras e o movimento. A versão 2D continua disponível se a inicialização 3D falhar. Ambas usam as mesmas regras em `forge.mjs`.

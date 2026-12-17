@@ -14,20 +14,27 @@ export function openFactory(cloud,host,fc){
  <select aria-label="Testar fase da Factory"><option value="0">Seguir meu progresso</option>
  ${stages.map(({name},i)=>`<option value="${i+1}">Fase ${i+1} · ${name}</option>`).join('')}</select></div>
  <button class="forge-machine" aria-label="Soltar minério"><canvas width="720" height="920"></canvas>${mineralBank()}</button>
+ <button type="button" class="forge-shake" aria-label="Sacudir máquina" title="Sacudir máquina">
+  <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 13l-3 5 3 5M29 13l3 5-3 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="9" width="14" height="18" rx="4" fill="#ffe15a" stroke="#6c2308" stroke-width="2.4"/><path d="M15 15h6M15 20h6" stroke="#6c2308" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <span>Sacudir</span>
+ </button>
+ <div class="forge-banner" hidden></div>
  <div class="forge-hint" role="status"></div>
  <div class="forge-shop">${['power','speed','auto'].map((id,i)=>`<button data-upgrade="${id}">${['Produção','Velocidade','Auto'][i]}<small></small><strong></strong></button>`).join('')}</div>`;
  host.append(root);
  const [coins,iron]=root.querySelectorAll('b'),machine=root.querySelector('.forge-machine'),hint=root.querySelector('.forge-hint');
+ const shakeBtn=root.querySelector('.forge-shake'),banner=root.querySelector('.forge-banner');
  const ctx=machine.firstElementChild.getContext('2d');
  ctx.scale(2,2);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const upgrades=root.querySelectorAll('[data-upgrade]');
  let f=cloud.park.forge??freshForge(),mask=0,queuedMask=0,alive=true,pending=false,start=performance.now(),frame,flash=0;
+ let shakeAt=-9999,lastRealPhase=stageOf(f),bannerTimer=0;
  let draw3D,loading=true;
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
  const controller=new AbortController();
- const sceneURL='/ui/park/factory-three.js?v=6';
+ const sceneURL='/ui/park/factory-three.js?v=7';
  import(sceneURL).then(async scene=>{
   if(!alive)return;
   draw3D=await scene.createWorkshop(machine,controller.signal);
@@ -48,6 +55,19 @@ export function openFactory(cloud,host,fc){
  function refresh(){
   coins.textContent=fmt(cloud.player.balance);
   iron.textContent=fmt(f.iron)+(f.iron===1?' barra':' barras');
+  const realPhase=stageOf(f);
+  if(realPhase>lastRealPhase){
+   lastRealPhase=realPhase;
+   banner.textContent=`Fase ${realPhase} · ${stages[realPhase-1].name}!`;
+   banner.hidden=false;
+   clearTimeout(bannerTimer);
+   bannerTimer=setTimeout(()=>{if(alive)banner.hidden=true;},2200);
+   if(!document.hidden){
+    fc.bell?.(523,.09,.035);
+    setTimeout(()=>fc.bell?.(659,.1,.035),90);
+    setTimeout(()=>fc.bell?.(784,.14,.04),180);
+   }
+  }
   const phase=currentStage(),{name,start:from,route,goal}=stages[phase-1];
   const progress=Math.max(0,Math.min((f.total??0)-from,goal));
   const testing=!!Number(chooser.value);
@@ -275,12 +295,13 @@ export function openFactory(cloud,host,fc){
  function tick(now){
   if(!alive)return;
   if(loading){frame=requestAnimationFrame(tick);return;}
+  shakeBtn.disabled=(now-shakeAt)<3000;
   const resting=!f.auto&&!mask&&!queuedMask&&!f.rows.some(Boolean);
   if(resting){start=now;flash=0;}
   const t=phaseTime=Math.min(1,Math.max(0,(now-start)/cycleMs(f)));
   if(t>=1&&!pending&&!document.hidden)submit('press');
   if(now-drawnAt>=(resting?100:30)){
-   if(draw3D)draw3D(t,f,incoming(),flash,currentStage());
+   if(draw3D)draw3D(t,f,incoming(),flash,currentStage(),shakeAt);
    else draw(t);
    drawnAt=now;
   }
@@ -300,7 +321,26 @@ export function openFactory(cloud,host,fc){
   showFeed();
   fc.bell?.(440+count(incoming())*60,.065,.035);
  };
+ shakeBtn.onclick=()=>{
+  const now=performance.now();
+  if(now-shakeAt<3000)return;
+  shakeAt=now;
+  const wasResting=!mask&&!queuedMask&&!f.auto&&!f.rows.some(Boolean);
+  const next=!wasResting&&(phaseTime>.24||incoming()===31||queuedMask!==0);
+  const occupied=next?queuedMask|autoLane({...f,turn:f.turn+1}):incoming();
+  const free=[0,1,2,3,4].filter(i=>!(occupied&(1<<i)));
+  for(const lane of free.slice(0,2)){
+   if(next)queuedMask|=1<<lane;
+   else mask|=1<<lane;
+  }
+  if(wasResting)start=now;
+  else start-=cycleMs(f)*.32;
+  showFeed();
+  shakeBtn.classList.remove('is-pop');void shakeBtn.offsetWidth;shakeBtn.classList.add('is-pop');
+  fc.bell?.(320,.08,.04);
+  setTimeout(()=>fc.bell?.(580,.09,.035),70);
+ };
  upgrades.forEach(btn=>btn.onclick=()=>submit(btn.dataset.upgrade));
  refresh();frame=requestAnimationFrame(tick);
- return ()=>{alive=false;controller.abort();cancelAnimationFrame(frame);};
+ return ()=>{alive=false;clearTimeout(bannerTimer);controller.abort();cancelAnimationFrame(frame);};
 }

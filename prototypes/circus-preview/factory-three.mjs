@@ -234,6 +234,10 @@ export async function createWorkshop(host,signal){
   return m;
  }));
  const pickup=document.createElement('span');pickup.className='forge-pickup';
+ const sparks=Array.from({length:8},(_,i)=>{
+  const sp=new T.Mesh(new T.OctahedronGeometry(.13),new T.MeshBasicMaterial({color:i%2?0xffe85a:0x66f9ff,transparent:true,depthWrite:false}));
+  sp.visible=false;scene.add(sp);return sp;
+ });
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let active=0;
  function setStage(level){
@@ -267,9 +271,18 @@ export async function createWorkshop(host,signal){
   rotor.visible=carousel.visible=stage===5;
   for(const m of [pump,pipe,pumpShadow,spray,ripple])m.visible=stage===6;
  }
- function draw(t,f,feed,flash,level=stageOf(f)){
+ function draw(t,f,feed,flash,level=stageOf(f),shakeAt=-9999){
   const {route:stage,depth}=stages[level-1];
   const u=reduced.matches?.41:t;
+  const ms=performance.now();
+  const shakeAge=ms-shakeAt;
+  if(!reduced.matches&&shakeAge>=0&&shakeAge<420){
+   const amp=(1-shakeAge/420)*.34;
+   camera.position.set(13.1+Math.sin(shakeAge*.065)*amp,19.74+Math.cos(shakeAge*.09)*amp*.5,16.3+Math.sin(shakeAge*.05)*amp);
+   camera.lookAt(target);
+  }else if(camera.position.x!==13.1||camera.position.y!==19.74){
+   camera.position.set(13.1,19.74,16.3);camera.lookAt(target);
+  }
   if(active!==level)setStage(level);
   rotor.rotation.y=Math.PI*.5*smooth(u/.55)+Math.PI/6*smooth((u-.55)/.45);
   for(const gate of portals)gate.rotation.z=u*Math.PI/3;
@@ -408,6 +421,17 @@ export async function createWorkshop(host,signal){
    shadow.visible=height>=0&&height<.39&&(j===0||(j===1&&m.position.z<0)||(j===3&&m.position.z<1.91&&m.position.x>4.12));
    shadow.position.set(m.position.x,y+.029,m.position.z);
   }));
+  sparks.forEach((sp,i)=>{
+   const activeSpark=!!flash&&u<.48&&!reduced.matches;
+   sp.visible=activeSpark;
+   if(!activeSpark)return;
+   const a=clamp(u/.48);
+   const ang=i*Math.PI/4+a*2.1;
+   sp.position.set(cart.position.x+Math.cos(ang)*(.35+a*1.05),.82+a*1.7-(a*a)*.65,3.19+Math.sin(ang)*(.35+a*.8));
+   sp.rotation.set(a*6,a*5,0);
+   sp.scale.setScalar(1-a*.75);
+   sp.material.opacity=1-a;
+  });
   pickup.hidden=!flash||u>.48;
   if(!pickup.hidden){
    pickup.textContent='+'+flash;
