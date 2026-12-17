@@ -24,7 +24,7 @@
 .rico-foundry p{margin:6px 22px}
 
 .in-factory .rico-content{padding:6px 0 12px}
-.kr-forge{margin:auto;width:min(96%,420px);height:min(100%,850px);min-height:360px;display:grid;grid-template-rows:38px 32px minmax(0,1fr) 24px 82px;gap:3px;font:800 18px/1 'Baloo 2',sans-serif;text-align:center}
+.kr-forge{margin:auto;width:min(96%,420px);height:min(100%,850px);min-height:360px;display:grid;grid-template-rows:38px 44px minmax(0,1fr) 24px 82px;gap:3px;font:800 18px/1 'Baloo 2',sans-serif;text-align:center}
 .kr-forge button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .forge-stock,.forge-shop{display:flex;justify-content:space-evenly;gap:8px}
 .forge-stock span{display:flex;align-items:center;justify-content:center;gap:4px}
@@ -133,7 +133,7 @@
 
 /* The controls sit above the seam, leaving the rock face to the excavator. */
 .in-factory .forge-bank{top:-17px;height:calc(27px + 13%);filter:drop-shadow(0 5px 5px #180a3159)}
-.in-factory .kr-forge .forge-level{background:linear-gradient(#352460,#1b143c);border:1px solid #9982ce80;border-radius:13px;width:min(89%,365px);height:38px;gap:1px;padding:3px 0 5px;box-shadow:0 3px 0 #140d29,0 6px 9px #1609315e;align-content:center}
+.in-factory .kr-forge .forge-level{background:linear-gradient(#352460,#1b143c);border:1px solid #9982ce80;border-radius:13px;width:100%;height:38px;gap:1px;padding:3px 0 5px;box-shadow:0 3px 0 #140d29,0 6px 9px #1609315e;align-content:center}
 .in-factory .kr-forge .forge-level b{text-shadow:0 1px 2px #080518;line-height:19px}
 .in-factory .kr-forge .forge-level div{width:88%;height:9px;border-color:#110c24;box-shadow:0 1px #ab95de70;background:#0f0927}
 .in-factory .forge-level i{background:linear-gradient(#fff9b5,#ffc832 48%,#ff9411)}
@@ -141,3 +141,14 @@
 .in-factory .forge-stock i{height:20px;width:33px;flex-shrink:0;margin-right:5px;background:linear-gradient(105deg,#94abdb,white 55%,#aac8ec) top/100% 60% no-repeat,linear-gradient(90deg,#6c7caa,#b9d3ee 75%,#677cad)}
 .in-factory .forge-hint{text-shadow:0 2px 3px #130727}
 .in-factory .forge-shop button:active:enabled{transform:translateY(3px);filter:brightness(1.15)}
+
+.in-factory .rico-nav button:disabled{color:#b2b5d0;cursor:default}
+.in-factory .rico-nav button:disabled svg{vertical-align:-2px;margin-right:7px}
+.forge-stages{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center;padding:0 5px;z-index:1}
+.forge-stages button{display:grid;place-items:center;border:0;background:transparent;padding:0;width:44px;height:44px}
+.forge-stages button::before,.forge-stages button::after{content:"";grid-area:1/1}
+.forge-stages button::before{width:35px;height:35px;border-radius:50%;border:2px solid #ffda64;background:linear-gradient(#a566ff,#6721bb 75%);box-shadow:inset 0 2px #e6c6ff,0 3px #542646,0 4px 5px #170c32}
+.forge-stages button::after{width:10px;height:10px;border:solid #fff8dc;border-width:4px 4px 0 0;transform:translateX(-2px) rotate(45deg)}
+.forge-stages button:first-child::after{transform:translateX(2px) rotate(-135deg)}
+.forge-stages button:active{transform:translateY(2px)}
+.in-factory .forge-stages .forge-level b{overflow:hidden;text-overflow:ellipsis}

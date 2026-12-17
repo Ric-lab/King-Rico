@@ -1,7 +1,7 @@
 import {oreImpact,laneDelay,metalImpact} from './factory-timing.mjs';
 import {mineralBank} from './mineral-bank.mjs';
 import {createFactorySfx} from './factory-sfx.mjs';
-import {freshForge,cycleMs,intervals,upgradeFor,IRON_PRICE,count,autoLane,stageOf,stages} from './forge.mjs';
+import {freshForge,cycleMs,intervals,upgradeFor,count,autoLane,stageOf,stages} from './forge.mjs';
 
 const silver=['#fff','#dceefe','#9eaeca','#f8ffff','#b8cde8'];
 const gold=['#fff4ac','#ffca25','#ed8105','#ffd546','#9e4308'];
@@ -13,9 +13,13 @@ export function openFactory(cloud,host,fc){
  const root=document.createElement('section');
  root.className='kr-forge';
  root.innerHTML=`<div class="forge-stock"><span><img src="/assets/symbols/sym-coin.webp" alt="Moedas"><b></b></span><span><i></i><b></b></span></div>
- <div class="forge-level"><b></b><div><i></i></div>
+ <div class="forge-stages">
+ <button type="button" data-step="-1" aria-label="Fase anterior"></button>
+ <div class="forge-level"><b aria-live="polite"></b><div><i></i></div>
  <select aria-label="Testar fase da Factory"><option value="0">Seguir meu progresso</option>
  ${stages.map(({name},i)=>`<option value="${i+1}">Fase ${i+1} · ${name}</option>`).join('')}</select></div>
+ <button type="button" data-step="1" aria-label="Próxima fase"></button>
+ </div>
  <button class="forge-machine" aria-label="Soltar minério"><canvas width="720" height="920"></canvas>${mineralBank()}</button>
  <button type="button" class="forge-shake" aria-label="Sacudir máquina" title="Sacudir máquina">
   <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 13l-3 5 3 5M29 13l3 5-3 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="9" width="14" height="18" rx="4" fill="#ffe15a" stroke="#6c2308" stroke-width="2.4"/><path d="M15 15h6M15 20h6" stroke="#6c2308" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -53,6 +57,12 @@ export function openFactory(cloud,host,fc){
  const chooser=root.querySelector('.forge-level select');
  const currentStage=()=>Number(chooser.value)||stageOf(f);
  chooser.onchange=refresh;
+ for(const arrow of root.querySelectorAll('.forge-stages button')){
+  arrow.onclick=()=>{
+   chooser.value=String(1+(currentStage()-1+Number(arrow.dataset.step)+stages.length)%stages.length);
+   refresh();
+  };
+ }
  let shown,phaseTime=0;
  const incoming=()=>mask|autoLane(f);
  function refresh(){
@@ -91,8 +101,7 @@ export function openFactory(cloud,host,fc){
  }
  function showFeed(){
   const n=count(queuedMask||incoming());
-  hint.textContent=n?(queuedMask?'Próxima carga':'Caçamba')+' · '+n+'/5':
-   !cloud.park.ferris&&f.iron>=IRON_PRICE?'Construa a roda-gigante no Parque!':'Toque para carregar a caçamba';
+  hint.textContent=n?(queuedMask?'Próxima carga':'Caçamba')+' · '+n+'/5':'Toque para carregar a caçamba';
  }
  function paint(x,y,w,h,colors,vertical=true){
   if(!Array.isArray(colors))return colors;

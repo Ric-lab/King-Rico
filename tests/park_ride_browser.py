@@ -29,19 +29,28 @@ with sync_playwright() as pw:
     assert abs(entry['y']-ad['y'])<1
     assert abs(entry['x']+ad['x']+ad['width']-page.viewport_size['width'])<1
     page.locator('.rico-park-entry').click()
-    for area in ('factory','park','play'):
-        tab=page.locator('[data-area='+area+']')
-        tab.click()
-        assert tab.get_attribute('aria-current')=='page'
-        if area=='factory':
-            page.get_by_role('button',name='Soltar minério').click()
-            page.wait_for_function('KingRicoCloud.park.forge?.turn>0',timeout=30000)
-            assert page.evaluate('KingRicoCloud.park.forge.rows[0]') > 0
-    page.get_by_text('Jogar agora').click()
-    game=page.get_by_role('dialog',name='Bubble Rico')
-    game.get_by_label('Fechar e voltar').click()
+    assert page.locator('[data-area=factory]').get_attribute('aria-current')=='page'
+    assert page.locator('[data-area=park]').is_disabled()
+    assert not page.locator('[data-area=play]').count()
+    forge=page.locator('.kr-forge')
+    current=forge.get_attribute('data-phase')
+    picker=forge.locator('select')
+    picker.select_option('1')
+    page.get_by_label('Fase anterior').click()
+    assert forge.get_attribute('data-phase')==str(picker.locator('option').count()-1)
+    page.get_by_label('Próxima fase').click()
+    assert forge.get_attribute('data-phase')=='1'
+    picker.select_option('0')
+    assert forge.get_attribute('data-phase')==current
+    page.get_by_role('button',name='Soltar minério').click()
+    page.wait_for_function('KingRicoCloud.park.forge?.turn>0',timeout=30000)
+    assert page.evaluate('KingRicoCloud.park.forge.rows[0]') > 0
     page.get_by_label('Voltar ao King Rico').click()
     assert page.evaluate(snapshot)==saved
+    page.locator('.kr-menu-button').first.click()
+    version=page.locator('.kr-preview-version').inner_text()
+    assert version.startswith('V-') and version[2:].isdigit()
+    page.get_by_label('Fechar menu').click()
     for kind in ('tony','ray','tucker'):
         page.evaluate('KingRicoPreviewPicker()')
         page.locator(f'[data-cameo-test={kind}]').click()

@@ -93,6 +93,7 @@ function MenuPanel({open,onClose,onPaytable,onNewRound,newRoundLabel='Nova carte
     h('section',{ref:panel,className:'kr-menu-dialog',role:'dialog','aria-modal':true,
       'aria-label':`Menu — ${screen}`,'data-menu-screen':screen},
       h('div',{className:'kr-menu-header'},h('h2',null,'Menu'),
+        window.KingRicoPreviewVersion && h('small',{className:'kr-preview-version',style:{color:'#ffdf86',fontSize:16,fontWeight:800}},window.KingRicoPreviewVersion),
         h('button',{type:'button',className:'kr-menu-close','aria-label':'Fechar menu',onClick:onClose},'✕')),
       h('p',{className:'kr-menu-screen'},screen),
       h('div',{className:'kr-menu-controls'},

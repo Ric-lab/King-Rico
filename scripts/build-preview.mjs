@@ -14,7 +14,13 @@ const spinStyle='dist/ui/park/spin-v7.css';
 await writeFile(spinStyle,await readFile(spinStyle,'utf8')+'\n'+await readFile('prototypes/circus-preview/destinations.css','utf8'));
 const native=await readFile('ui/park/index.js','utf8');
 const imports=[...native.matchAll(/^import .*;$/gm)].map(m=>m[0].replace(/from '([^']+)'/,(_,p)=>'from '+JSON.stringify(path.resolve('ui/park',p))));
-const prefix=await readFile('prototypes/circus-preview/wallet-client.js','utf8');
+// Count commits on the preview branch only. Rebuilding a SHA keeps its version.
+const versionBase='dd12796c14530115683ec014d596c7a77df42984';
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+const version='V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD');
+console.log('Prévia '+version);
+if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMARY,'\nPrévia **'+version+'**\n',{flag:'a'});
+const prefix='window.KingRicoPreviewVersion='+JSON.stringify(version)+';\n'+await readFile('prototypes/circus-preview/wallet-client.js','utf8');
 let body=native.slice(native.indexOf('function toast('));
 body=body.replace('function boot(){',`call({action:'state'}).then(r=>readyResolve(r.player)).catch(e=>{Cloud.error(e);readyResolve(null);});\nfunction boot(){const badge=document.createElement('span');badge.textContent='PRÉVIA · MOEDAS DE TESTE';badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999';document.body.append(badge);`);
 await writeFile('work/preview-entry.mjs',`import '../prototypes/circus-preview/browser-wallet.mjs';\n${imports.join('\n')}\n${prefix}\nObject.defineProperty(Cloud,'park',{get:()=>state});\nconst game=document.querySelector('meta[name="king-rico-game"]')?.content;Cloud.parkMode=['clown','penalty','flying','fingo','bounce'].includes(game);\n${body}`);

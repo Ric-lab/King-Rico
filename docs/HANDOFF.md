@@ -1,3 +1,7 @@
+## Prévia V-1
+
+Factory abre direto com setas e seletor de fase, Parque bloqueado na barra e Jogar removido. Versão automática no Menu pelo histórico da branch a partir de dd12796. A cada envio, informar ao dono o número calculado pelo build e distinguir envio de publicação.
+
 ## Factory • acabamento e som
 
 Prévia. Novo kit GLB gerado pelo build, torres arredondadas, trilhos, forno com luz e resfriamento da prata, portais com pulsos e painel separado da encosta. SFX originais sintetizados em buffers reutilizados no barramento do Circus. Conferidos Triturador e Portais localmente a 390×844, sequência de áudio em OfflineAudioContext. Falta avaliar no alto-falante do celular. Sem mudança de progressão ou saldo.

@@ -1,6 +1,4 @@
 import {openFactory} from './factory.mjs';
-import {openBubble} from '../../ui/park/bubble.js';
-import {openRide,rideIncome} from './ride.mjs';
 
 const park=`<svg aria-hidden="true" viewBox="0 0 100 92">
  <defs>
@@ -34,68 +32,22 @@ export function installDestinations(stage,fc,cloud){
  dialog.innerHTML=`<header><button type="button" aria-label="Voltar ao King Rico">‹</button></header>
  <div class="rico-content"></div>
  <nav class="rico-nav" aria-label="Atividades do parque">
- <button data-area="factory"><span>Factory</span></button>
- <button data-area="park"><span>Parque</span></button>
- <button data-area="play"><span>Jogar</span></button>
+ <button data-area="factory" aria-current="page"><span>Factory</span></button>
+ <button data-area="park" disabled aria-label="Parque em breve"><svg aria-hidden="true" width="15" height="16" viewBox="0 0 16 18"><path d="M4 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect y="7" width="16" height="11" rx="3" fill="currentColor"/></svg><span>Parque</span></button>
  </nav>`;
  document.body.append(dialog);
- const content=dialog.querySelector('.rico-content'),nav=dialog.querySelector('nav');
- let dispose,playing=false;
- function updateIncome(){
-  const ride=cloud.park?.ferris;
-  const ready=!!ride&&rideIncome(ride,Date.now())>0;
-  entry.classList.toggle('ready',ready);
-  nav.querySelector('[data-area="park"]').classList.toggle('ready',ready);
- }
- function go(id){
-  if(playing)return;
-  dispose?.();dispose=null;content.replaceChildren();
-  for(const tab of nav.children){
-   if(tab.dataset.area===id)tab.setAttribute('aria-current','page');
-   else tab.removeAttribute('aria-current');
-  }
-  dialog.classList.toggle('in-factory',id==='factory');
-  if(id==='park')dispose=openRide(cloud,content,()=>go('factory'));
-  else if(id==='factory')dispose=openFactory(cloud,content,fc);
-  else{
-   content.innerHTML=`<section class="rico-foundry"><h2>Bubble Rico</h2>
-    <img src="/assets/symbols/sym-gem.png" alt=""><strong>Jogo livre</strong>
-    <p>Junte 3 bolhas iguais e encha a barra em 12 tiros. Sem custo ou prêmio em moedas.</p>
-    <button type="button">Jogar agora</button></section>`;
-   const start=content.querySelector('button');
-   start.onclick=async()=>{
-    if(playing)return;
-    playing=true;start.disabled=true;
-    content.inert=nav.inert=dialog.querySelector('header').inert=true;
-    try{await openBubble(fc,{practiceHost:dialog});}
-    finally{
-     content.inert=nav.inert=dialog.querySelector('header').inert=false;
-     playing=false;start.disabled=false;start.focus({preventScroll:true});
-    }
-   };
-  }
-  content.scrollTop=0;
-  updateIncome();
- }
+ const content=dialog.querySelector('.rico-content');
+ dialog.classList.add('in-factory');
+ let dispose;
  entry.onclick=()=>{
   if(fc.cloudBusy()||fc.state.auto||fc.state.menu||fc.state.pays||fc.state.balPending||
     fc._parkCollecting||cloud.dailyRewardActive||cloud.park?.wheel||fc._royalPlaying)return;
-  go('park');dialog.showModal();
+  dialog.showModal();
+  dispose=openFactory(cloud,content,fc);
  };
  dialog.querySelector('header button').onclick=()=>dialog.close();
- dialog.oncancel=e=>{
-  if(!playing)return;
-  e.preventDefault();
-  dialog.querySelector('#kr-controller-game [aria-label="Fechar e voltar"]')?.click();
- };
- dialog.onclose=()=>{dispose?.();dispose=null;content.replaceChildren();updateIncome();};
- nav.onclick=e=>{
-  const tab=e.target.closest('[data-area]');
-  if(tab&&!tab.hasAttribute('aria-current'))go(tab.dataset.area);
- };
- updateIncome();
+ dialog.onclose=()=>{dispose?.();dispose=null;content.replaceChildren();};
  const timer=setInterval(()=>{
-  if(!stage.isConnected){clearInterval(timer);dispose?.();dialog.remove();return;}
-  updateIncome();
+  if(!stage.isConnected){clearInterval(timer);dispose?.();dialog.remove();}
  },10000);
 }
