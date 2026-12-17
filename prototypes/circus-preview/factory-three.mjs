@@ -4,7 +4,6 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {stageOf,stages} from './forge.mjs';
 
 import {oreImpact,laneDelay,metalImpact} from './factory-timing.mjs';
-import {createFactoryPhysics} from './factory-physics.mjs';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const kitUrl=new URL('./forge-kit.glb?v=8',import.meta.url);
@@ -262,19 +261,11 @@ export async function createWorkshop(host,signal){
   const sp=new T.Mesh(new T.OctahedronGeometry(.13),new T.MeshBasicMaterial({color:i%2?0xffe85a:0x66f9ff,transparent:true,depthWrite:false}));
   sp.visible=false;scene.add(sp);return sp;
  });
- const physics=createFactoryPhysics();
- const physOres=physics.ores.map(()=>{
-  const m=put('Ore');m.scale.setScalar(.66);m.visible=false;return m;
- });
- const physIngots=physics.ingots.map(()=>{
-  const m=put('Ingot');m.scale.setScalar(.74);m.visible=false;return m;
- });
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let active=0,lastMs=performance.now(),lastShakeAt=-9999,lastTapSeq=0,lastTurn=-1;
+ let active=0;
  function setStage(level){
   active=level;
   const {route:stage,depth}=stages[level-1];
-  physics.setRoute(stage);
   floor.material.uniforms.cool.value=stage===3?1:0;
   const front=0xffe5c9,edge=0xc4afbd,deckColor=decks[stage-1];
   colors.face.value.setHex(front,T.LinearSRGBColorSpace);
@@ -303,28 +294,11 @@ export async function createWorkshop(host,signal){
   rotor.visible=carousel.visible=stage===5;
   for(const m of [pump,pipe,pumpShadow,spray,ripple])m.visible=stage===6;
  }
- function draw(t,f,feed,flash,level=stageOf(f),shakeAt=-9999,tapSeq=0,tapLane=2){
+ function draw(t,f,feed,flash,level=stageOf(f),shakeAt=-9999){
   const {route:stage,depth}=stages[level-1];
   const u=reduced.matches?.41:t;
   const ms=performance.now();
-  const dt=Math.min(.05,Math.max(.004,(ms-lastMs)/1000));
-  lastMs=ms;
   const shakeAge=ms-shakeAt;
-  if(!reduced.matches&&shakeAt>lastShakeAt){
-   lastShakeAt=shakeAt;
-   physics.shake();
-  }
-  if(!reduced.matches&&tapSeq>lastTapSeq){
-   lastTapSeq=tapSeq;
-   const lx=.35+tapLane*.32+(Math.random()-.5)*.14;
-   physics.spawnOre(lx,top+1.35,-.72+(Math.random()-.5)*.22,(Math.random()-.5)*.4,-2.2,.35);
-  }
-  if(!reduced.matches&&f.turn!==lastTurn){
-   lastTurn=f.turn;
-   for(let i=0;i<5;i++){
-    if(feed&(1<<i))physics.spawnOre(.38+i*.31,top+.95,-.78+(Math.random()-.5)*.16,0,-1.5,.25);
-   }
-  }
   if(!reduced.matches&&shakeAge>=0&&shakeAge<420){
    const amp=(1-shakeAge/420)*.34;
    camera.position.set(13.1+Math.sin(shakeAge*.065)*amp,19.74+Math.cos(shakeAge*.09)*amp*.5,16.3+Math.sin(shakeAge*.05)*amp);
@@ -348,14 +322,9 @@ export async function createWorkshop(host,signal){
   excavate(feed?u:0);
   const push=i=>.21*(1-Math.cos(2*Math.PI*(u+i/3)));
   const shock=clamp((u-.705)/.29);
-  const ramZs=rams.map((m,i)=>{const rz=-1.61+push(i);m.position.z=rz;return rz;});
-  const usePhysics=!reduced.matches;
-  pile.forEach((m,i)=>{
-   m.visible=!usePhysics;
-   if(usePhysics)return;
-   m.position.z=-.24-Math.floor(i/5)*.34+push(i%3)*.22;m.rotation.x=.4*i+push(i%3)*.41;
-   m.position.y=top+.148+(feed&&!reduced.matches ? .16*Math.abs(Math.sin(shock*7+i*.22))*Math.sin(shock*Math.PI):0);
-  });
+  rams.forEach((m,i)=>m.position.z=-1.61+push(i));
+  pile.forEach((m,i)=>{m.position.z=-.24-Math.floor(i/5)*.34+push(i%3)*.22;m.rotation.x=.4*i+push(i%3)*.41;
+   m.position.y=top+.148+(feed&&!reduced.matches ? .16*Math.abs(Math.sin(shock*7+i*.22))*Math.sin(shock*Math.PI):0);});
   rolls.forEach((m,i)=>m.rotation.z=(i?1:-1)*u*4*Math.PI);
   flame.forEach((m,i)=>m.scale.y=.47+.94*(.5+.5*Math.sin(i*17+u*8*Math.PI)));
   const forging=f.rows[2]&&!reduced.matches?1-smooth((u-.28)/.31):0;
@@ -492,30 +461,9 @@ export async function createWorkshop(host,signal){
     m.rotation.z=-.38*Math.sin(Math.PI*release)+.08*Math.sin(2*Math.PI*settle)*(1-settle);m.rotation.x=fall*.37;
    }
    const height=m.position.y-y;
-   shadow.visible=!usePhysics&&height>=0&&height<.39&&(j===0||(j===1&&m.position.z<0)||(j===3&&m.position.z<1.91&&m.position.x>4.12));
+   shadow.visible=height>=0&&height<.39&&(j===0||(j===1&&m.position.z<0)||(j===3&&m.position.z<1.91&&m.position.x>4.12));
    shadow.position.set(m.position.x,y+.029,m.position.z);
-   if(usePhysics&&j>0)m.visible=false;
   }));
-  if(usePhysics){
-   physics.step(dt,ramZs,cart.position.x);
-   for(let k=0;k<physOres.length;k++){
-    const o=physics.ores[k],m=physOres[k];
-    m.visible=o.active;
-    if(!o.active)continue;
-    m.position.copy(o.body.position);
-    m.quaternion.copy(o.body.quaternion);
-   }
-   for(let k=0;k<physIngots.length;k++){
-    const g=physics.ingots[k],m=physIngots[k];
-    m.visible=g.active;
-    if(!g.active)continue;
-    m.position.copy(g.body.position);
-    m.quaternion.copy(g.body.quaternion);
-   }
-  }else{
-   for(const m of physOres)m.visible=false;
-   for(const m of physIngots)m.visible=false;
-  }
   sparks.forEach((sp,i)=>{
    const activeSpark=!!flash&&u<.48&&!reduced.matches;
    sp.visible=activeSpark;
@@ -536,7 +484,6 @@ export async function createWorkshop(host,signal){
   renderer.render(scene,camera);
  }
  function dispose(){
-  physics.dispose();
   observer.disconnect();canvas.remove();pickup.remove();
   const resources=new Set();
   scene.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);}});

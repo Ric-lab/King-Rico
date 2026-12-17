@@ -7,6 +7,7 @@
 5. Contraste e legibilidade para idosos acima de efeito.
 
 Rejeitado:
+-17/12: física livre `cannon-es` na Factory (`0863b0a`) rejeitada pelo dono ("está tudo cagado"): gerou minérios sem toque, desincronizou lingotes do contador real e vazou/atravessou peças fora das máquinas nas 6 rotas. Revertido; não substituir as trajetórias sincronizadas por física solta sem contenção real e sincronia exata com o contador.
 - Factory 3D inicial rejeitada por materiais, cores e iluminação. Comparar o percurso no Drive (Fortune Tiger, vídeos de 39 s e 41 s), incluindo sombra no contato e transição entre máquinas. Cor amostrada sozinha não reproduz o volume.
 -15/12: ponta de asa não incluída na máscara ficou estática junto ao bico do Tucker. Conferir cada membro recolhido e aberto em tamanho de uso e ampliado; o complemento da máscara também precisa ficar limpo.
 -15/12: dono rejeitou AMBOS, corpo cabeçudo/arredondado do Tony e aparições por elevação vertical do sprite inteiro. Novo corpo deve equilibrar proporções com o elenco; conferir entrada/apoio/saída em sequência, não só uma captura parada.

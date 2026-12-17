@@ -1,11 +1,7 @@
-## Factory 3D: física real em `cannon-es` (empilhamento, empurradores, 6 máquinas e lingotes no vagão) — Antigravity/Gemini, 17/12/2026
+## Revert da física livre `cannon-es` na Factory (`0863b0a`) — Antigravity/Gemini, 17/12/2026
 
-- **Novo motor físico 3D ([factory-physics.mjs](file:///home/antigravity/Ric-lab/King-Rico/prototypes/circus-preview/factory-physics.mjs)) integrado em [factory-three.mjs](file:///home/antigravity/Ric-lab/King-Rico/prototypes/circus-preview/factory-three.mjs) e [factory.mjs](file:///home/antigravity/Ric-lab/King-Rico/prototypes/circus-preview/factory.mjs) (`?v=10`):**
-  - Minérios (`34` corpos rígidos em pool) caem a cada toque, empilham na bandeja superior, colidem entre si e são empurrados fisicamente pelos **3 empurradores cinemáticos (`Push`)**.
-  - Colisores e forças reais para todas as **6 rotas** (36 fases): Triturador, Salto duplo (impulso real nas duas molas), Portais (teleporte com velocidade real), Cascata/Plinko (pinos 3D físicos), Carrossel e Resfriamento (jato d'água empurrando lingotes).
-  - **Lingotes de prata físicos** (`16` corpos) saem do forno, quicam na pista de resfriamento e caem dentro do vagão verde; botão **Sacudir** aplica impulso físico real em todas as peças da mesa.
-  - Regras econômicas (`forge.mjs`), `prefers-reduced-motion` e testes preservados.
-- Desfazer: `git revert` deste commit.
+- Revertido `0863b0a` após rejeição do dono: a física solta gerava minérios sem toque, desincronizava lingotes do contador real e vazava peças fora das máquinas (especialmente Portais, Carrossel e Resfriamento).
+- Restaurada a Factory 3D limpa e sincronizada de `be9124e` (36 fases, escavadeira articulada, SFX calibrados e botão Sacudir).
 
 ## Prévia V-2 • Giro do Circus
 
