@@ -41,7 +41,7 @@ export function openFactory(cloud,host,fc){
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
  const controller=new AbortController();
- const sceneURL='/ui/park/factory-three.js?v=9';
+ const sceneURL='/ui/park/factory-three.js?v=10';
  import(sceneURL).then(async scene=>{
   if(!alive)return;
   draw3D=await scene.createWorkshop(machine,controller.signal);
@@ -326,16 +326,18 @@ export function openFactory(cloud,host,fc){
   }
   cueTime=t;
   if(t>=1&&!pending&&!document.hidden)submit('press');
-  if(now-drawnAt>=(resting?100:30)){
-   if(draw3D)draw3D(t,f,incoming(),flash,currentStage(),shakeAt);
+  if(now-drawnAt>=30){
+   if(draw3D)draw3D(t,f,incoming(),flash,currentStage(),shakeAt,tapSeq,tapLane);
    else draw(t);
    drawnAt=now;
   }
   frame=requestAnimationFrame(tick);
  }
+ let tapSeq=0,tapLane=2;
  machine.onclick=e=>{
   const b=machine.getBoundingClientRect();
   const lane=e.detail?Math.max(0,Math.min(4,Math.floor(5*(e.clientX-b.left)/b.width))):2;
+  tapSeq++;tapLane=lane;
   // Once the bucket leaves the bank, queue new taps for the following pass.
   const next=phaseTime>.24||incoming()===31||queuedMask!==0;
   const occupied=next?queuedMask|autoLane({...f,turn:f.turn+1}):incoming();
