@@ -130,3 +130,14 @@
 .rico-destination.in-factory:has(.kr-forge[data-route="4"]){background:repeating-linear-gradient(90deg,#ffffff04 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 50% 43%,#323ca3,transparent 65%),linear-gradient(#131854,#1f266e 72%,#101442)}
 .rico-destination.in-factory:has(.kr-forge[data-route="5"]){background:repeating-linear-gradient(90deg,#ffffff04 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 50% 43%,#6e217c,transparent 65%),linear-gradient(#2d0c3b,#441454 72%,#24092e)}
 .rico-destination.in-factory:has(.kr-forge[data-route="6"]){background:repeating-linear-gradient(90deg,#ffffff04 0 8vw,transparent 8vw 16vw),radial-gradient(ellipse at 50% 43%,#116655,transparent 65%),linear-gradient(#072b25,#0d4239 72%,#06221d)}
+
+/* The controls sit above the seam, leaving the rock face to the excavator. */
+.in-factory .forge-bank{top:-17px;height:calc(27px + 13%);filter:drop-shadow(0 5px 5px #180a3159)}
+.in-factory .kr-forge .forge-level{background:linear-gradient(#352460,#1b143c);border:1px solid #9982ce80;border-radius:13px;width:min(89%,365px);height:38px;gap:1px;padding:3px 0 5px;box-shadow:0 3px 0 #140d29,0 6px 9px #1609315e;align-content:center}
+.in-factory .kr-forge .forge-level b{text-shadow:0 1px 2px #080518;line-height:19px}
+.in-factory .kr-forge .forge-level div{width:88%;height:9px;border-color:#110c24;box-shadow:0 1px #ab95de70;background:#0f0927}
+.in-factory .forge-level i{background:linear-gradient(#fff9b5,#ffc832 48%,#ff9411)}
+.in-factory .forge-stock span{border-color:#e3bc74;box-shadow:0 2px #94503c,0 4px 6px #13062266,inset 0 -3px 4px #d5b1ae75;background:linear-gradient(#fff,#fff4de)}
+.in-factory .forge-stock i{height:20px;width:33px;flex-shrink:0;margin-right:5px;background:linear-gradient(105deg,#94abdb,white 55%,#aac8ec) top/100% 60% no-repeat,linear-gradient(90deg,#6c7caa,#b9d3ee 75%,#677cad)}
+.in-factory .forge-hint{text-shadow:0 2px 3px #130727}
+.in-factory .forge-shop button:active:enabled{transform:translateY(3px);filter:brightness(1.15)}

@@ -6,12 +6,12 @@ import {stageOf,stages} from './forge.mjs';
 import {oreImpact,laneDelay,metalImpact} from './factory-timing.mjs';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-const kitUrl=new URL('./forge-kit.glb?v=6',import.meta.url);
+const kitUrl=new URL('./forge-kit.glb?v=8',import.meta.url);
 export async function createWorkshop(host,signal){
  const {scene:kit}=await new GLTFLoader().loadAsync(kitUrl.href);
  if(signal.aborted)return;
  // Display-space enamel colors. Keep the work surface darker than the silver.
- const decks=[0x7352b6,0x396ab7,0x9a3963,0x5058af,0x903da9,0x137998];
+ const decks=[0x723259,0x396ab7,0x9a3963,0x5058af,0x903da9,0x137998];
  const colors={face:{value:new T.Color()},side:{value:new T.Color()},surface:{value:new T.Color()}};
  // Reuse Three's directional shadow lookup on the painted, sRGB surfaces.
  function painted(fragment){
@@ -39,7 +39,7 @@ export async function createWorkshop(host,signal){
     void main(){
      vec3 N=normalize(n);
      ${fragment}
-     c*=mix(vec3(.855,.83,.874),vec3(1.),getShadowMask());
+     c*=mix(vec3(.76,.718,.78),vec3(1.),mix(1.,getShadowMask(),smoothstep(.05,.5,N.y)));
      gl_FragColor=vec4(c,1.);
     }`
   });
@@ -47,16 +47,14 @@ export async function createWorkshop(host,signal){
  const enamel=painted(`
    vec3 c=mix(side,face,smoothstep(.0,.97,N.z));
    float rim=pow(1.-clamp(abs(dot(N,normalize(vec3(.44,.61,.66)))),0.,1.),3.);
-   c+=.085*rim+.044*max(N.y,0.)+.06*local.y;
-   // Soft occlusion at the foot of each step, in world units.
-   float stepEdge=min(abs(p.x-2.),abs(p.x-4.));
-   c-=vec3(.09,.1,.095)*exp(-4.*stepEdge)*(1.-smoothstep(3.,5.6,p.y));
-   float ao=smoothstep(0.,2.9,p.y);
-   c*=mix(vec3(.78,.7,.77),vec3(1.),ao);
-
-   c+=.095*max(N.z,0.)*exp(-16.*abs(abs(local.x)-1.));
-   c+=.062*max(N.x,0.)*exp(-16.*abs(abs(local.z)-1.));
-   c-=.047*(1.-smoothstep(0.,.33,local.y));
+   float edge=pow(max(0.,dot(N,normalize(vec3(.24,.1,.97)))),45.);
+   c+=.048*rim+.052*edge+.05*local.y;
+   c*=mix(vec3(.65,.55,.68),vec3(1.),smoothstep(0.,2.2,p.y));
+   float seam=exp(-48.*max(0.,1.-local.y));
+   c-=.13*seam;
+   // Contact gradient behind each piece of equipment.
+   float foot=exp(-2.2*max(0.,p.y-3.58))*(1.-smoothstep(3.95,4.15,p.x));
+   c-=vec3(.084,.092,.055)*foot;
  `);
  const worktop=painted(`
    vec3 c=mix(surface+.13,surface-.045,.51+.13*local.x-.31*local.z);
@@ -71,7 +69,9 @@ export async function createWorkshop(host,signal){
     float spec=pow(max(0.,dot(N,normalize(vec3(.02,1.,.57)))),18.);
     float streak=pow(.5+.5*cos(4.5*p.x+3.1*p.z),6.);
     vec3 c=mix(vec3(.235,.305,.46),vec3(.765,.855,.996),smoothstep(.05,.94,N.y));
-    gl_FragColor=vec4(c+.13*N.z+.5*spec+.19*streak-.07*max(0.,N.x),1.);
+    float heat=(1.-smoothstep(3.98,4.99,p.x))*smoothstep(2.14,3.34,p.y);
+    vec3 cold=c+.13*N.z+.5*spec+.19*streak-.07*max(0.,N.x);
+    gl_FragColor=vec4(mix(cold,vec3(1.,.38,.06)+vec3(0.,.5,.24)*max(0.,N.y),heat),1.);
   }`
  });
  kit.traverse(o=>{
@@ -91,20 +91,20 @@ export async function createWorkshop(host,signal){
  canvas.className='forge-gl';
  const env=new RoomEnvironment(),pm=new T.PMREMGenerator(renderer);
  const reflections=pm.fromScene(env,.04);
- scene.environment=reflections.texture;scene.environmentIntensity=.48;
+ scene.environment=reflections.texture;scene.environmentIntensity=.63;
  pm.dispose();env.dispose();
- const sun=new T.DirectionalLight(0xfffbf7,2.55);
+ const sun=new T.DirectionalLight(0xfff4e0,2.24);
  sun.target.position.set(3,3,0);scene.add(sun.target);sun.position.set(-1,17,4);sun.castShadow=true;
  sun.shadow.mapSize.set(768,768);
  Object.assign(sun.shadow.camera,{left:-6,right:6,top:8,bottom:-6,near:1,far:28});
  sun.shadow.radius=3;sun.shadow.normalBias=.026;sun.shadow.bias=-.00035;
  const rim=new T.DirectionalLight(0xa9ceff,1.55);rim.position.set(5,4,-6);
  scene.add(sun,rim,new T.HemisphereLight(0xfff7f5,0xad99ff,.85));
- const target=new T.Vector3(3,5.22,1);
+ const target=new T.Vector3(3.08,5.19,1);
  camera.position.set(13.1,19.74,16.3);camera.lookAt(target);
  function resize(){
   const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
-  const span=Math.max(8.51,14.62*w/h);
+  const span=Math.max(8.15,14.08*w/h);
   camera.left=-span/2;camera.right=span/2;camera.top=span*h/w/2;camera.bottom=-camera.top;
   camera.updateProjectionMatrix();renderer.setSize(w,h,false);
  }
@@ -124,11 +124,11 @@ export async function createWorkshop(host,signal){
    float grid=smoothstep(.484,.50,max(d.x,d.y));
    float front=dot(v,vec2(.55,-.835));
    float ao=smoothstep(0.,2.,length(max(abs(v-vec2(3.,0.))-vec2(3.,2.),0.)));
-   vec3 tint=mix(vec3(.13,.105,.27),vec3(.389,.264,.57),ao);
+   vec3 tint=mix(vec3(.13,.105,.27),vec3(.315,.23,.53),ao);
    tint=mix(tint,mix(vec3(.04,.1,.17),vec3(.21,.33,.46),ao),cool);
    float track=abs(v.y+3.19);
    tint*=.67+.33*smoothstep(.67,1.23,track);
-   gl_FragColor=vec4(tint-grid*.065,smoothstep(.7,3.95,front));
+   gl_FragColor=vec4(tint-grid*.025,smoothstep(.7,3.95,front));
   }`
  }));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.03;scene.add(floor);
@@ -199,12 +199,39 @@ export async function createWorkshop(host,signal){
   const m=new T.Mesh(new T.ConeGeometry(.089,.29,6),new T.MeshBasicMaterial({color:i%2?0xffc200:0xff7400}));
   m.position.set(3.949,kiln+.26,.49+i*.128);scene.add(m);return m;
  });
+ // A small additive pool of light at the furnace mouth.
+ const glow=new T.Mesh(new T.PlaneGeometry(2.3,1.5),new T.ShaderMaterial({
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+  uniforms:{strength:{value:0}},
+  vertexShader:'varying vec2 q;void main(){q=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform float strength;varying vec2 q;void main(){float w=max(0.,1.-2.*length(q));gl_FragColor=vec4(1.,.34,.045,w*w*strength);}'
+ }));
+ glow.position.set(4.06,kiln+.39,1.08);glow.quaternion.copy(camera.quaternion);scene.add(glow);
+ const cinders=new T.InstancedMesh(new T.OctahedronGeometry(.043),new T.MeshBasicMaterial({color:0xffdb72}),10);
+ cinders.frustumCulled=false;scene.add(cinders);
  const pump=put('Pump',5,bath,-1.37);
  const springs=[put('Spring',1,mid+.076,1),put('Spring',3,4.58,-1)];
  const cascade=put('Plinko',1,5.46,.105);
  const carousel=put('Carousel',3,mid,-1),rotor=put('Rotor',3,mid+.358,-1);
  const portals=[put('Entry',1,mid+.78,.87),put('Exit',3,5.36,-.57)];
  portals[0].rotation.x=-Math.PI/2;
+ const fields=portals.map((gate,index)=>{
+  const field=new T.Mesh(new T.CircleGeometry(.487,32),new T.ShaderMaterial({
+   uniforms:{tint:{value:index?new T.Vector3(.08,.76,1):new T.Vector3(1,.49,.06)},pulse:{value:0}},
+   vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`varying vec2 q;
+    uniform vec3 tint;
+    uniform float pulse;
+    void main(){
+     float r=length(q);
+     float wave=.5+.5*cos(16.*r-8.*pulse);
+     float light=.16+.69*pow(r,3.)+.32*pulse+.16*wave;
+     gl_FragColor=vec4(tint*light+vec3(.08,.04,.21)+.44*smoothstep(.87,.99,r),1.);
+    }`
+  }));
+  gate.add(field);
+  return field;
+ });
  const pipe=put('Pipe',5,bath+.52,-.84);
  pipe.rotation.x=.29;
  const spray=new T.InstancedMesh(kit.getObjectByName('Water').children[0].geometry,kit.getObjectByName('Water').children[0].material,38);
@@ -221,11 +248,11 @@ export async function createWorkshop(host,signal){
  const pile=Array.from({length:10},(_,i)=>{
   const x=.25+i%5*.37,z=-.25-Math.floor(i/5)*.34;
   const m=put('Ore',x,top+.148,z);m.rotation.set(.4*i,1.73*i,.63*i);
-  m.scale.setScalar(.61+.042*Math.sin(i));return m;
+  m.scale.setScalar(.67+.042*Math.sin(i));return m;
  });
  const goods=Array.from({length:4},(_,j)=>Array.from({length:5},()=>{
   const m=put(j===3?'Ingot':'Ore');
-  m.scale.setScalar(j===3?.58:.62);
+  m.scale.setScalar(j===3?.72:.62);
   m.userData.contact=contact(0,0,0,.53,.46);
   return m;
  }));
@@ -240,13 +267,13 @@ export async function createWorkshop(host,signal){
   active=level;
   const {route:stage,depth}=stages[level-1];
   floor.material.uniforms.cool.value=stage===3?1:0;
-  const front=0xe6cdb6,edge=0xb09da9,deckColor=decks[stage-1];
+  const front=0xffe5c9,edge=0xc4afbd,deckColor=decks[stage-1];
   colors.face.value.setHex(front,T.LinearSRGBColorSpace);
   colors.side.value.setHex(edge,T.LinearSRGBColorSpace);
   colors.surface.value.setHex(deckColor,T.LinearSRGBColorSpace);
   // New seams vary the ore trajectories as well as the order of stations.
   const hue=[0,.032,-.04,.067,-.072,.014][depth];
-  for(const color of Object.values(colors))color.value.offsetHSL(hue,0,0);
+  colors.surface.value.offsetHSL(hue,0,0);
   const heights=[top,stage===5?0:stage===4?3.74:mid,
    stage===5?mid:stage===2||stage===3?4.5:0,kiln,bath];
   bays.forEach(({tower,deck},i)=>{
@@ -281,7 +308,11 @@ export async function createWorkshop(host,signal){
   }
   if(active!==level)setStage(level);
   rotor.rotation.y=Math.PI*.5*smooth(u/.55)+Math.PI/6*smooth((u-.55)/.45);
-  for(const gate of portals)gate.rotation.z=u*Math.PI/3;
+  if(stage===3)portals.forEach((gate,i)=>{
+   gate.rotation.z=u*Math.PI/3;
+   const transit=i?f.rows[1]:f.rows[0];
+   fields[i].material.uniforms.pulse.value=transit?smooth(i?1-u/.38:(u-.67)/.33):0;
+  });
   springs.forEach((pad,i)=>{
    const stroke=Math.sin(Math.PI*clamp((u-(i?.46:0))/.2));
    pad.scale.y=1+stroke*.63;
@@ -289,11 +320,25 @@ export async function createWorkshop(host,signal){
   const ring=u*3%1;
   ripple.scale.setScalar(.33+ring*1.45);ripple.material.opacity=.86*(1-ring);
   excavate(feed?u:0);
-  const push=i=>.175*(1-Math.cos(2*Math.PI*(u+i/3)));
+  const push=i=>.21*(1-Math.cos(2*Math.PI*(u+i/3)));
+  const shock=clamp((u-.705)/.29);
   rams.forEach((m,i)=>m.position.z=-1.61+push(i));
-  pile.forEach((m,i)=>{m.position.z=-.24-Math.floor(i/5)*.34+push(i%3)*.22;m.rotation.x=.4*i+push(i%3)*.41;});
+  pile.forEach((m,i)=>{m.position.z=-.24-Math.floor(i/5)*.34+push(i%3)*.22;m.rotation.x=.4*i+push(i%3)*.41;
+   m.position.y=top+.148+(feed&&!reduced.matches ? .16*Math.abs(Math.sin(shock*7+i*.22))*Math.sin(shock*Math.PI):0);});
   rolls.forEach((m,i)=>m.rotation.z=(i?1:-1)*u*4*Math.PI);
   flame.forEach((m,i)=>m.scale.y=.47+.94*(.5+.5*Math.sin(i*17+u*8*Math.PI)));
+  const forging=f.rows[2]&&!reduced.matches?1-smooth((u-.28)/.31):0;
+  glow.material.uniforms.strength.value=.44+forging*.92;
+  cinders.visible=forging>0;
+  if(cinders.visible){
+   for(let i=0;i<10;i++){
+    const t=clamp((u-.023*i)/.31),h=4*t*(1-t);
+    transform.position.set(3.99+t*(.4+.07*i),kiln+.42+h*(.28+.04*i)-t*t*.88,.64+.086*i);
+    transform.scale.setScalar(h*forging);
+    transform.updateMatrix();cinders.setMatrixAt(i,transform.matrix);
+   }
+   cinders.instanceMatrix.needsUpdate=true;
+  }
   if(stage===6)for(let i=0;i<spray.count;i++){
    const v=(i*.618+u*3)%1;
    const r=.025+.156*v*v;
@@ -336,14 +381,14 @@ export async function createWorkshop(host,signal){
     m.position.copy(lip).lerp(landing,a);
     m.position.y+=(lip.y-landing.y)*a*(1-a)+.092*Math.sin(Math.PI*clamp((u-release-.36)/.152));
     m.rotation.set(a*5,i,a*3);
-    m.scale.setScalar(.62*(.78+.22*pour));
+    m.scale.setScalar(.7*(.7+.3*pour));
     y=top;
    }else if(j===1||j===2){
     // Two cycles per route. Each segment starts where the preceding batch landed.
     const first=j===1, arc=4*v*(1-v);
     const dx=lane*.61;
     m.rotation.set(v*6,i,-v*5);
-    m.scale.setScalar(.62);
+    m.scale.setScalar(.7);
     y=-5;
     if(stage===1){
      if(first){
@@ -365,10 +410,10 @@ export async function createWorkshop(host,signal){
      }
     }else if(stage===3){
      if(first){
-      m.position.set(1+lane*(1-.48*v),top+.16-1.05*v*v,-.74+1.61*v);
+      m.position.set(1+lane*(1-.64*v),top+.16-1.05*v*v,-.74+1.61*v);
       m.scale.multiplyScalar(1-smooth((v-.82)/.18));
      }else{
-      m.position.set(3+dx,5.36-1.51*v*v,-.57+1.57*v);
+      m.position.set(3+dx*(.6+.4*v),5.36-1.51*v*v,-.57+1.57*v);
       m.scale.multiplyScalar(smooth(v/.17));
      }
     }else if(stage===4){

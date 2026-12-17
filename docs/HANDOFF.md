@@ -1,3 +1,7 @@
+## Factory • acabamento e som
+
+Prévia. Novo kit GLB gerado pelo build, torres arredondadas, trilhos, forno com luz e resfriamento da prata, portais com pulsos e painel separado da encosta. SFX originais sintetizados em buffers reutilizados no barramento do Circus. Conferidos Triturador e Portais localmente a 390×844, sequência de áudio em OfflineAudioContext. Falta avaliar no alto-falante do celular. Sem mudança de progressão ou saldo.
+
 ## Factory • materiais e impactos na prévia
 
 Torres marfim, pistas coloridas, percurso da caçamba ajustado. O módulo factory-timing.mjs sincroniza as quedas com os sons de minério e metal. Preservados Sacudir, fases e economia. Conferidos Chromium 390×844 e síntese Web Audio local.

@@ -37,7 +37,7 @@ export function openFactory(cloud,host,fc){
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
  const controller=new AbortController();
- const sceneURL='/ui/park/factory-three.js?v=8';
+ const sceneURL='/ui/park/factory-three.js?v=9';
  import(sceneURL).then(async scene=>{
   if(!alive)return;
   draw3D=await scene.createWorkshop(machine,controller.signal);
@@ -310,6 +310,7 @@ export function openFactory(cloud,host,fc){
     if((f.rows[2]&bit)&&cueTime<land&&land<=t)metal=i;
     if(f.rows[1]&bit)tool=Math.min(tool,delay+contact*(1-delay));
    }
+   if(feed&&cueTime<.275&&t>=.275)sfx.scoop();
    if(stone>=0)sfx.rock(stone);
    if(metal>=0)sfx.steel(metal);
    if(cueTime<tool&&tool<=t)sfx.machine(route);
