@@ -1,4 +1,5 @@
 import {mineralBank} from './mineral-bank.mjs';
+import {createFactorySfx} from './factory-sfx.mjs';
 import {freshForge,cycleMs,intervals,upgradeFor,IRON_PRICE,count,autoLane,stageOf,stages} from './forge.mjs';
 
 const silver=['#fff','#dceefe','#9eaeca','#f8ffff','#b8cde8'];
@@ -7,6 +8,7 @@ const wine=['#c74584','#88215b','#5a1043','#370e38'];
 const fmt=n=>n.toLocaleString('pt-BR');
 
 export function openFactory(cloud,host,fc){
+ const sfx=createFactorySfx(fc);
  const root=document.createElement('section');
  root.className='kr-forge';
  root.innerHTML=`<div class="forge-stock"><span><img src="/assets/symbols/sym-coin.webp" alt="Moedas"><b></b></span><span><i></i><b></b></span></div>
@@ -29,7 +31,7 @@ export function openFactory(cloud,host,fc){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const upgrades=root.querySelectorAll('[data-upgrade]');
  let f=cloud.park.forge??freshForge(),mask=0,queuedMask=0,alive=true,pending=false,start=performance.now(),frame,flash=0;
- let shakeAt=-9999,lastRealPhase=stageOf(f),bannerTimer=0;
+ let shakeAt=-9999,lastRealPhase=stageOf(f),bannerTimer=0,machineCueTurn=-1;
  let draw3D,loading=true;
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
@@ -62,11 +64,7 @@ export function openFactory(cloud,host,fc){
    banner.hidden=false;
    clearTimeout(bannerTimer);
    bannerTimer=setTimeout(()=>{if(alive)banner.hidden=true;},2200);
-   if(!document.hidden){
-    fc.bell?.(523,.09,.035);
-    setTimeout(()=>fc.bell?.(659,.1,.035),90);
-    setTimeout(()=>fc.bell?.(784,.14,.04),180);
-   }
+   sfx.stageUp();
   }
   const phase=currentStage(),{name,start:from,route,goal}=stages[phase-1];
   const progress=Math.max(0,Math.min((f.total??0)-from,goal));
@@ -287,8 +285,8 @@ export function openFactory(cloud,host,fc){
    if(command!=='press')start=performance.now()-phaseTime*cycleMs(f);
    if(command==='press'){
     mask=queuedMask;queuedMask=0;phaseTime=0;flash=r.produced;start=performance.now();
-    if(flash&&!document.hidden)fc.bell?.(740,.1,.022);
-   }else fc.sfxClick?.();
+    if(flash)sfx.collect(flash);
+   }else sfx.upgrade();
    pending=false;refresh();
   }catch(e){pending=false;refresh();hint.textContent=e.message;start=performance.now();}
  }
@@ -299,6 +297,10 @@ export function openFactory(cloud,host,fc){
   const resting=!f.auto&&!mask&&!queuedMask&&!f.rows.some(Boolean);
   if(resting){start=now;flash=0;}
   const t=phaseTime=Math.min(1,Math.max(0,(now-start)/cycleMs(f)));
+  if(t>=.48&&machineCueTurn!==f.turn&&(f.rows[0]||f.rows[1])){
+   machineCueTurn=f.turn;
+   sfx.machine(stages[currentStage()-1].route);
+  }
   if(t>=1&&!pending&&!document.hidden)submit('press');
   if(now-drawnAt>=(resting?100:30)){
    if(draw3D)draw3D(t,f,incoming(),flash,currentStage(),shakeAt);
@@ -319,7 +321,7 @@ export function openFactory(cloud,host,fc){
   if(next)queuedMask|=1<<free[0];
   else mask|=1<<free[0];
   showFeed();
-  fc.bell?.(440+count(incoming())*60,.065,.035);
+  sfx.drop(count(next?queuedMask:incoming()));
  };
  shakeBtn.onclick=()=>{
   const now=performance.now();
@@ -337,8 +339,7 @@ export function openFactory(cloud,host,fc){
   else start-=cycleMs(f)*.32;
   showFeed();
   shakeBtn.classList.remove('is-pop');void shakeBtn.offsetWidth;shakeBtn.classList.add('is-pop');
-  fc.bell?.(320,.08,.04);
-  setTimeout(()=>fc.bell?.(580,.09,.035),70);
+  sfx.shake();
  };
  upgrades.forEach(btn=>btn.onclick=()=>submit(btn.dataset.upgrade));
  refresh();frame=requestAnimationFrame(tick);

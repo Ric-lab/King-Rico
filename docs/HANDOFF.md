@@ -6,6 +6,7 @@ Vídeos do Drive, pasta Fortune Tiger. Aos 15 e 31 s do primeiro, observar os de
 
 - **Integrado sobre a Factory de 36 fases com escavadeira articulada (`588f915`, `prototypes/circus-preview/factory-three.mjs`, `factory.mjs`, `destinations.css`):**
   - **Botão Sacudir (Shake):** botão redondo flutuante (recarga de 3 s) inspirado no *Coins Clicker: Idle Collector* que aplica tremor físico na câmera 3D, carrega até 2 raias da caçamba, adianta o ciclo em 32% e toca alerta sonoro.
+  - **SFX próprios da Factory (`prototypes/circus-preview/factory-sfx.mjs`):** sintetizados em Web Audio no bus `fc.out` (respeitando volume/mudo do menu) calibrados pelos vídeos do Drive (*Coins Clicker* e *Coin Station*): batida tátil grave + estalo metálico no toque, assinatura sonora por máquina (Triturador, Salto duplo, Portais, Cascata/Plinko, Carrossel, Resfriamento), cascata pentatônica na coleta no vagão, tremor no Sacudir, acorde de upgrade e fanfarra de fase.
   - **Faíscas na coleta + celebração de fase:** 8 partículas douradas/ciano saltando do vagão quando barras são produzidas e banner dourado + fanfarra curta ao avançar naturalmente de fase.
   - **Fundos listrados por percurso (rotas 1–6):** preserva roxo (rota 1) e azul-petróleo (rota 3) e adiciona azul-marinho (Salto duplo), índigo (Cascata), púrpura (Carrossel) e verde-esmeralda (Resfriamento).
 - **Próximo passo:** avaliação do dono em https://ric-lab.github.io/King-Rico/Preview (abrir Park → Factory e testar as 36 fases no seletor + botão Sacudir).
