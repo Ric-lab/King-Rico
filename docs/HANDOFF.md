@@ -1,3 +1,7 @@
+## Factory • materiais e impactos na prévia
+
+Torres marfim, pistas coloridas, percurso da caçamba ajustado. O módulo factory-timing.mjs sincroniza as quedas com os sons de minério e metal. Preservados Sacudir, fases e economia. Conferidos Chromium 390×844 e síntese Web Audio local.
+
 ## Estudo local da Factory, sem publicação
 
 Vídeos do Drive, pasta Fortune Tiger. Aos 15 e 31 s do primeiro, observar os degraus sombreados, a ferramenta conectada e o vagão. Aos 4–6 s do segundo, acompanhar a queda e o trampolim. Aplicados receptores de sombra do Three.js e sombras de contato, haste retrátil, carga escalonada, trilhos, mola e portais. Verificado no Chromium em 390×844 e 320×568 e nas três fases. A passagem pela prensa ainda usa ocultação da carga. Antes de publicar, avaliar o encaixe lateral da alimentação e desempenho no celular. Sem mudança na carteira.

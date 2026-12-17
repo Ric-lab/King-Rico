@@ -1,3 +1,4 @@
+import {oreImpact,laneDelay,metalImpact} from './factory-timing.mjs';
 import {mineralBank} from './mineral-bank.mjs';
 import {createFactorySfx} from './factory-sfx.mjs';
 import {freshForge,cycleMs,intervals,upgradeFor,IRON_PRICE,count,autoLane,stageOf,stages} from './forge.mjs';
@@ -31,12 +32,12 @@ export function openFactory(cloud,host,fc){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const upgrades=root.querySelectorAll('[data-upgrade]');
  let f=cloud.park.forge??freshForge(),mask=0,queuedMask=0,alive=true,pending=false,start=performance.now(),frame,flash=0;
- let shakeAt=-9999,lastRealPhase=stageOf(f),bannerTimer=0,machineCueTurn=-1;
+ let shakeAt=-9999,lastRealPhase=stageOf(f),bannerTimer=0,cueTime=0;
  let draw3D,loading=true;
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
  const controller=new AbortController();
- const sceneURL='/ui/park/factory-three.js?v=7';
+ const sceneURL='/ui/park/factory-three.js?v=8';
  import(sceneURL).then(async scene=>{
   if(!alive)return;
   draw3D=await scene.createWorkshop(machine,controller.signal);
@@ -284,7 +285,7 @@ export function openFactory(cloud,host,fc){
    f=r.park.forge;
    if(command!=='press')start=performance.now()-phaseTime*cycleMs(f);
    if(command==='press'){
-    mask=queuedMask;queuedMask=0;phaseTime=0;flash=r.produced;start=performance.now();
+    mask=queuedMask;queuedMask=0;phaseTime=cueTime=0;flash=r.produced;start=performance.now();
     if(flash)sfx.collect(flash);
    }else sfx.upgrade();
    pending=false;refresh();
@@ -297,10 +298,23 @@ export function openFactory(cloud,host,fc){
   const resting=!f.auto&&!mask&&!queuedMask&&!f.rows.some(Boolean);
   if(resting){start=now;flash=0;}
   const t=phaseTime=Math.min(1,Math.max(0,(now-start)/cycleMs(f)));
-  if(t>=.48&&machineCueTurn!==f.turn&&(f.rows[0]||f.rows[1])){
-   machineCueTurn=f.turn;
-   sfx.machine(stages[currentStage()-1].route);
+  // Coalesce simultaneous impacts, including a jump from Shake.
+  if(t>cueTime&&!resting&&!document.hidden){
+   const {route,depth}=stages[currentStage()-1];
+   const feed=incoming(),contact=[0,.35,.50,.12,.36,.55,.38][route];
+   let stone=-1,metal=-1,tool=Infinity;
+   for(let i=0;i<5;i++){
+    const bit=1<<i,delay=laneDelay(i,depth);
+    const hit=oreImpact(i),land=delay+metalImpact*(1-delay);
+    if((feed&bit)&&cueTime<hit&&hit<=t)stone=i;
+    if((f.rows[2]&bit)&&cueTime<land&&land<=t)metal=i;
+    if(f.rows[1]&bit)tool=Math.min(tool,delay+contact*(1-delay));
+   }
+   if(stone>=0)sfx.rock(stone);
+   if(metal>=0)sfx.steel(metal);
+   if(cueTime<tool&&tool<=t)sfx.machine(route);
   }
+  cueTime=t;
   if(t>=1&&!pending&&!document.hidden)submit('press');
   if(now-drawnAt>=(resting?100:30)){
    if(draw3D)draw3D(t,f,incoming(),flash,currentStage(),shakeAt);

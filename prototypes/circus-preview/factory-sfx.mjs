@@ -34,7 +34,17 @@ export function createFactorySfx(fc){
    tone(penta[idx],penta[idx]*1.01,.075,'sine',.055,.006);
    tone(2637+idx*340,4186,.032,'sine',.03,.004);
   }),
-  // Subtle route-specific machine signature mid-cycle
+  rock:run(i=>{
+   tone(164+i*9,82,.069,'triangle',.067);
+   hiss(1650+i*95,480,1.3,.054,.065);
+   hiss(1150,640,2,.024,.04,.051);
+  }),
+  steel:run(i=>{
+   const f=1175+i*63;
+   tone(f,f*.997,.14,'sine',.031);
+   tone(f*2.71,f*2.69,.065,'sine',.014);
+   hiss(4300,2600,1.6,.024,.03);
+  }),
   machine:run((route=1)=>{
    if(route===1){tone(155,92,.06,'triangle',.05);hiss(900,420,1.6,.024,.055);}
    else if(route===2){tone(250,640,.11,'sine',.055);tone(340,780,.08,'triangle',.025,.02);}

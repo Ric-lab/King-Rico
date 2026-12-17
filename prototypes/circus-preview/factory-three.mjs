@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {stageOf,stages} from './forge.mjs';
 
+import {oreImpact,laneDelay,metalImpact} from './factory-timing.mjs';
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const kitUrl=new URL('./forge-kit.glb?v=6',import.meta.url);
@@ -10,14 +11,7 @@ export async function createWorkshop(host,signal){
  const {scene:kit}=await new GLTFLoader().loadAsync(kitUrl.href);
  if(signal.aborted)return;
  // Display-space enamel colors. Keep the work surface darker than the silver.
- const palettes=[
-  [0x8543db,0x401b89,0x6431bd],
-  [0x2686ee,0x1546aa,0x185acd],
-  [0xe43964,0x941449,0xbb204c],
-  [0x4a60df,0x27278e,0x3738ad],
-  [0xa53ede,0x591795,0x7920b0],
-  [0x138eae,0x0b436e,0x07638f]
- ];
+ const decks=[0x7352b6,0x396ab7,0x9a3963,0x5058af,0x903da9,0x137998];
  const colors={face:{value:new T.Color()},side:{value:new T.Color()},surface:{value:new T.Color()}};
  // Reuse Three's directional shadow lookup on the painted, sRGB surfaces.
  function painted(fragment){
@@ -53,7 +47,10 @@ export async function createWorkshop(host,signal){
  const enamel=painted(`
    vec3 c=mix(side,face,smoothstep(.0,.97,N.z));
    float rim=pow(1.-clamp(abs(dot(N,normalize(vec3(.44,.61,.66)))),0.,1.),3.);
-   c+=.17*rim+.08*max(N.y,0.)+.073*local.y;
+   c+=.085*rim+.044*max(N.y,0.)+.06*local.y;
+   // Soft occlusion at the foot of each step, in world units.
+   float stepEdge=min(abs(p.x-2.),abs(p.x-4.));
+   c-=vec3(.09,.1,.095)*exp(-4.*stepEdge)*(1.-smoothstep(3.,5.6,p.y));
    float ao=smoothstep(0.,2.9,p.y);
    c*=mix(vec3(.78,.7,.77),vec3(1.),ao);
 
@@ -169,7 +166,7 @@ export async function createWorkshop(host,signal){
  }
  const pivot=link('Pivot'),upper=link('Boom'),lower=link('Boom'),elbow=link('Hinge'),bucket=link('Bucket');
  const lip=new T.Vector3(),landing=new T.Vector3(),axisZ=new T.Vector3(0,0,1),axisX=new T.Vector3(1,0,0);
- const dumpPoint=new T.Vector3();
+
  bucket.rotation.x=.39;bucket.scale.setScalar(1.12);
  // Forward kinematics: both steel links keep their length. The bucket
  // curls to collect, lowers under load, tips, then takes a higher return arc.
@@ -179,21 +176,20 @@ export async function createWorkshop(host,signal){
   part.scale.x=length;
   to.position.set(from.position.x+length*Math.cos(angle),from.position.y+length*Math.sin(angle),0);
  }
- const curl=t=>-.43-.37*smooth(t/.115)+1.89*smooth((t-.27)/.17)-1.52*smooth((t-.56)/.42);
+ const dumpOffset=new T.Vector3(1.55*Math.cos(2.98)+1.44*Math.cos(3.86),
+  1.55*Math.sin(2.98)+1.44*Math.sin(3.86),0);
+ const curl=t=>-.34-.46*smooth(t/.105)+1.92*smooth((t-.245)/.205)-1.46*smooth((t-.54)/.37);
  function excavate(u){
   const lift=camera.top-7.31;
-  const down=smooth((u-.085)/.23);
-  const back=smooth((u-.55)/.45);
-  const extend=smooth((u-.035)/.275)-smooth((u-.605)/.395);
+  const down=smooth((u-.08)/.26);
+  const back=smooth((u-.52)/.48);
+  const extend=smooth((u-.06)/.28)-smooth((u-.59)/.41);
   pivot.position.set(3.07,2.91+lift+.31*clamp(camera.right-4.75),0);
-  const shoulder=2.65+.15*(down-back)-.086*Math.sin(Math.PI*back);
+  const shoulder=2.65+.33*(down-back)-.105*Math.sin(Math.PI*back);
   swing(upper,pivot,elbow,1.55,shoulder);
-  swing(lower,elbow,bucket,1.44,3.31+.69*extend);
+  swing(lower,elbow,bucket,1.44,3.31+.55*extend);
   bucket.rotation.z=curl(u);
-  // Capture the exact wrist pose at release, even on skipped render frames.
-  dumpPoint.copy(pivot.position);
-  dumpPoint.x+=1.55*Math.cos(2.8)+1.44*Math.cos(4);
-  dumpPoint.y+=1.55*Math.sin(2.8)+1.44*Math.sin(4);
+
  }
  const rams=[.39,1,1.61].map(x=>put('Push',x,top,-1.56));
  const crusher=put('Crusher',1,mid,1);
@@ -244,7 +240,7 @@ export async function createWorkshop(host,signal){
   active=level;
   const {route:stage,depth}=stages[level-1];
   floor.material.uniforms.cool.value=stage===3?1:0;
-  const [front,edge,deckColor]=palettes[stage-1];
+  const front=0xe6cdb6,edge=0xb09da9,deckColor=decks[stage-1];
   colors.face.value.setHex(front,T.LinearSRGBColorSpace);
   colors.side.value.setHex(edge,T.LinearSRGBColorSpace);
   colors.surface.value.setHex(deckColor,T.LinearSRGBColorSpace);
@@ -319,13 +315,13 @@ export async function createWorkshop(host,signal){
    m.visible=!!((j?f.rows[j-1]:feed)&(1<<i));
    if(!m.visible)return;
    const lane=(i-2)*.32;
-   const delay=[0,.16,.08,.32,.24][(i+depth)%5];
+   const delay=laneDelay(i,depth);
    const v=clamp((u-delay)/(1-delay));
    let y;
    if(j===0){
     // A single tipping bucket feeds all five lanes. Keep the stones in the
     // scoop through pickup and release them in sequence during the dump.
-    const release=.349+i*.022;
+    const release=oreImpact(i)-.36;
     const a=clamp((u-release)/.36);
     const pour=smooth((u-release+.067)/.067);
     const angle=curl(release);
@@ -334,7 +330,7 @@ export async function createWorkshop(host,signal){
       .applyAxisAngle(axisZ,u<release?bucket.rotation.z:angle)
       .applyAxisAngle(axisX,bucket.rotation.x);
     if(u<release)lip.add(bucket.position);
-    else lip.add(dumpPoint);
+    else lip.add(pivot.position).add(dumpOffset);
     lip.applyQuaternion(rig.quaternion).add(rig.position);
     landing.set(1+lane,top+.16,-.74);
     m.position.copy(lip).lerp(landing,a);
@@ -408,14 +404,16 @@ export async function createWorkshop(host,signal){
      }else m.position.set(1+lane+2*v,mid+.16-1.79*v*v+.54*arc,1+dx*v);
     }
    }else{
-    const release=clamp(v/.47),fall=clamp((v-.71)/.29);
+    const release=clamp(v/metalImpact),fall=clamp((v-.71)/.29);
     const x=3.75+(1.25+lane*.61)*smooth(release);
     y=release<.52?kiln:bath;
     const travel=stage===6?1.32:1.03;
     const entry=stage===6?.38:.8;
     m.position.set(x,kiln+.11+.25*release-1.9*release*release+.18*fall-1.55*fall*fall,
       entry+lane*.51*(1-fall)+travel*smooth((v-.34)/.45)+(3.19-entry-travel)*fall);
-    m.rotation.z=-.38*Math.sin(Math.PI*release);m.rotation.x=fall*.37;
+    const settle=clamp((v-metalImpact)/.14);
+    m.position.y+=.095*Math.sin(Math.PI*settle)*(1-settle);
+    m.rotation.z=-.38*Math.sin(Math.PI*release)+.08*Math.sin(2*Math.PI*settle)*(1-settle);m.rotation.x=fall*.37;
    }
    const height=m.position.y-y;
    shadow.visible=height>=0&&height<.39&&(j===0||(j===1&&m.position.z<0)||(j===3&&m.position.z<1.91&&m.position.x>4.12));
