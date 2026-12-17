@@ -1,6 +1,6 @@
 ## Prévia V-1
 
-Factory abre direto com setas e seletor de fase, Parque bloqueado na barra e Jogar removido. Versão automática no Menu pelo histórico da branch a partir de dd12796. A cada envio, informar ao dono o número calculado pelo build e distinguir envio de publicação.
+Factory abre direto com setas e seletor de fase, Parque bloqueado na barra e Jogar removido. Versão automática ao lado do título Menu pelo histórico da branch após 1786cd4. A cada envio, informar ao dono o número calculado pelo build e distinguir envio de publicação.
 
 ## Factory • acabamento e som
 

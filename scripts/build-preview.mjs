@@ -15,7 +15,7 @@ await writeFile(spinStyle,await readFile(spinStyle,'utf8')+'\n'+await readFile('
 const native=await readFile('ui/park/index.js','utf8');
 const imports=[...native.matchAll(/^import .*;$/gm)].map(m=>m[0].replace(/from '([^']+)'/,(_,p)=>'from '+JSON.stringify(path.resolve('ui/park',p))));
 // Count commits on the preview branch only. Rebuilding a SHA keeps its version.
-const versionBase='dd12796c14530115683ec014d596c7a77df42984';
+const versionBase='1786cd42968b20c1ee94bdb5ea774ef154661d63';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const version='V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD');
 console.log('Prévia '+version);
