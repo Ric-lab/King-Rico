@@ -99,7 +99,7 @@ public sealed class RicoSlot : MonoBehaviour {
         r.transform.position=new Vector3(x,-y,0);
         r.transform.localScale=new Vector3(w/s.rect.width,h/s.rect.height,1);
     }
-    static string Money(int number,bool cents)=>(number/100m).ToString(cents||number%100!=0?"#,0.00":"#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',','_').Replace('.',',').Replace('_','.');
+    static string Money(int number,bool cents)=>(number/100m).ToString(cents?"#,0.00":"#,0.##",System.Globalization.CultureInfo.InvariantCulture).Replace(',','_').Replace('.',',').Replace('_','.');
     // Text in Baloo 2 ExtraBold; size is the CSS font-size of the web preview, in design pixels.
     void Text(string str,float x,float y,float size,Color color){
         if(texts.Count==textCursor){
