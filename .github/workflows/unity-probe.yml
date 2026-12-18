@@ -41,7 +41,7 @@ jobs:
       - name: Return frames
         if: always()
         run: |
-          for pose in idle rolling win loss; do
+          for pose in idle rolling win win2 loss; do
             test -s output/$pose.jpg
             echo "FRAME $pose $(base64 -w0 output/$pose.jpg)"
           done

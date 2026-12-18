@@ -27,7 +27,7 @@ public sealed class RicoSlot : MonoBehaviour {
     [System.Runtime.InteropServices.DllImport("__Internal")]
     static extern void RicoReady();
     int shown;
-    float started=-10, finished=-10, lightOn=-10, last=-1;
+    float started=-10, finished=-10, lightOn=-10, last=-1, activeAt=-10, idleAt=-10, idleFrom;
     public bool Rolling {get;private set;}
     public int Credits => coins;
     Camera cam;
@@ -39,7 +39,9 @@ public sealed class RicoSlot : MonoBehaviour {
 
     // ---- web geometry (design pixels, measured on the preview at 390 x 844) ----
     const float CellW=103.01f,CellH=99.16f,RowPitch=127.945f,ColPitch=132.695f;
+    const float BlurPadX=6,BlurPadY=26;   // bake.py BLUR_PAD
     const float ReelTop=183.31f,ReelBottom=567.15f;
+    static readonly float[] LineX={62.31f,195f,327.7f},LineY={247.04f,377.73f,504.68f};   // payline centers
     static readonly float[] CellX={10.8f,143.5f,276.19f};
     const float CellY0=197.71f;
     const float SpinX=75.89f,SpinY=606.59f,SpinK=238.22f/277;
@@ -99,6 +101,7 @@ public sealed class RicoSlot : MonoBehaviour {
         Texture2D t;
         if(key=="solid")t=Texture2D.whiteTexture;
         else if(key=="dot")t=Dot();
+        else if(key.StartsWith("ring"))t=RingTex(int.Parse(key.Substring(4)));
         else t=Resources.Load<Texture2D>(key);
         if(!t)throw new System.Exception("Missing "+key);
         if(key=="wallet"){
@@ -107,6 +110,16 @@ public sealed class RicoSlot : MonoBehaviour {
             return sprites[key]=Sprite.Create(t,new Rect(0,0,t.width,t.height),Vector2.one*.5f,3,0,SpriteMeshType.FullRect,new Vector4(edge,0,edge,0));
         }
         return sprites[key]=Sprite.Create(t,new Rect(0,0,t.width,t.height),Vector2.one*.5f,1,0,SpriteMeshType.FullRect);
+    }
+    // Ring of outer radius 64 px and `q` px stroke, for canvas arc strokes.
+    static Texture2D RingTex(int q){
+        var t=new Texture2D(128,128,TextureFormat.RGBA32,true){wrapMode=TextureWrapMode.Clamp};
+        var px=new Color[128*128];
+        for(int y=0;y<128;y++)for(int x=0;x<128;x++){
+            float d=Mathf.Sqrt((x-63.5f)*(x-63.5f)+(y-63.5f)*(y-63.5f));
+            px[y*128+x]=new Color(1,1,1,Mathf.Clamp01(64-d)*Mathf.Clamp01(d-(64-q)+1));
+        }
+        t.SetPixels(px);t.Apply();return t;
     }
     static Texture2D Dot(){
         var t=new Texture2D(64,64,TextureFormat.RGBA32,true){wrapMode=TextureWrapMode.Clamp};
@@ -117,8 +130,8 @@ public sealed class RicoSlot : MonoBehaviour {
         }
         t.SetPixels(px);t.Apply();return t;
     }
-    // Sprite centered at (x, y) design pixels; clip is (left, top, right, bottom) in design pixels.
-    void Draw(string key,float x,float y,float w,float h,Color? tint=null,Vector4? clip=null,float turn=0,bool flipX=false,bool flipY=false){
+    // Sprite centered at (x, y) design pixels; clip is (left, top, right, bottom) and circle (x, y, radius), in design pixels.
+    void Draw(string key,float x,float y,float w,float h,Color? tint=null,Vector4? clip=null,float turn=0,bool flipX=false,bool flipY=false,Vector3? circle=null){
         if(pool.Count==cursor){
             var obj=new GameObject("Layer "+cursor);
             obj.transform.SetParent(transform.parent);
@@ -139,12 +152,14 @@ public sealed class RicoSlot : MonoBehaviour {
         var c=clip??new Vector4(-1e5f,-1e5f,1e5f,1e5f);
         r.GetPropertyBlock(clipBlock);
         clipBlock.SetVector("_Clip",new Vector4(c.x,-c.w,c.z,-c.y));
+        var o=circle??new Vector3(0,0,1e6f);
+        clipBlock.SetVector("_Circle",new Vector4(o.x,-o.y,o.z,0));
         r.SetPropertyBlock(clipBlock);
     }
     // A baked piece at its web rectangle, optionally moved, faded and clipped.
-    void Put(string key,float dx=0,float dy=0,float alpha=1,Vector4? clip=null){
+    void Put(string key,float dx=0,float dy=0,float alpha=1,Vector4? clip=null,Vector3? circle=null){
         var p=spots[key];
-        Draw(key,p.x+p.width/2+dx,p.y+p.height/2+dy,p.width,p.height,new Color(1,1,1,alpha),clip);
+        Draw(key,p.x+p.width/2+dx,p.y+p.height/2+dy,p.width,p.height,new Color(1,1,1,alpha),clip,0,false,false,circle);
     }
     static string Money(int number,bool cents)=>(number/100m).ToString(cents?"#,0.00":"#,0.##",System.Globalization.CultureInfo.InvariantCulture).Replace(',','_').Replace('.',',').Replace('_','.');
     // Text in Baloo 2 ExtraBold; size is the CSS font-size of the web preview, in design pixels.
@@ -177,7 +192,6 @@ public sealed class RicoSlot : MonoBehaviour {
     }
     struct Look{public Color top,mid,bot,edge,lip;public float stop,radius,border,lipH,shine,shade,mode,radial;}
     static readonly Look PillLook=new Look{top=new Color(.29f,.063f,.455f,.96f),mid=new Color(.2f,.04f,.33f,.97f),bot=new Color(.125f,.024f,.22f,.98f),stop=.5f,edge=Hex("ffe074"),lip=Hex("7a3e06"),radius=99,border=2,lipH=4,shine=.48f,shade=.62f};
-    static readonly Look HaloLook=new Look{mode=2};
     void Plate(in Look l,float x,float y,float w,float h,float alpha=1,float z=-195){
         if(plates.Count==plateCursor){
             var go=new GameObject("Plate "+plateCursor);go.transform.SetParent(transform.parent);
@@ -264,6 +278,13 @@ public sealed class RicoSlot : MonoBehaviour {
         return releaseFrom*Mathf.Pow(1-t,3);
     }
 
+    // Circle reveal of the lit SPIN layers, 0..1 of its 190 px radius (cubic-bezier(.25,.4,.3,1) in, 40 ms out).
+    float Reveal(float now){
+        if(activeAt>=0){float t=Mathf.Clamp01((now-activeAt)/.42f);return 1-Mathf.Pow(1-t,2.2f);}
+        if(idleAt<0)return 0;
+        return idleFrom*(1-Mathf.Clamp01((now-idleAt)/.04f));
+    }
+
     // ---- living sky, as ui/park/circus-aaa-fx.js draws its canvases ----
     struct Cloud{public float offset,height,w,alpha;public bool flip;public int variant;}
     Cloud[] backClouds,frontClouds;
@@ -339,6 +360,81 @@ public sealed class RicoSlot : MonoBehaviour {
         }
     }
 
+    // ---- prize pop and spray, as circus-aaa-fx.js (fxHost above the stage) ----
+    struct Spark{public float x,y,vx,vy,g,size,rot,vrot,spin,life,dur;public bool coin;public int tone;}
+    struct Ring{public float x,y,r,maxR,life,dur;public Color color;}
+    readonly List<Spark> sparks=new List<Spark>();readonly List<Ring> rings=new List<Ring>();
+    float sprayedFor=-1;
+    static Vector2 CellCenter(int c)=>new Vector2(78+(c%3)*148,260+(c/3)*134);
+    void Spray(float x,float y,int count,bool big){
+        rings.Add(new Ring{x=x,y=y,r=16,maxR=big?175:108,dur=big?.65f:.46f,color=Hex(big?"ffe878":"ffd85e")});
+        for(int i=0;i<count;i++){
+            float a=Mathf.PI*2*i/count+(Random.value-.5f)*.35f,sp=(big?145:105)+Random.value*(big?215:145);
+            bool coin=i%2==0;
+            sparks.Add(new Spark{x=x,y=y,vx=Mathf.Cos(a)*sp,vy=Mathf.Sin(a)*sp-(big?95:65),g=coin?420:280,
+                size=coin?(big?26:20)+Random.value*8:(big?9.5f:7)+Random.value*5.5f,rot=Random.value*Mathf.PI*2,
+                vrot=(Random.value-.5f)*(coin?7:2),spin=9+Random.value*6,dur=coin?.72f+Random.value*.38f:.52f+Random.value*.34f,coin=coin,tone=i%3});
+        }
+    }
+    void WinFx(float now,float age,float dt){
+        dt=Mathf.Min(dt,.05f);
+        // countUp: 28 steps of 46 ms from 250 ms after the stop; the pop shows with the first step.
+        bool big=win>=stakes[stake]*3;
+        float shownAt=.25f+.046f;
+        if(!Rolling&&win>0&&age>=shownAt&&sprayedFor!=finished){
+            sprayedFor=finished;
+            Vector2 sum=Vector2.zero;int n=0;var cells=new List<int>();
+            for(int c=0;c<9;c++)if((lines&(1<<c))!=0){sum+=CellCenter(c);n++;cells.Add(c);}
+            if(n==0){sum=CellCenter(4);n=1;}
+            Vector2 mid=sum/n;
+            Spray(mid.x,mid.y,big?32:18,big);
+            if(big)for(int i=0;i<Mathf.Min(3,cells.Count);i++){var q=CellCenter(cells[i]);Spray(q.x,q.y,8,false);}
+        }
+        for(int i=rings.Count-1;i>=0;i--){
+            var rg=rings[i];rg.life+=dt;rings[i]=rg;
+            if(rg.life>=rg.dur){rings.RemoveAt(i);continue;}
+            float p=rg.life/rg.dur,ease=1-Mathf.Pow(1-p,3),rad=Mathf.Max(.5f,rg.r+(rg.maxR-rg.r)*ease);
+            float lw=Mathf.Max(1.5f,6.5f*(1-p)),outer=rad+lw/2;
+            int q=Mathf.Clamp(Mathf.RoundToInt(lw/outer*64),1,64);
+            var c=rg.color;c.a=(1-p)*.82f;
+            Draw("ring"+q,Sx+rg.x*Sk,Sy+rg.y*Sk,outer*2*Sk,outer*2*Sk,c);
+        }
+        for(int i=sparks.Count-1;i>=0;i--){
+            var pt=sparks[i];pt.life+=dt;
+            if(pt.life>=pt.dur){sparks.RemoveAt(i);continue;}
+            pt.vy+=pt.g*dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.rot+=pt.vrot*dt;sparks[i]=pt;
+            float p=pt.life/pt.dur,alpha=p<.14f?p/.14f:1-(p-.14f)/.86f;
+            if(pt.coin){
+                float sx=Mathf.Max(.22f,Mathf.Abs(Mathf.Cos(pt.life*pt.spin))),s=Mathf.Max(8,pt.size);
+                Draw("coin",Sx+pt.x*Sk,Sy+pt.y*Sk,s*sx*Sk,s*Sk,new Color(1,1,1,alpha),null,pt.rot*.35f*Mathf.Rad2Deg);
+            }else{
+                float rad=Mathf.Max(1,pt.size*(1-p*.26f));
+                Draw("spark"+pt.tone,Sx+pt.x*Sk,Sy+pt.y*Sk,rad*2.4f*Sk,rad*2.4f*Sk,new Color(1,1,1,alpha),null,pt.rot*Mathf.Rad2Deg);
+            }
+        }
+        // .park-aaa-win-pop: fades in 160 ms, holds 1550 ms (big 1800) after the last count, fades 340 ms.
+        if(Rolling||win<=0||age<shownAt)return;
+        float fadeAt=.25f+28*.046f+(big?1.8f:1.55f);
+        if(age>fadeAt+.34f)return;
+        float op=1-Mathf.Pow(1-Mathf.Clamp01((age-shownAt)/.16f),2);
+        if(age>fadeAt){float f=Mathf.Clamp01((age-fadeAt)/.34f);op*=1-f*f;}
+        int step=Mathf.Min(28,Mathf.FloorToInt((age-.25f)/.046f));
+        int value=Mathf.RoundToInt(win*(1-Mathf.Pow(1-step/28f,2.2f)));
+        Vector2 at=Vector2.zero;int m=0;
+        for(int c=0;c<9;c++)if((lines&(1<<c))!=0){at+=CellCenter(c);m++;}
+        at=m>0?at/m:CellCenter(4);
+        float px=Sx+Mathf.Clamp(at.x,92,453-92)*Sk,py=Sy+Mathf.Clamp(at.y-16,225,555)*Sk;
+        string amount="+"+Money(value,true);
+        float font=(big?38:32)*Sk,padX=(big?22:18)*Sk,border=(big?2.5f:2)*Sk;
+        float pw=TextWidth(amount,font)-.4f*Sk*amount.Length+2*padX+2*border;
+        float ph=(big?38:32)*1.05f*Sk+(big?13:11)*Sk+2*border;
+        var look=PillLook;look.border=border;look.lipH=4*Sk;
+        Plate(look,px,py,pw,ph,op);
+        float ty=py+.5f*Sk;
+        Text(amount,px,ty+2.5f*Sk,font,Hex("6b3404",op));
+        Text(amount,px,ty,font,Hex(big?"fffbe0":"fff8c8",op));
+    }
+
     public void Frame(float now){
         cursor=plateCursor=textCursor=order=0;
         if(backClouds==null)SkySetup();
@@ -353,6 +449,8 @@ public sealed class RicoSlot : MonoBehaviour {
         if(Rolling&&stops==3)Pay(now);
         float age=now-finished;
         bool showWin=win>0&&age<2.4f;
+        // Web prize state: lines, halos, beat and the lifted velvet last until winCalm (250 + 1620 ms).
+        bool prize=!Rolling&&win>0&&age<1.87f;
 
         // Garden lawn (cover), sky band, horizon art, living sky, park foreground, shrubs.
         float gw=Mathf.Max(475,viewW,viewH*941f/1672),gh=gw*1672/941;
@@ -390,7 +488,9 @@ public sealed class RicoSlot : MonoBehaviour {
         // Reels: paper, symbols, velvet shade with the light sweep, drum shade, rods, gold seals.
         var window=new Vector4(-1000,ReelTop,1000,ReelBottom);
         Draw("solid",195,ReelTop+(ReelBottom-ReelTop)/2,Mathf.Max(394,viewW+4),ReelBottom-ReelTop,Hex("fff9ec"));
-        bool lit=!Rolling&&age<1.6f&&lines!=0;
+        bool lit=!Rolling&&age<1.87f&&lines!=0;
+        // parkReelWin / fcBeat: .58 s ease-in-out between the 0% and 50% keyframes.
+        float beatT=(age%.58f)/.58f,beatTri=beatT<.5f?beatT*2:2-beatT*2,beat=beatTri*beatTri*(3-2*beatTri);
         for(int col=0;col<3;col++){
             float x=CellX[col]+CellW/2;
             float duration=first+col*.305f;
@@ -398,6 +498,9 @@ public sealed class RicoSlot : MonoBehaviour {
             int count=(fast?32:39)+col*(fast?7:6);
             float p=count*(1-Mathf.Pow(1-u,1.55f))+.10f*Mathf.Sin(Mathf.PI*Mathf.Clamp01((u-.85f)/.15f));
             if(!Rolling)p=0;
+            // reel-tape.js motionBlur: (|v| px/ms - .25) * 2.55, capped at 9, in steps of .5.
+            float speed=Rolling&&u>0&&u<1?count*1.55f*Mathf.Pow(1-u,.55f)/(duration-col*.085f)*RowPitch/1000:0;
+            float blur=Mathf.Round(Mathf.Min(9,Mathf.Max(0,(speed-.25f)*2.55f))*2)/2;
             int whole=Mathf.FloorToInt(p);
             for(int row=-1;row<3;row++){
                 int offset=row-whole;
@@ -406,22 +509,41 @@ public sealed class RicoSlot : MonoBehaviour {
                 if(y+CellH/2<ReelTop||y-CellH/2>ReelBottom)continue;
                 bool hit=lit&&row>=0&&(lines&(1<<(row*3+col)))!=0;
                 if(hit){
-                    float glow=1+.04f*Mathf.Sin(age*7);
-                    Plate(HaloLook,x,CellY0+CellH/2+RowPitch*row,122*glow,124*glow,.86f+.14f*Mathf.Sin(age*7),0);
+                    // .park-win-fx: scale .96 -> 1, opacity .75 -> 1, between the two baked shadow keyframes.
+                    var fx=spots["winfx0"];float fs=.96f+.04f*beat,fo=.75f+.25f*beat;
+                    float hy=CellY0+CellH/2+RowPitch*row-(row==2?.25f:2);
+                    Draw("winfx0",x,hy,fx.width*fs,fx.height*fs,new Color(1,1,1,fo*(1-beat)));
+                    Draw("winfx1",x,hy,fx.width*fs,fx.height*fs,new Color(1,1,1,fo*beat));
                 }
                 var sp=spots["sym"+index];
-                float zoom=hit?1+.06f*Mathf.Sin(age*12):1;
+                float zoom=hit?1+.09f*beat:1;
                 float cx=(sp.x+sp.width/2-CellW/2)*zoom,cy=(sp.y+sp.height/2-CellH/2)*zoom;
                 float sw=sp.width*zoom,sh=sp.height*zoom;
-                if(Rolling&&u>0&&u<.9f&&index!=0){
-                    for(int j=-2;j<=2;j++)Draw("s"+index,x+cx,y+cy+j*7,sw,sh,new Color(1,1,1,.27f),window);
+                if(blur>0){
+                    // Baked copies at blur 4 (n) and 8 (m): the lower level opaque, the next one faded in.
+                    string lo=blur<4?"s":"n",hi=blur<4?"n":"m";
+                    float wt=blur<4?blur/4:Mathf.Min(1,(blur-4)/4);
+                    float pw=lo=="s"?0:BlurPadX*2,ph=lo=="s"?0:BlurPadY*2;
+                    Draw(lo+index,x+cx,y+cy,sw+pw,sh+ph,Color.white,window);
+                    Draw(hi+index,x+cx,y+cy,sw+BlurPadX*2,sh+BlurPadY*2,new Color(1,1,1,wt),window);
                     continue;
                 }
-                Draw("s"+index,x+cx,y+cy,sw,sh,lit&&!hit?new Color(.64f,.6f,.6f):Color.white,window);
+                Draw("s"+index,x+cx,y+cy,sw,sh,Color.white,window);
+            }
+        }
+        // Paylines (data-payline 0..7) fade in over .4 s above the symbols.
+        if(lit){
+            float la=1-Mathf.Pow(1-Mathf.Clamp01(age/.4f),2);
+            for(int i=0;i<8;i++){
+                int k=board[paths[i,0]];
+                if(k!=board[paths[i,1]]||k!=board[paths[i,2]]||(lines&(1<<paths[i,0]))==0)continue;
+                string key=i<3?"line_h":i<5?"line_d":"line_v";var ls=spots[key];
+                float lx=i<3||i==3||i==4?194.9f:LineX[i-5],ly=i<3?LineY[i]:i<5?373.98f:374.23f;
+                Draw(key,lx,ly,ls.width,ls.height,new Color(1,1,1,la),null,i<3?0:i==3?44.05f:i==4?-44.05f:90);
             }
         }
         // Light mask: idle reels sit under lilac velvet; touch, spin and prizes sweep it off upward in 0.2 s.
-        bool on=Rolling||showWin||held==1;
+        bool on=Rolling||prize||held==1;
         if(!on)lightOn=-10;else if(lightOn<0)lightOn=now;
         float light=on?1-Mathf.Pow(1-Mathf.Clamp01((now-lightOn)/.2f),3):0;
         if(light<1)for(int col=0;col<3;col++){
@@ -435,23 +557,25 @@ public sealed class RicoSlot : MonoBehaviour {
         Draw("bar_top",195,bt.y+bt.height/2,barW,bt.height);
         Draw("bar_bot",195,bb.y+bb.height/2,barW,bb.height);
 
-        if(showWin){
-            int cell=4;
-            for(int i=0;i<8;i++){int k=board[paths[i,0]];if(rates[k]>0&&k==board[paths[i,1]]&&k==board[paths[i,2]]){cell=paths[i,1];break;}}
-            float px=CellX[cell%3]+CellW/2,py=CellY0+CellH/2+RowPitch*(cell/3);
-            string amount="+"+Money(win,true);
-            float pop=Mathf.Min(1,age*6)*(1+.08f*Mathf.Max(0,1-age*4));
-            Plate(PillLook,px,py,(TextWidth(amount,32)+40)*pop,42*pop);
-            Styled(amount,px,py+.5f,32*pop,Hex("fff8c8"),Hex("6b3404"),1.4f*pop,Hex("6b3404"),2.5f*pop);
-        }
-
         // Spin key: gold base, purple side clipped as the cap sinks 33 px, cap with its value, Good Luck bar.
         float spin=Pushed(1,now,.065f,.16f);
         float face=33*SpinK*spin,edgeTop=SpinY-6*SpinK;
+        // Active (held or running): lit value, cap light and side veil open as a circle up to 190 px in 420 ms.
+        bool active=Rolling||held==1;
+        if(active&&activeAt<0){activeAt=now;}
+        if(!active&&activeAt>=0){idleFrom=Reveal(now);idleAt=now;activeAt=-10;}
+        float reveal=Reveal(now)*190*SpinK;
+        float cx0=SpinX+138.5f*SpinK;
         Put("spin_base");
         Put("spin_edge",0,0,1,new Vector4(-1000,edgeTop+125*SpinK*spin,1000,2000));
+        if(reveal>0)Put("side_wash",0,0,1,new Vector4(-1000,edgeTop+125*SpinK*spin,1000,2000),new Vector3(cx0,edgeTop+71.5f*SpinK,reveal));
         Put("spin_face",0,face);
+        if(reveal>0)Put("spin_wash",0,face,1,null,new Vector3(cx0,edgeTop+face+53.5f*SpinK,reveal));
         Put("label"+stake,0,face,Rolling?.6f:1);
+        if(reveal>0)Put("lit"+stake,0,face,Rolling?.6f:1,null,new Vector3(cx0,edgeTop+face+49.5f*SpinK,reveal));
+        // Rim flash when a spin starts: full for 48 ms, gone at 100 ms.
+        float flash=(now-started)/.1f;
+        if(flash>=0&&flash<1)Put("spin_rim",0,face,flash<.48f?1:1-(flash-.48f)/.52f);
         Put("luck_track");
         float fill=Mathf.Clamp01(meter/20f);
         if(fill>0)Put("luck_fill",0,0,1,new Vector4(-1000,-1000,SpinX+(28+221*fill+4)*SpinK,2000));
@@ -474,6 +598,7 @@ public sealed class RicoSlot : MonoBehaviour {
             Text(n,cx,764.4f+6.9f+.86f,16*.86f,Color.white);
             Text(n,cx,764.4f+6.9f,16*.86f,Hex("521c28"));
         }
+        WinFx(now,age,dt);
         for(int i=cursor;i<pool.Count;i++)pool[i].enabled=false;
         for(int i=plateCursor;i<plates.Count;i++)plates[i].enabled=false;
         for(int i=textCursor;i<texts.Count;i++)texts[i].GetComponent<MeshRenderer>().enabled=false;

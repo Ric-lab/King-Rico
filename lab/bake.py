@@ -235,7 +235,38 @@ def bake_symbols():
         # EXTENT samples outside the source as transparent black; keep that.
         out.save(f'{OUT}/s{sym}.png')
         lines.append(f'sym{sym} {u0:.3f} {v0:.3f} {u1 - u0:.3f} {v1 - v0:.3f}')
+        motion(sym, out)
     return lines
+
+
+# Motion copies, as reel-tape.js filters the moving film: feGaussianBlur stdDeviation
+# ".35 amount" (amount 4 and 8 here); the diamond stays sharp with saturate(1.15)
+# brightness(1.07); Tony's face only gets blur(amount*.22px). Padded BLUR_PAD design px.
+BLUR_PAD = (6, 26)
+
+
+def gauss(m, sig, axis):
+    if sig < .3: return m
+    n = int(sig * 3) + 1; t = np.arange(-n, n + 1, dtype=np.float32); g = np.exp(-t * t / (2 * sig * sig)); g /= g.sum()
+    pad = [(0, 0)] * m.ndim; pad[axis] = (n, n); m = np.pad(m, pad)
+    L = m.shape[axis] - 2 * n
+    return sum(g[i] * (m[i:i + L] if axis == 0 else m[:, i:i + L]) for i in range(2 * n + 1))
+
+
+def motion(sym, im):
+    px, py = int(round(BLUR_PAD[0] * S)), int(round(BLUR_PAD[1] * S))
+    a = np.asarray(im, np.float32) / 255; a[..., :3] *= a[..., 3:4]
+    a = np.pad(a, ((py, py), (px, px), (0, 0)))
+    for tag, amount in (('n', 4), ('m', 8)):
+        b = a.copy()
+        if sym == 0:
+            lum = (b[..., :3] * [.2126, .7152, .0722]).sum(-1, keepdims=True)
+            b[..., :3] = np.clip((lum + (b[..., :3] - lum) * 1.15) * 1.07, 0, b[..., 3:4])
+        else:
+            sx, sy = (amount * .22, amount * .22) if sym == 12 else (.35, amount)
+            b = gauss(gauss(b, sy * S, 0), sx * S, 1)
+        al = b[..., 3:4]; b[..., :3] = np.where(al > 1e-5, b[..., :3] / np.maximum(al, 1e-5), 0)
+        Image.fromarray((np.clip(b, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{OUT}/{tag}{sym}.png')
 
 
 # ---- reel window strips ---------------------------------------------------------
@@ -390,6 +421,19 @@ def bake_keys():
     c.save('spin_edge', SPIN_X, SPIN_Y - 6 * SF)
     c = Canvas(277, 107, SF); stack(c, ['spin-cap-gloss-aaa-v1.svg', 'spin-king-cap-purple-v1.svg'], 0, 0, 277, 107)
     c.save('spin_face', SPIN_X, SPIN_Y - 6 * SF)
+    # Washes shown while active: warm light on the cap, a veil on the side (both masked by their art).
+    c = Canvas(277, 107, SF); cap = c.image(svg(M + 'spin-king-cap-purple-v1.svg', 277, 107, c.k), 0, 0, 277, 107)
+    c.over(radial(c, [(0, rgba(255, 250, 214, .32)), (.65, rgba(255, 232, 160, .08)), (1, rgba(0, 0, 0, 0))], 0, 0, 277, 107, .5, .35), cap[..., 3])
+    c.save('spin_wash', SPIN_X, SPIN_Y - 6 * SF)
+    c = Canvas(277, 143, SF); side = c.image(svg(M + 'spin-king-side-purple-v2.svg', 277, 143, c.k), 0, 0, 277, 143)
+    c.over(c.solid(rgba(255, 233, 215, .12)), side[..., 3]); c.save('side_wash', SPIN_X, SPIN_Y - 6 * SF)
+    # Rim flash: the outline path, 8 px gold with white and amber glows.
+    rim = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 277 107'><path d='M138 3 Q177 3 205 8 Q223 10 229 27 L248 83 Q251 92 237 95 Q139 111 40 96 Q26 94 28 84 L48 26 Q53 10 72 8 Q107 3 138 3Z' "
+           "fill='none' stroke='#ffdf70' stroke-width='8' stroke-linejoin='round'/></svg>")
+    c = Canvas(277, 107, SF, pad=30); lay = c.image(svg(None, 277, 107, c.k, rim), 0, 0, 277, 107)
+    for blur, col in ((8, hexc('ffffff')), (16, hexc('ffd43b')), (24, hexc('ffae14'))):
+        lay = lay + drop_shadow(c, lay, 0, 0, blur, col) * (1 - lay[..., 3:4])
+    c.over(lay); c.save('spin_rim', SPIN_X, SPIN_Y - 6 * SF)
     # Good Luck bar: track, rainbow fill (revealed left to right), bolt.
     path = 'M28 137Q138.5 154 249 137'
     tr = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 277 165'><path d='{path}' fill='none' stroke='#593006' stroke-opacity='.58' stroke-width='7.5' stroke-linecap='round'/></svg>"
@@ -437,6 +481,56 @@ def bake_keys():
         c.save(f'bet_{side}_face', left, 631.1)
 
 
+# =============================================================================
+# Win celebration: paylines, the pulsing .park-win-fx halo, and the vfx sparkles.
+def bake_win():
+    # Paylines: 5 px rods, transparent -> #fff3b0 -> transparent, box-shadow 0 0 12px 3px.
+    # Lengths in design px (reels local x 1.02073 / y .99958; the diagonal 520 local).
+    for name, L in (('line_h', 386 * 1.02073), ('line_v', 382 * .99958), ('line_d', 525.4)):
+        c = Canvas(L, 5, 1.0, pad=20)
+        d = rrect(c, 0, 0, L, 5, 3)
+        g = ramp(c, [(0, rgba(255, 214, 90, 0)), (.5, hexc('fff3b0')), (1, rgba(255, 214, 90, 0))], c.x / L)
+        box(c, d, d, [(g, 'border')], [(0, 0, 12, 3, rgba(255, 200, 60, .9), False)])
+        c.save(name, 0, 0, crop=False)
+    # Halo: radial-gradient(ellipse, #ffe79900 40%, #ffd34d22 64%, #ffc13a55 84%, #ffc13a00),
+    # border-radius 50%, box-shadow keyframes of parkReelWin at 0% and 50%.
+    W, H = 116.35, 117.94
+    for name, shadows in (('winfx0', [(0, 0, 15, 3, hexc('ffce5266'), True), (0, 0, 6, 0, hexc('ffc74833'), False)]),
+                          ('winfx1', [(0, 0, 23, 6, hexc('ffbd46bb'), True), (0, 0, 9, 0, hexc('ffcf6866'), False)])):
+        c = Canvas(W, H, 1.0, pad=14)
+        d = ellipse(c, 0, 0, W, H)
+        g = radial(c, [(0, hexc('ffe79900')), (.40, hexc('ffe79900')), (.64, hexc('ffd34d22')), (.84, hexc('ffc13a55')), (1, hexc('ffc13a00'))], 0, 0, W, H, .5, .5)
+        box(c, d, d, [(g, 'border')], shadows)
+        c.save(name, 0, 0, crop=False)
+    # Gemini sparkle (drawGeminiSparkle) at r = 1 -> 48 texture px; aura reaches 1.15 r.
+    from PIL import ImageDraw
+    R = 48; N = int(R * 2.4); o = N / 2
+    def star(rad, ss=4):
+        im = Image.new('L', (N * ss, N * ss), 0); pts = []
+        corners = [(0, -rad), (rad, 0), (0, rad), (-rad, 0), (0, -rad)]
+        for (x0, y0), (x1, y1) in zip(corners, corners[1:]):
+            for i in range(24):   # quadratic curve with control point at the center
+                t = i / 24; x = (1 - t) ** 2 * x0 + t * t * x1; y = (1 - t) ** 2 * y0 + t * t * y1
+                pts.append(((o + x) * ss, (o + y) * ss))
+        ImageDraw.Draw(im).polygon(pts, fill=255)
+        return np.asarray(im.resize((N, N), Image.LANCZOS), np.float32) / 255
+    ys, xs = np.mgrid[0:N, 0:N].astype(np.float32); xs = xs + .5 - o; ys = ys + .5 - o
+    aura_t = np.hypot(xs, ys) / (R * 1.15)
+    aura_a = np.clip(1 - aura_t, 0, 1) * .52
+    outer, inner = star(R), star(R * .36)
+    t = np.clip(((xs + ys) / (2 * R) + 1) / 2, 0, 1)   # linear gradient from (-r,-r) to (r,r)
+    for k, col in enumerate(('fff9d6', 'ffd44c', 'ffae2b')):
+        stops = [hexc('fff7bd'), hexc(col), hexc('e68c08')]
+        rgb = np.stack([np.interp(t, [0, .5, 1], [s[i] for s in stops]) for i in range(3)], -1)
+        aura_rgb = np.stack([np.interp(aura_t, [0, 1], [255 / 255, 255 / 255]), np.interp(aura_t, [0, 1], [210 / 255, 180 / 255]), np.interp(aura_t, [0, 1], [64 / 255, 32 / 255])], -1)
+        pm = np.concatenate([aura_rgb * aura_a[..., None], aura_a[..., None]], -1)
+        pm = np.concatenate([rgb, np.ones_like(t)[..., None]], -1) * outer[..., None] + pm * (1 - outer[..., None])
+        wa = inner * .92
+        pm = np.concatenate([np.ones_like(rgb), np.ones_like(t)[..., None]], -1) * wa[..., None] + pm * (1 - wa[..., None])
+        al = pm[..., 3:4]; pm[..., :3] = np.where(al > 1e-5, pm[..., :3] / np.maximum(al, 1e-5), 0)
+        Image.fromarray((np.clip(pm, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{OUT}/spark{k}.png')
+
+
 def bake_labels():
     stakes = ['1', '2,5', '5', '10', '25', '50', '100', '250', '500', '1.000', '2.500', '5.000', '10.000']
     for i, t in enumerate(stakes):
@@ -452,6 +546,12 @@ def bake_labels():
             return x / w, .78835 * y / w
         warp(c, 138.5, 49.5, proj)
         c.save(f'label{i}', SPIN_X, SPIN_Y - 6 * SF)
+        # Lit copy, revealed while the key is held or the reels run.
+        c = Canvas(277, 107, SF, pad=14)
+        css_text(c, t, size, cx, top, size, hexc('ffffff'), 0, None,
+                 [(0, -1.8, 0, rgba(26, 4, 54, .84)), (0, 1.6, 0, rgba(255, 244, 210, .96)), (0, 0, 8, rgba(255, 250, 214, 1)), (0, 0, 14, rgba(255, 218, 108, .92))], spacing=.01 * size)
+        warp(c, 138.5, 49.5, proj)
+        c.save(f'lit{i}', SPIN_X, SPIN_Y - 6 * SF)
 
 
 def mock(path):
@@ -501,7 +601,7 @@ def mock(path):
 if __name__ == '__main__':
     lines = bake_symbols()
     SYM = {int(l.split()[0][3:]): l.split()[1:] for l in lines}
-    bake_sky(); bake_reels(); bake_hud(); bake_keys(); bake_labels()
+    bake_sky(); bake_reels(); bake_hud(); bake_keys(); bake_labels(); bake_win()
     with open(f'{OUT}/bake.txt', 'w') as fh:
         for l in lines: fh.write(l + '\n')
         for n, x, y, w, h in place: fh.write(f'{n} {x:.3f} {y:.3f} {w:.3f} {h:.3f}\n')
