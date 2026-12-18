@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // King Rico V2 in Unity, laid out exactly as the web preview V-23 at 390 x 844 design pixels.
-// Every piece of art is baked by lab/bake.py from repository SVG/webp and the preview CSS;
+// Every piece of art is baked by lab/Tools/bake.py from repository SVG/webp and the preview CSS;
 // Resources/bake.txt holds each texture's design rectangle (x, y down, w, h).
 public sealed class RicoSlot : MonoBehaviour {
     const int Width = 390, Height = 844;
@@ -40,7 +40,7 @@ public sealed class RicoSlot : MonoBehaviour {
 
     // ---- web geometry (design pixels, measured on the preview at 390 x 844) ----
     const float CellW=103.01f,CellH=99.16f,RowPitch=127.945f,ColPitch=132.695f;
-    const float BlurPadX=6,BlurPadY=26;   // bake.py BLUR_PAD
+    const float BlurPadX=6,BlurPadY=26;   // Tools/bake.py BLUR_PAD
     const float ReelTop=183.31f,ReelBottom=567.15f;
     static readonly float[] LineX={62.31f,195f,327.7f},LineY={247.04f,377.73f,504.68f};   // payline centers
     static readonly float[] CellX={10.8f,143.5f,276.19f};

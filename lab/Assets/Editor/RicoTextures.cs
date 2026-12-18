@@ -1,6 +1,6 @@
 using UnityEditor;
 
-// Interface art is baked at 3x by lab/bake.py: keep it lossless, smooth when scaled down.
+// Interface art is baked at 3x by lab/Tools/bake.py: keep it lossless, smooth when scaled down.
 sealed class RicoTextures : AssetPostprocessor {
     void OnPreprocessTexture(){
         if(!assetPath.Contains("/Resources/"))return;
