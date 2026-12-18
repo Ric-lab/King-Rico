@@ -12,7 +12,7 @@ Para Claude, Gemini e Codex reproduzirem o mesmo jogo a partir do GitHub, use a 
 python3 -m http.server 8080 --bind 127.0.0.1 --directory lab
 ```
 
-Abra http://127.0.0.1:8080/ no navegador da mesma máquina. O WebGL da execução 50347877683 está versionado e funciona mesmo após expirar o artefato. Para outra hospedagem estática, sirva apenas index.html, round.js, king.webp e Build/ com MIME application/wasm. Não abra via file://. O canvas acompanha a tela até 68% da altura em largura. O Unity ajusta a câmera, a área dos rolos, os botões e o toque.
+Abra http://127.0.0.1:8080/ no navegador da mesma máquina. O WebGL da execução 50351404083 está versionado e funciona mesmo após expirar o artefato. Para outra hospedagem estática, sirva apenas index.html, round.js, king.webp e Build/ com MIME application/wasm. Não abra via file://. O canvas acompanha a tela até 68% da altura em largura. O Unity ajusta a câmera, a área dos rolos, os botões e o toque.
 
 ## Geometria e regras
 
@@ -31,4 +31,4 @@ Abra http://127.0.0.1:8080/ no navegador da mesma máquina. O WebGL da execuçã
 
 ## Evidência
 
-A execução 50347877683 do commit b5e3137 gerou o WebGL da V2. A entrega V2 usa esse Build com lab/index.html. O ambiente foi temporário, sem editor interativo persistente. O teste técnico não confirma direitos de uso comercial ou licença para CI. Conferir os termos e o plano Unity aplicáveis antes de adotar para produção.
+A execução 50347877683 do commit b5e3137 gerou o WebGL da V2. A execução 50351404083 do commit 4dc50aa acrescentou o sinal `ricoReady`: o carregador abre no primeiro quadro interativo, com limite de 6 s para builds sem o sinal. O CI também roda em branches `claude/**` e `codex/**`, para testar antes de integrar. O ambiente foi temporário, sem editor interativo persistente. O teste técnico não confirma direitos de uso comercial ou licença para CI. Conferir os termos e o plano Unity aplicáveis antes de adotar para produção.
