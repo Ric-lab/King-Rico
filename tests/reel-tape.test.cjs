@@ -69,14 +69,8 @@ test('partial spins clip the tape to moving cells and preserve held rows and the
  assert.deepEqual(windows([]),[]);
 });
 
-test('each spin focuses one prize and one villain, covering all pairs in nine spins',()=>{
- const {focusPair}=context.window.KingRicoReelTape;
- const seen=new Set();
- for(let turn=0;turn<9;turn++){
-  const pair=focusPair(turn),prev=focusPair((turn+8)%9);
-  assert.ok([6,8,0].includes(pair[0])&&[12,13,14].includes(pair[1]));
-  assert.ok(pair.every((id,i)=>id!==prev[i]));
-  seen.add(pair.join('-'));
- }
- assert.equal(seen.size,9);
+test('only diamond and Tiger retain detail during a spin',()=>{
+ const {FOCUS}=context.window.KingRicoReelTape;
+ assert.deepEqual([...FOCUS],[0,12]);
+ assert.ok(Object.isFrozen(FOCUS));
 });

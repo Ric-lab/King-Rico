@@ -62,7 +62,7 @@ todos os três sprites em conclusão/interrupção da animação. Som único por
 Rejeitado10/12: roleta avulsa premiando, controle nos sorteios, apresentador
 subindo/descendo e nuvem que desaparece com o personagem. King reativo permanente.
 
-V-2 da prévia. Giro comum em Fortune Circus.dc.html com partida a cada 85 ms, encaixes espaçados em 305 ms e recuo de 10 px para passo de 128 px. Um prêmio (6, 8 ou 0) e um vilão (12, 13 ou 14) em camada sincronizada no mesmo recorte de ui/park/reel-tape.js. Preservar o mesmo índice e destino em ambas as camadas.
+Giro comum em Fortune Circus.dc.html com partida a cada 85 ms, encaixes espaçados em 305 ms e recuo de 10 px para passo de 128 px. Apenas o diamante (0) e o Tiger/Tony (12) em camada sincronizada no mesmo recorte de ui/park/reel-tape.js. Preservar o mesmo índice e destino em ambas as camadas. O pulso pertence a .park-reel-frame e acompanha o zoom. Evitar outro disparo no pointerdown do botão.
 
 Câmera da slot em spin-v7.css. Scale e translate independentes do transform de layout. Respeitar movimento reduzido, manter os comandos fora de kr-cabinet-impact e sincronizar o personagem pelo número de casas ainda girando.
 

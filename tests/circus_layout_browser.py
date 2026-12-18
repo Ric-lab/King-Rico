@@ -41,11 +41,12 @@ with sync_playwright() as p:
    body.style.transform=before;f.spinFx(true);
    for(const a of f._pulse.host.getAnimations({subtree:true})){a.pause();a.currentTime=150;}
    const r=document.querySelector('.park-reel-frame').getBoundingClientRect(),host=f.fxRef.current.getBoundingClientRect(),scale=host.width/f.fxRef.current.offsetWidth;
-   return {rebuilt,frame:f.reelFrameBox(),expected:{x:(r.x-host.x)/scale,y:(r.y-host.y)/scale,width:r.width/scale,height:r.height/scale},
+   const light=f._pulse.glow.getBoundingClientRect();
+   return {aligned:['left','top','right','bottom'].every(k=>Math.abs(light[k]-r[k])<1),rebuilt,frame:f.reelFrameBox(),expected:{x:(r.x-host.x)/scale,y:(r.y-host.y)/scale,width:r.width/scale,height:r.height/scale},
     glow:[parseFloat(f._pulse.glow.style.width)-2*f._pulse.PAD,parseFloat(f._pulse.glow.style.height)-2*f._pulse.PAD],
     heroTop:parseFloat(getComputedStyle(document.querySelector('.park-mascot')).top),prizeTop:parseFloat(getComputedStyle(document.querySelector('.park-prize-block')).top)};
   }""")
-  assert geometry['rebuilt'],geometry
+  assert geometry['rebuilt'] and geometry['aligned'],geometry
   for k in ['x','y','width','height']:assert abs(geometry['frame'][k]-geometry['expected'][k])<.1,geometry
   for got,want in zip(geometry['glow'],[geometry['frame']['width'],geometry['frame']['height']]):assert abs(got-want)<.1,geometry
   assert abs(geometry['prizeTop']-154)<.1,geometry

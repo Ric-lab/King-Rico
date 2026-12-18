@@ -1,3 +1,7 @@
+## Prévia • pulso e voo
+
+Destaques fixos no diamante e no Tiger. Pulso preso à moldura. Voo com uma chuva de moedas e sem clarão de tela inteira. Ver [estudo de ritmo, imagem e som](ESTUDO-FORTUNE-TIGER.md).
+
 ## Circus • câmera e áudio do giro
 
 Somente prévia. O estado data-camera acompanha as fitas ainda em movimento e o prêmio confirmado. A câmera volta na segunda parada, o olhar acompanha as três colunas e a luz da vitória pulsa com o King. Saldo e comandos ficam fora do impacto. Testados reel_motion, king_reactions, circus_layout e redução de movimento. Nenhuma mudança na Factory ou economia.

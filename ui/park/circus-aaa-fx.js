@@ -544,42 +544,6 @@ export function installCircusAaaFx(fc, stage) {
     ensureVfxLoop();
   }
 
-  function spawnSpinPulseBurst() {
-    if (REDUCED()) return;
-    // Measure exact live SPIN cap center so rings & sparkles always align dead-center with spinFx's wave.
-    let cx = 226.5, cy = 744;
-    const btn = stage.querySelector('[data-spin-btn]');
-    if (btn) {
-      const br = btn.getBoundingClientRect();
-      const sr = stage.getBoundingClientRect();
-      if (sr.width && sr.height) {
-        cx = ((br.left + br.width / 2) - sr.left) * (W / sr.width);
-        cy = ((br.top - sr.top) * (H / sr.height)) + 52;
-      }
-    }
-    rings.push({ x: cx, y: cy, r: 42, maxR: 260, life: 0, dur: 0.52, color: '#fff6b8', width: 11 });
-    rings.push({ x: cx, y: cy, r: 24, maxR: 210, life: 0, dur: 0.42, color: '#ffca38', width: 7.5 });
-    for (let i = 0; i < 16; i++) {
-      const a = Math.PI + (i / 15) * Math.PI + (Math.random() - 0.5) * 0.16;
-      const sp = 125 + Math.random() * 155;
-      particles.push({
-        x: cx + (Math.random() - 0.5) * 150,
-        y: cy - 16 + (Math.random() - 0.5) * 20,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 46,
-        g: 185,
-        size: 9.5 + Math.random() * 6.5,
-        rot: 0,
-        vrot: (Math.random() - 0.5) * 2.2,
-        life: 0,
-        dur: 0.52 + Math.random() * 0.26,
-        kind: 'gemini',
-        color: i % 2 === 0 ? '#fff9cc' : '#ffd24c',
-      });
-    }
-    ensureVfxLoop();
-  }
-
   function spawnAnticSpark() {
     if (REDUCED()) return;
     const rightColLeft = 304;
@@ -814,10 +778,4 @@ export function installCircusAaaFx(fc, stage) {
     }
     return vals;
   };
-
-  stage.addEventListener('pointerdown', e => {
-    if (!e.target.closest?.('[data-spin-btn]')) return;
-    if (fc.state?.spinning || fc.state?.pays || fc.state?.homeOpen) return;
-    spawnSpinPulseBurst();
-  }, { passive: true });
 }
