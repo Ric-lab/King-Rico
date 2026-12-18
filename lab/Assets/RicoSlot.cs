@@ -11,12 +11,13 @@ public sealed class RicoSlot : MonoBehaviour {
     readonly int[] stakes = {5,10,25,50,100};
     readonly int[] board = {0,2,3,1,4,2,2,0,1};
     readonly int[] next = new int[9];
-    int cursor, stake=1, coins=5000, win, lines, layoutWidth;
+    int cursor, stake=1, coins=5000, win, lines;
     float started=-10, finished=-10;
     public bool Rolling {get;private set;}
     public int Credits => coins;
     Camera cam;
     float halfWidth;
+    float controlY, controlScale;
     AudioSource audioOut;
     AudioClip[] tones;
     int stops;
@@ -81,8 +82,8 @@ public sealed class RicoSlot : MonoBehaviour {
     }
     void Tone(int n){if(audioOut)audioOut.PlayOneShot(tones[n]);}
     public void Tap(float x,float y,float now){
-        if(Rolling||now-finished<.45f||y<659||y>812)return;
-        if(Mathf.Abs(x-195)>halfWidth*.29f){
+        if(Rolling||now-finished<.45f||Mathf.Abs(y-controlY)>79*controlScale)return;
+        if(Mathf.Abs(x-195)>110*controlScale){
             stake=Mathf.Clamp(stake+(x<195?-1:1),0,stakes.Length-1);
             Tone(1);return;
         }
@@ -120,21 +121,24 @@ public sealed class RicoSlot : MonoBehaviour {
     public void Frame(float now){
         cursor=0;halfWidth=422*cam.aspect;
         float width=halfWidth*2, colWidth=width/3, ui=Mathf.Min(1,width/390);
+        controlScale=Mathf.Min(width/390,1.15f);
+        controlY=724+(controlScale-1)*18;
         float elapsed=now-started;
         while(Rolling&&stops<3&&elapsed>=1.05f+stops*.27f)Tone(++stops);
         if(Rolling&&stops==3)Pay(now);
         float age=now-finished;
         Color cocoa=new Color(.35f,.12f,.09f), gold=new Color(1,.69f,.13f);
-        Draw("garden",195,422,Mathf.Max(475,width),844);
+        float backdrop=Mathf.Max(475,width);
+        Draw("garden",195,422,backdrop,backdrop*1672/941);
         string pose=Rolling?"look":age<1.3f?(win>0?"cheer":"sad"):now%10<.14f?"wink":now%3.4f<.13f?"blink":"master";
         float jump=win>0&&age<.55f?Mathf.Sin(age/.55f*Mathf.PI)*14:0;
-        Draw(pose,195,177-jump,249,249);
-        Draw("prize",195-halfWidth+84*ui,38,152*ui,42);
+        Draw(pose,195,168-jump,249,249);
+        Draw("prize",195-halfWidth+84*ui,38,152*ui,46*ui);
         Draw("t6",195-halfWidth+31*ui,38,33*ui,33*ui);
         Num(coins,195-halfWidth+99*ui,38,27*ui,cocoa);
-        Draw("prize",195,190,196*ui,57);
-        if(win>0)Num(win,195,190,40*ui,cocoa);
-        Draw("solid",195,423,width,408,new Color(1,.965f,.891f));
+        Draw("prize",195,190,196*ui,62*ui);
+        if(win>0)Num(win,195,190,39*ui,cocoa);
+        Draw("solid",195,423,width+2,408,new Color(1,.965f,.891f));
         for(int col=0;col<3;col++){
             float x=195+(col-1)*colWidth;
             float duration=1.05f+col*.27f;
@@ -174,20 +178,22 @@ public sealed class RicoSlot : MonoBehaviour {
             for(int i=0;i<18;i++)Draw("solid",195,edge+(j==0?1:-1)*(i*2+1),width,2.1f,new Color(.34f,.14f,.06f,.42f*Mathf.Pow(1-i/18f,2)));
             Draw("solid",195,edge,width,7,gold);Draw("solid",195,edge-1,width,2,Color.white);
         }
+        // Anchor every key and hit target to the same control group.
+        ui=controlScale;
         float press=Rolling?8:0;
-        Draw("spin-base-aaa-v1",195,737,223*ui,135*ui);
-        Draw("spin-king-side-purple-v2",195,720+press/2,211*ui,114*ui-press);
-        Draw("spin-king-cap-purple-v1",195,710+press,211*ui,86*ui);
-        Draw("spin-cap-gloss-aaa-v1",195,710+press,211*ui,86*ui);
-        Num(stakes[stake],195,712+press,51*ui,new Color(.27f,.05f,.46f));
-        Num(stakes[stake],195,709+press,51*ui,Color.white);
+        Draw("spin-base-aaa-v1",195,controlY+(737-724)*ui,223*ui,135*ui);
+        Draw("spin-king-side-purple-v2",195,controlY+(720-724)*ui+press/2,211*ui,114*ui-press);
+        Draw("spin-king-cap-purple-v1",195,controlY+(710-724)*ui+press,211*ui,86*ui);
+        Draw("spin-cap-gloss-aaa-v1",195,controlY+(710-724)*ui+press,211*ui,86*ui);
+        Num(stakes[stake],195,controlY+(712-724)*ui+press,51*ui,new Color(.27f,.05f,.46f));
+        Num(stakes[stake],195,controlY+(709-724)*ui+press,51*ui,Color.white);
         for(int dir=-1;dir<=1;dir+=2){
             string prefix="bet-key-"+(dir<0?"left":"right")+"-";
             float x=195+dir*152*ui;
-            Draw(prefix+"base-v4",x,733,69*ui,82*ui);
-            Draw(prefix+"side-v4",x,727,66*ui,76*ui);
-            Draw(prefix+"cap-v4",x,720,66*ui,64*ui);
-            Draw(dir<0?"d-":"d+",x+dir*3,720,24*ui,40*ui,new Color(.04f,.29f,.5f));
+            Draw(prefix+"base-v4",x,controlY+(733-724)*ui,69*ui,82*ui);
+            Draw(prefix+"side-v4",x,controlY+(727-724)*ui,66*ui,76*ui);
+            Draw(prefix+"cap-v4",x,controlY+(720-724)*ui,66*ui,64*ui);
+            Draw(dir<0?"d-":"d+",x+dir*3*ui,controlY+(720-724)*ui,24*ui,40*ui,new Color(.04f,.29f,.5f));
         }
         for(int i=cursor;i<pool.Count;i++)pool[i].enabled=false;
     }
