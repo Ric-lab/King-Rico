@@ -14,12 +14,20 @@ for i in 0 6 8 7 11; do
 done
 convert assets/symbols/treasure-chest-v2.webp -trim +repage -resize 256x256 "$out/t9.png"
 pack prize assets/machine/prize-v2.webp 600
-woff2_decompress assets/fonts/rammettoone-latin.woff2
-for digit in {0..9} + - . , slash; do
- glyph=$digit; if [[ $digit == . ]];then digit=dot;fi; if [[ $digit == , ]];then digit=comma;fi; if [[ $digit == slash ]];then glyph=/;fi
- convert -background none -fill white -font assets/fonts/rammettoone-latin.ttf -pointsize 72 "label:$glyph" "$out/d$digit.png"
-done
-rm assets/fonts/rammettoone-latin.ttf
+# Baloo 2 ExtraBold (800), the weight used by the web preview, as a static TTF for Unity.
+python3 -m pip install --quiet fonttools brotli >/dev/null 2>&1 || python3 -m pip install --quiet --user fonttools brotli
+python3 - "$out/Baloo.ttf" <<'PY'
+import sys
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+font=instantiateVariableFont(TTFont('assets/fonts/baloo2-latin.woff2'),{'wght':800})
+font.flavor=None;font.save(sys.argv[1])
+PY
+cp lab/Plate.shader "$out/Plate.shader"
+pack sky assets/circus/sky-horizon-aaa-v1.webp 1040
+pack skyline assets/circus/park-horizon-fg-v1.webp 1040
+pack coin assets/symbols/sym-coin.webp 128
+pack wheel assets/wheel/wheel-symbol-v1.webp 96
 for pair in t5:symbols/shield-defense-rainbow-gold-v1 t12:tony/head t13:tucker/head t14:ray/head-v1; do
   convert "assets/${pair#*:}.webp" -trim +repage -resize 256x256 "$out/${pair%:*}.png"
 done

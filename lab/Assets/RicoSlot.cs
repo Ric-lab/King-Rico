@@ -6,6 +6,12 @@ public sealed class RicoSlot : MonoBehaviour {
     const int Width = 390, Height = 844;
     readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
     readonly List<SpriteRenderer> pool = new List<SpriteRenderer>();
+    readonly List<MeshRenderer> plates=new List<MeshRenderer>();
+    readonly List<TextMesh> texts=new List<TextMesh>();
+    int plateCursor,textCursor,order;
+    Font font;Material plateMat;Mesh quad;MaterialPropertyBlock block;
+    float emScale,inkLift;
+    const int FontPx=128;
     static readonly string[] art={"t8",null,"t6",null,null,"t5","t7",null,"t9",null,"t0","t11","t12","t13","t14"};
     static readonly int[] tape={0,10,2,8,12,6,0,11,5,13,14};
     readonly int[] stakes={100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000};
@@ -47,6 +53,20 @@ public sealed class RicoSlot : MonoBehaviour {
     }
     public void Setup(Camera camera){
         cam=camera;keys=new Keys();
+        font=Resources.Load<Font>("Baloo");
+        if(!font)throw new System.Exception("Missing Baloo");
+        plateMat=new Material(Resources.Load<Shader>("Plate"));block=new MaterialPropertyBlock();
+        quad=new Mesh{name="Plate quad",vertices=new[]{new Vector3(-.5f,-.5f),new Vector3(.5f,-.5f),new Vector3(.5f,.5f),new Vector3(-.5f,.5f)},
+            uv=new[]{new Vector2(0,0),new Vector2(1,0),new Vector2(1,1),new Vector2(0,1)},triangles=new[]{0,2,1,0,3,2}};
+        // Calibrate TextMesh so `size` equals the CSS font-size in design pixels and digits sit on y.
+        var probe=new GameObject("Font probe").AddComponent<TextMesh>();
+        probe.font=font;probe.fontSize=FontPx;probe.anchor=TextAnchor.MiddleCenter;probe.characterSize=1;probe.text="0";
+        font.RequestCharactersInTexture("0",FontPx);font.GetCharacterInfo('0',out var zero,FontPx);
+        var b=probe.GetComponent<MeshRenderer>().bounds;
+        float worldPerPx=b.size.y>0&&zero.glyphHeight>0?b.size.y/zero.glyphHeight:.1f;
+        emScale=1/(FontPx*worldPerPx);inkLift=b.size.y>0?(b.center.y-probe.transform.position.y)*emScale:0;
+        Debug.Log("RICO_FONT bounds="+b.size+" glyph="+zero.glyphHeight+" em="+emScale+" lift="+inkLift);
+        if(Application.isPlaying)Destroy(probe.gameObject);else DestroyImmediate(probe.gameObject);
         cam.orthographic=true;
         cam.orthographicSize=Height/2;
         cam.transform.position=new Vector3(195,-422,-300);
@@ -70,32 +90,68 @@ public sealed class RicoSlot : MonoBehaviour {
             pool.Add(sr);
         }
         var r=pool[cursor++];
-        r.enabled=true;
+        r.enabled=true;r.sortingOrder=order++;
         r.maskInteraction=SpriteMaskInteraction.None;
         var s=Art(key);
         r.sprite=s;
         r.color=tint??Color.white;
-        r.transform.position=new Vector3(x,-y,key.StartsWith("d")?-195:0);
+        r.transform.position=new Vector3(x,-y,0);
         r.transform.localScale=new Vector3(w/s.rect.width,h/s.rect.height,1);
     }
-    void Num(int number,float x,float y,float h,Color color){
-        string str=(number/100m).ToString(number%100==0?"#,0":"#,0.00",System.Globalization.CultureInfo.InvariantCulture).Replace(',','_').Replace('.',',').Replace('_','.');
-        Label(str,x,y,h,color);
-    }
-    void Label(string str,float x,float y,float h,Color color){
-        float width=0;
-        foreach(char c in str)width+=char.IsDigit(c)?.62f:.33f;
-        x-=width*h/2;
-        foreach(char c in str){
-            float w=(char.IsDigit(c)?.62f:.33f)*h;
-            Draw(c=='.'?"ddot":c==','?"dcomma":c=='/'?"dslash":"d"+c,x+w/2,y,w,h,color);
-            x+=w;
+    static string Money(int number,bool cents)=>(number/100m).ToString(cents||number%100!=0?"#,0.00":"#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',','_').Replace('.',',').Replace('_','.');
+    // Text in Baloo 2 ExtraBold; size is the CSS font-size of the web preview, in design pixels.
+    void Text(string str,float x,float y,float size,Color color){
+        if(texts.Count==textCursor){
+            var go=new GameObject("Text "+textCursor);go.transform.SetParent(transform.parent);
+            var tm=go.AddComponent<TextMesh>();tm.font=font;tm.fontSize=FontPx;tm.anchor=TextAnchor.MiddleCenter;tm.alignment=TextAlignment.Center;
+            go.GetComponent<MeshRenderer>().sharedMaterial=font.material;texts.Add(tm);
         }
+        var t=texts[textCursor++];var mr=t.GetComponent<MeshRenderer>();
+        mr.enabled=true;mr.sortingOrder=order++;
+        if(t.text!=str)t.text=str;
+        t.color=color;t.characterSize=size*emScale;
+        t.transform.position=new Vector3(x,-y-size*inkLift,-195);
+    }
+    float Width(string str,float size){
+        font.RequestCharactersInTexture(str,FontPx);float w=0;
+        foreach(char c in str)if(font.GetCharacterInfo(c,out var info,FontPx))w+=info.advance;
+        return w*size/FontPx;
+    }
+    // CSS-like text: drop shadow, then an outline ring, then the fill.
+    void Styled(string str,float x,float y,float size,Color fill,Color line,float stroke,Color shade,float drop){
+        if(drop!=0)Text(str,x,y+drop,size,shade);
+        if(stroke>0)for(int k=0;k<8;k++){float a=k*Mathf.PI/4;Text(str,x+Mathf.Cos(a)*stroke,y+Mathf.Sin(a)*stroke,size,line);}
+        Text(str,x,y,size,fill);
+    }
+    static Color Hex(string s){
+        int v=System.Convert.ToInt32(s,16);
+        return new Color((v>>16&255)/255f,(v>>8&255)/255f,(v&255)/255f);
+    }
+    struct Look{public Color top,mid,bot,edge,lip;public float stop,radius,border,lipH,shine,shade,mode,radial;}
+    // Values follow the CSS of the web preview V-19 (ui/header.css, ui/park/*.css).
+    static readonly Look BalanceLook=new Look{top=Hex("fffdef"),mid=Hex("fff0c8"),bot=Hex("f7d894"),stop=.65f,edge=Hex("f4bc38"),lip=Hex("9c5b0e"),radius=99,border=2.5f,lipH=3.75f,shine=.85f,shade=.42f};
+    static readonly Look CounterLook=new Look{top=Hex("fffef4"),mid=Hex("fff0c8"),bot=Hex("f3d08a"),stop=.6f,edge=Hex("e8a72f"),lip=Hex("b9781c"),border=2,lipH=4,shine=.6f,shade=.3f,mode=1,radial=1};
+    static readonly Look CoinLook=new Look{top=Hex("fff1b0"),mid=Hex("f7c64c"),bot=Hex("c98a1c"),stop=.55f,edge=Hex("8a4f0a"),lip=Hex("6b3404"),border=2,lipH=2.5f,shine=.7f,shade=.35f,mode=3,radial=1};
+    static readonly Look PillLook=new Look{top=new Color(.29f,.063f,.455f,.96f),mid=new Color(.2f,.04f,.33f,.97f),bot=new Color(.125f,.024f,.22f,.98f),stop=.5f,edge=Hex("ffe074"),lip=Hex("7a3e06"),radius=99,border=2,lipH=4,shine=.48f,shade=.62f};
+    static readonly Look HaloLook=new Look{mode=2};
+    void Plate(in Look l,float x,float y,float w,float h,float alpha=1,float z=-195){
+        if(plates.Count==plateCursor){
+            var go=new GameObject("Plate "+plateCursor);go.transform.SetParent(transform.parent);
+            go.AddComponent<MeshFilter>().sharedMesh=quad;var mr=go.AddComponent<MeshRenderer>();mr.sharedMaterial=plateMat;plates.Add(mr);
+        }
+        var r=plates[plateCursor++];r.enabled=true;r.sortingOrder=order++;
+        r.transform.position=new Vector3(x,-y,z);r.transform.localScale=new Vector3(w+48,h+48,1);
+        block.Clear();
+        block.SetVector("_Size",new Vector4(w,h,0,0));block.SetFloat("_Radius",l.radius);block.SetFloat("_Border",l.border);block.SetFloat("_Lip",l.lipH);
+        block.SetColor("_Top",l.top);block.SetColor("_Mid",l.mid);block.SetColor("_Bot",l.bot);block.SetFloat("_MidStop",l.stop);
+        block.SetColor("_Edge",l.edge);block.SetColor("_LipColor",l.lip);block.SetFloat("_Shine",l.shine);block.SetFloat("_Shade",l.shade);
+        block.SetFloat("_Mode",l.mode);block.SetFloat("_Radial",l.radial);block.SetFloat("_Alpha",alpha);
+        r.SetPropertyBlock(block);
     }
     void Tone(int n){if(audioOut)audioOut.PlayOneShot(tones[n]);}
     public void Tap(float x,float y,float now){
         if(Rolling||now-finished<.32f)return;
-        if(y<80&&x>195+halfWidth-65){turbo=!turbo;Tone(2);return;}
+        if(y<80&&x>195+halfWidth-70*Mathf.Min(1,halfWidth/195)){turbo=!turbo;Tone(2);return;}
         if(Mathf.Abs(y-controlY)>68*controlScale)return;
         if(Mathf.Abs(x-195)>111*controlScale){
             if(free||Mathf.Abs(y-controlY)>48*controlScale)return;
@@ -152,7 +208,7 @@ public sealed class RicoSlot : MonoBehaviour {
 #endif
     }
     public void Frame(float now){
-        cursor=0;halfWidth=422*cam.aspect;
+        cursor=plateCursor=textCursor=order=0;halfWidth=422*cam.aspect;
         float width=halfWidth*2, colWidth=width/3, ui=Mathf.Min(1,width/390);
         controlScale=Mathf.Min(width/390,1.08f);
         controlY=673;
@@ -161,23 +217,26 @@ public sealed class RicoSlot : MonoBehaviour {
         while(Rolling&&stops<3&&elapsed>=first+stops*.305f)Tone(++stops);
         if(Rolling&&stops==3)Pay(now);
         float age=now-finished;
-        Color cocoa=new Color(.36f,.14f,.105f), gold=new Color(1,.69f,.13f);
+        Color gold=new Color(1,.69f,.13f);
         float backdrop=Mathf.Max(475,width);
         Draw("garden",195,422,backdrop,backdrop*1672/941);
+        // Sky box of the web stage: gradient band, then the horizon art at 520 px wide.
+        Plate(new Look{top=Hex("1978e0"),mid=Hex("3b9ef5"),bot=Hex("8ad4ff"),stop=.6f,edge=Hex("1978e0"),lip=Color.clear},195,27.5f,Mathf.Max(630,width+4),315,1,0);
+        Draw("sky",195,37.8f,520,520*510f/906);
+        Draw("skyline",195,37.8f,520,520*510f/906);
         float cycle=now%10.2f;
         string pose=Rolling?"look":age<1.3f?(win>0?"happy":win<0?"surprised":"sad"):cycle<.14f?"wink":cycle%3.4f<.13f?"blink":"master";
         float jump=win>0&&age<.55f?Mathf.Sin(age/.55f*Mathf.PI)*14:0;
         Draw(pose,193,148-jump+2*Mathf.Sin(now*2),203,203);
         float left=195-halfWidth,right=195+halfWidth;
-        Draw("prize",left+78*ui,43,146*ui,40*ui);
-        Draw("t6",left+25*ui,43,30*ui,30*ui);
-        Num(coins,left+90*ui,43,(coins>=10000000?15:21)*ui,cocoa);
-        Draw("prize",right-36*ui,43,57*ui,37*ui);
-        Label(turbo?"2":"1",right-36*ui,43,21*ui,cocoa);
-        if(win!=0&&age<2){
-            Draw("prize",195,162,206*ui,46);
-            Num(win,195,162,29,cocoa);
-        }
+        // HUD as in the web preview: wallet plate grows with the value; the gear toggles speed.
+        string wallet=Money(coins,false);
+        float walletSize=23.75f*ui,plateW=Mathf.Max(140*ui,Width(wallet,walletSize)+62*ui);
+        Plate(BalanceLook,left+7*ui+plateW/2,43.5f,plateW,35*ui);
+        Draw("coin",left+28*ui,45,40*ui,40*ui);
+        Text(wallet,left+50*ui+(plateW-62*ui)/2+6*ui,44,walletSize,Hex("662c2c"));
+        Plate(CoinLook,right-35*ui,45,41*ui,41*ui,turbo?1:.98f);
+        if(turbo){Plate(PillLook,right-22*ui,66,24*ui,15*ui);Styled("x2",right-22*ui,66,12*ui,Hex("fff9e4"),Color.clear,0,Hex("340a63"),1.2f);}
         Draw("solid",195,375,width+2,384,new Color(1,.976f,.928f));
         for(int col=0;col<3;col++){
             float x=195+(col-1)*colWidth;
@@ -200,7 +259,10 @@ public sealed class RicoSlot : MonoBehaviour {
                 float k=size/Mathf.Max(rect.width,rect.height);
                 float top=Mathf.Max(y-k*rect.height/2,183),bottom=Mathf.Min(y+k*rect.height/2,567);
                 if(top>=bottom)continue;
-                if(hit)Draw("solid",x,247+128*row,colWidth,128,new Color(1,.74f,.18f,.32f));
+                if(hit){
+                    float glow=Mathf.Min(1,colWidth/130)*(1+.04f*Mathf.Sin(age*7));
+                    Plate(HaloLook,x,247+128*row,122*glow,124*glow,.86f+.14f*Mathf.Sin(age*7),0);
+                }
                 if(Rolling&&u>0&&u<.9f&&index!=0){
                     for(int j=-2;j<=2;j++){
                         Draw(key,x,y+j*7,k*rect.width,k*rect.height,new Color(1,1,1,.27f));
@@ -225,22 +287,33 @@ public sealed class RicoSlot : MonoBehaviour {
             for(int i=0;i<18;i++)Draw("solid",195,edge+(j==0?1:-1)*(i*2+1),width,2.1f,new Color(.34f,.14f,.06f,.26f*Mathf.Pow(1-i/18f,2)));
             Draw("solid",195,edge,width,7,gold);Draw("solid",195,edge-1,width,2,Color.white);
         }
+        if(win>0&&age<2.4f){
+            int cell=4;
+            for(int i=0;i<8;i++){int k=board[paths[i,0]];if(rates[k]>0&&k==board[paths[i,1]]&&k==board[paths[i,2]]){cell=paths[i,1];break;}}
+            float px=195+(cell%3-1)*colWidth,py=247+128*(cell/3);
+            string amount="+"+Money(win,true);
+            float pop=Mathf.Min(1,age*6)*(1+.08f*Mathf.Max(0,1-age*4));
+            Plate(PillLook,px,py,(Width(amount,32)+40)*pop,42*pop);
+            Styled(amount,px,py+.5f,32*pop,Hex("fff8c8"),Hex("6b3404"),1.4f*pop,Hex("6b3404"),2.5f*pop);
+        }
         float pulse=Rolling?Mathf.Max(0,1-elapsed*2):0;
         float down=Rolling?Mathf.Clamp01(elapsed*17)*Mathf.Clamp01((.25f-elapsed)*7):0;
         ui=controlScale;
         keys.Pose(controlY,ui,down,Mathf.Clamp01(1-(now-minus)*6),Mathf.Clamp01(1-(now-plus)*6),pulse);
         float labelY=controlY+(-22+13*down)*ui;
-        float font=(stakes[stake]>=100000?35:46)*ui;
-        Num(stakes[stake],195,labelY+3*ui,font,new Color(.28f,.055f,.44f));
-        Num(stakes[stake],195,labelY,font,free?gold:Color.white);
+        float betSize=(stakes[stake]>=100000?40:56)*ui;
+        Styled(Money(stakes[stake],false),195,labelY,betSize,free?gold:Hex("fffaf0"),Hex("3b0c70"),2.2f*ui,Hex("1a0436"),-1.8f*ui);
         for(int d=-1;d<=1;d+=2){
             float x=195+d*149*ui;
-            Draw("prize",x,controlY+88*ui,67*ui,48*ui);
-            Draw(d<0?"t5":"t11",x,controlY+80*ui,20*ui,20*ui);
-            Label((d<0?shields:wheels)+"/5",x,controlY+97*ui,13*ui,cocoa);
+            float cx=195+d*148.5f*ui;
+            Plate(CounterLook,cx,controlY+88.5f*ui,58*ui,47*ui);
+            Draw(d<0?"t5":"wheel",cx,controlY+81.5f*ui,21*ui,21*ui);
+            Styled((d<0?shields:wheels)+"/5",cx,controlY+98*ui,16*ui,Hex("521c28"),Color.clear,0,Color.white,1);
         }
         if(meter>0)Draw("solid",195+(meter-10)*8*ui,controlY+72*ui,meter*16*ui,4*ui,new Color(.4f,.23f,1));
         for(int i=cursor;i<pool.Count;i++)pool[i].enabled=false;
+        for(int i=plateCursor;i<plates.Count;i++)plates[i].enabled=false;
+        for(int i=textCursor;i<texts.Count;i++)texts[i].GetComponent<MeshRenderer>().enabled=false;
     }
     SpriteMask mask;
 }
