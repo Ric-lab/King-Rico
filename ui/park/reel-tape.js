@@ -1,6 +1,8 @@
 /* Three continuous physical tapes. Identity belongs to a tape index, never a row. */
 (function(root){
  const PITCH=128,HEIGHT=512,ORDER=[10,2,0,6,8,5,11,12,13,14];
+ // Decorative travel only. One blue landmark per five or six symbols.
+ const TRAVEL=[10,2,0,6,13,8,5,0,11,12,14];
  // Only diamond and Tiger retain detail in motion.
  const FOCUS=Object.freeze([0,12]);
  let filterSerial=0;
@@ -10,12 +12,12 @@
    if(last&&last[1]===top)last[1]=bottom;else windows.push([top,bottom]);}
   return windows;
  }
- function motionBlur(velocity){return Math.min(20,Math.max(0,(Math.abs(velocity)-.25)*5.8));}
+ function motionBlur(velocity){return Math.min(9,Math.max(0,(Math.abs(velocity)-.25)*2.55));}
  function neighbor(symbol,direction){if(symbol<0)return -1;const i=Math.max(0,ORDER.indexOf(symbol));return ORDER[(i+direction+ORDER.length)%ORDER.length];}
  function plan({column,from,target,stop,seed=0,ticket=false,wasTicket=false}){
   const anchor=-Math.round(stop/PITCH),items=[];
   for(let index=anchor-4;index<=5;index++){
-   let symbol=ORDER[((index+column*5+(seed|0))%ORDER.length+ORDER.length)%ORDER.length],isTicket;
+   let symbol=TRAVEL[((index+column*4+(seed|0))%TRAVEL.length+TRAVEL.length)%TRAVEL.length],isTicket;
    if(index>=0&&index<3){symbol=from[column+index*3];isTicket=symbol===10;}
    if(index>=anchor&&index<anchor+3){symbol=target[column+(index-anchor)*3];isTicket=symbol===10;}
    if(index===-1)symbol=neighbor(from[column],-1);
@@ -73,8 +75,8 @@
     const amount=Math.round(motionBlur(velocity)*2)/2;
     if(amount!==lastBlur){lastBlur=amount;
      // Keep blue facets legible. The face reads easily even with more motion blur.
-     detail.style.filter=amount?'blur('+(amount*.022)+'px) saturate(1.12)':'none';
-     tiger.style.filter=amount?'blur('+(amount*.13)+'px)':'none';
+     detail.style.filter=amount?'saturate(1.15) brightness(1.07)':'none';
+     tiger.style.filter=amount?'blur('+(amount*.22)+'px)':'none';
      blur.setAttribute('stdDeviation',amount?'.35 '+amount:'0 0');view.style.filter=amount?'url(#'+filterId+')':'none';host.dataset.motionBlur=amount;}
 
    },

@@ -16,7 +16,7 @@ with sync_playwright() as p:
   page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.spinning&&!__fc.state.balPending&&!__fc._parkMeterBusy')
   page.evaluate('''args=>{window.motionDraws=args.draws;__fc.setState({turbo:args.turbo})}''',{'draws':draws_for_grid(grid),'turbo':turbo})
   page.locator('[data-spin-btn]').click()
-  page.wait_for_function('[...document.querySelectorAll(".park-physical-reel")].length===3&&[...document.querySelectorAll(".park-physical-reel")].every(n=>+n.dataset.motionBlur>15)')
+  page.wait_for_function('[...document.querySelectorAll(".park-physical-reel")].length===3&&[...document.querySelectorAll(".park-physical-reel")].every(n=>+n.dataset.motionBlur>7&&+n.dataset.motionBlur<=9)')
   moving=page.evaluate('''()=>({speed:__fc._rs.v0,stops:Object.values(__fc._rs.cells).map(c=>c.pf),views:[...document.querySelectorAll('.park-physical-window')].map(n=>({filter:n.style.filter,height:n.offsetHeight,width:n.offsetWidth})),cabinetFilter:getComputedStyle(document.querySelector('.park-cabinet-body')).filter,frameFilter:getComputedStyle(document.querySelector('.park-reel-frame')).filter})''')
   timings=page.evaluate('''()=>Object.values(__fc._rs.cells).map(c=>[c.delay,c.delay+c.s+c.D+c.settle,c.ps+__fc._rs.v0*c.D/2-c.pf])''')
   for col,(delay,end,bounce) in enumerate(timings):

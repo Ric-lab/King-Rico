@@ -1,3 +1,7 @@
+## Prévia • leitura dos rolos e áudio do dado
+
+O diamante passa sem desfoque a cada cinco ou seis símbolos intermediários. A onda usa a base interna da moldura e respeita movimento reduzido. O dado usa gravações CC0 de Wuzzy agrupadas em assets/sfx/dice-wood.wav. Créditos em assets/sfx/CREDITS.md. Nenhuma mudança de sorteio, carteira ou física.
+
 ## Prévia • reação às paradas
 
 Restaurados os bitmaps da V-8 dentro da moldura. O King acompanha os impactos e ergue a mão uma vez no prêmio comum. Menos desfoque no diamante que no Tiger. Dado com amostras sintetizadas e reutilizadas por superfície. Sem mudanças de economia.

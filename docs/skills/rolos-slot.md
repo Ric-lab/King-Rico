@@ -75,3 +75,5 @@ convergirem para a casa do meio. Teste em tests/wheel_trio_browser.py.
 O pulso começa no centro inferior da moldura. As duas luzes percorrem o contorno por dentro. Manter o recorte no próprio quadro ao ajustar o tamanho do brilho.
 
 As paradas acionam KingRico.reelStop junto com reelLatch. O olhar segue a coluna seguinte. Manter os dois arquivos KingRico sincronizados. As fitas de detalhe compartilham o deslocamento, com menos desfoque no diamante do que no Tiger. O bitmap da V-8 inclui 34 px de margem para o halo. Medir o recorte pelo host, que pertence à moldura.
+
+Atualização do giro. TRAVEL só fornece peças intermediárias, com dois diamantes a cada onze posições. ORDER continua definindo os vizinhos das extremidades. Desfoque vertical máximo de 9 px, diamante sem blur. Uma onda de luz nasce no centro inferior e fica recortada pela moldura. Substitui os dois pontos de luz.

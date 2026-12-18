@@ -11,7 +11,7 @@ export function playVillainDie(fc,event,kind,signal){
   root.innerHTML=`<div class="park-dice-table"><div class="park-dice-tray" aria-label="Arraste para lançar o dado"><span class="park-dice-fallback" hidden></span></div><div class="park-dice-controls"><strong class="park-dice-caption">Preparando o dado…</strong><button class="park-action park-dice-throw" disabled>JOGAR DADO</button></div></div><strong class="park-dice-screen-value" aria-hidden="true">${value}</strong>`;
   document.body.append(root);
   const table=root.querySelector('.park-dice-table'),host=root.querySelector('.park-dice-tray'),button=root.querySelector('button'),caption=root.querySelector('.park-dice-caption'),fallback=root.querySelector('.park-dice-fallback'),number=root.querySelector('.park-dice-screen-value');
-  let done=false,scene,down,launched=false,revealed=false,entered=false,mode='loading',importTimer;try{fc.musicDuck?.(true);}catch{}const timers=[],animations=[],previous=document.activeElement;
+  let done=false,scene,down,launched=false,revealed=false,entered=false,mode='loading',importTimer;try{fc.musicDuck?.(true);fc.prepareDiceSound?.();}catch{}const timers=[],animations=[],previous=document.activeElement;
   const later=(fn,ms)=>timers.push(setTimeout(()=>{if(!done)fn();},ms));
   const animate=(el,frames,options)=>{try{const a=el.animate(frames,options);animations.push(a);return a;}catch{return null;}};
   const finish=ok=>{if(done)return;done=true;try{fc.musicDuck?.(false);}catch{}timers.forEach(clearTimeout);clearTimeout(importTimer);animations.forEach(a=>a.cancel());scene?.dispose();root.remove();signal?.removeEventListener('abort',abort);previous?.focus?.();resolve(ok);};

@@ -61,42 +61,30 @@ export function installCircusSfx(fc){
   [1047,1319,1568,2093].forEach((f,i)=>B(f,.9,.1-i*.012,d+i*.035));
   [2637,3136,3520].forEach((f,i)=>B(f,.35,.03,d+.18+i*.08));
  });
- // One short impulse per contact. Irregular resonances and quiet early
- // reflections give the box a different timbre from the felt.
- const hits=new Map();
- function dieSample(ac,wall,variant){
-  const key=[ac.sampleRate,wall,variant].join('/');
-  if(hits.has(key))return hits.get(key);
-  const rate=ac.sampleRate,buffer=ac.createBuffer(1,Math.ceil(rate*.16),rate),data=buffer.getChannelData(0);
-  const modes=wall ? [[310,.027,.58],[718,.017,.58],[1237,.012,.48],[2035,.009,.36],[3190,.007,.3],[4670,.004,.22]]
-                   : [[164,.022,.58],[287,.019,.44],[638,.012,.34],[1150,.009,.28],[2113,.005,.23],[3270,.003,.16]];
-  const shape=modes.flatMap(([hz,d,g])=>Array.from({length:5},()=>[
-   2*Math.PI*hz*(.74+Math.random()*.55),d*(.57+Math.random()*.7),g*.29,Math.random()*6.28
-  ]));
-  let peak=0,soft=0;
-  for(let i=0;i<data.length;i++){
-   const t=i/rate,noise=Math.random()*2-1;
-   soft+=.36*(noise-soft);
-   let x=(wall?noise:soft)*.88*Math.exp(-t/.010);
-   for(const [w,d,g,phase] of shape)x+=g*Math.sin(w*t+phase)*Math.exp(-t/d);
-   data[i]=x*Math.min(1,t/.00035);
-   peak=Math.max(peak,Math.abs(data[i]));
-  }
-  const edge=3+Math.random()*3;
-  for(let i=data.length-1;i>=0;i--){
-   let v=data[i];
-   for(const [ms,g] of [[edge,.34],[12,.22],[21,.14],[35,.09],[48,.05]])v+=(data[i-Math.round(rate*ms/1000)]||0)*g;
-   data[i]=v/peak;
-  }
-  hits.set(key,buffer);
-  return buffer;
- }
- fc.sfxDiceThrow=play(1,()=>hiss(950,.65,.105,.19,0,'bandpass',320));
- fc.sfxDiceHit=play(1,({speed,wall})=>{
+ // Wuzzy, CC0. Nine discrete cuts in one file, each padded to 150 ms.
+ let bank,pending,last=-1;
+ fc.prepareDiceSound=()=>{
+  if(bank||pending)return pending;
+  pending=fetch('/assets/sfx/dice-wood.wav').then(r=>{
+   if(!r.ok)throw Error('dice audio');
+   return r.arrayBuffer();
+  }).then(data=>fc.ac().decodeAudioData(data)).then(b=>{bank=b;})
+   .catch(()=>{pending=null;});
+  return pending;
+ };
+ function contact(index,level,rate){
+  if(!bank){fc.prepareDiceSound();return;}
   const ac=fc.ac(),src=ac.createBufferSource(),gain=ac.createGain();
-  src.buffer=dieSample(ac,wall,Math.floor(Math.random()*4));
-  src.playbackRate.value=.93+Math.random()*.13;
-  gain.gain.value=(wall ? .54 : .46)*Math.min(1,speed/8)**.73;
-  src.connect(gain);gain.connect(fc.out());src.start();
+  src.buffer=bank;src.playbackRate.value=rate;
+  gain.gain.value=level;src.connect(gain);gain.connect(fc.out());
+  src.start(0,index*.15,.15);
+ }
+ fc.sfxDiceThrow=play(1,()=>contact(8,.13,1));
+ fc.sfxDiceHit=play(1,({speed,wall})=>{
+  const first=wall?4:0;
+  let index=first+Math.floor(Math.random()*4);
+  if(index===last)index=first+(index-first+1)%4;
+  last=index;
+  contact(index,(wall ? .53 : .42)*Math.min(1,speed/8)**.72,.93+Math.random()*.11);
  });
 }

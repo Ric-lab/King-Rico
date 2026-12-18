@@ -52,8 +52,8 @@ test('half-symbol previews preserve their identities when the tape lands',()=>{
 test('vertical motion blur grows with tape speed and fully clears for a settled result',()=>{
  const {motionBlur}=context.window.KingRicoReelTape;
  assert.equal(motionBlur(0),0);assert.equal(motionBlur(.2),0);
- assert.ok(motionBlur(3.35)>15);assert.ok(motionBlur(1)<motionBlur(3.35));
- assert.equal(motionBlur(-3.35),motionBlur(3.35));assert.equal(motionBlur(100),20);
+ assert.ok(motionBlur(3.35)>7 && motionBlur(3.35)<9);assert.ok(motionBlur(1)<motionBlur(3.35));
+ assert.equal(motionBlur(-3.35),motionBlur(3.35));assert.equal(motionBlur(100),9);
 });
 
 test('partial spins clip the tape to moving cells and preserve held rows and their previews',()=>{
@@ -73,4 +73,13 @@ test('only diamond and Tiger retain detail during a spin',()=>{
  const {FOCUS}=context.window.KingRicoReelTape;
  assert.deepEqual([...FOCUS],[0,12]);
  assert.ok(Object.isFrozen(FOCUS));
+});
+
+test('blue landmarks are separated during decorative travel',()=>{
+ const from=Array(9).fill(2);
+ for(let seed=0;seed<11;seed++)for(let column=0;column<3;column++){
+  const gems=plan({column,from,target:from,stop:128*38,seed}).filter(x=>x.index<-1&&x.index>-35&&x.symbol===0);
+  assert.equal(gems.length,6);
+  for(let i=1;i<gems.length;i++)assert.ok([5,6].includes(gems[i].index-gems[i-1].index));
+ }
 });

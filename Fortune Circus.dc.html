@@ -1436,8 +1436,14 @@ class Component extends DCLogic {
           x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();x.stroke();
         }
       });
-      const comet = bmp(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(.32, '#fff8c4'); g.addColorStop(.58, 'rgba(255,204,54,.95)'); g.addColorStop(.86, 'rgba(255,168,24,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+      // A single expanding light, centred at the bottom of the reel paper.
+      const wave = bmp(512,512,x=>{
+        const g=x.createRadialGradient(256,256,0,256,256,256);
+        for(const [at,color] of [[0,'#ffc42e00'],[.59,'#ffbf1900'],[.72,'#ffad1344'],
+          [.79,'#ffd436aa'],[.82,'#fff2a5e8'],[.83,'#fffef4ff'],[.85,'#ffe769d9'],
+          [.9,'#ffc22259'],[1,'#ffae0000']])g.addColorStop(at,color);
+        x.fillStyle=g;x.fillRect(0,0,512,512);
+      });
       const glow = new Image();
       glow.alt=''; glow.src=halo;
       glow.style.cssText='position:absolute;opacity:0;max-width:none;transform-origin:0 0;';
@@ -1445,31 +1451,24 @@ class Component extends DCLogic {
       glow.style.height=frame.height+PAD*2+'px';
       glow.style.transform='scale('+rim.offsetWidth/frame.width+','+rim.offsetHeight/frame.height+') translate(-'+PAD+'px,-'+PAD+'px)';
       host.append(glow);
-      const trails = [-1,1].map(side => {
-        const el = new Image();
-        el.alt=''; el.src=comet;
-        el.style.cssText='position:absolute;opacity:0;top:-29px;left:-29px;width:58px;height:58px';
-        host.append(el);
-        return {el,side};
-      });
-      this._pulse = {host,frameKey,glow,trails,PAD};
+      const ring=new Image();
+      ring.src=wave;ring.alt='';
+      ring.style.cssText='position:absolute;opacity:0;max-width:none;left:50%;top:100%;width:512px;height:512px;margin:-256px 0 0 -256px';
+      host.append(ring);
+      this._pulse = {host,frameKey,glow,ring,PAD};
     }
     if (late === 'prebuild') { this.buildLights(); return; }
-    const {host,glow,trails} = this._pulse;
+    const {host,glow,ring} = this._pulse;
     host.getAnimations({subtree:true}).forEach(a => a.cancel());
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.lightsPulse(late ? 0 : 280);
     const peak = reduced ? .36 : 1;
-    glow.animate([{opacity:0},{opacity:peak,offset:.1},{opacity:peak*.95,offset:.58},{opacity:0}],{duration:950,easing:'ease-out',delay:34});
+    glow.animate([{opacity:0},{opacity:peak,offset:.32},{opacity:peak*.86,offset:.52},{opacity:0}],{duration:900});
     if (reduced) return;
-    const w=host.clientWidth,h=host.clientHeight,corner=w/(2*(w+h));
-    for (const {el,side} of trails) {
-      const key=(x,y,offset,opacity=1)=>({transform:'translate3d('+x+'px,'+y+'px,0)',offset,opacity});
-      const edge=side<0?6:w-6;
-      el.animate([key(w/2,h-5,0,0),key(w/2+side*30,h-5,.04),
-        key(edge,h-7,corner),key(edge,7,1-corner),
-        key(w/2+side*8,5,.97),key(w/2,5,1,0)],{duration:520,delay:50,easing:'cubic-bezier(.45,.05,.55,.95)'});
-    }
+    const radius=Math.hypot(host.clientWidth/2,host.clientHeight);
+    const waveFrame=(fraction,opacity,offset)=>({transform:'scale('+(fraction*radius/212)+')',opacity,offset});
+    ring.animate([waveFrame(.06,0,0),waveFrame(.29,.85,.19),waveFrame(.63,.58,.5),
+      waveFrame(.94,.32,.82),waveFrame(1.1,0,1)],{duration:late?360:480});
   }
   /* ---------- luzes do cenário ----------
      Em repouso: cada lâmpada tem um "abafador" (disco escuro suave) em meia luz. No giro: os abafadores saem em onda
