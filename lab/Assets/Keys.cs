@@ -6,7 +6,7 @@ public sealed class Keys {
     readonly Transform[] caps=new Transform[3], bases=new Transform[3];
     readonly Material[] finishes=new Material[4];
     readonly Material gold;
-    static Color Hex(string s){ColorUtility.TryParseHtml("#"+s,out var c);return c;}
+    static Color Hex(string s){ColorUtility.TryParseHtmlString("#"+s,out var c);return c;}
     Material Finish(string name,string color,float metal){
         var mat=new Material(Resources.Load<Shader>("Enamel"));
         mat.name=name;mat.SetColor("_Tint",Hex(color));mat.SetFloat("_Metal",metal);return mat;

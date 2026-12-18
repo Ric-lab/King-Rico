@@ -104,7 +104,7 @@ public sealed class RicoSlot : MonoBehaviour {
 #if UNITY_WEBGL && !UNITY_EDITOR
         string data=RicoRound(stakes[stake]);
         if(string.IsNullOrEmpty(data))return;
-        receipt=System.Array.ConvertAll(data.Split(','),int.Parse);
+        receipt=System.Array.ConvertAll<string,int>(data.Split(','),int.Parse);
         Spin(receipt,now);
 #else
         var grid=new int[9];for(int i=0;i<9;i++)grid[i]=tape[Random.Range(0,tape.Length)];
