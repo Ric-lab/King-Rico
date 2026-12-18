@@ -26,6 +26,7 @@ export async function relocatePreview(directory,base){
  async function walk(dir){
   for(const e of await readdir(dir,{withFileTypes:true})){
    const file=path.join(dir,e.name);
+   if (dir===path.join(directory,"Godot") && /^index(\.audio(\.position)?\.worklet)?\.js$/.test(e.name))continue; // Engine virtual filesystem includes /home.
    if(e.isDirectory())await walk(file);
    else if(/\.(html|js|css|json|svg|webmanifest)$/.test(e.name)){
     const old=await readFile(file,'utf8'),next=rewritePreviewPaths(old,base,roots);

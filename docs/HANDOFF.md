@@ -1,3 +1,8 @@
+## Laboratório de rolos Godot Web — Codex
+
+- Preview apenas em `/Godot/`. Abrir com a barra final. A prévia clássica continua em `/Preview`. Carteira local independente. Em `prototypes/godot-slot/README.md` estão os passos e limites do porte parcial. Não promover para produção.
+- Conferidos no Chromium móvel giro com suspense, pausa e dois giros seguidos com três impactos cada. Falta avaliação no aparelho do dono.
+
 ## ⚠️ Branch da prévia renomeada para `preview` — Claude, 18/12/2026 (pedido do dono)
 
 - A prévia agora sai **só** da branch `preview` (workflow `preview-pages.yml`). O link do dono não muda: https://ric-lab.github.io/King-Rico/Preview

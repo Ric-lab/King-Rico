@@ -61,5 +61,6 @@ await writeFile('dist/todo/todo.json',await readFile('docs/todo.json','utf8'));
 execFileSync('python3',['scripts/characters/package-king-rico-2d.py','--output','dist/king-rico-2d/index.html'],{stdio:'inherit'});
 execFileSync('python3',['scripts/characters/package-king-rico-face.py','--output','dist/king-rico-2d/rosto/index.html'],{stdio:'inherit'});
 await cp('antigravity-edition','dist/Axo-Treasure',{recursive:true});
+await import('../prototypes/godot-slot/package.mjs');
 await relocatePreview('dist',process.argv.find(a=>a.startsWith('--base='))?.slice(7)||'');
 console.log('Local preview ready in dist/; use a static server on port 4178.');
