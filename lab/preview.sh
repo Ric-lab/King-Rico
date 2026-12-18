@@ -7,6 +7,7 @@ for suffix in loader.js framework.js data wasm; do
 done
 out=$(mktemp -d)
 cp -R "$src/Web/Build" "$out/"
+cp "$root/lab/round.js" "$out/"
 cp "$root/lab/index.html" "$out/"
 cp "$root/assets/king-rico/violet-v3/master.webp" "$out/king.webp"
 echo "$out"
