@@ -18,11 +18,17 @@ with sync_playwright() as pw:
             frame.wait_for_function('window.__fc?._parkHook && !__fc.state.introLit')
             frame.locator('[data-spin-btn]').first.click()
             frame.wait_for_function('''mark=>{
-              const el=document.querySelector('.park-antic-fx i');
-              return el && getComputedStyle(el,'::before').content.includes(mark)
+              const el=document.querySelector('.park-antic-fx canvas');
+              if(!el)return false;
+              const pixels=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+              let count=0;
+              for(let i=0;i<pixels.length;i+=4){
+                if(pixels[i+3]>140 && pixels[i]>180 && (mark==='✕'?pixels[i+1]<100:pixels[i+1]>130))count++;
+              }
+              return count>100
             }''',arg=mark,timeout=10000)
             cue = frame.locator('.park-antic-fx')
-            a,b = cue.bounding_box(),frame.locator('.park-reel-frame').bounding_box()
+            a,b = frame.evaluate("""()=>['.park-antic-fx','.park-reel-frame'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON())""")
             assert abs(a['height']-b['height'])<1 and abs(a['y']-b['y'])<1,(a,b)
             assert abs(a['width']-b['width']/3)<4 and abs(a['x']+a['width']-b['x']-b['width'])<4,(a,b)
             cue.wait_for(state='detached',timeout=6000)

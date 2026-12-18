@@ -114,6 +114,42 @@ export function installCircusAaaFx(fc, stage) {
     ctx.restore();
   }
 
+  // Bold danger crimson-red ✕ mark for villain anticipation on the 3rd reel.
+  function drawRedX(ctx, x, y, r, alpha, rot = 0) {
+    const rad = Math.max(2, r * 0.72);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    const aura = ctx.createRadialGradient(0, 0, 0, 0, 0, rad * 1.6);
+    aura.addColorStop(0, 'rgba(255, 42, 62, 0.55)');
+    aura.addColorStop(1, 'rgba(220, 16, 36, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, rad * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#7a0616';
+    ctx.lineWidth = Math.max(3, rad * 0.62);
+    ctx.beginPath();
+    ctx.moveTo(-rad, -rad); ctx.lineTo(rad, rad);
+    ctx.moveTo(rad, -rad); ctx.lineTo(-rad, rad);
+    ctx.stroke();
+    ctx.strokeStyle = '#ff384c';
+    ctx.lineWidth = Math.max(2, rad * 0.42);
+    ctx.beginPath();
+    ctx.moveTo(-rad, -rad); ctx.lineTo(rad, rad);
+    ctx.moveTo(rad, -rad); ctx.lineTo(-rad, rad);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffd6dc';
+    ctx.lineWidth = Math.max(1, rad * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(-rad * 0.75, -rad * 0.75); ctx.lineTo(rad * 0.75, rad * 0.75);
+    ctx.moveTo(rad * 0.75, -rad * 0.75); ctx.lineTo(-rad * 0.75, rad * 0.75);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // One turn advances both layers. A half-step keeps each distant cloud
   // between two foreground clouds, including across the wrap.
   const cloudStep = Math.PI * 2 / 12;
@@ -639,6 +675,29 @@ export function installCircusAaaFx(fc, stage) {
     return { x: 78 + col * 148, y: 260 + row * 134 };
   }
 
+  // The actual right reel owns the canvas, so the camera also moves the sparks.
+  let cueFrame=0;
+  function paintCue(now) {
+    cueFrame=0;
+    if (!fc.state.antic) return;
+    const canvas=stage.querySelector('.park-antic-fx canvas');
+    if (!canvas) { cueFrame=requestAnimationFrame(paintCue); return; }
+    const ctx=canvas.getContext('2d');
+    const still=REDUCED();
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,126,384);
+    for (let i=0;i<10;i++) {
+      const t=still ? .45 : (now/720+i*.382)%1;
+      const x=(i%2?108:18)+2*Math.sin(i*5+t*2);
+      const y=40+i*33+(.5-t)*46;
+      const r=10+(i*3%5);
+      const alpha=still ? .86 : Math.min(1,t*5,(1-t)*3);
+      if (isVillainAntic) drawRedX(ctx,x,y,r,alpha,(t-.5)*.45);
+      else drawGeminiSparkle(ctx,x,y,r,i%3?'#ffaa18':'#ffe066',alpha,(t-.5)*.75);
+    }
+    if (!still) cueFrame=requestAnimationFrame(paintCue);
+  }
+
   let prevWinKey = '';
   const origRenderVals = fc.renderVals.bind(fc);
   fc.renderVals = (...args) => {
@@ -651,6 +710,7 @@ export function installCircusAaaFx(fc, stage) {
         isVillainAntic = vAntic;
         stage.classList.toggle('is-villain-antic', isVillainAntic);
       }
+      if (!cueFrame) cueFrame=requestAnimationFrame(paintCue);
     } else if (isVillainAntic) {
       isVillainAntic = false;
       stage.classList.remove('is-villain-antic');

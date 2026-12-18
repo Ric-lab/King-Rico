@@ -193,7 +193,7 @@ a:hover { color: #fff3c4; }
     <div class="park-reel-fx-column park-reel-shell-2">
       <sc-if value="{{ antic }}" hint-placeholder-val="{{ false }}">
         <div class="park-antic-fx" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <canvas width="252" height="768"></canvas>
         </div>
       </sc-if>
   <div class="park-grid-shade" style="position: absolute; left: 30px; top: 215px; width: 394px; height: 390px; border-radius: 10px; pointer-events: none; background: rgba(28,8,40,.42); -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); -webkit-mask-size: 100% 300%; mask-size: 100% 300%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 {{ frameOff }}; mask-position: 0 {{ frameOff }}; transition: {{ frameOffT }};"></div>
@@ -1393,8 +1393,8 @@ class Component extends DCLogic {
         x.fillStyle = g; x.fillRect(0, 0, w, w); });
       const PAD = 34, glow = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
         // Put the bright core inside the visible paper: the old outer rim was clipped by the viewport.
-        const r = 10, X = PAD + 3, Y = PAD + 2, W = frame.width - 6, H = frame.height - 4;
-        for (const [width,blur,color] of [[20,40,'#ffaa14'],[12,22,'#ffe066'],[5.5,8,'#ffffff']]) {
+        const r = 6, X = PAD + 1, Y = PAD, W = frame.width - 2, H = frame.height;
+        for (const [width,blur,color] of [[11,26,'#ffaa14'],[7,14,'#ffcf40'],[2.5,5,'#fffce1']]) {
           x.shadowColor=color;x.shadowBlur=blur;x.strokeStyle=color;x.lineWidth=width;
           x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();x.stroke();
         }
