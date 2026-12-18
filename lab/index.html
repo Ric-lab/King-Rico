@@ -2,17 +2,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="icon" href="king.webp"><title>King Rico · Unity Lab</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 25%,#256eb9,#191843);height:100dvh;overflow:hidden;display:grid;place-items:center;font:bold 14px system-ui;color:white}
-main{height:100%;width:min(100vw,56dvh);position:relative;box-shadow:0 0 55px #09152c88}
-canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 25%,#256eb9,#191843);height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;display:grid;place-items:center;font:bold 14px system-ui;color:white}
+main{aspect-ratio:390/844;width:min(100vw,46.20853vh);width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 390 / 844));position:relative;box-shadow:0 0 55px #09152c88}
+canvas{display:block;width:100%!important;height:100%!important;touch-action:none;outline:0}
 section{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:radial-gradient(ellipse at 50% 40%,#328bdd,#253397 67%,#271359)}
 img{width:50%}progress{accent-color:#ffb72e;width:50%}
-footer{position:absolute;bottom:env(safe-area-inset-bottom,0);width:100%;text-align:center;font-size:11px;letter-spacing:.08em;padding:4px;text-shadow:0 1px 3px #132a07;background:#19310e55;pointer-events:none}
+footer{position:absolute;bottom:0;width:100%;text-align:center;font-size:11px;letter-spacing:.08em;padding:4px;text-shadow:0 1px 3px #132a07;background:#19310e55;pointer-events:none}
 </style></head><body><main><canvas id="unity-canvas" width="390" height="844" tabindex="0" aria-label="King Rico. Toque no botão roxo para girar."></canvas>
 <section><img src="king.webp" alt="King Rico"><progress max="1" value="0"></progress><span>Preparando os rolos…</span></section>
-<footer>UNITY LAB · MOEDAS DE TESTE</footer></main>
+<footer>MOEDAS DE TESTE</footer></main>
 <script src="Build/Web.loader.js"></script>
 <script>
 const canvas=document.querySelector('canvas'),cover=document.querySelector('section');
-createUnityInstance(canvas,{dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',productName:'King Rico Lab',companyName:'King Rico',productVersion:'1.0',devicePixelRatio:Math.min(2,window.devicePixelRatio||1)},v=>document.querySelector('progress').value=v).then(game=>{window.rico=game;cover.remove();canvas.focus()}).catch(e=>{console.error(e);cover.innerHTML='<p>Erro ao carregar o Unity.</p><button onclick="location.reload()">Tentar novamente</button>'});
+// Resize the backing buffer in exact multiples of the portrait design ratio.
+const scale = window.devicePixelRatio > 1.25 ? 2 : 1;
+canvas.width=390*scale;canvas.height=844*scale;
+createUnityInstance(canvas,{dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',productName:'King Rico Lab',companyName:'King Rico',productVersion:'1.0',matchWebGLToCanvasSize:false},v=>document.querySelector('progress').value=v).then(game=>{window.rico=game;cover.remove();canvas.focus()}).catch(e=>{console.error(e);cover.innerHTML='<p>Erro ao carregar o Unity.</p><button onclick="location.reload()">Tentar novamente</button>'});
 </script></body></html>
