@@ -14,7 +14,8 @@ const SYMBOLS_V5=SYMBOLS.map((s,i)=>({...s,pay:circusProfile.PAYS_V5[i],w:i===5?
 const SYMBOLS_V6=Array.from({length:16},(_,i)=>({id:SYMBOLS[i]?.id||['ticket','happeach','tony','tucker','ray','controller'][i-10],pay:circusProfile.PAYS_V6[i],w:circusProfile.WEIGHTS_V6[i],active:[0,2,5,6,7,8,10,11,12,13,14,15].includes(i)}));
 const SYMBOLS_V7=Array.from({length:16},(_,i)=>({id:SYMBOLS[i]?.id||['ticket','happeach','tony','tucker','ray','controller'][i-10],pay:circusProfile.PAYS_V7[i],w:circusProfile.WEIGHTS_V7[i],active:[0,2,5,6,8,10,11,12,13,14,15].includes(i)}));
 const SYMBOLS_V8=SYMBOLS_V7.map((s,i)=>({...s,w:circusProfile.WEIGHTS_V8[i],active:i===15?false:s.active}));
-const slotSymbols=version=>version>=8?SYMBOLS_V8:version>=7?SYMBOLS_V7:version>=6?SYMBOLS_V6:version>=5?SYMBOLS_V5:version>=3?SYMBOLS_V3:SYMBOLS;
+const SYMBOLS_V9=SYMBOLS_V8.map((s,i)=>({...s,pay:circusProfile.PAYS_V9[i],w:circusProfile.WEIGHTS_V9[i]}));
+const slotSymbols=version=>version>=9?SYMBOLS_V9:version>=8?SYMBOLS_V8:version>=7?SYMBOLS_V7:version>=6?SYMBOLS_V6:version>=5?SYMBOLS_V5:version>=3?SYMBOLS_V3:SYMBOLS;
 const cashIds=version=>version>=7?[0,2,6,8,10]:[0,2,6,7,8,10];
 const lineMultiplier=(li,version=1)=>version>=7?circusProfile.LINE_MULTS_V7[li]:1;
 const TARGET_RTP = .98;
@@ -121,6 +122,12 @@ function weighted(pool, rng) {
   for (let i = 0; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) return i; }
   return 0;
 }
+// v9: sorteia o trio de símbolos pagantes do giro (sem repetição, pesos SEL).
+function trioV9(rng){const pool=[...cashIds(9)],w=pool.map(i=>circusProfile.WEIGHTS_V9[i]),out=[];
+  for(let k=0;k<circusProfile.SET_SIZE_V9;k++){let r=rng()*w.reduce((a,b)=>a+b,0),j=0;for(;j<pool.length-1;j++){r-=w[j];if(r<=0)break;}out.push(pool.splice(j,1)[0]);w.splice(j,1);}
+  return out;}
+function cashFromTrio(rng,trio){const w=trio.map(i=>circusProfile.INNER_V9[i]);let r=rng()*w.reduce((a,b)=>a+b,0);for(let j=0;j<trio.length;j++){r-=w[j];if(r<=0)return trio[j];}return trio[trio.length-1];}
+function pickV9(rng,trio){const r=rng(),pp=circusProfile.PEACH_P_V6;return r<pp?PEACH:r<pp+circusProfile.CEDAR_P?5:cashFromTrio(rng,trio);}
 function pick(rng = random,version=1) { if(version>=6){const r=rng(),pp=circusProfile.PEACH_P_V6??circusProfile.PEACH_P;return r<pp?PEACH:r<pp+circusProfile.CEDAR_P?5:weighted(slotSymbols(version),rng);}return rng() < (version>=3?circusProfile.PEACH_P:PEACH_P) ? PEACH : weighted(slotSymbols(version), rng); }
 function lineSymbol(grid, line,version=1) {
   if(version>=6){const s=grid[line[0]];return cashIds(version).includes(s)&&line.every(i=>grid[i]===s)?s:-1;}
@@ -181,11 +188,12 @@ function feature(bet, rng = random, version=1) {
   return { sym, rounds, grid, res };
 }
 function slot(bet, peaches = 0, rng = random, bank = null, version=1, onGrid = null) {
-  const grid = Array.from({ length: 9 }, () => pick(rng,version));
+  const trio = version>=9 ? trioV9(rng) : null;
+  const grid = Array.from({ length: 9 }, () => trio ? pickV9(rng,trio) : pick(rng,version));
   // v8 resources pay only on a genuine line. One wheel trio deposits one credit.
   // Keep old versions intact for saved receipts and unfinished rounds.
   if(version>=8 && grid.includes(PEACH)){
-    for(let i=0;i<9;i++)if(grid[i]===PEACH)grid[i]=weighted(slotSymbols(version),rng);
+    for(let i=0;i<9;i++)if(grid[i]===PEACH)grid[i]=trio?cashFromTrio(rng,trio):weighted(slotSymbols(version),rng);
     const line=ALL_LINES[Math.min(7,Math.floor(rng()*8))];
     line.forEach(i=>grid[i]=PEACH);
   }
@@ -216,7 +224,7 @@ function slot(bet, peaches = 0, rng = random, bank = null, version=1, onGrid = n
     // cell and all clovers, wheels and controller symbols; never fabricate an attack.
     const protectedCells = new Set(res.cells);
     const available = grid.flatMap((s,i) => !protectedCells.has(i) && cashIds(version).includes(s) ? [i] : []);
-    if (available.length && rng() < (version >= 8 ? .18 : .35)) {
+    if (available.length && rng() < (version >= 9 ? circusProfile.SUSPENSE_P_V9 : version >= 8 ? .18 : .35)) {
       const villain = 12 + Math.min(2, Math.floor(rng() * 3));
       const count = Math.min(available.length, rng() < .3 ? 2 : 1);
       for (let n=0;n<count;n++) { const at=Math.min(available.length-1,Math.floor(rng()*available.length));grid[available.splice(at,1)[0]]=villain; }

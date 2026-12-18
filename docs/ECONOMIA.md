@@ -1,3 +1,28 @@
+## Circus v9 — prévia 18/12/2026: trio por giro, prêmios próximos, vilões tempero
+
+Pedido do dono: vilões são tensão, não rotina; capa dominava (98% das linhas) e o
+saldo "andava" menos do que a tela sugeria. `slotVersion:9` só na prévia
+(`wallet-client.js`; `?slot=8` mantém a v8 para testes de grade forçada).
+
+- **Trio por giro:** cada giro sorteia 3 dos 5 símbolos pagantes (`WEIGHTS_V9`
+  capa30·moeda25·diamante20·coroa15·baú10, sem repetição); as casas usam
+  `INNER_V9` (capa1,25·moeda1,1·demais1) dentro do trio. Escudo e roleta mantêm
+  `CEDAR_P`/`PEACH_P_V6`; roleta continua só por trinca real.
+- **Prêmios do dono:** capa **0,3** · moeda **0,5** · diamante **0,7** · coroa **1** ·
+  baú **1,5**, com coluna×1, linha×2, diagonal×3 e grade cheia×10.
+- **Vilões:** Tucker/Ray `RES_P_V9`=0,8% cada; Tony pela mesma curva v8 (só com
+  excedente). Enfeite `SUSPENSE_P_V9`=15% (1–2 avulsos, nunca trinca).
+- Auditoria `circus-economy-v9-audit.json` (1M por aposta, 1…10000): retorno
+  **98,00%**, prêmio em **43,9%** dos giros, ataques **2,09%** (≈1 a cada 48;
+  Tony 0,50%), enfeite **14,7%** (≈1 a cada 7). Linhas: capa ~39%, moeda ~23%,
+  diamante ~16%, coroa ~13%, baú ~9% (v8: capa 98%). Prêmio menor que a aposta
+  em ~19% dos giros (v8: 42%). Estresse `circus-economy-v9-stress.json`:
+  `tenth-high` 97,95%, `armor-farm` 97,98%, `alternating` 97,92%, `armor` 98,00%.
+- Versões 1–8 intocadas (saída determinística conferida antes/depois; hashes
+  das auditorias antigas atualizados só por isso).
+- **Antes do oficial:** `firestore.rules` ainda aceita só v6–v8 e valida pela
+  tabela v7; promover a v9 exige regras/testes de transação para a nova tabela.
+
 ## Circus v8 — prévia10/12/2026: roleta por trinca, controle retirado
 
 `slotVersion:8` preserva os cinco pagamentos e multiplicadores direcionais da v7,

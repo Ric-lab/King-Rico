@@ -10,7 +10,7 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':390,'height':844});errors=[];missing=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('response',lambda r:missing.append(r.url) if r.status>=400 and any(f'/{family}/' in r.url for family in ['violet-v3','violet-v3']) else None)
- page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")')
+ page.goto(BASE+'/circus?demo=off&slot=8');page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")')
  collect_daily(page)
  actor=page.locator('[data-king-player="violet-v3"]')
  assert actor.get_attribute('data-king-posture')=='violet-v3'

@@ -20,7 +20,7 @@ function candidate(p,s,bet,rng,version=6){
  const tigerChance=c.maxTiger>=c.stake?(version>=8
   ?.012+.07*Math.min(1,c.budget/(c.stake*40))+.22*Math.min(1,Math.max(0,c.budget-c.stake*60)/(c.stake*120))
   :.05+.45*Math.min(1,c.budget/(c.stake*25))):0;
- const resChance=version>=8?.009:.025;
+ const resChance=version>=9?require('./circus-profile.cjs').RES_P_V9:version>=8?.009:.025;
  const kind=draw<tigerChance?'tony':draw<tigerChance+resChance?'tucker':draw<tigerChance+2*resChance?'ray':null;
  if(!kind)return null;
  const cells=[...engine.ALL_LINES[Math.min(7,Math.floor(rng()*8))]],symbol={tony:12,tucker:13,ray:14}[kind];

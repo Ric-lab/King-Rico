@@ -84,3 +84,16 @@ test('v8 genuine wheel trios and no controller retain 98% at all stakes and stre
   assert.ok(Math.abs(r-row.return)<1e-10);assert.ok(Math.abs(r-.98)<=.005&&r<1);
  }
 });
+test('v9 trio per spin keeps 98% at all stakes, ~1 attack in 50 spins and varied prize symbols',()=>{
+ const report=JSON.parse(readFileSync('docs/circus-economy-v9-audit.json'));
+ assert.equal(report.passed,true);assert.deepEqual([...report.results,...report.highStakes].map(r=>r.bet),[1,10,100,1000,2500,5000,10000]);
+ for(const [file,hash]of Object.entries(report.sourceHashes))assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,file+' changed after v9 audit');
+ for(const row of [...report.results,...report.highStakes,...JSON.parse(readFileSync('docs/circus-economy-v9-stress.json'))]){
+  assert.equal(row.version,9);assert.ok(row.spins>=1000000);assert.deepEqual(row.pays,profile.PAYS_V9);assert.deepEqual(row.weights,profile.WEIGHTS_V9);assert.deepEqual(row.innerWeights,profile.INNER_V9);
+  assert.equal(row.royalRounds,0);assert.equal(row.triggerPrizes.zeroCash,0);
+  const c=row.components,r=(c.paid+c.wheel-c.theft)/c.wagered;
+  assert.ok(Math.abs(r-row.return)<1e-10);assert.ok(Math.abs(r-.98)<=.005&&r<1);
+ }
+ for(const row of [...report.results,...report.highStakes]){const v=row.villains,attacks=(v.tony+v.tucker+v.ray)/row.spins,suspense=(row.incidental.singles+row.incidental.pairs)/row.spins;
+  assert.ok(attacks>=.015&&attacks<=.03,'ataques '+attacks);assert.ok(suspense>=.11&&suspense<=.18,'enfeite '+suspense);}
+});

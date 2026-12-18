@@ -75,6 +75,9 @@ async function execute(data){
  if(demoMode==='tucker'&&data.action==='state')data.previewTuckerSetup=true;
  let mode=forced||demoMode;const demo=(forced||demoSpin)&&data.action==='spin'&&data.game==='circus';
  if(demo&&['dice-tony','dice-tucker','dice-ray'].includes(mode)){data.previewDiceKind=mode.slice(5);mode=data.previewDiceKind;}
+ // Cenários forçados do seletor montam a grade pelos sorteios da v8 (5 símbolos por casa).
+ // A v9 sorteia um trio por giro; só os giros livres usam a versão pedida.
+ if(demo&&data.slotVersion>=9)data.slotVersion=8;
  const symbols=engine.slotSymbols(8);
  const total=symbols.reduce((n,s)=>n+s.w,0),draws=demo?(forced||mode==='villain-one'||mode==='villain-pair'?gridFor(mode):mode==='ticket'?[10,10,10,0,2,6,8,2,5]:(mode==='cedar'||mode==='full-clover')?[5,5,5,0,2,6,8,10,2]:(mode==='wheel'||mode==='wheel-one')?[11,0,2,6,8,10,2,6,0]:mode==='goodluck'?[0,2,6,8,10,0,2,6,8]:mode==='spacewin'?Array(9).fill(8):[8,8,8,8,8,8,0,2,6]).flatMap(symbol=>symbol===5?[.1]:symbol===11?[.001]:[.99,(symbols.slice(0,symbol).reduce((n,s)=>n+s.w,0)+symbols[symbol].w/2)/total]):[];
  if(demo&&mode!=='tony')draws.unshift(.99);

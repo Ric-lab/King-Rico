@@ -32,3 +32,10 @@ test('v8 simulation keeps balances/bank consistent through villains, wheel award
  }
  assert.ok(trios>100);
 });
+
+test('v9 grid holds at most three paying symbols and pays the v9 table',()=>{
+ const engine=e,rng=seeded(99),cash=engine.cashIds(9);
+ for(let i=0;i<20000;i++){const x=engine.slot(10,0,rng,null,9);assert.ok(new Set(x.grid.filter(s=>cash.includes(s))).size<=3,JSON.stringify(x.grid));}
+ assert.deepEqual(engine.slotSymbols(9).filter((s,i)=>cash.includes(i)).map(s=>s.pay),[.7,.5,1,1.5,.3]);
+ assert.equal(engine.evaluate([6,6,6,2,8,10,0,2,8],10,9).win,20);
+});

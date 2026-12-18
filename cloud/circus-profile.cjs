@@ -24,4 +24,11 @@ const TARGET_RTP_V7=.98;
 // V8 removes controller (15) and trims Capa concentration (78->70, Moeda 15->17)
 // so gross return stays near ~101.5% instead of ~109%, letting Tony appear ~3x less often at 98% RTP.
 const WEIGHTS_V8=Object.freeze([9,0,17,0,0,0,7,0,5,0,70,0,0,0,0,0]);
-module.exports={WEIGHTS_V8,FEATURE_HIT_V6,PAYS_V6,WEIGHTS_V6,PAYS_V7,WEIGHTS_V7,LINE_MULTS_V7,TARGET_RTP_V7,CEDAR_P,PEACH_P_V6,WHEEL_SHARE_V6,BAR_P1_V6,BAR_P2_V6,VERSION,TARGET_COIN_RTP,PEACH_P,FEATURE_MIN,PAYS,PAYS_V5,tier};
+// V9 (prévia, 18/12): mais variedade visual sem o saldo andar mais. Cada giro sorteia
+// 3 dos 5 símbolos pagantes (pesos SEL), as casas usam INNER dentro desse trio e os
+// prêmios ficam próximos (capa 0,3 · moeda 0,5 · diamante 0,7 · coroa 1 · baú 1,5).
+const PAYS_V9=Object.freeze([.7,0,.5,0,0,0,1,0,1.5,0,.3,0,0,0,0,0]);
+const WEIGHTS_V9=Object.freeze([20,0,25,0,0,0,15,0,10,0,30,0,0,0,0,0]); // sorteio do trio
+const INNER_V9=Object.freeze([1,0,1.1,0,0,0,1,0,1,0,1.25,0,0,0,0,0]); // peso de cada casa dentro do trio
+const SET_SIZE_V9=3,SUSPENSE_P_V9=.15,RES_P_V9=.008;
+module.exports={PAYS_V9,WEIGHTS_V9,INNER_V9,SET_SIZE_V9,SUSPENSE_P_V9,RES_P_V9,WEIGHTS_V8,FEATURE_HIT_V6,PAYS_V6,WEIGHTS_V6,PAYS_V7,WEIGHTS_V7,LINE_MULTS_V7,TARGET_RTP_V7,CEDAR_P,PEACH_P_V6,WHEEL_SHARE_V6,BAR_P1_V6,BAR_P2_V6,VERSION,TARGET_COIN_RTP,PEACH_P,FEATURE_MIN,PAYS,PAYS_V5,tier};

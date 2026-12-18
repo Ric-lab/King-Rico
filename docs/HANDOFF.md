@@ -1,3 +1,10 @@
+## Circus v9 na prévia (economia) — Claude, 18/12/2026
+
+- Feito: `slotVersion:9` na prévia. Trio de símbolos por giro, prêmios 0,3/0,5/0,7/1/1,5 (capa/moeda/diamante/coroa/baú), ataques ≈1 a cada 50 giros e enfeite ≈1 a cada 7. RTP 98,00% em 7M giros + estresse. Detalhes em docs/ECONOMIA.md.
+- Testes de grade forçada usam `?slot=8`; cenários do seletor da prévia também sorteiam pela v8 (grade com 5 símbolos não cabe no trio). `pages_preview_browser.py` espera v9.
+- Falha pré-existente, não desta mudança: `tests/king-reactions.test.cjs` ("idle is still…") já falhava em 97c61d0.
+- Próximo: dono avalia na prévia. Para o oficial, faltam regras Firestore e testes de transação da v9.
+
 ## Circus • câmera e áudio do giro
 
 Somente prévia. O estado data-camera acompanha as fitas ainda em movimento e o prêmio confirmado. A câmera volta na segunda parada, o olhar acompanha as três colunas e a luz da vitória pulsa com o King. Saldo e comandos ficam fora do impacto. Testados reel_motion, king_reactions, circus_layout e redução de movimento. Nenhuma mudança na Factory ou economia.

@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-18",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-circus-v9-trio-por-giro-",
+      "title": "Circus v9: trio por giro, prêmios 0,3/0,5/0,7/1/1,5 e vilões ~1 a cada 50 giros (RTP 98%)",
+      "status": "preview",
+      "category": "Economia & Regras",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "",
+      "notes": ""
+    },
     {
       "id": "t-nav-factory-park",
       "title": "Factory, Parque e Jogar nas abas superiores",

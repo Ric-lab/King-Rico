@@ -9,7 +9,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  page=b.new_page(viewport={'width':390,'height':844});errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
+ page.goto(BASE+'/circus?demo=off&slot=8');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  page.evaluate('''()=>{const fetch=window.fetch;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin'||!window.motionDraws)return fetch(u,o);const values=motionDraws;motionDraws=null;let i=0;const random=Math.random;Math.random=()=>values[i++]??.99;try{return await fetch(u,o)}finally{Math.random=random}}}''')
  grid=[10,2,0,6,8,2,0,10,6]
  for turbo in [False,True]:

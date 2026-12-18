@@ -13,7 +13,7 @@ with sync_playwright() as p:
  def ready(demo='off',reset=True):
   if reset:
    page.goto(BASE+'/circus?demo=off');page.evaluate('localStorage.clear()')
-  page.goto(BASE+'/circus?demo='+demo);page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
+  page.goto(BASE+'/circus?slot=8&demo='+demo);page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  if stage in ['all','clover']:
   ready('cedar');page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._parkCloverCelebrating&&__fc.state.winLines.length>0&&__fc.state.winDim',timeout=15000)

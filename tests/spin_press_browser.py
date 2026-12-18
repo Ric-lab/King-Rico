@@ -10,7 +10,7 @@ with sync_playwright() as p:
  for mode in ['no-preference','reduce']:
   ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion=mode)
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
+  page.goto(BASE+'/circus?demo=off&slot=8');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
   assert page.locator('.park-spin-verb,.park-spin-sub').count()==0
   font=page.locator('.park-spin-label').first.evaluate('e=>({family:getComputedStyle(e).fontFamily,style:getComputedStyle(e).fontStyle})')
   assert 'Baloo 2' in font['family'] and font['style']=='normal',font
