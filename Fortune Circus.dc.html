@@ -1427,16 +1427,16 @@ class Component extends DCLogic {
       host.style.cssText = 'position:absolute;inset:-'+rim.clientTop+'px -'+rim.clientLeft+'px;overflow:hidden;pointer-events:none;z-index:4';
       rim.append(host);
       const glow = document.createElement('div');
-      glow.style.cssText = 'position:absolute;opacity:0;transform-origin:0 0;border-radius:6px;box-shadow:inset 0 0 0 3px #fffbd3,inset 0 0 9px 5px #ffcf38,inset 0 0 24px 6px #ff9800b0';
+      glow.style.cssText = 'position:absolute;opacity:0;transform-origin:0 0;border-radius:6px;box-shadow:inset 0 0 2px 4px #fffde2,inset 0 0 10px 7px #fff394,inset 0 0 23px 12px #ffca24,inset 0 0 42px 17px #ff92008c';
       glow.style.width = frame.width+'px';
       glow.style.height = frame.height+'px';
       glow.style.transform = 'scale('+rim.offsetWidth/frame.width+','+rim.offsetHeight/frame.height+')';
       host.append(glow);
-      const trails = ['left','right'].map(side => {
+      const trails = [-1,1].map(side => {
         const el = document.createElement('div');
-        el.style.cssText = 'position:absolute;opacity:0;top:0;'+side+':0;width:22px;height:50%;background:radial-gradient(ellipse at '+side+' center,white 5%,#fff7ae 24%,#ffc32980 48%,transparent 72%)';
+        el.style.cssText = 'position:absolute;opacity:0;top:-38px;left:-38px;width:76px;height:76px;background:radial-gradient(circle,#fff 10%,#fffde3 22%,#ffe974cc 39%,#ffb22255 54%,transparent 71%)';
         host.append(el);
-        return el;
+        return {el,side};
       });
       this._pulse = {host,frameKey,glow,trails,PAD:0};
     }
@@ -1445,12 +1445,17 @@ class Component extends DCLogic {
     host.getAnimations({subtree:true}).forEach(a => a.cancel());
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.lightsPulse(late ? 0 : 280);
-    glow.animate([{opacity:0},{opacity:reduced ? .38 : .96,offset:.31},{opacity:0}],{duration:880,easing:'ease-in-out'});
-    if (!reduced) trails.forEach(el => el.animate([
-      {transform:'translateY(160%)',opacity:0},
-      {opacity:1,offset:.24},{opacity:1,offset:.74},
-      {transform:'translateY(-60%)',opacity:0}
-    ],{duration:630,easing:'ease-in-out'}));
+    const peak = reduced ? .36 : 1;
+    glow.animate([{opacity:0},{opacity:peak,offset:.16},{opacity:peak*.91,offset:.55},{opacity:0}],{duration:940});
+    if (reduced) return;
+    const w=host.clientWidth,h=host.clientHeight,corner=w/(2*(w+h));
+    for (const {el,side} of trails) {
+      const key=(x,y,offset,opacity=1)=>({transform:'translate3d('+x+'px,'+y+'px,0)',offset,opacity});
+      const edge=side<0?6:w-6;
+      el.animate([key(w/2,h-5,0,0),key(w/2+side*w*.12,h-5,corner*.25),
+        key(edge,h-7,corner),key(edge,7,1-corner),
+        key(w/2+side*w*.12,5,1-corner*.25),key(w/2,5,1,0)],{duration:640});
+    }
   }
   /* ---------- luzes do cenário ----------
      Em repouso: cada lâmpada tem um "abafador" (disco escuro suave) em meia luz. No giro: os abafadores saem em onda

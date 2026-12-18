@@ -11,7 +11,7 @@ export function playVillainDie(fc,event,kind,signal){
   root.innerHTML=`<div class="park-dice-table"><div class="park-dice-tray" aria-label="Arraste para lançar o dado"><span class="park-dice-fallback" hidden></span></div><div class="park-dice-controls"><strong class="park-dice-caption">Preparando o dado…</strong><button class="park-action park-dice-throw" disabled>JOGAR DADO</button></div></div><strong class="park-dice-screen-value" aria-hidden="true">${value}</strong>`;
   document.body.append(root);
   const table=root.querySelector('.park-dice-table'),host=root.querySelector('.park-dice-tray'),button=root.querySelector('button'),caption=root.querySelector('.park-dice-caption'),fallback=root.querySelector('.park-dice-fallback'),number=root.querySelector('.park-dice-screen-value');
-  let done=false,scene,down,launched=false,revealed=false,entered=false,mode='loading',importTimer,hits=0;try{fc.musicDuck?.(true);}catch{}const timers=[],animations=[],previous=document.activeElement;
+  let done=false,scene,down,launched=false,revealed=false,entered=false,mode='loading',importTimer;try{fc.musicDuck?.(true);}catch{}const timers=[],animations=[],previous=document.activeElement;
   const later=(fn,ms)=>timers.push(setTimeout(()=>{if(!done)fn();},ms));
   const animate=(el,frames,options)=>{try{const a=el.animate(frames,options);animations.push(a);return a;}catch{return null;}};
   const finish=ok=>{if(done)return;done=true;try{fc.musicDuck?.(false);}catch{}timers.forEach(clearTimeout);clearTimeout(importTimer);animations.forEach(a=>a.cancel());scene?.dispose();root.remove();signal?.removeEventListener('abort',abort);previous?.focus?.();resolve(ok);};
@@ -29,7 +29,7 @@ export function playVillainDie(fc,event,kind,signal){
    if(done||revealed)return;revealed=true;root.dataset.phase='result';root.dataset.value=String(value);button.hidden=true;caption.textContent='Tirou '+value;
    number.style.opacity='1';root.setAttribute('aria-label',`Dado do ${names[kind]}: ${value}`);
    animate(number,[{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:350,easing:'ease-out',fill:'forwards'});
-   try{fc.sfxDiceSettle?.();fc.pluck?.(value===0?1046.5:392,.2,.5,.12);fc.buzz?.([35]);}catch{}
+   try{fc.buzz?.([35]);}catch{}
    later(()=>{root.dataset.phase='returning';animate(number,[{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(-50%,-50%) scale(22)',opacity:1}],{duration:550,easing:'ease-in',fill:'forwards'});animate(table,[{opacity:1},{opacity:0}],{delay:300,duration:250,fill:'forwards'});later(()=>finish(true),550);},1150);
   }
   function fallbackReady(){if(done||mode==='fallback')return;scene?.dispose();scene=null;mode='fallback';root.dataset.renderer='fallback';fallback.hidden=false;fallback.textContent=launched?String(value):'?';if(launched){land();return;}ready();button.textContent='REVELAR RESULTADO';}
@@ -47,6 +47,6 @@ export function playVillainDie(fc,event,kind,signal){
    }else scene?.dragDie?.({dx:0,dy:0});};host.onpointercancel=()=>{down=null;scene?.dragDie?.({dx:0,dy:0});};
   root.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();button.focus();}};
   importTimer=setTimeout(fallbackReady,8000);
-  import(sceneUrl).then(({createDiceScene})=>{if(done||mode==='fallback')return;try{scene=createDiceScene(host,{value,faceIndex:event.dice.index??value,faces:event.dice.faces??[0,1,2,3,4,5],kind,portrait:portraits[kind],onLand:land,onImpact:()=>{try{if(fc.sfxDiceHit)fc.sfxDiceHit(hits++);else fc.pluck?.(170,.055,.18);fc.buzz?.([8]);}catch{}},onError:fallbackReady});mode='three';root.dataset.renderer='three';ready();}catch{fallbackReady();}}).catch(fallbackReady);
+  import(sceneUrl).then(({createDiceScene})=>{if(done||mode==='fallback')return;try{scene=createDiceScene(host,{value,faceIndex:event.dice.index??value,faces:event.dice.faces??[0,1,2,3,4,5],kind,portrait:portraits[kind],onLand:land,onImpact:hit=>{try{fc.sfxDiceHit?.(hit);if(hit.speed>4)fc.buzz?.([8]);}catch{}},onError:fallbackReady});mode='three';root.dataset.renderer='three';ready();}catch{fallbackReady();}}).catch(fallbackReady);
  });
 }

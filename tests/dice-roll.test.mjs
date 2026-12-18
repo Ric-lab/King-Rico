@@ -37,3 +37,19 @@ test('release preserves the picked-up pose before tumbling to a stable face',()=
  const angle=2*Math.acos(Math.min(1,Math.abs(q.reduce((n,v,i)=>n+v*p.frames[0].q[i],0))));
  assert.ok(angle<.3,'No pose reset at release');assert.ok(p.flatness>.8);assert.ok(p.restSpeed<.1);
 });
+
+test('edge releases settle without a second movement after rest',()=>{
+ for(const [width,height] of [[390,844],[844,390]])for(const sign of [-1,1])for(const dy of [-320,-40,150]){
+  const b=diceTableBounds(width,height);
+  const p=planDiceRoll({width,height,dx:sign*210,dy,duration:190,
+   start:{x:sign*2.85,y:1.42,z:b.halfZ-1.2,q:[-.2,0,0,Math.sqrt(.96)]}});
+  assert.ok(p.flatness>.9999&&p.restSpeed<.06);
+  assert.ok(p.impacts.length>0);
+  for(const hit of p.impacts){
+   assert.ok(hit.speed>=1.1&&hit.time>0);
+   assert.equal(typeof hit.wall,'boolean');
+  }
+  const last=p.frames.at(-1);
+  for(const f of p.frames.slice(-40))assert.ok(Math.hypot(...f.p.map((x,i)=>x-last.p[i]))<.012);
+ }
+});

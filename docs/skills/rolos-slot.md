@@ -71,3 +71,5 @@ O giro usa setRolling na trilha. Manter separado do duck dos vilões e preservar
 18/12: trinca de roletas — cada roleta gira na PRÓPRIA casa; só a do centro voa ao
 contador (igual ao escudo: mostra que soma 1, não 3). Rejeitado: as duas laterais
 convergirem para a casa do meio. Teste em tests/wheel_trio_browser.py.
+
+O pulso começa no centro inferior da moldura. As duas luzes percorrem o contorno por dentro. Manter o recorte no próprio quadro ao ajustar o tamanho do brilho.

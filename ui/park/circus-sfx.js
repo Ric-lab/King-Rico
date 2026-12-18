@@ -61,27 +61,28 @@ export function installCircusSfx(fc){
   [1047,1319,1568,2093].forEach((f,i)=>B(f,.9,.1-i*.012,d+i*.035));
   [2637,3136,3520].forEach((f,i)=>B(f,.35,.03,d+.18+i*.08));
  });
- // Dado dos vilões: arremesso encorpado (chacoalhada + sopro), quiques secos e bem audíveis no celular
- // (corpo médio-grave + estalo crocante de dado de acrílico) e duplo toque nítido ao assentar.
- fc.sfxDiceThrow=play(2.8,()=>{
-  hiss(420,.8,.32,.22,0,'bandpass',2200);
-  [0,.045].forEach((d,i)=>{hiss(2400+i*500,1.2,.24,.032,d,'bandpass');sweep(1400+i*250,900,.028,'triangle',.12,d);});
- });
- fc.sfxDiceHit=play(2.8,(n=0)=>{const ac=fc.ac(),out=fc.out(),t=ac.currentTime,k=Math.max(.32,Math.pow(.78,n)),j=()=>.88+Math.random()*.24;
-  // corpo na mesa (médio-grave 260→95Hz que sai claro no alto-falante do celular)
-  const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(260*j(),t);o.frequency.exponentialRampToValueAtTime(95,t+.065);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.42*k*K,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.085);o.connect(g);g.connect(out);o.start(t);o.stop(t+.1);
-  // estalo seco do dado de acrílico/marfim ("CLACK!")
-  hiss(2300*j(),.9,.52*k,.032,0,'bandpass');
-  [1480*j(),2380*j(),3650*j()].forEach((f,i)=>{const r=ac.createOscillator(),rg=ac.createGain();r.type='triangle';r.frequency.value=f;
-   const amp=(i===0?.22:i===1?.16:.10)*k*K;
-   rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(amp,t+.0015);rg.gain.exponentialRampToValueAtTime(.0001,t+.042);r.connect(rg);rg.connect(out);r.start(t);r.stop(t+.055);});
- });
- fc.sfxDiceSettle=play(2.6,()=>{
-  [0,.06].forEach((d,i)=>{
-   const v=i?.20:.34;
-   hiss(2100+i*450,1.0,v,.03,d,'bandpass');
-   sweep(1750+i*350,1150,.035,'triangle',v*.55,d);
-  });
+ // Felt absorbs the high end. The wooden rail sounds harder and more resonant.
+ fc.sfxDiceThrow=play(1,()=>hiss(740,.7,.16,.16,0,'bandpass',380));
+ fc.sfxDiceHit=play(1,({speed,wall})=>{
+  const ac=fc.ac(),out=fc.out(),t=ac.currentTime;
+  const level=Math.min(1,speed/8)**.8,pitch=.96+Math.random()*.08;
+  // A short irregular attack keeps repeated contacts from sounding like notes.
+  const crack=ac.createBufferSource(),filter=ac.createBiquadFilter();
+  const len=Math.ceil(ac.sampleRate*.032);
+  crack.buffer=ac.createBuffer(1,len,ac.sampleRate);
+  const samples=crack.buffer.getChannelData(0);
+  for(let i=0;i<len;i++)samples[i]=(Math.random()*2-1)*level*.6*Math.exp(-i*6/len);
+  filter.type='lowpass';filter.frequency.value=(wall?4200:2350)*pitch;
+  crack.connect(filter);filter.connect(out);crack.start(t);
+  const modes=wall?[[385,.135,.078],[820,.115,.051],[1710,.065,.024]]
+                  :[[235,.105,.065],[553,.072,.041],[1120,.044,.022]];
+  for(const [hz,gain,decay] of modes){
+   const osc=ac.createOscillator(),env=ac.createGain();
+   osc.frequency.value=hz*pitch;
+   env.gain.setValueAtTime(0,t);
+   env.gain.linearRampToValueAtTime(level*gain,t+.001);
+   env.gain.exponentialRampToValueAtTime(.0001,t+decay);
+   osc.connect(env);env.connect(out);osc.start(t);osc.stop(t+decay);
+  }
  });
 }

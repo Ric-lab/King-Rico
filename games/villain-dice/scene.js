@@ -48,7 +48,12 @@ export function createDiceScene(host,{value,faceIndex=value,faces=[0,1,2,3,4,5],
   const launchBlend=THREE.MathUtils.smoothstep(elapsed,0,.14);
   displayRotation.copy(rotation).slerp(rotation.clone().multiply(correction),launchBlend);
   const simulatedTime=u*plan.frames.length/120;
-  while(impactIndex<plan.impacts.length&&plan.impacts[impactIndex]<=simulatedTime){impactIndex++;onImpact?.();}
+  let hit;
+  while(impactIndex<plan.impacts.length&&plan.impacts[impactIndex].time<=simulatedTime){
+   const next=plan.impacts[impactIndex++];
+   if(!hit||next.speed>hit.speed)hit=next;
+  }
+  if(hit&&simulatedTime-hit.time<.12)onImpact?.(hit);
   if(u===1&&!landed){landed=true;let top=0,dot=-2;for(let k=0;k<6;k++){const d=faceNormals[k].clone().applyQuaternion(displayRotation).y;if(d>dot){dot=d;top=k;}}
    host.dataset.face=String(faces[top]);host.dataset.faceIndex=String(top);host.dataset.restFlatness=String(dot);onLand?.();
   }

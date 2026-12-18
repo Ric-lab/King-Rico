@@ -2,6 +2,9 @@
 
 - Giros forçados pelo seletor (inclusive o botão do Tiger, que gravava ganho falso de 100× a aposta) não entram mais no histórico que regula o Tiger. Antes, depois de usar o seletor, o Tiger subia para ~17–30% dos giros.
 - Trinca de roletas: cada roleta gira na sua casa; só a do centro voa ao contador. Regra em docs/skills/rolos-slot.md.
+## Prévia • dado e pulso
+
+O dado rebate na base das bordas durante o movimento. Removida a interpolação depois do repouso. Cada impacto informa velocidade e material ao áudio. O teste rápido usa a rota demo do vilão. Pulso ampliado com duas luzes que contornam os rolos por dentro. Destaques e economia preservados.
 
 ## Circus v9 na prévia (economia) — Claude, 18/12/2026
 
