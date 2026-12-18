@@ -89,7 +89,11 @@ jobs:
           for f in index.html round.js king.webp Build/Web.loader.js Build/Web.framework.js Build/Web.data Build/Web.wasm; do
             test -s "dist/Unity/$f" || { echo "Unity incompleto: $f" >&2; exit 1; }
           done
-          echo "Unity publicado de lab/unity-preflight-01 @ $(git rev-parse --short FETCH_HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          # Selo visível no rodapé: commit e data do Unity publicado, para ninguém testar build antigo.
+          stamp="$(TZ=America/Sao_Paulo git log -1 --format='%h · %cd' --date=format-local:'%d/%m %H:%M' FETCH_HEAD)"
+          sed -i "s|MOEDAS DE TESTE</footer>|$stamp · MOEDAS DE TESTE</footer>|" dist/Unity/index.html
+          grep -q "$stamp" dist/Unity/index.html || { echo "Selo de versão não aplicado" >&2; exit 1; }
+          echo "Unity publicado de lab/unity-preflight-01 @ $stamp" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: dist
