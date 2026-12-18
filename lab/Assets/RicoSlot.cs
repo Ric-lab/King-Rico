@@ -29,6 +29,7 @@ public sealed class RicoSlot : MonoBehaviour {
     int shown;
     float started=-10, finished=-10, lightOn=-10, last=-1, activeAt=-10, idleAt=-10, idleFrom;
     public bool Rolling {get;private set;}
+    public string Cameo=>cameoKind;public float CameoAge=>cameoAge;
     public int Credits => coins;
     Camera cam;
     AudioSource audioOut;
@@ -131,7 +132,7 @@ public sealed class RicoSlot : MonoBehaviour {
         t.SetPixels(px);t.Apply();return t;
     }
     // Sprite centered at (x, y) design pixels; clip is (left, top, right, bottom) and circle (x, y, radius), in design pixels.
-    void Draw(string key,float x,float y,float w,float h,Color? tint=null,Vector4? clip=null,float turn=0,bool flipX=false,bool flipY=false,Vector3? circle=null,Vector2? filter=null){
+    void Draw(string key,float x,float y,float w,float h,Color? tint=null,Vector4? clip=null,float turn=0,bool flipX=false,bool flipY=false,Vector4? circle=null,Vector2? filter=null){
         if(pool.Count==cursor){
             var obj=new GameObject("Layer "+cursor);
             obj.transform.SetParent(transform.parent);
@@ -152,8 +153,8 @@ public sealed class RicoSlot : MonoBehaviour {
         var c=clip??new Vector4(-1e5f,-1e5f,1e5f,1e5f);
         r.GetPropertyBlock(clipBlock);
         clipBlock.SetVector("_Clip",new Vector4(c.x,-c.w,c.z,-c.y));
-        var o=circle??new Vector3(0,0,1e6f);
-        clipBlock.SetVector("_Circle",new Vector4(o.x,-o.y,o.z,0));
+        var o=circle??new Vector4(0,0,1e6f,0);
+        clipBlock.SetVector("_Circle",new Vector4(o.x,-o.y,o.z,o.w));
         var fl=filter??Vector2.one;
         clipBlock.SetVector("_Filter",new Vector4(fl.x,fl.y,0,0));
         r.SetPropertyBlock(clipBlock);
@@ -161,7 +162,7 @@ public sealed class RicoSlot : MonoBehaviour {
     // A baked piece at its web rectangle, optionally moved, faded and clipped.
     void Put(string key,float dx=0,float dy=0,float alpha=1,Vector4? clip=null,Vector3? circle=null){
         var p=spots[key];
-        Draw(key,p.x+p.width/2+dx,p.y+p.height/2+dy,p.width,p.height,new Color(1,1,1,alpha),clip,0,false,false,circle);
+        Draw(key,p.x+p.width/2+dx,p.y+p.height/2+dy,p.width,p.height,new Color(1,1,1,alpha),clip,0,false,false,circle.HasValue?(Vector4?)new Vector4(circle.Value.x,circle.Value.y,circle.Value.z,0):null);
     }
     static string Money(int number,bool cents)=>(number/100m).ToString(cents?"#,0.00":"#,0.##",System.Globalization.CultureInfo.InvariantCulture).Replace(',','_').Replace('.',',').Replace('_','.');
     // Text in Baloo 2 ExtraBold; size is the CSS font-size of the web preview, in design pixels.
@@ -451,6 +452,83 @@ public sealed class RicoSlot : MonoBehaviour {
     }
     static float PAt(float t,float v0,float A)=>t<A?v0*t*t/(2*A):-v0*A/2+v0*t;
 
+    void Shrubs(){
+        float shrubH=82*94f/256;
+        StageSprite("shrub",-15+31,206-shrubH*.72f/2,62,shrubH*.72f,1);
+        StageSprite("shrub",35+41,206-shrubH/2,82,shrubH,1);
+        StageSprite("shrub",411-41,206-shrubH/2,82,shrubH,1,0,true);
+    }
+    // ---- forest cameos (drawForestCameo): Tony and Ray walk in, Tucker lands on a branch ----
+    static readonly string[] CameoKinds={"tony","tucker","ray","tucker"};
+    float nextForestIn=-1,cameoAge,cameoReveal;string cameoKind;bool cameoRight,nextTuckerRight=true;int cameoIndex;
+    static float Smooth(float t){t=Mathf.Clamp01(t);return t*t*(3-2*t);}
+    static Vector2 Rot(Vector2 v,float a){float c=Mathf.Cos(a),s=Mathf.Sin(a);return new Vector2(v.x*c-v.y*s,v.x*s+v.y*c);}
+    static Vector4 CameoClip=>new Vector4(Sx,Sy,Sx+453*Sk,Sy+206*Sk);
+    // Canvas chain translate(o) scale(f,1) rotate(lean) translate(-anchor), then the part turns by b about its pivot.
+    void Part(string key,float w,float h,Vector2 o,float f,float lean,Vector2 anchor,Vector2 pivot,float b){
+        Vector2 c=Rot(new Vector2(w/2,h/2)-pivot,b)+pivot-anchor;c=Rot(c,lean);c.x*=f;c+=o;
+        Draw(key,Sx+c.x*Sk,Sy+c.y*Sk,w*Sk,h*Sk,Color.white,CameoClip,f*(lean+b)*Mathf.Rad2Deg,f<0);
+    }
+    // Returns true when a cameo was drawn (the shrubs then go on top again).
+    bool Forest(bool busy,float dt){
+        if(nextForestIn<0)nextForestIn=18+Random.value*12;
+        if(cameoKind==null){
+            if(busy){nextForestIn=Mathf.Max(nextForestIn,18);return false;}
+            nextForestIn-=dt;
+            if(dt<=0||flying||nextForestIn>0)return false;
+            cameoKind=CameoKinds[cameoIndex++%CameoKinds.Length];
+            cameoRight=cameoKind=="tucker"&&nextTuckerRight;
+            if(cameoKind=="tucker")nextTuckerRight=!cameoRight;
+            cameoAge=cameoReveal=0;
+        }
+        bool bird=cameoKind=="tucker";float entry=bird?1.1f:1.3f,leave=bird?3.7f:3.1f,duration=leave+entry;
+        if(busy)cameoReveal=Mathf.Max(0,cameoReveal-dt/.18f);
+        else{cameoAge+=dt;cameoReveal=cameoAge<entry?Smooth(cameoAge/entry):1-Smooth((cameoAge-leave)/entry);}
+        if((busy&&cameoReveal==0)||cameoAge>=duration){cameoKind=null;nextForestIn=60+Random.value*40;return false;}
+        float age=cameoAge,reveal=cameoReveal;
+        if(bird){
+            float scale=cameoRight?.8f:1,w=45*scale,h=w*234f/256;
+            float perchX=cameoRight?331:98,perchY=cameoRight?141:137,perched=age-entry;
+            bool departing=busy||age>=leave;
+            System.Func<float,float,float> pulse=(start,dur)=>Mathf.Sin(Mathf.PI*Mathf.Clamp01((age-start)/dur));
+            float hop=3.5f*pulse(2.05f,.38f);
+            float travel=(1-reveal)*((cameoRight?453-perchX:perchX)+30)-2*Smooth((age-2.05f)/.38f)*reveal;
+            float x=perchX+(cameoRight?travel:-travel);
+            float approach=Smooth((age-.69f)/.41f),press=1.5f*pulse(entry,.26f);
+            float feet=departing?perchY-9*Mathf.Sin(Mathf.PI*reveal):perchY-3+3*approach-6*pulse(.24f,.86f)+press-hop;
+            float fly=Mathf.Max(1-Smooth((perched-.04f)/.34f),Mathf.Max(Smooth((age-leave+.14f)/.22f),busy?1-reveal:0));
+            float adjust=pulse(2.78f,.58f);
+            float lean=-.11f*pulse(.76f,.34f)+.085f*pulse(entry,.32f)+.045f*pulse(1.6f,.32f)-.055f*adjust;
+            float contact=Smooth((feet-perchY+6)/6)*Smooth((reveal-.93f)/.07f);
+            if(contact>0)Draw("dot",Sx+x*Sk,Sy+perchY*Sk,22*scale*Sk,4.8f*scale*Sk,Hex("183d0e",.38f*contact),CameoClip);
+            fly=Mathf.Max(fly,hop*.055f);
+            float flap=Mathf.Sin(age*Mathf.PI*7)*(.012f+fly*.30f);
+            var o=new Vector2(x,feet);float f=cameoRight?-1:1;var anchor=new Vector2(w/2,h*.985f);
+            Part("tucker_lw",w,h,o,f,lean,anchor,new Vector2(.43f*w,.58f*h),-.65f*(1-fly)-flap);
+            Part("tucker_rw",w,h,o,f,lean,anchor,new Vector2(.63f*w,.55f*h),(1.35f-.6f*adjust)*(1-fly)+flap);
+            Part("tucker_body",w,h,o,f,lean,anchor,Vector2.zero,0);
+            if(contact>0){
+                // The leaves in front of the feet: the park foreground inside a 14 x 5 ellipse.
+                float fh=520*510f/906;
+                Draw("skyline",Sx+(-33.5f+260)*Sk,Sy+(-160+(366-fh)*.96f+fh/2)*Sk,520*Sk,fh*Sk,new Color(1,1,1,contact),CameoClip,0,false,false,
+                    new Vector4(Sx+perchX*Sk,Sy+(perchY+4)*Sk,14*Sk,5*Sk));
+            }
+        }else{
+            bool tony=cameoKind=="tony";
+            float w=tony?64:58,h=w*(tony?512f/365:256f/241);
+            float x=tony?-40+(75+40)*reveal:453+40-(453+40-365)*reveal;
+            float walking=age<entry?1-Smooth((age-entry+.24f)/.24f):Smooth((age-leave)/.2f),phase=age*Mathf.PI*6.6f;
+            float floor=tony?221:202,foot=tony?1:.985f;
+            Draw("dot",Sx+x*Sk,Sy+floor*Sk,w*.56f*Sk,3.2f*Sk,Hex("203913",.15f),CameoClip);
+            var o=new Vector2(x,floor-Mathf.Abs(Mathf.Sin(phase))*.7f*walking);
+            float lean=(tony?.018f:-.02f)*Mathf.Sin(age*2)*(1-walking);var anchor=new Vector2(w/2,h*foot);
+            float[] pivots=tony?new[]{.46f,.80f}:new[]{.37f,.63f};
+            for(int i=0;i<2;i++)Part(cameoKind+"_leg"+i,w,h,o,1,lean,anchor,new Vector2(pivots[i]*w,.77f*h),Mathf.Sin(phase+i*Mathf.PI)*.34f*walking);
+            Part(cameoKind+"_body",w,h,o,1,lean,anchor,Vector2.zero,0);
+        }
+        return true;
+    }
+
     public void Frame(float now){
         cursor=plateCursor=textCursor=order=0;
         if(backClouds==null)SkySetup();
@@ -476,10 +554,8 @@ public sealed class RicoSlot : MonoBehaviour {
         Draw("sky",195,37.65f,520,292.7f);
         Sky(now,dt);
         Draw("skyline",195,37.65f,520,292.7f);
-        float shrubH=82*94f/256;
-        StageSprite("shrub",-15+31,206-shrubH*.72f/2,62,shrubH*.72f,1);
-        StageSprite("shrub",35+41,206-shrubH/2,82,shrubH,1);
-        StageSprite("shrub",411-41,206-shrubH/2,82,shrubH,1,0,true);
+        Shrubs();
+        if(Forest(Rolling||prize,dt))Shrubs();
 
         // King Rico: breathing 3.4 s loop from the top edge, mood poses, jump on wins.
         float cycle=now%10.2f;

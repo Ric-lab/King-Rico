@@ -3,7 +3,7 @@
 // reveal of the lit SPIN layers (CSS clip-path inset and circle), and the CSS
 // filter brightness() saturate() of dimmed symbols, computed on sRGB values as CSS does.
 Shader "Rico/Sprite" {
-Properties { _MainTex("Texture",2D)="white"{} _Clip("Clip x0 y0 x1 y1",Vector)=(-100000,-100000,100000,100000) _Circle("Circle x y r",Vector)=(0,0,1000000,0) _Filter("Brightness saturation",Vector)=(1,1,0,0) }
+Properties { _MainTex("Texture",2D)="white"{} _Clip("Clip x0 y0 x1 y1",Vector)=(-100000,-100000,100000,100000) _Circle("Ellipse x y rx ry (ry 0: circle)",Vector)=(0,0,1000000,0) _Filter("Brightness saturation",Vector)=(1,1,0,0) }
 SubShader { Tags {"Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True"} ZWrite Off Cull Off Blend SrcAlpha OneMinusSrcAlpha
 Pass {
 CGPROGRAM
@@ -27,7 +27,7 @@ fixed4 frag(v2f i):SV_Target{
  }
  fixed4 c=t*i.color;
  float2 w=i.world;
- c.a*=step(_Clip.x,w.x)*step(w.x,_Clip.z)*step(_Clip.y,w.y)*step(w.y,_Clip.w)*step(distance(w,_Circle.xy),_Circle.z);
+ c.a*=step(_Clip.x,w.x)*step(w.x,_Clip.z)*step(_Clip.y,w.y)*step(w.y,_Clip.w)*step(length((w-_Circle.xy)/(_Circle.w>0?_Circle.zw:_Circle.zz)),1);
  return c;
 }
 ENDCG

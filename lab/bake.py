@@ -537,6 +537,30 @@ def bake_win():
         Image.fromarray((np.clip(pm, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{OUT}/spark{k}.png')
 
 
+# =============================================================================
+# Forest cameos (circus-aaa-fx.js drawWalker / drawPerchedTucker): the art split by
+# the same clip rectangles and wing polygons, each part kept at full image size.
+def bake_cameos():
+    from PIL import ImageDraw
+    def part(im, name, rects=(), polys=(), evenodd=False):
+        W, H = im.size; ss = 4
+        m = Image.new('L', (W * ss, H * ss), 0); dr = ImageDraw.Draw(m)
+        for x0, y0, x1, y1 in rects: dr.rectangle([x0 * W * ss, y0 * H * ss, x1 * W * ss - 1, y1 * H * ss - 1], fill=255)
+        for pts in polys: dr.polygon([(x * W * ss, y * H * ss) for x, y in pts], fill=0 if evenodd else 255)
+        m = m.resize((W, H), Image.LANCZOS)
+        out = im.copy(); a = np.asarray(out, np.float32); a[..., 3] *= np.asarray(m, np.float32) / 255
+        Image.fromarray(a.astype(np.uint8), 'RGBA').save(f'{OUT}/{name}.png')
+    for kind, art, legs in (('tony', 'tony/body-v2.webp', [(.24, .65), (.62, 1)]), ('ray', 'ray/cameo-body-v1.webp', [(.10, .51), (.48, .79)])):
+        im = Image.open(ROOT + art).convert('RGBA')
+        for i, (l, r) in enumerate(legs): part(im, f'{kind}_leg{i}', [(l, .74, r, 1)])
+        part(im, f'{kind}_body', [(0, 0, 1, .78)] + ([(.78, .6, 1, 1)] if kind == 'ray' else []))
+    im = Image.open(ROOT + 'tucker/cameo-body-v1.webp').convert('RGBA')
+    left = [(0, .49), (.27, .49), (.41, .55), (.43, .65), (.36, .71), (.08, .83), (0, .83)]
+    right = [(.63, .53), (.70, .46), (.76, .43), (.80, .40), (.805, .40), (.81, .35), (1, .30), (1, .80), (.63, .76)]
+    part(im, 'tucker_lw', polys=[left]); part(im, 'tucker_rw', polys=[right])
+    part(im, 'tucker_body', [(0, 0, 1, 1)], [left, right], evenodd=True)
+
+
 def bake_labels():
     stakes = ['1', '2,5', '5', '10', '25', '50', '100', '250', '500', '1.000', '2.500', '5.000', '10.000']
     for i, t in enumerate(stakes):
@@ -607,7 +631,7 @@ def mock(path):
 if __name__ == '__main__':
     lines = bake_symbols()
     SYM = {int(l.split()[0][3:]): l.split()[1:] for l in lines}
-    bake_sky(); bake_reels(); bake_hud(); bake_keys(); bake_labels(); bake_win()
+    bake_sky(); bake_reels(); bake_hud(); bake_keys(); bake_labels(); bake_win(); bake_cameos()
     with open(f'{OUT}/bake.txt', 'w') as fh:
         for l in lines: fh.write(l + '\n')
         for n, x, y, w, h in place: fh.write(f'{n} {x:.3f} {y:.3f} {w:.3f} {h:.3f}\n')
