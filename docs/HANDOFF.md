@@ -1,3 +1,11 @@
+## Nomes das versões
+
+**King Rico Web** (ou **Web**) é o jogo original anterior ao Unity. A prévia fica na branch `preview`.
+
+**King Rico Unity** (ou **Unity**) é a nova versão feita no Unity, na branch `lab/unity-preflight-01`. Mesmo aberta no navegador, ela continua sendo King Rico Unity.
+
+WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, tarefas, links e entregas. Se “WebGL” vier sem contexto, confirme a versão antes de editar.
+
 ## Circus · referência web para o Unity
 
 - Base pública V-15, regras v9. Captura, fontes e 91 casos em [docs/unity](unity/README.md). A limpeza mantém a grade de três posições e as poses violet-v3. O laboratório Godot foi retirado.

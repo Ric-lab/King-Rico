@@ -1,4 +1,10 @@
-# King Rico
+# King Rico Web
+
+**King Rico Web** (ou **Web**) é o jogo original anterior ao Unity. A prévia fica na branch `preview`.
+
+**King Rico Unity** (ou **Unity**) é a nova versão feita no Unity, na branch `lab/unity-preflight-01`. Mesmo aberta no navegador, ela continua sendo King Rico Unity.
+
+WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, tarefas, links e entregas. Se “WebGL” vier sem contexto, confirme a versão antes de editar.
 
 Em 15/12, a prévia usa Circus v8 e a main consultada usa v7. A roleta da v8 exige trinca. Penalty mantém rota direta. A roda-gigante é um experimento do seletor da prévia com saldo local. [Estado e histórico](docs/PARQUE.md).
 
