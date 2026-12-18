@@ -2,7 +2,7 @@ name: King Rico Unity Lab
 on:
   push:
     branches: [lab/unity-preflight-01, 'claude/**', 'codex/**']
-    paths: [".github/workflows/unity-probe.yml", "lab/Assets/**", "lab/ProjectSettings/**", "lab/Packages/**", "lab/prepare.sh", "assets/**", "lab/rebuild"]
+    paths: [".github/workflows/unity-probe.yml", "lab/Assets/**", "lab/ProjectSettings/**", "lab/Packages/**", "lab/prepare.sh", "lab/bake.py", "lab/*.shader", "assets/**", "lab/rebuild"]
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
           docker pull "$image" --quiet &
           pid=$!
           sudo apt-get update -qq
-          sudo apt-get install -y -qq imagemagick librsvg2-bin woff2
+          sudo apt-get install -y -qq imagemagick librsvg2-bin woff2 libcairo2
           bash lab/prepare.sh
           wait "$pid"
       - name: Test Unity scene and export WebGL
@@ -41,7 +41,7 @@ jobs:
       - name: Return frames
         if: always()
         run: |
-          for pose in idle rolling win loss; do
+          for pose in idle rolling win win2 loss cameo tucker; do
             test -s output/$pose.jpg
             echo "FRAME $pose $(base64 -w0 output/$pose.jpg)"
           done

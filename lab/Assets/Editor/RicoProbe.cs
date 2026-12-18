@@ -32,11 +32,19 @@ public static class RicoProbe {
         Capture("rolling",2.37f);
         slot.Frame(4.5f);
         Capture("win",4.85f);
+        Capture("win2",5.15f);
         if(slot.Credits!=505000||slot.Rolling)throw new System.Exception("invalid win");
         slot.Tap(345,673,5.2f);
         slot.Spin(new[]{0,2,6,8,10,0,2,6,8},6);
         Capture("loss",9);
         if(slot.Credits!=502500||slot.Rolling)throw new System.Exception("invalid loss");
+        // Forest cameos: run the clock until Tony is out, then until Tucker is perched.
+        float clock=9;
+        while(!(slot.Cameo=="tony"&&slot.CameoAge>1.6f)&&clock<80){clock+=.05f;slot.Frame(clock);}
+        Capture("cameo",clock+.05f);
+        while(!(slot.Cameo=="tucker"&&slot.CameoAge>2.4f)&&clock<260){clock+=.05f;slot.Frame(clock);}
+        Capture("tucker",clock+.05f);
+        if(slot.Cameo!="tucker")throw new System.Exception("no cameo");
         cam.targetTexture=null;
         RenderTexture.active=null;
         EditorSceneManager.OpenScene("Assets/Rico.unity",OpenSceneMode.Single);
