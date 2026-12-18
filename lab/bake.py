@@ -495,13 +495,19 @@ def bake_win():
     # Halo: radial-gradient(ellipse, #ffe79900 40%, #ffd34d22 64%, #ffc13a55 84%, #ffc13a00),
     # border-radius 50%, box-shadow keyframes of parkReelWin at 0% and 50%.
     W, H = 116.35, 117.94
-    for name, shadows in (('winfx0', [(0, 0, 15, 3, hexc('ffce5266'), True), (0, 0, 6, 0, hexc('ffc74833'), False)]),
-                          ('winfx1', [(0, 0, 23, 6, hexc('ffbd46bb'), True), (0, 0, 9, 0, hexc('ffcf6866'), False)])):
+    # Five frames of the 0% -> 50% interpolation (box-shadow lengths and colors).
+    def mix(c0, c1, t):
+        a0, a1 = hexc(c0), hexc(c1); al = a0[3] + (a1[3] - a0[3]) * t
+        rgb = [(a0[i] * a0[3] + (a1[i] * a1[3] - a0[i] * a0[3]) * t) / max(al, 1e-6) for i in range(3)]
+        return (*rgb, al)
+    for f in range(5):
+        t = f / 4
+        shadows = [(0, 0, 15 + 8 * t, 3 + 3 * t, mix('ffce5266', 'ffbd46bb', t), True), (0, 0, 6 + 3 * t, 0, mix('ffc74833', 'ffcf6866', t), False)]
         c = Canvas(W, H, 1.0, pad=14)
         d = ellipse(c, 0, 0, W, H)
         g = radial(c, [(0, hexc('ffe79900')), (.40, hexc('ffe79900')), (.64, hexc('ffd34d22')), (.84, hexc('ffc13a55')), (1, hexc('ffc13a00'))], 0, 0, W, H, .5, .5)
         box(c, d, d, [(g, 'border')], shadows)
-        c.save(name, 0, 0, crop=False)
+        c.save(f'winfx{f}', 0, 0, crop=False)
     # Gemini sparkle (drawGeminiSparkle) at r = 1 -> 48 texture px; aura reaches 1.15 r.
     from PIL import ImageDraw
     R = 48; N = int(R * 2.4); o = N / 2

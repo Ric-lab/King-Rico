@@ -131,7 +131,7 @@ public sealed class RicoSlot : MonoBehaviour {
         t.SetPixels(px);t.Apply();return t;
     }
     // Sprite centered at (x, y) design pixels; clip is (left, top, right, bottom) and circle (x, y, radius), in design pixels.
-    void Draw(string key,float x,float y,float w,float h,Color? tint=null,Vector4? clip=null,float turn=0,bool flipX=false,bool flipY=false,Vector3? circle=null){
+    void Draw(string key,float x,float y,float w,float h,Color? tint=null,Vector4? clip=null,float turn=0,bool flipX=false,bool flipY=false,Vector3? circle=null,Vector2? filter=null){
         if(pool.Count==cursor){
             var obj=new GameObject("Layer "+cursor);
             obj.transform.SetParent(transform.parent);
@@ -154,6 +154,8 @@ public sealed class RicoSlot : MonoBehaviour {
         clipBlock.SetVector("_Clip",new Vector4(c.x,-c.w,c.z,-c.y));
         var o=circle??new Vector3(0,0,1e6f);
         clipBlock.SetVector("_Circle",new Vector4(o.x,-o.y,o.z,0));
+        var fl=filter??Vector2.one;
+        clipBlock.SetVector("_Filter",new Vector4(fl.x,fl.y,0,0));
         r.SetPropertyBlock(clipBlock);
     }
     // A baked piece at its web rectangle, optionally moved, faded and clipped.
@@ -431,8 +433,8 @@ public sealed class RicoSlot : MonoBehaviour {
         var look=PillLook;look.border=border;look.lipH=4*Sk;
         Plate(look,px,py,pw,ph,op);
         float ty=py+.5f*Sk;
-        Text(amount,px,ty+2.5f*Sk,font,Hex("6b3404",op));
-        Text(amount,px,ty,font,Hex(big?"fffbe0":"fff8c8",op));
+        // text-shadow 0 2.5px #6b3404; -webkit-text-stroke 1.4px painted under the fill (half shows).
+        Styled(amount,px,ty,font,Hex(big?"fffbe0":"fff8c8",op),Hex("6b3404",op),.7f*Sk,Hex("6b3404",op),2.5f*Sk);
     }
 
     public void Frame(float now){
@@ -512,8 +514,10 @@ public sealed class RicoSlot : MonoBehaviour {
                     // .park-win-fx: scale .96 -> 1, opacity .75 -> 1, between the two baked shadow keyframes.
                     var fx=spots["winfx0"];float fs=.96f+.04f*beat,fo=.75f+.25f*beat;
                     float hy=CellY0+CellH/2+RowPitch*row-(row==2?.25f:2);
-                    Draw("winfx0",x,hy,fx.width*fs,fx.height*fs,new Color(1,1,1,fo*(1-beat)));
-                    Draw("winfx1",x,hy,fx.width*fs,fx.height*fs,new Color(1,1,1,fo*beat));
+                    // Five baked frames of the shadow keyframes; the next frame fades in over the current one.
+                    int f0=Mathf.Min(3,Mathf.FloorToInt(beat*4));float ff=beat*4-f0;
+                    Draw("winfx"+f0,x,hy,fx.width*fs,fx.height*fs,new Color(1,1,1,fo));
+                    Draw("winfx"+(f0+1),x,hy,fx.width*fs,fx.height*fs,new Color(1,1,1,fo*ff));
                 }
                 var sp=spots["sym"+index];
                 float zoom=hit?1+.09f*beat:1;
@@ -528,7 +532,8 @@ public sealed class RicoSlot : MonoBehaviour {
                     Draw(hi+index,x+cx,y+cy,sw+BlurPadX*2,sh+BlurPadY*2,new Color(1,1,1,wt),window);
                     continue;
                 }
-                Draw("s"+index,x+cx,y+cy,sw,sh,Color.white,window);
+                // .park-reel-cell[data-dimmed] > [data-sym]: brightness(.64) saturate(.78) while the prize shows.
+                Draw("s"+index,x+cx,y+cy,sw,sh,Color.white,window,0,false,false,null,lit&&!hit?new Vector2(.64f,.78f):(Vector2?)null);
             }
         }
         // Paylines (data-payline 0..7) fade in over .4 s above the symbols.
