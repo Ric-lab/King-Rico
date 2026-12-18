@@ -1,11 +1,11 @@
 ## Unity V2 · ponto de retomada para Claude, Gemini e Codex
 
-- [Jogar a V2](https://king-rico-unity-lab-63.rixlab.chatgpt.site/) · [Guia de build e testes](../lab/README.md) · [Referência web congelada](https://github.com/Ric-lab/King-Rico/tree/bdad647/docs/unity).
+- [Jogar a V2](https://ric-lab.github.io/King-Rico/Unity/) · [Guia de build e testes](../lab/README.md) · [Referência web congelada](https://github.com/Ric-lab/King-Rico/tree/bdad647/docs/unity).
 - Branch de integração `lab/unity-preflight-01`. A entrega publicada corresponde a `aab172d`, com WebGL de `b5e3137` ([execução 50347877683](https://github.com/Ric-lab/King-Rico/actions/runs/50347877683)). Atualize a branch preservando o trabalho posterior. A prévia clássica e a produção seguem separadas.
 - O dono pediu botões modelados no Unity. Manter base, tampa e sinais em geometria 3D, sem exportar as teclas da página. O personagem, cenário e símbolos ainda usam arte 2D. A V2 está disponível para avaliação, sem aprovação visual registrada.
 - Validado em Chromium com toque emulado a 390×844 e 360×740. O + passou de 10 para 25, o giro respondeu e o − voltou a 10 depois do redimensionamento. Falta confirmar em celular físico. O carregador agora abre quando o Unity chama `ricoReady` no primeiro quadro desenhado com toque ativo (≈2,6 s no Chromium local), com limite de 6 s para builds antigos. Branch `claude/modest-ride-28qxim`, WebGL da [execução 50351404083](https://github.com/Ric-lab/King-Rico/actions/runs/50351404083). O CI do laboratório também roda em `claude/**` e `codex/**`.
 - Testes distintos. O editor conferiu 91 valores base. A ponte WebGL conferiu 25 mil rodadas locais contra o motor JS v9. Ainda falta apresentar dado, roleta e avião. Os efeitos financeiros já entram no resultado local. Ao animar, evite aplicar o mesmo crédito ou débito duas vezes. Menu, anúncios, Park e áudio completo seguem pendentes.
-- O laboratório não exige Unity instalado para testar a cópia versionada. A publicação do link público é separada do push e depende de acesso ao projeto Sites.
+- O laboratório não exige Unity instalado para testar a cópia versionada. O link público fica no GitHub Pages, em /Unity/, e se atualiza quando esta branch muda o Build ou o carregador (`unity-pages.yml` pede a republicação ao workflow da `preview`). O site do GPT foi aposentado.
 
 ## Histórico anterior · laboratório Godot encerrado
 

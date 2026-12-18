@@ -4,7 +4,7 @@ Branch de integração `lab/unity-preflight-01` no repositório Ric-lab/King-Ric
 
 ## Jogar e revisar sem conta ChatGPT
 
-[Demo pública](https://king-rico-unity-lab-63.rixlab.chatgpt.site/)
+[Demo pública no GitHub Pages](https://ric-lab.github.io/King-Rico/Unity/)
 
 Para Claude, Gemini e Codex reproduzirem o mesmo jogo a partir do GitHub, use a branch de integração acima e rode na raiz do repositório
 
@@ -27,7 +27,7 @@ Abra http://127.0.0.1:8080/ no navegador da mesma máquina. O WebGL da execuçã
 2. A cena em Assets/Rico.unity é gerada. Edite Assets/RicoSlot.cs para o jogo e Assets/Editor/RicoProbe.cs para montagem e testes. O script prepare.sh gera Resources a partir da arte do repositório. Use Linux com ImageMagick, librsvg2-bin e woff2. Preserve a fonte original.
 3. O push de mudanças no jogo ou nos assets na branch de integração executa o workflow unity-probe.yml. Ele gera idle, rolling, win e loss e testa o saldo com dois sorteios conhecidos. O marcador [web] na mensagem do último commit também pede o BuildPipeline WebGL. O filtro de caminhos do workflow não inclui lab/Enamel.shader isolado. Para recompilar só o shader ou repetir o build, crie ou atualize lab/rebuild com uma identificação da rodada e use [web] no commit. Agrupe ajustes antes de pedir WebGL. Alterações só em HTML podem reutilizar o último Build.
 4. Confira o SHA no Actions e baixe o artefato king-rico-unity em até cinco dias. Extraia o ZIP, rode `bash lab/preview.sh /caminho/extraido` e sirva o diretório retornado via HTTP. Verifique toque em +, giro, crédito e repetição. O HTML é só o carregador do Unity.
-5. Para atualizar a cópia jogável no GitHub, substitua lab/Build pelos quatro arquivos gerados do mesmo artefato. Confira que lab/king.webp acompanha o carregador. Registre a origem e teste antes do commit. O link público tem publicação separada via Sites, projeto appgprj_6b25167328a4819181200728204a788f. Para publicar copie index.html, round.js, king.webp e Build/ para dist/. O acesso público permite jogar. Editar o site exige permissão do titular. Nunca coloque credenciais ou dados pessoais na demo.
+5. Para atualizar a cópia jogável no GitHub, substitua lab/Build pelos quatro arquivos gerados do mesmo artefato. Confira que lab/king.webp acompanha o carregador. Registre a origem e teste antes do commit. O link público é https://ric-lab.github.io/King-Rico/Unity/, no mesmo Pages da prévia. O workflow da branch `preview` copia index.html, round.js, king.webp e Build/ desta branch para /Unity/. Um push em `lab/unity-preflight-01` que mude esses arquivos dispara `unity-pages.yml`, que pede a republicação. Qualquer assistente pode publicar assim; o site antigo do GPT foi aposentado. Nunca coloque credenciais ou dados pessoais na demo.
 
 ## Evidência
 

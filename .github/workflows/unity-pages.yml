@@ -1,0 +1,20 @@
+name: Unity no GitHub Pages
+# A prévia e o Unity dividem um único site Pages. Quem publica é sempre o workflow da
+# branch preview, que copia o Unity desta branch para /Unity/. Aqui só pedimos a republicação.
+on:
+  push:
+    branches: [lab/unity-preflight-01]
+    paths: ["lab/Build/**", "lab/index.html", "lab/round.js", "lab/king.webp"]
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  republish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/preview-pages.yml/dispatches" -f ref=preview
+          echo "Republicação pedida: https://ric-lab.github.io/King-Rico/Unity/" >> "$GITHUB_STEP_SUMMARY"
