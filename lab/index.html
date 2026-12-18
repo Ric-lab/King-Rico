@@ -11,10 +11,17 @@ img{width:50%}progress{accent-color:#ffb72e;width:50%}
 footer{position:absolute;bottom:0;width:100%;text-align:center;font-size:11px;letter-spacing:.08em;padding:4px;text-shadow:0 1px 3px #132a07;background:#19310e55;pointer-events:none}
 </style></head><body><main><canvas id="unity-canvas" width="390" height="844" tabindex="0" aria-label="King Rico. Toque no botão roxo para girar."></canvas>
 <section><img src="king.webp" alt="King Rico"><progress max="1" value="0"></progress><span>Preparando os rolos…</span></section>
-<footer>MOEDAS DE TESTE</footer></main>
+<footer>UNITY 3D · V2 · MOEDAS DE TESTE</footer></main>
 <script src="round.js"></script>
 <script src="Build/Web.loader.js"></script>
 <script>
 const canvas=document.querySelector('canvas'),cover=document.querySelector('section');
-createUnityInstance(canvas,{dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',productName:'King Rico Lab',companyName:'King Rico',productVersion:'1.0',matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(2,window.devicePixelRatio||1)},v=>document.querySelector('progress').value=v).then(game=>{window.rico=game;cover.remove();canvas.focus()}).catch(e=>{console.error(e);cover.innerHTML='<p>Erro ao carregar o Unity.</p><button onclick="location.reload()">Tentar novamente</button>'});
+createUnityInstance(canvas,{dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',productName:'King Rico Lab',companyName:'King Rico',productVersion:'2.0',matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(2,window.devicePixelRatio||1)},v=>document.querySelector('progress').value=v).then(game=>{// Wait for the scene and input loop after the WebAssembly runtime loads.
+ const start=performance.now();
+ let frames=0;
+ function reveal(now){
+   if(++frames<24 || now-start<3500){requestAnimationFrame(reveal);return}
+   window.rico=game;cover.remove();canvas.focus()
+ }
+ requestAnimationFrame(reveal)}).catch(e=>{console.error(e);cover.innerHTML='<p>Erro ao carregar o Unity.</p><button onclick="location.reload()">Tentar novamente</button>'});
 </script></body></html>
