@@ -25,7 +25,6 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Alpha: 1
     - _Border: 2
     - _Lip: 3
     - _MidStop: 0.5

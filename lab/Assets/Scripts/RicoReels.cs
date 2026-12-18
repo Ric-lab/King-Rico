@@ -1,9 +1,23 @@
 using UnityEngine;
+using UnityEngine.UI;
 using static RicoLayout;
 
 // The three reels: paper, symbols with motion blur, prize halos and paylines, the lilac velvet
 // that lifts on touch, spin and prize, the drum shade, the dividers and the gold bars.
+// Each cell slot (3 columns x 4 rows, the top one entering) has two halo frames and two symbol
+// images (the lower and upper blur levels), in the Window mask of the Slot prefab.
 public sealed class RicoReels : RicoPart {
+    [SerializeField] Image paper,barTop,barBot;
+    [SerializeField] Rect barTopSpot,barBotSpot;
+    [SerializeField] Image[] haloA=new Image[12],haloB=new Image[12],symA=new Image[12],symB=new Image[12];
+    // By symbol id: sharp art (s), blur 4 (n) and blur 8 (m) copies, and the symbol rectangle in its cell.
+    [SerializeField] Sprite[] sharp=new Sprite[16],soft=new Sprite[16],softer=new Sprite[16];
+    [SerializeField] Rect[] symbolSpots=new Rect[16];
+    [SerializeField] Sprite[] haloFrames=new Sprite[5];
+    [SerializeField] Vector2 haloSize;
+    [SerializeField] Image[] paylines=new Image[8];
+    [SerializeField] Image[] velvets=new Image[3];
+    [SerializeField] Material dim;
     float lightOn=-10;
 
     // A spin lifts the velvet from now on.
@@ -27,9 +41,7 @@ public sealed class RicoReels : RicoPart {
     public void Paint(float now,float elapsed,float age,bool prize,float viewW){
         bool rolling=game.Rolling;int lines=game.lines;
         int[] board=game.board,next=game.next,tape=RicoRules.Tape;
-        // Reels: paper, symbols, velvet shade with the light sweep, drum shade, rods, gold seals.
-        var window=new Vector4(-1000,ReelTop,1000,ReelBottom);
-        paint.Draw("solid",195,ReelTop+(ReelBottom-ReelTop)/2,Mathf.Max(394,viewW+4),ReelBottom-ReelTop,Hex("fff9ec"));
+        RicoUI.Place(paper,195,ReelTop+(ReelBottom-ReelTop)/2,Mathf.Max(394,viewW+4),ReelBottom-ReelTop);
         bool lit=!rolling&&age<1.87f&&lines!=0;
         // parkReelWin / fcBeat: .58 s ease-in-out between the 0% and 50% keyframes.
         float beatT=(age%.58f)/.58f,beatTri=beatT<.5f?beatT*2:2-beatT*2,beat=beatTri*beatTri*(3-2*beatTri);
@@ -42,62 +54,65 @@ public sealed class RicoReels : RicoPart {
             float blur=Mathf.Round(Mathf.Min(9,Mathf.Max(0,(speed-.25f)*2.55f))*2)/2;
             int whole=Mathf.FloorToInt(p);
             for(int row=-1;row<3;row++){
+                int slot=col*4+row+1;
+                Image ha=haloA[slot],hb=haloB[slot],a=symA[slot],b=symB[slot];
                 int offset=row-whole;
                 int index=offset>=0?board[offset*3+col]:offset>=-count&&offset<3-count?next[(offset+count)*3+col]:tape[(-offset+col*3)%tape.Length];
                 float y=CellY0+CellH/2+RowPitch*(row+p-whole);
-                if(y+CellH/2<ReelTop||y-CellH/2>ReelBottom)continue;
-                bool hit=lit&&row>=0&&(lines&(1<<(row*3+col)))!=0;
+                bool visible=!(y+CellH/2<ReelTop||y-CellH/2>ReelBottom);
+                bool hit=visible&&lit&&row>=0&&(lines&(1<<(row*3+col)))!=0;
+                RicoUI.Show(ha,hit);RicoUI.Show(hb,hit);RicoUI.Show(a,visible);RicoUI.Show(b,visible&&blur>0);
+                if(!visible)continue;
                 if(hit){
                     // .park-win-fx: scale .96 -> 1, opacity .75 -> 1, between the two baked shadow keyframes.
-                    var fx=paint.Spot("winfx0");float fs=.96f+.04f*beat,fo=.75f+.25f*beat;
+                    float fs=.96f+.04f*beat,fo=.75f+.25f*beat;
                     float hy=CellY0+CellH/2+RowPitch*row-(row==2?.25f:2);
                     // Five baked frames of the shadow keyframes; the next frame fades in over the current one.
                     int f0=Mathf.Min(3,Mathf.FloorToInt(beat*4));float ff=beat*4-f0;
-                    paint.Draw("winfx"+f0,x,hy,fx.width*fs,fx.height*fs,new Color(1,1,1,fo));
-                    paint.Draw("winfx"+(f0+1),x,hy,fx.width*fs,fx.height*fs,new Color(1,1,1,fo*ff));
+                    ha.sprite=haloFrames[f0];hb.sprite=haloFrames[f0+1];
+                    RicoUI.Place(ha,x,hy,haloSize.x*fs,haloSize.y*fs);ha.color=new Color(1,1,1,fo);
+                    RicoUI.Place(hb,x,hy,haloSize.x*fs,haloSize.y*fs);hb.color=new Color(1,1,1,fo*ff);
                 }
-                var sp=paint.Spot("sym"+index);
+                var sp=symbolSpots[index];
                 float zoom=hit?1+.09f*beat:1;
                 float cx=(sp.x+sp.width/2-CellW/2)*zoom,cy=(sp.y+sp.height/2-CellH/2)*zoom;
                 float sw=sp.width*zoom,sh=sp.height*zoom;
                 if(blur>0){
                     // Baked copies at blur 4 (n) and 8 (m): the lower level opaque, the next one faded in.
-                    string lo=blur<4?"s":"n",hi=blur<4?"n":"m";
-                    float wt=blur<4?blur/4:Mathf.Min(1,(blur-4)/4);
-                    float pw=lo=="s"?0:BlurPadX*2,ph=lo=="s"?0:BlurPadY*2;
-                    paint.Draw(lo+index,x+cx,y+cy,sw+pw,sh+ph,Color.white,window);
-                    paint.Draw(hi+index,x+cx,y+cy,sw+BlurPadX*2,sh+BlurPadY*2,new Color(1,1,1,wt),window);
+                    bool low=blur<4;
+                    float wt=low?blur/4:Mathf.Min(1,(blur-4)/4);
+                    float pw=low?0:BlurPadX*2,ph=low?0:BlurPadY*2;
+                    a.sprite=low?sharp[index]:soft[index];b.sprite=low?soft[index]:softer[index];
+                    RicoUI.Place(a,x+cx,y+cy,sw+pw,sh+ph);a.color=Color.white;Material(a,null);
+                    RicoUI.Place(b,x+cx,y+cy,sw+BlurPadX*2,sh+BlurPadY*2);b.color=new Color(1,1,1,wt);
                     continue;
                 }
                 // .park-reel-cell[data-dimmed] > [data-sym]: brightness(.64) saturate(.78) while the prize shows.
-                paint.Draw("s"+index,x+cx,y+cy,sw,sh,Color.white,window,0,false,false,null,lit&&!hit?new Vector2(.64f,.78f):(Vector2?)null);
+                a.sprite=sharp[index];RicoUI.Place(a,x+cx,y+cy,sw,sh);a.color=Color.white;
+                Material(a,lit&&!hit?dim:null);
             }
         }
         // Paylines (data-payline 0..7) fade in over .4 s above the symbols.
-        if(lit){
-            var path=RicoRules.Paths;
-            float la=1-Mathf.Pow(1-Mathf.Clamp01(age/.4f),2);
-            for(int i=0;i<8;i++){
-                int k=board[path[i,0]];
-                if(k!=board[path[i,1]]||k!=board[path[i,2]]||(lines&(1<<path[i,0]))==0)continue;
-                string key=i<3?"line_h":i<5?"line_d":"line_v";var ls=paint.Spot(key);
-                float lx=i<3||i==3||i==4?194.9f:LineX[i-5],ly=i<3?LineY[i]:i<5?373.98f:374.23f;
-                paint.Draw(key,lx,ly,ls.width,ls.height,new Color(1,1,1,la),null,i<3?0:i==3?44.05f:i==4?-44.05f:90);
-            }
+        float la=1-Mathf.Pow(1-Mathf.Clamp01(age/.4f),2);
+        var path=RicoRules.Paths;
+        for(int i=0;i<8;i++){
+            int k=board[path[i,0]];
+            bool on=lit&&k==board[path[i,1]]&&k==board[path[i,2]]&&(lines&(1<<path[i,0]))!=0;
+            RicoUI.Show(paylines[i],on);
+            if(on)paylines[i].color=new Color(1,1,1,la);
         }
         // Light mask: idle reels sit under lilac velvet; touch, spin and prizes sweep it off upward in 0.2 s.
-        bool on=rolling||prize||game.HudHeld==1;
-        if(!on)lightOn=-10;else if(lightOn<0)lightOn=now;
-        float light=on?1-Mathf.Pow(1-Mathf.Clamp01((now-lightOn)/.2f),3):0;
-        if(light<1)for(int col=0;col<3;col++){
+        bool lifted=rolling||prize||game.HudHeld==1;
+        if(!lifted)lightOn=-10;else if(lightOn<0)lightOn=now;
+        float light=lifted?1-Mathf.Pow(1-Mathf.Clamp01((now-lightOn)/.2f),3):0;
+        for(int col=0;col<3;col++){
+            RicoUI.Show(velvets[col],light<1);
             float left=-4.05f+col*ColPitch;
-            paint.Draw("velvet",left+132.69f/2,ReelTop-2*383.84f*light+383.84f*1.5f,132.69f,383.84f*3,null,window);
+            if(light<1)RicoUI.Place(velvets[col],left+132.69f/2,ReelTop-2*383.84f*light+383.84f*1.5f,132.69f,383.84f*3);
         }
-        paint.Put("reel_shade");
-        foreach(float dx in new[]{128.65f,261.35f})paint.Draw("divider",dx,ReelTop+383.84f/2,5.1f,383.84f);
-        var bt=paint.Spot("bar_top");var bb=paint.Spot("bar_bot");
-        float barW=Mathf.Max(bt.width,viewW+8);
-        paint.Draw("bar_top",195,bt.y+bt.height/2,barW,bt.height);
-        paint.Draw("bar_bot",195,bb.y+bb.height/2,barW,bb.height);
+        float barW=Mathf.Max(barTopSpot.width,viewW+8);
+        RicoUI.Place(barTop,195,barTopSpot.y+barTopSpot.height/2,barW,barTopSpot.height);
+        RicoUI.Place(barBot,195,barBotSpot.y+barBotSpot.height/2,barW,barBotSpot.height);
     }
+    static void Material(Image img,Material m){if(img.material!=(m??img.defaultMaterial))img.material=m;}
 }

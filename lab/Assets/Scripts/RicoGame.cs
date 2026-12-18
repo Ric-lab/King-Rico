@@ -1,17 +1,15 @@
 using UnityEngine;
 
 // King Rico V2 in Unity, laid out exactly as the web preview V-23 at 390 x 844 design pixels.
-// This component owns the round (bet, balance, spin, payout) and the input, and paints each frame
-// through its parts in the web stacking order: sky, HUD top, reels, keys, prize effects.
-// Lives on the camera of Scenes/Main.unity; the parts are its children.
+// This component sits on the root of the Slot prefab (the 390 x 844 stage inside the canvas).
+// It owns the round (bet, balance, spin, payout) and the keys, and animates the parts each frame
+// in the web stacking order: sky, HUD top, reels, keys, prize effects.
 public sealed class RicoGame : MonoBehaviour {
-    [SerializeField] RicoArt art;
     [SerializeField] RicoSky sky;
     [SerializeField] RicoHud hud;
     [SerializeField] RicoReels reels;
     [SerializeField] RicoWinFx winFx;
 
-    internal RicoPainter Painter{get;private set;}
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
     internal readonly int[] next=new int[9];
@@ -21,13 +19,12 @@ public sealed class RicoGame : MonoBehaviour {
     int[] receipt;
     int stops,shown;
     float last=-1;
-    Camera cam;
     AudioSource audioOut;
     AudioClip[] tones;
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>art&&sky&&hud&&reels&&winFx;
+    public bool Wired=>sky&&hud&&reels&&winFx;
     public int Credits=>coins;
     public string Cameo=>sky.Cameo;
     public float CameoAge=>sky.CameoAge;
@@ -38,7 +35,7 @@ public sealed class RicoGame : MonoBehaviour {
     static extern void RicoReady();
 
     void Start(){
-        Setup(GetComponent<Camera>());
+        Setup();
         audioOut=gameObject.AddComponent<AudioSource>();
         tones=new AudioClip[5];
         for(int i=0;i<5;i++){
@@ -52,27 +49,21 @@ public sealed class RicoGame : MonoBehaviour {
             tones[i].SetData(samples,0);
         }
     }
-    public void Setup(Camera camera){
-        cam=camera;
-        Painter=new RicoPainter(art,new GameObject("Layers").transform);
+    public void Setup(){
         sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);
     }
     internal void Tone(int n){if(audioOut)audioOut.PlayOneShot(tones[n]);}
 
-    // ---- input ----
-    static bool Inside(float x,float y,float l,float t,float w,float h)=>x>=l&&x<=l+w&&y>=t&&y<=t+h;
-    // A touch at (x, y) design pixels.
-    public void Tap(float x,float y,float now){
+    // ---- keys (RicoKey forwards the touches): 0 speed gear, 1 SPIN, 2 minus, 3 plus ----
+    public void KeyDown(int key,float now){
         if(Rolling||now-finished<.32f)return;
-        if((x-355)*(x-355)+(y-45.2f)*(y-45.2f)<26*26){turbo=!turbo;Tone(2);return;}
-        bool minus=Inside(x,y,12.25f,631.1f,77.4f,93.4f),plus=Inside(x,y,300.35f,631.1f,77.4f,93.4f);
-        if(minus||plus){
+        if(key==0){turbo=!turbo;Tone(2);return;}
+        if(key==2||key==3){
             if(free)return;
-            hud.Press(minus?2:3,now);
-            stake=Mathf.Clamp(stake+(minus?-1:1),0,RicoRules.Stakes.Length-1);
+            hud.Press(key,now);
+            stake=Mathf.Clamp(stake+(key==2?-1:1),0,RicoRules.Stakes.Length-1);
             Tone(1);return;
         }
-        if(!Inside(x,y,RicoLayout.SpinX,601.43f,238.22f,147))return;
         if(!free&&coins<RicoRules.Stakes[stake])return;
         hud.Press(1,now);
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -85,6 +76,7 @@ public sealed class RicoGame : MonoBehaviour {
         Spin(grid,now);
 #endif
     }
+    public void KeyUp(float now)=>hud.Release(now);
     // Starts a spin that stops on `target` (9 cells; the v9 receipt carries the settlement after them).
     public void Spin(int[] target,float now){
         if(Rolling)return;
@@ -102,10 +94,6 @@ public sealed class RicoGame : MonoBehaviour {
         coins+=win;if(win>0)Tone(4);
     }
     void Update(){
-        if(Input.GetMouseButtonDown(0)){
-            var p=cam.ScreenToWorldPoint(Input.mousePosition);
-            Tap(p.x,-p.y,Time.time);
-        }
         Frame(Time.time);
 #if UNITY_WEBGL && !UNITY_EDITOR
         // The second update follows the first rendered frame with input already polled.
@@ -114,12 +102,11 @@ public sealed class RicoGame : MonoBehaviour {
     }
 
     public void Frame(float now){
-        Painter.Begin();
         float dt=last<0?0:Mathf.Clamp(now-last,0,.08f);last=now;
-        // Show at least the 390 design width; extra room goes to the sides or above and below.
-        cam.orthographicSize=Mathf.Max(RicoLayout.Height/2,RicoLayout.Width/2f/cam.aspect);
-        float viewW=cam.orthographicSize*cam.aspect*2,viewH=cam.orthographicSize*2;
-        hud.ReleaseIfUp(now);
+        // The canvas scaler (Expand) shows at least the 390 x 844 stage; the extra room goes to the
+        // sides or above and below, where the garden, sky band, paper and bars extend.
+        var view=((RectTransform)transform.parent).rect;
+        float viewW=view.width,viewH=view.height;
         float elapsed=now-started;
         float first=fast?1.19f:1.81f;
         while(Rolling&&stops<3&&elapsed>=first+stops*.305f)Tone(++stops);
@@ -134,6 +121,5 @@ public sealed class RicoGame : MonoBehaviour {
         reels.Paint(now,elapsed,age,prize,viewW);
         hud.PaintKeys(now);
         winFx.Paint(now,age,dt);
-        Painter.End();
     }
 }

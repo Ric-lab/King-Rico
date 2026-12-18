@@ -1,8 +1,8 @@
 using UnityEngine;
 
-// A piece of the screen painted by RicoGame each frame, in the order the game calls it.
+// A part of the slot screen animated by RicoGame each frame, in the order the game calls it.
+// Its elements are objects of the Slot prefab, referenced in the inspector.
 public abstract class RicoPart : MonoBehaviour {
     protected RicoGame game;
-    protected RicoPainter paint=>game.Painter;
-    public void Bind(RicoGame owner){game=owner;}
+    public virtual void Bind(RicoGame owner){game=owner;}
 }
