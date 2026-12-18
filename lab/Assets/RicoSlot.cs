@@ -112,7 +112,7 @@ public sealed class RicoSlot : MonoBehaviour {
         t.color=color;t.characterSize=size*emScale;
         t.transform.position=new Vector3(x,-y-size*inkLift,-195);
     }
-    float Width(string str,float size){
+    float TextWidth(string str,float size){
         font.RequestCharactersInTexture(str,FontPx);float w=0;
         foreach(char c in str)if(font.GetCharacterInfo(c,out var info,FontPx))w+=info.advance;
         return w*size/FontPx;
@@ -231,7 +231,7 @@ public sealed class RicoSlot : MonoBehaviour {
         float left=195-halfWidth,right=195+halfWidth;
         // HUD as in the web preview: wallet plate grows with the value; the gear toggles speed.
         string wallet=Money(coins,false);
-        float walletSize=23.75f*ui,plateW=Mathf.Max(140*ui,Width(wallet,walletSize)+62*ui);
+        float walletSize=23.75f*ui,plateW=Mathf.Max(140*ui,TextWidth(wallet,walletSize)+62*ui);
         Plate(BalanceLook,left+7*ui+plateW/2,43.5f,plateW,35*ui);
         Draw("coin",left+28*ui,45,40*ui,40*ui);
         Text(wallet,left+50*ui+(plateW-62*ui)/2+6*ui,44,walletSize,Hex("662c2c"));
@@ -293,7 +293,7 @@ public sealed class RicoSlot : MonoBehaviour {
             float px=195+(cell%3-1)*colWidth,py=247+128*(cell/3);
             string amount="+"+Money(win,true);
             float pop=Mathf.Min(1,age*6)*(1+.08f*Mathf.Max(0,1-age*4));
-            Plate(PillLook,px,py,(Width(amount,32)+40)*pop,42*pop);
+            Plate(PillLook,px,py,(TextWidth(amount,32)+40)*pop,42*pop);
             Styled(amount,px,py+.5f,32*pop,Hex("fff8c8"),Hex("6b3404"),1.4f*pop,Hex("6b3404"),2.5f*pop);
         }
         float pulse=Rolling?Mathf.Max(0,1-elapsed*2):0;
