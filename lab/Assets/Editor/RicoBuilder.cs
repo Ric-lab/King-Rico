@@ -1,111 +1,397 @@
 using System.Collections.Generic;
 using System.IO;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TextCore.LowLevel;
+using UnityEngine.UI;
+using static RicoLayout;
 
-// Builds the committed assets that wire the game: Data/RicoArt.asset (every texture in Art/ with
-// its web rectangle from Art/bake.txt, the font and the materials) and Scenes/Main.unity.
-// Run it after Tools/bake-art.sh changes the art, from the menu or in batch mode:
+// Builds the committed UI of King Rico: Prefabs/Slot.prefab (the 390 x 844 stage with every image,
+// text and touch area of the web preview V-23, in its stacking order) and Scenes/Main.unity
+// (camera, EventSystem, a canvas scaled from 390 x 844 with Expand, and the Slot).
+// It also prepares TextMesh Pro, the Baloo 2 SDF font, the UI materials and two shape sprites.
+// Static pieces are placed here from Art/bake.txt; the components move the animated ones.
+// Run it after Tools/bake-art.sh or a layout change, from the menu or in batch mode:
 //   Unity -batchmode -quit -projectPath lab -executeMethod RicoBuilder.All
 public static class RicoBuilder {
-    public const string ArtDir="Assets/Art",ArtPath="Assets/Data/RicoArt.asset",ScenePath="Assets/Scenes/Main.unity";
-    const string FontPath="Assets/Fonts/Baloo.ttf",SpriteMat="Assets/Materials/RicoSprite.mat",PlateMat="Assets/Materials/RicoPlate.mat";
+    public const string ScenePath="Assets/Scenes/Main.unity",SlotPath="Assets/Prefabs/Slot.prefab";
+    const string Art="Assets/Art/",FontPath="Assets/Fonts/Baloo.ttf",SdfPath="Assets/Fonts/Baloo SDF.asset";
+    const string DimMat="Assets/Materials/RicoDim.mat",PlateMat="Assets/Materials/RicoPlate.mat",RingMat="Assets/Materials/RicoRing.mat";
+    // Every character the texts show (wallet, prize, counters, x2): the font atlas is static.
+    const string Glyphs="0123456789.,+-/x";
 
-    [MenuItem("King Rico/Rebuild art and scene")]
-    public static void All(){BuildArt();BuildScene();Debug.Log("RICO_BUILT "+ArtPath+" "+ScenePath);}
+    static Dictionary<string,Rect> spots;
+    static TMP_FontAsset font;
+    static RectTransform stage;
 
-    // The pieces Art/ and Art/bake.txt describe, sorted by key: textures and web rectangles.
-    static List<RicoArt.Piece> Expected(){
-        var spots=new Dictionary<string,Rect>();
-        foreach(var line in File.ReadAllLines(ArtDir+"/bake.txt")){
+    [MenuItem("King Rico/Rebuild UI and scene")]
+    public static void All(){
+        Prepare();
+        BuildSlot();
+        BuildScene();
+        Debug.Log("RICO_BUILT "+SlotPath+" "+ScenePath);
+    }
+
+    // ---------- assets ----------
+    static void Prepare(){
+        // TMP Essential Resources are committed (imported once with Unity -importPackage, see lab/README.md).
+        if(!AssetDatabase.LoadAssetAtPath<TMP_Settings>("Assets/TextMesh Pro/Resources/TMP Settings.asset"))
+            throw new System.Exception("Missing TMP Essential Resources: import them (lab/README.md)");
+        Folder("Assets/Art/Shapes");Folder("Assets/Materials");Folder("Assets/Prefabs");
+        Shape("dot",64);
+        Shape("disc",256);
+        spots=new Dictionary<string,Rect>();
+        foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
             spots[f[0]]=new Rect(P(f[1]),P(f[2]),P(f[3]),P(f[4]));
         }
-        var files=new List<string>(Directory.GetFiles(ArtDir,"*.png"));
-        files.Sort(System.StringComparer.Ordinal);
-        var pieces=new List<RicoArt.Piece>();
-        foreach(var file in files){
-            string key=Path.GetFileNameWithoutExtension(file);
-            var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(ArtDir+"/"+key+".png");
-            if(!tex)throw new System.Exception("Cannot load "+file);
-            bool placed=spots.TryGetValue(key,out var r);
-            pieces.Add(new RicoArt.Piece{key=key,texture=tex,placed=placed,spot=placed?r:default});
-            spots.Remove(key);
+        font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(SdfPath);
+        if(!font){
+            var ttf=AssetDatabase.LoadAssetAtPath<Font>(FontPath);
+            if(!ttf)throw new System.Exception("Missing "+FontPath);
+            font=TMP_FontAsset.CreateFontAsset(ttf,90,9,GlyphRenderMode.SDFAA,512,512,AtlasPopulationMode.Dynamic,false);
+            font.name="Baloo SDF";
+            AssetDatabase.CreateAsset(font,SdfPath);
+            font.material.name="Baloo SDF Material";font.atlasTexture.name="Baloo SDF Atlas";
+            AssetDatabase.AddObjectToAsset(font.material,font);
+            AssetDatabase.AddObjectToAsset(font.atlasTexture,font);
+            if(!font.TryAddCharacters(Glyphs,out string missing))throw new System.Exception("Baloo lacks "+missing);
+            font.atlasPopulationMode=AtlasPopulationMode.Static;
+            EditorUtility.SetDirty(font);
+            AssetDatabase.SaveAssets();
         }
-        // Rectangles without a texture of their own (sym*: geometry of the s/n/m symbol copies).
-        foreach(var kv in spots)pieces.Add(new RicoArt.Piece{key=kv.Key,placed=true,spot=kv.Value});
-        pieces.Sort((x,y)=>string.CompareOrdinal(x.key,y.key));
-        return pieces;
+        Mat(DimMat,"Rico/UIFilter").SetVector("_Filter",new Vector4(.64f,.78f,0,0));
+        Mat(PlateMat,"Rico/UIPlate");
+        Mat(RingMat,"Rico/UIRing");
+        AssetDatabase.SaveAssets();
     }
     static float P(string s)=>float.Parse(s,System.Globalization.CultureInfo.InvariantCulture);
-
+    static void Folder(string path){
+        if(AssetDatabase.IsValidFolder(path))return;
+        int cut=path.LastIndexOf('/');AssetDatabase.CreateFolder(path.Substring(0,cut),path.Substring(cut+1));
+    }
+    // A white antialiased circle filling a size x size sprite: `dot` for round specks, `disc` for circle masks.
+    static void Shape(string name,int size){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        var t=new Texture2D(size,size,TextureFormat.RGBA32,false);
+        var px=new Color32[size*size];float c=(size-1)/2f,r=size/2f-.5f;
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            float d=Mathf.Sqrt((x-c)*(x-c)+(y-c)*(y-c));
+            px[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(r-d+.5f)*255));
+        }
+        t.SetPixels32(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
     static Material Mat(string path,string shader){
-        var m=AssetDatabase.LoadAssetAtPath<Material>(path);
         var s=Shader.Find(shader);
         if(!s)throw new System.Exception("Missing shader "+shader);
+        var m=AssetDatabase.LoadAssetAtPath<Material>(path);
         if(!m){m=new Material(s);AssetDatabase.CreateAsset(m,path);}
-        else if(m.shader!=s){m.shader=s;EditorUtility.SetDirty(m);}
+        else if(m.shader!=s)m.shader=s;
+        EditorUtility.SetDirty(m);
         return m;
     }
+    static Material LoadMat(string path)=>AssetDatabase.LoadAssetAtPath<Material>(path);
+    static Sprite S(string key)=>AssetDatabase.LoadAssetAtPath<Sprite>(Art+key+".png")??AssetDatabase.LoadAssetAtPath<Sprite>(Art+"Shapes/"+key+".png");
+    static Sprite Need(string key){var s=S(key);if(!s)throw new System.Exception("Missing sprite "+key);return s;}
+    static Rect Spot(string key){if(!spots.TryGetValue(key,out var r))throw new System.Exception("Missing spot "+key);return r;}
 
-    public static RicoArt BuildArt(){
-        var art=AssetDatabase.LoadAssetAtPath<RicoArt>(ArtPath);
-        if(!art){art=ScriptableObject.CreateInstance<RicoArt>();AssetDatabase.CreateAsset(art,ArtPath);}
-        art.font=AssetDatabase.LoadAssetAtPath<Font>(FontPath);
-        if(!art.font)throw new System.Exception("Missing "+FontPath);
-        art.sprite=Mat(SpriteMat,"Rico/Sprite");
-        art.plate=Mat(PlateMat,"Rico/Plate");
-        art.pieces=Expected().ToArray();
-        EditorUtility.SetDirty(art);
-        AssetDatabase.SaveAssets();
-        return art;
+    // ---------- hierarchy (RicoUI: containers pivot at their top-left, elements at their center) ----------
+    static RectTransform Group(Transform parent,string name,float x=0,float y=0,float w=Width,float h=Height,bool clip=false){
+        var go=new GameObject(name,typeof(RectTransform));
+        var rt=(RectTransform)go.transform;rt.SetParent(parent,false);
+        rt.anchorMin=rt.anchorMax=rt.pivot=new Vector2(0,1);
+        RicoUI.Frame(rt,x,y,w,h);
+        if(clip)go.AddComponent<RectMask2D>();
+        return rt;
+    }
+    // A hidden disc stencil for the CSS clip-path circle and ellipse reveals.
+    static RectTransform CircleMask(Transform parent,string name){
+        var rt=Group(parent,name,0,0,10,10);
+        var img=rt.gameObject.AddComponent<Image>();img.sprite=Need("disc");img.raycastTarget=false;
+        rt.gameObject.AddComponent<Mask>().showMaskGraphic=false;
+        return rt;
+    }
+    static Image Img(Transform parent,string name,Sprite sprite,float x,float y,float w,float h,float turn=0,bool flipX=false){
+        var go=new GameObject(name,typeof(RectTransform));
+        var rt=(RectTransform)go.transform;rt.SetParent(parent,false);
+        rt.anchorMin=rt.anchorMax=new Vector2(0,1);rt.pivot=new Vector2(.5f,.5f);
+        var img=go.AddComponent<Image>();img.sprite=sprite;img.raycastTarget=false;
+        RicoUI.Place(img,x,y,w,h,turn,flipX);
+        return img;
+    }
+    // A baked piece at its web rectangle.
+    static Image Put(Transform parent,string key,string name){
+        var r=Spot(key);return Img(parent,name,Need(key),r.x+r.width/2,r.y+r.height/2,r.width,r.height);
+    }
+    static Image Pool(Transform parent,string name,Sprite sprite){var img=Img(parent,name,sprite,0,0,10,10);img.enabled=false;return img;}
+    static Image[] Pool(Transform parent,string name,int n,Sprite sprite){
+        var list=new Image[n];for(int i=0;i<n;i++)list[i]=Pool(parent,name+" "+i,sprite);return list;
+    }
+    static Image Filled(Image img,Image.FillMethod method){img.type=Image.Type.Filled;img.fillMethod=method;img.fillOrigin=0;img.fillAmount=1;return img;}
+    static TMP_Text Text(Transform parent,string name,string text,float x,float y,float size,Color color,float w,float h){
+        var go=new GameObject(name,typeof(RectTransform));
+        var rt=(RectTransform)go.transform;rt.SetParent(parent,false);
+        rt.anchorMin=rt.anchorMax=new Vector2(0,1);rt.pivot=new Vector2(.5f,.5f);
+        var t=go.AddComponent<TextMeshProUGUI>();
+        t.font=font;t.fontSize=size;t.color=color;t.text=text;t.raycastTarget=false;
+        t.alignment=TextAlignmentOptions.Center;t.textWrappingMode=TextWrappingModes.NoWrap;t.overflowMode=TextOverflowModes.Overflow;
+        // Baloo 2 digits sit .0265 em below the middle of the CSS line box.
+        RicoUI.Place(rt,x,y+.0265f*size,w,h);
+        return t;
+    }
+    // An invisible raycast target that forwards touches to RicoGame.KeyDown/KeyUp.
+    static void Touch(Transform parent,string name,RicoGame game,int key,float x,float y,float w,float h){
+        var img=Img(parent,name,null,x+w/2,y+h/2,w,h);
+        img.color=Color.clear;img.raycastTarget=true;
+        var so=new SerializedObject(img.gameObject.AddComponent<RicoKey>());
+        so.FindProperty("game").objectReferenceValue=game;so.FindProperty("key").intValue=key;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    // Why the committed RicoArt no longer matches Art/, or null when it does.
-    public static string Stale(){
-        var art=AssetDatabase.LoadAssetAtPath<RicoArt>(ArtPath);
-        if(!art)return "missing "+ArtPath;
-        if(!art.font||!art.sprite||!art.plate)return "missing font or material";
-        var want=Expected();
-        if(want.Count!=art.pieces.Length)return want.Count+" textures, asset has "+art.pieces.Length;
-        for(int i=0;i<want.Count;i++){
-            var a=art.pieces[i];var b=want[i];
-            if(a.key!=b.key||a.texture!=b.texture||a.placed!=b.placed||a.spot!=b.spot)return "piece "+b.key;
+    // Serialized references of a component, set by field name.
+    sealed class Wire {
+        readonly SerializedObject so;
+        public Wire(Object target){so=new SerializedObject(target);}
+        SerializedProperty F(string name){var p=so.FindProperty(name);if(p==null)throw new System.Exception("No field "+name+" on "+so.targetObject.GetType().Name);return p;}
+        public Wire Set(string name,Object value){F(name).objectReferenceValue=value;return this;}
+        public Wire Set(string name,Rect value){F(name).rectValue=value;return this;}
+        public Wire Set(string name,Vector2 value){F(name).vector2Value=value;return this;}
+        public Wire Set<T>(string name,IList<T> values) where T:Object{
+            var p=F(name);p.arraySize=values.Count;
+            for(int i=0;i<values.Count;i++)p.GetArrayElementAtIndex(i).objectReferenceValue=values[i];
+            return this;
         }
-        return null;
+        public Wire Set(string name,IList<Rect> values){
+            var p=F(name);p.arraySize=values.Count;
+            for(int i=0;i<values.Count;i++)p.GetArrayElementAtIndex(i).rectValue=values[i];
+            return this;
+        }
+        public void Apply()=>so.ApplyModifiedPropertiesWithoutUndo();
     }
 
-    public static void BuildScene(){
+    // ---------- Slot prefab ----------
+    static void BuildSlot(){
+        var root=new GameObject("Slot",typeof(RectTransform));
+        stage=(RectTransform)root.transform;
+        stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,.5f);stage.sizeDelta=new Vector2(Width,Height);
+        var game=root.AddComponent<RicoGame>();
+        var hud=root.AddComponent<RicoHud>();
+        var sky=BuildSky();
+        BuildTop(hud);
+        var reels=BuildReels();
+        BuildKeys(hud,game);
+        var fx=BuildWinFx();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Apply();
+        if(!game.Wired)throw new System.Exception("Slot: RicoGame references not set");
+        PrefabUtility.SaveAsPrefabAsset(root,SlotPath);
+        Object.DestroyImmediate(root);
+    }
+
+    static RicoSky BuildSky(){
+        var g=Group(stage,"Sky");var sky=g.gameObject.AddComponent<RicoSky>();
+        var garden=Img(g,"Garden",Need("garden"),195,422,475,844);
+        var sg=Spot("sky_grad");
+        var band=Img(g,"Sky Band",Need("sky_grad"),195,sg.y+sg.height/2,sg.width,sg.height);
+        Img(g,"Horizon",Need("sky"),195,37.65f,520,292.7f);
+        // The sky canvas: 453 x 260 stage units shown at Sk from (Sx, Sy), clipped to its rectangle.
+        float cw=453*Sk,ch=260*Sk;
+        var living=Group(g,"Living",Sx,Sy,cw,ch,true);
+        var back=Pool(living,"Back Cloud",12,Need("cloud0"));
+        var puffs=Pool(living,"Puff",32,Need("dot"));
+        var visitor=Pool(living,"Visitor",Need("plane"));
+        var front=Pool(living,"Front Cloud",12,Need("cloud0"));
+        var motes=Pool(living,"Mote",8,Need("dot"));
+        Img(g,"Park",Need("skyline"),195,37.65f,520,292.7f);
+        Shrubs(Group(g,"Shrubs",Sx,Sy,cw,ch,true));
+        // Forest cameos, clipped to the forest band (206 stage units); the front shrubs cover their feet.
+        var cameo=Group(g,"Cameo",Sx,Sy,cw,206*Sk,true);
+        var shadow=Pool(cameo,"Shadow",Need("dot"));
+        var parts=new Image[3];for(int i=0;i<3;i++)parts[i]=Img(cameo,"Part "+i,Need("tony_leg0"),0,0,10,10);
+        var leavesMask=CircleMask(cameo,"Leaves Mask");
+        var leaves=Img(leavesMask,"Leaves",Need("skyline"),0,0,10,10);
+        leavesMask.gameObject.SetActive(false);cameo.gameObject.SetActive(false);
+        var shrubsFront=Group(g,"Shrubs Front",Sx,Sy,cw,ch,true);
+        Shrubs(shrubsFront);shrubsFront.gameObject.SetActive(false);
+        new Wire(sky).Set("garden",garden).Set("skyGrad",band).Set("skyGradSpot",sg)
+            .Set("backClouds",back).Set("frontClouds",front).Set("puffImages",puffs).Set("moteImages",motes).Set("visitorImage",visitor)
+            .Set("clouds",new[]{Need("cloud0"),Need("cloud1")}).Set("plane",Need("plane")).Set("ufo",Need("ufo")).Set("rocket",Need("rocket"))
+            .Set("shrubsFront",shrubsFront.gameObject).Set("cameo",cameo.gameObject).Set("cameoShadow",shadow).Set("leaves",leaves)
+            .Set("cameoParts",parts).Set("leavesMask",leavesMask)
+            .Set("tony",new[]{Need("tony_leg0"),Need("tony_leg1"),Need("tony_body")})
+            .Set("ray",new[]{Need("ray_leg0"),Need("ray_leg1"),Need("ray_body")})
+            .Set("tucker",new[]{Need("tucker_lw"),Need("tucker_rw"),Need("tucker_body")}).Apply();
+        return sky;
+    }
+    // The three park shrubs standing on the forest floor (y 206 of the sky canvas).
+    static void Shrubs(Transform g){
+        float h=82*94f/256;var s=Need("shrub");
+        Img(g,"Shrub 0",s,Sx+(-15+31)*Sk,Sy+(206-h*.72f/2)*Sk,62*Sk,h*.72f*Sk);
+        Img(g,"Shrub 1",s,Sx+(35+41)*Sk,Sy+(206-h/2)*Sk,82*Sk,h*Sk);
+        Img(g,"Shrub 2",s,Sx+(411-41)*Sk,Sy+(206-h/2)*Sk,82*Sk,h*Sk,0,true);
+    }
+
+    static void BuildTop(RicoHud hud){
+        var g=Group(stage,"Top");
+        var king=Img(g,"King Rico",Need("master"),193.71f,44.76f+204.34f/2,203.48f,204.34f);
+        const float k=1.25f*.8609f;
+        var ws=Spot("wallet");
+        var wallet=Img(g,"Wallet",Need("wallet"),ws.x+ws.width/2,ws.y+ws.height/2,ws.width,ws.height);
+        wallet.type=Image.Type.Sliced;wallet.pixelsPerUnitMultiplier=3;
+        Img(g,"Coin",Need("coin"),6.89f+3*k+14.25f*k,25.78f+2*k+14.25f*k,28.5f*k,28.5f*k);
+        var walletText=Text(g,"Balance","5.050",90,25.78f+16.25f*k,19*k,Hex("662c2c"),200,40);
+        Put(g,"menu","Speed");Put(g,"park","Park");Put(g,"ad","Reward");
+        // The x2 pill of the fast mode: a CSS plate (Rico/UIPlate, 24 px of room around it) and its label.
+        var turbo=Group(g,"Fast");
+        var pill=Img(turbo,"Pill",null,367,68,24+48,15+48);
+        pill.material=LoadMat(PlateMat);
+        Text(turbo,"Shadow","x2",367,68+1.2f,12,Hex("340a63"),40,20);
+        Text(turbo,"Label","x2",367,68,12,Hex("fff9e4"),40,20);
+        turbo.gameObject.SetActive(false);
+        new Wire(hud).Set("king",king).Set("master",Need("master")).Set("look",Need("look")).Set("blink",Need("blink"))
+            .Set("wink",Need("wink")).Set("happy",Need("happy")).Set("sad",Need("sad"))
+            .Set("wallet",wallet).Set("walletText",walletText).Set("walletSpot",ws)
+            .Set("turbo",turbo.gameObject).Set("turboPill",pill).Apply();
+    }
+
+    static RicoReels BuildReels(){
+        var g=Group(stage,"Reels");var reels=g.gameObject.AddComponent<RicoReels>();
+        float wh=ReelBottom-ReelTop;
+        var paper=Img(g,"Paper",null,195,ReelTop+wh/2,394,wh);paper.color=Hex("fff9ec");
+        // Each cell slot: two prize halo frames (not clipped), then its symbols clipped to the reel window.
+        Image[] ha=new Image[12],hb=new Image[12],a=new Image[12],b=new Image[12];
+        var cells=Group(g,"Cells");
+        for(int col=0;col<3;col++)for(int row=-1;row<3;row++){
+            int i=col*4+row+1;var cell=Group(cells,"Cell "+col+" "+row);
+            ha[i]=Pool(cell,"Halo",Need("winfx0"));hb[i]=Pool(cell,"Halo Next",Need("winfx1"));
+            var window=Group(cell,"Window",-1000,ReelTop,2390,wh,true);
+            a[i]=Pool(window,"Symbol",Need("s0"));b[i]=Pool(window,"Symbol Blur",Need("n0"));
+        }
+        var lines=new Image[8];var lg=Group(g,"Paylines");
+        for(int i=0;i<8;i++){
+            string key=i<3?"line_h":i<5?"line_d":"line_v";var ls=Spot(key);
+            float lx=i<5?194.9f:LineX[i-5],ly=i<3?LineY[i]:i<5?373.98f:374.23f;
+            lines[i]=Img(lg,"Payline "+i,Need(key),lx,ly,ls.width,ls.height,i<3?0:i==3?44.05f:i==4?-44.05f:90);
+            lines[i].enabled=false;
+        }
+        var veil=Group(g,"Velvet",-1000,ReelTop,2390,wh,true);
+        var velvets=new Image[3];
+        for(int col=0;col<3;col++)velvets[col]=Img(veil,"Velvet "+col,Need("velvet"),-4.05f+col*ColPitch+132.69f/2,ReelTop+383.84f*1.5f,132.69f,383.84f*3);
+        Put(g,"reel_shade","Drum Shade");
+        foreach(float dx in new[]{128.65f,261.35f})Img(g,"Divider",Need("divider"),dx,ReelTop+383.84f/2,5.1f,383.84f);
+        var bt=Spot("bar_top");var bb=Spot("bar_bot");
+        var barTop=Img(g,"Bar Top",Need("bar_top"),195,bt.y+bt.height/2,bt.width,bt.height);
+        var barBot=Img(g,"Bar Bottom",Need("bar_bot"),195,bb.y+bb.height/2,bb.width,bb.height);
+        Sprite[] sharp=new Sprite[16],soft=new Sprite[16],softer=new Sprite[16];var symSpots=new Rect[16];
+        for(int i=0;i<16;i++){sharp[i]=S("s"+i);soft[i]=S("n"+i);softer[i]=S("m"+i);spots.TryGetValue("sym"+i,out symSpots[i]);}
+        var halos=new Sprite[5];for(int i=0;i<5;i++)halos[i]=Need("winfx"+i);
+        var fx=Spot("winfx0");
+        new Wire(reels).Set("paper",paper).Set("barTop",barTop).Set("barBot",barBot).Set("barTopSpot",bt).Set("barBotSpot",bb)
+            .Set("haloA",ha).Set("haloB",hb).Set("symA",a).Set("symB",b)
+            .Set("sharp",sharp).Set("soft",soft).Set("softer",softer).Set("symbolSpots",symSpots)
+            .Set("haloFrames",halos).Set("haloSize",new Vector2(fx.width,fx.height)).Set("paylines",lines).Set("velvets",velvets)
+            .Set("dim",LoadMat(DimMat)).Apply();
+        return reels;
+    }
+
+    static void BuildKeys(RicoHud hud,RicoGame game){
+        var g=Group(stage,"Keys");
+        // SPIN: gold base, purple side, its light, cap, cap light, bet value, lit value, rim flash, Good Luck bar.
+        var spin=Group(g,"Spin");
+        Put(spin,"spin_base","Base");
+        var edge=Filled(Put(spin,"spin_edge","Side"),Image.FillMethod.Vertical);
+        var sideMask=CircleMask(spin,"Side Light");var side=Filled(Put(sideMask,"side_wash","Light"),Image.FillMethod.Vertical);
+        var face=Put(spin,"spin_face","Cap");
+        var washMask=CircleMask(spin,"Cap Light");var wash=Put(washMask,"spin_wash","Light");
+        var label=Put(spin,"label3","Bet");
+        var litMask=CircleMask(spin,"Bet Light");var lit=Put(litMask,"lit3","Lit Bet");
+        var rim=Put(spin,"spin_rim","Rim");rim.enabled=false;
+        Put(spin,"luck_track","Luck Track");
+        var fill=Filled(Put(spin,"luck_fill","Luck Fill"),Image.FillMethod.Horizontal);fill.enabled=false;
+        Put(spin,"luck_bolt","Luck Bolt");
+        sideMask.gameObject.SetActive(false);washMask.gameObject.SetActive(false);litMask.gameObject.SetActive(false);
+        // Bet keys: base, side, cap.
+        var edges=new Image[2];var faces=new Image[2];var faceSpots=new Rect[2];
+        for(int s=0;s<2;s++){
+            string name=s==0?"left":"right";var bg=Group(g,s==0?"Minus":"Plus");
+            Put(bg,"bet_"+name+"_base","Base");
+            edges[s]=Filled(Put(bg,"bet_"+name+"_edge","Side"),Image.FillMethod.Vertical);
+            faces[s]=Put(bg,"bet_"+name+"_face","Cap");faceSpots[s]=Spot("bet_"+name+"_face");
+        }
+        // Shield and wheel medallions with their counts (white emboss 0.86 px below).
+        var cnt=Spot("counter");var counts=new TMP_Text[2];var shadows=new TMP_Text[2];
+        for(int d=0;d<2;d++){
+            float left=d==0?16.55f:315f,cx=left+58.48f/2;var cg=Group(g,d==0?"Shields":"Wheels");
+            Img(cg,"Medallion",Need("counter"),left+cnt.x+cnt.width/2,737.74f+cnt.y+cnt.height/2,cnt.width,cnt.height);
+            Img(cg,"Icon",Need(d==0?"t5":"wheel"),cx,743.8f+10.32f,20.64f,20.64f);
+            shadows[d]=Text(cg,"Emboss","0/5",cx,764.4f+6.9f+.86f,16*.86f,Color.white,60,24);
+            counts[d]=Text(cg,"Count","0/5",cx,764.4f+6.9f,16*.86f,Hex("521c28"),60,24);
+        }
+        // Touch areas of the web hit boxes (the gear is a 26 px circle; its square box is close enough).
+        var touch=Group(g,"Touch");
+        Touch(touch,"Fast Key",game,RicoKey.Speed,355-26,45.2f-26,52,52);
+        Touch(touch,"Minus Key",game,RicoKey.Minus,12.25f,631.1f,77.4f,93.4f);
+        Touch(touch,"Plus Key",game,RicoKey.Plus,300.35f,631.1f,77.4f,93.4f);
+        Touch(touch,"Spin Key",game,RicoKey.Spin,SpinX,601.43f,238.22f,147);
+        var labels=new Sprite[13];var lits=new Sprite[13];var labelSpots=new Rect[13];var litSpots=new Rect[13];
+        for(int i=0;i<13;i++){labels[i]=Need("label"+i);lits[i]=Need("lit"+i);labelSpots[i]=Spot("label"+i);litSpots[i]=Spot("lit"+i);}
+        new Wire(hud).Set("spinEdge",edge).Set("spinFace",face).Set("label",label).Set("rim",rim).Set("luckFill",fill)
+            .Set("sideWashMask",sideMask).Set("spinWashMask",washMask).Set("litMask",litMask)
+            .Set("sideWash",side).Set("spinWash",wash).Set("lit",lit)
+            .Set("spinFaceSpot",Spot("spin_face")).Set("spinWashSpot",Spot("spin_wash")).Set("sideWashSpot",Spot("side_wash"))
+            .Set("rimSpot",Spot("spin_rim")).Set("luckFillSpot",Spot("luck_fill"))
+            .Set("labels",labels).Set("lits",lits).Set("labelSpots",labelSpots).Set("litSpots",litSpots)
+            .Set("betEdges",edges).Set("betFaces",faces).Set("betFaceSpots",faceSpots)
+            .Set("counts",counts).Set("countShadows",shadows).Apply();
+    }
+
+    static RicoWinFx BuildWinFx(){
+        var g=Group(stage,"Win FX");var fx=g.gameObject.AddComponent<RicoWinFx>();
+        var rings=Pool(g,"Ring",6,null);foreach(var r in rings)r.material=LoadMat(RingMat);
+        var sparks=Pool(g,"Spark",64,Need("coin"));
+        var pop=Group(g,"Prize");
+        var group=pop.gameObject.AddComponent<CanvasGroup>();group.blocksRaycasts=false;group.interactable=false;
+        var plate=Img(pop,"Plate",null,195,300,148,80);plate.material=LoadMat(PlateMat);
+        var shadow=Text(pop,"Shadow","+0,00",195,300,32*Sk,Hex("6b3404"),300,80);
+        var text=Text(pop,"Amount","+0,00",195,300,32*Sk,Hex("fff8c8"),300,80);
+        pop.gameObject.SetActive(false);
+        new Wire(fx).Set("ringImages",rings).Set("sparkImages",sparks).Set("coin",Need("coin"))
+            .Set("sparkSprites",new[]{Need("spark0"),Need("spark1"),Need("spark2")})
+            .Set("pop",group).Set("popPlate",plate).Set("popText",text).Set("popShadow",shadow).Apply();
+        return fx;
+    }
+
+    // ---------- scene ----------
+    static void BuildScene(){
         // Open the new scene first: NewScene unloads assets loaded before it.
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
-        var art=AssetDatabase.LoadAssetAtPath<RicoArt>(ArtPath);
-        if(!art)art=BuildArt();
-        // 390 x 844 design pixels, y down from the top-left corner, seen by an orthographic camera.
-        var go=new GameObject("Main Camera"){tag="MainCamera"};
-        go.transform.position=new Vector3(195,-422,-300);
-        var cam=go.AddComponent<Camera>();
-        cam.orthographic=true;
-        cam.orthographicSize=RicoLayout.Height/2;
-        cam.clearFlags=CameraClearFlags.SolidColor;
-        cam.backgroundColor=new Color(.1f,.47f,.88f);
-        cam.allowHDR=false;
-        cam.allowMSAA=false;
-        go.AddComponent<AudioListener>();
-        var game=go.AddComponent<RicoGame>();
-        var so=new SerializedObject(game);
-        so.FindProperty("art").objectReferenceValue=art;
-        so.FindProperty("sky").objectReferenceValue=Part<RicoSky>(go,"Sky");
-        so.FindProperty("hud").objectReferenceValue=Part<RicoHud>(go,"Hud");
-        so.FindProperty("reels").objectReferenceValue=Part<RicoReels>(go,"Reels");
-        so.FindProperty("winFx").objectReferenceValue=Part<RicoWinFx>(go,"Win FX");
-        so.ApplyModifiedPropertiesWithoutUndo();
-        if(!game.Wired)throw new System.Exception("Main.unity: RicoGame references not set");
+        var camGo=new GameObject("Main Camera"){tag="MainCamera"};
+        camGo.transform.position=new Vector3(0,0,-10);
+        var cam=camGo.AddComponent<Camera>();
+        cam.orthographic=true;cam.orthographicSize=5;
+        cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.1f,.47f,.88f);
+        cam.allowHDR=false;cam.allowMSAA=false;
+        camGo.AddComponent<AudioListener>();
+        var es=new GameObject("EventSystem");es.AddComponent<EventSystem>();es.AddComponent<StandaloneInputModule>();
+        var canvasGo=new GameObject("Canvas",typeof(RectTransform));
+        var canvas=canvasGo.AddComponent<Canvas>();
+        canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=cam;canvas.planeDistance=100;
+        var scaler=canvasGo.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution=new Vector2(Width,Height);
+        scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
+        scaler.referencePixelsPerUnit=100;
+        canvasGo.AddComponent<GraphicRaycaster>();
+        var slot=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(SlotPath),scene);
+        slot.transform.SetParent(canvasGo.transform,false);
+        if(!slot.GetComponent<RicoGame>().Wired)throw new System.Exception("Main.unity: Slot not wired");
         EditorSceneManager.SaveScene(scene,ScenePath);
         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
-    }
-    static T Part<T>(GameObject parent,string name) where T:Component{
-        var go=new GameObject(name);go.transform.SetParent(parent.transform,false);
-        return go.AddComponent<T>();
     }
 }

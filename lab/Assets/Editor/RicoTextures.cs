@@ -1,16 +1,30 @@
 using UnityEditor;
+using UnityEngine;
 
-// Interface art is baked at 3x by lab/Tools/bake.py: keep it lossless, smooth when scaled down.
+// Import settings of the interface art in Assets/Art: UI sprites, lossless, smooth when scaled down.
+// Tools/bake.py draws them at 3 texture px per design px; Images set their size in design px.
 sealed class RicoTextures : AssetPostprocessor {
+    // Raise it when these settings change: Unity then reimports the art.
+    public override uint GetVersion()=>2;
     void OnPreprocessTexture(){
         if(!assetPath.StartsWith("Assets/Art/"))return;
         var t=(TextureImporter)assetImporter;
+        t.textureType=TextureImporterType.Sprite;
+        t.spriteImportMode=SpriteImportMode.Single;
+        t.spritePixelsPerUnit=100;
         t.textureCompression=TextureImporterCompression.Uncompressed;
         t.mipmapEnabled=true;
         t.alphaIsTransparency=true;
-        t.wrapMode=UnityEngine.TextureWrapMode.Clamp;
+        t.wrapMode=TextureWrapMode.Clamp;
         t.npotScale=TextureImporterNPOTScale.None;
         t.maxTextureSize=4096;
         t.sRGBTexture=true;
+        var s=new TextureImporterSettings();t.ReadTextureSettings(s);
+        s.spriteMeshType=SpriteMeshType.FullRect;s.spriteAlignment=(int)SpriteAlignment.Center;
+        // Wallet plate, 9-sliced: 12 px padding, 17 px radius and the 2 px border, at 1.076 design px
+        // per CSS px, baked at 3x (the Image draws it with pixelsPerUnitMultiplier 3).
+        float edge=assetPath.EndsWith("/wallet.png")?(12+17+2)*1.25f*.8609f*3:0;
+        s.spriteBorder=new Vector4(edge,0,edge,0);
+        t.SetTextureSettings(s);
     }
 }
