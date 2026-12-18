@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Art tool, not part of the build: redraws lab/Assets/Resources from the repository art
-# (assets/) and the web preview CSS. Run it only when source art changes, then run the
-# Unity probe and commit the textures with their .meta files.
+# Art tool, not part of the build: redraws lab/Assets/Art and the font from the repository art
+# (assets/) and the web preview CSS. Run it only when source art changes, then run
+# RicoBuilder.All (updates Data/RicoArt.asset), the Unity probe, and commit with the .meta files.
 # Needs ImageMagick, librsvg, woff2, libcairo2 and Python 3.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-out=lab/Assets/Resources
+out=lab/Assets/Art
 mkdir -p "$out"
 pack() { convert "$2" -resize "$3>" -strip "$out/$1.png"; }
 pack garden assets/scenes/circus-garden-lawn-v2.webp 900
@@ -25,7 +25,7 @@ convert assets/symbols/shield-defense-rainbow-gold-v1.webp -trim +repage -resize
 deps="fonttools brotli pillow numpy cairosvg"
 python3 -m pip install --quiet $deps >/dev/null 2>&1 || python3 -m pip install --quiet --user $deps >/dev/null 2>&1 || python3 -m pip install --quiet --break-system-packages $deps
 # Baloo 2 ExtraBold (800), the weight used by the web preview, as a static TTF for Unity.
-python3 - "$out/Baloo.ttf" <<'PY'
+python3 - lab/Assets/Fonts/Baloo.ttf <<'PY'
 import sys
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
