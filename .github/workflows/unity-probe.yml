@@ -14,38 +14,33 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             assets/king-rico/violet-v3
-      - name: Capture requested poses in Chrome as transport control
+            lab
+      - name: Render two poses via Unity Camera
         run: |
-          python3 -m pip install playwright --quiet
-          python3 - <<'PY'
-          from playwright.sync_api import sync_playwright
-          from pathlib import Path
-          import base64, hashlib
-          with sync_playwright() as pw:
-              b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-              page=b.new_page(viewport={'width':168,'height':200})
-              for name in ['master','cheer']:
-                  path=Path('assets/king-rico/violet-v3/'+name+'.webp')
-                  page.goto(path.resolve().as_uri())
-                  page.evaluate("""async()=>{let i=document.images[0]; await i.decode();document.body.style='margin:0;background:#274691';i.style='width:100%;height:100vh;object-fit:contain'}""")
-                  data=page.screenshot(type='jpeg',quality=78,path=name+'.jpg')
-                  print('SHOT',name,hashlib.sha256(data).hexdigest(),base64.b64encode(data).decode())
-              b.close()
-          PY
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: chrome-transport-only
-          path: '*.jpg'
-          retention-days: 2
-      - name: Try Unity project creation without credentials
-        run: |
+          mkdir poses frames
+          if ! command -v convert; then sudo apt-get update -qq && sudo apt-get install -y imagemagick; fi
+          for pose in master cheer;do
+            convert assets/king-rico/violet-v3/$pose.webp poses/$pose.png
+          done
           image=unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec
           docker pull "$image" --quiet
-          docker run --rm --network none --entrypoint bash "$image" -ec '
+          docker run --rm --network none -v "$PWD/lab:/source:ro" -v "$PWD/poses:/poses:ro" -v "$PWD/frames:/frames" --entrypoint bash "$image" -ec '
+            mkdir -p /tmp/Probe/{Assets/Editor,ProjectSettings,Packages}
+            cp /source/RicoProbe.cs /tmp/Probe/Assets/Editor/
+            echo "m_EditorVersion: 6000.3.0f1" >/tmp/Probe/ProjectSettings/ProjectVersion.txt
+            echo "{\"dependencies\":{\"com.unity.modules.imageconversion\":\"1.0.0\"}}" >/tmp/Probe/Packages/manifest.json
             status=0
-            timeout 120 /opt/unity/Editor/Unity -batchmode -nographics -quit -createProject /tmp/Probe -logFile /tmp/probe.log || status=$?
+            timeout 200 xvfb-run -a /opt/unity/Editor/Unity -force-glcore -batchmode -quit -projectPath /tmp/Probe -executeMethod RicoProbe.Capture -logFile /tmp/probe.log || status=$?
             echo "unity exit $status"
-            grep -Ei "no valid|licen[sc]e is|activation|entitlements|licensing failed|batchmode successfully|fatal error" /tmp/probe.log | tail -10 || true
-            test -f /tmp/Probe/ProjectSettings/ProjectVersion.txt && echo project-present || echo project-absent
+            grep -Ei "RICO_|no valid|error CS|activation|licensing failed|batchmode successfully|fatal error|exception|license is|license has|shader error" /tmp/probe.log | tail -16 || true
+            tail -6 /tmp/probe.log
             exit "$status"
           '
+          for pose in master cheer;do echo "FRAME $pose $(base64 -w0 frames/$pose.jpg)";done
+          test -s frames/master.jpg && test -s frames/cheer.jpg
+          ! cmp -s frames/master.jpg frames/cheer.jpg
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unity-frames
+          path: frames/*.jpg
+          retention-days: 2
