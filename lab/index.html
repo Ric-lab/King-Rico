@@ -3,7 +3,8 @@
 <link rel="icon" href="king.webp"><title>King Rico · Unity Lab</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 25%,#256eb9,#191843);height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;display:grid;place-items:center;font:bold 14px system-ui;color:white}
-main{aspect-ratio:390/844;width:min(100vw,46.20853vh);width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 390 / 844));position:relative;box-shadow:0 0 55px #09152c88}
+main{width:min(100%,68vh);width:min(100%,68dvh);height:100%;min-height:0;position:relative;box-shadow:0 0 55px #09152c88}
+body{grid-template: minmax(0,1fr) / minmax(0,1fr)}
 canvas{display:block;width:100%!important;height:100%!important;touch-action:none;outline:0}
 section{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:radial-gradient(ellipse at 50% 40%,#328bdd,#253397 67%,#271359)}
 img{width:50%}progress{accent-color:#ffb72e;width:50%}
@@ -14,8 +15,5 @@ footer{position:absolute;bottom:0;width:100%;text-align:center;font-size:11px;le
 <script src="Build/Web.loader.js"></script>
 <script>
 const canvas=document.querySelector('canvas'),cover=document.querySelector('section');
-// Resize the backing buffer in exact multiples of the portrait design ratio.
-const scale = window.devicePixelRatio > 1.25 ? 2 : 1;
-canvas.width=390*scale;canvas.height=844*scale;
-createUnityInstance(canvas,{dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',productName:'King Rico Lab',companyName:'King Rico',productVersion:'1.0',matchWebGLToCanvasSize:false},v=>document.querySelector('progress').value=v).then(game=>{window.rico=game;cover.remove();canvas.focus()}).catch(e=>{console.error(e);cover.innerHTML='<p>Erro ao carregar o Unity.</p><button onclick="location.reload()">Tentar novamente</button>'});
+createUnityInstance(canvas,{dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',productName:'King Rico Lab',companyName:'King Rico',productVersion:'1.0',matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(2,window.devicePixelRatio||1)},v=>document.querySelector('progress').value=v).then(game=>{window.rico=game;cover.remove();canvas.focus()}).catch(e=>{console.error(e);cover.innerHTML='<p>Erro ao carregar o Unity.</p><button onclick="location.reload()">Tentar novamente</button>'});
 </script></body></html>

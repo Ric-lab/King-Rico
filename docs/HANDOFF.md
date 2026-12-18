@@ -1,6 +1,6 @@
 ## Laboratório Unity • integração isolada
 
-Guia para os três assistentes em lab/README.md. Compilação 965ba4f testada em navegador com toque emulado. Demo pública sem login, cópia WebGL no GitHub em lab/ e guia em lab/README.md. Link https://king-rico-unity-lab-63.rixlab.chatgpt.site . Manter o jogo oficial e a prévia clássica separados.
+Guia para os três assistentes em lab/README.md. Compilação responsiva 74d2a2c testada em navegador com toque emulado. Demo pública sem login, cópia WebGL no GitHub em lab/ e guia em lab/README.md. Link https://king-rico-unity-lab-63.rixlab.chatgpt.site . Manter o jogo oficial e a prévia clássica separados.
 
 ## Laboratório de rolos Godot Web — Codex
 

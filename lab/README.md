@@ -12,7 +12,7 @@ Para Claude, Gemini e Codex reproduzirem o mesmo jogo a partir do GitHub, use a 
 python3 -m http.server 8080 --bind 127.0.0.1 --directory lab
 ```
 
-Abra http://127.0.0.1:8080/ no navegador da mesma máquina. O WebGL da execução 50283329896 está versionado e funciona mesmo após expirar o artefato. Para outra hospedagem estática, sirva apenas index.html, king.webp e Build/ com MIME application/wasm. Não abra via file://. O quadro lógico é 390 × 844. Preserve essa proporção em ambos os eixos.
+Abra http://127.0.0.1:8080/ no navegador da mesma máquina. O WebGL da execução 50285831938 está versionado e funciona mesmo após expirar o artefato. Para outra hospedagem estática, sirva apenas index.html, king.webp e Build/ com MIME application/wasm. Não abra via file://. O canvas acompanha a tela até 68% da altura em largura. O Unity ajusta a câmera, a área dos rolos, os botões e o toque.
 
 ## Trabalho conjunto de Codex, Claude e Gemini
 
@@ -24,4 +24,4 @@ Abra http://127.0.0.1:8080/ no navegador da mesma máquina. O WebGL da execuçã
 
 ## Evidência
 
-A execução 50283329896 do commit 965ba4f gerou o WebGL em 4min31s no total. A entrega inicial usa esse Build com lab/index.html. O ambiente foi temporário, sem editor interativo persistente. O teste técnico não confirma direitos de uso comercial ou licença para CI. Conferir os termos e o plano Unity aplicáveis antes de adotar para produção.
+A execução 50285831938 do commit 74d2a2c gerou o WebGL em 4min46s no total. A entrega inicial usa esse Build com lab/index.html. O ambiente foi temporário, sem editor interativo persistente. O teste técnico não confirma direitos de uso comercial ou licença para CI. Conferir os termos e o plano Unity aplicáveis antes de adotar para produção.
