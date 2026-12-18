@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>King Rico Web · Prévia</title>
+<style>
+body{margin:0;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#256eb9,#191843)}
+iframe{display:block;height:min(94vh,844px,207vw);height:min(94dvh,844px,207vw);width:auto;aspect-ratio:390/844;border:0;border-radius:min(3vh,26px);box-shadow:0 0 0 5px #10142b,0 0 0 6px #ffffff38,0 16px 48px #06082199}
+</style>
+<body>
+<script>
+const game=new URL('../Fortune%20Circus.dc.html',location.href);
+game.search=location.search;
+game.hash=location.hash;
+if(location.pathname.endsWith('/Preview/'))game.searchParams.set('fresh',Date.now());
+// Give the scene, overlays and input system the same portrait viewport.
+if(window===window.top && matchMedia('(pointer:fine) and (min-width:900px)').matches){
+  const frame=document.createElement('iframe');
+  frame.title='King Rico Web';
+  frame.allowFullscreen=true;
+  frame.src=game;
+  document.body.append(frame);
+}else location.replace(game);
+</script>
+</body>
+</html>

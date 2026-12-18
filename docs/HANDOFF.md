@@ -5,6 +5,10 @@
 **King Rico Unity** (ou **Unity**) é a nova versão feita no Unity, na branch `lab/unity-preflight-01`. Mesmo aberta no navegador, ela continua sendo King Rico Unity.
 
 WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, tarefas, links e entregas. Se “WebGL” vier sem contexto, confirme a versão antes de editar.
+## King Rico Web · prévia no PC
+
+Abra `/Preview/` ou `/circus/`. Em janelas a partir de 900 px com ponteiro preciso, `prototypes/circus-preview/portrait.html` centraliza o jogo até 390 × 844. O arquivo interno Fortune Circus continua sendo a cena em tela cheia. A versão móvel segue direta.
+
 
 ## Circus · referência web para o Unity
 
