@@ -7,6 +7,8 @@ using System.IO;
 public static class RicoProbe {
     public static void Run(){
         V9.Verify();
+        // Fixed seed: sky visitors, cameo timing and coin spray repeat on every run.
+        Random.InitState(20261218);
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         var go=new GameObject("Casino");
         var cam=go.AddComponent<Camera>();
