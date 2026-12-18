@@ -1,0 +1,1278 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1134c921bd5e6ef878a534381a514d0f, type: 3}
+  m_Name: RicoArt
+  m_EditorClassIdentifier: Assembly-CSharp::RicoArt
+  font: {fileID: 12800000, guid: 7f065c28fb2e4cd80a8d28c26a5a8992, type: 3}
+  sprite: {fileID: 2100000, guid: 9d468cff20faad0d5a3c9623d9f0b55b, type: 2}
+  plate: {fileID: 2100000, guid: c7e9205f80230b04b9cdb179dc28d0f2, type: 2}
+  pieces:
+  - key: ad
+    texture: {fileID: 2800000, guid: 4f2a3bf23499f11baa0447f7af81467a, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 318.314
+      y: 76.713
+      width: 73.333
+      height: 73.667
+  - key: bar_bot
+    texture: {fileID: 2800000, guid: abab3f08101688a28abf5f01509dcacf, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -4
+      y: 537.557
+      width: 398
+      height: 53.458
+  - key: bar_top
+    texture: {fileID: 2800000, guid: 04a8791ea1f7e788689fde73f8a631da, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -4
+      y: 159.445
+      width: 398
+      height: 54.412
+  - key: bet_left_base
+    texture: {fileID: 2800000, guid: 7e03b80f347067b82aeff03de91be75e, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 8.717
+      y: 637.34
+      width: 85.333
+      height: 91.333
+  - key: bet_left_edge
+    texture: {fileID: 2800000, guid: ed9abdc4913fca770afecfbd0c74e1bc, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 19.25
+      y: 637.1
+      width: 64
+      height: 68.667
+  - key: bet_left_face
+    texture: {fileID: 2800000, guid: 4229a1a55469e3a4d87f5867ade9c9f4, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 19.25
+      y: 633.767
+      width: 64
+      height: 61.333
+  - key: bet_right_base
+    texture: {fileID: 2800000, guid: fbea991c7748baf709d2bc62ddd0a0d8, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 296.15
+      y: 637.34
+      width: 85.333
+      height: 91.333
+  - key: bet_right_edge
+    texture: {fileID: 2800000, guid: 596aae183e20142a69c199ddd1680200, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 306.683
+      y: 637.1
+      width: 64
+      height: 68.667
+  - key: bet_right_face
+    texture: {fileID: 2800000, guid: 2865a24def006de7e9edebb6a1daaaf6, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 306.683
+      y: 633.767
+      width: 64
+      height: 61.333
+  - key: blink
+    texture: {fileID: 2800000, guid: b2872b9e3144da726902e7abef886808, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: cheer
+    texture: {fileID: 2800000, guid: 5ebcf8afb758f47b49b7c7cfdddd9084, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: cloud0
+    texture: {fileID: 2800000, guid: ad7ed5cc777c2f7068ebf48176f6eae1, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: cloud1
+    texture: {fileID: 2800000, guid: f583eed3ae986bca4b9a869c96230d4a, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: coin
+    texture: {fileID: 2800000, guid: c6ac0b8e947f150feb3cefc72b5f8995, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: counter
+    texture: {fileID: 2800000, guid: 747b5173355e1884e883ce2c4c0774c5, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -12.04
+      y: -12.04
+      width: 82.56
+      height: 71.38
+  - key: divider
+    texture: {fileID: 2800000, guid: 48b5276c4659e918193e312278675b54, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 5.103
+      height: 383.84
+  - key: garden
+    texture: {fileID: 2800000, guid: ecbaf4116392f046d874bb9d37314573, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: happy
+    texture: {fileID: 2800000, guid: c8fd92b564b02764aaba6f54c67eea2d, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: label0
+    texture: {fileID: 2800000, guid: a079e67ca9c909119bacfc1eba4cff44, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 172.903
+      y: 622.11
+      width: 42.667
+      height: 45.333
+  - key: label1
+    texture: {fileID: 2800000, guid: 9fdda97fcdbfb7268a9687df07038174, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 150.237
+      y: 621.777
+      width: 89.333
+      height: 50.333
+  - key: label10
+    texture: {fileID: 2800000, guid: f785c46617ae45bda9fed55e1b8d0436, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 119.903
+      y: 621.443
+      width: 148.667
+      height: 46.667
+  - key: label11
+    texture: {fileID: 2800000, guid: 60bfbc76ce290bb1fbd89911daa59747, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 118.57
+      y: 621.443
+      width: 152
+      height: 46.667
+  - key: label12
+    texture: {fileID: 2800000, guid: fec825c4b705ae3dc8dc5ce0b4257d0b, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 124.57
+      y: 624.11
+      width: 142.333
+      height: 41
+  - key: label2
+    texture: {fileID: 2800000, guid: a458a386eb962d9e5a47f59cf422013c, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 170.57
+      y: 621.777
+      width: 49.667
+      height: 46.333
+  - key: label3
+    texture: {fileID: 2800000, guid: 2bffcbf7266f95500b45597375a05d57, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 158.57
+      y: 621.443
+      width: 73
+      height: 46.667
+  - key: label4
+    texture: {fileID: 2800000, guid: 03a2c0de51b3c27249bd18ab129fbd76, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 156.903
+      y: 621.777
+      width: 76.333
+      height: 46.333
+  - key: label5
+    texture: {fileID: 2800000, guid: 0420a0be7a878bdafbb4159150babf1a, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 155.57
+      y: 621.443
+      width: 79
+      height: 46.667
+  - key: label6
+    texture: {fileID: 2800000, guid: 875a85a14db9b44719826d7ed64190b9, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 144.237
+      y: 621.443
+      width: 102
+      height: 46.667
+  - key: label7
+    texture: {fileID: 2800000, guid: 11115a44a67b81c689c88da321d51a9e, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 141.237
+      y: 621.443
+      width: 106.333
+      height: 46.667
+  - key: label8
+    texture: {fileID: 2800000, guid: ea4f0e58f90aaec26935ea2dc9dc4013, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 139.903
+      y: 621.443
+      width: 109.667
+      height: 46.667
+  - key: label9
+    texture: {fileID: 2800000, guid: 69a03c3b92aa45ac69662ca6f7e2dbd7, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 123.57
+      y: 621.443
+      width: 144
+      height: 46.667
+  - key: line_d
+    texture: {fileID: 2800000, guid: 4ec0186dff1fbe9b286c460c726ce345, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -20
+      y: -20
+      width: 565.667
+      height: 45
+  - key: line_h
+    texture: {fileID: 2800000, guid: 866060a8eda748c6a91f23a85811f982, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -20
+      y: -20
+      width: 434.333
+      height: 45
+  - key: line_v
+    texture: {fileID: 2800000, guid: 8b760129eadad0dd4bd2aa0cd9f19601, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -20
+      y: -20
+      width: 422
+      height: 45
+  - key: lit0
+    texture: {fileID: 2800000, guid: f87955106da2581bf9277d02f241a187, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 170.85
+      y: 620.39
+      width: 47.333
+      height: 49
+  - key: lit1
+    texture: {fileID: 2800000, guid: c4d1e55dbae451d4c988bc6d64548de7, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 148.183
+      y: 620.057
+      width: 94
+      height: 54
+  - key: lit10
+    texture: {fileID: 2800000, guid: ca3894b587efeccb59c09c63fbd878a8, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 117.517
+      y: 620.057
+      width: 153.333
+      height: 50.333
+  - key: lit11
+    texture: {fileID: 2800000, guid: 0ab24cd9e5b323659ae37e82fb4abbe9, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 116.183
+      y: 620.057
+      width: 157
+      height: 50.333
+  - key: lit12
+    texture: {fileID: 2800000, guid: 3e50e92252221b5ec8c54b4f9f08967b, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 122.517
+      y: 622.39
+      width: 147
+      height: 45
+  - key: lit2
+    texture: {fileID: 2800000, guid: aea3a05646c96c90ca1f0cf55acd554a, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 168.183
+      y: 620.057
+      width: 54.667
+      height: 50.333
+  - key: lit3
+    texture: {fileID: 2800000, guid: faf7cb09064f4ada9af33b5fe45690ff, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 156.517
+      y: 620.057
+      width: 77.333
+      height: 50
+  - key: lit4
+    texture: {fileID: 2800000, guid: 70c3b3c841ed6b60c97e49a651cd30ed, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 154.517
+      y: 620.057
+      width: 81
+      height: 50.333
+  - key: lit5
+    texture: {fileID: 2800000, guid: 6d81d8b8dc13b7b39bd9a16fb1419363, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 153.183
+      y: 620.057
+      width: 83.667
+      height: 50.333
+  - key: lit6
+    texture: {fileID: 2800000, guid: 2a1f195d48746873893e35515e4b43be, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 142.183
+      y: 620.057
+      width: 106.333
+      height: 50
+  - key: lit7
+    texture: {fileID: 2800000, guid: 0c45271bd0f9dc4bfa5e80e379de5d07, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 138.85
+      y: 620.057
+      width: 111
+      height: 50.333
+  - key: lit8
+    texture: {fileID: 2800000, guid: 9136223578bafcb8c860792fcd4f1fd2, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 137.517
+      y: 620.057
+      width: 114.667
+      height: 50.333
+  - key: lit9
+    texture: {fileID: 2800000, guid: 0d06b8d657d6eeb92adb101dac4e4f37, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 121.85
+      y: 620.057
+      width: 148
+      height: 50
+  - key: look
+    texture: {fileID: 2800000, guid: 4878f454d9fc22da6bf96117ae7f015a, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: luck_bolt
+    texture: {fileID: 2800000, guid: b673a5c9a5d5fb724bd9192eb298c10c, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 284.223
+      y: 712.59
+      width: 15
+      height: 21.667
+  - key: luck_fill
+    texture: {fileID: 2800000, guid: c2f10bd8d46d83053899e2e3c7a1f5a1, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 91.557
+      y: 715.923
+      width: 207
+      height: 24.667
+  - key: luck_track
+    texture: {fileID: 2800000, guid: 46f2b1714791701869c69abc56307c92, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 95.89
+      y: 720.59
+      width: 198.333
+      height: 15.333
+  - key: m0
+    texture: {fileID: 2800000, guid: 6396967e6100c1e5f9a115edb16fc9fc, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m10
+    texture: {fileID: 2800000, guid: 706101363c6b2bdd88ac16b8159d563a, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m11
+    texture: {fileID: 2800000, guid: 41346204d71ea6802bb5edd8944bcf00, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m12
+    texture: {fileID: 2800000, guid: 1a960b2738f0e8d2b80c0f250e86b47b, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m13
+    texture: {fileID: 2800000, guid: 9c2e746459f08eb1bb46ccfca091c232, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m14
+    texture: {fileID: 2800000, guid: c06e40a5e7edbc1008d888da2753f2ee, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m15
+    texture: {fileID: 2800000, guid: d3a9663910e910ccc8eec052afbcf12b, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m2
+    texture: {fileID: 2800000, guid: 6f81f0510cd7e35d5a194079468d80bd, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m5
+    texture: {fileID: 2800000, guid: b53ada6b3381b5094ac3763241b013eb, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m6
+    texture: {fileID: 2800000, guid: 2f0dd556ae6cf8d23af55173efb9a410, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m7
+    texture: {fileID: 2800000, guid: 5610b1a8a5e30f9d08a8584458c75411, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: m8
+    texture: {fileID: 2800000, guid: 1e747034533ad5b149bf4e379f00f794, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: master
+    texture: {fileID: 2800000, guid: 87e7e3031473c86cf9a46e292f8ef232, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: menu
+    texture: {fileID: 2800000, guid: 15f9120eb2a80b740b282a7ee8e869bb, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 333.561
+      y: 23.761
+      width: 43
+      height: 44
+  - key: n0
+    texture: {fileID: 2800000, guid: ab551a757bc63849599c5c76d59d8286, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n10
+    texture: {fileID: 2800000, guid: 76d59753ba9601abd9492d3fb495e1dd, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n11
+    texture: {fileID: 2800000, guid: ae5b3722e3dd71b1db2d00c77b80bf35, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n12
+    texture: {fileID: 2800000, guid: 7cb389ce745f3c948b55a233a5d5f18b, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n13
+    texture: {fileID: 2800000, guid: d9f047599b9bb43cdb7b9a2affbde10e, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n14
+    texture: {fileID: 2800000, guid: 6882325dae5cb3b4fa186c4abe77112b, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n15
+    texture: {fileID: 2800000, guid: 73e1abe7f909b3beeafb06b760137f24, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n2
+    texture: {fileID: 2800000, guid: 9c4d21cecbe1a9bdea75975a60d3dfe5, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n5
+    texture: {fileID: 2800000, guid: c8e1334284b875f2bad6cf04f3d7e57f, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n6
+    texture: {fileID: 2800000, guid: 62ad52b41c51bb8d88ead8b73039e3f7, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n7
+    texture: {fileID: 2800000, guid: 8228faa11a98aba109f975c02d3ba778, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: n8
+    texture: {fileID: 2800000, guid: 7dfd2a1e3c5bb9f2fb6028f9ef2d43dc, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: park
+    texture: {fileID: 2800000, guid: 8e0ff9a35df6858cf9d32674fe4baac2, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -1.686
+      y: 76.713
+      width: 73.333
+      height: 73.667
+  - key: plane
+    texture: {fileID: 2800000, guid: 2291779ee15ea52ef80b084bcf764fdc, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: ray_body
+    texture: {fileID: 2800000, guid: a02f85435d2f7a8768a093b1fbf5d3c3, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: ray_leg0
+    texture: {fileID: 2800000, guid: 092360fcff040788d860ecb5c2a68dd8, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: ray_leg1
+    texture: {fileID: 2800000, guid: 5bb54b3748a99c97e970e125bfe89dc1, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: reel_shade
+    texture: {fileID: 2800000, guid: 627116dc4b9a948f49369ca502097ba8, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -2
+      y: 183.31
+      width: 394
+      height: 383.84
+  - key: rocket
+    texture: {fileID: 2800000, guid: 77e7aaf4f3a7b1afba17ddbe0aacdddd, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s0
+    texture: {fileID: 2800000, guid: aae4891c42e1370e8ad7520e6032e93d, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s10
+    texture: {fileID: 2800000, guid: 1cac070d5dc6a88a19a8f8365f31b214, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s11
+    texture: {fileID: 2800000, guid: 3dffb571925dc4ce3b11883fc00052ae, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s12
+    texture: {fileID: 2800000, guid: cffd8422103a728afbe359b11a87279d, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s13
+    texture: {fileID: 2800000, guid: c4be1adb2586b082aabc9da90af1420d, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s14
+    texture: {fileID: 2800000, guid: 3657d626488c7511f91d385401f1aa5b, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s15
+    texture: {fileID: 2800000, guid: ba2a56cbb4e49d3168e6988489aae3da, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s2
+    texture: {fileID: 2800000, guid: e653fdc38af8da5e5843756ed78256eb, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s5
+    texture: {fileID: 2800000, guid: a9e04db778e1d82ff89e72da69a169a3, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s6
+    texture: {fileID: 2800000, guid: 0836de1ec102e0b73a5d7f9e1602f336, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s7
+    texture: {fileID: 2800000, guid: 5eeb449e11d6043e790eb44b712edee2, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: s8
+    texture: {fileID: 2800000, guid: 9b2c292ef131a520b960cf9e9acb048a, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: sad
+    texture: {fileID: 2800000, guid: 21423bcd07613ae01a300670012586aa, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: shrub
+    texture: {fileID: 2800000, guid: bf06ebfeaebf8b9f7b292cefd67a2d61, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: side_wash
+    texture: {fileID: 2800000, guid: 4f4a77a0bf96e2433a4159ed3592ffd5, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 96.557
+      y: 672.097
+      width: 197.667
+      height: 50.333
+  - key: sky
+    texture: {fileID: 2800000, guid: c16781ae51bbe3dad969c7bd0198d6f7, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: sky_grad
+    texture: {fileID: 2800000, guid: 778bce65ca7425e0580f5a138aad3922, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -120.2
+      y: -129.87
+      width: 630.4
+      height: 314.76
+  - key: skyline
+    texture: {fileID: 2800000, guid: d81ff81173bbc7d858353439f9d99bf2, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: spark0
+    texture: {fileID: 2800000, guid: c7204d1427ca9192faf0d40ac1b2bf34, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: spark1
+    texture: {fileID: 2800000, guid: df60dd2a8e4534648b919be88b060841, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: spark2
+    texture: {fileID: 2800000, guid: b36602e530d989201b03aa44cbd18335, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: spin_base
+    texture: {fileID: 2800000, guid: e58b47e061c42c8c786ccfdd975fabe4, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 69.863
+      y: 620.23
+      width: 251
+      height: 144.667
+  - key: spin_edge
+    texture: {fileID: 2800000, guid: 8b207a5e6e04fdf34a17c2405ad54ad9, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 96.557
+      y: 672.097
+      width: 197.667
+      height: 50.333
+  - key: spin_face
+    texture: {fileID: 2800000, guid: b6e3bc044ee96d58ba87612e9f850ed5, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 98.89
+      y: 603.097
+      width: 191.667
+      height: 89
+  - key: spin_rim
+    texture: {fileID: 2800000, guid: 84d01c44a8a91d57bb165542892dd2b7, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 61.757
+      y: 575.63
+      width: 265.667
+      height: 143.667
+  - key: spin_wash
+    texture: {fileID: 2800000, guid: 8fb3ac73142f63ec58c07e143ffab445, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 98.89
+      y: 603.097
+      width: 191.667
+      height: 89
+  - key: surprised
+    texture: {fileID: 2800000, guid: 18957bbc9420da8afb9a79754113d594, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: sym0
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 103.01
+      height: 99.16
+  - key: sym10
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 4.024
+      y: 4.958
+      width: 96.087
+      height: 92.496
+  - key: sym11
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 5.587
+      y: 5.464
+      width: 92.016
+      height: 88.577
+  - key: sym12
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 1.373
+      y: 2.572
+      width: 98.69
+      height: 95.002
+  - key: sym13
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 4.385
+      y: 5.718
+      width: 92.834
+      height: 89.364
+  - key: sym14
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 1.373
+      y: 1.814
+      width: 98.69
+      height: 95.002
+  - key: sym15
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 3.262
+      y: 2.562
+      width: 96.143
+      height: 92.549
+  - key: sym2
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 0.494
+      y: 0
+      width: 102.516
+      height: 99.16
+  - key: sym5
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 8.421
+      y: 7.616
+      width: 87.018
+      height: 83.765
+  - key: sym6
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 1.739
+      y: 0.805
+      width: 101.271
+      height: 98.355
+  - key: sym7
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 1.739
+      y: 0.805
+      width: 101.271
+      height: 98.355
+  - key: sym8
+    texture: {fileID: 0}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 4.772
+      y: 4.329
+      width: 94.017
+      height: 90.503
+  - key: t5
+    texture: {fileID: 2800000, guid: fe2175836e0e828fd8478121bc23d62b, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: tony_body
+    texture: {fileID: 2800000, guid: 30e8d2230777dbd8692c4dc5de854f78, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: tony_leg0
+    texture: {fileID: 2800000, guid: 68387f9df39679fb9aecfa54105c9b06, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: tony_leg1
+    texture: {fileID: 2800000, guid: 32197350b2edde109b48a0a347fd5349, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: tucker_body
+    texture: {fileID: 2800000, guid: 85af23d235561424eac020c2528b6f61, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: tucker_lw
+    texture: {fileID: 2800000, guid: 9906caca2a3ee85e184e5d9de48514a7, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: tucker_rw
+    texture: {fileID: 2800000, guid: 7375625b2c127272b8a32a1595b91512, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: ufo
+    texture: {fileID: 2800000, guid: bafe946a193ee78b7b4ec48f4f32a655, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: velvet
+    texture: {fileID: 2800000, guid: 54aa7bcb924ba93f1bd9e6c6b066f186, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 4
+      height: 1152
+  - key: wallet
+    texture: {fileID: 2800000, guid: fcc0bf96526c6ef4dbb5f7757e043c4c, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -6.023
+      y: 12.867
+      width: 166
+      height: 61
+  - key: wheel
+    texture: {fileID: 2800000, guid: 4c1bfe572b6814c04b29a41a20a305f7, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+  - key: winfx0
+    texture: {fileID: 2800000, guid: db5c9377ef9ad47719a476285f0f91c7, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -14
+      y: -14
+      width: 144.667
+      height: 146
+  - key: winfx1
+    texture: {fileID: 2800000, guid: 6e6c4b5c7f58cafd19f67276815aa04d, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -14
+      y: -14
+      width: 144.667
+      height: 146
+  - key: winfx2
+    texture: {fileID: 2800000, guid: 98acae7beb262dc0299d3d055f49071d, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -14
+      y: -14
+      width: 144.667
+      height: 146
+  - key: winfx3
+    texture: {fileID: 2800000, guid: 0d2bf2039f1e77fac82a6a1613544243, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -14
+      y: -14
+      width: 144.667
+      height: 146
+  - key: winfx4
+    texture: {fileID: 2800000, guid: 758c0d97db698b96489ec5d33de274b2, type: 3}
+    placed: 1
+    spot:
+      serializedVersion: 2
+      x: -14
+      y: -14
+      width: 144.667
+      height: 146
+  - key: wink
+    texture: {fileID: 2800000, guid: c99ca24dad0aa8976a67043aba5e361b, type: 3}
+    placed: 0
+    spot:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0

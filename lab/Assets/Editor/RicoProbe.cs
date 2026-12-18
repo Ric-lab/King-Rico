@@ -9,18 +9,18 @@ public static class RicoProbe {
         V9.Verify();
         // Fixed seed: sky visitors, cameo timing and coin spray repeat on every run.
         Random.InitState(20261218);
-        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
-        var go=new GameObject("Casino");
-        var cam=go.AddComponent<Camera>();
-        go.AddComponent<AudioListener>();
-        var slot=go.AddComponent<RicoSlot>();
-        EditorSceneManager.SaveScene(scene,"Assets/Rico.unity");
-        slot.Setup(cam);
+        var stale=RicoBuilder.Stale();
+        if(stale!=null)throw new System.Exception("Data/RicoArt.asset is out of date ("+stale+"): run RicoBuilder.All");
+        // The committed scene is tested as shipped; the pooled renderers made here are discarded below.
+        EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);
+        var game=Object.FindAnyObjectByType<RicoGame>();
+        var cam=game.GetComponent<Camera>();
+        game.Setup(cam);
         var rt=new RenderTexture(390,844,24);
         cam.targetTexture=rt;
         cam.aspect=390f/844;
         void Capture(string name,float t){
-            slot.Frame(t);
+            game.Frame(t);
             cam.Render();
             RenderTexture.active=rt;
             var frame=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
@@ -30,29 +30,29 @@ public static class RicoProbe {
             Debug.Log("RICO_SHOT "+name);
         }
         Capture("idle",1);
-        slot.Spin(new[]{0,10,6,2,2,2,6,8,10},2);
+        game.Spin(new[]{0,10,6,2,2,2,6,8,10},2);
         Capture("rolling",2.37f);
-        slot.Frame(4.5f);
+        game.Frame(4.5f);
         Capture("win",4.85f);
         Capture("win2",5.15f);
-        if(slot.Credits!=505000||slot.Rolling)throw new System.Exception("invalid win");
-        slot.Tap(345,673,5.2f);
-        slot.Spin(new[]{0,2,6,8,10,0,2,6,8},6);
+        if(game.Credits!=505000||game.Rolling)throw new System.Exception("invalid win");
+        game.Tap(345,673,5.2f);
+        game.Spin(new[]{0,2,6,8,10,0,2,6,8},6);
         Capture("loss",9);
-        if(slot.Credits!=502500||slot.Rolling)throw new System.Exception("invalid loss");
+        if(game.Credits!=502500||game.Rolling)throw new System.Exception("invalid loss");
         // Forest cameos: run the clock until Tony is out, then until Tucker is perched.
         float clock=9;
-        while(!(slot.Cameo=="tony"&&slot.CameoAge>1.6f)&&clock<80){clock+=.05f;slot.Frame(clock);}
+        while(!(game.Cameo=="tony"&&game.CameoAge>1.6f)&&clock<80){clock+=.05f;game.Frame(clock);}
         Capture("cameo",clock+.05f);
-        while(!(slot.Cameo=="tucker"&&slot.CameoAge>2.4f)&&clock<260){clock+=.05f;slot.Frame(clock);}
+        while(!(game.Cameo=="tucker"&&game.CameoAge>2.4f)&&clock<260){clock+=.05f;game.Frame(clock);}
         Capture("tucker",clock+.05f);
-        if(slot.Cameo!="tucker")throw new System.Exception("no cameo");
+        if(game.Cameo!="tucker")throw new System.Exception("no cameo");
         cam.targetTexture=null;
         RenderTexture.active=null;
-        EditorSceneManager.OpenScene("Assets/Rico.unity",OpenSceneMode.Single);
+        EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);
         if(System.Environment.GetEnvironmentVariable("RICO_WEB")!="1")return;
         // Player settings (name, 390x844, no compression) live in ProjectSettings.asset.
-        var report=BuildPipeline.BuildPlayer(new[]{"Assets/Rico.unity"},"/output/Web",BuildTarget.WebGL,BuildOptions.None);
+        var report=BuildPipeline.BuildPlayer(new[]{RicoBuilder.ScenePath},"/output/Web",BuildTarget.WebGL,BuildOptions.None);
         Debug.Log("RICO_BUILD "+report.summary.result);
         if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("build failed");
     }
