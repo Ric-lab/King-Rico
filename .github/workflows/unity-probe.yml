@@ -1,4 +1,4 @@
-name: King Rico remote scene probe
+name: King Rico Unity Lab
 on:
   push:
     branches: [lab/unity-preflight-01]
@@ -7,40 +7,44 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
           sparse-checkout: |
-            assets/king-rico/violet-v3
+            assets
             lab
-      - name: Render two poses via Unity Camera
+      - name: Prepare King Rico
         run: |
-          mkdir poses frames
-          if ! command -v convert; then sudo apt-get update -qq && sudo apt-get install -y imagemagick; fi
-          for pose in master cheer;do
-            convert assets/king-rico/violet-v3/$pose.webp poses/$pose.png
-          done
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick librsvg2-bin woff2
+          bash lab/prepare.sh
+      - name: Test Unity scene and export WebGL
+        env:
+          RICO_WEB: ${{ contains(github.event.head_commit.message, '[web]') && '1' || '0' }}
+        run: |
+          mkdir output
           image=unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec
           docker pull "$image" --quiet
-          docker run --rm --network none -v "$PWD/lab:/source:ro" -v "$PWD/poses:/poses:ro" -v "$PWD/frames:/frames" --entrypoint bash "$image" -ec '
-            mkdir -p /tmp/Probe/{Assets/Editor,ProjectSettings,Packages}
-            cp /source/RicoProbe.cs /tmp/Probe/Assets/Editor/
-            echo "m_EditorVersion: 6000.3.0f1" >/tmp/Probe/ProjectSettings/ProjectVersion.txt
-            echo "{\"dependencies\":{\"com.unity.modules.imageconversion\":\"1.0.0\"}}" >/tmp/Probe/Packages/manifest.json
+          docker run --rm --network none -e RICO_WEB -v "$PWD/lab:/project" -v "$PWD/output:/output" --entrypoint bash "$image" -ec '
             status=0
-            timeout 200 xvfb-run -a /opt/unity/Editor/Unity -force-glcore -batchmode -quit -projectPath /tmp/Probe -executeMethod RicoProbe.Capture -logFile /tmp/probe.log || status=$?
-            echo "unity exit $status"
-            grep -Ei "RICO_|no valid|error CS|activation|licensing failed|batchmode successfully|fatal error|exception|license is|license has|shader error" /tmp/probe.log | tail -16 || true
+            timeout 960 xvfb-run -a /opt/unity/Editor/Unity -force-glcore -batchmode -quit -buildTarget WebGL -projectPath /project -executeMethod RicoProbe.Run -logFile /tmp/probe.log || status=$?
+            grep -Ei "RICO_|no valid|error CS|licensing failed|fatal error|exception|license is|license has|shader error|build failed|error:" /tmp/probe.log | tail -30 || true
             tail -6 /tmp/probe.log
             exit "$status"
           '
-          for pose in master cheer;do echo "FRAME $pose $(base64 -w0 frames/$pose.jpg)";done
-          test -s frames/master.jpg && test -s frames/cheer.jpg
-          ! cmp -s frames/master.jpg frames/cheer.jpg
+      - name: Return frames
+        if: always()
+        run: |
+          for pose in idle rolling win loss; do
+            test -s output/$pose.jpg
+            echo "FRAME $pose $(base64 -w0 output/$pose.jpg)"
+          done
+          if [[ -d output/Web ]];then du -sh output/Web;fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
-          name: unity-frames
-          path: frames/*.jpg
-          retention-days: 2
+          name: king-rico-unity
+          path: output/
+          retention-days: 5
