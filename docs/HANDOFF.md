@@ -4,6 +4,13 @@
 - A prévia exclui fontes de modelagem e exportações antigas via scripts/preview-assets.mjs. No build local, assets passaram de 161,6 a 69,2 MB. Na abertura medida, recursos de assets passaram de 15,51 a 9,13 MB. Conferidos rolos em cinco telas, giro normal e turbo e reações.
 - Checkpoint de fontes. Verificar a autorização da branch preview no ambiente github-pages antes de afirmar que houve publicação.
 
+## Unity V2 no GitHub Pages — Claude, 18/12/2026 (pedido do dono)
+
+- O laboratório Unity sai do site do GPT (rixlab.chatgpt.site) e passa a morar em https://ric-lab.github.io/King-Rico/Unity/ para Claude, Gemini e Codex.
+- `preview-pages.yml` copia `lab/index.html`, `round.js`, `king.webp` e `Build/` da branch `lab/unity-preflight-01` para `dist/Unity/` a cada publicação da prévia. A fonte é sempre a branch de integração do Unity; não versionar o Unity na `preview`.
+- Para republicar depois de integrar no Unity: rodar o workflow "Prévia no GitHub Pages" manualmente na `preview` (o gatilho automático entra com o PR do Unity).
+- O Pages só publica depois que o dono liberar a branch `preview` em Settings → Environments → github-pages.
+
 ## ⚠️ Branch da prévia renomeada para `preview` — Claude, 18/12/2026 (pedido do dono)
 
 - A prévia agora sai **só** da branch `preview` (workflow `preview-pages.yml`). O link do dono não muda: https://ric-lab.github.io/King-Rico/Preview
