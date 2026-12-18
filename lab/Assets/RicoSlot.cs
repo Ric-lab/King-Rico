@@ -18,6 +18,9 @@ public sealed class RicoSlot : MonoBehaviour {
     Keys keys;
     [System.Runtime.InteropServices.DllImport("__Internal")]
     static extern string RicoRound(int stake);
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    static extern void RicoReady();
+    int shown;
     float started=-10, finished=-10;
     public bool Rolling {get;private set;}
     public int Credits => coins;
@@ -143,6 +146,10 @@ public sealed class RicoSlot : MonoBehaviour {
             Tap(p.x,-p.y,Time.time);
         }
         Frame(Time.time);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // The second update follows the first rendered frame with input already polled.
+        if(shown<2&&++shown==2)RicoReady();
+#endif
     }
     public void Frame(float now){
         cursor=0;halfWidth=422*cam.aspect;
