@@ -26,7 +26,7 @@ public sealed class Keys {
                 v.Add(new Vector3(px,py,z));
                 if(at==0)continue;
                 int l=at+j,r=at+(j+1)%n;
-                tris.Add(l-n);tris.Add(r);tris.Add(r-n);
+                tris.Add(l-n);tris.Add(r-n);tris.Add(r);
                 tris.Add(l-n);tris.Add(r);tris.Add(l);
             }
         }
