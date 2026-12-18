@@ -85,10 +85,8 @@
 .park-part-reel-bottom .park-win-fx,.park-part-reel-bottom .park-lock-fx{inset:5px 6px 5.5px!important}
 .park-win-fx{background:radial-gradient(ellipse,#ffe79900 40%,#ffd34d22 64%,#ffc13a55 84%,#ffc13a00 100%);box-shadow:inset 0 0 15px 4px #ffca4766}
 .park-lock-fx{background:radial-gradient(ellipse,#79ffb000 40%,#79ffb022 68%,#49e68c44 86%,#49e68c00 100%);box-shadow:inset 0 0 15px 4px #49e68c66}
-.park-antic-fx{left:294.333px!important;top:219.5px!important;width:126px!important;height:382px!important;border-radius:50% / 3%!important;mask-image:url('/assets/machine/reel-paper-v2.webp');mask-size:120.11331% 106.60920%;mask-position:50% 47.82609%;mask-repeat:no-repeat;background:radial-gradient(ellipse,#ffba4a00 40%,#ffba4a22 68%,#ff9e4544 86%,#ff9e4500 100%)}
 @keyframes parkReelWin{0%,100%{box-shadow:inset 0 0 15px 3px #ffce5266,0 0 6px #ffc74833;opacity:.75;transform:scale(.96)}50%{box-shadow:inset 0 0 23px 6px #ffbd46bb,0 0 9px #ffcf6866;opacity:1;transform:scale(1)}}
 @keyframes parkReelLock{0%,100%{box-shadow:inset 0 0 14px 3px #60ee9a66;opacity:.75}50%{box-shadow:inset 0 0 22px 5px #8cffb399;opacity:1}}
-@keyframes parkReelAntic{0%,100%{box-shadow:inset 0 0 15px 3px #ffb85055;opacity:.7}50%{box-shadow:inset 0 0 23px 6px #ffc55c99;opacity:1}}
 /* Global dimming and the golden celebration follow each drum's alpha silhouette. */
 .park-reel-effects{position:absolute;inset:0;transform:translateY(var(--park-machine-drop,0px)) scale(.936,.8376963351);transform-origin:50% 219.5px;pointer-events:none}
 .park-reel-fx-column{position:absolute;top:219.5px;height:382px;pointer-events:none;-webkit-mask-image:url('/assets/machine/reel-paper-v2.webp');mask-image:url('/assets/machine/reel-paper-v2.webp');-webkit-mask-size:120.11331% 106.60920%;mask-size:120.11331% 106.60920%;-webkit-mask-position:50% 47.82609%;mask-position:50% 47.82609%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}

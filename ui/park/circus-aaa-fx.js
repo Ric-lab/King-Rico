@@ -61,7 +61,7 @@ export function installCircusAaaFx(fc, stage) {
   stage.insertBefore(cameos, parkFg.nextSibling);
   const cctx = cameos.getContext('2d'); cctx.scale(2, 2);
 
-  // 2. Foreground VFX canvas + floating win popup host (active only during bursts/anticipation).
+  // 2. Foreground VFX canvas + floating win popup host (active only during bursts).
   const fxHost = document.createElement('div');
   fxHost.className = 'park-aaa-vfx-host';
   fxHost.setAttribute('aria-hidden', 'true');
@@ -73,7 +73,7 @@ export function installCircusAaaFx(fc, stage) {
   stage.append(fxHost);
   const vctx = vfx.getContext('2d');
 
-  // Smooth concave 4-point Gemini sparkle (✦) for prize wins & anticipation.
+  // Smooth concave 4-point Gemini sparkle (✦) for prize wins.
   function drawGeminiSparkle(ctx, x, y, r, color, alpha, rot = 0) {
     const rad = Math.max(1, r);
     ctx.save();
@@ -111,42 +111,6 @@ export function installCircusAaaFx(fc, stage) {
     ctx.quadraticCurveTo(0, 0, 0, -cr);
     ctx.closePath();
     ctx.fill();
-    ctx.restore();
-  }
-
-  // Bold danger crimson-red ✕ mark for villain anticipation on the 3rd reel.
-  function drawRedX(ctx, x, y, r, alpha, rot = 0) {
-    const rad = Math.max(2, r * 0.72);
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(x, y);
-    if (rot) ctx.rotate(rot);
-    const aura = ctx.createRadialGradient(0, 0, 0, 0, 0, rad * 1.6);
-    aura.addColorStop(0, 'rgba(255, 42, 62, 0.55)');
-    aura.addColorStop(1, 'rgba(220, 16, 36, 0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, 0, rad * 1.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#7a0616';
-    ctx.lineWidth = Math.max(3, rad * 0.62);
-    ctx.beginPath();
-    ctx.moveTo(-rad, -rad); ctx.lineTo(rad, rad);
-    ctx.moveTo(rad, -rad); ctx.lineTo(-rad, rad);
-    ctx.stroke();
-    ctx.strokeStyle = '#ff384c';
-    ctx.lineWidth = Math.max(2, rad * 0.42);
-    ctx.beginPath();
-    ctx.moveTo(-rad, -rad); ctx.lineTo(rad, rad);
-    ctx.moveTo(rad, -rad); ctx.lineTo(-rad, rad);
-    ctx.stroke();
-    ctx.strokeStyle = '#ffd6dc';
-    ctx.lineWidth = Math.max(1, rad * 0.16);
-    ctx.beginPath();
-    ctx.moveTo(-rad * 0.75, -rad * 0.75); ctx.lineTo(rad * 0.75, rad * 0.75);
-    ctx.moveTo(rad * 0.75, -rad * 0.75); ctx.lineTo(-rad * 0.75, rad * 0.75);
-    ctx.stroke();
     ctx.restore();
   }
 
@@ -544,28 +508,6 @@ export function installCircusAaaFx(fc, stage) {
     ensureVfxLoop();
   }
 
-  function spawnAnticSpark() {
-    if (REDUCED()) return;
-    const rightColLeft = 304;
-    const rightColRight = 438;
-    const side = Math.random() < 0.5 ? rightColLeft : rightColRight;
-    particles.push({
-      x: side + (Math.random() - 0.5) * 16,
-      y: 202 + Math.random() * 380,
-      vx: (Math.random() - 0.5) * 24,
-      vy: -(68 + Math.random() * 88),
-      g: -18,
-      size: 10 + Math.random() * 7,
-      rot: isVillainAntic ? (Math.random() - 0.5) * 0.4 : 0,
-      vrot: (Math.random() - 0.5) * 1.4,
-      life: 0,
-      dur: 0.48 + Math.random() * 0.3,
-      kind: isVillainAntic ? 'redx' : 'gemini',
-      color: isVillainAntic ? '#ff384c' : (Math.random() < 0.5 ? '#ffe066' : '#ffaa18'),
-    });
-    ensureVfxLoop();
-  }
-
   let activeWin = null;
 
   function formatWin(amount) {
@@ -616,7 +558,6 @@ export function installCircusAaaFx(fc, stage) {
     scheduleWinFade(activeWin);
   }
 
-  let anticAccum = 0;
   function tickVfx(now) {
     const dt = Math.max(0, Math.min(0.05, (now - vfxLast) / 1000));
     vfxLast = now;
@@ -625,16 +566,6 @@ export function installCircusAaaFx(fc, stage) {
       clearForeground();
       vfxRunning = false;
       return;
-    }
-
-    if (fc.state?.antic) {
-      anticAccum += dt;
-      while (anticAccum >= 0.048) {
-        anticAccum -= 0.048;
-        spawnAnticSpark();
-      }
-    } else {
-      anticAccum = 0;
     }
 
     vctx.clearRect(0, 0, W, H);
@@ -690,14 +621,12 @@ export function installCircusAaaFx(fc, stage) {
           vctx.fill();
         }
         vctx.restore();
-      } else if (pt.kind === 'redx') {
-        drawRedX(vctx, pt.x, pt.y, pt.size * (1 - p * 0.22), alpha, pt.rot);
       } else {
         drawGeminiSparkle(vctx, pt.x, pt.y, pt.size * (1 - p * 0.26), pt.color, alpha, pt.rot);
       }
     }
 
-    if (particles.length > 0 || rings.length > 0 || fc.state?.antic) {
+    if (particles.length > 0 || rings.length > 0) {
       requestAnimationFrame(tickVfx);
     } else {
       vfxRunning = false;
@@ -710,39 +639,22 @@ export function installCircusAaaFx(fc, stage) {
     return { x: 78 + col * 148, y: 260 + row * 134 };
   }
 
-  function detectVillainAnticipation(grid) {
-    if (!Array.isArray(grid) || grid.length < 9) return false;
-    let hasVillain = false;
-    let hasPrize = false;
-    for (const line of ANTIC_LINES) {
-      const a = grid[line[0]];
-      const b = grid[line[1]];
-      if (a === b && a >= 12 && a <= 14) hasVillain = true;
-      else if (a === b || a === 11 || b === 11) hasPrize = true;
-    }
-    // Red villain warning whenever a villain pair is armed (prioritizing danger suspense if no cash pair overrides).
-    return hasVillain && !hasPrize ? true : hasVillain;
-  }
-
   let prevWinKey = '';
-  let prevAntic = false;
   const origRenderVals = fc.renderVals.bind(fc);
   fc.renderVals = (...args) => {
     const vals = origRenderVals(...args);
     const s = fc.state || {};
     const anticNow = !!s.antic;
     if (anticNow) {
-      const vAntic = detectVillainAnticipation(s.grid);
+      const vAntic = ANTIC_LINES.some(([a,b]) => s.grid[a] >= 12 && s.grid[a] <= 14 && s.grid[a] === s.grid[b]);
       if (vAntic !== isVillainAntic) {
         isVillainAntic = vAntic;
         stage.classList.toggle('is-villain-antic', isVillainAntic);
       }
-      if (!prevAntic) ensureVfxLoop();
-    } else if (prevAntic || isVillainAntic) {
+    } else if (isVillainAntic) {
       isVillainAntic = false;
       stage.classList.remove('is-villain-antic');
     }
-    prevAntic = anticNow;
 
     if (s.spinning) {
       if (prevWinKey || activeWin) clearWinBalloon();

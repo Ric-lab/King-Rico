@@ -79,3 +79,11 @@ As paradas acionam KingRico.reelStop junto com reelLatch. O olhar segue a coluna
 Atualização do giro. TRAVEL só fornece peças intermediárias, com dois diamantes a cada onze posições. ORDER continua definindo os vizinhos das extremidades. Desfoque vertical máximo de 9 px, diamante sem blur. O pulso do giro usa duas camadas. O anel parte do centro medido de .park-spin-face, na camada de efeitos. A luz da moldura pertence a .park-reel-frame para acompanhar o zoom. O teste de layout verifica os dois alinhamentos.
 
 A referência para o Unity está em docs/unity/README.md. Há três posições por rolo. As meias posições antigas foram retiradas do DOM. Verifique a grade e os arquivos com `node scripts/unity-reference.cjs --check`.
+
+### Antecipação da terceira fita no King Rico Web
+
+A grade é numerada de 0 a 8 por linha. Ao parar a segunda fita, compare os pares (0,1), (3,4), (6,7), (0,4) e (6,4). Um par igual permite antecipação, exceto a roleta 11. O curinga legado 9 também combina com símbolos diferentes de 11. Se algum par igual for Tony 12, Tucker 13 ou Ray 14, mostre X vermelhos. Nos demais pares elegíveis, mostre estrelas douradas. O resultado da terceira fita não participa dessa escolha. Sem par elegível, não mostre o efeito.
+
+Durante a antecipação, use somente a área da terceira fita. Sem movimento, os sinais continuam visíveis. Encerre ao parar a terceira fita. A referência é o estado antic em Fortune Circus.dc.html, a classe is-villain-antic em ui/park/circus-aaa-fx.js e a camada park-antic-fx em ui/park/spin-v7.css. Não alterar a carteira nem o sorteio.
+
+Para comparar o Web com o porte, abra /Preview/?demo=tony e /Preview/?demo=bigwin em sessões novas e dê um giro. Confira X e estrelas, respectivamente. Teste local com servidor na porta 4178 e python3 tests/reel_cue_browser.py. O teste cobre posição, símbolo e remoção da camada.
