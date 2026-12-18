@@ -73,3 +73,5 @@ contador (igual ao escudo: mostra que soma 1, não 3). Rejeitado: as duas latera
 convergirem para a casa do meio. Teste em tests/wheel_trio_browser.py.
 
 O pulso começa no centro inferior da moldura. As duas luzes percorrem o contorno por dentro. Manter o recorte no próprio quadro ao ajustar o tamanho do brilho.
+
+As paradas acionam KingRico.reelStop junto com reelLatch. O olhar segue a coluna seguinte. Manter os dois arquivos KingRico sincronizados. As fitas de detalhe compartilham o deslocamento, com menos desfoque no diamante do que no Tiger. O bitmap da V-8 inclui 34 px de margem para o halo. Medir o recorte pelo host, que pertence à moldura.

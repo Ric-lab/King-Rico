@@ -28,3 +28,15 @@ test('flight uses the same v3 drawing family without loading the obsolete King',
  assert.match(boarding,/assets\/king-rico\/violet-v3/);assert.doesNotMatch(boarding,/fw6|happy2/);
  assert.ok(fs.existsSync('assets/king-rico/violet-v3/pilotSide.webp'));
 });
+test('King follows each stop, nods on impact and settles after a single salute',()=>{
+ const king=actor('KingRico.dc.html').actor;
+ const watch=t=>king.pose(t,t,'root');
+ assert.ok(watch(1).r<0);
+ king._stop={column:0,at:1000};
+ assert.equal(watch(1.1).r,0);
+ assert.ok(watch(1.1).y>watch(1.25).y+3);
+ king._stop={column:1,at:1300};
+ assert.ok(watch(1.4).r>0);
+ const win=t=>king.pose(t,t,'happy').f;
+ assert.deepEqual([.15,.3,.48,.6,1.6].map(win),['cheerRise','cheer','cheerFall','happy','happy']);
+});

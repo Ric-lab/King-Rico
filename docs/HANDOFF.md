@@ -1,3 +1,7 @@
+## Prévia • reação às paradas
+
+Restaurados os bitmaps da V-8 dentro da moldura. O King acompanha os impactos e ergue a mão uma vez no prêmio comum. Menos desfoque no diamante que no Tiger. Dado com amostras sintetizadas e reutilizadas por superfície. Sem mudanças de economia.
+
 ## Prévia: Tiger após testes e trinca de roletas — Claude, 18/12/2026
 
 - Giros forçados pelo seletor (inclusive o botão do Tiger, que gravava ganho falso de 100× a aposta) não entram mais no histórico que regula o Tiger. Antes, depois de usar o seletor, o Tiger subia para ~17–30% dos giros.

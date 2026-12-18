@@ -55,7 +55,9 @@ class Component extends DCLogic {
       img.decode?.().catch(() => {});
     });
     this._body = stage.querySelector('[data-k="body"]');
-    this._api = { play: m => this.play(m) }; window.KingRico = this._api;
+    this._api = { play: m => this.play(m), reelStop: column => {
+      if (this.mood() === "root") this._stop = {column, at:performance.now()};
+    } }; window.KingRico = this._api;
     this._visibility = () => { this._last = performance.now(); if (this.mood() === 'idle') this.mt = this._last; };
     document.addEventListener('visibilitychange', this._visibility);
     const loop = now => { if (!document.hidden) this.frame(now); this.raf = requestAnimationFrame(loop); };
@@ -70,7 +72,7 @@ class Component extends DCLogic {
     if ((pp.mood !== this.props.mood || pp.moodKey !== this.props.moodKey) && this.props.mood) this.play(this.props.mood);
   }
   mood() { return this._active || this.props.mood || 'idle'; }
-  play(m) { this._active = m; this.mt = performance.now(); }
+  play(m) { this._stop = null; this._active = m; this.mt = performance.now(); }
   pose(t, u, m) {
     let f = 'master', y = 0, r = 0, sx = 1, sy = 1;
     if (m === 'idle') {
@@ -78,18 +80,24 @@ class Component extends DCLogic {
       const p = u % 4.8, cycle = Math.floor(u / 4.8);
       if (p > 4.55 && p < (cycle % 3 === 2 ? 4.75 : 4.69)) f = cycle % 3 === 2 ? 'wink' : 'blink';
     } else if (m === 'root') {
-      f = 'look'; // Gentle eager lean forward watching the spinning reels.
-      const ease = 1 - Math.pow(1 - Math.min(1, u / .26), 3);
-      // Track the actual landing sequence, including turbo and held reels.
-      const remaining = this.props.remaining ?? 9;
-      const follow = remaining > 6 ? -1 : remaining > 3 ? 0 : 1;
-      y = ease * (3.5 + (follow === 0 ? 1.8 : 0));
-      sx = 1 + .018 * ease; sy = 1 - .016 * ease; r = follow * 1.55 * ease;
+      f = 'look';
+      const lean = 1 - Math.pow(1 - Math.min(1,u/.32),3);
+      const remaining = this.props?.remaining ?? 9;
+      const column = this._stop ? Math.min(2,this._stop.column+1) : remaining>6 ? 0 : remaining>3 ? 1 : 2;
+      const beat = this._stop ? Math.max(0,t-this._stop.at/1000) : 1;
+      const nod = Math.sin(Math.min(1,beat/.19)*Math.PI);
+      const breath = Math.sin(u*3.8);
+      y = lean*(5+breath*1.8+nod*6);
+      sx = 1+lean*(.016+.014*nod); sy = 1-lean*(.019+.019*nod);
+      r = (column-1)*2.9*lean;
     } else if (m === 'happy' || m === 'wave' || m === 'tap') {
-      f = 'happy';
-      const h = Math.sin(Math.min(1, u / .58) * Math.PI);
-      const bob = u > .58 ? Math.sin((u - .58) * 5.2) * 2.5 : 0;
-      y = 3.5 * Math.max(0, 1 - u / .12) - 13 * h + bob; r = -2.4 * h; sx = 1 - .032 * h; sy = 1 + .042 * h;
+      // Compress, raise the hand, then settle into the smile.
+      const pulse=(start,duration)=>Math.sin(Math.PI*Math.min(1,Math.max(0,(u-start)/duration)));
+      const dip=pulse(0,.1),lift=pulse(.1,.43),land=pulse(.53,.16),after=pulse(.69,.31);
+      f = u<.08 ? 'happy' : u<.19 ? 'cheerRise' : u<.40 ? 'cheer' : u<.54 ? 'cheerFall' : 'happy';
+      y=6*dip-19*lift+5*land-5*after;
+      r=-3.1*lift+1.4*land-.8*after;
+      sx=1+.038*(dip+land)-.024*lift; sy=1-.04*(dip+land)+.032*lift;
     } else if (m === 'sad') {
       if (u >= .56) return this.pose(t, u - .56, 'idle');
       f = 'sad'; const h = Math.sin(u / .56 * Math.PI);
@@ -128,7 +136,7 @@ class Component extends DCLogic {
       next.style.transition='none'; next.style.opacity='1'; next.style.zIndex='1';
       if (old) {
         const eyelid = ['blink','wink'].includes(q.f) || ['blink','wink'].includes(this._cur);
-        old.style.zIndex='2'; old.style.transition='opacity '+(reduced ? 0 : eyelid ? 35 : 180)+'ms ease-in-out';
+        old.style.zIndex='2'; old.style.transition='opacity '+(reduced ? 0 : eyelid ? 28 : 55)+'ms ease-in-out';
         void old.offsetWidth; old.style.opacity='0';
       }
       this._cur=q.f;

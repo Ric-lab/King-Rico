@@ -1315,7 +1315,7 @@ class Component extends DCLogic {
         suspense,
         onTile: () => this.setState(s => { const grid = s.grid.slice(); cells.forEach(cell => { grid[cell] = target[cell]; }); return { grid }; }),
         onTease: () => { try { if (suspense === 'big') { this.sfxAntic(); this.hap('tease'); } else this.pluck(note * 0.75, 0.03, 0.3); } catch (e) {} },
-        onImpact: () => { try { this.reelLatch(note, k === columns.length - 1); } catch (e) {} this.hap(k === columns.length - 1 ? 'lastStop' : 'reelStop'); },
+        onImpact: () => { try { window.KingRico?.reelStop?.(k); this.reelLatch(note, k === columns.length - 1); } catch (e) {} this.hap(k === columns.length - 1 ? 'lastStop' : 'reelStop'); },
         onDone: () => {
           this.setState(s => ({ spinCells: s.spinCells.filter(cell => !cells.includes(cell)), antic: k === 1 ? anticipate : (k === 2 ? false : s.antic) }));
           if (k === 1 && anticipate) this.later(() => this.sfxAntic(), 40);
@@ -1426,19 +1426,33 @@ class Component extends DCLogic {
       const host = document.createElement('div');
       host.style.cssText = 'position:absolute;inset:-'+rim.clientTop+'px -'+rim.clientLeft+'px;overflow:hidden;pointer-events:none;z-index:4';
       rim.append(host);
-      const glow = document.createElement('div');
-      glow.style.cssText = 'position:absolute;opacity:0;transform-origin:0 0;border-radius:6px;box-shadow:inset 0 0 2px 4px #fffde2,inset 0 0 10px 7px #fff394,inset 0 0 23px 12px #ffca24,inset 0 0 42px 17px #ff92008c';
-      glow.style.width = frame.width+'px';
-      glow.style.height = frame.height+'px';
-      glow.style.transform = 'scale('+rim.offsetWidth/frame.width+','+rim.offsetHeight/frame.height+')';
+      // Original V8 bitmap, cropped at the paper edge. No button-centred wave.
+      const bmp = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c.toDataURL('image/png'); };
+      const PAD = 34, halo = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
+        // Put the bright core inside the visible paper: the old outer rim was clipped by the viewport.
+        const r = 10, X = PAD + 3, Y = PAD + 2, W = frame.width - 6, H = frame.height - 4;
+        for (const [width,blur,color] of [[20,40,'#ffaa14'],[12,22,'#ffe066'],[5.5,8,'#ffffff']]) {
+          x.shadowColor=color;x.shadowBlur=blur;x.strokeStyle=color;x.lineWidth=width;
+          x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();x.stroke();
+        }
+      });
+      const comet = bmp(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(.32, '#fff8c4'); g.addColorStop(.58, 'rgba(255,204,54,.95)'); g.addColorStop(.86, 'rgba(255,168,24,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+      const glow = new Image();
+      glow.alt=''; glow.src=halo;
+      glow.style.cssText='position:absolute;opacity:0;max-width:none;transform-origin:0 0;';
+      glow.style.width=frame.width+PAD*2+'px';
+      glow.style.height=frame.height+PAD*2+'px';
+      glow.style.transform='scale('+rim.offsetWidth/frame.width+','+rim.offsetHeight/frame.height+') translate(-'+PAD+'px,-'+PAD+'px)';
       host.append(glow);
       const trails = [-1,1].map(side => {
-        const el = document.createElement('div');
-        el.style.cssText = 'position:absolute;opacity:0;top:-38px;left:-38px;width:76px;height:76px;background:radial-gradient(circle,#fff 10%,#fffde3 22%,#ffe974cc 39%,#ffb22255 54%,transparent 71%)';
+        const el = new Image();
+        el.alt=''; el.src=comet;
+        el.style.cssText='position:absolute;opacity:0;top:-29px;left:-29px;width:58px;height:58px';
         host.append(el);
         return {el,side};
       });
-      this._pulse = {host,frameKey,glow,trails,PAD:0};
+      this._pulse = {host,frameKey,glow,trails,PAD};
     }
     if (late === 'prebuild') { this.buildLights(); return; }
     const {host,glow,trails} = this._pulse;
@@ -1446,15 +1460,15 @@ class Component extends DCLogic {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.lightsPulse(late ? 0 : 280);
     const peak = reduced ? .36 : 1;
-    glow.animate([{opacity:0},{opacity:peak,offset:.16},{opacity:peak*.91,offset:.55},{opacity:0}],{duration:940});
+    glow.animate([{opacity:0},{opacity:peak,offset:.1},{opacity:peak*.95,offset:.58},{opacity:0}],{duration:950,easing:'ease-out',delay:34});
     if (reduced) return;
     const w=host.clientWidth,h=host.clientHeight,corner=w/(2*(w+h));
     for (const {el,side} of trails) {
       const key=(x,y,offset,opacity=1)=>({transform:'translate3d('+x+'px,'+y+'px,0)',offset,opacity});
       const edge=side<0?6:w-6;
-      el.animate([key(w/2,h-5,0,0),key(w/2+side*w*.12,h-5,corner*.25),
+      el.animate([key(w/2,h-5,0,0),key(w/2+side*30,h-5,.04),
         key(edge,h-7,corner),key(edge,7,1-corner),
-        key(w/2+side*w*.12,5,1-corner*.25),key(w/2,5,1,0)],{duration:640});
+        key(w/2+side*8,5,.97),key(w/2,5,1,0)],{duration:520,delay:50,easing:'cubic-bezier(.45,.05,.55,.95)'});
     }
   }
   /* ---------- luzes do cenário ----------

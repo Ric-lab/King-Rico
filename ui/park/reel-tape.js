@@ -38,9 +38,9 @@
   // never paint blur over held rows when Chrome composites the wider tapes.
   if(host.style.clipPath)view.style.clipPath=host.style.clipPath;
   // Keep the selected pair on a synchronized film inside the same clipped host.
-  const detail=document.createElement('div');
-  detail.className='park-physical-film';
-  view.append(film);host.append(view,detail);
+  const detail=document.createElement('div'),tiger=document.createElement('div');
+  detail.className=tiger.className='park-physical-film';
+  view.append(film);host.append(view,detail,tiger);
   // Filter only the clipped126×512 viewport, never the full long tape or cabinet.
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),filter=document.createElementNS(ns,'filter'),blur=document.createElementNS(ns,'feGaussianBlur');
   const filterId='park-reel-motion-'+(++filterSerial);filter.id=filterId;
@@ -63,15 +63,19 @@
      else if(item.symbol===12)art.classList.add('is-tony');
      else if(item.ticket)art.classList.add('is-ticket');
      else art.style.backgroundPositionX=(item.symbol/11*100)+'%';
-     tile.append(art);(FOCUS.includes(item.symbol) ? detail : film).append(tile);
+     tile.append(art);(item.symbol===FOCUS[0] ? detail : item.symbol===FOCUS[1] ? tiger : film).append(tile);
     }
     windows.forEach(n=>n.dataset.physicalMoving='true');
    },
    draw(position,velocity=0){
     if(disposed||!items)return;
-    host.dataset.phase=position.toFixed(3);detail.style.transform=film.style.transform='translate3d(0,'+(position+64).toFixed(3)+'px,0)';
+    host.dataset.phase=position.toFixed(3);tiger.style.transform=detail.style.transform=film.style.transform='translate3d(0,'+(position+64).toFixed(3)+'px,0)';
     const amount=Math.round(motionBlur(velocity)*2)/2;
-    if(amount!==lastBlur){lastBlur=amount;detail.style.filter=amount?'blur('+Math.min(1.2,amount*.07)+'px)':'none';blur.setAttribute('stdDeviation',amount?'.35 '+amount:'0 0');view.style.filter=amount?'url(#'+filterId+')':'none';host.dataset.motionBlur=amount;}
+    if(amount!==lastBlur){lastBlur=amount;
+     // Keep blue facets legible. The face reads easily even with more motion blur.
+     detail.style.filter=amount?'blur('+(amount*.022)+'px) saturate(1.12)':'none';
+     tiger.style.filter=amount?'blur('+(amount*.13)+'px)':'none';
+     blur.setAttribute('stdDeviation',amount?'.35 '+amount:'0 0');view.style.filter=amount?'url(#'+filterId+')':'none';host.dataset.motionBlur=amount;}
 
    },
    dispose(){if(disposed)return;disposed=true;host.remove();windows.forEach(n=>delete n.dataset.physicalMoving);}
