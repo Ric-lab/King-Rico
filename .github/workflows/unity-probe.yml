@@ -2,6 +2,7 @@ name: King Rico Unity Lab
 on:
   push:
     branches: [lab/unity-preflight-01]
+    paths: ["lab/Assets/**", "lab/ProjectSettings/**", "lab/Packages/**", "lab/prepare.sh", "assets/**", "lab/rebuild"]
 permissions:
   contents: read
 jobs:

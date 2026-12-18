@@ -1,3 +1,7 @@
+## Laboratório Unity • integração isolada
+
+Guia para os três assistentes em lab/README.md. Compilação 965ba4f testada em navegador com toque emulado. Link privado do titular https://king-rico-unity-lab-63.rixlab.chatgpt.site . Manter o jogo oficial e a prévia clássica separados.
+
 ## Laboratório de rolos Godot Web — Codex
 
 - Preview apenas em `/Godot/`. Abrir com a barra final. A prévia clássica continua em `/Preview`. Carteira local independente. Em `prototypes/godot-slot/README.md` estão os passos e limites do porte parcial. Não promover para produção.
