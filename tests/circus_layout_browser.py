@@ -37,23 +37,28 @@ with sync_playwright() as p:
    f.spinFx('prebuild');const old=f._pulse,frame=f.reelFrameBox();
    const body=document.querySelector('.park-cabinet-body'),before=body.style.transform;
    body.style.transform='translateY(-31px) scale(1.02)';f.spinFx('prebuild');
-   const rebuilt=f._pulse!==old&&!old.host.isConnected;
-   body.style.transform=before;f.spinFx(true);
+   const rebuilt=f._pulse!==old&&!old.host.isConnected&&!old.launch.isConnected;
+   body.style.transform=before;f.spinFx(false);
+   const wave=f._pulse.wave.getAnimations()[0];
+   wave.pause();wave.currentTime=110;
+   const cap=document.querySelector('.park-spin-face').getBoundingClientRect(),ring=f._pulse.wave.getBoundingClientRect();
+   const centered=Math.hypot(cap.x+cap.width/2-ring.x-ring.width/2,cap.y+cap.height/2-ring.y-ring.height/2)<1;
+   f.spinFx(true);
    for(const a of f._pulse.host.getAnimations({subtree:true})){a.pause();a.currentTime=150;}
    const r=document.querySelector('.park-reel-frame').getBoundingClientRect(),host=f.fxRef.current.getBoundingClientRect(),scale=host.width/f.fxRef.current.offsetWidth;
    const light=f._pulse.host.getBoundingClientRect();
-   return {aligned:['left','top','right','bottom'].every(k=>Math.abs(light[k]-r[k])<1),rebuilt,frame:f.reelFrameBox(),expected:{x:(r.x-host.x)/scale,y:(r.y-host.y)/scale,width:r.width/scale,height:r.height/scale},
+   return {centered,aligned:['left','top','right','bottom'].every(k=>Math.abs(light[k]-r[k])<1),rebuilt,frame:f.reelFrameBox(),expected:{x:(r.x-host.x)/scale,y:(r.y-host.y)/scale,width:r.width/scale,height:r.height/scale},
     glow:[parseFloat(f._pulse.glow.style.width)-2*f._pulse.PAD,parseFloat(f._pulse.glow.style.height)-2*f._pulse.PAD],
     heroTop:parseFloat(getComputedStyle(document.querySelector('.park-mascot')).top),prizeTop:parseFloat(getComputedStyle(document.querySelector('.park-prize-block')).top)};
   }""")
-  assert geometry['rebuilt'] and geometry['aligned'],geometry
+  assert geometry['centered'] and geometry['rebuilt'] and geometry['aligned'],geometry
   for k in ['x','y','width','height']:assert abs(geometry['frame'][k]-geometry['expected'][k])<.1,geometry
   for got,want in zip(geometry['glow'],[geometry['frame']['width'],geometry['frame']['height']]):assert abs(got-want)<.1,geometry
   assert abs(geometry['prizeTop']-154)<.1,geometry
   ad=rect('.kr-hud-ad')
   assert ad['y']+ad['height']<frame['y'],(ad,frame)
   page.screenshot(path=f'work/preview-layout-live-pulse-{w}.png')
-  page.evaluate('__fc._pulse.host.getAnimations({subtree:true}).forEach(a=>a.cancel())')
+  page.evaluate('[__fc._pulse.host,__fc._pulse.launch].forEach(n=>n.getAnimations({subtree:true}).forEach(a=>a.cancel()))')
   shells=page.locator('.park-reel-shell').all()
   widths=[n.bounding_box()['width'] for n in shells]
   assert all(n.evaluate('e=>getComputedStyle(e).boxShadow')=='none' for n in shells),'All paper faces need identical lighting'

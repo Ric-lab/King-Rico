@@ -1,3 +1,7 @@
+## Prévia • pulso de giro
+
+Restaurada a sequência original do giro. O anel segue a face do botão e o brilho segue o zoom do quadro. Removida a onda da V-14 que atravessava os símbolos. Dado e desfoque preservados.
+
 ## Prévia • leitura dos rolos e áudio do dado
 
 O diamante passa sem desfoque a cada cinco ou seis símbolos intermediários. A onda usa a base interna da moldura e respeita movimento reduzido. O dado usa gravações CC0 de Wuzzy agrupadas em assets/sfx/dice-wood.wav. Créditos em assets/sfx/CREDITS.md. Nenhuma mudança de sorteio, carteira ou física.

@@ -1417,18 +1417,27 @@ class Component extends DCLogic {
   }
   spinFx(late) {
     const rim = document.querySelector('.park-circus-stage .park-reel-frame');
-    if (!rim?.animate) return;
-    const frame = this.reelFrameBox();
+    const layer = this.fxRef.current;
+    if (!rim?.animate || !layer) return;
+    const frame = this.reelFrameBox(), D = late ? 0 : 280;
+    const button = this.effectBox(document.querySelector('.park-circus-stage .park-spin-face'));
+    if (!button) return;
+    const originX = button.x + button.width/2, originY = button.y + button.height/2;
     const frameKey = frame.width.toFixed(2) + ':' + frame.height.toFixed(2);
-    if (!this._pulse || this._pulse.frameKey !== frameKey || this._pulse.host.parentNode !== rim) {
-      this._pulse?.host.remove();
-      // The frame owns the light, so a camera zoom moves both in the same composite.
-      const host = document.createElement('div');
-      host.style.cssText = 'position:absolute;inset:-'+rim.clientTop+'px -'+rim.clientLeft+'px;overflow:hidden;pointer-events:none;z-index:4';
-      rim.append(host);
-      // Original V8 bitmap, cropped at the paper edge. No button-centred wave.
+    if (this._pulse && (this._pulse.frameKey !== frameKey || this._pulse.host.parentNode !== rim)) {
+      this._pulse.host.remove();
+      this._pulse.launch.remove();
+      this._pulse = null;
+    }
+    const P = this._pulse || (this._pulse = (() => {
       const bmp = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c.toDataURL('image/png'); };
-      const PAD = 34, halo = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
+      const wave = bmp(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+        g.addColorStop(0, 'rgba(255,252,216,0)'); g.addColorStop(.24, 'rgba(255,248,196,0)');
+        g.addColorStop(.34, 'rgba(255,255,240,.92)'); g.addColorStop(.43, 'rgba(255,212,64,.55)');
+        g.addColorStop(.52, 'rgba(255,255,240,1)'); g.addColorStop(.64, 'rgba(255,204,48,1)');
+        g.addColorStop(.80, 'rgba(255,164,20,.58)'); g.addColorStop(.94, 'rgba(255,164,20,0)'); g.addColorStop(1, 'rgba(255,164,20,0)');
+        x.fillStyle = g; x.fillRect(0, 0, w, w); });
+      const PAD = 34, glow = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
         // Put the bright core inside the visible paper: the old outer rim was clipped by the viewport.
         const r = 10, X = PAD + 3, Y = PAD + 2, W = frame.width - 6, H = frame.height - 4;
         for (const [width,blur,color] of [[20,40,'#ffaa14'],[12,22,'#ffe066'],[5.5,8,'#ffffff']]) {
@@ -1436,39 +1445,54 @@ class Component extends DCLogic {
           x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();x.stroke();
         }
       });
-      // A single expanding light, centred at the bottom of the reel paper.
-      const wave = bmp(512,512,x=>{
-        const g=x.createRadialGradient(256,256,0,256,256,256);
-        for(const [at,color] of [[0,'#ffc42e00'],[.59,'#ffbf1900'],[.72,'#ffad1344'],
-          [.79,'#ffd436aa'],[.82,'#fff2a5e8'],[.83,'#fffef4ff'],[.85,'#ffe769d9'],
-          [.9,'#ffc22259'],[1,'#ffae0000']])g.addColorStop(at,color);
-        x.fillStyle=g;x.fillRect(0,0,512,512);
-      });
-      const glow = new Image();
-      glow.alt=''; glow.src=halo;
-      glow.style.cssText='position:absolute;opacity:0;max-width:none;transform-origin:0 0;';
-      glow.style.width=frame.width+PAD*2+'px';
-      glow.style.height=frame.height+PAD*2+'px';
-      glow.style.transform='scale('+rim.offsetWidth/frame.width+','+rim.offsetHeight/frame.height+') translate(-'+PAD+'px,-'+PAD+'px)';
-      host.append(glow);
-      const ring=new Image();
-      ring.src=wave;ring.alt='';
-      ring.style.cssText='position:absolute;opacity:0;max-width:none;left:50%;top:100%;width:512px;height:512px;margin:-256px 0 0 -256px';
-      host.append(ring);
-      this._pulse = {host,frameKey,glow,ring,PAD};
-    }
-    if (late === 'prebuild') { this.buildLights(); return; }
-    const {host,glow,ring} = this._pulse;
-    host.getAnimations({subtree:true}).forEach(a => a.cancel());
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.lightsPulse(late ? 0 : 280);
-    const peak = reduced ? .36 : 1;
-    glow.animate([{opacity:0},{opacity:peak,offset:.32},{opacity:peak*.86,offset:.52},{opacity:0}],{duration:900});
+      const comet = bmp(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(.32, '#fff8c4'); g.addColorStop(.58, 'rgba(255,204,54,.95)'); g.addColorStop(.86, 'rgba(255,168,24,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+      // The launch stays with the button. Only the frame follows the reel camera.
+      const host = document.createElement('div');
+      host.style.cssText='position:absolute;inset:-'+rim.clientTop+'px -'+rim.clientLeft+'px;pointer-events:none;z-index:4';
+      rim.append(host);
+      const launch = document.createElement('div');
+      launch.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4';
+      layer.append(launch);
+      const img = (src, css) => { const i = new Image(); i.src = src; i.alt = ''; i.decoding = 'sync';
+        i.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform:translateZ(0);' + css; launch.appendChild(i); return i; };
+      const star = c0 => bmp(24, 24, x => { x.fillStyle = c0; x.beginPath(); x.moveTo(12,0); x.quadraticCurveTo(12,12,24,12); x.quadraticCurveTo(12,12,12,24); x.quadraticCurveTo(12,12,0,12); x.quadraticCurveTo(12,12,12,0); x.closePath(); x.fill(); });
+      const stars = ['#fff6c8', '#ffd257', '#ffb347', '#ffffff'].map(star);
+      const sparks = Array.from({ length: 8 }, (_, k) => { const s = 11 + (k % 3) * 4, d = img(stars[k % 4], 'width:' + s + 'px;height:' + s + 'px;'); d._s = s; return d; });
+      const halo=img(glow,'width:'+(frame.width+PAD*2)+'px;height:'+(frame.height+PAD*2)+'px;max-width:none;transform-origin:0 0;');
+      host.append(halo);
+      halo.style.transform='scale('+rim.offsetWidth/frame.width+','+rim.offsetHeight/frame.height+') translate(-'+PAD+'px,-'+PAD+'px)';
+      return {host,launch,frameKey,sparks,PAD,glow:halo,wave:img(wave,'width:60px;height:60px;'),
+        c1: img(comet, 'width:58px;height:58px;'), c2: img(comet, 'width:58px;height:58px;') };
+    })());
+    if (late === 'prebuild') { this.buildLights(); return; } // built at load so the first spin has no build/decode hitch
+    this.lightsPulse(D);
+    for (const node of [P.host,P.launch]) node.getAnimations({subtree:true}).forEach(a=>a.cancel());
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const peak=reduced ? .36 : 1;
+    P.glow.animate([{opacity:0},{opacity:peak,offset:.1},{opacity:peak*.95,offset:.58},{opacity:0}],
+      {duration:950,delay:D+34,easing:'ease-out'});
     if (reduced) return;
-    const radius=Math.hypot(host.clientWidth/2,host.clientHeight);
-    const waveFrame=(fraction,opacity,offset)=>({transform:'scale('+(fraction*radius/212)+')',opacity,offset});
-    ring.animate([waveFrame(.06,0,0),waveFrame(.29,.85,.19),waveFrame(.63,.58,.5),
-      waveFrame(.94,.32,.82),waveFrame(1.1,0,1)],{duration:late?360:480});
+    const WX = originX - 30, WY = originY - 30, wt = s => 'translate3d(' + WX + 'px,' + WY + 'px,0) scale(' + s + ')';
+    if (!late) P.wave.animate([{ transform: wt(.4), opacity: 0 }, { transform: wt(2.4), opacity: 1, offset: .18 }, { transform: wt(9.8), opacity: 1, offset: .78 }, { transform: wt(11.8), opacity: 0 }], { duration: D + 220, easing: 'cubic-bezier(.25,.5,.35,1)', fill: 'forwards' });
+    const T = frame.y, R = frame.x + frame.width, B = frame.y + frame.height, CX = frame.x + frame.width / 2, s1 = (R - CX), s2 = (B - T), tot = s1 * 2 + s2, o1 = s1 / tot, o2 = (s1 + s2) / tot;
+    // cometas: saem do meio do botão, correm o aro dele até a ponta, sobem para o canto da moldura e dão a volta nela
+    [[P.c1, 1], [P.c2, -1]].forEach(([el, side]) => {
+      const X = v => CX + (v - CX) * side, K = (x, y, o, op) => ({ offset: o, transform: 'translate3d(' + (X(x) - 29) + 'px,' + (y - 29) + 'px,0)', opacity: op });
+      if (late) { el.animate([K(CX, B, 0, 0), K(CX + 30, B, .04, 1), K(R, B, o1, 1), K(R, T, o2, 1), K(CX + 8, T, .97, 1), K(CX, T, 1, 0)], { duration: 520, delay: 50, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' }); return; }
+      const BY = originY, BR = button.x + button.width*.96, lead = D + 50, tt = lead + 520, f = t => t / tt;
+      el.animate([K(CX, BY, 0, 0), K(CX + 20, BY, f(30), 1), K(BR, BY, f(lead * .7), 1), K(R - 6, B + 6, f(lead), 1),
+        K(R, B, f(lead) + (1 - f(lead)) * o1 * .15, 1), K(R, T, f(lead) + (1 - f(lead)) * o2, 1), K(CX + 8, T, .97, 1), K(CX, T, 1, 0)], { duration: tt, easing: 'linear', fill: 'forwards' });
+    });
+    if (late) return;
+    const bx=originX, by=originY;
+    // sparks reuse the persistent pool (no per-spin DOM churn)
+    P.sparks.forEach((st, i) => {
+      const a = Math.PI + (i / 7) * Math.PI, r = 40 + Math.random() * 50, s = st._s, x0 = bx + (Math.random() - .5) * button.width*.8 - s / 2, y0 = by - s / 2;
+
+      const tr = (dx, dy, sc, rot) => 'translate3d(' + (x0 + dx).toFixed(1) + 'px,' + (y0 + dy).toFixed(1) + 'px,0) scale(' + sc + ') rotate(' + (rot || 0) + 'deg)';
+      st.animate([{ transform: tr(0, 0, .3), opacity: 0 }, { transform: tr(Math.cos(a) * r * .5, Math.sin(a) * r * .5, 1.1), opacity: 1, offset: .3 }, { transform: tr(Math.cos(a) * r, Math.sin(a) * r + 8, 0, 160), opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+    });
   }
   /* ---------- luzes do cenário ----------
      Em repouso: cada lâmpada tem um "abafador" (disco escuro suave) em meia luz. No giro: os abafadores saem em onda

@@ -76,4 +76,4 @@ O pulso começa no centro inferior da moldura. As duas luzes percorrem o contorn
 
 As paradas acionam KingRico.reelStop junto com reelLatch. O olhar segue a coluna seguinte. Manter os dois arquivos KingRico sincronizados. As fitas de detalhe compartilham o deslocamento, com menos desfoque no diamante do que no Tiger. O bitmap da V-8 inclui 34 px de margem para o halo. Medir o recorte pelo host, que pertence à moldura.
 
-Atualização do giro. TRAVEL só fornece peças intermediárias, com dois diamantes a cada onze posições. ORDER continua definindo os vizinhos das extremidades. Desfoque vertical máximo de 9 px, diamante sem blur. Uma onda de luz nasce no centro inferior e fica recortada pela moldura. Substitui os dois pontos de luz.
+Atualização do giro. TRAVEL só fornece peças intermediárias, com dois diamantes a cada onze posições. ORDER continua definindo os vizinhos das extremidades. Desfoque vertical máximo de 9 px, diamante sem blur. O pulso do giro usa duas camadas. O anel parte do centro medido de .park-spin-face, na camada de efeitos. A luz da moldura pertence a .park-reel-frame para acompanhar o zoom. O teste de layout verifica os dois alinhamentos.
