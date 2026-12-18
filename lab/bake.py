@@ -82,6 +82,12 @@ class Canvas:
         place.append((name, x - self.pad * self.f + x0 / S, y - self.pad * self.f + y0 / S, a.shape[1] / S, a.shape[0] / S))
 
 
+def shrink(name, f):
+    """Soft art (blurs, glows) needs less than S texture px per design px; Unity sizes sprites by design rect."""
+    im = Image.open(f'{OUT}/{name}.png')
+    im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.LANCZOS).save(f'{OUT}/{name}.png')
+
+
 def svg(path, w, h, k, text=None):
     data = text if text is not None else open(path, 'rb').read()
     png = cairosvg.svg2png(bytestring=data if isinstance(data, bytes) else data.encode(), output_width=max(1, int(round(w * k))), output_height=max(1, int(round(h * k))))
@@ -267,6 +273,7 @@ def motion(sym, im):
             b = gauss(gauss(b, sy * S, 0), sx * S, 1)
         al = b[..., 3:4]; b[..., :3] = np.where(al > 1e-5, b[..., :3] / np.maximum(al, 1e-5), 0)
         Image.fromarray((np.clip(b, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f'{OUT}/{tag}{sym}.png')
+        if sym not in (0, 12): shrink(f'{tag}{sym}', .5)   # blurred by 4-8 design px: half resolution is enough
 
 
 # ---- reel window strips ---------------------------------------------------------
@@ -305,7 +312,7 @@ def bake_sky():
     c.save('sky_grad', 0, 0, crop=False); place[-1] = ('sky_grad', -120.2, -129.87, 630.4, 314.76)
     # Cloud sprites of the living sky: the same 830 x 427 window the canvas copies.
     for i, art in enumerate(('central', 'left-center')):
-        Image.open(ROOT + f'circus/cloud-win/{art}.webp').convert('RGBA').crop((260, 0, 1090, 427)).save(f'{OUT}/cloud{i}.png')
+        Image.open(ROOT + f'circus/cloud-win/{art}.webp').convert('RGBA').crop((260, 0, 1090, 427)).resize((415, 214), Image.LANCZOS).save(f'{OUT}/cloud{i}.png')
 
 
 # ---- HUD ---------------------------------------------------------------------
@@ -491,7 +498,7 @@ def bake_win():
         d = rrect(c, 0, 0, L, 5, 3)
         g = ramp(c, [(0, rgba(255, 214, 90, 0)), (.5, hexc('fff3b0')), (1, rgba(255, 214, 90, 0))], c.x / L)
         box(c, d, d, [(g, 'border')], [(0, 0, 12, 3, rgba(255, 200, 60, .9), False)])
-        c.save(name, 0, 0, crop=False)
+        c.save(name, 0, 0, crop=False); shrink(name, .5)
     # Halo: radial-gradient(ellipse, #ffe79900 40%, #ffd34d22 64%, #ffc13a55 84%, #ffc13a00),
     # border-radius 50%, box-shadow keyframes of parkReelWin at 0% and 50%.
     W, H = 116.35, 117.94
@@ -507,7 +514,7 @@ def bake_win():
         d = ellipse(c, 0, 0, W, H)
         g = radial(c, [(0, hexc('ffe79900')), (.40, hexc('ffe79900')), (.64, hexc('ffd34d22')), (.84, hexc('ffc13a55')), (1, hexc('ffc13a00'))], 0, 0, W, H, .5, .5)
         box(c, d, d, [(g, 'border')], shadows)
-        c.save(f'winfx{f}', 0, 0, crop=False)
+        c.save(f'winfx{f}', 0, 0, crop=False); shrink(f'winfx{f}', .5)
     # Gemini sparkle (drawGeminiSparkle) at r = 1 -> 48 texture px; aura reaches 1.15 r.
     from PIL import ImageDraw
     R = 48; N = int(R * 2.4); o = N / 2
@@ -549,7 +556,7 @@ def bake_cameos():
         for pts in polys: dr.polygon([(x * W * ss, y * H * ss) for x, y in pts], fill=0 if evenodd else 255)
         m = m.resize((W, H), Image.LANCZOS)
         out = im.copy(); a = np.asarray(out, np.float32); a[..., 3] *= np.asarray(m, np.float32) / 255
-        Image.fromarray(a.astype(np.uint8), 'RGBA').save(f'{OUT}/{name}.png')
+        Image.fromarray(a.astype(np.uint8), 'RGBA').save(f'{OUT}/{name}.png'); shrink(name, .5)   # shown at <= 64 stage px
     for kind, art, legs in (('tony', 'tony/body-v2.webp', [(.24, .65), (.62, 1)]), ('ray', 'ray/cameo-body-v1.webp', [(.10, .51), (.48, .79)])):
         im = Image.open(ROOT + art).convert('RGBA')
         for i, (l, r) in enumerate(legs): part(im, f'{kind}_leg{i}', [(l, .74, r, 1)])
