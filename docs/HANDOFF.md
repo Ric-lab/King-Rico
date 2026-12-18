@@ -1,3 +1,11 @@
+## Nomes das versões
+
+**King Rico Web** (ou **Web**) é o jogo original anterior ao Unity. A prévia fica na branch `preview`.
+
+**King Rico Unity** (ou **Unity**) é a nova versão feita no Unity, na branch `lab/unity-preflight-01`. Mesmo aberta no navegador, ela continua sendo King Rico Unity.
+
+WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, tarefas, links e entregas. Se “WebGL” vier sem contexto, confirme a versão antes de editar.
+
 ## Unity V2 · ponto de retomada para Claude, Gemini e Codex
 
 - [Jogar a V2](https://king-rico-unity-lab-63.rixlab.chatgpt.site/) · [Guia de build e testes](../lab/README.md) · [Referência web congelada](https://github.com/Ric-lab/King-Rico/tree/bdad647/docs/unity).

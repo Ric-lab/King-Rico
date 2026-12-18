@@ -1,5 +1,11 @@
 > **Para continuar o Unity V2**, permaneça em `lab/unity-preflight-01` e leia [a passagem de trabalho](docs/HANDOFF.md) e [o guia Unity](lab/README.md). A instrução de trocar para `preview` abaixo vale apenas para a versão web clássica.
 
+**King Rico Web** (ou **Web**) é o jogo original anterior ao Unity. A prévia fica na branch `preview`.
+
+**King Rico Unity** (ou **Unity**) é a nova versão feita no Unity, na branch `lab/unity-preflight-01`. Mesmo aberta no navegador, ela continua sendo King Rico Unity.
+
+WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, tarefas, links e entregas. Se “WebGL” vier sem contexto, confirme a versão antes de editar.
+
 # Manutenção do King Rico
 
 > **Branch da prévia mudou (18/12/2026): agora é `preview`.** A antiga `codex/penalty-clown-preview` está aposentada e não publica mais. Trabalhe e faça push em `preview` (`git fetch origin preview && git checkout -B preview origin/preview`).

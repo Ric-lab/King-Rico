@@ -1,4 +1,10 @@
-# King Rico • laboratório Unity 6.3
+# King Rico Unity · laboratório Unity 6.3
+
+**King Rico Web** (ou **Web**) é o jogo original anterior ao Unity. A prévia fica na branch `preview`.
+
+**King Rico Unity** (ou **Unity**) é a nova versão feita no Unity, na branch `lab/unity-preflight-01`. Mesmo aberta no navegador, ela continua sendo King Rico Unity.
+
+WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, tarefas, links e entregas. Se “WebGL” vier sem contexto, confirme a versão antes de editar.
 
 Branch de integração `lab/unity-preflight-01` no repositório Ric-lab/King-Rico. A prévia clássica e a produção seguem separadas. O protótipo é local, com saldo fictício de 5.050 que reinicia ao recarregar. A V2 usa dez símbolos, oito linhas, treze apostas e reações. A tecla superior direita alterna as velocidades 1 e 2. A tela é experimental. Os pagamentos do bônus e as perdas locais são liquidados no resultado do giro. As telas do dado, da roleta e do avião ainda não foram portadas. O menu, o Park, anúncios e a trilha completa também ficam para outra etapa. Nunca ligar esta economia a contas reais.
 
