@@ -2,7 +2,7 @@ name: King Rico Unity Lab
 on:
   push:
     branches: [lab/unity-preflight-01, 'claude/**', 'codex/**']
-    paths: [".github/workflows/unity-probe.yml", "lab/Assets/**", "lab/ProjectSettings/**", "lab/Packages/**", "lab/prepare.sh", "lab/bake.py", "lab/*.shader", "assets/**", "lab/rebuild"]
+    paths: [".github/workflows/unity-probe.yml", "lab/Assets/**", "lab/ProjectSettings/**", "lab/Packages/**", "lab/rebuild"]
 permissions:
   contents: read
 jobs:
@@ -13,18 +13,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-          sparse-checkout: |
-            assets
-            lab
-      - name: Prepare King Rico
-        run: |
-          image=unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec
-          docker pull "$image" --quiet &
-          pid=$!
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq imagemagick librsvg2-bin woff2 libcairo2
-          bash lab/prepare.sh
-          wait "$pid"
+          sparse-checkout: lab
+      # The project is self-contained: art, font, shaders, settings and .meta files are
+      # committed. lab/Tools/bake-art.sh redraws the art only when source art changes.
+      - name: Pull Unity
+        run: docker pull unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec --quiet
       - name: Test Unity scene and export WebGL
         env:
           RICO_WEB: ${{ contains(github.event.head_commit.message, '[web]') && '1' || '0' }}

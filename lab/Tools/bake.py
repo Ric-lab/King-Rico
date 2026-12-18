@@ -1,7 +1,7 @@
 # Bakes the King Rico interface for Unity from repository art and the CSS of the
 # web preview (V-23). Nothing here is cut from a screenshot: every texture is drawn
 # from a source SVG/webp or from the CSS numbers written below.
-# Usage: python3 lab/bake.py <Resources dir> [mock.png]
+# Usage: python3 lab/Tools/bake.py <Resources dir> [mock.png]
 import io, math, sys
 import numpy as np
 from PIL import Image, ImageFont

@@ -49,10 +49,7 @@ public static class RicoProbe {
         RenderTexture.active=null;
         EditorSceneManager.OpenScene("Assets/Rico.unity",OpenSceneMode.Single);
         if(System.Environment.GetEnvironmentVariable("RICO_WEB")!="1")return;
-        PlayerSettings.productName="King Rico Lab";
-        PlayerSettings.defaultWebScreenWidth=390;
-        PlayerSettings.defaultWebScreenHeight=844;
-        PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Disabled;
+        // Player settings (name, 390x844, no compression) live in ProjectSettings.asset.
         var report=BuildPipeline.BuildPlayer(new[]{"Assets/Rico.unity"},"/output/Web",BuildTarget.WebGL,BuildOptions.None);
         Debug.Log("RICO_BUILD "+report.summary.result);
         if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("build failed");

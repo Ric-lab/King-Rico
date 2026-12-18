@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
+# Art tool, not part of the build: redraws lab/Assets/Resources from the repository art
+# (assets/) and the web preview CSS. Run it only when source art changes, then run the
+# Unity probe and commit the textures with their .meta files.
+# Needs ImageMagick, librsvg, woff2, libcairo2 and Python 3.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 out=lab/Assets/Resources
 mkdir -p "$out"
 pack() { convert "$2" -resize "$3>" -strip "$out/$1.png"; }
@@ -17,9 +21,7 @@ pack ufo assets/circus/sky-ufo-v1.webp 256
 pack rocket assets/circus/sky-rocket-v1.webp 256
 pack shrub assets/circus/cameo-shrub.webp 256
 convert assets/symbols/shield-defense-rainbow-gold-v1.webp -trim +repage -resize 96x96 "$out/t5.png"
-cp lab/Plate.shader "$out/Plate.shader"
-cp lab/Sprite.shader "$out/Sprite.shader"
-# Python tools: fontTools for the font, Pillow/NumPy/CairoSVG for lab/bake.py.
+# Python tools: fontTools for the font, Pillow/NumPy/CairoSVG for lab/Tools/bake.py.
 deps="fonttools brotli pillow numpy cairosvg"
 python3 -m pip install --quiet $deps >/dev/null 2>&1 || python3 -m pip install --quiet --user $deps >/dev/null 2>&1 || python3 -m pip install --quiet --break-system-packages $deps
 # Baloo 2 ExtraBold (800), the weight used by the web preview, as a static TTF for Unity.
@@ -31,4 +33,4 @@ font=instantiateVariableFont(TTFont('assets/fonts/baloo2-latin.woff2'),{'wght':8
 font.flavor=None;font.save(sys.argv[1])
 PY
 # Interface art (keys, reels, HUD) from the repository SVG/webp and the preview CSS.
-python3 lab/bake.py "$out"
+python3 lab/Tools/bake.py "$out"
