@@ -27,13 +27,11 @@ footer{position:absolute;bottom:0;width:100%;text-align:center;font-size:11px;le
 <script src="round.js"></script>
 <script src="Build/Web.loader.js"></script>
 <script>
-const canvas=document.querySelector('canvas'),cover=document.querySelector('section');
-createUnityInstance(canvas,{dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',productName:'King Rico Lab',companyName:'King Rico',productVersion:'2.0',matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(2,window.devicePixelRatio||1)},v=>document.querySelector('progress').value=v).then(game=>{// Wait for the scene and input loop after the WebAssembly runtime loads.
- const start=performance.now();
- let frames=0;
- function reveal(now){
-   if(++frames<24 || now-start<3500){requestAnimationFrame(reveal);return}
-   window.rico=game;cover.remove();canvas.focus()
- }
- requestAnimationFrame(reveal)}).catch(e=>{console.error(e);cover.innerHTML='<p>Erro ao carregar o Unity.</p><button onclick="location.reload()">Tentar novamente</button>'});
+const canvas=document.querySelector('canvas'),cover=document.querySelector('section'),t0=performance.now();
+// Unity calls ricoReady after its first rendered, interactive frame. The timer only covers older builds.
+let shown;const ready=new Promise(done=>{shown=done;window.ricoReady=()=>done('unity')});
+createUnityInstance(canvas,{dataUrl:'Build/Web.data',frameworkUrl:'Build/Web.framework.js',codeUrl:'Build/Web.wasm',productName:'King Rico Lab',companyName:'King Rico',productVersion:'2.0',matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(2,window.devicePixelRatio||1)},v=>document.querySelector('progress').value=v).then(game=>{
+ window.rico=game;setTimeout(()=>shown('timeout'),6000);
+ return ready.then(source=>{window.ricoShown={source,ms:Math.round(performance.now()-t0)};cover.remove();canvas.focus()});
+}).catch(e=>{console.error(e);cover.innerHTML='<p>Erro ao carregar o Unity.</p><button onclick="location.reload()">Tentar novamente</button>'});
 </script></body></html>
