@@ -68,3 +68,15 @@ test('partial spins clip the tape to moving cells and preserve held rows and the
  assert.deepEqual(windows([0,3]),[[0,320]]);
  assert.deepEqual(windows([]),[]);
 });
+
+test('each spin focuses one prize and one villain, covering all pairs in nine spins',()=>{
+ const {focusPair}=context.window.KingRicoReelTape;
+ const seen=new Set();
+ for(let turn=0;turn<9;turn++){
+  const pair=focusPair(turn),prev=focusPair((turn+8)%9);
+  assert.ok([6,8,0].includes(pair[0])&&[12,13,14].includes(pair[1]));
+  assert.ok(pair.every((id,i)=>id!==prev[i]));
+  seen.add(pair.join('-'));
+ }
+ assert.equal(seen.size,9);
+});

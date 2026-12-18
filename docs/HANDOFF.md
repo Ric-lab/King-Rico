@@ -3003,3 +3003,6 @@ preservar a geometria atual até essa iteração, sem copiar a arte comercial.
 ## Circus • mixagem
 
 Marimba uma oitava abaixo, trilha reduzida durante o giro e ruído contínuo dos rolos reforçado. Web Audio conferido em Chromium.
+
+## Circus • enquadramento e nitidez
+Um prêmio e um vilão em destaque por giro. Nove duplas na camada de detalhe. Câmera sorteada antes do resultado, com zoom máximo reservado para a comemoração de 20× ou mais. Testes locais de fitas, adaptadores e navegador. Somente prévia.

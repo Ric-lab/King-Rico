@@ -412,9 +412,9 @@ test('Circus reveals and stops whole columns, then settles the committed result 
  const {instance:g}=component('Fortune Circus.dc.html',{enabled:true,spin:async()=>({balanceBefore:500,outcome})},()=>{throw Error('Animation must not draw another grid');});
  const scheduled=[],settlements=[],notes=[];
  for(const method of ['spinFx','danceClear','startWhirr','sfxWhoosh','stopWhirr','burst','hap'])g[method]=()=>{};
- g.pluck=note=>notes.push(note);g.reelsStart=()=>{};
+ g.reelLatch=note=>notes.push(note);g.reelsStart=()=>{};
  g.reelStop=(cell,time,callbacks)=>scheduled.push({cell,time,callbacks});
- g.later=(fn,ms)=>{if(ms===240)settlements.push(fn);};
+ g.later=(fn,ms)=>{if(ms===65)settlements.push(fn);};
  let paid=0;g.payout=(res,bet)=>{assert.equal(res,outcome.res);assert.equal(bet,10);paid++;};
  await g.doSpin();assert.equal(scheduled.length,3);
  const groups=[0,1,2].map(c=>scheduled.filter(x=>x.cell%3===c));

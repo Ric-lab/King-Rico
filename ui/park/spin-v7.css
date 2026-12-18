@@ -444,11 +444,15 @@
   .park-circus-stage .park-cabinet-body{
     transition:scale .29s cubic-bezier(.2,.65,.35,1),translate .29s cubic-bezier(.2,.65,.35,1);
   }
-  .park-circus-stage[data-camera="roll"] .park-cabinet-body{
-    scale:1.023;translate:0 -4px;transition-duration:.83s;transition-timing-function:ease-in-out;
+  .park-circus-stage[data-zoom="small"]{--kr-push:1.007;--kr-lift:-1.2px}
+  .park-circus-stage[data-zoom="medium"]{--kr-push:1.023;--kr-lift:-4px}
+  .park-circus-stage[data-zoom="large"]{--kr-push:1.035;--kr-lift:-6px}
+  .park-circus-stage[data-zoom="max"][data-camera="prize"]{--kr-push:1.052;--kr-lift:-9px}
+  .park-circus-stage:is([data-camera="roll"],[data-camera="prize"]) .park-cabinet-body{
+    scale:var(--kr-push,1);translate:0 var(--kr-lift,0px);
   }
-  .park-circus-stage[data-camera="prize"] .park-cabinet-body{
-    scale:1.035;translate:0 -6px;transition-duration:.29s;
+  .park-circus-stage[data-camera="roll"] .park-cabinet-body{
+    transition-duration:.83s;transition-timing-function:ease-in-out;
   }
   .park-circus-stage[data-camera="prize"] .park-reel-frame::before,
   .park-circus-stage[data-camera="prize"] .park-reel-frame::after{

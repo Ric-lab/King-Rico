@@ -71,7 +71,7 @@ a:hover { color: #fff3c4; }
  <!-- palco com sangria: mesma escala do quadro, centro alinhado a ele (151 unidades de cada lado, 130 em cima, 200 embaixo) -->
  <div class="park-circus-backdrop" style="position: absolute; left: {{ bleedL }}; top: {{ bleedT }}; width: {{ bleedW }}; height: {{ bleedH }}; background-image: url('assets/bleed/stage-bleed-v5-lossless.webp'); background-size: 100% 100%; opacity: {{ bleedOn }}; pointer-events: none;"></div>
  <sc-if value="{{ pageDim }}" hint-placeholder-val="{{ false }}"><div onClick="{{ pageDimClick }}" style="position: absolute; inset: 0; background: {{ pageDimBg }}; cursor: pointer; animation: fcFade .2s ease-out;"></div></sc-if>
- <div class="park-circus-stage" data-camera="{{ reelCamera }}" data-pressed="{{ pressedButton }}" style="--park-view-scale: {{ scale }}; --park-view-width: {{ vw }}; position: relative; flex: 0 0 auto; width: 453px; height: 960px; overflow: visible; font-family: 'Baloo 2', system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: {{ stageBg }}; border-radius: {{ radius }}; box-shadow: {{ frameShadow }}; transform-origin: top center; margin-top: {{ stageTop }}; transform: scale({{ scale }}); opacity: {{ stageOpacity }}; transition: opacity .5s ease;">
+ <div class="park-circus-stage" data-camera="{{ reelCamera }}" data-zoom="{{ reelZoom }}" data-pressed="{{ pressedButton }}" style="--park-view-scale: {{ scale }}; --park-view-width: {{ vw }}; position: relative; flex: 0 0 auto; width: 453px; height: 960px; overflow: visible; font-family: 'Baloo 2', system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: {{ stageBg }}; border-radius: {{ radius }}; box-shadow: {{ frameShadow }}; transform-origin: top center; margin-top: {{ stageTop }}; transform: scale({{ scale }}); opacity: {{ stageOpacity }}; transition: opacity .5s ease;">
  <div style="position: absolute; inset: 0;">
   <div class="park-part-base" aria-hidden="true"></div>
   <div class="park-machine-plate" style="position: absolute; inset: 0; background-image: url('assets/stage-lit.webp'); background-size: 453px 802px; background-repeat: no-repeat; -webkit-mask-image: {{ edgeMask }}; mask-image: {{ edgeMask }}; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none;"></div>
@@ -752,6 +752,7 @@ class Component extends DCLogic {
   reelsStart(cells,target=this.state.grid) {
     this.reelsHalt();
     const turbo = !!this.state.turbo, spT = turbo ? 0.6 : 1;
+    this._focusTurn = ((this._focusTurn ?? -1) + 1) % 9;
     this._rs = { t0: this.now(), spT, v0: 3.35 * (turbo ? 1.35 : 1), A: turbo ? 115 : 155, cells: {} };
     this._rs.groups=this.reelColumns(cells);this._rs.tapes={};this._rs.from=this.state.grid.slice();this._rs.target=target.slice();
     this._rs.groups.forEach(group=>{this._rs.cells[group[0]]=null;});
@@ -796,7 +797,7 @@ class Component extends DCLogic {
     const container=typeof document!=='undefined'&&document.querySelector('.park-circus-stage .park-reels');
     if(container&&window.KingRicoReelTape){
       const col=i%3,group=R.groups.find(g=>g[0]===i),ticket=!this.state.feature&&this._cloudSpin?.outcome?.ticketAward===3;
-      R.tapes[col]=window.KingRicoReelTape.create(container,col,group,{from:R.from,target:R.target,seed:Math.floor(R.t0),ticket,wasTicket:!!this._lastReelTicket});
+      R.tapes[col]=window.KingRicoReelTape.create(container,col,group,{from:R.from,target:R.target,seed:Math.floor(R.t0),focusTurn:this._focusTurn,ticket,wasTicket:!!this._lastReelTicket});
       R.tapes[col].configure(R.cells[i].pf);
     }
   }
@@ -1260,6 +1261,9 @@ class Component extends DCLogic {
   doSpin = async () => {
     if (this.state.spinning || this.state.feature || this._featPending) return;
     if (this.state.showWin) return;
+    // One visual choice before the draw. Never consume the game's random stream.
+    const sample = globalThis.crypto?.getRandomValues?.(new Uint8Array(1))[0] ?? (Date.now() % 256);
+    const spinZoom = sample < 51 ? 'still' : sample < 128 ? 'small' : sample < 205 ? 'medium' : 'large';
     const fr = this.state.free;
     const bet = fr ? fr.bet : this.bet(); let bal = this.balance(), cloudResult = null;
     const cloud = window.KingRicoCloud;
@@ -1285,7 +1289,7 @@ class Component extends DCLogic {
     this.setState({
       balance: cloudResult?.balanceDebited ?? (fr ? bal : Math.round((bal - bet) * 100) / 100), free: fr ? Object.assign({}, fr, { left: fr.left - 1 }) : null, betIdx: this.state.betIdx ?? this.startIdx(),
       spinning: true, winCalm: false, lineGone: false, featReady: false, spinCells: STOP_ORDER.slice(), stopped: [], locked: [], winCells: [], winLines: [], antic: false,
-      kingMood: 'root', kingKey: Date.now(),
+      kingMood: 'root', kingKey: Date.now(), spinZoom, cameraBig: false,
       winAmount: 0, displayWin: 0, showWin: false, coins: false, shake: 'none', hint: fr ? 'Giro grátis ' + (fr.total - fr.left + 1) + ' de ' + fr.total : 'Girando…', barWin: 0, lineLbl: null, winDim: false
     });
     if (!fr && !this._fxFired) this.spinFx(true);
@@ -1331,7 +1335,7 @@ class Component extends DCLogic {
     this.setState({
       peaches: pc,
       spinning: false, winCalm: false, lineGone: false, winCells: got ? res.cells.concat(res.peach) : res.cells, winLines: res.lines, winAmount: res.win, winDim: res.win > 0,
-      coins: big, shake: big ? 'fcShake .5s ease-in-out 2' : 'none',
+      cameraBig: big, coins: big, shake: big ? 'fcShake .5s ease-in-out 2' : 'none',
       balance: Math.round((this.balance() + res.win) * 100) / 100, balPending: Math.round(((this.state.balPending || 0) + res.win) * 100) / 100,
       free: fr ? Object.assign({}, fr, { won: Math.round((fr.won + res.win) * 100) / 100 }) : fr,
       hint: (v6 && peach) ? 'ROLETA BÔNUS!' : goodLuck ? 'GOOD LUCK!' : peach ? 'HAPPEACH!' : res.win > 0 ? (res.full ? 'TELA CHEIA x10!' : 'Linha premiada!') : (fr ? 'Giro grátis' : 'Tente de novo!')
@@ -1786,7 +1790,7 @@ class Component extends DCLogic {
     }
     this.setState({
       feature: null, featLock: false, featReady: false, locked: [], winCells: res.cells, winLines: res.lines, winAmount: res.win, winDim: true, goldGrid: !!res.full,
-      coins: big, shake: big ? 'fcShake .5s ease-in-out 2' : 'none',
+      cameraBig: big, coins: big, shake: big ? 'fcShake .5s ease-in-out 2' : 'none',
       balance: Math.round((this.balance() + res.win) * 100) / 100, balPending: Math.round(((this.state.balPending || 0) + res.win) * 100) / 100,
       hint: res.win > 0 ? (res.full ? 'TELA CHEIA x10!' : 'Good Luck pagou!') : 'O Good Luck terminou'
     });
@@ -1899,6 +1903,7 @@ class Component extends DCLogic {
       // Follow visible stops only. Begin returning as the second reel locks.
       reelCamera: s.spinning ? (!feat && s.spinCells.length > 3 ? 'roll' : 'rest')
         : !s.queued && s.winDim && s.winAmount > 0 && !s.winCalm ? 'prize' : 'rest',
+      reelZoom: !s.spinning && s.cameraBig ? 'max' : (s.spinZoom || 'still'),
       movingCells: s.spinCells.length,
       reelMoving: s.spinning || !!this._rs ? 'true' : 'false',
       balanceSize: (() => { const l = this.shownBalance().toLocaleString('pt-BR', { maximumFractionDigits: 2 }).length; return (l <= 6 ? 19 : l <= 8 ? 16.5 : 14) + 'px'; })(),
