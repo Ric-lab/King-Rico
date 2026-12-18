@@ -1,3 +1,5 @@
+> **Para continuar o Unity V2**, permaneça em `lab/unity-preflight-01` e leia [a passagem de trabalho](docs/HANDOFF.md) e [o guia Unity](lab/README.md). A instrução de trocar para `preview` abaixo vale apenas para a versão web clássica.
+
 # Manutenção do King Rico
 
 > **Branch da prévia mudou (18/12/2026): agora é `preview`.** A antiga `codex/penalty-clown-preview` está aposentada e não publica mais. Trabalhe e faça push em `preview` (`git fetch origin preview && git checkout -B preview origin/preview`).

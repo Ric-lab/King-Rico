@@ -1,8 +1,14 @@
-## Laboratório Unity • integração isolada
+## Unity V2 · ponto de retomada para Claude, Gemini e Codex
 
-Guia para os três assistentes em lab/README.md. Compilação responsiva 74d2a2c testada em navegador com toque emulado. Demo pública sem login, cópia WebGL no GitHub em lab/ e guia em lab/README.md. Link https://king-rico-unity-lab-63.rixlab.chatgpt.site . Manter o jogo oficial e a prévia clássica separados.
+- [Jogar a V2](https://king-rico-unity-lab-63.rixlab.chatgpt.site/) · [Guia de build e testes](../lab/README.md) · [Referência web congelada](https://github.com/Ric-lab/King-Rico/tree/bdad647/docs/unity).
+- Branch de integração `lab/unity-preflight-01`. A entrega publicada corresponde a `aab172d`, com WebGL de `b5e3137` ([execução 50347877683](https://github.com/Ric-lab/King-Rico/actions/runs/50347877683)). Atualize a branch preservando o trabalho posterior. A prévia clássica e a produção seguem separadas.
+- O dono pediu botões modelados no Unity. Manter base, tampa e sinais em geometria 3D, sem exportar as teclas da página. O personagem, cenário e símbolos ainda usam arte 2D. A V2 está disponível para avaliação, sem aprovação visual registrada.
+- Validado em Chromium com toque emulado a 390×844 e 360×740. O + passou de 10 para 25, o giro respondeu e o − voltou a 10 depois do redimensionamento. Falta confirmar em celular físico. O carregador espera pelo menos 3,5 s e 24 quadros após o runtime. Próximo ajuste sugerido é sinalizar prontidão pelo primeiro quadro interativo do Unity.
+- Testes distintos. O editor conferiu 91 valores base. A ponte WebGL conferiu 25 mil rodadas locais contra o motor JS v9. Ainda falta apresentar dado, roleta e avião. Os efeitos financeiros já entram no resultado local. Ao animar, evite aplicar o mesmo crédito ou débito duas vezes. Menu, anúncios, Park e áudio completo seguem pendentes.
+- O laboratório não exige Unity instalado para testar a cópia versionada. A publicação do link público é separada do push e depende de acesso ao projeto Sites.
 
-## Laboratório de rolos Godot Web — Codex
+## Histórico anterior · laboratório Godot encerrado
+
 
 - Preview apenas em `/Godot/`. Abrir com a barra final. A prévia clássica continua em `/Preview`. Carteira local independente. Em `prototypes/godot-slot/README.md` estão os passos e limites do porte parcial. Não promover para produção.
 - Conferidos no Chromium móvel giro com suspense, pausa e dois giros seguidos com três impactos cada. Falta avaliação no aparelho do dono.
