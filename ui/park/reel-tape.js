@@ -1,10 +1,8 @@
 /* Three continuous physical tapes. Identity belongs to a tape index, never a row. */
 (function(root){
  const PITCH=128,HEIGHT=512,ORDER=[10,2,0,6,8,5,11,12,13,14];
- // One prize and one villain across all three reels. Rotate all nine pairings.
- function focusPair(turn){
-  return [[6,8,0][turn%3],12+(turn+Math.floor(turn/3))%3];
- }
+ // Only diamond and Tiger retain detail in motion.
+ const FOCUS=Object.freeze([0,12]);
  let filterSerial=0;
  function movingWindows(column,cells){
   const rows=[...new Set(cells.filter(i=>i%3===column).map(i=>Math.floor(i/3)))].sort((a,b)=>a-b),windows=[];
@@ -39,7 +37,6 @@
   // Clip the filtered surface itself as well as its host. A partial roll must
   // never paint blur over held rows when Chrome composites the wider tapes.
   if(host.style.clipPath)view.style.clipPath=host.style.clipPath;
-  const focus=focusPair(options.focusTurn ?? 0);
   // Keep the selected pair on a synchronized film inside the same clipped host.
   const detail=document.createElement('div');
   detail.className='park-physical-film';
@@ -66,7 +63,7 @@
      else if(item.symbol===12)art.classList.add('is-tony');
      else if(item.ticket)art.classList.add('is-ticket');
      else art.style.backgroundPositionX=(item.symbol/11*100)+'%';
-     tile.append(art);(focus.includes(item.symbol) ? detail : film).append(tile);
+     tile.append(art);(FOCUS.includes(item.symbol) ? detail : film).append(tile);
     }
     windows.forEach(n=>n.dataset.physicalMoving='true');
    },
@@ -80,5 +77,5 @@
    dispose(){if(disposed)return;disposed=true;host.remove();windows.forEach(n=>delete n.dataset.physicalMoving);}
   };
  }
- root.KingRicoReelTape={PITCH,HEIGHT,focusPair,movingWindows,motionBlur,neighbor,plan,create};
+ root.KingRicoReelTape={PITCH,HEIGHT,FOCUS,movingWindows,motionBlur,neighbor,plan,create};
 })(typeof window!=='undefined'?window:globalThis);
