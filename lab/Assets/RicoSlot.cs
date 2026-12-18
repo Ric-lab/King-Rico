@@ -437,6 +437,20 @@ public sealed class RicoSlot : MonoBehaviour {
         Styled(amount,px,ty,font,Hex(big?"fffbe0":"fff8c8",op),Hex("6b3404",op),.7f*Sk,Hex("6b3404",op),2.5f*Sk);
     }
 
+    // Fortune Circus reelStop (quick stop): 155 ms ramp to v0 px/ms, constant run, linear brake that
+    // passes the target by 10 px, then a 135 ms smoothstep back. Tapes start 85 ms apart per column.
+    void Reel(int col,float ms,out float p,out float v,out int count){
+        float v0=fast?3.35f*1.35f:3.35f,A=fast?115:155,delay=col*85;
+        float T=(fast?1190:1810)+col*305-delay,end=T-135;
+        float pe=Mathf.Floor((PAt(end-85,v0,A)-10)/128)*128,D=2*(PAt(end,v0,A)-pe-10)/v0,s=end-D;
+        count=Mathf.RoundToInt(pe/128);
+        float t=Mathf.Max(0,ms-delay);
+        if(t<s){p=PAt(t,v0,A);v=t<A?v0*t/A:v0;}
+        else if(t<end){float u=(t-s)/D;p=PAt(s,v0,A)+v0*D*u*(1-u/2);v=v0*(1-u);}
+        else{float u=Mathf.Min(1,(t-end)/135);p=pe+10*(1-u*u*(3-2*u));v=0;}
+    }
+    static float PAt(float t,float v0,float A)=>t<A?v0*t*t/(2*A):-v0*A/2+v0*t;
+
     public void Frame(float now){
         cursor=plateCursor=textCursor=order=0;
         if(backClouds==null)SkySetup();
@@ -495,13 +509,10 @@ public sealed class RicoSlot : MonoBehaviour {
         float beatT=(age%.58f)/.58f,beatTri=beatT<.5f?beatT*2:2-beatT*2,beat=beatTri*beatTri*(3-2*beatTri);
         for(int col=0;col<3;col++){
             float x=CellX[col]+CellW/2;
-            float duration=first+col*.305f;
-            float u=Mathf.Clamp01((elapsed-col*.085f)/(duration-col*.085f));
-            int count=(fast?32:39)+col*(fast?7:6);
-            float p=count*(1-Mathf.Pow(1-u,1.55f))+.10f*Mathf.Sin(Mathf.PI*Mathf.Clamp01((u-.85f)/.15f));
-            if(!Rolling)p=0;
+            Reel(col,elapsed*1000,out float travel,out float speed,out int count);
+            float p=Rolling?travel/128:0;
+            if(!Rolling)speed=0;
             // reel-tape.js motionBlur: (|v| px/ms - .25) * 2.55, capped at 9, in steps of .5.
-            float speed=Rolling&&u>0&&u<1?count*1.55f*Mathf.Pow(1-u,.55f)/(duration-col*.085f)*RowPitch/1000:0;
             float blur=Mathf.Round(Mathf.Min(9,Mathf.Max(0,(speed-.25f)*2.55f))*2)/2;
             int whole=Mathf.FloorToInt(p);
             for(int row=-1;row<3;row++){
