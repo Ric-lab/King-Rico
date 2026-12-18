@@ -1,3 +1,10 @@
+## ⚠️ Branch da prévia renomeada para `preview` — Claude, 18/12/2026 (pedido do dono)
+
+- A prévia agora sai **só** da branch `preview` (workflow `preview-pages.yml`). O link do dono não muda: https://ric-lab.github.io/King-Rico/Preview
+- `codex/penalty-clown-preview` está aposentada: push nela não publica e dispara o alerta "Branch antiga da prévia (aposentada)" no Actions.
+- Quem tinha trabalho local na antiga: `git fetch origin preview && git merge origin/preview` e depois `git push origin HEAD:preview`.
+- Painel (`scripts/todo.mjs` e site/todo) já lê `preview`. Próximo passo, com aval do dono: arquivar a antiga como tag `archive/codex-penalty-clown-preview`.
+
 ## Prévia • pulso de giro
 
 Restaurada a sequência original do giro. O anel segue a face do botão e o brilho segue o zoom do quadro. Removida a onda da V-14 que atravessava os símbolos. Dado e desfoque preservados.

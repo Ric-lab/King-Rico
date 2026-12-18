@@ -144,12 +144,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`Escutando atribuições no painel /todo/ para "${flags.agent || 'Antigravity'}"...`);
     for (let i = 0; i < maxLoops; i++) {
       try {
-        execFileSync('git', ['fetch', 'origin', 'codex/penalty-clown-preview', '--quiet'], { cwd: root });
-        const raw = execFileSync('git', ['show', 'origin/codex/penalty-clown-preview:docs/todo.json'], { cwd: root, encoding: 'utf8' });
+        execFileSync('git', ['fetch', 'origin', 'preview', '--quiet'], { cwd: root });
+        const raw = execFileSync('git', ['show', 'origin/preview:docs/todo.json'], { cwd: root, encoding: 'utf8' });
         const remote = JSON.parse(raw);
         const match = remote.items.find(it => it.status === 'todo' && (it.agent || '').toLowerCase().includes(targetAgent));
         if (match) {
-          execFileSync('git', ['pull', '--rebase', 'origin', 'codex/penalty-clown-preview', '--quiet'], { cwd: root });
+          execFileSync('git', ['pull', '--rebase', 'origin', 'preview', '--quiet'], { cwd: root });
           console.log(`\n🚀 TAREFA ACIONADA NO PAINEL PARA ${match.agent.toUpperCase()}:`);
           console.log(JSON.stringify(match, null, 2));
           process.exit(0);

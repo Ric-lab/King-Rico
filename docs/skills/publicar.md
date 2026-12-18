@@ -11,7 +11,7 @@ falhar, corrigir a falha sem retirar teste; não avançar o oficial deixando a
 prévia antiga. Mudanças em avaliação podem adiantar a prévia, nunca o contrário.
 
 - `main` publica sozinha no site oficial depois de passar nos testes (workflow "Publicar King Rico no Firebase"). Teste falhou = nada vai ao ar.
-- Prévia compartilhada: branch `codex/penalty-clown-preview` → GitHub Pages: https://ric-lab.github.io/King-Rico/circus/ (workflow `preview-pages.yml`). Link único do dono: https://ric-lab.github.io/King-Rico/Preview. Não usar o canal Firebase como alternativa automática; ele é apenas legado/manual. Nunca usar a carteira de produção para a prévia.
+- Prévia compartilhada: branch `preview` → GitHub Pages: https://ric-lab.github.io/King-Rico/circus/ (workflow `preview-pages.yml`). Link único do dono: https://ric-lab.github.io/King-Rico/Preview. Não usar o canal Firebase como alternativa automática; ele é apenas legado/manual. Nunca usar a carteira de produção para a prévia.
 - Commit: mensagem em português dizendo o que mudou. Confirmar ao dono com o hash curto.
 - Quando o push dispara uma publicação: conferir o resultado no Actions; se falhar, ler o log e corrigir antes de declarar a publicação concluída. Checkpoints `[skip ci]` não exigem aguardar workflow.
 - Ao parar: atualizar docs/HANDOFF.md com "feito" e "próximo passo".

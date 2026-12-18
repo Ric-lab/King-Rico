@@ -9,7 +9,7 @@ https://king-rico.web.app, com login e carteira reais. A prévia usa moedas fict
 - Jogo normal: https://ric-lab.github.io/King-Rico/circus/?demo=off
 - Eventos específicos: `?demo=tony`, `?demo=tucker`, `?demo=ray`,
   `?demo=ticket`, `?demo=cedar`, `?demo=bigwin` e `?demo=spacewin`.
-- Atualização: push na branch `codex/penalty-clown-preview` → workflow
+- Atualização: push na branch `preview` → workflow
   **Prévia no GitHub Pages** (`preview-pages.yml`). Só anunciar a revisão após sucesso.
 - Os testes que verificam giros naturais precisam de `?demo=off`; não remover
   a demonstração padrão para fazê-los passar. Regressões completas ficam locais
@@ -30,7 +30,7 @@ produção retira fisicamente esse seletor e usa a carteira Google/Firestore.
 ## Recuperação: prévia no GitHub Pages
 
 Workflow novo: `.github/workflows/preview-pages.yml`, branch compartilhada
-`codex/penalty-clown-preview`. O endereço será o `page_url` confirmado pelo
+`preview`. O endereço será o `page_url` confirmado pelo
 GitHub Actions; não confundir preparação com deploy concluído.
 
 O build continua sendo a carteira fictícia, sem login/saldo de produção.
@@ -68,7 +68,7 @@ estado do incidente e o próximo passo.
 
 # Circus: entrega completa da prévia
 
-Atualizado em 09/11/2026. Branch de trabalho: `codex/penalty-clown-preview`.
+Atualizado em 09/11/2026. Branch de trabalho: `preview`.
 Prévia compartilhada em canal Firebase isolado, com três fitas contínuas.
 O protótipo de nove tambores foi descartado. Tony v4 pode ser testado em
 `/circus?demo=tony`: o primeiro giro por toque demonstra as três patadas.

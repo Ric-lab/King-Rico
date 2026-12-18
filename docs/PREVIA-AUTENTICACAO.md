@@ -19,7 +19,7 @@ Shell do proprietário. Não enviar tokens ou chaves às IAs.
 Abra https://shell.cloud.google.com com a conta proprietária e execute:
 
 ```sh
-git clone --branch codex/penalty-clown-preview https://github.com/Ric-lab/King-Rico.git king-rico-preview-setup
+git clone --branch preview https://github.com/Ric-lab/King-Rico.git king-rico-preview-setup
 cd king-rico-preview-setup
 bash scripts/setup-preview-cloud.sh
 ```
@@ -45,7 +45,7 @@ Ao terminar, ele mostra dois valores públicos:
 Se `gh` já estiver autenticado, grava automaticamente essas variáveis no GitHub.
 Senão, cadastre-as em Settings → Secrets and variables → Actions → Variables
 do Ric-lab/King-Rico, ou envie os dois valores ao Codex. Não são credenciais.
-Depois faça um push em `codex/penalty-clown-preview` (ou execute o workflow
+Depois faça um push em `preview` (ou execute o workflow
 manualmente quando disponível no GitHub). A publicação e o teste online são
 automáticos. Só então registrar a URL real no HANDOFF e no guia da prévia.
 
@@ -55,7 +55,7 @@ O projeto `king-rico-previa-1408805633` já foi criado pelo proprietário.
 No clone do Cloud Shell, basta atualizar e executar novamente:
 
 ```sh
-git pull --ff-only origin codex/penalty-clown-preview
+git pull --ff-only origin preview
 bash scripts/setup-preview-cloud.sh
 ```
 
@@ -71,7 +71,7 @@ Referência: https://docs.cloud.google.com/iam/docs/manage-workload-identity-poo
 Depois da criação bem-sucedida da conta, o IAM pode ainda não enxergá-la.
 O script atualizado repete os dois vínculos finais por até seis tentativas,
 com espera de 10s, sem alterar papel, conta ou projeto. Atualize com `git pull
---ff-only origin codex/penalty-clown-preview` e execute novamente
+--ff-only origin preview` e execute novamente
 `bash scripts/setup-preview-cloud.sh`. Recursos existentes são reaproveitados.
 Se continuar falhando, preservar o erro; não interpretar toda falha como
 propagação nem conceder papéis adicionais de produção.

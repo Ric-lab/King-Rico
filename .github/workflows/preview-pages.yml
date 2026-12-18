@@ -1,7 +1,7 @@
 name: Prévia no GitHub Pages
 on:
   push:
-    branches: ['codex/penalty-clown-preview']
+    branches: ['preview']
   workflow_dispatch:
 permissions:
   contents: read

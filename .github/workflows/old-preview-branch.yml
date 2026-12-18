@@ -1,0 +1,14 @@
+name: Branch antiga da prévia (aposentada)
+# Desde 18/12/2026 a prévia sai da branch `preview`. Push na branch antiga não publica nada.
+on:
+  push:
+    branches: ['codex/penalty-clown-preview']
+permissions:
+  contents: read
+jobs:
+  aviso:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "::error::A prévia mudou para a branch 'preview'. Este push NÃO foi publicado. Faça: git fetch origin preview && git merge origin/preview && git push origin HEAD:preview"
+          exit 1

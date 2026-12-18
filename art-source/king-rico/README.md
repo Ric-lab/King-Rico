@@ -4,7 +4,7 @@
 
 ## Acesso compartilhado e acessórios — 28/11/2026
 
-Todos os fontes estão na branch `codex/penalty-clown-preview` de Ric-lab/King-Rico.
+Todos os fontes estão na branch `preview` de Ric-lab/King-Rico.
 Claude, Gemini e Codex podem baixar o mesmo `.blend` e recriá-lo pelos scripts.
 Isso compartilha arquivos e configurações, não garante que todos tenham a mesma
 VM ou que um agente sem Blender consiga executar o programa. GitHub é a fonte.

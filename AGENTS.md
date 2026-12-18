@@ -1,5 +1,7 @@
 # Manutenção do King Rico
 
+> **Branch da prévia mudou (18/12/2026): agora é `preview`.** A antiga `codex/penalty-clown-preview` está aposentada e não publica mais. Trabalhe e faça push em `preview` (`git fetch origin preview && git checkout -B preview origin/preview`).
+
 **OBRIGATÓRIO antes de qualquer tarefa (qualquer modelo):** puxar o último commit e ler `docs/skills/README.md`, `docs/skills/00-sempre.md`, a skill da área e `docs/HANDOFF.md`. Na resposta final, citar as skills lidas. Ao parar: commit + HANDOFF.
 
 Leia `README.md` e `docs/README.md` antes de alterar o projeto. São o ponto de

@@ -24,7 +24,7 @@ ferramentas reutilizáveis, limitações conhecidas e instruções de execução
 4. Se houver trabalho paralelo, registrar a divisão de tarefas e arquivos no
    HANDOFF, issue ou canal compartilhado realmente disponível. Evitar editar os
    mesmos arquivos ao mesmo tempo. Não tratar uma anotação só local como aviso.
-5. Usar a branch compartilhada da prévia (`codex/penalty-clown-preview`) para
+5. Usar a branch compartilhada da prévia (`preview`; a antiga `codex/penalty-clown-preview` está aposentada desde 18/12/2026) para
    integração; isolar tarefas em branches próprias quando necessário e integrar
    preservando o trabalho dos outros. Não forçar push para apagar divergências.
 

@@ -5,7 +5,7 @@ Em 15/12, a prévia usa Circus v8 e a main consultada usa v7. A roleta da v8 exi
 Jogos casuais de moedas virtuais, com identidade de circo e interface em português.
 Site oficial: **https://king-rico.web.app**.
 Prévia padrão para testes: **https://ric-lab.github.io/King-Rico/Preview**
-(carteira fictícia; atualizada pela branch `codex/penalty-clown-preview`). Repositório: **Ric-lab/King-Rico**;
+(carteira fictícia; atualizada pela branch `preview`). Repositório: **Ric-lab/King-Rico**;
 branch de publicação: **main**. Firebase **king-rico**, plano Spark, sem Cloud Functions.
 
 ## Jogos e fontes
