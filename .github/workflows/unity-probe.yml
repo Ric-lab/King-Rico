@@ -22,7 +22,7 @@ jobs:
           docker pull "$image" --quiet &
           pid=$!
           sudo apt-get update -qq
-          sudo apt-get install -y -qq imagemagick librsvg2-bin woff2
+          sudo apt-get install -y -qq imagemagick librsvg2-bin woff2 libcairo2
           bash lab/prepare.sh
           wait "$pid"
       - name: Test Unity scene and export WebGL
