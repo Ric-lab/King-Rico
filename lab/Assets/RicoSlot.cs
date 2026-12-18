@@ -61,11 +61,12 @@ public sealed class RicoSlot : MonoBehaviour {
         // Calibrate TextMesh so `size` equals the CSS font-size in design pixels and digits sit on y.
         var probe=new GameObject("Font probe").AddComponent<TextMesh>();
         probe.font=font;probe.fontSize=FontPx;probe.anchor=TextAnchor.MiddleCenter;probe.characterSize=1;probe.text="0";
-        font.RequestCharactersInTexture("0",FontPx);font.GetCharacterInfo('0',out var zero,FontPx);
+        // TextMesh bounds cover the whole line box: Baloo 2 is 1.602 em tall (hhea 1078/-524 of 1000).
+        // Digit ink (-16..623) centers 0.0265 em above the box center.
         var b=probe.GetComponent<MeshRenderer>().bounds;
-        float worldPerPx=b.size.y>0&&zero.glyphHeight>0?b.size.y/zero.glyphHeight:.1f;
-        emScale=1/(FontPx*worldPerPx);inkLift=b.size.y>0?(b.center.y-probe.transform.position.y)*emScale:0;
-        Debug.Log("RICO_FONT bounds="+b.size+" glyph="+zero.glyphHeight+" em="+emScale+" lift="+inkLift);
+        float worldPerEm=b.size.y>0?b.size.y/1.602f:FontPx*.1f;
+        emScale=1/worldPerEm;inkLift=-.0265f;
+        Debug.Log("RICO_FONT line="+b.size.y+" em="+emScale);
         if(Application.isPlaying)Destroy(probe.gameObject);else DestroyImmediate(probe.gameObject);
         cam.orthographic=true;
         cam.orthographicSize=Height/2;
@@ -110,7 +111,7 @@ public sealed class RicoSlot : MonoBehaviour {
         mr.enabled=true;mr.sortingOrder=order++;
         if(t.text!=str)t.text=str;
         t.color=color;t.characterSize=size*emScale;
-        t.transform.position=new Vector3(x,-y-size*inkLift,-195);
+        t.transform.position=new Vector3(x,-y+size*inkLift,-195);
     }
     float TextWidth(string str,float size){
         font.RequestCharactersInTexture(str,FontPx);float w=0;

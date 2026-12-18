@@ -30,7 +30,7 @@ public static class RicoProbe {
         Capture("idle",1);
         slot.Spin(new[]{0,10,6,2,2,2,6,8,10},2);
         Capture("rolling",2.37f);
-        Capture("win",4.6f);
+        Capture("win",4.9f);
         if(slot.Credits!=505000||slot.Rolling)throw new System.Exception("invalid win");
         slot.Tap(345,673,5.2f);
         slot.Spin(new[]{0,2,6,8,10,0,2,6,8},6);
