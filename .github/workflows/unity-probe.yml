@@ -17,20 +17,23 @@ jobs:
             lab
       - name: Prepare King Rico
         run: |
+          image=unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec
+          docker pull "$image" --quiet &
+          pid=$!
           sudo apt-get update -qq
           sudo apt-get install -y -qq imagemagick librsvg2-bin woff2
           bash lab/prepare.sh
+          wait "$pid"
       - name: Test Unity scene and export WebGL
         env:
           RICO_WEB: ${{ contains(github.event.head_commit.message, '[web]') && '1' || '0' }}
         run: |
           mkdir output
           image=unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec
-          docker pull "$image" --quiet
           docker run --rm --network none -e RICO_WEB -v "$PWD/lab:/project" -v "$PWD/output:/output" --entrypoint bash "$image" -ec '
             status=0
             timeout 960 xvfb-run -a /opt/unity/Editor/Unity -force-glcore -batchmode -quit -buildTarget WebGL -projectPath /project -executeMethod RicoProbe.Run -logFile /tmp/probe.log || status=$?
-            grep -Ei "RICO_|no valid|error CS|licensing failed|fatal error|exception|license is|license has|shader error|build failed|error:" /tmp/probe.log | tail -30 || true
+            grep -v 'Licensing::' /tmp/probe.log | grep -Ei "RICO_|no valid|error CS|licensing failed|fatal error|exception|license is|license has|shader error|build failed|error:" | tail -30 || true
             tail -6 /tmp/probe.log
             exit "$status"
           '
