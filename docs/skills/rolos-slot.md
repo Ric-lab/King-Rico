@@ -78,6 +78,4 @@ As paradas acionam KingRico.reelStop junto com reelLatch. O olhar segue a coluna
 
 Atualização do giro. TRAVEL só fornece peças intermediárias, com dois diamantes a cada onze posições. ORDER continua definindo os vizinhos das extremidades. Desfoque vertical máximo de 9 px, diamante sem blur. O pulso do giro usa duas camadas. O anel parte do centro medido de .park-spin-face, na camada de efeitos. A luz da moldura pertence a .park-reel-frame para acompanhar o zoom. O teste de layout verifica os dois alinhamentos.
 
-### Laboratório opcional
-
-A rota /Godot/ usa Godot Web nos giros principais. Ver prototypes/godot-slot/README.md para regenerar o pacote e verificar a ponte. /Preview continua com as fitas web.
+A referência para o Unity está em docs/unity/README.md. Há três posições por rolo. As meias posições antigas foram retiradas do DOM. Verifique a grade e os arquivos com `node scripts/unity-reference.cjs --check`.

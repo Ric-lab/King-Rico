@@ -1,7 +1,8 @@
-## Laboratório de rolos Godot Web — Codex
+## Circus · referência web para o Unity
 
-- Preview apenas em `/Godot/`. Abrir com a barra final. A prévia clássica continua em `/Preview`. Carteira local independente. Em `prototypes/godot-slot/README.md` estão os passos e limites do porte parcial. Não promover para produção.
-- Conferidos no Chromium móvel giro com suspense, pausa e dois giros seguidos com três impactos cada. Falta avaliação no aparelho do dono.
+- Base pública V-15, regras v9. Captura, fontes e 91 casos em [docs/unity](unity/README.md). A limpeza mantém a grade de três posições e as poses violet-v3. O laboratório Godot foi retirado.
+- A prévia exclui fontes de modelagem e exportações antigas via scripts/preview-assets.mjs. No build local, assets passaram de 161,6 a 69,2 MB. Na abertura medida, recursos de assets passaram de 15,51 a 9,13 MB. Conferidos rolos em cinco telas, giro normal e turbo e reações.
+- Checkpoint de fontes. Verificar a autorização da branch preview no ambiente github-pages antes de afirmar que houve publicação.
 
 ## ⚠️ Branch da prévia renomeada para `preview` — Claude, 18/12/2026 (pedido do dono)
 

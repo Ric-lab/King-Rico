@@ -4,14 +4,24 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
-      "id": "t-laboratorio-godot-web-do",
-      "title": "Laboratório Godot Web dos rolos do Circus",
-      "status": "preview",
+      "id": "t-limpar-a-previa-web-e-re",
+      "title": "Limpar a prévia web e registrar a referência do Circus para o Unity",
+      "status": "done",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Godot/",
-      "notes": ""
+      "demoUrl": "",
+      "notes": "Fontes e testes em docs/unity. Publicação separada."
+    },
+    {
+      "id": "t-laboratorio-godot-web-do",
+      "title": "Laboratório Godot Web dos rolos do Circus",
+      "status": "done",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Experimento encerrado. Rota removida após a escolha do Unity."
     },
     {
       "id": "t-circus-v9-trio-por-giro-",

@@ -21,6 +21,7 @@ with sync_playwright() as p:
   page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
   page.wait_for_function('!__fc.state.balPending&&__fc.state.introLit===false&&!document.querySelector(".kr-wallet-coin")')
   page.evaluate('''()=>new Promise(resolve=>__fc.setState({grid:Array(9).fill(8),spinning:false,spinCells:[],stopped:[],locked:[],feature:null,winDim:false,winCells:[],winLines:[],winCalm:true,goldGrid:false,introLit:true,introFade:false},resolve))''')
+  assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/king-rico/fw6/'))")
   frame=page.locator('.park-reel-frame');r=frame.bounding_box()
   assert r['x']>=0 and r['x']+r['width']<=w and r['y']>=0 and r['y']+r['height']<=h,(w,h,r)
   for button in ['[data-spin-btn]','.park-key-count-shield','.park-key-count-wheel']:
@@ -29,12 +30,12 @@ with sync_playwright() as p:
   before=frame.screenshot()
   open(f"work/fit-before-{w}.png","wb").write(before)
   page.evaluate('''()=>{const g=__fc.state.grid,root=document.querySelector('.park-reels');window.fitTapes=[0,1,2].map(col=>{const t=KingRicoReelTape.create(root,col,[col,col+3,col+6],{from:g,target:g});t.configure(128*6);t.draw(0,0);return t})}''')
-  assert page.locator('.park-reel-edge:visible').count()==0
+  assert page.locator('.park-reel-edge').count()==0
   after=frame.screenshot();open(f"work/fit-moving-{w}.png","wb").write(after)
   still_moving_error=error(before,after)
   assert still_moving_error<1.5,(w,h,'Tape/half-symbol pop',still_moving_error)
   page.evaluate('fitTapes.forEach(t=>t.dispose())')
-  assert page.locator('.park-reel-edge:visible').count()==0
+  assert page.locator('.park-reel-edge').count()==0
   # Only the middle cell moves: no film or blur may leak into either held cell.
   held=page.locator('.park-reel-cell[data-park-column="0"]')
   page.evaluate('''()=>{for(const i of[0,6])document.querySelector('[data-sym="'+i+'"]').parentElement.dataset.held='true'}''')
@@ -47,7 +48,7 @@ with sync_playwright() as p:
    clips.append({'x':x,'y':y,'width':min(w,r['x']+r['width'])-x,'height':min(h,r['y']+r['height'])-y})
   locked=[page.screenshot(clip=c) for c in clips]
   page.evaluate('''()=>{const g=__fc.state.grid;window.partialTape=KingRicoReelTape.create(document.querySelector('.park-reels'),0,[3],{from:g,target:g});partialTape.configure(128*6);partialTape.draw(64,3.35)}''')
-  host=page.locator('.park-physical-reel');assert host.get_attribute('data-edge-top')=='false' and host.get_attribute('data-edge-bottom')=='false'
+  host=page.locator('.park-physical-reel');assert host.count()==1
   assert host.evaluate('n=>n.style.clipPath').startswith('path(')
   assert host.locator('.park-physical-window').evaluate('n=>n.style.clipPath')==host.evaluate('n=>n.style.clipPath')
   after_locked=[page.screenshot(clip=c) for c in clips]

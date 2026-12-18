@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile, copyFile, cp, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
+import {previewAsset} from './preview-assets.mjs';
 import { build } from 'esbuild';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -82,8 +83,12 @@ await build({entryPoints:['ui/park/index.js'],outfile:path.join(destination,'ui/
 await build({entryPoints:['ui/park/home.js'],outfile:path.join(destination,'ui/park/home.js'),bundle:true,format:'iife',target:'es2022',minify:true});
 // The DC loader has no CommonJS dependency resolver; bundle the preview's shared components.
 await build({entryPoints:['ui/bridge-game.js'],outfile:path.join(destination,'ui/bridge-game.js'),bundle:true,format:'cjs',target:'es2022',minify:true});
-await cp('assets',path.join(destination,'assets'),{recursive:true,
-  filter:src=>!['assets/king-rico/model-sheet','assets/symbols/drafts'].includes(path.relative(root,src).split(path.sep).join('/'))});
+const preview=process.argv.includes('--preview') && emulator;
+await cp('assets',path.join(destination,'assets'),{recursive:true,filter:src=>{
+  const file=path.relative(root,src).split(path.sep).join('/');
+  if(['assets/king-rico/model-sheet','assets/symbols/drafts'].includes(file))return false;
+  return !preview || previewAsset(file);
+}});
 await mkdir(path.join(destination,'games/race'),{recursive:true});
 await copyFile('games/race/style.css',path.join(destination,'games/race/style.css'));
 await build({entryPoints:['games/race/game.js'],outfile:path.join(destination,'games/race/game.js'),bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'three',external:true}));}}]});

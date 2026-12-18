@@ -1,0 +1,2815 @@
+{
+  "version": 9,
+  "bets": [
+    1,
+    2.5,
+    5,
+    10,
+    25,
+    50,
+    100,
+    250,
+    500,
+    1000,
+    2500,
+    5000,
+    10000
+  ],
+  "lines": [
+    {
+      "cells": [
+        0,
+        1,
+        2
+      ],
+      "multiplier": 2
+    },
+    {
+      "cells": [
+        3,
+        4,
+        5
+      ],
+      "multiplier": 2
+    },
+    {
+      "cells": [
+        6,
+        7,
+        8
+      ],
+      "multiplier": 2
+    },
+    {
+      "cells": [
+        0,
+        4,
+        8
+      ],
+      "multiplier": 3
+    },
+    {
+      "cells": [
+        2,
+        4,
+        6
+      ],
+      "multiplier": 3
+    },
+    {
+      "cells": [
+        0,
+        3,
+        6
+      ],
+      "multiplier": 1
+    },
+    {
+      "cells": [
+        1,
+        4,
+        7
+      ],
+      "multiplier": 1
+    },
+    {
+      "cells": [
+        2,
+        5,
+        8
+      ],
+      "multiplier": 1
+    }
+  ],
+  "portrait": [
+    10,
+    2,
+    0,
+    6,
+    8,
+    5,
+    11,
+    12,
+    14
+  ],
+  "symbols": [
+    {
+      "id": 10,
+      "name": "Capa",
+      "source": "assets/symbols-v7.webp",
+      "tile": 0,
+      "size": [
+        6144,
+        512
+      ],
+      "bounds": [
+        6,
+        48,
+        500,
+        446
+      ],
+      "visible": [
+        0.9,
+        0.7251012145748987
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Moeda",
+      "source": "assets/symbols-v7.webp",
+      "tile": 6,
+      "size": [
+        6144,
+        512
+      ],
+      "bounds": [
+        48,
+        50,
+        446,
+        459
+      ],
+      "visible": [
+        0.7979462102689486,
+        0.82
+      ]
+    },
+    {
+      "id": 0,
+      "name": "Diamante",
+      "source": "assets/symbols-v7.webp",
+      "tile": 8,
+      "size": [
+        6144,
+        512
+      ],
+      "bounds": [
+        48,
+        59,
+        460,
+        466
+      ],
+      "visible": [
+        0.8300737100737101,
+        0.8200000000000001
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Coroa",
+      "source": "assets/symbols-v7.webp",
+      "tile": 7,
+      "size": [
+        6144,
+        512
+      ],
+      "bounds": [
+        17,
+        88,
+        479,
+        417
+      ],
+      "visible": [
+        0.9,
+        0.6409090909090909
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Tesouro",
+      "source": "assets/symbols/treasure-chest-v2.webp",
+      "tile": null,
+      "size": [
+        512,
+        512
+      ],
+      "bounds": [
+        26,
+        26,
+        483,
+        486
+      ],
+      "visible": [
+        0.8146521739130435,
+        0.82
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Escudo",
+      "source": "assets/symbols/shield-defense-rainbow-gold-v1.webp",
+      "tile": null,
+      "size": [
+        512,
+        512
+      ],
+      "bounds": [
+        44,
+        8,
+        463,
+        505
+      ],
+      "visible": [
+        0.6913078470824949,
+        0.82
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Roleta",
+      "source": "assets/symbols-v7.webp",
+      "tile": 11,
+      "size": [
+        6144,
+        512
+      ],
+      "bounds": [
+        32,
+        20,
+        479,
+        490
+      ],
+      "visible": [
+        0.7798723404255319,
+        0.82
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Tony",
+      "source": "assets/tony/head.webp",
+      "tile": null,
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        48,
+        92,
+        1226,
+        1149
+      ],
+      "visible": [
+        0.9,
+        0.8075551782682513
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Tucker",
+      "source": "assets/tucker/head.webp",
+      "tile": null,
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        54,
+        45,
+        1219,
+        1186
+      ],
+      "visible": [
+        0.837248028045574,
+        0.82
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Ray",
+      "source": "assets/ray/head-v1.webp",
+      "tile": null,
+      "size": [
+        1254,
+        1254
+      ],
+      "bounds": [
+        48,
+        113,
+        1226,
+        1148
+      ],
+      "visible": [
+        0.9,
+        0.7907470288624788
+      ]
+    }
+  ],
+  "pay": {
+    "0": 0.7,
+    "2": 0.5,
+    "6": 1,
+    "8": 1.5,
+    "10": 0.3
+  },
+  "sha256": {
+    "assets/symbols-v7.webp": "f3b28313e1b273efbc5b943a172617063520f7bb3640386291d08c25f7df623b",
+    "assets/symbols/treasure-chest-v2.webp": "00bff1e8e085389a0464f3b4251ac01bf0ee1a3f8d1d10c1b69d3d35fdb77448",
+    "assets/symbols/shield-defense-rainbow-gold-v1.webp": "998b28199cc8a6069bae338191d0a1703e37caba8871ef615bb36944c9bf16e5",
+    "assets/tony/head.webp": "6b507be7a20902445aceead88a8d7a2c819bb29dfca834b368eb82f3a5ea5354",
+    "assets/tucker/head.webp": "54097108c85ac85a161e30cb168044a7fffe2d386dcf2eb8603c795e8b10f0f6",
+    "assets/ray/head-v1.webp": "c5029a74919c702492928673c4a1d4fdd9a0cd35be85422dc244ff984dbed468",
+    "assets/king-rico/violet-v3/blink.webp": "a55cd4bfc369dfca543cde80e8806e1561baf51daa8bfa9f1ca3ece191248962",
+    "assets/king-rico/violet-v3/cheer.webp": "acc2b36f016eb939148b5d8fa46e868e67a9cf6524fc176eaf40bfc2956a75fa",
+    "assets/king-rico/violet-v3/cheerFall.webp": "757b1b9ab9c2fbab4a41d4f2bd07ab8cf73915b76872648e44f4cdab00a4634a",
+    "assets/king-rico/violet-v3/cheerRise.webp": "5c047fc399650369ddbd1adcc0491855cde4a8d66fddeb9fd04e961ccb240fc1",
+    "assets/king-rico/violet-v3/crouch2.webp": "19c4aaf0a1853872e79690b8746f18bcb1b6f52a70f59d33dc784dda601c84ac",
+    "assets/king-rico/violet-v3/happy.webp": "52248c28b68db5817e020d080185ae472f90c5d21959e755a99e7c219970d8a8",
+    "assets/king-rico/violet-v3/land.webp": "f16d381aaed501dc16e479280b3d1ac8914b4f20a383a71fafde1bcd0e2dab0e",
+    "assets/king-rico/violet-v3/look.webp": "733edcfcb6fba32f03bacc7f653108d1b34245724a123cfd7abc70ed38f0a45a",
+    "assets/king-rico/violet-v3/master.webp": "d387431aa9d1e1f9b3c718c455d72312503c5bb099b1df1b8a9131f8bf80ce24",
+    "assets/king-rico/violet-v3/pilotSide.webp": "e9544760bafba996eb20f593f0a4ec32869d2fb1d368a079292f7f98f34ab6ee",
+    "assets/king-rico/violet-v3/sad.webp": "e809fc0a6cac342bcd9e15fc1e3670689a34d56aaa455c68d58fe56279832d3d",
+    "assets/king-rico/violet-v3/surprised.webp": "724906594054d5ae22cd5bfd2dd47bdccd2fd04b8f7989eb7b86573200ad87a4",
+    "assets/king-rico/violet-v3/wink.webp": "764213727d60e5d156106c57fba6e0a8b8dffe84856619ee7d02b8f4812661c4"
+  },
+  "cases": [
+    {
+      "grid": [
+        0,
+        0,
+        0,
+        2,
+        6,
+        8,
+        10,
+        2,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 3.5,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        0,
+        0,
+        2,
+        6,
+        8,
+        10,
+        2,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 14,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        6,
+        8,
+        0,
+        0,
+        0,
+        10,
+        2,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 3.5,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        6,
+        8,
+        0,
+        0,
+        0,
+        10,
+        2,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 14,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        6,
+        8,
+        10,
+        2,
+        6,
+        0,
+        0,
+        0
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 3.5,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        6,
+        8,
+        10,
+        2,
+        6,
+        0,
+        0,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 14,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        0,
+        10,
+        2,
+        6,
+        0
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 5.25,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        0,
+        10,
+        2,
+        6,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 21,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        6,
+        0,
+        8,
+        0,
+        10,
+        0,
+        2,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 5.25,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        6,
+        0,
+        8,
+        0,
+        10,
+        0,
+        2,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 21,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        0,
+        8,
+        10,
+        0,
+        2,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.75,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        0,
+        8,
+        10,
+        0,
+        2,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 7,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        0,
+        6,
+        8,
+        0,
+        10,
+        2,
+        0,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.75,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        0,
+        6,
+        8,
+        0,
+        10,
+        2,
+        0,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 7,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        6,
+        0,
+        8,
+        10,
+        0,
+        2,
+        6,
+        0
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.75,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        6,
+        0,
+        8,
+        10,
+        0,
+        2,
+        6,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 7,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 1050,
+        "cells": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "full": true,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        2,
+        2,
+        0,
+        6,
+        8,
+        10,
+        0,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 2.5,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        2,
+        2,
+        0,
+        6,
+        8,
+        10,
+        0,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 10,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        8,
+        2,
+        2,
+        2,
+        10,
+        0,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 2.5,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        8,
+        2,
+        2,
+        2,
+        10,
+        0,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 10,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        8,
+        10,
+        0,
+        6,
+        2,
+        2,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 2.5,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        8,
+        10,
+        0,
+        6,
+        2,
+        2,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 10,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        0,
+        6,
+        8,
+        2,
+        10,
+        0,
+        6,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 3.75,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        0,
+        6,
+        8,
+        2,
+        10,
+        0,
+        6,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 15,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        2,
+        8,
+        2,
+        10,
+        2,
+        0,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 3.75,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        2,
+        8,
+        2,
+        10,
+        2,
+        0,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 15,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        0,
+        6,
+        2,
+        8,
+        10,
+        2,
+        0,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.25,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        0,
+        6,
+        2,
+        8,
+        10,
+        2,
+        0,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 5,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        2,
+        10,
+        0,
+        2,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.25,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        2,
+        10,
+        0,
+        2,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 5,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        2,
+        8,
+        10,
+        2,
+        0,
+        6,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.25,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        2,
+        8,
+        10,
+        2,
+        0,
+        6,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 5,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 750,
+        "cells": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "full": true,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        6,
+        6,
+        6,
+        0,
+        2,
+        8,
+        10,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 5,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        6,
+        6,
+        6,
+        0,
+        2,
+        8,
+        10,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 20,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        8,
+        6,
+        6,
+        6,
+        10,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 5,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        8,
+        6,
+        6,
+        6,
+        10,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 20,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        8,
+        10,
+        0,
+        2,
+        6,
+        6,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 5,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        8,
+        10,
+        0,
+        2,
+        6,
+        6,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 20,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        6,
+        0,
+        2,
+        8,
+        6,
+        10,
+        0,
+        2,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 7.5,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        6,
+        0,
+        2,
+        8,
+        6,
+        10,
+        0,
+        2,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 30,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        6,
+        10,
+        6,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 7.5,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        6,
+        10,
+        6,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 30,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        6,
+        0,
+        2,
+        6,
+        8,
+        10,
+        6,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 2.5,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        6,
+        0,
+        2,
+        6,
+        8,
+        10,
+        6,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 10,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        2,
+        8,
+        6,
+        10,
+        0,
+        6,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 2.5,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        6,
+        2,
+        8,
+        6,
+        10,
+        0,
+        6,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 10,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        10,
+        6,
+        0,
+        2,
+        6
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 2.5,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        10,
+        6,
+        0,
+        2,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 10,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 1500,
+        "cells": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "full": true,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        8,
+        8,
+        8,
+        0,
+        2,
+        6,
+        10,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 7.5,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        8,
+        8,
+        8,
+        0,
+        2,
+        6,
+        10,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 30,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        8,
+        8,
+        10,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 7.5,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        8,
+        8,
+        10,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 30,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        10,
+        0,
+        2,
+        8,
+        8,
+        8
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 7.5,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        10,
+        0,
+        2,
+        8,
+        8,
+        8
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 30,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        8,
+        0,
+        2,
+        6,
+        8,
+        10,
+        0,
+        2,
+        8
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 11.25,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        8,
+        0,
+        2,
+        6,
+        8,
+        10,
+        0,
+        2,
+        8
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 45,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        8,
+        6,
+        8,
+        10,
+        8,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 11.25,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        8,
+        6,
+        8,
+        10,
+        8,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 45,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        8,
+        0,
+        2,
+        8,
+        6,
+        10,
+        8,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 3.75,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        8,
+        0,
+        2,
+        8,
+        6,
+        10,
+        8,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 15,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        8,
+        2,
+        6,
+        8,
+        10,
+        0,
+        8,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 3.75,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        8,
+        2,
+        6,
+        8,
+        10,
+        0,
+        8,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 15,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        8,
+        6,
+        10,
+        8,
+        0,
+        2,
+        8
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 3.75,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        8,
+        6,
+        10,
+        8,
+        0,
+        2,
+        8
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 15,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 2250,
+        "cells": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "full": true,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        10,
+        10,
+        10,
+        0,
+        2,
+        6,
+        8,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.5,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        10,
+        10,
+        10,
+        0,
+        2,
+        6,
+        8,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 6,
+        "cells": [
+          0,
+          1,
+          2
+        ],
+        "lines": [
+          0
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        10,
+        10,
+        10,
+        8,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.5,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        10,
+        10,
+        10,
+        8,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 6,
+        "cells": [
+          3,
+          4,
+          5
+        ],
+        "lines": [
+          1
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        0,
+        2,
+        10,
+        10,
+        10
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 1.5,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        8,
+        0,
+        2,
+        10,
+        10,
+        10
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 6,
+        "cells": [
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          2
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        10,
+        0,
+        2,
+        6,
+        10,
+        8,
+        0,
+        2,
+        10
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 2.25,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        10,
+        0,
+        2,
+        6,
+        10,
+        8,
+        0,
+        2,
+        10
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 9,
+        "cells": [
+          0,
+          4,
+          8
+        ],
+        "lines": [
+          3
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        10,
+        6,
+        10,
+        8,
+        10,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 2.25,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        10,
+        6,
+        10,
+        8,
+        10,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 9,
+        "cells": [
+          2,
+          4,
+          6
+        ],
+        "lines": [
+          4
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        10,
+        0,
+        2,
+        10,
+        6,
+        8,
+        10,
+        0,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 0.75,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        10,
+        0,
+        2,
+        10,
+        6,
+        8,
+        10,
+        0,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 3,
+        "cells": [
+          0,
+          3,
+          6
+        ],
+        "lines": [
+          5
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        10,
+        2,
+        6,
+        10,
+        8,
+        0,
+        10,
+        2
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 0.75,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        10,
+        2,
+        6,
+        10,
+        8,
+        0,
+        10,
+        2
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 3,
+        "cells": [
+          1,
+          4,
+          7
+        ],
+        "lines": [
+          6
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        10,
+        6,
+        8,
+        10,
+        0,
+        2,
+        10
+      ],
+      "bet": 2.5,
+      "expected": {
+        "win": 0.75,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        10,
+        6,
+        8,
+        10,
+        0,
+        2,
+        10
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 3,
+        "cells": [
+          2,
+          5,
+          8
+        ],
+        "lines": [
+          7
+        ],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 450,
+        "cells": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "lines": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "full": true,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        10,
+        2,
+        0,
+        6,
+        8,
+        5,
+        11,
+        12,
+        14
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 0,
+        "cells": [],
+        "lines": [],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        5,
+        5,
+        5,
+        8,
+        10,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 0,
+        "cells": [],
+        "lines": [],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        11,
+        11,
+        11,
+        8,
+        10,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 0,
+        "cells": [],
+        "lines": [],
+        "full": false,
+        "peach": [
+          4
+        ]
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        12,
+        12,
+        12,
+        8,
+        10,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 0,
+        "cells": [],
+        "lines": [],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        13,
+        13,
+        13,
+        8,
+        10,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 0,
+        "cells": [],
+        "lines": [],
+        "full": false,
+        "peach": []
+      }
+    },
+    {
+      "grid": [
+        0,
+        2,
+        6,
+        14,
+        14,
+        14,
+        8,
+        10,
+        0
+      ],
+      "bet": 10,
+      "expected": {
+        "win": 0,
+        "cells": [],
+        "lines": [],
+        "full": false,
+        "peach": []
+      }
+    }
+  ]
+}
