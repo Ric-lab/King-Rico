@@ -9,6 +9,18 @@ canvas{display:block;width:100%!important;height:100%!important;touch-action:non
 section{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:radial-gradient(ellipse at 50% 40%,#328bdd,#253397 67%,#271359)}
 img{width:50%}progress{accent-color:#ffb72e;width:50%}
 footer{position:absolute;bottom:0;width:100%;text-align:center;font-size:11px;letter-spacing:.08em;padding:4px;text-shadow:0 1px 3px #132a07;background:#19310e55;pointer-events:none}
+@media (min-width: 700px), (hover: hover) and (pointer: fine) {
+  main {
+    height: min(94vh, 844px, 207vw);
+    height: min(94dvh, 844px, 207vw);
+    width: auto;
+    aspect-ratio: 390 / 844;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: min(3vh, 26px);
+    box-shadow: 0 0 0 5px #10142b, 0 0 0 6px #ffffff38, 0 16px 48px #06082199;
+  }
+}
 </style></head><body><main><canvas id="unity-canvas" width="390" height="844" tabindex="0" aria-label="King Rico. Toque no botão roxo para girar."></canvas>
 <section><img src="king.webp" alt="King Rico"><progress max="1" value="0"></progress><span>Preparando os rolos…</span></section>
 <footer>UNITY 3D · V2 · MOEDAS DE TESTE</footer></main>
