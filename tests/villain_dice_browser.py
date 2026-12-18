@@ -12,20 +12,14 @@ with sync_playwright() as p:
    ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion=mode)
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.add_init_script('''window.dicePhases=[];new MutationObserver(rs=>{for(const r of rs){if(r.target.classList?.contains('park-villain-dice'))dicePhases.push(r.target.dataset.phase);for(const n of r.addedNodes||[])if(n.classList?.contains('park-villain-dice'))dicePhases.push(n.dataset.phase);for(const n of r.removedNodes||[])if(n.classList?.contains('park-villain-dice'))dicePhases.push('closed');}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-phase']});''')
-   page.goto(BASE+'/circus?demo='+('off' if smoke else kind));page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
-   if smoke:
-    page.evaluate('KingRicoPreviewPicker()');page.get_by_role('button',name='Dado do '+{'tony':'Tony','tucker':'Tucker','ray':'Ray'}[kind],exact=True).click()
+   page.goto(BASE+'/circus?demo='+kind);page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
    if kind=='ray':
     page.evaluate('''()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=4;localStorage.setItem(k,JSON.stringify(s));}''')
     page.reload();page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
-   if smoke and kind=='ray':
-    page.evaluate('KingRicoPreviewPicker()');page.get_by_role('button',name='Dado do Ray',exact=True).click()
    page.wait_for_function('!__fc.cloudBusy()')
    if kind=='tucker':
     page.evaluate('''()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=0;const p=s.records.find(([k])=>k==='players/preview')[1];p.peaches=4;p.peachBank={count:4,units:4000};localStorage.setItem(k,JSON.stringify(s));}''')
     page.reload();page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
-    if smoke:
-     page.evaluate('KingRicoPreviewPicker()');page.get_by_role('button',name='Dado do Tucker',exact=True).click()
    stock_before=page.evaluate("({shields:KingRicoPark.state.cedros||0,wheels:KingRicoCloud.player.peaches})")
    page.locator('[data-spin-btn]').click()
    die=page.locator('.park-villain-dice')

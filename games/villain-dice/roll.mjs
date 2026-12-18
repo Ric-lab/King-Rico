@@ -14,7 +14,7 @@ export function diceTableBounds(width=390,height=844){
 export const START_Z=diceTableBounds().startZ;
 // Simulate the gesture once through genuine rest. Playback preserves the same
 // rigid-body motion; no torque, face change or pose correction after stopping.
-export function planDiceRoll({dx=0,dy=-150,duration=240,width=390,height=844,start}={}){
+export function planDiceRoll({dx=0,dy=-150,duration=240,width=390,height=844,start}={},attempt=0){
  const world=new CANNON.World({gravity:new CANNON.Vec3(0,-15.5,0),allowSleep:true});
  world.defaultContactMaterial.friction=.12;world.defaultContactMaterial.restitution=.51;
  const dieMaterial=new CANNON.Material('die'),wallMaterial=new CANNON.Material('wall');world.addContactMaterial(new CANNON.ContactMaterial(dieMaterial,wallMaterial,{friction:.025,restitution:.3}));
@@ -30,32 +30,37 @@ export function planDiceRoll({dx=0,dy=-150,duration=240,width=390,height=844,sta
  body.velocity.set(vx*1.07,4.9+force*.26,vz*1.07);
  // Forward rolling: omega × the floor contact must oppose translation.
  // The previous negative-vz sign added backspin, braking the die on contact.
- body.angularVelocity.set(vz/DIE_HALF*1.45,vx*.65+2,-vx/DIE_HALF*1.45);world.addBody(body);
+ body.angularVelocity.set(vz/DIE_HALF*1.45,vx*.65+2+attempt*.73,-vx/DIE_HALF*1.45);world.addBody(body);
  const frames=[],impacts=[];let lastImpact=-1;
- body.addEventListener('collide',e=>{const t=frames.length/120;if(t-lastImpact>.13&&Math.abs(e.contact.getImpactVelocityAlongNormal())>1.8){lastImpact=t;impacts.push(t);}});
- let t=0,stable=0;for(let i=0;i<1200;i++){
+ body.addEventListener('collide',e=>{const t=frames.length/120;const speed=Math.abs(e.contact.getImpactVelocityAlongNormal());
+  if(speed<1.1||t<.05)return;
+  const hit={time:t,speed,wall:e.body!==floor};
+  if(t-lastImpact>.075){lastImpact=t;impacts.push(hit);}
+  else if(speed>impacts.at(-1).speed)impacts[impacts.length-1]=hit;});
+ let t=0,stable=0;for(let i=0;i<(attempt<4?720:1200);i++){
   // Free launch first, then a gradual felt drag rather than an abrupt brake.
   const drag=clamp((i/120-2.7)/2.2,0,1);
   body.linearDamping=.055+drag*.5;body.angularDamping=.05+drag*.5;
   world.defaultContactMaterial.friction=.12+drag*.3;
+  // A resilient rail releases the die before it can wedge between wall and felt.
+  for(const [k,limit] of [['x',bounds.halfX],['z',bounds.halfZ]]){
+   const x=body.position[k],inward=-Math.sign(x);
+   if(limit-Math.abs(x)<1.79 && body.position.y<1.78 && Math.abs(body.velocity[k])<1.85)
+    body.force[k]=inward*42;
+  }
   world.step(1/120);t=(i+1)/120;
   frames.push({p:[body.position.x,body.position.y,body.position.z],q:[body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w]});
   const u=body.quaternion.conjugate().vmult(new CANNON.Vec3(0,1,0));
-  stable=t>1.5&&Math.max(Math.abs(u.x),Math.abs(u.y),Math.abs(u.z))>.8&&body.velocity.lengthSquared()<.0025&&body.angularVelocity.lengthSquared()<.0025?stable+1:0;
-  if(stable>=30)break;
+  stable=t>1.5&&Math.max(Math.abs(u.x),Math.abs(u.y),Math.abs(u.z))>.9999&&body.velocity.lengthSquared()<.0025&&body.angularVelocity.lengthSquared()<.0025?stable+1:0;
+  if(stable>=12)break;
  }
+ // Reject a wedged trajectory before playback. Only the initial spin changes.
+ if(stable<12&&attempt<4)return planDiceRoll({dx,dy,duration,width,height,start},attempt+1);
  const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
  const up0=body.quaternion.conjugate().vmult(new CANNON.Vec3(0,1,0));
  const axis=axes.reduce((a,b)=>up0.dot(new CANNON.Vec3(...a))>up0.dot(new CANNON.Vec3(...b))?a:b);
- // Nunca termina inclinado (encostado na borda ou parado na quina): assenta na face mais próxima de cima,
- // apoiado no feltro e afastado das bordas. Mantém o giro horizontal, então a face sorteada não muda.
- {const q0=body.quaternion.clone(),w=q0.vmult(new CANNON.Vec3(...axis)),fix=new CANNON.Quaternion();fix.setFromVectors(w,new CANNON.Vec3(0,1,0));
-  const q1=fix.mult(q0),m=DIE_HALF*1.45,p0=body.position.clone(),p1=new CANNON.Vec3(clamp(p0.x,-bounds.halfX+m,bounds.halfX-m),DIE_HALF,clamp(p0.z,-bounds.halfZ+m,bounds.halfZ-m));
-  const tilt=Math.acos(clamp(w.y,-1,1)),n=tilt>.02||p0.distanceTo(p1)>.02?28:0;
-  for(let i=1;i<=n;i++){const k=i/n,e=k*k*(3-2*k),q=new CANNON.Quaternion();q0.slerp(q1,e,q);frames.push({p:[p0.x+(p1.x-p0.x)*e,p0.y+(p1.y-p0.y)*e,p0.z+(p1.z-p0.z)*e],q:[q.x,q.y,q.z,q.w]});}
-  body.quaternion.copy(q1);body.position.copy(p1);}
  // Keep the stopped pose still briefly, before announcing its face.
- const last=frames.at(-1);for(let i=0;i<36;i++)frames.push(last);
+ const last=frames.at(-1);for(let i=0;i<30;i++)frames.push(last);
  const localUp=body.quaternion.conjugate().vmult(new CANNON.Vec3(0,1,0));
  return {frames,impacts,axis,vx,vz,duration:Math.min(4.8,frames.length/120),flatness:localUp.dot(new CANNON.Vec3(...axis)),restSpeed:Math.max(body.velocity.length(),body.angularVelocity.length())};
 }

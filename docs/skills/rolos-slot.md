@@ -67,3 +67,5 @@ Giro comum em Fortune Circus.dc.html com partida a cada 85 ms, encaixes espaçad
 Câmera da slot em spin-v7.css. Scale e translate independentes do transform de layout. Respeitar movimento reduzido, manter os comandos fora de kr-cabinet-impact e sincronizar o personagem pelo número de casas ainda girando.
 
 O giro usa setRolling na trilha. Manter separado do duck dos vilões e preservar os controles individuais de música e efeitos.
+
+O pulso começa no centro inferior da moldura. As duas luzes percorrem o contorno por dentro. Manter o recorte no próprio quadro ao ajustar o tamanho do brilho.

@@ -1,3 +1,7 @@
+## Prévia • dado e pulso
+
+O dado rebate na base das bordas durante o movimento. Removida a interpolação depois do repouso. Cada impacto informa velocidade e material ao áudio. O teste rápido usa a rota demo do vilão. Pulso ampliado com duas luzes que contornam os rolos por dentro. Destaques e economia preservados.
+
 ## Circus v9 na prévia (economia) — Claude, 18/12/2026
 
 - Feito: `slotVersion:9` na prévia. Trio de símbolos por giro, prêmios 0,3/0,5/0,7/1/1,5 (capa/moeda/diamante/coroa/baú), ataques ≈1 a cada 50 giros e enfeite ≈1 a cada 7. RTP 98,00% em 7M giros + estresse. Detalhes em docs/ECONOMIA.md.
