@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Coordinates in portrait design pixels. Sprites are shared across spins.
-public sealed class RicoSlot : MonoBehaviour {
+public sealed partial class RicoSlot : MonoBehaviour {
     const int Width = 390, Height = 844;
     readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
     readonly List<SpriteRenderer> pool = new List<SpriteRenderer>();
@@ -78,7 +78,7 @@ public sealed class RicoSlot : MonoBehaviour {
     }
     Sprite Art(string key){
         if(sprites.TryGetValue(key,out var s))return s;
-        var t=key=="solid"?Texture2D.whiteTexture:Resources.Load<Texture2D>(key);
+        var t=key=="solid"?Texture2D.whiteTexture:(key=="spark"||key=="danger"||key=="glow")?CueTexture(key):Resources.Load<Texture2D>(key);
         if(!t)throw new System.Exception("Missing "+key);
         return sprites[key]=Sprite.Create(t,new Rect(0,0,t.width,t.height),Vector2.one*.5f,1,0,SpriteMeshType.FullRect);
     }
@@ -175,7 +175,7 @@ public sealed class RicoSlot : MonoBehaviour {
         if(Rolling)return;
         coins-=receipt==null?stakes[stake]:receipt[9];win=lines=stops=0;
         System.Array.Copy(target,next,9);
-        fast=turbo;started=now;Rolling=true;Tone(0);
+        cue=PairCue(next);fast=turbo;started=now;Rolling=true;Tone(0);
     }
     static readonly int[,] paths={{0,1,2},{3,4,5},{6,7,8},{0,4,8},{2,4,6},{0,3,6},{1,4,7},{2,5,8}};
     static readonly int[] rates={7,0,5,0,0,0,10,0,15,0,3,0,0,0,0};
@@ -215,7 +215,9 @@ public sealed class RicoSlot : MonoBehaviour {
         controlY=673;
         float elapsed=now-started;
         float first=fast?1.19f:1.81f;
-        while(Rolling&&stops<3&&elapsed>=first+stops*.305f)Tone(++stops);
+        float tail=cue==Cue.None?0f:1.19f*(fast?.6f:1f);
+        float finish=first+.61f+tail;
+        while(Rolling&&stops<3&&elapsed>=(stops==2?finish:first+stops*.305f))Tone(++stops);
         if(Rolling&&stops==3)Pay(now);
         float age=now-finished;
         Color gold=new Color(1,.69f,.13f);
@@ -245,6 +247,13 @@ public sealed class RicoSlot : MonoBehaviour {
             float u=Mathf.Clamp01((elapsed-col*.085f)/(duration-col*.085f));
             int count=(fast?32:39)+col*(fast?7:6);
             float p=count*(1-Mathf.Pow(1-u,1.55f))+.10f*Mathf.Sin(Mathf.PI*Mathf.Clamp01((u-.85f)/.15f));
+            if(col==2&&tail>0){
+                p-=u;
+                if(elapsed>=duration){
+                    float v=Mathf.Clamp01((elapsed-duration)/(tail*95/119));
+                    p=count-Mathf.Pow(1-v,2);
+                }
+            }
             if(!Rolling)p=0;
             int whole=Mathf.FloorToInt(p);
             for(int row=-1;row<3;row++){
@@ -277,6 +286,7 @@ public sealed class RicoSlot : MonoBehaviour {
             }
             if(col<2)Draw("solid",x+colWidth/2,375,3,384,new Color(.5f,.28f,.13f,.45f));
         }
+        if(Rolling&&stops==2&&cue!=Cue.None)DrawCue(elapsed-first-.305f,finish-elapsed,colWidth);
         if(!mask){
             mask=new GameObject("Reels clip").AddComponent<SpriteMask>();
             mask.sprite=Art("solid");

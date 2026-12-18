@@ -30,13 +30,20 @@ public static class RicoProbe {
         Capture("idle",1);
         slot.Spin(new[]{0,10,6,2,2,2,6,8,10},2);
         Capture("rolling",2.37f);
-        slot.Frame(4.5f);
-        Capture("win",4.85f);
+        Capture("stars",4.7f);
+        if(!slot.Rolling)throw new System.Exception("early settle");
+        slot.Frame(5.7f);
+        Capture("win",6.05f);
         if(slot.Credits!=505000||slot.Rolling)throw new System.Exception("invalid win");
-        slot.Tap(345,673,5.2f);
-        slot.Spin(new[]{0,2,6,8,10,0,2,6,8},6);
-        Capture("loss",9);
+        slot.Tap(345,673,6.3f);
+        slot.Spin(new[]{0,2,6,8,10,0,2,6,8},7);
+        Capture("loss",10);
         if(slot.Credits!=502500||slot.Rolling)throw new System.Exception("invalid loss");
+        var danger=new[]{10,2,12,6,12,10,12,0,6};
+        if(RicoSlot.PairCue(danger)!=RicoSlot.Cue.Danger ||
+           RicoSlot.PairCue(new[]{11,11,11,0,2,6,8,10,0})!=RicoSlot.Cue.None)
+            throw new System.Exception("wrong anticipation");
+        slot.Spin(danger,11);Capture("danger",13.8f);
         cam.targetTexture=null;
         RenderTexture.active=null;
         EditorSceneManager.OpenScene("Assets/Rico.unity",OpenSceneMode.Single);
