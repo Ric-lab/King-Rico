@@ -88,3 +88,13 @@ test('Factory needs taps and ignores preview phase overrides for purchases',asyn
  assert.equal(park.forge.iron,2);
  assert.throws(()=>runForge(park,player,'auto'),/fase 14/);
 });
+
+test('forced selector spins (Tony demo included) leave the Tony history untouched',async()=>{
+ const queue=[];const model=createPreview({},()=>queue.length?queue.shift():.5);await model.run({action:'state'});
+ await model.run({action:'spin',requestId:randomUUID(),game:'circus',bet:10,slotVersion:9});
+ queue.push(0,.5);
+ const before=structuredClone(model.exportState().park.economyV6);
+ const r=await model.run({action:'spin',requestId:randomUUID(),game:'circus',bet:10,slotVersion:8,previewForced:true,previewTony:true});
+ assert.ok(r.outcome.tony);
+ assert.deepEqual(model.exportState().park.economyV6,before);
+});

@@ -677,10 +677,20 @@ class Component extends DCLogic {
     glow.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .28 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: T, easing: 'ease-out', fill: 'forwards' });
     const w = el('left:' + (cx - S / 2) + 'px;top:' + (cy - S / 2) + 'px;width:' + S + 'px;height:' + S + 'px;transform-origin:50% 50%;will-change:transform;', '<img src="' + FC_ASSET('assets/wheel/wheel-symbol-v1.webp') + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">');
     symbols.forEach(n=>n.style.visibility='hidden');
+    // Cada roleta da trinca gira na própria casa; só a do centro voa ao contador (1 crédito).
+    const spinKeys=[
+      { offset: 0, transform: 'scale(.85) rotate(0deg)' },
+      { offset: .35, transform: 'scale(1.22) rotate(260deg)' },
+      { offset: .75, transform: 'scale(1.14) rotate(570deg)' },
+      { offset: 1, transform: 'scale(1) rotate(720deg)' }
+    ], spinOpts={ duration: T, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' };
     for(const other of symbols.filter(n=>n!==sym)){
       const b=other.getBoundingClientRect(),x=(b.x+b.width/2-stage.x)/sc,y=(b.y+b.height/2-stage.y)/sc;
-      const copy=el('left:'+(x-S/2)+'px;top:'+(y-S/2)+'px;width:'+S+'px;height:'+S+'px;',w.innerHTML);
-      copy.animate([{transform:'translate(0,0) scale(.85)',opacity:1},{transform:'translate('+(cx-x)+'px,'+(cy-y)+'px) scale(.35)',opacity:0}],{duration:450,easing:'ease-in',fill:'forwards'});
+      const halo=el('left:'+(x-80)+'px;top:'+(y-80)+'px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,175,.8) 0%,rgba(255,190,60,.4) 42%,rgba(255,190,60,0) 70%);will-change:transform,opacity;');
+      halo.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: .28 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: T, easing: 'ease-out', fill: 'forwards' });
+      const copy=el('left:'+(x-S/2)+'px;top:'+(y-S/2)+'px;width:'+S+'px;height:'+S+'px;transform-origin:50% 50%;will-change:transform;','<img src="'+FC_ASSET('assets/wheel/wheel-symbol-v1.webp')+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">');
+      copy.dataset.wheelSpinCell='';
+      copy.animate(spinKeys,spinOpts);
     }
     w.animate([
       { offset: 0, transform: 'scale(.85) rotate(0deg)' },

@@ -24,6 +24,8 @@ with sync_playwright() as p:
  assert page.evaluate('getComputedStyle(document.querySelector(".park-circus-stage"),"::after").backgroundImage')==cloud
  assert page.evaluate('__fc._cloudSpin.outcome.grid.filter(s=>s===11).length')==3,page.evaluate('({version:KingRicoCloud.slotVersion,outcome:__fc._cloudSpin.outcome})')
  assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1
+ # Cada roleta gira na própria casa: duas cópias laterais paradas no lugar, sem viajar ao centro.
+ assert page.evaluate('''()=>{const c=[...document.querySelectorAll('[data-wheel-spin-cell]')];return c.length===2&&c.every(n=>n.getAnimations().every(a=>a.effect.getKeyframes().every(k=>!String(k.transform).includes('translate'))))}''')
  assert page.evaluate('__fc._testWheelSounds')==1
  page.screenshot(path='work/preview-wheel-trio.png')
  page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending',timeout=25000)

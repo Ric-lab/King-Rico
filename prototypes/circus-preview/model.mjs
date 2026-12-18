@@ -86,11 +86,14 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    if((data.freeSpinId||park.cloverFreeSpinId)&&data.freeSpinId!==park.cloverFreeSpinId)fail('Esse giro grátis já foi utilizado em outro aparelho.');
    const cost=parkRules.spinCost(park,data.bet,data.slotVersion||8),before=p.balanceUnits;if(before<cost)fail('Moedas insuficientes.');
    if(data.previewFullClover)park.cedros=5;
+   // Forced selector spins never change the history that regulates Tony (98% control).
+   const savedEconomy=data.previewForced?park.economyV6:null;
    // Explicit visual demo only: seed test history, never a real wallet.
    if(data.previewTony)park.economyV6={...controllerV6.freshEconomy(),paidUnits:cost*100};
    if(data.previewGoodLuck){park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;Object.defineProperty(park,'_barSpins',{value:25,writable:true,configurable:true});}
    if(data.previewWheel&&!park.wheel){if((data.slotVersion||8)>=6){p.peaches=4;p.peachBank={count:4,units:cost*4};}else{park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;}}
    const outcome=data.previewRay?rayDemo(p,park,data.bet,data.slotVersion||8):data.previewTucker?tuckerDemo(p,park,data.bet,data.slotVersion||8):parkRules.spin(p,park,data.bet,data.requestId,rng,data.slotVersion||8);
+   if(data.previewForced){if(savedEconomy)park.economyV6=savedEconomy;else delete park.economyV6;}
    p.balanceUnits=before-cost+outcome.winUnits-(outcome.tony?.stolenUnits||0);p.peaches=outcome.peaches;p.peachBank=outcome.peachBank;
    p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);p.revision++;
    result={game:'circus',bet:data.bet,balanceBefore:before/100,balanceDebited:(before-cost)/100,

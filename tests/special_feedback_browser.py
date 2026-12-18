@@ -147,7 +147,8 @@ with sync_playwright() as p:
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpinAward',timeout=15000)
   page.evaluate('Math.random=()=>.99')
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpin',timeout=15000)
-  assert page.evaluate('KingRicoPark.state.economyV6.wageredUnits')==1000
+  # O giro forçado pelo seletor não entra no histórico do Tiger; o grátis seguinte não aposta.
+  assert page.evaluate('KingRicoPark.state.economyV6.wageredUnits')==0
   print('full-clover preview picker preset PASS',flush=True)
  if stage in ['all','highlights']:
   ready('ticket');page.locator('[data-spin-btn]').click()

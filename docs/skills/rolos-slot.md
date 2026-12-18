@@ -67,3 +67,7 @@ Giro comum em Fortune Circus.dc.html com partida a cada 85 ms, encaixes espaçad
 Câmera da slot em spin-v7.css. Scale e translate independentes do transform de layout. Respeitar movimento reduzido, manter os comandos fora de kr-cabinet-impact e sincronizar o personagem pelo número de casas ainda girando.
 
 O giro usa setRolling na trilha. Manter separado do duck dos vilões e preservar os controles individuais de música e efeitos.
+
+18/12: trinca de roletas — cada roleta gira na PRÓPRIA casa; só a do centro voa ao
+contador (igual ao escudo: mostra que soma 1, não 3). Rejeitado: as duas laterais
+convergirem para a casa do meio. Teste em tests/wheel_trio_browser.py.

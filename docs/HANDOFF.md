@@ -1,3 +1,8 @@
+## Prévia: Tiger após testes e trinca de roletas — Claude, 18/12/2026
+
+- Giros forçados pelo seletor (inclusive o botão do Tiger, que gravava ganho falso de 100× a aposta) não entram mais no histórico que regula o Tiger. Antes, depois de usar o seletor, o Tiger subia para ~17–30% dos giros.
+- Trinca de roletas: cada roleta gira na sua casa; só a do centro voa ao contador. Regra em docs/skills/rolos-slot.md.
+
 ## Circus v9 na prévia (economia) — Claude, 18/12/2026
 
 - Feito: `slotVersion:9` na prévia. Trio de símbolos por giro, prêmios 0,3/0,5/0,7/1/1,5 (capa/moeda/diamante/coroa/baú), ataques ≈1 a cada 50 giros e enfeite ≈1 a cada 7. RTP 98,00% em 7M giros + estresse. Detalhes em docs/ECONOMIA.md.
