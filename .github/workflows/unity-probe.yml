@@ -1,0 +1,25 @@
+name: Unity 6 WebGL preflight
+on:
+  push:
+    branches: [lab/unity-preflight-01]
+permissions: {}
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check editor and WebGL toolchain without project or account
+        shell: bash
+        run: |
+          set -eu
+          df -h /
+          image=unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec
+          docker pull "$image" --quiet
+          docker run --network none --rm --entrypoint bash "$image" -ec '
+            editor=/opt/unity/Editor
+            "$editor/Unity" -batchmode -nographics -version
+            test -d "$editor/Data/PlaybackEngines/WebGLSupport"
+            du -sh "$editor/Data/PlaybackEngines/WebGLSupport"
+            find "$editor/Data/PlaybackEngines/WebGLSupport" -iname emcc.py
+          '
+          df -h /
