@@ -10,21 +10,45 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoReels reels;
     [SerializeField] RicoWinFx winFx;
 
+    [SerializeField] RicoKing king;
+
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
     internal readonly int[] next=new int[9];
     internal int stake=3,coins=505000,win,lines,shields,wheels,meter;
-    internal bool free,turbo,fast;
+    internal bool free,turbo,fast,auto;
     internal float started=-10,finished=-10;
+    // Spin feel: third reel anticipation (villain = red crosses), stopped columns, reel camera zoom.
+    internal bool antic,villain;
+    internal int lands,zoom;
+    bool anticipate,bigWin;
     int[] receipt;
-    int stops,shown;
+    int impacts,shown;
+    float queuedAt=-10,holdAt=-10,autoAt=-10;
+    bool queued,holdFired,stopKey;
     float last=-1;
     AudioSource audioOut;
     AudioClip[] tones;
+    // Looks only (camera zoom): never the draw of the round.
+    static System.Random looks=new System.Random();
+    public static void SeedLooks(int seed)=>looks=new System.Random(seed);
+
+    // Fortune Circus timings: the queued press (280 ms), the hold for auto (650 ms), the prize
+    // presentation (250 + 1620 ms) and the pause before the next auto spin (600 ms, 480 ms after a loss).
+    const float QueueTime=.28f,HoldTime=.65f,PrizeTime=1.87f,AutoGap=.6f,LossGap=.48f;
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king;
+    public bool Queued=>queued;
+    public bool Antic=>antic;
+    public bool Villain=>villain;
+    public bool Auto=>auto;
+    public int KingMood=>king.Mood;
+    // Seconds of the game clock when the last reel rests and when the round pays.
+    public float LandTime(int col)=>started+reels.LandAt(col)/1000;
+    public float PayTime=>LandTime(2)+.065f;
+    bool Celebrating(float now)=>!Rolling&&win>0&&now-finished<PrizeTime;
     public int Credits=>coins;
     public string Cameo=>sky.Cameo;
     public float CameoAge=>sky.CameoAge;
@@ -50,25 +74,51 @@ public sealed class RicoGame : MonoBehaviour {
         }
     }
     public void Setup(){
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);
+        reels.Plan(false,RicoReels.Quick);
     }
     internal void Tone(int n){if(audioOut)audioOut.PlayOneShot(tones[n]);}
 
     // ---- keys (RicoKey forwards the touches): 0 speed gear, 1 SPIN, 2 minus, 3 plus ----
+    // SPIN spins on release (the web onClick), 280 ms after it; held 650 ms it starts auto; a touch
+    // during auto stops it. Nothing starts while the reels run or a prize is shown.
     public void KeyDown(int key,float now){
-        if(Rolling||now-finished<.32f)return;
-        if(key==0){turbo=!turbo;Tone(2);return;}
-        if(key==2||key==3){
-            if(free)return;
-            hud.Press(key,now);
-            stake=Mathf.Clamp(stake+(key==2?-1:1),0,RicoRules.Stakes.Length-1);
-            Tone(1);return;
+        if(key==RicoKey.Spin){
+            if(auto){StopAuto();stopKey=true;return;}
+            if(Rolling||queued||Celebrating(now))return;
+            hud.Press(1,now);holdAt=now;holdFired=false;
+            return;
         }
-        if(!free&&coins<RicoRules.Stakes[stake])return;
-        hud.Press(1,now);
+        if(Rolling||queued||now-finished<.32f)return;
+        if(key==RicoKey.Speed){turbo=!turbo;Tone(2);return;}
+        if(free||auto)return;
+        hud.Press(key,now);
+        stake=Mathf.Clamp(stake+(key==RicoKey.Minus?-1:1),0,RicoRules.Stakes.Length-1);
+        Tone(1);
+    }
+    public void KeyUp(float now){
+        bool spin=hud.Held==1;
+        hud.Release(now);
+        if(stopKey){stopKey=false;return;}
+        if(!spin)return;
+        holdAt=-10;
+        if(holdFired){holdFired=false;return;}
+        Queue(now);
+    }
+    // The SPIN outline: fraction drawn while held, full in auto, hidden (-1) otherwise.
+    public float HoldLine(float now)=>auto?1:hud.Held==1&&holdAt>=0?Mathf.Clamp01((now-holdAt)/HoldTime):-1;
+    void Queue(float now){
+        if(!free&&coins<RicoRules.Stakes[stake]){auto=false;return;}
+        queued=true;queuedAt=now;
+    }
+    void StopAuto(){auto=false;autoAt=-10;Tone(2);}
+
+    // Draws the round (the v9 engine in the player, the tape in the editor) and spins.
+    void Round(float now){
+        if(!free&&coins<RicoRules.Stakes[stake]){auto=false;return;}
 #if UNITY_WEBGL && !UNITY_EDITOR
         string data=RicoRound(RicoRules.Stakes[stake]);
-        if(string.IsNullOrEmpty(data))return;
+        if(string.IsNullOrEmpty(data)){auto=false;return;}
         receipt=System.Array.ConvertAll<string,int>(data.Split(','),int.Parse);
         Spin(receipt,now);
 #else
@@ -76,22 +126,32 @@ public sealed class RicoGame : MonoBehaviour {
         Spin(grid,now);
 #endif
     }
-    public void KeyUp(float now)=>hud.Release(now);
     // Starts a spin that stops on `target` (9 cells; the v9 receipt carries the settlement after them).
     public void Spin(int[] target,float now){
         if(Rolling)return;
-        coins-=receipt==null?RicoRules.Stakes[stake]:receipt[9];win=lines=stops=0;
+        coins-=receipt==null?RicoRules.Stakes[stake]:receipt[9];win=lines=lands=impacts=0;
         System.Array.Copy(target,next,9);
+        // The anticipation is known from the first two columns: the third one waits for it.
+        anticipate=RicoRules.Anticipates(next,out villain);antic=false;bigWin=false;
+        int sample=looks.Next(256);zoom=sample<51?0:sample<128?1:sample<205?2:3;
         fast=turbo;started=now;Rolling=true;Tone(0);
+        reels.Plan(fast,anticipate?(auto?RicoReels.Big:RicoReels.Soft):RicoReels.Quick);
         reels.Lift(now);
+        king.Play(RicoKing.Root,now);
     }
     void Pay(float now){
         Rolling=false;finished=now;next.CopyTo(board,0);
-        win=RicoRules.Evaluate(board,RicoRules.Stakes[stake],out lines);
+        int cost=RicoRules.Stakes[stake];
+        win=RicoRules.Evaluate(board,cost,out lines);
         if(receipt!=null){
+            cost=receipt[9]>0?receipt[9]:cost;
             win=receipt[10];shields=receipt[11];wheels=receipt[12];free=receipt[13]>0;meter=receipt[14];receipt=null;
         }
         coins+=win;if(win>0)Tone(4);
+        // The emotion shows only after the last reel: a big prize is twenty bets.
+        bigWin=win>=cost*20;
+        king.Play(bigWin?RicoKing.Cheer:win>0?RicoKing.Happy:RicoKing.Sad,now);
+        if(auto)autoAt=now+(win>0?PrizeTime:LossGap)+AutoGap;
     }
     void Update(){
         Frame(Time.time);
@@ -107,18 +167,29 @@ public sealed class RicoGame : MonoBehaviour {
         // sides or above and below, where the garden, sky band, paper and bars extend.
         var view=((RectTransform)transform.parent).rect;
         float viewW=view.width,viewH=view.height;
-        float elapsed=now-started;
-        float first=fast?1.19f:1.81f;
-        while(Rolling&&stops<3&&elapsed>=first+stops*.305f)Tone(++stops);
-        if(Rolling&&stops==3)Pay(now);
+        // Holding SPIN starts auto; the queued press and the auto chain start the next round.
+        if(hud.Held==1&&holdAt>=0&&!holdFired&&now-holdAt>=HoldTime){holdFired=true;holdAt=-10;if(!auto){auto=true;Queue(now);}}
+        if(queued&&now-queuedAt>=QueueTime){queued=false;Round(now);}
+        if(auto&&autoAt>0&&now>=autoAt&&!Rolling){autoAt=-10;Round(now);}
+        float elapsed=now-started,ms=elapsed*1000;
+        // Reel events: contact (King nod, latch tone), rest (anticipation from the second to the third),
+        // payout 65 ms after the last one rests.
+        while(Rolling&&impacts<3&&ms>=reels.ImpactAt(impacts)){king.ReelStop(impacts,now);Tone(++impacts);}
+        while(Rolling&&lands<3&&ms>=reels.LandAt(lands)){lands++;antic=lands==2&&anticipate;}
+        if(Rolling&&lands==3&&ms>=reels.LandAt(2)+65)Pay(now);
         float age=now-finished;
         bool showWin=win>0&&age<2.4f;
         // Web prize state: lines, halos, beat and the lifted velvet last until winCalm (250 + 1620 ms).
-        bool prize=!Rolling&&win>0&&age<1.87f;
+        bool prize=!Rolling&&win>0&&age<PrizeTime;
+        if((king.Mood==RicoKing.Happy||king.Mood==RicoKing.Cheer)&&!Rolling&&age>=PrizeTime)king.Play(RicoKing.Idle,now);
+        // Reel camera: roll until the second reel rests, prize push while the prize shows.
+        int camera=Rolling?(lands<2?1:0):prize&&!queued?2:0;
+        int level=camera==2&&bigWin?4:zoom;
 
         sky.Paint(now,dt,Rolling||prize,viewW,viewH);
         hud.PaintTop(now,age,showWin);
-        reels.Paint(now,elapsed,age,prize,viewW);
+        king.Paint(now,Rolling?9-3*lands:0);
+        reels.Paint(now,elapsed,age,prize,viewW,camera,level);
         hud.PaintKeys(now);
         winFx.Paint(now,age,dt);
     }

@@ -13,7 +13,8 @@ using static RicoLayout;
 // Builds the committed UI of King Rico: Prefabs/Slot.prefab (the 390 x 844 stage with every image,
 // text and touch area of the web preview V-23, in its stacking order) and Scenes/Main.unity
 // (camera, EventSystem, a canvas scaled from 390 x 844 with Expand, and the Slot).
-// It also prepares TextMesh Pro, the Baloo 2 SDF font, the UI materials and two shape sprites.
+// It also prepares TextMesh Pro, the Baloo 2 SDF font, the UI materials and the shape sprites
+// (circles, and the anticipation stars and cross drawn from the circus-aaa-fx.js canvas code).
 // Static pieces are placed here from Art/bake.txt; the components move the animated ones.
 // Run it after Tools/bake-art.sh or a layout change, from the menu or in batch mode:
 //   Unity -batchmode -quit -projectPath lab -executeMethod RicoBuilder.All
@@ -21,6 +22,7 @@ public static class RicoBuilder {
     public const string ScenePath="Assets/Scenes/Main.unity",SlotPath="Assets/Prefabs/Slot.prefab";
     const string Art="Assets/Art/",FontPath="Assets/Fonts/Baloo.ttf",SdfPath="Assets/Fonts/Baloo SDF.asset";
     const string DimMat="Assets/Materials/RicoDim.mat",PlateMat="Assets/Materials/RicoPlate.mat",RingMat="Assets/Materials/RicoRing.mat";
+    const string AnticMat="Assets/Materials/RicoAntic.mat",StrokeMat="Assets/Materials/RicoStroke.mat";
     // Every character the texts show (wallet, prize, counters, x2): the font atlas is static.
     const string Glyphs="0123456789.,+-/x";
 
@@ -61,6 +63,9 @@ public static class RicoBuilder {
         Folder("Assets/Art/Shapes");Folder("Assets/Materials");Folder("Assets/Prefabs");
         Shape("dot",64);
         Shape("disc",256);
+        Sign("star_gold",false,Hex("ffe066"));
+        Sign("star_amber",false,Hex("ffaa18"));
+        Sign("cross_red",true,Color.white);
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -90,6 +95,8 @@ public static class RicoBuilder {
         Mat(DimMat,"Rico/UIFilter").SetVector("_Filter",new Vector4(.64f,.78f,0,0));
         Mat(PlateMat,"Rico/UIPlate");
         Mat(RingMat,"Rico/UIRing");
+        Mat(AnticMat,"Rico/UIAntic");
+        Mat(StrokeMat,"Rico/UIStroke");
         AssetDatabase.SaveAssets();
     }
     static float P(string s)=>float.Parse(s,System.Globalization.CultureInfo.InvariantCulture);
@@ -108,6 +115,54 @@ public static class RicoBuilder {
             px[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(r-d+.5f)*255));
         }
         t.SetPixels32(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // circus-aaa-fx.js anticipation signs at r = 1 in a square of half side 1.16 r, supersampled 4 x 4:
+    // the gold sparkle (aura of 1.15 r, concave four-point star with a diagonal gradient through
+    // `tone`, white core of .36 r) or the red cross (aura of 1.6 rad, three stroked diagonals, rad = .72 r).
+    static void Sign(string name,bool cross,Color tone){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        const int N=128;const float E=1.16f;
+        var t=new Texture2D(N,N,TextureFormat.RGBA32,false);
+        var px=new Color[N*N];
+        Color Over(Color top,Color under)=>new Color(top.r+under.r*(1-top.a),top.g+under.g*(1-top.a),top.b+under.b*(1-top.a),top.a+under.a*(1-top.a));
+        Color Pre(Color c,float a){a*=c.a;return new Color(c.r*a,c.g*a,c.b*a,a);}
+        Color Mix(Color a,Color b,float k)=>Color.Lerp(a,b,Mathf.Clamp01(k));
+        bool Star(float x,float y,float r)=>Mathf.Sqrt(Mathf.Abs(x))+Mathf.Sqrt(Mathf.Abs(y))<=Mathf.Sqrt(r);
+        float Seg(float x,float y,float ax,float ay,float bx,float by){
+            float dx=bx-ax,dy=by-ay,h=Mathf.Clamp01(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));
+            float ex=x-ax-dx*h,ey=y-ay-dy*h;return Mathf.Sqrt(ex*ex+ey*ey);
+        }
+        bool X(float x,float y,float half,float w)=>Seg(x,y,-half,-half,half,half)<=w/2||Seg(x,y,half,-half,-half,half)<=w/2;
+        for(int j=0;j<N;j++)for(int i=0;i<N;i++){
+            var sum=new Color(0,0,0,0);
+            for(int sj=0;sj<4;sj++)for(int si=0;si<4;si++){
+                // Canvas coordinates: x right, y down, r = 1.
+                float x=((i+(si+.5f)/4)/N*2-1)*E,y=-((j+(sj+.5f)/4)/N*2-1)*E,d=Mathf.Sqrt(x*x+y*y);
+                var c=new Color(0,0,0,0);
+                if(!cross){
+                    if(d<1.15f)c=Pre(Mix(new Color(1,210/255f,64/255f,.52f),new Color(1,180/255f,32/255f,0),d/1.15f),1);
+                    if(Star(x,y,1)){
+                        float g=(x+y+2)/4;
+                        var fill=g<.5f?Mix(Hex("fff7bd"),tone,g*2):Mix(tone,Hex("e68c08"),g*2-1);
+                        c=Over(Pre(fill,1),c);
+                    }
+                    if(Star(x,y,.36f))c=Over(Pre(Color.white,.92f),c);
+                }else{
+                    float rad=.72f;
+                    if(d<rad*1.6f)c=Pre(Mix(new Color(1,42/255f,62/255f,.55f),new Color(220/255f,16/255f,36/255f,0),d/(rad*1.6f)),1);
+                    if(X(x,y,rad,rad*.62f))c=Over(Pre(Hex("7a0616"),1),c);
+                    if(X(x,y,rad,rad*.42f))c=Over(Pre(Hex("ff384c"),1),c);
+                    if(X(x,y,rad*.75f,rad*.16f))c=Over(Pre(Hex("ffd6dc"),1),c);
+                }
+                sum+=c/16;
+            }
+            px[j*N+i]=sum.a>0?new Color(sum.r/sum.a,sum.g/sum.a,sum.b/sum.a,sum.a):new Color(1,1,1,0);
+        }
+        t.SetPixels(px);t.Apply();
         File.WriteAllBytes(path,t.EncodeToPNG());
         Object.DestroyImmediate(t);
         AssetDatabase.ImportAsset(path);
@@ -208,11 +263,11 @@ public static class RicoBuilder {
         var game=root.AddComponent<RicoGame>();
         var hud=root.AddComponent<RicoHud>();
         var sky=BuildSky();
-        BuildTop(hud);
+        var king=BuildTop(hud);
         var reels=BuildReels();
         BuildKeys(hud,game);
         var fx=BuildWinFx();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Apply();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Apply();
         if(!game.Wired)throw new System.Exception("Slot: RicoGame references not set");
         PrefabUtility.SaveAsPrefabAsset(root,SlotPath);
         Object.DestroyImmediate(root);
@@ -261,9 +316,17 @@ public static class RicoBuilder {
         Img(g,"Shrub 2",s,Sx+(411-41)*Sk,Sy+(206-h/2)*Sk,82*Sk,h*Sk,0,true);
     }
 
-    static void BuildTop(RicoHud hud){
+    static RicoKing BuildTop(RicoHud hud){
         var g=Group(stage,"Top");
-        var king=Img(g,"King Rico",Need("master"),193.71f,44.76f+204.34f/2,203.48f,204.34f);
+        // King Rico: the drawing and, above it, the one dissolving out; both turn around 50% 92%.
+        var king=g.gameObject.AddComponent<RicoKing>();
+        var body=Img(g,"King Rico",Need("master"),193.71f,44.76f+204.34f/2,203.48f,204.34f);
+        var fade=Img(g,"King Fade",Need("master"),193.71f,44.76f+204.34f/2,203.48f,204.34f);
+        fade.enabled=false;
+        foreach(var img in new[]{body,fade}){img.rectTransform.pivot=new Vector2(.5f,.08f);RicoUI.Place(img,193.71f,44.76f+.92f*204.34f,203.48f,204.34f);}
+        var w=new Wire(king).Set("body",body).Set("fade",fade);
+        foreach(var pose in new[]{"master","blink","wink","look","happy","sad","surprised","cheerRise","cheer","cheerFall","land"})w.Set(pose,Need(pose));
+        w.Apply();
         const float k=1.25f*.8609f;
         var ws=Spot("wallet");
         var wallet=Img(g,"Wallet",Need("wallet"),ws.x+ws.width/2,ws.y+ws.height/2,ws.width,ws.height);
@@ -278,10 +341,9 @@ public static class RicoBuilder {
         Text(turbo,"Shadow","x2",367,68+1.2f,12,Hex("340a63"),40,20);
         Text(turbo,"Label","x2",367,68,12,Hex("fff9e4"),40,20);
         turbo.gameObject.SetActive(false);
-        new Wire(hud).Set("king",king).Set("master",Need("master")).Set("look",Need("look")).Set("blink",Need("blink"))
-            .Set("wink",Need("wink")).Set("happy",Need("happy")).Set("sad",Need("sad"))
-            .Set("wallet",wallet).Set("walletText",walletText).Set("walletSpot",ws)
+        new Wire(hud).Set("wallet",wallet).Set("walletText",walletText).Set("walletSpot",ws)
             .Set("turbo",turbo.gameObject).Set("turboPill",pill).Apply();
+        return king;
     }
 
     static RicoReels BuildReels(){
@@ -307,6 +369,11 @@ public static class RicoBuilder {
         var veil=Group(g,"Velvet",-1000,ReelTop,2390,wh,true);
         var velvets=new Image[3];
         for(int col=0;col<3;col++)velvets[col]=Img(veil,"Velvet "+col,Need("velvet"),-4.05f+col*ColPitch+132.69f/2,ReelTop+383.84f*1.5f,132.69f,383.84f*3);
+        // Third reel anticipation: glow (Rico/UIAntic) and ten signs, clipped to the third reel shell.
+        var antic=Group(g,"Anticipation",263.38f,ReelTop,128.62f,383.84f,true);
+        var glow=Img(antic,"Glow",null,263.38f+128.62f/2,ReelTop+383.84f/2,128.62f,383.84f);glow.material=LoadMat(AnticMat);
+        var signs=Pool(antic,"Sign",10,Need("star_gold"));foreach(var sg in signs)sg.enabled=true;
+        antic.gameObject.SetActive(false);
         Put(g,"reel_shade","Drum Shade");
         foreach(float dx in new[]{128.65f,261.35f})Img(g,"Divider",Need("divider"),dx,ReelTop+383.84f/2,5.1f,383.84f);
         var bt=Spot("bar_top");var bb=Spot("bar_bot");
@@ -320,7 +387,8 @@ public static class RicoBuilder {
             .Set("haloA",ha).Set("haloB",hb).Set("symA",a).Set("symB",b)
             .Set("sharp",sharp).Set("soft",soft).Set("softer",softer).Set("symbolSpots",symSpots)
             .Set("haloFrames",halos).Set("haloSize",new Vector2(fx.width,fx.height)).Set("paylines",lines).Set("velvets",velvets)
-            .Set("dim",LoadMat(DimMat)).Apply();
+            .Set("dim",LoadMat(DimMat)).Set("antic",antic).Set("anticGlow",glow).Set("signs",signs)
+            .Set("goldStar",Need("star_gold")).Set("amberStar",Need("star_amber")).Set("redCross",Need("cross_red")).Apply();
         return reels;
     }
 
@@ -336,14 +404,22 @@ public static class RicoBuilder {
         var label=Put(spin,"label3","Bet");
         var litMask=CircleMask(spin,"Bet Light");var lit=Put(litMask,"lit3","Lit Bet");
         var rim=Put(spin,"spin_rim","Rim");rim.enabled=false;
+        // Hold line: the cap outline (277 x 107 SVG units), 3.5 wide #fff8a8, drop-shadow 3 px #ffe06d.
+        var holdGo=new GameObject("Hold Line",typeof(RectTransform));
+        var holdRt=(RectTransform)holdGo.transform;holdRt.SetParent(spin,false);
+        holdRt.anchorMin=holdRt.anchorMax=new Vector2(0,1);holdRt.pivot=new Vector2(.5f,.5f);
+        var hold=holdGo.AddComponent<RicoStroke>();hold.material=LoadMat(StrokeMat);hold.raycastTarget=false;
+        RicoUI.Place(holdRt,SpinX+277*SpinK/2,SpinY-6*SpinK+107*SpinK/2,277*SpinK,107*SpinK);
+        hold.enabled=false;
         Put(spin,"luck_track","Luck Track");
         var fill=Filled(Put(spin,"luck_fill","Luck Fill"),Image.FillMethod.Horizontal);fill.enabled=false;
         Put(spin,"luck_bolt","Luck Bolt");
         sideMask.gameObject.SetActive(false);washMask.gameObject.SetActive(false);litMask.gameObject.SetActive(false);
         // Bet keys: base, side, cap.
-        var edges=new Image[2];var faces=new Image[2];var faceSpots=new Rect[2];
+        var edges=new Image[2];var faces=new Image[2];var faceSpots=new Rect[2];var keys=new CanvasGroup[2];
         for(int s=0;s<2;s++){
             string name=s==0?"left":"right";var bg=Group(g,s==0?"Minus":"Plus");
+            keys[s]=bg.gameObject.AddComponent<CanvasGroup>();keys[s].blocksRaycasts=false;keys[s].interactable=false;
             Put(bg,"bet_"+name+"_base","Base");
             edges[s]=Filled(Put(bg,"bet_"+name+"_edge","Side"),Image.FillMethod.Vertical);
             faces[s]=Put(bg,"bet_"+name+"_face","Cap");faceSpots[s]=Spot("bet_"+name+"_face");
@@ -371,6 +447,7 @@ public static class RicoBuilder {
             .Set("spinFaceSpot",Spot("spin_face")).Set("spinWashSpot",Spot("spin_wash")).Set("sideWashSpot",Spot("side_wash"))
             .Set("rimSpot",Spot("spin_rim")).Set("luckFillSpot",Spot("luck_fill"))
             .Set("labels",labels).Set("lits",lits).Set("labelSpots",labelSpots).Set("litSpots",litSpots)
+            .Set("holdLine",hold).Set("betKeys",keys)
             .Set("betEdges",edges).Set("betFaces",faces).Set("betFaceSpots",faceSpots)
             .Set("counts",counts).Set("countShadows",shadows).Apply();
     }
