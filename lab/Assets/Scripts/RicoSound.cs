@@ -12,13 +12,17 @@ public sealed class RicoSound : MonoBehaviour {
     public const int Rate=32000,MusicRate=22050;
     // circus-music.js: level 50% (.12 of the bus), x.52 while rolling; setTargetAtTime with ramp/3:
     // .6 s to start, .14 s into a spin, .65 s back.
-    const float MusicLevel=.12f,RollingDip=.52f,DuckLevel=.28f;
+    const float RollingDip=.52f,DuckLevel=.28f;
+    // Menu levels OFF / 50% / 100%: music bus 0, .12, .24 (circus-music.js LEVELS); effects master
+    // .9 x (0, .35, 1) (setSfx); vibration pulses scaled like vib() (50% halves them, minimum 15 ms).
+    static readonly float[] MusicLevels={0,.12f,.24f},EffectGains={0,.35f,1};
+    int musicLevel=1,effectLevel=2,vibrationLevel=2;
     // The web's random key pitch (.96 to 1.04), in four steps.
     static readonly double[] Pitches={.96,.9867,1.0133,1.04};
 
     RicoSynth synth;
     RicoSynth Synth=>synth??=new RicoSynth(Rate,20261219);
-    AudioSource effects,spin,music;
+    AudioSource effects,spin,music,ui;
     readonly AudioClip[] down=new AudioClip[4],up=new AudioClip[4],coins=new AudioClip[3],rolls=new AudioClip[6];
     readonly AudioClip[][] tracks={new AudioClip[2],new AudioClip[1],new AudioClip[1],new AudioClip[2],new AudioClip[1],new AudioClip[1]};
     AudioClip bet,winSmall,winBig,loop,dance,land,clover,warn,ward;
@@ -33,6 +37,9 @@ public sealed class RicoSound : MonoBehaviour {
 
     void Awake(){
         effects=Source(false);spin=Source(false);music=Source(true);
+        // Menu taps sound while the game (and every other source) is paused.
+        ui=Source(false);ui.ignoreListenerPause=true;
+        Levels(musicLevel,effectLevel,vibrationLevel);
         for(int i=0;i<knocks.Length;i++)knocks[i]=Source(false);
         StartCoroutine(Prepare());
     }
@@ -102,7 +109,7 @@ public sealed class RicoSound : MonoBehaviour {
     // sfxDiceThrow and sfxDiceHit: a cut of the wooden bank at a rate and level (the .9 effects gain).
     void Wood(int index,float level,float rate){
         if(!effects||index<0||index>=wood.Length||!wood[index])return;
-        var s=knocks[knock=(knock+1)%knocks.Length];s.pitch=rate;s.volume=level*.9f;s.clip=wood[index];s.Play();
+        var s=knocks[knock=(knock+1)%knocks.Length];s.pitch=rate;s.volume=level*.9f*EffectGains[effectLevel];s.clip=wood[index];s.Play();
     }
     public void DiceThrow()=>Wood(8,.13f,1);
     // Felt knocks are cuts 0-3, rail knocks 4-7, never the same twice in a row; louder with the speed.
@@ -114,8 +121,35 @@ public sealed class RicoSound : MonoBehaviour {
     }
     // musicDuck: the music falls to .28 while the die is on the table (.22 s ramp in, .8 s out).
     public void Duck(bool on){if(on==ducked)return;ducked=on;musicTau=(on?.22f:.8f)/3;}
-    // navigator.vibrate pattern (ms): the volume and vibration menu comes later.
-    public void Buzz(params int[] pattern){}
+    // Menu levels (0 OFF, 1 50%, 2 100%).
+    public void Levels(int musicLvl,int effectsLvl,int vibrationLvl){
+        if(musicLvl!=musicLevel)musicTau=.25f/3;
+        musicLevel=musicLvl;effectLevel=effectsLvl;vibrationLevel=vibrationLvl;
+        float gain=EffectGains[effectLevel];
+        if(effects){effects.volume=gain;spin.volume=gain;ui.volume=gain;}
+        if(effectLevel==0&&spin)spin.Stop();
+    }
+    public int MusicLevel=>musicLevel;
+    public int EffectLevel=>effectLevel;
+    public int VibrationLevel=>vibrationLevel;
+    // sfxClick() of a menu key: the bet pluck and the 22 ms tap, heard while the game is paused.
+    public void Tap(){if(ui&&bet)ui.PlayOneShot(bet);Buzz(22);}
+    // navigator.vibrate pattern (ms), scaled by the vibration level as vib() does.
+    public void Buzz(params int[] pattern){
+        if(vibrationLevel==0||pattern.Length==0)return;
+        float k=vibrationLevel==1?.5f:1;
+        var ms=new string[pattern.Length];
+        for(int i=0;i<pattern.Length;i++)ms[i]=(i%2==0?Mathf.Max(15,Mathf.RoundToInt(pattern[i]*k)):Mathf.RoundToInt(pattern[i]*(k<1?1.4f:1))).ToString();
+        LastBuzz=string.Join(",",ms);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        RicoVibrate(LastBuzz);
+#endif
+    }
+    public string LastBuzz{get;private set;}
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    static extern void RicoVibrate(string pattern);
+#endif
 
     static int Key(bool fast,int suspense)=>(fast?3:0)+suspense;
     AudioClip Render(bool fast,int suspense){
@@ -160,7 +194,7 @@ public sealed class RicoSound : MonoBehaviour {
     }
     void Update(){
         if(!loop)return;
-        float target=MusicLevel*(ducked?DuckLevel:rolling?RollingDip:1);
+        float target=MusicLevels[musicLevel]*(ducked?DuckLevel:rolling?RollingDip:1);
         musicVolume+=(target-musicVolume)*(1-Mathf.Exp(-Time.unscaledDeltaTime/musicTau));
         music.volume=musicVolume;
     }

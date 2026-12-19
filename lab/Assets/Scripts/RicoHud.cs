@@ -47,7 +47,7 @@ public sealed class RicoHud : RicoPart {
         m.SetVector("_Size",new Vector4(w,h,0,0));m.SetFloat("_Radius",l.radius);m.SetFloat("_Border",l.border);m.SetFloat("_Lip",l.lipH);
         m.SetColor("_Top",l.top);m.SetColor("_Mid",l.mid);m.SetColor("_Bot",l.bot);m.SetFloat("_MidStop",l.stop);
         m.SetColor("_Edge",l.edge);m.SetColor("_LipColor",l.lip);m.SetFloat("_Shine",l.shine);m.SetFloat("_Shade",l.shade);
-        m.SetFloat("_Mode",l.mode);m.SetFloat("_Radial",l.radial);
+        m.SetFloat("_Mode",l.mode);m.SetFloat("_Radial",l.radial);m.SetFloat("_Ring",l.ring);m.SetVector("_Ellipse",l.ellipse);
         return m;
     }
 

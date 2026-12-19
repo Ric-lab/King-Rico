@@ -26,7 +26,14 @@ public static class RicoBuilder {
     // Every character the texts show (wallet, prize, counters, x2): the font atlas is static.
     const string Glyphs="0123456789.,+-/x";
     // The words of the villain scenes (dado, resultado) and the rest of Portuguese, added to a second atlas.
-    const string Letters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç…!?:%$ ";
+    const string Letters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç…!?:%$ ×−›";
+    // Menu icons the web takes from the system font (♪ ♫ ≈ ◇ ✕): DejaVu Sans Bold, a free font.
+    const string SymbolPath="Assets/Fonts/DejaVuSans-Bold.ttf",SymbolSdf="Assets/Fonts/Symbols SDF.asset",SymbolGlyphs="♪♫≈◇✕";
+    static TMP_FontAsset symbols,body;
+    // Baloo 2 Regular (400) for the menu paragraphs.
+    const string Details="Gire os símbolos e veja os prêmios na tabela. A barra lateral ativa os 5 giros Good Luck e 5 roletas abrem a Roleta Bônus.",Saved="Ajustes salvos neste aparelho.",Virtual="Moedas virtuais, sem dinheiro real.";
+    const string BodyText=Details+Saved+Virtual;
+    const string BodyPath="Assets/Fonts/BalooRegular.ttf",BodySdf="Assets/Fonts/Baloo Regular SDF.asset";
 
     static Dictionary<string,Rect> spots;
     static TMP_FontAsset font;
@@ -65,6 +72,8 @@ public static class RicoBuilder {
         Folder("Assets/Art/Shapes");Folder("Assets/Materials");Folder("Assets/Prefabs");
         Shape("dot",64);
         Shape("disc",256);
+        Ramp("fade_h",64);
+        Silhouette("wheel_mask","wheel");Silhouette("shield_mask","t5");
         Sign("star_gold",false,Hex("ffe066"));
         Sign("star_amber",false,Hex("ffaa18"));
         Sign("cross_red",true,Color.white);
@@ -117,6 +126,8 @@ public static class RicoBuilder {
             EditorUtility.SetDirty(font);
             AssetDatabase.SaveAssets();
         }
+        symbols=StaticFont(SymbolPath,SymbolSdf,"Symbols SDF",SymbolGlyphs,256);
+        body=StaticFont(BodyPath,BodySdf,"Baloo Regular SDF",BodyText,512,64,6);
         // TMP defaults: Baloo is the only font, with no emoji sprites (the TMP sample font and
         // EmojiOne were removed from the Essentials: whatever sits in Resources ships in the build).
         var settings=new SerializedObject(AssetDatabase.LoadAssetAtPath<TMP_Settings>("Assets/TextMesh Pro/Resources/TMP Settings.asset"));
@@ -145,6 +156,49 @@ public static class RicoBuilder {
             float d=Mathf.Sqrt((x-c)*(x-c)+(y-c)*(y-c));
             px[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(r-d+.5f)*255));
         }
+        t.SetPixels32(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // A static SDF font asset of a few glyphs (created once, committed).
+    static TMP_FontAsset StaticFont(string ttfPath,string sdfPath,string name,string chars,int atlas,int sampling=90,int padding=9){
+        var f=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(sdfPath);
+        if(f)return f;
+        var ttf=AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
+        if(!ttf)throw new System.Exception("Missing "+ttfPath);
+        f=TMP_FontAsset.CreateFontAsset(ttf,sampling,padding,GlyphRenderMode.SDFAA,atlas,atlas,AtlasPopulationMode.Dynamic,false);
+        f.name=name;
+        AssetDatabase.CreateAsset(f,sdfPath);
+        f.material.name=name+" Material";f.atlasTexture.name=name+" Atlas";
+        AssetDatabase.AddObjectToAsset(f.material,f);
+        AssetDatabase.AddObjectToAsset(f.atlasTexture,f);
+        if(!f.TryAddCharacters(chars,out string missing))throw new System.Exception(name+" lacks "+missing);
+        f.atlasPopulationMode=AtlasPopulationMode.Static;
+        EditorUtility.SetDirty(f);
+        AssetDatabase.SaveAssets();
+        return f;
+    }
+    // A horizontal alpha ramp (white, transparent on the left), for the linear-gradient title rules.
+    static void Ramp(string name,int size){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        var t=new Texture2D(size,4,TextureFormat.RGBA32,false);
+        var px=new Color32[size*4];
+        for(int y=0;y<4;y++)for(int x=0;x<size;x++)px[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt((x+.5f)/size*255));
+        t.SetPixels32(px);t.Apply();t.wrapMode=TextureWrapMode.Clamp;
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // A white silhouette of an art sprite (CSS mask: ... background: color), tinted by the image color.
+    static void Silhouette(string name,string source){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        var t=new Texture2D(2,2,TextureFormat.RGBA32,false);
+        t.LoadImage(File.ReadAllBytes(Art+source+".png"));
+        var px=t.GetPixels32();
+        for(int i=0;i<px.Length;i++)px[i]=new Color32(255,255,255,px[i].a);
         t.SetPixels32(px);t.Apply();
         File.WriteAllBytes(path,t.EncodeToPNG());
         Object.DestroyImmediate(t);
@@ -396,7 +450,8 @@ public static class RicoBuilder {
         var fx=BuildWinFx();
         var specials=BuildSpecials();
         var dice=BuildDice();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Apply();
+        var menu=BuildMenu();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Apply();
         var wood=new AudioClip[9];
         for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
         new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
@@ -567,7 +622,7 @@ public static class RicoBuilder {
         }
         // Touch areas of the web hit boxes (the gear is a 26 px circle; its square box is close enough).
         var touch=Group(g,"Touch");
-        Touch(touch,"Fast Key",game,RicoKey.Speed,355-26,45.2f-26,52,52);
+        Touch(touch,"Menu Key",game,RicoKey.Menu,355-26,45.2f-26,52,52);
         Touch(touch,"Minus Key",game,RicoKey.Minus,12.25f,631.1f,77.4f,93.4f);
         Touch(touch,"Plus Key",game,RicoKey.Plus,300.35f,631.1f,77.4f,93.4f);
         Touch(touch,"Spin Key",game,RicoKey.Spin,SpinX,601.43f,238.22f,147);
@@ -605,6 +660,168 @@ public static class RicoBuilder {
 
     // villain-dice.js over everything: the felt table (a 3D scene rendered into a texture), its vignette,
     // the caption, JOGAR DADO, the villain's portrait zoom and the number.
+    // ---------- Menu and paytable (ui/menu.js, park.css, the pays overlay) ----------
+    static List<Image> plateList;static List<Vector2> plateSizes;static List<int> plateLooks;
+    // A CSS plate with its top-left at (x, y): the image has 24 px of room around it (Rico/UIPlate).
+    static Image Plate(Transform parent,string name,float x,float y,float w,float h,int look){
+        var img=Img(parent,name,null,x+w/2,y+h/2,w+48,h+48);img.material=LoadMat(PlateMat);
+        plateList.Add(img);plateSizes.Add(new Vector2(w,h));plateLooks.Add(look);
+        return img;
+    }
+    static Image Fill(Transform parent,string name,float x,float y,float w,float h,Color c){
+        var img=Img(parent,name,null,x+w/2,y+h/2,w,h);img.color=c;return img;
+    }
+    // Text on one line, its CSS line box centered on cy, from `left` (or centered on it).
+    static TMP_Text Line(Transform parent,string name,string text,float left,float cy,float size,Color c,float w,TextAlignmentOptions align=TextAlignmentOptions.Left){
+        var t=Text(parent,name,text,left+w/2,cy,size,c,w,size*3);t.alignment=align;return t;
+    }
+    // A wrapped paragraph: CSS line-height `line` px from the line box top `top` (TMP sets the first
+    // ascender at the rect top; CSS centers the content area in the line box).
+    static TMP_Text Para(Transform parent,string name,string text,float left,float top,float w,float size,float line,Color c,int lines,TextAlignmentOptions align=TextAlignmentOptions.TopLeft){
+        float ratio=(font.faceInfo.ascentLine-font.faceInfo.descentLine)/font.faceInfo.pointSize,h=line*lines+line;
+        var t=Text(parent,name,text,left+w/2,0,size,c,w,h);
+        t.alignment=align;t.textWrappingMode=TextWrappingModes.Normal;
+        t.lineSpacing=(line/size-ratio)*100;
+        float pad=(line-ratio*size)/2;
+        // Middle alignment: `top` is the center of the block.
+        if(align==TextAlignmentOptions.Left)RicoUI.Place(t.rectTransform,left+w/2,top,w,h);
+        else RicoUI.Place(t.rectTransform,left+w/2,top+pad+h/2,w,h);
+        return t;
+    }
+    static TMP_Text Icon(Transform parent,string name,string glyph,float cx,float cy,float size,Color c){
+        var t=Text(parent,name,glyph,cx,cy,size,c,size*2,size*2);t.font=symbols;return t;
+    }
+    static void TapArea(Transform parent,string name,RicoMenu menu,int action,float x,float y,float w,float h){
+        var img=Img(parent,name,null,x+w/2,y+h/2,w,h);
+        img.color=Color.clear;img.raycastTarget=true;
+        var so=new SerializedObject(img.gameObject.AddComponent<RicoTap>());
+        so.FindProperty("menu").objectReferenceValue=menu;so.FindProperty("action").intValue=action;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+    static RicoMenu BuildMenu(){
+        plateList=new List<Image>();plateSizes=new List<Vector2>();plateLooks=new List<int>();
+        var root=Group(stage,"Menu");var menu=root.gameObject.AddComponent<RicoMenu>();
+        Color gold=Hex("ffd257"),cream=Hex("fff3c4"),label=Hex("f6e8ff"),rule=new Color(1,1,1,.08f);
+        // The menu: shade (a touch outside closes), dialog 358 px wide at 72 px from the top.
+        var open=Group(root,"Open");
+        var shade=Img(open,"Shade",null,195,422,Width+48,Height+48);shade.material=LoadMat(PlateMat);shade.raycastTarget=true;
+        var so=new SerializedObject(shade.gameObject.AddComponent<RicoTap>());
+        so.FindProperty("menu").objectReferenceValue=menu;so.FindProperty("action").intValue=RicoMenu.Close;so.ApplyModifiedPropertiesWithoutUndo();
+        var panel=Group(open,"Panel");
+        Plate(panel,"Ring",14,70,362,716,0);
+        Plate(panel,"Dialog",16,72,358,712,1);
+        var blocker=Fill(panel,"Blocker",16,72,358,712,Color.clear);blocker.raycastTarget=true;
+        Plate(panel,"Header",19,75,352,71,2);
+        Fill(panel,"Header Rule",19,144.5f,352,1.5f,Hex("ffd660",.36f));
+        // h2: 26 px 800 #fff3c4, text-shadow 0 2px 0 #3a0b5c.
+        Line(panel,"Title Shadow","Menu",37,111+2,26,Hex("3a0b5c"),120);
+        Line(panel,"Title","Menu",37,111,26,cream,120);
+        Plate(panel,"Close",309,89,44,44,3);
+        Icon(panel,"Close Mark","✕",331,111,22,Hex("fff8dc"));
+        var screen=Line(panel,"Screen","Fortune Circus",37,169,14,Hex("c9a3e6"),300);screen.characterSpacing=100f/14;
+        // Fullscreen row (offered when the browser has the Fullscreen API): ⛶ drawn as four corners.
+        var full=Group(panel,"Fullscreen");
+        for(int k=0;k<4;k++){
+            float sx=k%2==0?-1:1,sy=k<2?-1:1,px=49+sx*7.5f,py=213+sy*7.5f;
+            Fill(full,"Corner H",sx<0?px:px-5,sy<0?py:py-2.2f,5,2.2f,gold);
+            Fill(full,"Corner V",sx<0?px:px-2.2f,sy<0?py:py-5,2.2f,5,gold);
+        }
+        var fullLabel=Line(full,"Label","Tela cheia",71,213,19,label,263.5f);
+        Line(full,"Arrow","›",344.5f,213,26,gold,8.5f,TextAlignmentOptions.Center);
+        var lower=Group(panel,"Lower");
+        string[] names={"Música","Efeitos sonoros","Vibração"},icons={"♪","♫","≈"},levelNames={"OFF","50%","100%"};
+        var pills=new Image[9];var levelTexts=new TMP_Text[9];
+        for(int r=0;r<3;r++){
+            float top=246+75*r,cy=top+37.5f;
+            Icon(lower,names[r]+" Icon",icons[r],49,cy,22,gold);
+            Para(lower,names[r],names[r],71,cy,122,19,22.8f,label,1,TextAlignmentOptions.Left);
+            Plate(lower,names[r]+" Levels",203,top+12,150,50,4);
+            for(int i=0;i<3;i++){
+                pills[r*3+i]=Plate(lower,levelNames[i]+" Pill",206+49*i,top+15,46,44,5);
+                levelTexts[r*3+i]=Line(lower,levelNames[i],levelNames[i],206+49*i,top+37,14,Hex("e8d4ff"),46,TextAlignmentOptions.Center);
+            }
+            Fill(lower,"Rule",37,top+74,316,1,rule);
+        }
+        Icon(lower,"Paytable Icon","◇",49,504,22,gold);
+        Line(lower,"Paytable","Tabela de pagamentos",71,504,19,label,263.5f);
+        Line(lower,"Paytable Arrow","›",344.5f,504,26,gold,8.5f,TextAlignmentOptions.Center);
+        // Seu progresso: padding 14 18, h3 19 px, paragraphs 16 px / 1.45 (the balance is not kept yet).
+        Plate(lower,"Progress",33,545,324,224.2f,6);
+        Line(lower,"Progress Title","Seu progresso",52,575,19,cream,286);
+        Color paper=Hex("dcc2f0");
+        Para(lower,"Details",Details,52,597,286,16,23.2f,paper,4).font=body;
+        Para(lower,"Saved",Saved,52,695.8f,286,16,23.2f,paper,1).font=body;
+        Para(lower,"Coins",Virtual,52,725,286,16,23.2f,paper,1).font=body;
+        // Touch areas over everything of the dialog.
+        TapArea(panel,"Close Key",menu,RicoMenu.Close,309,89,44,44);
+        TapArea(full,"Fullscreen Key",menu,RicoMenu.Full,37,180,316,66);
+        for(int r=0;r<3;r++)for(int i=0;i<3;i++)TapArea(lower,names[r]+" "+levelNames[i]+" Key",menu,RicoMenu.Level+r*3+i,206+49*i,246+75*r+15,46,44);
+        TapArea(lower,"Paytable Key",menu,RicoMenu.Pays,37,471,316,66);
+        // The paytable, laid out in the stage (453 px scaled to 390): a touch anywhere goes back to the menu.
+        var pays=Group(root,"Paytable");
+        var paysShade=Img(pays,"Shade",null,195,422,Width+48,Height+48);paysShade.material=LoadMat(PlateMat);paysShade.raycastTarget=true;
+        so=new SerializedObject(paysShade.gameObject.AddComponent<RicoTap>());
+        so.FindProperty("menu").objectReferenceValue=menu;so.FindProperty("action").intValue=RicoMenu.ClosePays;so.ApplyModifiedPropertiesWithoutUndo();
+        const float k8=.8609f;
+        void Title(string text,Color c,float top,float rule){
+            float cy=top+10.75f;
+            var left=Img(pays,text+" Rule",Need("fade_h"),43.6f+rule/2,cy,rule,1.7f);left.color=c;
+            var right=Img(pays,text+" Rule",Need("fade_h"),346.3f-rule/2,cy,rule,1.7f,0,true);right.color=c;
+            var t=Line(pays,text,text,0,cy,16*k8,c,390,TextAlignmentOptions.Center);t.characterSpacing=200f/16;
+        }
+        float[] cols={43.6f,146.8f,250};
+        Image Tile(float x,float y,float h,int look,string sprite){
+            Plate(pays,"Tile",x,y,96.3f,h,look);
+            if(sprite==null)return null;
+            var art=Img(pays,sprite,Need(sprite),x+25+23.2f,y+8.6f+23.2f,46.4f,46.4f);art.preserveAspect=true;return art;
+        }
+        Title("PRÊMIOS",gold,240.8f,108.5f);
+        string[] prizes={"s10","s2","s0","s6","s8"},mults={"x0,3","x0,5","x0,7","x1,0","x1,5"};
+        for(int i=0;i<5;i++){
+            float x=cols[i%3],y=i<3?272.6f:363.8f;
+            Tile(x,y,84.3f,7,prizes[i]);
+            Line(pays,mults[i],mults[i],x,y+54.2f+13.75f,20*k8,gold,96.3f,TextAlignmentOptions.Center);
+        }
+        // Coluna x1, linha x2, diagonal x3: the 24-unit SVG glyphs at 20.6 px.
+        Tile(250,363.8f,84.3f,8,null);
+        Color dim=new Color(1,1,1,.22f);
+        int[][] grey={new[]{5,5,19,5,5,12,19,12,5,19,19,19},new[]{5,5,12,5,19,5,5,19,12,19,19,19},new[]{12,5,19,5,5,12,19,12,5,19,12,19}};
+        int[][] lit={new[]{12,5,12,12,12,19},new[]{5,12,12,12,19,12},new[]{5,5,12,12,19,19}};
+        Color[] litColor={cream,gold,Hex("ffe27a")};
+        for(int d=0;d<3;d++){
+            float ox=258.6f,oy=370.7f+24.9f*d,u=20.6f/24;
+            for(int i=0;i<12;i+=2)Img(pays,"Dot",Need("dot"),ox+grey[d][i]*u,oy+grey[d][i+1]*u,4*u,4*u).color=dim;
+            Vector2 a=new Vector2(lit[d][0],lit[d][1]),b=new Vector2(lit[d][4],lit[d][5]);
+            Img(pays,"Path",null,ox+(a.x+b.x)/2*u,oy+(a.y+b.y)/2*u,(b-a).magnitude*u,2.6f*u,Mathf.Atan2(b.y-a.y,b.x-a.x)*Mathf.Rad2Deg).color=gold;
+            for(int i=0;i<6;i+=2)Img(pays,"Dot",Need("dot"),ox+lit[d][i]*u,oy+lit[d][i+1]*u,5.4f*u,5.4f*u).color=litColor[d];
+            Line(pays,"x"+(d+1),"×"+(d+1),300,oy+10.3f,18*k8,litColor[d],37.7f,TextAlignmentOptions.Right);
+        }
+        Color green=Hex("7fe3a0"),red=Hex("ff7a7a");
+        Title("POWER-UPS",green,458.4f,97.6f);
+        Tile(cols[0],490.2f,62.8f,7,"s11");Tile(cols[1],490.2f,62.8f,7,"t5");
+        Title("VILÕES",red,563.3f,115.4f);
+        string[] heads={"tony_head","tucker_head","ray_head"};
+        for(int i=0;i<3;i++)Tile(cols[i],595.1f,86,7,heads[i]);
+        Line(pays,"Tony Takes","− $",cols[0],663.6f,19*k8,red,96.3f,TextAlignmentOptions.Center);
+        for(int i=1;i<3;i++){
+            Line(pays,"Takes","−",cols[i]+32.5f,663.6f,19*k8,red,8,TextAlignmentOptions.Center);
+            Img(pays,i==1?"Wheels":"Shields",Need(i==1?"wheel_mask":"shield_mask"),cols[i]+53.95f,663.95f,18.9f,18.9f).color=red;
+            pays.GetChild(pays.childCount-1).GetComponent<Image>().preserveAspect=true;
+        }
+        Plate(pays,"OK",148.4f,694.9f,93.2f,44.7f,9);
+        var ok=Line(pays,"OK Label","OK",148.4f,717.25f,20*k8,Hex("4a1a00"),93.2f,TextAlignmentOptions.Center);ok.characterSpacing=100f/20;
+        new Wire(menu).Set("menu",open.gameObject).Set("pays",pays.gameObject).Set("panel",panel).Set("lower",lower)
+            .Set("shade",shade).Set("paysShade",paysShade).Set("blocker",blocker)
+            .Set("plates",plateList).Set("pills",pills).Set("levelTexts",levelTexts)
+            .Set("fullRow",full.gameObject).Set("fullLabel",fullLabel).Apply();
+        var w=new SerializedObject(menu);
+        var ps=w.FindProperty("plateSizes");ps.arraySize=plateSizes.Count;for(int i=0;i<plateSizes.Count;i++)ps.GetArrayElementAtIndex(i).vector2Value=plateSizes[i];
+        var pl=w.FindProperty("plateLooks");pl.arraySize=plateLooks.Count;for(int i=0;i<plateLooks.Count;i++)pl.GetArrayElementAtIndex(i).intValue=plateLooks[i];
+        w.ApplyModifiedPropertiesWithoutUndo();
+        open.gameObject.SetActive(false);pays.gameObject.SetActive(false);
+        return menu;
+    }
+
     static RicoDice BuildDice(){
         var g=Group(stage,"Dice");var dice=g.gameObject.AddComponent<RicoDice>();
         var tableGo=new GameObject("Table",typeof(RectTransform));

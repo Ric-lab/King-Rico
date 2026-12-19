@@ -9,7 +9,7 @@ using System.IO;
 // engine), then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
 // spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
-// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), then the
+// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), the gear's menu and paytable (menu, pays), then the
 // WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
@@ -211,6 +211,23 @@ public static class RicoProbe {
         while(!(game.Cameo=="tucker"&&game.CameoAge>2.4f)&&clock<340){clock+=.05f;game.Frame(clock);}
         Capture("tucker",clock+.05f);
         if(game.Cameo!="tucker")throw new System.Exception("no cameo");
+        // The gear opens the Menu (never turbo), the game pauses, the paytable opens from it and goes back.
+        var menu=game.Menu;
+        game.KeyDown(RicoKey.Menu,clock+.1f);
+        if(!menu.Open||game.Turbo||Time.timeScale!=0||!AudioListener.pause)throw new System.Exception("the gear did not open the menu");
+        if(menu.Levels(0)!=1||menu.Levels(1)!=2||menu.Levels(2)!=2)throw new System.Exception("menu levels are not the web defaults");
+        Capture("menu",clock+.1f);
+        menu.Tap(RicoMenu.Level+3+1);
+        if(menu.Levels(1)!=1)throw new System.Exception("effects level did not change");
+        menu.Tap(RicoMenu.Level+3+2);
+        menu.Tap(RicoMenu.Pays);
+        if(menu.Open||!menu.PaysOpen)throw new System.Exception("paytable did not open");
+        Capture("pays",clock+.1f);
+        menu.Tap(RicoMenu.ClosePays);
+        if(!menu.Open||menu.PaysOpen)throw new System.Exception("paytable did not go back to the menu");
+        menu.Tap(RicoMenu.Close);
+        if(menu.Open||Time.timeScale!=1||AudioListener.pause)throw new System.Exception("menu did not close");
+        Debug.Log("RICO_MENU opened, paytable, closed; turbo "+game.Turbo);
         cam.targetTexture=null;
         RenderTexture.active=null;
         EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);

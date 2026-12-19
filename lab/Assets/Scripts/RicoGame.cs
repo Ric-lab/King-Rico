@@ -14,6 +14,7 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoKing king;
     [SerializeField] RicoSpecials specials;
     [SerializeField] RicoDice dice;
+    [SerializeField] RicoMenu menu;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -46,7 +47,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -69,6 +70,8 @@ public sealed class RicoGame : MonoBehaviour {
     // Tony, Tucker or Ray took the line: the red line, then the die (tony.js / tucker.js / ray.js).
     internal bool villainOn;float villainAt;
     public RicoDice Dice=>dice;
+    public RicoMenu Menu=>menu;
+    public bool Turbo=>turbo;
     public bool VillainScene=>villainOn;
     public int Lines=>lines;
     public int Credits=>coins;
@@ -84,14 +87,16 @@ public sealed class RicoGame : MonoBehaviour {
         sound=GetComponent<RicoSound>();
         var random=new System.Random(economySeed??System.Guid.NewGuid().GetHashCode());
         economy=new RicoEconomy(coins,random.NextDouble);
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);specials.Clear();
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
-    // ---- keys (RicoKey forwards the touches): 0 speed gear, 1 SPIN, 2 minus, 3 plus ----
+    // ---- keys (RicoKey forwards the touches): 0 menu gear, 1 SPIN, 2 minus, 3 plus ----
     // SPIN spins on release (the web onClick), 280 ms after it; held 650 ms it starts auto; a touch
     // during auto stops it. Nothing starts while the reels run or a prize is shown.
     public void KeyDown(int key,float now){
+        // The gear opens the Menu at any time; the game waits paused behind it (toggleMenu).
+        if(key==RicoKey.Menu){menu.Show();return;}
         if(key==RicoKey.Spin){
             if(auto){StopAuto();stopKey=true;return;}
             if(Rolling||queued||Celebrating(now))return;
@@ -99,7 +104,6 @@ public sealed class RicoGame : MonoBehaviour {
             return;
         }
         if(Rolling||queued||villainOn||now-finished<.32f)return;
-        if(key==RicoKey.Speed){turbo=!turbo;sound.Click(true);return;}
         if(free||auto)return;
         hud.Press(key,now);
         stake=Mathf.Clamp(stake+(key==RicoKey.Minus?-1:1),0,RicoRules.Stakes.Length-1);
@@ -253,5 +257,6 @@ public sealed class RicoGame : MonoBehaviour {
         winFx.Paint(now,age,dt);
         specials.Paint(now);
         dice.Paint(now,viewW,viewH);
+        menu.Paint(viewW,viewH);
     }
 }

@@ -35,7 +35,12 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 font=instantiateVariableFont(TTFont('assets/fonts/baloo2-latin.woff2'),{'wght':800})
 font.flavor=None;font.save(sys.argv[1])
+# Baloo 2 Regular (400) for the menu paragraphs (font-weight 400 on the web).
+font=instantiateVariableFont(TTFont('assets/fonts/baloo2-latin.woff2'),{'wght':400})
+font.flavor=None;font.save(sys.argv[1].replace('Baloo.ttf','BalooRegular.ttf'))
 PY
+# Menu icons the web takes from the system font: DejaVu Sans Bold (fonts-dejavu), cut to five glyphs.
+pyftsubset /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf --text="♪♫≈◇✕" --name-IDs='*' --output-file=lab/Assets/Fonts/DejaVuSans-Bold.ttf
 # Interface art (keys, reels, HUD) from the repository SVG/webp and the preview CSS.
 python3 lab/Tools/bake.py "$out"
 # Villain dice: die faces, felt and the wooden contact sounds.
