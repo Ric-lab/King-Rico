@@ -1,11 +1,14 @@
 using UnityEditor;
 using UnityEngine;
 
-// Import settings of the interface art in Assets/Art: UI sprites, lossless, smooth when scaled down.
-// Tools/bake.py draws them at 3 texture px per design px; Images set their size in design px.
+// Import settings of the interface art in Assets/Art: UI sprites without mipmaps (the page caps the
+// pixel ratio at 2, so the art drawn at 3 texture px per design px shows at about 2/3 of its size).
+// The editor keeps them lossless; the WebGL player gets ASTC 4x4 (8 bits per pixel, the compressed
+// format of phones; browsers without it get them decompressed by Unity at load), and the three
+// large painted backdrops ASTC 6x6 (3.6 bits per pixel), where the loss does not show.
 sealed class RicoTextures : AssetPostprocessor {
     // Raise it when these settings change: Unity then reimports the art.
-    public override uint GetVersion()=>2;
+    public override uint GetVersion()=>4;
     void OnPreprocessTexture(){
         if(!assetPath.StartsWith("Assets/Art/"))return;
         var t=(TextureImporter)assetImporter;
@@ -13,7 +16,7 @@ sealed class RicoTextures : AssetPostprocessor {
         t.spriteImportMode=SpriteImportMode.Single;
         t.spritePixelsPerUnit=100;
         t.textureCompression=TextureImporterCompression.Uncompressed;
-        t.mipmapEnabled=true;
+        t.mipmapEnabled=false;
         t.alphaIsTransparency=true;
         t.wrapMode=TextureWrapMode.Clamp;
         t.npotScale=TextureImporterNPOTScale.None;
@@ -26,5 +29,9 @@ sealed class RicoTextures : AssetPostprocessor {
         float edge=assetPath.EndsWith("/wallet.png")?(12+17+2)*1.25f*.8609f*3:0;
         s.spriteBorder=new Vector4(edge,0,edge,0);
         t.SetTextureSettings(s);
+        string file=System.IO.Path.GetFileNameWithoutExtension(assetPath);
+        bool backdrop=file=="garden"||file=="sky"||file=="skyline";
+        t.SetPlatformTextureSettings(new TextureImporterPlatformSettings{name="WebGL",overridden=true,maxTextureSize=4096,
+            format=backdrop?TextureImporterFormat.ASTC_6x6:TextureImporterFormat.ASTC_4x4,compressionQuality=100});
     }
 }

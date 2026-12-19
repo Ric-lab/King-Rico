@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -29,10 +30,27 @@ public static class RicoBuilder {
 
     [MenuItem("King Rico/Rebuild UI and scene")]
     public static void All(){
+        Player();
         Prepare();
         BuildSlot();
         BuildScene();
         Debug.Log("RICO_BUILT "+SlotPath+" "+ScenePath);
+    }
+
+    // ---------- player (ProjectSettings.asset) ----------
+    // A small download for phones: compressed build files that the loader decompresses itself
+    // (GitHub Pages cannot send Content-Encoding headers), unused engine and managed code stripped,
+    // IL2CPP tuned for size.
+    static void Player(){
+        PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;
+        PlayerSettings.WebGL.decompressionFallback=true;
+        PlayerSettings.stripEngineCode=true;
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL,ManagedStrippingLevel.High);
+        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL,Il2CppCodeGeneration.OptimizeSize);
+        // The page shows its own loader (index.html): no Unity splash screen and its logo texture.
+        PlayerSettings.SplashScreen.show=false;
+        PlayerSettings.SplashScreen.showUnityLogo=false;
+        AssetDatabase.SaveAssets();
     }
 
     // ---------- assets ----------
@@ -63,6 +81,12 @@ public static class RicoBuilder {
             EditorUtility.SetDirty(font);
             AssetDatabase.SaveAssets();
         }
+        // TMP defaults: Baloo is the only font, with no emoji sprites (the TMP sample font and
+        // EmojiOne were removed from the Essentials: whatever sits in Resources ships in the build).
+        var settings=new SerializedObject(AssetDatabase.LoadAssetAtPath<TMP_Settings>("Assets/TextMesh Pro/Resources/TMP Settings.asset"));
+        settings.FindProperty("m_defaultFontAsset").objectReferenceValue=font;
+        settings.FindProperty("m_defaultSpriteAsset").objectReferenceValue=null;
+        settings.ApplyModifiedPropertiesWithoutUndo();
         Mat(DimMat,"Rico/UIFilter").SetVector("_Filter",new Vector4(.64f,.78f,0,0));
         Mat(PlateMat,"Rico/UIPlate");
         Mat(RingMat,"Rico/UIRing");
