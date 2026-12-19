@@ -18,6 +18,7 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoPulse pulse;
     [SerializeField] RicoVillain villainFx;
     [SerializeField] RicoReward reward;
+    [SerializeField] RicoClover clover;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -53,7 +54,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward&&clover;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -70,7 +71,7 @@ public sealed class RicoGame : MonoBehaviour {
     public float ImpactTime(int col)=>started+reels.ImpactAt(col)/1000;
     // The sound track of the current spin, rendered again (the probe checks it).
     public float[] SpinTrack()=>sound.Track(reels.Tape,anticipate);
-    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now)||reward.Busy;
+    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now)||reward.Busy||clover.Flying;
     // A shield is stopping the attack: the payout waits (defense.js).
     internal bool defending;
     // Tony, Tucker or Ray took the line: the red line, then the die (tony.js / tucker.js / ray.js).
@@ -80,6 +81,10 @@ public sealed class RicoGame : MonoBehaviour {
     public RicoPulse Pulse=>pulse;
     public RicoVillain VillainFx=>villainFx;
     public RicoReward Reward=>reward;
+    public RicoClover Clover=>clover;
+    public bool Free=>free;
+    // The clover free spin waits for its shield to reach SPIN; the cell it flies from.
+    bool cloverOk;int cloverCell=-1;float cloverUp=-1;
     // Centre of the wallet plate, where the reward coins land.
     internal Vector2 WalletCenter=>hud.WalletCenter;
     internal float WalletGlow(float now)=>reward.Glow(now);
@@ -106,7 +111,7 @@ public sealed class RicoGame : MonoBehaviour {
             coins=(int)economy.Balance;shields=economy.Shields;wheels=economy.Peaches;meter=economy.Spins;free=economy.CloverFreeBet>0;
             if(free)stake=System.Array.IndexOf(RicoRules.Stakes,(int)economy.CloverFreeBet);
         }
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);specials.Clear();
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);clover.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
@@ -153,14 +158,22 @@ public sealed class RicoGame : MonoBehaviour {
     public float HoldLine(float now)=>auto?1:hud.Held==1&&holdAt>=0?Mathf.Clamp01((now-holdAt)/HoldTime):-1;
     // A pressed spin starts the golden pulse 280 ms ahead of the reels; auto gets the late one.
     void Queue(float now,bool press=false){
+        // A pending clover free spin is played by its flying shield, never by the key itself.
+        if(free&&!cloverOk){RequestClover(now);return;}
         if(!free&&coins<RicoRules.Stakes[stake]){auto=false;sound.Hap(RicoSound.Error);return;}
         queued=true;queuedAt=now;
         if(press){pulse.Fire(now,false);pulsed=true;}
+    }
+    // clover-free-spin.js requestFlight: only with the game at rest (no round, prize, scene or Menu).
+    void RequestClover(float now){
+        if(Rolling||queued||Celebrating(now)||menu.Open||menu.PaysOpen||hud.Held!=0)return;
+        clover.Request(now,cloverCell);
     }
     void StopAuto(){auto=false;autoAt=-10;sound.Click(true);sound.Hap(RicoSound.SpinPress);}
 
     // Settles the round with the v9 economy, then spins to its grid. A clover free spin keeps its bet.
     void Round(float now){
+        cloverOk=false;
         if(economy.CloverFreeBet>0)stake=System.Array.IndexOf(RicoRules.Stakes,(int)economy.CloverFreeBet);
         var settled=economy.Round(RicoRules.Stakes[stake]);
         if(settled==null){auto=false;return;}
@@ -220,6 +233,7 @@ public sealed class RicoGame : MonoBehaviour {
             specials.Begin(receipt,now,now+.25f+28*.046f,receipt.Shields-receipt.CedarAward,wheels);
             special=receipt.WheelLines.Count>0||receipt.CedarLines.Count>0;
             cost=(int)receipt.Stake;
+            cloverCell=receipt.FreeSpinAward&&receipt.CedarLines.Count>0?RicoEconomy.Lines[receipt.CedarLines[0]][1]:-1;
             win=(int)receipt.Net;shields=receipt.Shields;wheels=receipt.Peaches;free=receipt.CloverFreeBet>0;meter=receipt.Spins;receipt=null;
         }
         // The villain line is drawn in red only, never as a prize line.
@@ -254,7 +268,16 @@ public sealed class RicoGame : MonoBehaviour {
         // Holding SPIN starts auto; the queued press and the auto chain start the next round.
         if(hud.Held==1&&holdAt>=0&&!holdFired&&now-holdAt>=HoldTime){holdFired=true;holdAt=-10;if(!auto){auto=true;sound.Hap(RicoSound.WinMid);Queue(now);}}
         if(queued&&now-queuedAt>=QueueTime){queued=false;Round(now);}
-        if(auto&&autoAt>0&&now>=autoAt&&!Rolling){autoAt=-10;Round(now);}
+        // A pending free spin starts with its shield's flight (tried every frame, 3 s apart); on contact
+        // the shield presses SPIN like a finger (press, release 100 ms later), or joins the auto chain.
+        if(free&&!cloverOk)RequestClover(now);
+        if(clover.Impact(now)){
+            cloverOk=true;
+            if(auto){autoAt=-10;Queue(now);}
+            else{hud.Press(1,now);sound.Click(true);sound.Hap(RicoSound.SpinPress);cloverUp=now+.1f;Queue(now,true);}
+        }
+        if(cloverUp>0&&now>=cloverUp){cloverUp=-1;hud.Release(now);sound.Click(false);sound.Hap(RicoSound.SpinRelease);}
+        if(auto&&autoAt>0&&now>=autoAt&&!Rolling&&!queued&&!(free&&!cloverOk)){autoAt=-10;Round(now);}
         float elapsed=now-started,ms=elapsed*1000;
         // Reel events: contact (King nod, latch tone), rest (anticipation from the second to the third),
         // payout 65 ms after the last one rests.
@@ -305,6 +328,7 @@ public sealed class RicoGame : MonoBehaviour {
         pulse.Paint(now);
         winFx.Paint(now,age,dt);
         specials.Paint(now);
+        clover.Paint(now);
         dice.Paint(now,viewW,viewH);
         villainFx.Paint(now,viewW,viewH);
         reward.Paint(now,viewW,viewH);

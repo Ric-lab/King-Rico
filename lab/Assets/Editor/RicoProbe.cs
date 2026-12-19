@@ -9,7 +9,7 @@ using System.IO;
 // engine), then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
 // spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
-// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), Tony's strike and result, Ray's result (claw, result, ray), the gear's menu and paytable (menu, pays), the golden pulse (pulse, pulse2), the +1.000 ad, receipt and coins (ad, receipt, coins), then the
+// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), Tony's strike and result, Ray's result (claw, result, ray), the gear's menu and paytable (menu, pays), the golden pulse (pulse, pulse2), the +1.000 ad, receipt and coins (ad, receipt, coins), the clover free spin shield (free), then the
 // WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
@@ -312,6 +312,32 @@ public static class RicoProbe {
             if(!copy.Restore(saved)||copy.Save()!=saved||copy.Balance!=game.Economy.Balance||copy.Recharges!=1)throw new System.Exception("saved state does not read back");
             if(copy.Restore("rico1;x")||copy.Balance!=game.Economy.Balance)throw new System.Exception("bad save accepted");
             Debug.Log("RICO_REWARD paid after "+paidAfter.ToString("0.00")+" s, +"+RicoEconomy.RechargeUnits/100+", saved "+saved);
+        }
+        // The clover free spin: a shield line with the counter full leaves the next spin free; at rest, the
+        // shield of the line's middle cell flies to SPIN in 1.05 s and presses it; the spin costs nothing.
+        {
+            for(float end=clock+3;clock<end;){clock+=.05f;game.Frame(clock);}
+            int[] grid={10,2,0,5,5,5,6,8,2};
+            var r=new RicoEconomy.Receipt{Grid=grid,Res=RicoEconomy.Evaluate(grid,2500),Stake=2500,Cost=2500,Net=0,FreeSpinAward=true,CloverFreeBet=2500,
+                Shields=5,Peaches=game.Specials.Shown(1,clock),Spins=0};
+            r.CedarLines.Add(1);
+            game.Economy.Shields=5;game.Economy.CloverFreeBet=2500;
+            game.Settle(r,clock);
+            for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
+            if(!game.Free)throw new System.Exception("free spin not pending");
+            float limit=clock+8;
+            while(!game.Clover.Flying&&clock<limit){clock+=.05f;game.Frame(clock);}
+            if(!game.Clover.Flying)throw new System.Exception("the free spin shield did not fly");
+            float flown=game.Clover.FlownAt,waited=flown-clock;
+            int coins=game.Credits;long rounds=game.Economy.RoundsPlayed;
+            while(clock<flown+.6f){clock+=.05f;game.Frame(clock);}
+            Capture("free",clock);
+            while(!game.Rolling&&clock<flown+2){clock+=.05f;game.Frame(clock);}
+            if(!game.Rolling||clock<flown+1.05f+.28f-.06f||game.Economy.RoundsPlayed!=rounds+1||game.Credits!=coins)
+                throw new System.Exception("free spin not played by the shield: "+(clock-flown)+" rounds "+(game.Economy.RoundsPlayed-rounds)+" coins "+(game.Credits-coins));
+            float spun=clock-flown;
+            for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
+            Debug.Log("RICO_CLOVER shield from cell 4, spin "+spun.ToString("0.00")+" s after take-off, free "+game.Free);
         }
         cam.targetTexture=null;
         RenderTexture.active=null;
