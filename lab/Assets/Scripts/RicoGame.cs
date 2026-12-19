@@ -19,6 +19,7 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoVillain villainFx;
     [SerializeField] RicoReward reward;
     [SerializeField] RicoClover clover;
+    [SerializeField] RicoLuck luck;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -51,10 +52,11 @@ public sealed class RicoGame : MonoBehaviour {
     // Fortune Circus timings: the queued press (280 ms), the hold for auto (650 ms), the prize
     // presentation (250 + 1620 ms) and the pause before the next auto spin (600 ms, 480 ms after a loss).
     const float QueueTime=.28f,HoldTime=.65f,PrizeTime=1.87f,AutoGap=.6f,LossGap=.48f;
+    public const float PrizeSeconds=PrizeTime;
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward&&clover;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward&&clover&&luck;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -71,7 +73,7 @@ public sealed class RicoGame : MonoBehaviour {
     public float ImpactTime(int col)=>started+reels.ImpactAt(col)/1000;
     // The sound track of the current spin, rendered again (the probe checks it).
     public float[] SpinTrack()=>sound.Track(reels.Tape,anticipate);
-    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now)||reward.Busy||clover.Flying;
+    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now)||reward.Busy||clover.Flying||luck.Active;
     // A shield is stopping the attack: the payout waits (defense.js).
     internal bool defending;
     // Tony, Tucker or Ray took the line: the red line, then the die (tony.js / tucker.js / ray.js).
@@ -82,6 +84,7 @@ public sealed class RicoGame : MonoBehaviour {
     public RicoVillain VillainFx=>villainFx;
     public RicoReward Reward=>reward;
     public RicoClover Clover=>clover;
+    public RicoLuck Luck=>luck;
     public bool Free=>free;
     // The clover free spin waits for its shield to reach SPIN; the cell it flies from.
     bool cloverOk;int cloverCell=-1;float cloverUp=-1;
@@ -95,6 +98,7 @@ public sealed class RicoGame : MonoBehaviour {
     public bool VillainScene=>villainOn;
     public int Lines=>lines;
     public int Credits=>coins;
+    public int Cell(int i)=>board[i];
     public string Cameo=>sky.Cameo;
     public float CameoAge=>sky.CameoAge;
 
@@ -111,7 +115,7 @@ public sealed class RicoGame : MonoBehaviour {
             coins=(int)economy.Balance;shields=economy.Shields;wheels=economy.Peaches;meter=economy.Spins;free=economy.CloverFreeBet>0;
             if(free)stake=System.Array.IndexOf(RicoRules.Stakes,(int)economy.CloverFreeBet);
         }
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);clover.Bind(this);specials.Clear();
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);clover.Bind(this);luck.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
@@ -133,12 +137,14 @@ public sealed class RicoGame : MonoBehaviour {
             return;
         }
         if(key==RicoKey.Spin){
+            // The Good Luck round plays itself: SPIN neither spins nor stops auto (featLock).
+            if(luck.Active)return;
             if(auto){StopAuto();stopKey=true;return;}
             if(Rolling||queued||Celebrating(now))return;
             hud.Press(1,now);holdAt=now;holdFired=false;sound.Click(true);sound.Hap(RicoSound.SpinPress);
             return;
         }
-        if(Rolling||queued||villainOn||villainFx.Busy(now)||reward.Busy||now-finished<.32f)return;
+        if(Rolling||queued||villainOn||villainFx.Busy(now)||reward.Busy||luck.Active||now-finished<.32f)return;
         if(free||auto)return;
         hud.Press(key,now);
         stake=Mathf.Clamp(stake+(key==RicoKey.Minus?-1:1),0,RicoRules.Stakes.Length-1);
@@ -181,11 +187,64 @@ public sealed class RicoGame : MonoBehaviour {
         Save();
         if(!pulsed)pulse.Fire(now,true);
         pulsed=false;
-        // A defended attack lands on the villains first (defense.beforeGrid).
-        Spin(settled.Defense?.Before??settled.Grid,now);
+        Start(settled,now);
     }
     // Spins to a receipt settled elsewhere (the probe shows specials with it).
-    public void Settle(RicoEconomy.Receipt settled,float now){if(Rolling)return;receipt=settled;Spin(settled.Defense?.Before??settled.Grid,now);}
+    public void Settle(RicoEconomy.Receipt settled,float now){if(Rolling||luck.Active)return;receipt=settled;Start(settled,now);}
+    // A Good Luck receipt opens its round with the base grid at once (_parkBeginGoodLuck: no reel run);
+    // a defended attack lands on the villains first (defense.beforeGrid).
+    void Start(RicoEconomy.Receipt settled,float now){
+        if(settled.Feature==null){Spin(settled.Defense?.Before??settled.Grid,now);return;}
+        specials.Clear();
+        coins-=(int)settled.Cost;win=lines=lands=impacts=0;antic=villain=false;
+        System.Array.Copy(settled.Grid,board,9);
+        shields=settled.Shields;wheels=settled.Peaches;free=settled.CloverFreeBet>0;cloverCell=-1;
+        receipt=null;
+        luck.Begin(settled,now);
+    }
+
+    // ---- the Good Luck round (RicoLuck drives it) ----
+    float shakeAt=-10;
+    // fcShake .5s ease-in-out on .kr-cabinet-impact (the reels): stage px offsets at 20% steps.
+    static readonly Vector2[] Jolt={Vector2.zero,new Vector2(-3,2),new Vector2(3,-2),new Vector2(-2,-2),new Vector2(2,2),Vector2.zero};
+    internal void Shake(float now)=>shakeAt=now;
+    internal Vector2 ShakeOffset(float now){
+        float u=(now-shakeAt)/.5f;if(u<0||u>=1)return Vector2.zero;
+        int k=Mathf.Min(4,Mathf.FloorToInt(u*5));float e=RicoLayout.EaseInOut(u*5-k);
+        return Vector2.Lerp(Jolt[k],Jolt[k+1],e)*RicoLayout.Sk;
+    }
+    internal void ShowLuckGrid(int[] grid)=>System.Array.Copy(grid,board,9);
+    // The charge's bolt presses SPIN (hap 'impact'); 220 ms later it lets go with the release click.
+    internal void LuckPress(float now,bool down){
+        if(down){hud.Press(1,now);sound.Hap(RicoSound.Impact);}
+        else{hud.Release(now);sound.Click(false);sound.Hap(RicoSound.SpinRelease);}
+    }
+    // A respin of the open cells: the reels run the feature plan to `target` (locked cells keep theirs).
+    internal void LuckRespin(int[] target,int columns,int round,float now){
+        System.Array.Copy(target,next,9);
+        lands=impacts=0;antic=false;fast=turbo;started=now;Rolling=true;
+        reels.Tape.PlanFeature(turbo,columns);
+        sound.Luck(round);
+    }
+    internal void LuckRolled(int[] grid){Rolling=false;System.Array.Copy(grid,board,9);}
+    // endFeature: the whole receipt pays (the opening grid's prize included) on the Good Luck grid, its
+    // blanks still empty; a big prize is twenty Good Luck bets.
+    internal void LuckPay(RicoEconomy.Receipt r,int[] grid,float now){
+        Rolling=false;finished=now;System.Array.Copy(grid,board,9);
+        win=(int)r.Net;lines=0;foreach(int c in r.Feature.Res.Cells)lines|=1<<c;
+        meter=0;coins+=win;counted=0;
+        long bet=System.Math.Max(1,r.Feature.BetUnits);bigWin=win>=bet*20;
+        if(win>0)sound.Win(bigWin,r.Feature.Res.Full?RicoSound.Jackpot:bigWin?RicoSound.WinBig:win>=bet?RicoSound.WinMid:RicoSound.Win1);
+        king.Play(bigWin?RicoKing.Cheer:RicoKing.Happy,now);
+    }
+    // after(): the blanks get random symbols (looks only), the King rests and auto goes on 600 ms later.
+    internal void LuckFilled(float now){
+        for(int i=0;i<9;i++)if(board[i]<0)board[i]=RicoEconomy.Pick(()=>looks.NextDouble());
+        king.Play(RicoKing.Idle,now);
+        if(auto)autoAt=now+AutoGap;
+    }
+    // The Good Luck bar under SPIN (10 spins fill it).
+    internal float MeterFill(float now)=>luck.Active?luck.Meter(now):Mathf.Clamp01(meter/10f);
     // Starts a spin that stops on `target` (9 cells). Without a receipt (the probe) it charges the bet
     // and pays the base lines.
     public void Spin(int[] target,float now){
@@ -277,20 +336,22 @@ public sealed class RicoGame : MonoBehaviour {
             else{hud.Press(1,now);sound.Click(true);sound.Hap(RicoSound.SpinPress);cloverUp=now+.1f;Queue(now,true);}
         }
         if(cloverUp>0&&now>=cloverUp){cloverUp=-1;hud.Release(now);sound.Click(false);sound.Hap(RicoSound.SpinRelease);}
-        if(auto&&autoAt>0&&now>=autoAt&&!Rolling&&!queued&&!(free&&!cloverOk)){autoAt=-10;Round(now);}
+        if(auto&&autoAt>0&&now>=autoAt&&!Rolling&&!queued&&!(free&&!cloverOk)&&!luck.Active){autoAt=-10;Round(now);}
+        luck.Step(now);
+        bool reeling=Rolling&&!luck.Active;
         float elapsed=now-started,ms=elapsed*1000;
         // Reel events: contact (King nod, latch tone), rest (anticipation from the second to the third),
         // payout 65 ms after the last one rests.
         // A pulse per column contact, firmer on the last (none in auto or a free spin); the big
         // suspense tease beats like a heart.
-        while(Rolling&&impacts<3&&ms>=reels.ImpactAt(impacts)){
+        while(reeling&&impacts<3&&ms>=reels.ImpactAt(impacts)){
             king.ReelStop(impacts,now);
             if(!auto&&!free)sound.Hap(impacts==2?RicoSound.LastStop:RicoSound.ReelStop);
             impacts++;
         }
-        if(Rolling&&!teased&&reels.Tape.Suspense==RicoReels.Big&&reels.Tape.TeaseAt>=0&&ms>=reels.Tape.TeaseAt){teased=true;sound.Hap(RicoSound.Tease);}
-        while(Rolling&&lands<3&&ms>=reels.LandAt(lands)){lands++;antic=lands==2&&anticipate;}
-        if(Rolling&&lands==3&&ms>=reels.LandAt(2)+65)Pay(now);
+        if(reeling&&!teased&&reels.Tape.Suspense==RicoReels.Big&&reels.Tape.TeaseAt>=0&&ms>=reels.Tape.TeaseAt){teased=true;sound.Hap(RicoSound.Tease);}
+        while(reeling&&lands<3&&ms>=reels.LandAt(lands)){lands++;antic=lands==2&&anticipate;}
+        if(reeling&&lands==3&&ms>=reels.LandAt(2)+65)Pay(now);
         if(defending){
             if(specials.Struck(now))board[receipt.Defense.Cell]=receipt.Defense.Replacement;
             if(!specials.Defending(now))Pay(now);
@@ -322,13 +383,14 @@ public sealed class RicoGame : MonoBehaviour {
         sky.Paint(now,dt,Rolling||prize,viewW,viewH);
         hud.PaintTop(now,age,showWin);
         king.Paint(now,Rolling?9-3*lands:0);
-        hidden=specials.Hidden(now);
+        hidden=specials.Hidden(now)|(luck.Showing?luck.Locked:0);
         reels.Paint(now,elapsed,age,prize,viewW,camera,level);
         hud.PaintKeys(now);
         pulse.Paint(now);
         winFx.Paint(now,age,dt);
         specials.Paint(now);
         clover.Paint(now);
+        luck.Paint(now);
         dice.Paint(now,viewW,viewH);
         villainFx.Paint(now,viewW,viewH);
         reward.Paint(now,viewW,viewH);

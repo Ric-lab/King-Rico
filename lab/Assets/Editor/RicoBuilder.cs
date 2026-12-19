@@ -113,6 +113,11 @@ public static class RicoBuilder {
         // The free spin shield's drop-shadow(0 0 9px #ffd85d): sigma 4.5 px at 56 px.
         HeadShadow("shield_glow","s5",4.5f*250/56f);
         Annulus("ad_ring",400,82*400/180f,5*400/180f);
+        // Good Luck: the blank cell shimmer (radial-gradient(circle, rgba(255,220,140,.38), transparent 66%))
+        // and the banner's box-shadows (0 10px 30px and 0 0 40px around its 155 x 103.2 stage px box, radius 20).
+        Radial("luck_empty",128,new[]{0f,1f},new[]{Rgba(255,220,140,.38f),Rgba(255,200,100,0)},.5f);
+        RectBlur("luck_shadow",133.4f,88.85f,20*Sk,15*Sk);
+        RectBlur("luck_glow",133.4f,88.85f,20*Sk,20*Sk);
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -310,6 +315,25 @@ public static class RicoBuilder {
         int N=border*2+1;var t=new Texture2D(N,N,TextureFormat.RGBA32,false);var px=new Color[N*N];
         float Lit(int i){float d=Mathf.Min(i,N-1-i)+.5f;return d>=border?1:Phi(d/sigma);}
         for(int y=0;y<N;y++)for(int x=0;x<N;x++)px[y*N+x]=new Color(color.r,color.g,color.b,color.a*(1-Lit(x)*Lit(y)));
+        t.SetPixels(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // A white rounded box (w x h design px, radius r) blurred by a gaussian of `sigma` (CSS blur = 2 sigma),
+    // with 3 sigma of room around it, at 2 texture px per design px (RicoLuck.BlurPad).
+    static void RectBlur(string name,float w,float h,float r,float sigma){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        const float K=2;float pad=3*sigma;
+        int W=Mathf.CeilToInt((w+2*pad)*K),H=Mathf.CeilToInt((h+2*pad)*K);
+        var t=new Texture2D(W,H,TextureFormat.RGBA32,false);var px=new Color[W*H];
+        for(int y=0;y<H;y++)for(int x=0;x<W;x++){
+            float u=(x+.5f)/K-pad-w/2,v=(y+.5f)/K-pad-h/2;
+            float qx=Mathf.Abs(u)-(w/2-r),qy=Mathf.Abs(v)-(h/2-r);
+            float d=new Vector2(Mathf.Max(qx,0),Mathf.Max(qy,0)).magnitude+Mathf.Min(Mathf.Max(qx,qy),0)-r;
+            px[y*W+x]=new Color(1,1,1,Phi(-d/sigma));
+        }
         t.SetPixels(px);t.Apply();
         File.WriteAllBytes(path,t.EncodeToPNG());
         Object.DestroyImmediate(t);
@@ -619,11 +643,12 @@ public static class RicoBuilder {
         var fx=BuildWinFx();
         var specials=BuildSpecials();
         var clover=BuildClover();
+        var luck=BuildLuck();
         var dice=BuildDice();
         var villain=BuildVillain();
         var reward=BuildReward();
         var menu=BuildMenu();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Set("clover",clover).Apply();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Set("clover",clover).Set("luck",luck).Apply();
         var wood=new AudioClip[9];
         for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
         new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
@@ -719,6 +744,14 @@ public static class RicoBuilder {
             var window=Group(cell,"Window",-1000,ReelTop,2390,wh,true);
             a[i]=Pool(window,"Symbol",Need("s0"));b[i]=Pool(window,"Symbol Blur",Need("n0"));
         }
+        // Good Luck cells: the paper over held cells, the blank shimmer, the held symbols and their green rings.
+        var lk=Group(g,"Good Luck");
+        var patch=Pool(lk,"Paper",9,null);foreach(var pp in patch)pp.color=Hex("fff9ec");
+        var blank=Pool(lk,"Blank",9,Need("luck_empty"));
+        var held=Pool(lk,"Held",9,Need("s0"));
+        var lockA=Pool(lk,"Lock",9,Need("lockfx0"));var lockB=Pool(lk,"Lock Next",9,Need("lockfx1"));
+        var lockFrames=new Sprite[5];for(int i=0;i<5;i++)lockFrames[i]=Need("lockfx"+i);
+        var lsz=Spot("lockfx0");
         var lines=new Image[8];var lg=Group(g,"Paylines");
         for(int i=0;i<8;i++){
             string key=i<3?"line_h":i<5?"line_d":"line_v";var ls=Spot(key);
@@ -745,7 +778,9 @@ public static class RicoBuilder {
             .Set("sharp",sharp).Set("soft",soft).Set("softer",softer).Set("symbolSpots",symSpots)
             .Set("haloFrames",halos).Set("haloSize",new Vector2(fx.width,fx.height)).Set("paylines",lines)
             .Set("dim",LoadMat(DimMat)).Set("antic",antic).Set("anticGlow",glow).Set("signs",signs)
-            .Set("goldStar",Need("star_gold")).Set("amberStar",Need("star_amber")).Set("redCross",Need("cross_red")).Apply();
+            .Set("goldStar",Need("star_gold")).Set("amberStar",Need("star_amber")).Set("redCross",Need("cross_red"))
+            .Set("lockPatch",patch).Set("lockSym",held).Set("lockA",lockA).Set("lockB",lockB).Set("emptyGlow",blank)
+            .Set("lockFrames",lockFrames).Set("lockSize",new Vector2(lsz.width,lsz.height)).Apply();
         return reels;
     }
 
@@ -1133,6 +1168,19 @@ public static class RicoBuilder {
         var glow=Pool(g,"Glow",Need("shield_glow"));
         var shield=Pool(g,"Shield",Need("s5"));shield.preserveAspect=true;
         new Wire(fx).Set("shield",shield).Set("glow",glow).Apply();
+        return fx;
+    }
+
+    // The GOOD LUCK! banner (featBanner): shadows, the pink plate (Rico/UIPlate) and two lines of Baloo 800
+    // at 32 stage px, line-height 1.05 (Baloo's own line is 1.602 em), with its 3 px text-shadow.
+    static RicoLuck BuildLuck(){
+        var g=Group(stage,"Good Luck");var fx=g.gameObject.AddComponent<RicoLuck>();
+        var shadow=Pool(g,"Shadow",Need("luck_shadow"));var glow=Pool(g,"Glow",Need("luck_glow"));
+        var plate=Pool(g,"Plate",null);plate.material=LoadMat(PlateMat);
+        var ts=Text(g,"Text Shadow","GOOD\nLUCK!",195,292,32*Sk,Hex("780028"),200,120);
+        var tx=Text(g,"Text","GOOD\nLUCK!",195,292,32*Sk,Color.white,200,120);
+        foreach(var t in new[]{ts,tx}){t.lineSpacing=(1.05f-1.602f)*100;t.enabled=false;}
+        new Wire(fx).Set("plate",plate).Set("shadow",shadow).Set("glow",glow).Set("text",tx).Set("textShadow",ts).Apply();
         return fx;
     }
 

@@ -108,6 +108,14 @@ public sealed class RicoEconomy {
         return r;
     }
 
+    // engine.pick (version 6+): a symbol drawn alone, for the looks only (Good Luck fills its blanks with it).
+    public static int Pick(Func<double> r){
+        double v=r();if(v<PeachP)return Wheel;if(v<PeachP+CedarP)return Shield;
+        double sum=0;foreach(int c in Cash)sum+=Weights[c];
+        double x=r()*sum;foreach(int c in Cash){x-=Weights[c];if(x<=0)return c;}
+        return Cash[Cash.Length-1];
+    }
+
     // ---- engine.evaluate (version 9) ----
     public static Result Evaluate(int[] grid,long stake){
         var res=new Result();long tenths=0;var cells=new SortedSet<int>();

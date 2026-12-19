@@ -155,7 +155,7 @@ public sealed class RicoHud : RicoPart {
         float flash=(now-game.started)/.1f;
         RicoUI.Show(rim,flash>=0&&flash<1);
         if(flash>=0&&flash<1){At(rim,rimSpot,face);rim.color=new Color(1,1,1,flash<.48f?1:1-(flash-.48f)/.52f);}
-        float fill=Mathf.Clamp01(game.meter/20f);
+        float fill=game.MeterFill(now);
         RicoUI.Show(luckFill,fill>0);
         luckFill.fillAmount=Mathf.Clamp01((SpinX+(28+221*fill+4)*SpinK-luckFillSpot.x)/luckFillSpot.width);
         // Bet keys: the cap sinks 12 px and the side keeps only its last 13 px.

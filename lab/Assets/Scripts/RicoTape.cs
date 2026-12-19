@@ -8,7 +8,9 @@ public sealed class RicoTape {
     // Quick stop (the base game): linear brake 10 px past the target and a 135 ms smoothstep back.
     // Soft suspense (third reel, manual spin): long gentle approach, one more symbol in 950 ms, bounce.
     // Big suspense (third reel, auto spin): ease-out-back brake, 420 ms creep, one more symbol in 700 ms.
-    public const int Quick=0,Soft=1,Big=2;
+    // Good Luck respin (respin, reelStop in a feature): every column starts at once, the ease-out-back brake
+    // only (contact at 45.45% of it, rest at its end); a column with no open cell stays still.
+    public const int Quick=0,Soft=1,Big=2,Feature=3,Still=4;
     public bool Fast{get;private set;}
     struct Course{public int mode,count;public float delay,s,D,ps,pe,pf,impact,land,tease;}
     readonly Course[] plans=new Course[3];
@@ -45,9 +47,38 @@ public sealed class RicoTape {
                 if(rest)plans[col].land=t+delay;
             }
         }
+        Ratchet();
+    }
+    // A Good Luck respin of the columns in `open` (bit per column): the k-th moving column rests at
+    // spT x (1400 + 520 k) ms.
+    public void PlanFeature(bool fast,int open){
+        Fast=fast;spT=fast?.6f:1;v0=3.35f*(fast?1.35f:1);A=fast?115:155;
+        const float K=4.2f;float P0=-v0*A/2,Dmin=900*spT;int k=0;
+        for(int col=0;col<3;col++){
+            if((open&1<<col)==0){plans[col]=new Course{mode=Still,impact=0,land=0,tease=-1};continue;}
+            float T=spT*(1400+k++*520);
+            float s0=Mathf.Max(A,T-Dmin),pe=Mathf.Floor((PAt(s0)+v0*(T-s0)/K)/128)*128;
+            float s=(pe-P0-v0*T/K)/(v0*(1-1/K)),D=T-s;
+            if(s<A){s=A;pe=Mathf.Max(128,Mathf.Ceil(PAt(A)/128)*128+128);D=K*(pe-PAt(A))/v0;}
+            var pl=new Course{mode=Feature,s=s,D=D,ps=PAt(s),pe=pe,pf=pe,impact=-1,land=-1,tease=-1};
+            pl.count=Mathf.RoundToInt(pl.pf/128);
+            plans[col]=pl;
+            for(float t=0;t<12000&&plans[col].land<0;t++){
+                Motion(col,t,out _,out _,out bool hit,out bool rest);
+                if(hit&&plans[col].impact<0)plans[col].impact=t;
+                if(rest)plans[col].land=t;
+            }
+        }
+        Ratchet();
+    }
+    // The last column to rest.
+    public float End=>Mathf.Max(plans[0].land,Mathf.Max(plans[1].land,plans[2].land));
+    public bool Moves(int col)=>plans[col].mode!=Still;
+    void Ratchet(){
         // The whirr ratchet: a tick each time the leading tape passes another 384 px while it runs (v > 1).
         Teeth.Clear();Odd.Clear();int tooth=0;
-        for(float t=0;t<=plans[2].land;t++)for(int col=0;col<3;col++){
+        for(float t=0;t<=End;t++)for(int col=0;col<3;col++){
+            if(plans[col].mode==Still)continue;
             float local=t-plans[col].delay;if(local<0||t>plans[col].land)continue;
             Motion(col,local,out float p,out float v,out _,out _);
             if(v>1&&Mathf.FloorToInt(p/384)>tooth){tooth=Mathf.FloorToInt(p/384);Teeth.Add(t);Odd.Add(tooth%2==1);}
@@ -70,8 +101,14 @@ public sealed class RicoTape {
     // Travel p (px), speed v (px/ms), contact and rest of a column `t` ms after its own start.
     public void Motion(int col,float t,out float p,out float v,out bool hit,out bool rest){
         var c=plans[col];hit=rest=false;
+        if(c.mode==Still){p=v=0;hit=rest=true;return;}
         if(t<c.s){p=PAt(t);v=t<A?v0*t/A:v0;return;}
         float e1=c.s+c.D;
+        if(c.mode==Feature){
+            if(t<e1){float u=(t-c.s)/c.D,d0=c.pe-c.ps;p=c.ps+d0*Eob(u);v=Mathf.Abs(d0*DEob(u)/c.D);hit=u>=.4545f;}
+            else{p=c.pf;v=0;hit=rest=true;}
+            return;
+        }
         if(c.mode==Quick){
             if(t<e1){float u=(t-c.s)/c.D;p=c.ps+v0*c.D*u*(1-u/2);v=v0*(1-u);}
             else{float u=Mathf.Min(1,(t-e1)/135);p=c.pf+10*(1-u*u*(3-2*u));v=0;rest=u>=1;}
