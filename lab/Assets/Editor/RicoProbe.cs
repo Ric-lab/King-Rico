@@ -9,7 +9,7 @@ using System.IO;
 // engine), then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
 // spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
-// track and the music level), the specials (trinca, fly, clover, shield), then the
+// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), then the
 // WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
@@ -146,6 +146,29 @@ public static class RicoProbe {
             game.Frame(clock);
             if(game.Specials.Busy(clock)||game.Specials.Shown(0,clock)!=s0+1||game.Specials.Shown(1,clock)!=w0+1)throw new System.Exception("shield not counted");
             Debug.Log("RICO_SPECIALS done at "+(game.Specials.Until-paid).ToString("0.00")+" s");
+        }
+        // Shield defense: Tony on the middle row; the saved shield flies onto the middle Tony and turns it
+        // into a coin, then the round pays.
+        {
+            int s1=game.Specials.Shown(0,clock);
+            var before=new[]{10,2,0,12,12,12,6,8,2};var grid=(int[])before.Clone();grid[4]=2;
+            var r=new RicoEconomy.Receipt{Grid=grid,Res=RicoEconomy.Evaluate(grid,2500),Stake=2500,Cost=2500,Net=0,Villain=RicoEconomy.Tony,
+                Shields=s1-1,Peaches=game.Specials.Shown(1,clock),Spins=0,
+                Defense=new RicoEconomy.Defense{Against=RicoEconomy.Tony,Cell=4,Replacement=2,Line=1,Before=before}};
+            clock+=.5f;game.Frame(clock);
+            game.Settle(r,clock);
+            for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
+            float stop=clock;
+            if(!game.Specials.Defending(stop)||game.Specials.Shown(0,stop)!=s1)throw new System.Exception("defense did not start");
+            for(float t=stop;t<stop+1.05f;t+=.05f)game.Frame(t);
+            Capture("warning",stop+1.05f);
+            for(float t=stop+1.05f;t<stop+1.75f;t+=.05f)game.Frame(t);
+            Capture("strike",stop+1.75f);
+            if(game.Specials.Shown(0,stop+1.75f)!=s1-1)throw new System.Exception("shield not spent");
+            clock=stop+2.6f;
+            for(float t=stop+1.75f;t<clock;t+=.05f)game.Frame(t);
+            game.Frame(clock);
+            if(game.Specials.Defending(clock)||game.KingMood!=RicoKing.Sad)throw new System.Exception("defense did not pay");
         }
         // Forest cameos: run the clock until Tony is out, then until Tucker is perched.
         while(!(game.Cameo=="tony"&&game.CameoAge>1.6f)&&clock<160){clock+=.05f;game.Frame(clock);}

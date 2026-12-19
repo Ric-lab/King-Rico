@@ -72,6 +72,11 @@ public static class RicoBuilder {
         Radial("glow_clover",128,new[]{.24f,.45f,.7f},new[]{Hex("ffd855",0),Hex("ffe081",.533f),Hex("ffc132",0)});
         string[] tw={"fff6c8","ffd257","ff8cc0","ffffff","ffb347"};
         for(int i=0;i<tw.Length;i++)Twinkle("twinkle"+i,Hex(tw[i]));
+        // defense.js: the red warning (stroke 4 px #ff3c50, drop-shadow 6 px #ff223388) and the
+        // .park-defense-impact ring (90 px box, 4 px #fff5ac border, 22 px glow out, 18 px in).
+        Stroke("red_ring",256,64,45,4,Hex("ff3c50"),Hex("ff2233",.53f),3,0);
+        Stroke("red_bar",64,16,0,4,Hex("ff3c50"),Hex("ff2233",.53f),3,0);
+        Stroke("gold_ring",256,82,47,4,Hex("fff5ac"),Hex("ffdc60"),11,9);
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -141,6 +146,29 @@ public static class RicoBuilder {
             float alpha=Mathf.Lerp(a.a,b.a,u);
             Color pre=Color.Lerp(new Color(a.r*a.a,a.g*a.a,a.b*a.a),new Color(b.r*b.a,b.g*b.a,b.b*b.a),u);
             px[y*size+x]=alpha>0?new Color(pre.r/alpha,pre.g/alpha,pre.b/alpha,alpha):new Color(b.r,b.g,b.b,0);
+        }
+        t.SetPixels(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // A stroke of width w at radius r (a ring; r = 0 draws a horizontal bar) with a gaussian glow
+    // (sigma out and in, in px), in a texture of `size` px spanning +-extent px.
+    static void Stroke(string name,int size,float extent,float r,float w,Color core,Color glow,float sigmaOut,float sigmaIn){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        bool bar=r==0;
+        var t=new Texture2D(bar?16:size,size,TextureFormat.RGBA32,false);
+        int W=t.width;var px=new Color[W*size];float k=2*extent/size;
+        for(int y=0;y<size;y++)for(int x=0;x<W;x++){
+            float py=(y+.5f)*k-extent,qx=bar?0:(x+.5f)*k-extent;
+            float d=bar?Mathf.Abs(py):Mathf.Abs(Mathf.Sqrt(qx*qx+py*py)-r);
+            bool inner=!bar&&Mathf.Sqrt(qx*qx+py*py)<r;
+            float a=Mathf.Clamp01(w/2-d+.5f*k);
+            float beyond=Mathf.Max(0,d-w/2),sg=inner?sigmaIn:sigmaOut;
+            float ga=sg>0?glow.a*Mathf.Exp(-beyond*beyond/(2*sg*sg)):0;
+            float alpha=a+ga*(1-a);
+            px[y*W+x]=alpha>0?new Color((core.r*a+glow.r*ga*(1-a))/alpha,(core.g*a+glow.g*ga*(1-a))/alpha,(core.b*a+glow.b*ga*(1-a))/alpha,alpha):new Color(glow.r,glow.g,glow.b,0);
         }
         t.SetPixels(px);t.Apply();
         File.WriteAllBytes(path,t.EncodeToPNG());
@@ -516,10 +544,13 @@ public static class RicoBuilder {
         var stars=Pool(g,"Star",7,Need("twinkle0"));
         var pop=Pool(g,"Pop",Need("glow_pop"));
         var flyer=Pool(g,"Flyer",Need("s11"));
+        var warns=Pool(g,"Warning",3,Need("red_ring"));var bar=Pool(g,"Warning Line",Need("red_bar"));
+        var impact=Pool(g,"Impact",Need("gold_ring"));
         var tw=new Sprite[5];for(int i=0;i<5;i++)tw[i]=Need("twinkle"+i);
         new Wire(sp).Set("glows",glows).Set("copies",copies).Set("stars",stars).Set("pop",pop).Set("flyer",flyer)
             .Set("twinkles",tw).Set("wheelGlow",Need("glow_wheel")).Set("cloverGlow",Need("glow_clover"))
-            .Set("wheel",Need("s11")).Set("shield",Need("s5")).Apply();
+            .Set("wheel",Need("s11")).Set("shield",Need("s5"))
+            .Set("warns",warns).Set("warnLine",bar).Set("impact",impact).Set("filter",LoadMat(DimMat)).Set("popGlow",Need("glow_pop")).Apply();
         return sp;
     }
 
