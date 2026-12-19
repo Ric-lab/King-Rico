@@ -33,6 +33,29 @@ public sealed class RicoEconomy {
     long cycleWager;int? barSpins;
     long rounds,wagered,paid,tiger;
     public long RoundsPlayed=>rounds;
+    // Home recharges taken (cloud/store.mjs rechargeCount): unlimited, each one +1.000 coins.
+    public int Recharges;
+    public const long RechargeUnits=100000;
+
+    // The 30-second test ad paid off (Cloud.recharge('home')): the credit is saved before the receipt opens.
+    public long Recharge(){Balance+=RechargeUnits;Recharges++;return RechargeUnits;}
+
+    // ---- saved state: the player's balance and park, so a reload continues where it stopped ----
+    const string SaveTag="rico1";
+    public string Save()=>string.Join(";",new[]{SaveTag,Balance.ToString(),Peaches.ToString(),BankCount.ToString(),BankUnits.ToString(),bank?"1":"0",
+        Spins.ToString(),Shields.ToString(),CloverFreeBet.ToString(),cycleWager.ToString(),(barSpins??-1).ToString(),
+        rounds.ToString(),wagered.ToString(),paid.ToString(),tiger.ToString(),wheelBase.ToString(),Recharges.ToString()});
+    // Restores a Save(); anything unreadable leaves the state untouched and returns false.
+    public bool Restore(string saved){
+        var f=saved?.Split(';');
+        if(f==null||f.Length!=17||f[0]!=SaveTag)return false;
+        var n=new long[16];
+        for(int i=0;i<16;i++)if(!long.TryParse(f[i+1],System.Globalization.NumberStyles.AllowLeadingSign,System.Globalization.CultureInfo.InvariantCulture,out n[i]))return false;
+        if(n[0]<0||n[1]<0||n[1]>=PeachGoal||n[5]<0||n[5]>10||n[6]<0||n[6]>5)return false;
+        Balance=n[0];Peaches=(int)n[1];BankCount=(int)n[2];BankUnits=n[3];bank=n[4]==1;Spins=(int)n[5];Shields=(int)n[6];CloverFreeBet=n[7];
+        cycleWager=n[8];barSpins=n[9]<0?(int?)null:(int)n[9];rounds=n[10];wagered=n[11];paid=n[12];tiger=n[13];wheelBase=n[14];Recharges=(int)n[15];
+        return true;
+    }
     readonly Func<double> rng;
 
     public RicoEconomy(long balance,Func<double> random){Balance=balance;rng=random;}

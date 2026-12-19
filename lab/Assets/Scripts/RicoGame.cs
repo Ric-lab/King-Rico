@@ -17,6 +17,7 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoMenu menu;
     [SerializeField] RicoPulse pulse;
     [SerializeField] RicoVillain villainFx;
+    [SerializeField] RicoReward reward;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -32,6 +33,9 @@ public sealed class RicoGame : MonoBehaviour {
     RicoEconomy economy;
     RicoEconomy.Receipt receipt;
     static int? economySeed;
+    // The player's balance and park, kept on this device (PlayerPrefs, IndexedDB in the browser) after
+    // every round and recharge; the probe's seeded economy never touches it.
+    public const string SaveKey="rico.player";
     public static void SeedEconomy(int seed)=>economySeed=seed;
     int impacts,shown;
     float queuedAt=-10,holdAt=-10,autoAt=-10;
@@ -49,7 +53,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -66,7 +70,7 @@ public sealed class RicoGame : MonoBehaviour {
     public float ImpactTime(int col)=>started+reels.ImpactAt(col)/1000;
     // The sound track of the current spin, rendered again (the probe checks it).
     public float[] SpinTrack()=>sound.Track(reels.Tape,anticipate);
-    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now);
+    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now)||reward.Busy;
     // A shield is stopping the attack: the payout waits (defense.js).
     internal bool defending;
     // Tony, Tucker or Ray took the line: the red line, then the die (tony.js / tucker.js / ray.js).
@@ -75,6 +79,10 @@ public sealed class RicoGame : MonoBehaviour {
     public RicoMenu Menu=>menu;
     public RicoPulse Pulse=>pulse;
     public RicoVillain VillainFx=>villainFx;
+    public RicoReward Reward=>reward;
+    // Centre of the wallet plate, where the reward coins land.
+    internal Vector2 WalletCenter=>hud.WalletCenter;
+    internal float WalletGlow(float now)=>reward.Glow(now);
     // Tony's strikes paint the wallet red until the result opens.
     public bool WalletHit(float now)=>villainFx.WalletHit(now);
     public string LastBuzz=>sound.LastBuzz;
@@ -94,23 +102,38 @@ public sealed class RicoGame : MonoBehaviour {
         sound=GetComponent<RicoSound>();
         var random=new System.Random(economySeed??System.Guid.NewGuid().GetHashCode());
         economy=new RicoEconomy(coins,random.NextDouble);
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);specials.Clear();
+        if(economySeed==null&&economy.Restore(PlayerPrefs.GetString(SaveKey,""))){
+            coins=(int)economy.Balance;shields=economy.Shields;wheels=economy.Peaches;meter=economy.Spins;free=economy.CloverFreeBet>0;
+            if(free)stake=System.Array.IndexOf(RicoRules.Stakes,(int)economy.CloverFreeBet);
+        }
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
-    // ---- keys (RicoKey forwards the touches): 0 menu gear, 1 SPIN, 2 minus, 3 plus ----
+    void Save(){if(economySeed!=null)return;PlayerPrefs.SetString(SaveKey,economy.Save());PlayerPrefs.Save();}
+    // The test ad ran its 30 seconds: the 1.000 coins are saved before the receipt shows them.
+    internal void RewardPaid(){economy.Recharge();Save();}
+
+    // ---- keys (RicoKey forwards the touches): 0 menu gear, 1 SPIN, 2 minus, 3 plus, 4 the +1.000 ----
     // SPIN spins on release (the web onClick), 280 ms after it; held 650 ms it starts auto; a touch
     // during auto stops it. Nothing starts while the reels run or a prize is shown.
     public void KeyDown(int key,float now){
         // The gear opens the Menu at any time; the game waits paused behind it (toggleMenu).
         if(key==RicoKey.Menu){menu.Show();return;}
+        // The +1.000 waits for the round and its prize, and stops auto (KingRicoCircusRecharge).
+        if(key==RicoKey.Reward){
+            if(Rolling||queued||Celebrating(now))return;
+            sound.Tap();auto=false;autoAt=-10;
+            reward.Begin(now);
+            return;
+        }
         if(key==RicoKey.Spin){
             if(auto){StopAuto();stopKey=true;return;}
             if(Rolling||queued||Celebrating(now))return;
             hud.Press(1,now);holdAt=now;holdFired=false;sound.Click(true);sound.Hap(RicoSound.SpinPress);
             return;
         }
-        if(Rolling||queued||villainOn||villainFx.Busy(now)||now-finished<.32f)return;
+        if(Rolling||queued||villainOn||villainFx.Busy(now)||reward.Busy||now-finished<.32f)return;
         if(free||auto)return;
         hud.Press(key,now);
         stake=Mathf.Clamp(stake+(key==RicoKey.Minus?-1:1),0,RicoRules.Stakes.Length-1);
@@ -142,6 +165,7 @@ public sealed class RicoGame : MonoBehaviour {
         var settled=economy.Round(RicoRules.Stakes[stake]);
         if(settled==null){auto=false;return;}
         receipt=settled;
+        Save();
         if(!pulsed)pulse.Fire(now,true);
         pulsed=false;
         // A defended attack lands on the villains first (defense.beforeGrid).
@@ -283,6 +307,7 @@ public sealed class RicoGame : MonoBehaviour {
         specials.Paint(now);
         dice.Paint(now,viewW,viewH);
         villainFx.Paint(now,viewW,viewH);
+        reward.Paint(now,viewW,viewH);
         menu.Paint(viewW,viewH);
     }
 }
