@@ -2,9 +2,9 @@ using UnityEngine;
 using UnityEngine.UI;
 using static RicoLayout;
 
-// The three reels: paper, symbols with motion blur, prize halos and paylines, the lilac velvet
-// that lifts on touch, spin and prize, the third reel anticipation, the drum shade, the dividers
-// and the gold bars. The group is the web .park-cabinet-body: the reel camera scales it.
+// The three reels: paper, symbols with motion blur, prize halos and paylines, the third reel
+// anticipation, the drum shade, the dividers and the gold bars (the idle reels stay fully lit: no
+// lilac velvet over them, unlike the web). The group is the web .park-cabinet-body: the reel camera scales it.
 // Each cell slot (3 columns x 4 rows, the top one entering) has two halo frames and two symbol
 // images (the lower and upper blur levels), in the Window mask of the Slot prefab.
 public sealed class RicoReels : RicoPart {
@@ -17,14 +17,12 @@ public sealed class RicoReels : RicoPart {
     [SerializeField] Sprite[] haloFrames=new Sprite[5];
     [SerializeField] Vector2 haloSize;
     [SerializeField] Image[] paylines=new Image[8];
-    [SerializeField] Image[] velvets=new Image[3];
     [SerializeField] Material dim;
     [Header("Third reel anticipation (park-antic-fx)")]
     [SerializeField] RectTransform antic;
     [SerializeField] Image anticGlow;
     [SerializeField] Image[] signs=new Image[10];
     [SerializeField] Sprite goldStar,amberStar,redCross;
-    float lightOn=-10;
     Material glow;bool glowRed=true;
 
     public override void Bind(RicoGame owner){
@@ -32,9 +30,6 @@ public sealed class RicoReels : RicoPart {
         anticGlow.material=glow=new Material(anticGlow.material);
         Glow(false);
     }
-
-    // A spin lifts the velvet from now on.
-    public void Lift(float now){lightOn=now;}
 
     // ---- the spin timing (RicoTape): one plan per column ----
     public const int Quick=RicoTape.Quick,Soft=RicoTape.Soft,Big=RicoTape.Big;
@@ -170,15 +165,6 @@ public sealed class RicoReels : RicoPart {
             bool on=lit&&k==board[path[i,1]]&&k==board[path[i,2]]&&(lines&(1<<path[i,0]))!=0;
             RicoUI.Show(paylines[i],on);
             if(on)paylines[i].color=new Color(1,1,1,la);
-        }
-        // Light mask: idle reels sit under lilac velvet; touch, spin and prizes sweep it off upward in 0.2 s.
-        bool lifted=rolling||prize||game.Queued||game.HudHeld==1||game.defending||game.villainOn||game.Specials.Busy(now);
-        if(!lifted)lightOn=-10;else if(lightOn<0)lightOn=now;
-        float light=lifted?1-Mathf.Pow(1-Mathf.Clamp01((now-lightOn)/.2f),3):0;
-        for(int col=0;col<3;col++){
-            RicoUI.Show(velvets[col],light<1);
-            float left=-4.05f+col*ColPitch;
-            if(light<1)RicoUI.Place(velvets[col],left+132.69f/2,ReelTop-2*383.84f*light+383.84f*1.5f,132.69f,383.84f*3);
         }
         float barW=Mathf.Max(barTopSpot.width,viewW+8);
         RicoUI.Place(barTop,195,barTopSpot.y+barTopSpot.height/2,barW,barTopSpot.height);

@@ -15,12 +15,13 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoSpecials specials;
     [SerializeField] RicoDice dice;
     [SerializeField] RicoMenu menu;
+    [SerializeField] RicoPulse pulse;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
     internal readonly int[] next=new int[9];
     internal int stake=3,coins=505000,win,lines,shields,wheels,meter;
-    internal bool free,turbo,fast,auto;
+    internal bool free,turbo,fast,auto,teased;
     internal float started=-10,finished=-10;
     // Spin feel: third reel anticipation (villain = red crosses), stopped columns, reel camera zoom.
     internal bool antic,villain;
@@ -33,7 +34,7 @@ public sealed class RicoGame : MonoBehaviour {
     public static void SeedEconomy(int seed)=>economySeed=seed;
     int impacts,shown;
     float queuedAt=-10,holdAt=-10,autoAt=-10;
-    bool queued,holdFired,stopKey;
+    bool queued,holdFired,stopKey,pulsed;
     float last=-1;
     int counted;
     RicoSound sound;
@@ -47,7 +48,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -71,6 +72,8 @@ public sealed class RicoGame : MonoBehaviour {
     internal bool villainOn;float villainAt;
     public RicoDice Dice=>dice;
     public RicoMenu Menu=>menu;
+    public RicoPulse Pulse=>pulse;
+    public string LastBuzz=>sound.LastBuzz;
     public bool Turbo=>turbo;
     public bool VillainScene=>villainOn;
     public int Lines=>lines;
@@ -87,7 +90,7 @@ public sealed class RicoGame : MonoBehaviour {
         sound=GetComponent<RicoSound>();
         var random=new System.Random(economySeed??System.Guid.NewGuid().GetHashCode());
         economy=new RicoEconomy(coins,random.NextDouble);
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);specials.Clear();
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
@@ -100,32 +103,34 @@ public sealed class RicoGame : MonoBehaviour {
         if(key==RicoKey.Spin){
             if(auto){StopAuto();stopKey=true;return;}
             if(Rolling||queued||Celebrating(now))return;
-            hud.Press(1,now);holdAt=now;holdFired=false;sound.Click(true);
+            hud.Press(1,now);holdAt=now;holdFired=false;sound.Click(true);sound.Hap(RicoSound.SpinPress);
             return;
         }
         if(Rolling||queued||villainOn||now-finished<.32f)return;
         if(free||auto)return;
         hud.Press(key,now);
         stake=Mathf.Clamp(stake+(key==RicoKey.Minus?-1:1),0,RicoRules.Stakes.Length-1);
-        sound.Bet();
+        sound.Bet();sound.Hap(RicoSound.Press);
     }
     public void KeyUp(float now){
         bool spin=hud.Held==1;
         hud.Release(now);
-        if(spin)sound.Click(false);
+        if(spin){sound.Click(false);sound.Hap(RicoSound.SpinRelease);}
         if(stopKey){stopKey=false;return;}
         if(!spin)return;
         holdAt=-10;
         if(holdFired){holdFired=false;return;}
-        Queue(now);
+        Queue(now,true);
     }
     // The SPIN outline: fraction drawn while held, full in auto, hidden (-1) otherwise.
     public float HoldLine(float now)=>auto?1:hud.Held==1&&holdAt>=0?Mathf.Clamp01((now-holdAt)/HoldTime):-1;
-    void Queue(float now){
-        if(!free&&coins<RicoRules.Stakes[stake]){auto=false;return;}
+    // A pressed spin starts the golden pulse 280 ms ahead of the reels; auto gets the late one.
+    void Queue(float now,bool press=false){
+        if(!free&&coins<RicoRules.Stakes[stake]){auto=false;sound.Hap(RicoSound.Error);return;}
         queued=true;queuedAt=now;
+        if(press){pulse.Fire(now,false);pulsed=true;}
     }
-    void StopAuto(){auto=false;autoAt=-10;sound.Click(true);}
+    void StopAuto(){auto=false;autoAt=-10;sound.Click(true);sound.Hap(RicoSound.SpinPress);}
 
     // Settles the round with the v9 economy, then spins to its grid. A clover free spin keeps its bet.
     void Round(float now){
@@ -133,6 +138,8 @@ public sealed class RicoGame : MonoBehaviour {
         var settled=economy.Round(RicoRules.Stakes[stake]);
         if(settled==null){auto=false;return;}
         receipt=settled;
+        if(!pulsed)pulse.Fire(now,true);
+        pulsed=false;
         // A defended attack lands on the villains first (defense.beforeGrid).
         Spin(settled.Defense?.Before??settled.Grid,now);
     }
@@ -143,7 +150,7 @@ public sealed class RicoGame : MonoBehaviour {
     public void Spin(int[] target,float now){
         if(Rolling)return;
         specials.Clear();
-        coins-=receipt==null?RicoRules.Stakes[stake]:(int)receipt.Cost;win=lines=lands=impacts=0;
+        coins-=receipt==null?RicoRules.Stakes[stake]:(int)receipt.Cost;win=lines=lands=impacts=0;teased=false;
         System.Array.Copy(target,next,9);
         // The anticipation is known from the first two columns: the third one waits for it.
         anticipate=RicoRules.Anticipates(next,out villain);antic=false;bigWin=false;
@@ -151,7 +158,6 @@ public sealed class RicoGame : MonoBehaviour {
         fast=turbo;started=now;Rolling=true;
         reels.Plan(fast,anticipate?(auto?RicoReels.Big:RicoReels.Soft):RicoReels.Quick);
         sound.Spin(reels.Tape);
-        reels.Lift(now);
         king.Play(RicoKing.Root,now);
     }
     void Pay(float now){
@@ -177,7 +183,7 @@ public sealed class RicoGame : MonoBehaviour {
         if(receipt!=null)System.Array.Copy(receipt.Grid,board,9);else next.CopyTo(board,0);
         int cost=RicoRules.Stakes[stake];
         win=RicoRules.Evaluate(board,cost,out lines);
-        bool special=false;var settled=receipt;
+        bool special=false;var settled=receipt;bool full=receipt!=null&&receipt.Res.Full;
         if(receipt!=null){
             // The specials play from the counts before this round; the receipt holds the ones after.
             specials.Begin(receipt,now,now+.25f+28*.046f,receipt.Shields-receipt.CedarAward,wheels);
@@ -190,7 +196,7 @@ public sealed class RicoGame : MonoBehaviour {
         coins+=win;counted=0;
         // The emotion shows only after the last reel: a big prize is twenty bets.
         bigWin=win>=cost*20;
-        if(win>0)sound.Win(bigWin);
+        if(win>0)sound.Win(bigWin,full?RicoSound.Jackpot:bigWin?RicoSound.WinBig:win>=cost*4?RicoSound.WinMid:RicoSound.Win1);
         king.Play(villainRound?RicoKing.Idle:bigWin?RicoKing.Cheer:win>0||special?RicoKing.Happy:RicoKing.Sad,now);
         // Auto waits for the specials: the wheel dance holds the next round 3.91 s (+1.35 s with a
         // shield line, +.2 s without a prize), and the shield flights hold it until they land.
@@ -215,13 +221,20 @@ public sealed class RicoGame : MonoBehaviour {
         var view=((RectTransform)transform.parent).rect;
         float viewW=view.width,viewH=view.height;
         // Holding SPIN starts auto; the queued press and the auto chain start the next round.
-        if(hud.Held==1&&holdAt>=0&&!holdFired&&now-holdAt>=HoldTime){holdFired=true;holdAt=-10;if(!auto){auto=true;Queue(now);}}
+        if(hud.Held==1&&holdAt>=0&&!holdFired&&now-holdAt>=HoldTime){holdFired=true;holdAt=-10;if(!auto){auto=true;sound.Hap(RicoSound.WinMid);Queue(now);}}
         if(queued&&now-queuedAt>=QueueTime){queued=false;Round(now);}
         if(auto&&autoAt>0&&now>=autoAt&&!Rolling){autoAt=-10;Round(now);}
         float elapsed=now-started,ms=elapsed*1000;
         // Reel events: contact (King nod, latch tone), rest (anticipation from the second to the third),
         // payout 65 ms after the last one rests.
-        while(Rolling&&impacts<3&&ms>=reels.ImpactAt(impacts)){king.ReelStop(impacts,now);impacts++;}
+        // A pulse per column contact, firmer on the last (none in auto or a free spin); the big
+        // suspense tease beats like a heart.
+        while(Rolling&&impacts<3&&ms>=reels.ImpactAt(impacts)){
+            king.ReelStop(impacts,now);
+            if(!auto&&!free)sound.Hap(impacts==2?RicoSound.LastStop:RicoSound.ReelStop);
+            impacts++;
+        }
+        if(Rolling&&!teased&&reels.Tape.Suspense==RicoReels.Big&&reels.Tape.TeaseAt>=0&&ms>=reels.Tape.TeaseAt){teased=true;sound.Hap(RicoSound.Tease);}
         while(Rolling&&lands<3&&ms>=reels.LandAt(lands)){lands++;antic=lands==2&&anticipate;}
         if(Rolling&&lands==3&&ms>=reels.LandAt(2)+65)Pay(now);
         if(defending){
@@ -241,7 +254,7 @@ public sealed class RicoGame : MonoBehaviour {
             if(bell>0)sound.Count(bell);
         }
         bool showWin=win>0&&age<2.4f;
-        // Web prize state: lines, halos, beat and the lifted velvet last until winCalm (250 + 1620 ms).
+        // Web prize state: lines, halos and beat last until winCalm (250 + 1620 ms).
         bool prize=!Rolling&&win>0&&age<PrizeTime;
         if((king.Mood==RicoKing.Happy||king.Mood==RicoKing.Cheer)&&!Rolling&&age>=PrizeTime)king.Play(RicoKing.Idle,now);
         // Reel camera: roll until the second reel rests, prize push while the prize shows.
@@ -254,6 +267,7 @@ public sealed class RicoGame : MonoBehaviour {
         hidden=specials.Hidden(now);
         reels.Paint(now,elapsed,age,prize,viewW,camera,level);
         hud.PaintKeys(now);
+        pulse.Paint(now);
         winFx.Paint(now,age,dt);
         specials.Paint(now);
         dice.Paint(now,viewW,viewH);

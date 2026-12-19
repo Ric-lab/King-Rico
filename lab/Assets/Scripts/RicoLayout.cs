@@ -13,6 +13,8 @@ public static class RicoLayout {
     // Keys: SPIN at (SpinX, SpinY) scaled by SpinK; the bet keys are scaled by BetK.
     public const float SpinX=75.89f,SpinY=606.59f,SpinK=238.22f/277;
     public const float BetK=77.4f/90;
+    // The counter icon and count sit 7 px higher than the web so they are centred in the medallion face.
+    public const float CounterLift=7;
     // The sky canvases are 453 x 260 stage units shown at 0.86 from (0.21, 7.73).
     public const float Sk=389.58f/453,Sx=.21f,Sy=7.73f;
     public static Vector4 SkyClip=>new Vector4(Sx,Sy,Sx+453*Sk,Sy+260*Sk);

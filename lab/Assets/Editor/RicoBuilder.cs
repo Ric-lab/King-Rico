@@ -94,6 +94,12 @@ public static class RicoBuilder {
         Stroke("villain_bar",64,16,0,3,Hex("ed3041"),Hex("ffb3a5",.48f),1.5f,0);
         // .park-dice-table:after: box-shadow inset 0 0 120px #0c0416 (.46), 9-sliced (Assets/Editor/RicoTextures).
         Inset("inset_shadow",180,60,Hex("0c0416",.46f));
+        // spinFx bitmaps (Fortune Circus): canvas radial gradients reach half the side, not the corner.
+        Radial("pulse_wave",256,new[]{0f,.24f,.34f,.43f,.52f,.64f,.80f,.94f,1f},new[]{Rgba(255,252,216,0),Rgba(255,248,196,0),Rgba(255,255,240,.92f),
+            Rgba(255,212,64,.55f),Rgba(255,255,240,1),Rgba(255,204,48,1),Rgba(255,164,20,.58f),Rgba(255,164,20,0),Rgba(255,164,20,0)},.5f);
+        Radial("pulse_comet",64,new[]{0f,.32f,.58f,.86f},new[]{Rgba(255,255,255,1),Hex("fff8c4"),Rgba(255,204,54,.95f),Rgba(255,168,24,0)},.5f);
+        Astroid("pulse_star",48);
+        FrameGlow("pulse_halo");
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -206,11 +212,11 @@ public static class RicoBuilder {
     }
     // radial-gradient(circle, ...) in a square box: the gradient ray reaches the farthest corner
     // (half the diagonal); colors mix premultiplied, as browsers do.
-    static void Radial(string name,int size,float[] at,Color[] col){
+    static void Radial(string name,int size,float[] at,Color[] col,float reach=.70710678f){
         string path=Art+"Shapes/"+name+".png";
         if(File.Exists(path))return;
         var t=new Texture2D(size,size,TextureFormat.RGBA32,false);
-        var px=new Color[size*size];float c=size/2f,ray=size*.70710678f;
+        var px=new Color[size*size];float c=size/2f,ray=size*reach;
         for(int y=0;y<size;y++)for(int x=0;x<size;x++){
             float d=Mathf.Sqrt((x+.5f-c)*(x+.5f-c)+(y+.5f-c)*(y+.5f-c))/ray;
             int k=0;while(k<at.Length-1&&d>at[k+1])k++;
@@ -262,6 +268,55 @@ public static class RicoBuilder {
         int N=border*2+1;var t=new Texture2D(N,N,TextureFormat.RGBA32,false);var px=new Color[N*N];
         float Lit(int i){float d=Mathf.Min(i,N-1-i)+.5f;return d>=border?1:Phi(d/sigma);}
         for(int y=0;y<N;y++)for(int x=0;x<N;x++)px[y*N+x]=new Color(color.r,color.g,color.b,color.a*(1-Lit(x)*Lit(y)));
+        t.SetPixels(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    static Color Rgba(int r,int g,int b,float a)=>new Color(r/255f,g/255f,b/255f,a);
+    // spinFx star: four quadratic curves through the center, sqrt|x| + sqrt|y| <= 1 (white, tinted
+    // by the image), supersampled 4 x 4.
+    static void Astroid(string name,int size){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        var t=new Texture2D(size,size,TextureFormat.RGBA32,false);var px=new Color[size*size];
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            int n=0;
+            for(int sy=0;sy<4;sy++)for(int sx=0;sx<4;sx++){
+                float u=(x+(sx+.5f)/4)/size*2-1,v=(y+(sy+.5f)/4)/size*2-1;
+                if(Mathf.Sqrt(Mathf.Abs(u))+Mathf.Sqrt(Mathf.Abs(v))<=1)n++;
+            }
+            px[y*size+x]=new Color(1,1,1,n/16f);
+        }
+        t.SetPixels(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // spinFx frame halo: a rounded rectangle (r 6) stroked three times with canvas shadows, 11 px
+    // #ffaa14 (blur 26), 7 px #ffcf40 (blur 14) and 2.5 px #fffce1 (blur 5), in stage units (x Sk).
+    // 9-sliced at 2 texture px per design px: 74 design px corners (the PAD of 34 units outside the
+    // line, the glow inside), RicoTextures sets the 148 px border.
+    static void FrameGlow(string name){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        const int Bp=148;const float K=.5f,B=Bp*K;int N=Bp*2+1;
+        float pad=RicoPulse.HaloPad,r=6*Sk,half=B-pad;
+        var layers=new[]{(w:11*Sk,s:13*Sk,c:Hex("ffaa14")),(w:7*Sk,s:7*Sk,c:Hex("ffcf40")),(w:2.5f*Sk,s:2.5f*Sk,c:Hex("fffce1"))};
+        var t=new Texture2D(N,N,TextureFormat.RGBA32,false);var px=new Color[N*N];
+        for(int y=0;y<N;y++)for(int x=0;x<N;x++){
+            // The texture is a 2B square whose line runs `pad` inside its edges (the center pixel stretches).
+            float qx=Mathf.Abs((x+.5f)*K-(B+K/2))-(half-r),qy=Mathf.Abs((y+.5f)*K-(B+K/2))-(half-r);
+            float sd=new Vector2(Mathf.Max(qx,0),Mathf.Max(qy,0)).magnitude+Mathf.Min(Mathf.Max(qx,qy),0)-r,d=Mathf.Abs(sd);
+            float pr=0,pg=0,pb=0,pa=0;
+            foreach(var l in layers){
+                float sh=Phi((l.w/2-d)/l.s)-Phi((-l.w/2-d)/l.s);
+                pr=l.c.r*sh+pr*(1-sh);pg=l.c.g*sh+pg*(1-sh);pb=l.c.b*sh+pb*(1-sh);pa=sh+pa*(1-sh);
+                float st=Mathf.Clamp01((l.w/2-d)/K+.5f);
+                pr=l.c.r*st+pr*(1-st);pg=l.c.g*st+pg*(1-st);pb=l.c.b*st+pb*(1-st);pa=st+pa*(1-st);
+            }
+            px[y*N+x]=pa>0?new Color(pr/pa,pg/pa,pb/pa,pa):new Color(1,.67f,.08f,0);
+        }
         t.SetPixels(px);t.Apply();
         File.WriteAllBytes(path,t.EncodeToPNG());
         Object.DestroyImmediate(t);
@@ -447,11 +502,12 @@ public static class RicoBuilder {
         var king=BuildTop(hud);
         var reels=BuildReels();
         BuildKeys(hud,game);
+        var pulse=BuildPulse(reels);
         var fx=BuildWinFx();
         var specials=BuildSpecials();
         var dice=BuildDice();
         var menu=BuildMenu();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Apply();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Apply();
         var wood=new AudioClip[9];
         for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
         new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
@@ -553,9 +609,6 @@ public static class RicoBuilder {
             lines[i]=Img(lg,"Payline "+i,Need(key),lx,ly,ls.width,ls.height,i<3?0:i==3?44.05f:i==4?-44.05f:90);
             lines[i].enabled=false;
         }
-        var veil=Group(g,"Velvet",-1000,ReelTop,2390,wh,true);
-        var velvets=new Image[3];
-        for(int col=0;col<3;col++)velvets[col]=Img(veil,"Velvet "+col,Need("velvet"),-4.05f+col*ColPitch+132.69f/2,ReelTop+383.84f*1.5f,132.69f,383.84f*3);
         // Third reel anticipation: glow (Rico/UIAntic) and ten signs, clipped to the third reel shell.
         var antic=Group(g,"Anticipation",263.38f,ReelTop,128.62f,383.84f,true);
         var glow=Img(antic,"Glow",null,263.38f+128.62f/2,ReelTop+383.84f/2,128.62f,383.84f);glow.material=LoadMat(AnticMat);
@@ -573,7 +626,7 @@ public static class RicoBuilder {
         new Wire(reels).Set("paper",paper).Set("barTop",barTop).Set("barBot",barBot).Set("barTopSpot",bt).Set("barBotSpot",bb)
             .Set("haloA",ha).Set("haloB",hb).Set("symA",a).Set("symB",b)
             .Set("sharp",sharp).Set("soft",soft).Set("softer",softer).Set("symbolSpots",symSpots)
-            .Set("haloFrames",halos).Set("haloSize",new Vector2(fx.width,fx.height)).Set("paylines",lines).Set("velvets",velvets)
+            .Set("haloFrames",halos).Set("haloSize",new Vector2(fx.width,fx.height)).Set("paylines",lines)
             .Set("dim",LoadMat(DimMat)).Set("antic",antic).Set("anticGlow",glow).Set("signs",signs)
             .Set("goldStar",Need("star_gold")).Set("amberStar",Need("star_amber")).Set("redCross",Need("cross_red")).Apply();
         return reels;
@@ -616,9 +669,10 @@ public static class RicoBuilder {
         for(int d=0;d<2;d++){
             float left=d==0?16.55f:315f,cx=left+58.48f/2;var cg=Group(g,d==0?"Shields":"Wheels");
             Img(cg,"Medallion",Need("counter"),left+cnt.x+cnt.width/2,737.74f+cnt.y+cnt.height/2,cnt.width,cnt.height);
-            Img(cg,"Icon",Need(d==0?"t5":"wheel"),cx,743.8f+10.32f,20.64f,20.64f);
-            shadows[d]=Text(cg,"Emboss","0/5",cx,764.4f+6.9f+.86f,16*.86f,Color.white,60,24);
-            counts[d]=Text(cg,"Count","0/5",cx,764.4f+6.9f,16*.86f,Hex("521c28"),60,24);
+            // Icon and count centred on the white face (its centre is 752.3; the web sits them 7 px low).
+            Img(cg,"Icon",Need(d==0?"t5":"wheel"),cx,743.8f-CounterLift+10.32f,20.64f,20.64f);
+            shadows[d]=Text(cg,"Emboss","0/5",cx,764.4f-CounterLift+6.9f+.86f,16*.86f,Color.white,60,24);
+            counts[d]=Text(cg,"Count","0/5",cx,764.4f-CounterLift+6.9f,16*.86f,Hex("521c28"),60,24);
         }
         // Touch areas of the web hit boxes (the gear is a 26 px circle; its square box is close enough).
         var touch=Group(g,"Touch");
@@ -656,6 +710,19 @@ public static class RicoBuilder {
             .Set("warns",warns).Set("warnLine",bar).Set("impact",impact).Set("filter",LoadMat(DimMat)).Set("popGlow",Need("glow_pop"))
             .Set("marks",Pool(g,"Villain Ring",3,Need("villain_ring"))).Set("markLine",Pool(g,"Villain Line",Need("villain_bar"))).Apply();
         return sp;
+    }
+
+    // spinFx: the wave, comets and sparks over the keys; the frame halo in the reels group (it follows
+    // the reel camera), above the gold bars.
+    static RicoPulse BuildPulse(RicoReels reels){
+        var g=Group(stage,"Pulse");var pulse=g.gameObject.AddComponent<RicoPulse>();
+        var halo=Pool(reels.transform,"Pulse Halo",Need("pulse_halo"));
+        halo.type=Image.Type.Sliced;halo.pixelsPerUnitMultiplier=2;halo.fillCenter=true;
+        var wave=Pool(g,"Wave",Need("pulse_wave"));
+        var a=Pool(g,"Comet",Need("pulse_comet"));var b=Pool(g,"Comet",Need("pulse_comet"));
+        var sparks=Pool(g,"Spark",8,Need("pulse_star"));
+        new Wire(pulse).Set("wave",wave).Set("halo",halo).Set("cometA",a).Set("cometB",b).Set("sparks",sparks).Apply();
+        return pulse;
     }
 
     // villain-dice.js over everything: the felt table (a 3D scene rendered into a texture), its vignette,

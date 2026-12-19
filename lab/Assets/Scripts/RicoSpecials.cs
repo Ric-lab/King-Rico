@@ -25,7 +25,7 @@ public sealed class RicoSpecials : RicoPart {
     // flyTickets: 520 ms per shield, then the 420 ms glow on the counter.
     const float DanceAt=.25f,Spin=2.3f,FlyAt=2.25f,Fly=.52f,Cleanup=.36f,WheelAudio=3.21f,Clover=1.2f,Pop=.42f,Bump=.23f;
     // Counter icons (park-key-count img) in design pixels: shields left, wheels right.
-    static readonly Vector2[] Counter={new Vector2(16.55f+29.24f,754.12f),new Vector2(315f+29.24f,754.12f)};
+    static readonly Vector2[] Counter={new Vector2(16.55f+29.24f,754.12f-RicoLayout.CounterLift),new Vector2(315f+29.24f,754.12f-RicoLayout.CounterLift)};
 
     float paid=-100,last=-100;
     int[] trio;

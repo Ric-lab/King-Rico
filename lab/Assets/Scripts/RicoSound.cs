@@ -97,10 +97,13 @@ public sealed class RicoSound : MonoBehaviour {
     // click(): every key press and release; a touch that stops auto plays the press only.
     public void Click(bool press){One(press?down[Pick(4)]:up[Pick(4)]);}
     public void Bet()=>One(bet);
-    public void Win(bool big){One(big?winBig:winSmall);if(big)One(coins[Pick(3)]);}
+    // sfxWin, sfxCoins and the prize pulse: jackpot (full grid), winBig, winMid (four bets) or win.
+    public void Win(bool big,int[] pulse){One(big?winBig:winSmall);if(big)One(coins[Pick(3)]);Hap(pulse);}
     public void Count(int step)=>One(rolls[step%6]);
-    public void Dance()=>One(dance);
-    public void Land()=>One(land);
+    // sfxDance: the wheel trio, with the peachLand pulse now and danceLand 890 ms later.
+    public void Dance(){One(dance);Hap(PeachLand);danceAt=Time.unscaledTime+.89f;}
+    // A wheel or shield reaching its counter (_peachLand, tickets:arrived): basketIn.
+    public void Land(){One(land);Hap(BasketIn);}
     public void Clover()=>One(clover);
     public void Warn()=>One(warn);
     public void Ward()=>One(ward);
@@ -132,23 +135,41 @@ public sealed class RicoSound : MonoBehaviour {
     public int MusicLevel=>musicLevel;
     public int EffectLevel=>effectLevel;
     public int VibrationLevel=>vibrationLevel;
-    // sfxClick() of a menu key: the bet pluck and the 22 ms tap, heard while the game is paused.
-    public void Tap(){if(ui&&bet)ui.PlayOneShot(bet);Buzz(22);}
-    // navigator.vibrate pattern (ms), scaled by the vibration level as vib() does.
-    public void Buzz(params int[] pattern){
+    // sfxClick() of a menu key: the bet pluck and the tap pulse (the gear presses), heard while the game is paused.
+    public void Tap(int[] pulse=null){if(ui&&bet)ui.PlayOneShot(bet);Hap(pulse??Touch);}
+
+    // ---- haptics: the web HAPTIC table (Fortune Circus hap()); a pulse length stands for intensity ----
+    public static readonly int[] Touch={22},SpinPress={40},SpinRelease={16},Press={35},Preview={35},
+        Win1={45},PeachLand={28},DanceLand={32},BasketIn={38},Lock={25};
+    public static readonly int[] ReelStop={34,18,16},LastStop={48,22,28},Tease={25,70,25,70,35},WinMid={45,60,45},
+        WinBig={70,70,70,70,130},Jackpot={90,50,90,50,90,50,220},Feature={70,70,70,70,130},Impact={55,40,35},Error={40,80,40};
+    float hapAt=-10,danceAt=-1;
+    // hap(name): single pulses closer than 35 ms to the last one are dropped; the touch pulses also
+    // tick on iPhone (the switch toggle), where navigator.vibrate is absent.
+    public void Hap(int[] pulse){
+        if(vibrationLevel==0)return;
+        bool single=pulse.Length==1;
+        float now=Time.unscaledTime;
+        if(single&&now-hapAt<.035f)return;
+        hapAt=now;
+        Vibrate(pulse,pulse==Touch||pulse==Press||pulse==SpinPress||pulse==SpinRelease||pulse==Preview);
+    }
+    // navigator.vibrate pattern (ms), scaled by the vibration level as vib() does (fc.buzz: no throttle).
+    public void Buzz(params int[] pattern)=>Vibrate(pattern,false);
+    void Vibrate(int[] pattern,bool touch){
         if(vibrationLevel==0||pattern.Length==0)return;
         float k=vibrationLevel==1?.5f:1;
         var ms=new string[pattern.Length];
         for(int i=0;i<pattern.Length;i++)ms[i]=(i%2==0?Mathf.Max(15,Mathf.RoundToInt(pattern[i]*k)):Mathf.RoundToInt(pattern[i]*(k<1?1.4f:1))).ToString();
         LastBuzz=string.Join(",",ms);
 #if UNITY_WEBGL && !UNITY_EDITOR
-        RicoVibrate(LastBuzz);
+        RicoVibrate(LastBuzz,touch?1:0);
 #endif
     }
     public string LastBuzz{get;private set;}
 #if UNITY_WEBGL && !UNITY_EDITOR
     [System.Runtime.InteropServices.DllImport("__Internal")]
-    static extern void RicoVibrate(string pattern);
+    static extern void RicoVibrate(string pattern,int touch);
 #endif
 
     static int Key(bool fast,int suspense)=>(fast?3:0)+suspense;
@@ -193,6 +214,7 @@ public sealed class RicoSound : MonoBehaviour {
         rolling=on;musicTau=(on?.14f:.65f)/3;
     }
     void Update(){
+        if(danceAt>0&&Time.unscaledTime>=danceAt){danceAt=-1;Hap(DanceLand);}
         if(!loop)return;
         float target=MusicLevels[musicLevel]*(ducked?DuckLevel:rolling?RollingDip:1);
         musicVolume+=(target-musicVolume)*(1-Mathf.Exp(-Time.unscaledDeltaTime/musicTau));
