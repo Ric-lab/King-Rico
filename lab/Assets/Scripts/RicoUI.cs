@@ -4,13 +4,15 @@ using UnityEngine.UI;
 // Places UI elements in design pixels of the 390 x 844 stage (x right, y down from its top-left).
 // Every element anchors at its parent's top-left corner with a centered pivot; every container
 // (stage, masks, groups) anchors and pivots at its top-left, so its origin in stage space is the
-// sum of its anchored positions. The canvas scaler maps the stage onto the screen.
+// sum of its anchored positions. A container may move its pivot (the reel camera scales around it):
+// its top-left is then its pivot position minus the pivot offset. The canvas scaler maps the
+// stage onto the screen.
 public static class RicoUI {
     // Top-left corner of a container in stage design pixels.
     public static Vector2 Origin(Transform container){
         Vector2 o=Vector2.zero;
         for(var t=container as RectTransform;t!=null&&t.GetComponent<RicoGame>()==null;t=t.parent as RectTransform)
-            o+=new Vector2(t.anchoredPosition.x,-t.anchoredPosition.y);
+            o+=new Vector2(t.anchoredPosition.x-t.pivot.x*t.sizeDelta.x,-t.anchoredPosition.y-(1-t.pivot.y)*t.sizeDelta.y);
         return o;
     }
     // Centers rt at (x, y) with size (w, h), turned clockwise by `turn` degrees, optionally mirrored.

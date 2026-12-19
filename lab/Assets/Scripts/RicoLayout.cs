@@ -26,6 +26,22 @@ public static class RicoLayout {
     }
     // Brazilian money format of a value in cents: 5.050 or 5,23.
     public static string Money(int number,bool cents)=>(number/100m).ToString(cents?"#,0.00":"#,0.##",System.Globalization.CultureInfo.InvariantCulture).Replace(',','_').Replace('.',',').Replace('_','.');
+    // CSS cubic-bezier(x1, y1, x2, y2) timing function at progress t.
+    public static float Bezier(float x1,float y1,float x2,float y2,float t){
+        t=Mathf.Clamp01(t);if(t==0||t==1)return t;
+        float u=t;
+        for(int i=0;i<8;i++){
+            float x=Cubic(x1,x2,u)-t,dx=3*(1-u)*(1-u)*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);
+            if(Mathf.Abs(x)<1e-5f)break;
+            if(Mathf.Abs(dx)<1e-6f)break;
+            u=Mathf.Clamp01(u-x/dx);
+        }
+        // Bisection when Newton stalls on a flat part of the curve.
+        if(Mathf.Abs(Cubic(x1,x2,u)-t)>1e-4f){float lo=0,hi=1;for(int i=0;i<30;i++){u=(lo+hi)/2;if(Cubic(x1,x2,u)<t)lo=u;else hi=u;}}
+        return Cubic(y1,y2,u);
+    }
+    static float Cubic(float a,float b,float u)=>3*(1-u)*(1-u)*u*a+3*(1-u)*u*u*b+u*u*u;
+    public static float EaseInOut(float t)=>Bezier(.42f,0,.58f,1,t);
     public static float Smooth(float t){t=Mathf.Clamp01(t);return t*t*(3-2*t);}
     public static Vector2 Rot(Vector2 v,float a){float c=Mathf.Cos(a),s=Mathf.Sin(a);return new Vector2(v.x*c-v.y*s,v.x*s+v.y*c);}
 

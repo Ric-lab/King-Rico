@@ -3,13 +3,12 @@ using UnityEngine;
 using UnityEngine.UI;
 using static RicoLayout;
 
-// King Rico and the HUD row above the reels; SPIN, the bet keys and the counters below them.
+// The HUD row above the reels (wallet, gear, Park, reward, x2); SPIN with its hold line, the bet
+// keys and the counters below them.
 // Keys press in and out like the CSS transitions of the web preview; touches arrive through
 // RicoKey (EventSystem) and RicoGame.
 public sealed class RicoHud : RicoPart {
-    [Header("King and HUD row")]
-    [SerializeField] Image king;
-    [SerializeField] Sprite master,look,blink,wink,happy,sad;
+    [Header("HUD row")]
     [SerializeField] Image wallet;
     [SerializeField] TMP_Text walletText;
     [SerializeField] Rect walletSpot;
@@ -22,8 +21,10 @@ public sealed class RicoHud : RicoPart {
     [SerializeField] Rect spinFaceSpot,spinWashSpot,sideWashSpot,rimSpot,luckFillSpot;
     [SerializeField] Sprite[] labels,lits;
     [SerializeField] Rect[] labelSpots,litSpots;
+    [SerializeField] RicoStroke holdLine;
     [Header("Bet keys and counters")]
     [SerializeField] Image[] betEdges=new Image[2],betFaces=new Image[2];
+    [SerializeField] CanvasGroup[] betKeys=new CanvasGroup[2];
     [SerializeField] Rect[] betFaceSpots=new Rect[2];
     [SerializeField] TMP_Text[] counts=new TMP_Text[2],countShadows=new TMP_Text[2];
 
@@ -75,14 +76,6 @@ public sealed class RicoHud : RicoPart {
     static void At(Image img,Rect spot,float dy){RicoUI.Place(img,spot.x+spot.width/2,spot.y+spot.height/2+dy,spot.width,spot.height);}
 
     public void PaintTop(float now,float age,bool showWin){
-        // King Rico: breathing 3.4 s loop from the top edge, mood poses, jump on wins.
-        float cycle=now%10.2f;
-        king.sprite=game.Rolling?look:age<1.3f?(game.win>0?happy:sad):cycle<.14f?wink:cycle%3.4f<.13f?blink:master;
-        float breathe=.5f-.5f*Mathf.Cos(now*2*Mathf.PI/3.4f);
-        float jump=showWin&&age<.55f?Mathf.Sin(age/.55f*Mathf.PI)*14:0;
-        float kw=203.48f*(1+.0087f*breathe),kh=204.34f*(1+.013f*breathe);
-        RicoUI.Place(king,193.71f,44.76f-2.15f*breathe-jump+kh/2,kw,kh);
-
         // Wallet grows with its value (min 130 CSS px); gear, Park and reward buttons are fixed.
         string value=Money(game.coins,false);
         if(value!=shownWallet){
@@ -122,6 +115,10 @@ public sealed class RicoHud : RicoPart {
             lit.color=new Color(1,1,1,rolling?.6f:1);
         }
         At(spinFace,spinFaceSpot,face);
+        // Hold line on the cap: fills its outline in 650 ms while SPIN is held, stays full in auto.
+        float hold=game.HoldLine(now);
+        holdLine.Fraction=hold;
+        if(hold>0)RicoUI.Place(holdLine.rectTransform,SpinX+277*SpinK/2,SpinY-6*SpinK+face+107*SpinK/2,277*SpinK,107*SpinK);
         label.sprite=labels[stake];At(label,labelSpots[stake],face);
         label.color=new Color(1,1,1,rolling?.6f:1);
         // Rim flash when a spin starts: full for 48 ms, gone at 100 ms.
@@ -136,7 +133,9 @@ public sealed class RicoHud : RicoPart {
             float push=Pushed(s==0?2:3,now,.045f,.13f);
             RicoUI.ClipTop(betEdges[s],631.1f+88*BetK*push);
             At(betFaces[s],betFaceSpots[s],12*BetK*push);
+            // Free spins dim the caps; auto dims the whole key (.park-bet-step opacity .45).
             betFaces[s].color=new Color(1,1,1,game.free?.45f:1);
+            betKeys[s].alpha=game.auto?.45f:1;
         }
         // Shield and wheel counts.
         int key=game.shields*8+game.wheels;

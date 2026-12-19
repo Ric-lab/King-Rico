@@ -7,6 +7,21 @@ public static class RicoRules {
     public static readonly int[] Tape={0,10,2,8,12,6,0,11,5,13,14};
     // Cells of each payline in the 3 x 3 grid (index = row * 3 + column).
     public static readonly int[,] Paths={{0,1,2},{3,4,5},{6,7,8},{0,4,8},{2,4,6},{0,3,6},{1,4,7},{2,5,8}};
+    // First two cells of the five long lines (rows and diagonals): the pairs read when the second reel rests.
+    static readonly int[,] Pairs={{0,1},{3,4},{6,7},{0,4},{6,4}};
+    const int Wild=9,Wheel=11;
+
+    // Third reel anticipation (docs/skills/rolos-slot.md): a pair of equal symbols, or the legacy wild
+    // with any symbol, except the wheel. Red crosses when an equal pair is Tony 12, Tucker 13 or Ray 14.
+    public static bool Anticipates(int[] grid,out bool villain){
+        bool any=false;villain=false;
+        for(int i=0;i<5;i++){
+            int a=grid[Pairs[i,0]],b=grid[Pairs[i,1]];
+            if(a!=Wheel&&b!=Wheel&&(a==b||a==Wild||b==Wild))any=true;
+            if(a>=12&&a<=14&&a==b)villain=true;
+        }
+        return any;
+    }
     static readonly int[] Rates={7,0,5,0,0,0,10,0,15,0,3,0,0,0,0};
 
     // Base win in cents for `cost`; `mask` marks the cells of every matched line.

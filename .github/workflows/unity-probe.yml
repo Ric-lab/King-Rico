@@ -34,7 +34,7 @@ jobs:
       - name: Return frames
         if: always()
         run: |
-          for pose in idle rolling win win2 loss cameo tucker; do
+          for pose in idle rolling antic win win2 loss villain hold auto cameo tucker; do
             test -s output/$pose.jpg
             echo "FRAME $pose $(base64 -w0 output/$pose.jpg)"
           done

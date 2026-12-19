@@ -5,13 +5,16 @@ using UnityEditor.SceneManagement;
 using UnityEditor.Build.Reporting;
 using System.IO;
 
-// Batch check of the committed scene: v9 economy, then seven frames rendered through the canvas
-// at 390 x 844 (idle, rolling, win, win2, loss, cameo, tucker), then the WebGL player if RICO_WEB=1.
+// Batch check of the committed scene: v9 economy, then frames rendered through the canvas at
+// 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
+// spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop), then the
+// WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
         V9.Verify();
         // Fixed seed: sky visitors, cameo timing and coin spray repeat on every run.
         Random.InitState(20261218);
+        RicoGame.SeedLooks(20261218);
         // The committed scene is tested as shipped and reopened unchanged at the end.
         EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);
         var game=Object.FindAnyObjectByType<RicoGame>();
@@ -36,22 +39,62 @@ public static class RicoProbe {
             Debug.Log("RICO_SHOT "+name+" view="+((RectTransform)game.transform.parent).rect.size);
         }
         Capture("idle",1);
+        // A prize with anticipation: the pair (3,4) holds the third reel (soft suspense) under gold stars.
         game.Spin(new[]{0,10,6,2,2,2,6,8,10},2);
         Capture("rolling",2.37f);
-        game.Frame(4.5f);
-        Capture("win",4.85f);
-        Capture("win2",5.15f);
-        if(game.Credits!=505000||game.Rolling)throw new System.Exception("invalid win");
-        game.KeyDown(RicoKey.Plus,5.2f);
-        game.KeyUp(5.25f);
-        game.Spin(new[]{0,2,6,8,10,0,2,6,8},6);
-        Capture("loss",9);
-        if(game.Credits!=502500||game.Rolling)throw new System.Exception("invalid loss");
+        float settle=(game.LandTime(1)+game.LandTime(2))/2;
+        for(float t=2.4f;t<settle;t+=.05f)game.Frame(t);
+        Capture("antic",settle);
+        if(!game.Antic||game.Villain)throw new System.Exception("no gold anticipation");
+        float pay=game.PayTime;
+        for(float t=settle;t<pay+.01f;t+=.05f)game.Frame(t);
+        game.Frame(pay+.01f);
+        if(game.Antic)throw new System.Exception("anticipation after the third reel");
+        Capture("win",pay+.43f);
+        Capture("win2",pay+.73f);
+        if(game.Credits!=505000||game.Rolling||game.KingMood!=RicoKing.Happy)throw new System.Exception("invalid win");
+        float clock=pay+2.2f;
+        game.Frame(clock);
+        if(game.KingMood!=RicoKing.Idle)throw new System.Exception("King not back to idle");
+        game.KeyDown(RicoKey.Plus,clock);
+        game.KeyUp(clock+.05f);
+        clock+=.8f;
+        // A loss without anticipation.
+        game.Spin(new[]{0,2,6,8,10,0,2,6,8},clock);
+        Capture("loss",clock+3);
+        if(game.Credits!=502500||game.Rolling||game.KingMood!=RicoKing.Sad)throw new System.Exception("invalid loss");
+        clock+=3.5f;
+        // Two Tonys on the top line: red crosses on the third reel.
+        game.Spin(new[]{12,12,0,2,5,6,8,10,2},clock);
+        float hold=(game.LandTime(1)+game.LandTime(2))/2;
+        for(float t=clock;t<hold;t+=.05f)game.Frame(t);
+        Capture("villain",hold);
+        if(!game.Antic||!game.Villain)throw new System.Exception("no villain anticipation");
+        clock=game.PayTime+1;
+        for(float t=hold;t<clock;t+=.05f)game.Frame(t);
+        // Holding SPIN: the outline fills; at 650 ms auto starts and spins on its own.
+        game.Frame(clock);
+        game.KeyDown(RicoKey.Spin,clock);
+        for(float t=clock;t<clock+.4f;t+=.05f)game.Frame(t);
+        Capture("hold",clock+.4f);
+        for(float t=clock+.4f;t<clock+.75f;t+=.05f)game.Frame(t);
+        game.KeyUp(clock+.75f);
+        if(!game.Auto)throw new System.Exception("hold did not start auto");
+        for(float t=clock+.75f;t<clock+1.6f;t+=.05f)game.Frame(t);
+        Capture("auto",clock+1.6f);
+        if(!game.Rolling)throw new System.Exception("auto did not spin");
+        // A touch stops auto; the running spin ends normally.
+        game.KeyDown(RicoKey.Spin,clock+1.7f);
+        game.KeyUp(clock+1.75f);
+        if(game.Auto)throw new System.Exception("touch did not stop auto");
+        clock+=1.75f;
+        for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
+        clock+=3;game.Frame(clock);
+        if(game.Rolling||game.Auto)throw new System.Exception("auto kept spinning");
         // Forest cameos: run the clock until Tony is out, then until Tucker is perched.
-        float clock=9;
-        while(!(game.Cameo=="tony"&&game.CameoAge>1.6f)&&clock<80){clock+=.05f;game.Frame(clock);}
+        while(!(game.Cameo=="tony"&&game.CameoAge>1.6f)&&clock<160){clock+=.05f;game.Frame(clock);}
         Capture("cameo",clock+.05f);
-        while(!(game.Cameo=="tucker"&&game.CameoAge>2.4f)&&clock<260){clock+=.05f;game.Frame(clock);}
+        while(!(game.Cameo=="tucker"&&game.CameoAge>2.4f)&&clock<340){clock+=.05f;game.Frame(clock);}
         Capture("tucker",clock+.05f);
         if(game.Cameo!="tucker")throw new System.Exception("no cameo");
         cam.targetTexture=null;
