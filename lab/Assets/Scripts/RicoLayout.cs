@@ -46,6 +46,6 @@ public static class RicoLayout {
     public static Vector2 Rot(Vector2 v,float a){float c=Mathf.Cos(a),s=Mathf.Sin(a);return new Vector2(v.x*c-v.y*s,v.x*s+v.y*c);}
 
     // A CSS plate drawn by Plate.shader: gradient, gold edge, lip, shine and shade.
-    public struct Look{public Color top,mid,bot,edge,lip;public float stop,radius,border,lipH,shine,shade,mode,radial;}
+    public struct Look{public Color top,mid,bot,edge,lip;public float stop,radius,border,lipH,shine,shade,mode,radial,ring;public Vector4 ellipse;}
     public static readonly Look PillLook=new Look{top=new Color(.29f,.063f,.455f,.96f),mid=new Color(.2f,.04f,.33f,.97f),bot=new Color(.125f,.024f,.22f,.98f),stop=.5f,edge=Hex("ffe074"),lip=Hex("7a3e06"),radius=99,border=2,lipH=4,shine=.48f,shade=.62f};
 }

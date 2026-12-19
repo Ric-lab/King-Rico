@@ -8,6 +8,7 @@ Properties {
  _Top("Top",Color)=(1,1,1,1) _Mid("Mid",Color)=(1,1,1,1) _Bot("Bottom",Color)=(1,1,1,1) _MidStop("Mid stop",Float)=.5
  _Edge("Border color",Color)=(1,.8,.2,1) _LipColor("Lip color",Color)=(.6,.35,.05,1) _Shine("Inner top light",Float)=.8
  _Shade("Drop shadow",Float)=.4 _Mode("Mode",Float)=0 _Radial("Radial",Float)=0
+ _Ring("Border as a ring only",Float)=0 _Ellipse("Radial 2: center and radii px",Vector)=(0,0,1,1)
 }
 SubShader { Tags {"Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True"} ZWrite Off Cull Off Lighting Off ZTest [unity_GUIZTestMode] Blend SrcAlpha OneMinusSrcAlpha
 Pass {
@@ -15,8 +16,8 @@ CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag
 #include "UnityCG.cginc"
-float4 _Size,_Top,_Mid,_Bot,_Edge,_LipColor;
-float _Radius,_Border,_Lip,_MidStop,_Shine,_Shade,_Mode,_Radial;
+float4 _Size,_Top,_Mid,_Bot,_Edge,_LipColor,_Ellipse;
+float _Radius,_Border,_Lip,_MidStop,_Shine,_Shade,_Mode,_Radial,_Ring;
 struct appdata_t {float4 vertex:POSITION; float4 color:COLOR; float2 texcoord:TEXCOORD0;};
 struct v2f {float4 pos:SV_POSITION; float2 p:TEXCOORD0; float alpha:TEXCOORD1;};
 // The quad is 24 px larger than the plate on each side, room for lip and shadow.
@@ -47,9 +48,11 @@ float4 frag(v2f i):SV_Target{
  float lip=shape(p-float2(0,_Lip),half);
  col=over(col,float4(_LipColor.rgb,_LipColor.a*(1-smoothstep(-aa,aa,lip))));
  float d=shape(p,half);
- col=over(col,float4(_Edge.rgb,_Edge.a*(1-smoothstep(-aa,aa,d))));
  float face=d+_Border;
- float t=_Radial>0?length((p-float2(0,-half.y*.4))/(half*float2(1.2,1.8))):(p.y+half.y)/(2*half.y);
+ // _Ring 1: the border is only the band outside the face (a translucent face shows no gold under it).
+ col=over(col,float4(_Edge.rgb,_Edge.a*(1-smoothstep(-aa,aa,d))*(_Ring>0?smoothstep(-aa,aa,face):1)));
+ // _Radial 2: CSS radial-gradient(rx ry at cx cy), in px from the plate center (y down).
+ float t=_Radial>1?length((p-_Ellipse.xy)/_Ellipse.zw):_Radial>0?length((p-float2(0,-half.y*.4))/(half*float2(1.2,1.8))):(p.y+half.y)/(2*half.y);
  float3 g=t<_MidStop?lerp(_Top.rgb,_Mid.rgb,saturate(t/_MidStop)):lerp(_Mid.rgb,_Bot.rgb,saturate((t-_MidStop)/(1-_MidStop)));
  float ga=t<_MidStop?lerp(_Top.a,_Mid.a,saturate(t/_MidStop)):lerp(_Mid.a,_Bot.a,saturate((t-_MidStop)/(1-_MidStop)));
  float inner=1-smoothstep(-aa,aa,face);
