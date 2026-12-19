@@ -1,0 +1,131 @@
+using System.Collections;
+using UnityEngine;
+
+// The slot's sound: the Fortune Circus effects and music, synthesized by RicoSynth into AudioClips.
+// The fixed effects (keys, bet, prizes, coins, count) render once, one per frame, right after start.
+// A spin plays one track built from the reel plan (whirr, ratchet, latches, tease, anticipation), so every
+// event lands on its exact sample. The plan depends only on turbo and the third reel's suspense, so the six
+// tracks render ahead (two takes of each plain spin, whose noise bursts differ) and a spin starts a clip. The music loop renders a few bars per frame and fades in
+// when done; it dips while the reels roll (circus-music.js setRolling).
+[DisallowMultipleComponent]
+public sealed class RicoSound : MonoBehaviour {
+    public const int Rate=32000,MusicRate=22050;
+    // circus-music.js: level 50% (.12 of the bus), x.52 while rolling; setTargetAtTime with ramp/3:
+    // .6 s to start, .14 s into a spin, .65 s back.
+    const float MusicLevel=.12f,RollingDip=.52f;
+    // The web's random key pitch (.96 to 1.04), in four steps.
+    static readonly double[] Pitches={.96,.9867,1.0133,1.04};
+
+    RicoSynth synth;
+    RicoSynth Synth=>synth??=new RicoSynth(Rate,20261219);
+    AudioSource effects,spin,music;
+    readonly AudioClip[] down=new AudioClip[4],up=new AudioClip[4],coins=new AudioClip[3],rolls=new AudioClip[6];
+    readonly AudioClip[][] tracks={new AudioClip[2],new AudioClip[1],new AudioClip[1],new AudioClip[2],new AudioClip[1],new AudioClip[1]};
+    AudioClip bet,winSmall,winBig,loop;
+    float musicVolume,musicTau=.2f;bool rolling;
+
+    public bool EffectsReady=>coins[2]!=null;
+    public bool MusicReady=>loop!=null;
+
+    void Awake(){
+        effects=Source(false);spin=Source(false);music=Source(true);
+        StartCoroutine(Prepare());
+    }
+    AudioSource Source(bool loops){
+        var s=gameObject.AddComponent<AudioSource>();
+        s.playOnAwake=false;s.loop=loops;s.spatialBlend=0;s.volume=loops?0:1;
+        return s;
+    }
+
+    IEnumerator Prepare(){
+        yield return null;
+        for(int i=0;i<4;i++){int k=i;down[i]=Effect("Press",.2,s=>s.Click(true,Pitches[k]));up[i]=Effect("Release",.2,s=>s.Click(false,Pitches[k]));}
+        yield return null;
+        // Plain spins first (normal, then turbo), then the suspense ones.
+        foreach(var (fast,suspense) in new[]{(false,RicoTape.Quick),(true,RicoTape.Quick),(false,RicoTape.Soft),(false,RicoTape.Big),(true,RicoTape.Soft),(true,RicoTape.Big)}){
+            var takes=tracks[Key(fast,suspense)];
+            for(int i=0;i<takes.Length;i++){if(!takes[i])takes[i]=Render(fast,suspense);yield return null;}
+        }
+        bet=Effect("Bet",.3,s=>s.Bet());
+        winSmall=Effect("Win",.7,s=>s.Win(false));
+        yield return null;
+        winBig=Effect("Big Win",1.4,s=>s.Win(true));
+        for(int i=0;i<6;i++){int k=i;rolls[i]=Effect("Count",.25,s=>s.Roll(k));}
+        yield return null;
+        for(int i=0;i<3;i++){coins[i]=Effect("Coins",1.1,s=>s.Coins());yield return null;}
+        // The 60 s music loop, two bars a frame.
+        var m=new RicoSynth(MusicRate,20261218);m.BeginMusic();
+        for(int b=0;b<RicoSynth.Bars;b++){m.MusicBar(b);if(b%2==1)yield return null;}
+        m.MusicBus();
+        yield return null;
+        loop=Clip("Circus Music",m.Buf,MusicRate);
+        music.clip=loop;music.volume=musicVolume=0;musicTau=.2f;music.Play();
+    }
+    AudioClip Effect(string name,double seconds,System.Action<RicoSynth> voice){
+        var s=Synth;s.Begin(seconds);voice(s);s.Master();
+        return Clip(name,s.Buf,Rate);
+    }
+    static AudioClip Clip(string name,float[] data,int rate){
+        var clip=AudioClip.Create(name,data.Length,1,rate,false);
+        clip.SetData(data,0);
+        return clip;
+    }
+
+    void One(AudioClip clip){if(clip)effects.PlayOneShot(clip);}
+    // Its own draw, so the sound never moves the scene's random stream (sky visitors, coin spray).
+    readonly System.Random variety=new System.Random(20261219);
+    int Pick(int n)=>variety.Next(n);
+    // click(): every key press and release; a touch that stops auto plays the press only.
+    public void Click(bool press){One(press?down[Pick(4)]:up[Pick(4)]);}
+    public void Bet()=>One(bet);
+    public void Win(bool big){One(big?winBig:winSmall);if(big)One(coins[Pick(3)]);}
+    public void Count(int step)=>One(rolls[step%6]);
+
+    static int Key(bool fast,int suspense)=>(fast?3:0)+suspense;
+    AudioClip Render(bool fast,int suspense){
+        var tape=new RicoTape();tape.Plan(fast,suspense);
+        return Clip("Spin",Track(tape,suspense!=RicoTape.Quick),Rate);
+    }
+    // The whole spin, from the press to the last latch, as one track (rendered now if not ready yet).
+    public void Spin(RicoTape tape){
+        if(!effects)return;
+        var takes=tracks[Key(tape.Fast,tape.Suspense)];
+        int take=Pick(takes.Length);
+        if(!takes[take])takes[take]=Render(tape.Fast,tape.Suspense);
+        spin.Stop();spin.clip=takes[take];spin.Play();
+    }
+    // startWhirr at 0, a latch at each impact (reelLatch), the tape ratchet, stopWhirr when the last column
+    // rests; the third column's tease (a low pluck, or the anticipation run in auto) and the anticipation
+    // run 40 ms after the second column rests.
+    public float[] Track(RicoTape tape,bool anticipate){
+        var s=Synth;
+        double stop=tape.LandAt(2)/1000.0,anticAt=tape.LandAt(1)/1000.0+.04,tease=tape.TeaseAt/1000.0;
+        bool big=tape.Suspense==RicoTape.Big;
+        double end=stop+.25;
+        if(tease>=0)end=System.Math.Max(end,tease+(big?RicoSynth.AnticLength:.35));
+        if(anticipate)end=System.Math.Max(end,anticAt+RicoSynth.AnticLength);
+        s.Begin(end);
+        var latches=new double[3];
+        for(int c=0;c<3;c++)latches[c]=tape.ImpactAt(c)/1000.0;
+        var teeth=new System.Collections.Generic.List<double>();
+        foreach(var t in tape.Teeth)teeth.Add(t/1000.0);
+        s.Whirr(latches,stop,teeth,tape.Odd);
+        for(int c=0;c<3;c++)s.Latch(c,latches[c]);
+        if(tease>=0){if(big)s.Antic(tease);else s.Pluck(RicoSynth.ColumnNote(2)*.75,.03,.3,tease);}
+        if(anticipate)s.Antic(anticAt);
+        s.Master();
+        return s.Buf;
+    }
+
+    // True from the spin until the last column rests.
+    public void Rolling(bool on){
+        if(on==rolling)return;
+        rolling=on;musicTau=(on?.14f:.65f)/3;
+    }
+    void Update(){
+        if(!loop)return;
+        float target=MusicLevel*(rolling?RollingDip:1);
+        musicVolume+=(target-musicVolume)*(1-Mathf.Exp(-Time.unscaledDeltaTime/musicTau));
+        music.volume=musicVolume;
+    }
+}
