@@ -15,6 +15,8 @@ public sealed class RicoSpecials : RicoPart {
     [SerializeField] Sprite wheelGlow,cloverGlow,wheel,shield,popGlow;
     [SerializeField] Image[] warns=new Image[3];
     [SerializeField] Image warnLine,impact;
+    [SerializeField] Image[] marks=new Image[3];
+    [SerializeField] Image markLine;
     [SerializeField] Material filter;
     Material bright;
 
@@ -53,6 +55,26 @@ public sealed class RicoSpecials : RicoPart {
     // The villain cell shows the replacement from the impact on.
     public bool Struck(float now)=>defense!=null&&now-defendAt>=DefenseImpact;
 
+    // ---- tony.js / tucker.js / ray.js lines(): the villain line in red over the reels ----
+    // A polyline through the three symbol boxes and an ellipse (.45 w x .43 h) on each, 3 px #e82839 with a
+    // 3 px #ffb3a5 glow (.park-tony-lines), until the villain scene ends.
+    readonly List<int> marked=new List<int>();int markSym;
+    public void Mark(IList<int> cells,int symbol){marked.Clear();marked.AddRange(cells);markSym=symbol;}
+    public void Unmark()=>marked.Clear();
+    void PaintMarks(){
+        bool on=marked.Count==3;
+        for(int i=0;i<marks.Length;i++)RicoUI.Show(marks[i],on);
+        RicoUI.Show(markLine,on);
+        if(!on)return;
+        var sp=game.Reels.Spot(markSym);
+        for(int i=0;i<3;i++){
+            var c=Design(Sym(marked[i],markSym));
+            RicoUI.Place(marks[i],c.x,c.y,sp.width*.9f*64/45,sp.height*.86f*64/45);
+        }
+        Vector2 a=Design(Sym(marked[0],markSym)),b=Design(Sym(marked[2],markSym)),d=b-a,mid=(a+b)/2;
+        RicoUI.Place(markLine,mid.x,mid.y,d.magnitude,32,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
+    }
+
     public bool Busy(float now)=>now<Until;
 
     // Settled round, the payout time and when the count-up of the prize ends (a prize keeps the
@@ -75,7 +97,7 @@ public sealed class RicoSpecials : RicoPart {
         Until=end>0?now+end:-100;
     }
     bool active;
-    public void Clear(){defense=null;active=false;paid=-100;trio=null;clover.Clear();flights.Clear();Until=-100;}
+    public void Clear(){marked.Clear();defense=null;active=false;paid=-100;trio=null;clover.Clear();flights.Clear();Until=-100;}
 
     // Counts shown on the medallions: 0 shields, 1 wheels.
     public int Shown(int d,float now){
@@ -274,6 +296,7 @@ public sealed class RicoSpecials : RicoPart {
             if(before<start+Fly&&t>=start+Fly)game.Sound.Land();
         }
         PaintDefense(now);
+        PaintMarks();
         for(int i=glowsUsed;i<glows.Length;i++)RicoUI.Show(glows[i],false);
         for(int i=copiesUsed;i<copies.Length;i++)RicoUI.Show(copies[i],false);
         for(int i=starsUsed;i<stars.Length;i++)RicoUI.Show(stars[i],false);

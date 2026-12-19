@@ -13,6 +13,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     [SerializeField] RicoKing king;
     [SerializeField] RicoSpecials specials;
+    [SerializeField] RicoDice dice;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -45,7 +46,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -62,9 +63,14 @@ public sealed class RicoGame : MonoBehaviour {
     public float ImpactTime(int col)=>started+reels.ImpactAt(col)/1000;
     // The sound track of the current spin, rendered again (the probe checks it).
     public float[] SpinTrack()=>sound.Track(reels.Tape,anticipate);
-    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending);
+    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn);
     // A shield is stopping the attack: the payout waits (defense.js).
     internal bool defending;
+    // Tony, Tucker or Ray took the line: the red line, then the die (tony.js / tucker.js / ray.js).
+    internal bool villainOn;float villainAt;
+    public RicoDice Dice=>dice;
+    public bool VillainScene=>villainOn;
+    public int Lines=>lines;
     public int Credits=>coins;
     public string Cameo=>sky.Cameo;
     public float CameoAge=>sky.CameoAge;
@@ -78,7 +84,7 @@ public sealed class RicoGame : MonoBehaviour {
         sound=GetComponent<RicoSound>();
         var random=new System.Random(economySeed??System.Guid.NewGuid().GetHashCode());
         economy=new RicoEconomy(coins,random.NextDouble);
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);specials.Clear();
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
@@ -92,7 +98,7 @@ public sealed class RicoGame : MonoBehaviour {
             hud.Press(1,now);holdAt=now;holdFired=false;sound.Click(true);
             return;
         }
-        if(Rolling||queued||now-finished<.32f)return;
+        if(Rolling||queued||villainOn||now-finished<.32f)return;
         if(key==RicoKey.Speed){turbo=!turbo;sound.Click(true);return;}
         if(free||auto)return;
         hud.Press(key,now);
@@ -151,6 +157,18 @@ public sealed class RicoGame : MonoBehaviour {
             return;
         }
         defending=false;
+        // A villain line stops auto, surprises the King and draws the line in red; the die decides what
+        // he takes, then the round pays (the King rests: never sad after a villain).
+        if(receipt!=null&&receipt.Villain>=0&&receipt.Defense==null&&!villainOn){
+            Rolling=false;villainOn=true;villainAt=now;finished=now;auto=false;autoAt=-10;
+            System.Array.Copy(receipt.Grid,board,9);win=lines=0;
+            king.Play(RicoKing.Surprise,now);
+            sound.Villain(receipt.Villain==RicoEconomy.Tucker?1:receipt.Villain==RicoEconomy.Ray?2:0);
+            specials.Mark(receipt.Res.Cells,receipt.Villain);
+            if(receipt.Dice!=null)dice.Begin(receipt,now);
+            return;
+        }
+        bool villainRound=villainOn;villainOn=false;
         Rolling=false;finished=now;
         if(receipt!=null)System.Array.Copy(receipt.Grid,board,9);else next.CopyTo(board,0);
         int cost=RicoRules.Stakes[stake];
@@ -163,11 +181,13 @@ public sealed class RicoGame : MonoBehaviour {
             cost=(int)receipt.Stake;
             win=(int)receipt.Net;shields=receipt.Shields;wheels=receipt.Peaches;free=receipt.CloverFreeBet>0;meter=receipt.Spins;receipt=null;
         }
+        // The villain line is drawn in red only, never as a prize line.
+        if(villainRound)lines=0;
         coins+=win;counted=0;
         // The emotion shows only after the last reel: a big prize is twenty bets.
         bigWin=win>=cost*20;
         if(win>0)sound.Win(bigWin);
-        king.Play(bigWin?RicoKing.Cheer:win>0||special?RicoKing.Happy:RicoKing.Sad,now);
+        king.Play(villainRound?RicoKing.Idle:bigWin?RicoKing.Cheer:win>0||special?RicoKing.Happy:RicoKing.Sad,now);
         // Auto waits for the specials: the wheel dance holds the next round 3.91 s (+1.35 s with a
         // shield line, +.2 s without a prize), and the shield flights hold it until they land.
         if(auto){
@@ -204,6 +224,10 @@ public sealed class RicoGame : MonoBehaviour {
             if(specials.Struck(now))board[receipt.Defense.Cell]=receipt.Defense.Replacement;
             if(!specials.Defending(now))Pay(now);
         }
+        // Without a die (nothing to take) the result follows the line after 300 ms (250 for Tucker and Ray).
+        if(villainOn&&now>=(dice.Active?dice.DoneAt:villainAt+(receipt.Villain==RicoEconomy.Tony?.3f:.25f))){
+            dice.End();specials.Unmark();Pay(now);
+        }
         sound.Rolling(Rolling&&lands<3);
         float age=now-finished;
         // countUp: a count bell on each odd step of the 28 (46 ms apart, from 250 ms after the stop).
@@ -228,5 +252,6 @@ public sealed class RicoGame : MonoBehaviour {
         hud.PaintKeys(now);
         winFx.Paint(now,age,dt);
         specials.Paint(now);
+        dice.Paint(now,viewW,viewH);
     }
 }

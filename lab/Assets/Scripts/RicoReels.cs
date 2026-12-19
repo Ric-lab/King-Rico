@@ -172,7 +172,7 @@ public sealed class RicoReels : RicoPart {
             if(on)paylines[i].color=new Color(1,1,1,la);
         }
         // Light mask: idle reels sit under lilac velvet; touch, spin and prizes sweep it off upward in 0.2 s.
-        bool lifted=rolling||prize||game.Queued||game.HudHeld==1||game.defending||game.Specials.Busy(now);
+        bool lifted=rolling||prize||game.Queued||game.HudHeld==1||game.defending||game.villainOn||game.Specials.Busy(now);
         if(!lifted)lightOn=-10;else if(lightOn<0)lightOn=now;
         float light=lifted?1-Mathf.Pow(1-Mathf.Clamp01((now-lightOn)/.2f),3):0;
         for(int col=0;col<3;col++){

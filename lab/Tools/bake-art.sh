@@ -20,6 +20,10 @@ pack plane assets/circus/bonus-plane.webp 256
 pack ufo assets/circus/sky-ufo-v1.webp 256
 pack rocket assets/circus/sky-rocket-v1.webp 256
 pack shrub assets/circus/cameo-shrub.webp 256
+# Villain portraits (villain-dice.js zoom and the felt emblem).
+pack tony_head assets/tony/head.webp 768
+pack tucker_head assets/tucker/head.webp 768
+pack ray_head assets/ray/head-v1.webp 768
 convert assets/symbols/shield-defense-rainbow-gold-v1.webp -trim +repage -resize 96x96 "$out/t5.png"
 # Python tools: fontTools for the font, Pillow/NumPy/CairoSVG for lab/Tools/bake.py.
 deps="fonttools brotli pillow numpy cairosvg"
@@ -34,3 +38,5 @@ font.flavor=None;font.save(sys.argv[1])
 PY
 # Interface art (keys, reels, HUD) from the repository SVG/webp and the preview CSS.
 python3 lab/Tools/bake.py "$out"
+# Villain dice: die faces, felt and the wooden contact sounds.
+python3 lab/Tools/bake_dice.py lab/Assets

@@ -9,7 +9,7 @@ using System.IO;
 // engine), then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
 // spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
-// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), then the
+// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), then the
 // WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
@@ -169,6 +169,41 @@ public static class RicoProbe {
             for(float t=stop+1.75f;t<clock;t+=.05f)game.Frame(t);
             game.Frame(clock);
             if(game.Specials.Defending(clock)||game.KingMood!=RicoKing.Sad)throw new System.Exception("defense did not pay");
+        }
+        // Tony takes the middle row: the red line, the table under his portrait, the throw (JOGAR DADO),
+        // the receipt's face up (3 x 2.500 taken), the number, then the round pays and the King rests.
+        {
+            int s2=game.Specials.Shown(0,clock),p2=game.Specials.Shown(1,clock);
+            var grid=new[]{10,2,0,12,12,12,2,0,6};
+            var res=new RicoEconomy.Result();res.Cells.AddRange(new[]{3,4,5});res.Lines.Add(1);
+            var r=new RicoEconomy.Receipt{Grid=grid,Res=res,Stake=2500,Cost=2500,Villain=RicoEconomy.Tony,Stolen=7500,Net=-7500,
+                Hits=new long[]{2500,2500,2500},Shields=s2,Peaches=p2,Spins=0,
+                Dice=new RicoEconomy.Die{Value=3,Index=3,Faces=new[]{0,1,2,3,4,5}}};
+            clock+=.5f;game.Frame(clock);
+            int coins=game.Credits;
+            game.Settle(r,clock);
+            for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
+            float stop=clock;
+            if(!game.VillainScene||!game.Dice.Active||game.KingMood!=RicoKing.Surprise||game.Auto)throw new System.Exception("villain did not start");
+            for(float t=stop;t<stop+.3f;t+=.05f)game.Frame(t);
+            Capture("line",stop+.3f);
+            for(float t=stop+.3f;t<stop+1.45f;t+=.05f)game.Frame(t);
+            Capture("dice",stop+1.45f);
+            if(!game.Dice.Ready(stop+1.45f))throw new System.Exception("die not ready");
+            float thrown=stop+1.5f;game.Frame(thrown);game.Dice.Launch(0,-150,240,thrown);
+            for(float t=thrown;t<thrown+.4f;t+=1/60f)game.Frame(t);
+            Capture("roll",thrown+.4f);
+            float t2=thrown+.4f;
+            while(!game.Dice.Landed&&t2<thrown+6){t2+=1/60f;game.Frame(t2);}
+            if(!game.Dice.Landed||game.Dice.Face!=3)throw new System.Exception("die landed on "+game.Dice.Face);
+            Debug.Log("RICO_DICE landed after "+(t2-thrown).ToString("0.00")+" s on face "+game.Dice.Face);
+            for(float t=t2;t<t2+.5f;t+=.05f)game.Frame(t);
+            Capture("rolled",t2+.5f);
+            clock=game.Dice.DoneAt+.05f;
+            for(float t=t2+.5f;t<clock;t+=.05f)game.Frame(t);
+            game.Frame(clock);
+            if(game.VillainScene||game.Dice.Active||game.Credits!=coins-2500-7500||game.KingMood!=RicoKing.Idle||game.Lines!=0)
+                throw new System.Exception("villain did not pay: "+(game.Credits-coins)+" mood "+game.KingMood);
         }
         // Forest cameos: run the clock until Tony is out, then until Tucker is perched.
         while(!(game.Cameo=="tony"&&game.CameoAge>1.6f)&&clock<160){clock+=.05f;game.Frame(clock);}
