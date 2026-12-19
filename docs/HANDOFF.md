@@ -5,9 +5,9 @@
 **King Rico Unity** (ou **Unity**) é a nova versão feita no Unity, na branch `lab/unity-preflight-01`. Mesmo aberta no navegador, ela continua sendo King Rico Unity.
 
 WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, tarefas, links e entregas. Se “WebGL” vier sem contexto, confirme a versão antes de editar.
-## King Rico Web · promoção V-25
+## King Rico Web · promoção V-26
 
-Feito em 19/12. A versão oficial usa a mesma slot v9, efeitos e enquadramento de PC da prévia V-24. No celular a entrada abre o jogo diretamente. Login e saldo são do Firebase. Os seletores e o saldo fictício ficam no Pages. A Factory usa a conta Google, recibos para compras e salvamento por lote, ao ocultar a página e ao fechar a máquina. Parque permanece bloqueado.
+Feito em 19/12. A validação de giros antigos do Tony reutiliza os índices das linhas para respeitar o limite do Firestore. A versão oficial usa a mesma slot v9, efeitos e enquadramento de PC da prévia V-24. No celular a entrada abre o jogo diretamente. Login e saldo são do Firebase. Os seletores e o saldo fictício ficam no Pages. A Factory usa a conta Google, recibos para compras e salvamento por lote, ao ocultar a página e ao fechar a máquina. Parque permanece bloqueado.
 
 Próximo passo. Conferir os dois workflows antes de considerar a promoção publicada. O ferro é progresso de jogo com limite de produção por turno, calculado no cliente. Antes de habilitar trocas por moedas, será preciso validar também o tempo e a origem de cada barra.
 

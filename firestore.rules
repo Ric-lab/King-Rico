@@ -217,14 +217,14 @@ service cloud.firestore {
         && (bird || stolen*2500<=budget);
     }
     function legacyVillainGrid(g,cells,symbol,ver) {
-      let base=[0,1,2,3,4,ver>=5?9:5,6,7,8];
-      return g.size()==9 && g[cells[0]]==symbol && g[cells[1]]==symbol && g[cells[2]]==symbol
-        && g.removeAll([symbol])==base.removeAll([base[cells[0]],base[cells[1]],base[cells[2]]]);
+      let base=[0,1,2,3,4,ver>=5?9:5,6,7,8]; let i=cells[0];let j=cells[1];let k=cells[2];
+      return g.size()==9 && g[i]==symbol && g[j]==symbol && g[k]==symbol
+        && g.removeAll([symbol])==base.removeAll([base[i],base[j],base[k]]);
     }
     function villainGrid(x,symbol) {
-      let g=x.grid; let r=x.res; let cells=r.cells; let ver=x.get('slotVersion',1);
-      return r.lines.size()==1 && r.lines[0] in [0,1,2,3,4,5,6,7]
-        && cells==[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][r.lines[0]]
+      let g=x.grid; let r=x.res; let cells=r.cells; let ver=x.slotVersion; let line=r.lines[0];
+      return r.lines.size()==1 && line in [0,1,2,3,4,5,6,7]
+        && cells==[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][line]
         && (ver>=6?
           g==[0 in cells?symbol:10,1 in cells?symbol:2,2 in cells?symbol:0,
             3 in cells?symbol:6,4 in cells?symbol:8,5 in cells?symbol:(ver>=7?10:7),
@@ -238,7 +238,7 @@ service cloud.firestore {
     }
     function tonyResult(p,old,o) {
       let x=o.result.outcome; let t=x.tony; let amount=t.stolenUnits;
-      let b=parkBefore(request.auth.uid); let version=x.get('slotVersion',1);
+      let b=parkBefore(request.auth.uid); let version=x.slotVersion;
       let bank='peachBank' in old?old.peachBank:{'count':old.peaches,'units':old.peaches*o.betUnits};
       let third=int(amount / 3); let hits=[third,third,amount-2*third];
       return version in [4,5] && x.parkVersion==1 && o.winUnits==0
@@ -287,7 +287,7 @@ service cloud.firestore {
         && result.game == o.game && (version>=6?result.bet == [1,2.5,5,10,25,50,100,250,500,1000,2500,5000,10000][p.settings.slotBetIdx]:result.bet == o.betUnits / 100.0)
         && result.balanceBefore == old.balanceUnits / 100.0
         && result.balanceDebited == (old.balanceUnits - o.betUnits) / 100.0
-        && result.outcome.winUnits == o.winUnits
+        && x.winUnits == o.winUnits
         && (version>=6 || (t==null && !resource ? !x.get('grid',[]).hasAny([12,13,14]) : o.game=='circus'))
         && (t!=null ? !resource : !x.keys().hasAll(['tucker','ray']))
         && (version!=5 || !x.grid.hasAny([5]) && (x.feature==null || x.feature.sym!=5 && !x.feature.grid.hasAny([5])))
@@ -1230,7 +1230,7 @@ service cloud.firestore {
         && p.revision == old.revision + 1
         && (p.diff(old).affectedKeys().hasOnly(['settings','analyticsConsent','revision','updatedAt'])
             && settings(p.settings) && p.analyticsConsent is bool
-          || (p.lastOperationId is string && p.lastOperationId.matches('^forge-[a-f0-9-]{36}$')
+          || (p.lastOperationId.matches('^forge-[a-f0-9-]{36}$')
              ? forgePurchase(uid,p.lastOperationId,p,old) : financial(uid,p,old)));
     }
     match /players/{uid} {
