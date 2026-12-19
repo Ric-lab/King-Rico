@@ -110,6 +110,8 @@ public static class RicoBuilder {
         foreach(var k in new[]{"tony","tucker","ray"})HeadShadow(k+"_head_shadow",k+"_head");
         // The reward receipt coin's drop-shadow (0 8px 10px: sigma 5 px at 110 px) and the ad clock ring.
         HeadShadow("coin_shadow","coin",5*250/110f);
+        // The free spin shield's drop-shadow(0 0 9px #ffd85d): sigma 4.5 px at 56 px.
+        HeadShadow("shield_glow","s5",4.5f*250/56f);
         Annulus("ad_ring",400,82*400/180f,5*400/180f);
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
@@ -616,11 +618,12 @@ public static class RicoBuilder {
         var pulse=BuildPulse(reels);
         var fx=BuildWinFx();
         var specials=BuildSpecials();
+        var clover=BuildClover();
         var dice=BuildDice();
         var villain=BuildVillain();
         var reward=BuildReward();
         var menu=BuildMenu();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Apply();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Set("clover",clover).Apply();
         var wood=new AudioClip[9];
         for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
         new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
@@ -1121,6 +1124,15 @@ public static class RicoBuilder {
             .Set("shade",shade).Set("panel",panel).Set("coin",coin).Set("coinShadow",coinShadow).Set("ok",ok)
             .Set("heading",head).Set("amount",amount).Set("unit",unit).Set("okLabel",okLabel).Set("okShadow",okShadow)
             .Set("flying",flying).Apply();
+        return fx;
+    }
+
+    // The clover free spin's shield flying to SPIN (clover-free-spin.js): over the reels and keys.
+    static RicoClover BuildClover(){
+        var g=Group(stage,"Clover");var fx=g.gameObject.AddComponent<RicoClover>();
+        var glow=Pool(g,"Glow",Need("shield_glow"));
+        var shield=Pool(g,"Shield",Need("s5"));shield.preserveAspect=true;
+        new Wire(fx).Set("shield",shield).Set("glow",glow).Apply();
         return fx;
     }
 

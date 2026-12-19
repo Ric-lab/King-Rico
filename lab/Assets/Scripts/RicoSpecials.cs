@@ -192,6 +192,8 @@ public sealed class RicoSpecials : RicoPart {
         for(int i=1;i<at.Length;i++)if(p<=at[i])return Mathf.Lerp(v[i-1],v[i],(p-at[i-1])/(at[i]-at[i-1]));
         return v[v.Length-1];
     }
+    // Where the free spin's shield takes off: the shield resting in `cell`, or the shield counter (-1).
+    public Vector2 ShieldAt(int cell)=>cell<0?Counter[0]:Design(Sym(cell,RicoEconomy.Shield));
     static Vector2 Design(Vector2 stage)=>new Vector2(Sx+stage.x*Sk,Sy+stage.y*Sk);
     static Vector2 Stage(Vector2 design)=>new Vector2((design.x-Sx)/Sk,(design.y-Sy)/Sk);
     // Center of the symbol resting in cell c (the web measures the [data-sym] box), in stage units.
