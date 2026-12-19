@@ -31,6 +31,8 @@ sealed class RicoTextures : AssetPostprocessor {
         s.spriteBorder=new Vector4(edge,0,edge,0);
         // The dice table vignette (RicoBuilder.Inset): 180 px corners around a stretched center.
         if(assetPath.EndsWith("/inset_shadow.png"))s.spriteBorder=new Vector4(180,180,180,180);
+        // The spinFx frame halo (RicoBuilder.FrameGlow): 148 px corners, drawn at 2 px per design px.
+        if(assetPath.EndsWith("/pulse_halo.png"))s.spriteBorder=new Vector4(148,148,148,148);
         t.SetTextureSettings(s);
         string file=System.IO.Path.GetFileNameWithoutExtension(assetPath);
         // The villain portraits only show zoomed past the screen or at 30% on the dice felt.

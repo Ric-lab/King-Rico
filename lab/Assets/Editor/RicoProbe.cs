@@ -228,6 +228,15 @@ public static class RicoProbe {
         menu.Tap(RicoMenu.Close);
         if(menu.Open||Time.timeScale!=1||AudioListener.pause)throw new System.Exception("menu did not close");
         Debug.Log("RICO_MENU opened, paytable, closed; turbo "+game.Turbo);
+        // A pressed spin: the golden pulse (wave and sparks from the SPIN face, then the comets and the
+        // frame halo) and the pulses of the reel contacts.
+        clock+=1;game.Frame(clock);
+        game.KeyDown(RicoKey.Spin,clock);game.Frame(clock+.06f);game.KeyUp(clock+.06f);
+        if(!game.Pulse.Active(clock+.1f))throw new System.Exception("no golden pulse on the spin press");
+        Capture("pulse",clock+.2f);
+        Capture("pulse2",clock+.5f);
+        for(int i=0;i<200&&(game.Rolling||game.Queued);i++){clock+=.05f;game.Frame(clock);}
+        Debug.Log("RICO_HAPTIC last "+game.LastBuzz);
         cam.targetTexture=null;
         RenderTexture.active=null;
         EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);

@@ -96,7 +96,7 @@ public sealed class RicoMenu : RicoPart {
     // The gear: opens the menu and pauses the game (pauseGame), with the sfxClick tap.
     public void Show(){
         if(Open||PaysOpen)return;
-        menu.SetActive(true);Refresh();Pause(true);game.Sound.Tap();
+        menu.SetActive(true);Refresh();Pause(true);game.Sound.Tap(RicoSound.Press);
     }
     void Pause(bool on){
         Time.timeScale=on?0:1;
@@ -114,7 +114,7 @@ public sealed class RicoMenu : RicoPart {
         game.Sound.Levels(levels[0],levels[1],levels[2]);
         Refresh();
         // The new level is heard (effects) or felt (hap 'preview', 35 ms) at once.
-        if(row==2){if(level>0)game.Sound.Buzz(35);}
+        if(row==2){if(level>0)game.Sound.Hap(RicoSound.Preview);}
         else game.Sound.Tap();
     }
     void Refresh(){
