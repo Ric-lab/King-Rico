@@ -61,6 +61,14 @@ public static class RicoProbe {
         // Player settings (name, 390x844, no compression) live in ProjectSettings.asset.
         var report=BuildPipeline.BuildPlayer(new[]{RicoBuilder.ScenePath},"/output/Web",BuildTarget.WebGL,BuildOptions.None);
         Debug.Log("RICO_BUILD "+report.summary.result);
+        // The loader recognizes compressed files by their content (decompression fallback), not by the
+        // .unityweb suffix: drop it so lab/index.html and the Pages pipeline keep the file names.
+        foreach(var f in Directory.GetFiles("/output/Web/Build","*.unityweb"))File.Move(f,f.Substring(0,f.Length-".unityweb".Length));
+        foreach(var f in Directory.GetFiles("/output/Web/Build"))Debug.Log("RICO_SIZE file "+Path.GetFileName(f)+" "+new FileInfo(f).Length);
+        var assets=new System.Collections.Generic.List<PackedAssetInfo>();
+        foreach(var p in report.packedAssets)assets.AddRange(p.contents);
+        assets.Sort((a,b)=>b.packedSize.CompareTo(a.packedSize));
+        for(int i=0;i<Mathf.Min(15,assets.Count);i++)Debug.Log("RICO_SIZE asset "+assets[i].sourceAssetPath+" "+assets[i].packedSize);
         if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("build failed");
     }
 }
