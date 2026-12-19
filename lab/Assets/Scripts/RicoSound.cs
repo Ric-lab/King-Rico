@@ -12,7 +12,7 @@ public sealed class RicoSound : MonoBehaviour {
     public const int Rate=32000,MusicRate=22050;
     // circus-music.js: level 50% (.12 of the bus), x.52 while rolling; setTargetAtTime with ramp/3:
     // .6 s to start, .14 s into a spin, .65 s back.
-    const float MusicLevel=.12f,RollingDip=.52f;
+    const float MusicLevel=.12f,RollingDip=.52f,DuckLevel=.28f;
     // The web's random key pitch (.96 to 1.04), in four steps.
     static readonly double[] Pitches={.96,.9867,1.0133,1.04};
 
@@ -22,13 +22,18 @@ public sealed class RicoSound : MonoBehaviour {
     readonly AudioClip[] down=new AudioClip[4],up=new AudioClip[4],coins=new AudioClip[3],rolls=new AudioClip[6];
     readonly AudioClip[][] tracks={new AudioClip[2],new AudioClip[1],new AudioClip[1],new AudioClip[2],new AudioClip[1],new AudioClip[1]};
     AudioClip bet,winSmall,winBig,loop,dance,land,clover,warn,ward;
-    float musicVolume,musicTau=.2f;bool rolling;
+    readonly AudioClip[] villains=new AudioClip[3];
+    // The nine wooden contacts of assets/sfx/dice-wood.wav (Tools/bake_dice.py), played at their own pitch.
+    [SerializeField] AudioClip[] wood=new AudioClip[9];
+    readonly AudioSource[] knocks=new AudioSource[4];int knock,lastWood=-1;
+    float musicVolume,musicTau=.2f;bool rolling,ducked;
 
     public bool EffectsReady=>coins[2]!=null;
     public bool MusicReady=>loop!=null;
 
     void Awake(){
         effects=Source(false);spin=Source(false);music=Source(true);
+        for(int i=0;i<knocks.Length;i++)knocks[i]=Source(false);
         StartCoroutine(Prepare());
     }
     AudioSource Source(bool loops){
@@ -58,6 +63,8 @@ public sealed class RicoSound : MonoBehaviour {
         land=Effect("Counter",.5,s=>s.Land());clover=Effect("Shield Line",.9,s=>s.Clover());
         warn=Effect("Warning",.45,s=>s.Warn());ward=Effect("Shield Strike",.5,s=>s.Ward());
         yield return null;
+        for(int i=0;i<3;i++){int k=i;villains[i]=Effect("Villain",.75,s=>s.Villain(k));}
+        yield return null;
         // The 60 s music loop, two bars a frame.
         var m=new RicoSynth(MusicRate,20261218);m.BeginMusic();
         for(int b=0;b<RicoSynth.Bars;b++){m.MusicBar(b);if(b%2==1)yield return null;}
@@ -76,7 +83,7 @@ public sealed class RicoSound : MonoBehaviour {
         return clip;
     }
 
-    void One(AudioClip clip){if(clip)effects.PlayOneShot(clip);}
+    void One(AudioClip clip){if(clip&&effects)effects.PlayOneShot(clip);}
     // Its own draw, so the sound never moves the scene's random stream (sky visitors, coin spray).
     readonly System.Random variety=new System.Random(20261219);
     int Pick(int n)=>variety.Next(n);
@@ -90,6 +97,25 @@ public sealed class RicoSound : MonoBehaviour {
     public void Clover()=>One(clover);
     public void Warn()=>One(warn);
     public void Ward()=>One(ward);
+    // 0 Tony, 1 Tucker, 2 Ray.
+    public void Villain(int kind){if(!effects)return;if(!villains[kind])villains[kind]=Effect("Villain",.75,s=>s.Villain(kind));One(villains[kind]);}
+    // sfxDiceThrow and sfxDiceHit: a cut of the wooden bank at a rate and level (the .9 effects gain).
+    void Wood(int index,float level,float rate){
+        if(!effects||index<0||index>=wood.Length||!wood[index])return;
+        var s=knocks[knock=(knock+1)%knocks.Length];s.pitch=rate;s.volume=level*.9f;s.clip=wood[index];s.Play();
+    }
+    public void DiceThrow()=>Wood(8,.13f,1);
+    // Felt knocks are cuts 0-3, rail knocks 4-7, never the same twice in a row; louder with the speed.
+    public void DiceHit(float speed,bool wall){
+        int first=wall?4:0,index=first+Pick(4);
+        if(index==lastWood)index=first+(index-first+1)%4;
+        lastWood=index;
+        Wood(index,(wall?.53f:.42f)*Mathf.Pow(Mathf.Min(1,speed/8),.72f),.93f+(float)variety.NextDouble()*.11f);
+    }
+    // musicDuck: the music falls to .28 while the die is on the table (.22 s ramp in, .8 s out).
+    public void Duck(bool on){if(on==ducked)return;ducked=on;musicTau=(on?.22f:.8f)/3;}
+    // navigator.vibrate pattern (ms): the volume and vibration menu comes later.
+    public void Buzz(params int[] pattern){}
 
     static int Key(bool fast,int suspense)=>(fast?3:0)+suspense;
     AudioClip Render(bool fast,int suspense){
@@ -134,7 +160,7 @@ public sealed class RicoSound : MonoBehaviour {
     }
     void Update(){
         if(!loop)return;
-        float target=MusicLevel*(rolling?RollingDip:1);
+        float target=MusicLevel*(ducked?DuckLevel:rolling?RollingDip:1);
         musicVolume+=(target-musicVolume)*(1-Mathf.Exp(-Time.unscaledDeltaTime/musicTau));
         music.volume=musicVolume;
     }

@@ -25,6 +25,8 @@ public static class RicoBuilder {
     const string AnticMat="Assets/Materials/RicoAntic.mat",StrokeMat="Assets/Materials/RicoStroke.mat";
     // Every character the texts show (wallet, prize, counters, x2): the font atlas is static.
     const string Glyphs="0123456789.,+-/x";
+    // The words of the villain scenes (dado, resultado) and the rest of Portuguese, added to a second atlas.
+    const string Letters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúç…!?:%$ ";
 
     static Dictionary<string,Rect> spots;
     static TMP_FontAsset font;
@@ -77,6 +79,12 @@ public static class RicoBuilder {
         Stroke("red_ring",256,64,45,4,Hex("ff3c50"),Hex("ff2233",.53f),3,0);
         Stroke("red_bar",64,16,0,4,Hex("ff3c50"),Hex("ff2233",.53f),3,0);
         Stroke("gold_ring",256,82,47,4,Hex("fff5ac"),Hex("ffdc60"),11,9);
+        // tony.js lines(): ellipses (stroke 3 px #e82839, fill #ff354410) and the polyline (3 px #ed3041)
+        // under drop-shadow(0 0 3px #ffb3a5).
+        Stroke("villain_ring",256,64,45,3,Hex("e82839"),Hex("ffb3a5",.48f),1.5f,1.5f,Hex("ff3544",16/255f));
+        Stroke("villain_bar",64,16,0,3,Hex("ed3041"),Hex("ffb3a5",.48f),1.5f,0);
+        // .park-dice-table:after: box-shadow inset 0 0 120px #0c0416 (.46), 9-sliced (Assets/Editor/RicoTextures).
+        Inset("inset_shadow",180,60,Hex("0c0416",.46f));
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -93,6 +101,18 @@ public static class RicoBuilder {
             AssetDatabase.AddObjectToAsset(font.material,font);
             AssetDatabase.AddObjectToAsset(font.atlasTexture,font);
             if(!font.TryAddCharacters(Glyphs,out string missing))throw new System.Exception("Baloo lacks "+missing);
+            font.atlasPopulationMode=AtlasPopulationMode.Static;
+            EditorUtility.SetDirty(font);
+            AssetDatabase.SaveAssets();
+        }
+        // The letters go to further atlas textures, so the digits keep theirs exactly.
+        if(!font.HasCharacters(Letters,out _)){
+            font.atlasPopulationMode=AtlasPopulationMode.Dynamic;font.isMultiAtlasTexturesEnabled=true;
+            if(!font.TryAddCharacters(Letters,out string missing))throw new System.Exception("Baloo lacks "+missing);
+            for(int i=1;i<font.atlasTextures.Length;i++){
+                var tex=font.atlasTextures[i];
+                if(tex&&!AssetDatabase.Contains(tex)){tex.name="Baloo SDF Atlas "+i;AssetDatabase.AddObjectToAsset(tex,font);}
+            }
             font.atlasPopulationMode=AtlasPopulationMode.Static;
             EditorUtility.SetDirty(font);
             AssetDatabase.SaveAssets();
@@ -154,7 +174,7 @@ public static class RicoBuilder {
     }
     // A stroke of width w at radius r (a ring; r = 0 draws a horizontal bar) with a gaussian glow
     // (sigma out and in, in px), in a texture of `size` px spanning +-extent px.
-    static void Stroke(string name,int size,float extent,float r,float w,Color core,Color glow,float sigmaOut,float sigmaIn){
+    static void Stroke(string name,int size,float extent,float r,float w,Color core,Color glow,float sigmaOut,float sigmaIn,Color fill=default){
         string path=Art+"Shapes/"+name+".png";
         if(File.Exists(path))return;
         bool bar=r==0;
@@ -168,12 +188,36 @@ public static class RicoBuilder {
             float beyond=Mathf.Max(0,d-w/2),sg=inner?sigmaIn:sigmaOut;
             float ga=sg>0?glow.a*Mathf.Exp(-beyond*beyond/(2*sg*sg)):0;
             float alpha=a+ga*(1-a);
+            if(inner&&fill.a>0){
+                // The ring over the fill (premultiplied).
+                float cr=core.r*a+glow.r*ga*(1-a),cg=core.g*a+glow.g*ga*(1-a),cb=core.b*a+glow.b*ga*(1-a),fa=fill.a*(1-alpha);
+                float oa=alpha+fa;px[y*W+x]=new Color((cr+fill.r*fa)/oa,(cg+fill.g*fa)/oa,(cb+fill.b*fa)/oa,oa);continue;
+            }
             px[y*W+x]=alpha>0?new Color((core.r*a+glow.r*ga*(1-a))/alpha,(core.g*a+glow.g*ga*(1-a))/alpha,(core.b*a+glow.b*ga*(1-a))/alpha,alpha):new Color(glow.r,glow.g,glow.b,0);
         }
         t.SetPixels(px);t.Apply();
         File.WriteAllBytes(path,t.EncodeToPNG());
         Object.DestroyImmediate(t);
         AssetDatabase.ImportAsset(path);
+    }
+    // An inset box-shadow (blur b = 2 sigma, no offset) of a box larger than 2 x border: the corner
+    // `border` px square, mirrored to four, with a one-pixel center the 9-slice stretches.
+    static void Inset(string name,int border,float sigma,Color color){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        int N=border*2+1;var t=new Texture2D(N,N,TextureFormat.RGBA32,false);var px=new Color[N*N];
+        float Lit(int i){float d=Mathf.Min(i,N-1-i)+.5f;return d>=border?1:Phi(d/sigma);}
+        for(int y=0;y<N;y++)for(int x=0;x<N;x++)px[y*N+x]=new Color(color.r,color.g,color.b,color.a*(1-Lit(x)*Lit(y)));
+        t.SetPixels(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // The standard normal distribution (Abramowitz and Stegun 7.1.26).
+    static float Phi(float z){
+        float x=Mathf.Abs(z)/Mathf.Sqrt(2),t=1/(1+.3275911f*x);
+        float e=1-(((((1.061405429f*t-1.453152027f)*t)+1.421413741f)*t-.284496736f)*t+.254829592f)*t*Mathf.Exp(-x*x);
+        return .5f*(1+(z<0?-e:e));
     }
     // Fortune Circus starUrls: a 48 px canvas with a warm radial glow and an eight-point star, at 2x
     // with 4 x 4 supersampling.
@@ -351,7 +395,11 @@ public static class RicoBuilder {
         BuildKeys(hud,game);
         var fx=BuildWinFx();
         var specials=BuildSpecials();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Apply();
+        var dice=BuildDice();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Apply();
+        var wood=new AudioClip[9];
+        for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
+        new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
         if(!game.Wired)throw new System.Exception("Slot: RicoGame references not set");
         PrefabUtility.SaveAsPrefabAsset(root,SlotPath);
         Object.DestroyImmediate(root);
@@ -550,8 +598,55 @@ public static class RicoBuilder {
         new Wire(sp).Set("glows",glows).Set("copies",copies).Set("stars",stars).Set("pop",pop).Set("flyer",flyer)
             .Set("twinkles",tw).Set("wheelGlow",Need("glow_wheel")).Set("cloverGlow",Need("glow_clover"))
             .Set("wheel",Need("s11")).Set("shield",Need("s5"))
-            .Set("warns",warns).Set("warnLine",bar).Set("impact",impact).Set("filter",LoadMat(DimMat)).Set("popGlow",Need("glow_pop")).Apply();
+            .Set("warns",warns).Set("warnLine",bar).Set("impact",impact).Set("filter",LoadMat(DimMat)).Set("popGlow",Need("glow_pop"))
+            .Set("marks",Pool(g,"Villain Ring",3,Need("villain_ring"))).Set("markLine",Pool(g,"Villain Line",Need("villain_bar"))).Apply();
         return sp;
+    }
+
+    // villain-dice.js over everything: the felt table (a 3D scene rendered into a texture), its vignette,
+    // the caption, JOGAR DADO, the villain's portrait zoom and the number.
+    static RicoDice BuildDice(){
+        var g=Group(stage,"Dice");var dice=g.gameObject.AddComponent<RicoDice>();
+        var tableGo=new GameObject("Table",typeof(RectTransform));
+        var trt=(RectTransform)tableGo.transform;trt.SetParent(g,false);trt.anchorMin=trt.anchorMax=new Vector2(0,1);trt.pivot=new Vector2(.5f,.5f);
+        var table=tableGo.AddComponent<RawImage>();table.raycastTarget=true;table.material=Mat("Assets/Materials/RicoOpaque.mat","Rico/UIOpaque");RicoUI.Place(table,195,422,Width,Height);
+        var tray=Img(g,"Vignette",Need("inset_shadow"),195,422,Width,Height);tray.type=Image.Type.Sliced;tray.fillCenter=true;
+        var captionShadow=Text(g,"Caption Shadow","Preparando o dado…",195,620,25,Hex("180822",.62f),Width,30);
+        var caption=Text(g,"Caption","Preparando o dado…",195,617,25,Hex("fff7e8"),Width,30);
+        var button=Img(g,"Throw",null,195,790,308,96);button.material=LoadMat(PlateMat);button.raycastTarget=true;
+        var labelShadow=Text(g,"Label Shadow","JOGAR DADO",195,791,20,new Color(1,1,1,.65f),260,48);
+        var label=Text(g,"Label","JOGAR DADO",195,790,20,Hex("823318"),260,48);
+        var zoom=Img(g,"Zoom",null,195,422,100,100);zoom.preserveAspect=true;
+        var numberShadow=Text(g,"Number Shadow","0",195,430,240,new Color(0,0,0,.133f),480,288);
+        var number=Text(g,"Number","0",195,422,240,Hex("fff6e3"),480,288);
+        string[] kinds={"tony","tucker","ray"};
+        var faces=new Texture2D[18];var heads=new Sprite[3];
+        for(int k=0;k<3;k++){
+            heads[k]=Need(kinds[k]+"_head");
+            for(int n=0;n<6;n++){faces[k*6+n]=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Dice/"+kinds[k]+n+".png");if(!faces[k*6+n])throw new System.Exception("Missing die face "+kinds[k]+n);}
+        }
+        Texture2D Tex(string name){var t=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Dice/"+name+".png");if(!t)throw new System.Exception("Missing Assets/Dice/"+name+".png");return t;}
+        // table.js: felt (roughness .96, bump), die (roughness .3), gold rail and wood base. The specular
+        // setup keeps reflectance at 4%: the metallic one in Gamma space reflects 22% and greys the colors.
+        Material Lit(string name,Color color,float gloss,float spec){
+            var m=Mat("Assets/Materials/"+name+".mat","Standard (Specular setup)");
+            m.color=color;m.SetFloat("_Glossiness",gloss);m.SetColor("_SpecColor",new Color(spec,spec,spec));
+            m.SetFloat("_GlossyReflections",0);m.EnableKeyword("_GLOSSYREFLECTIONS_OFF");
+            EditorUtility.SetDirty(m);return m;
+        }
+        var felt=Lit("DiceFelt",Color.white,.1f,.04f);
+        felt.SetTexture("_MainTex",Tex("felt"));felt.SetTexture("_BumpMap",Tex("felt_bump"));felt.EnableKeyword("_NORMALMAP");
+        var die=Lit("DiceDie",Color.white,.74f,.04f);
+        var gold=Lit("DiceGold",new Color32(255,183,63,255),.45f,.04f);
+        var wood=Lit("DiceWood",Hex("d98b16"),.3f,.04f);
+        var emblem=Mat("Assets/Materials/DiceEmblem.mat","Sprites/Default");emblem.color=new Color(1,1,1,.3f);
+        EditorUtility.SetDirty(emblem);
+        new Wire(dice).Set("table",table).Set("tray",tray).Set("zoom",zoom).Set("button",button)
+            .Set("caption",caption).Set("captionShadow",captionShadow).Set("label",label).Set("labelShadow",labelShadow)
+            .Set("number",number).Set("numberShadow",numberShadow).Set("heads",heads).Set("faces",faces)
+            .Set("felt",felt).Set("die",die).Set("gold",gold).Set("wood",wood).Set("emblem",emblem).Apply();
+        AssetDatabase.SaveAssets();
+        return dice;
     }
 
     static RicoWinFx BuildWinFx(){
@@ -580,6 +675,8 @@ public static class RicoBuilder {
         cam.orthographic=true;cam.orthographicSize=5;
         cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.1f,.47f,.88f);
         cam.allowHDR=false;cam.allowMSAA=false;
+        // Layer 30 is the dice table, drawn only by its own camera (RicoDice).
+        cam.cullingMask=~(1<<30);
         camGo.AddComponent<AudioListener>();
         var es=new GameObject("EventSystem");es.AddComponent<EventSystem>();es.AddComponent<StandaloneInputModule>();
         var canvasGo=new GameObject("Canvas",typeof(RectTransform));

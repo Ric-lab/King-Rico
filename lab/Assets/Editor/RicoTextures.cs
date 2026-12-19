@@ -5,11 +5,12 @@ using UnityEngine;
 // pixel ratio at 2, so the art drawn at 3 texture px per design px shows at about 2/3 of its size).
 // The editor keeps them lossless; the WebGL player gets ASTC 4x4 (8 bits per pixel, the compressed
 // format of phones; browsers without it get them decompressed by Unity at load), and the three
-// large painted backdrops ASTC 6x6 (3.6 bits per pixel), where the loss does not show.
+// large painted backdrops, the villain portraits and the dice textures ASTC 6x6 (3.6 bits per pixel), where the loss does not show.
 sealed class RicoTextures : AssetPostprocessor {
     // Raise it when these settings change: Unity then reimports the art.
-    public override uint GetVersion()=>4;
+    public override uint GetVersion()=>7;
     void OnPreprocessTexture(){
+        if(assetPath.StartsWith("Assets/Dice/")){Dice((TextureImporter)assetImporter);return;}
         if(!assetPath.StartsWith("Assets/Art/"))return;
         var t=(TextureImporter)assetImporter;
         t.textureType=TextureImporterType.Sprite;
@@ -28,10 +29,27 @@ sealed class RicoTextures : AssetPostprocessor {
         // per CSS px, baked at 3x (the Image draws it with pixelsPerUnitMultiplier 3).
         float edge=assetPath.EndsWith("/wallet.png")?(12+17+2)*1.25f*.8609f*3:0;
         s.spriteBorder=new Vector4(edge,0,edge,0);
+        // The dice table vignette (RicoBuilder.Inset): 180 px corners around a stretched center.
+        if(assetPath.EndsWith("/inset_shadow.png"))s.spriteBorder=new Vector4(180,180,180,180);
         t.SetTextureSettings(s);
         string file=System.IO.Path.GetFileNameWithoutExtension(assetPath);
-        bool backdrop=file=="garden"||file=="sky"||file=="skyline";
+        // The villain portraits only show zoomed past the screen or at 30% on the dice felt.
+        bool backdrop=file=="garden"||file=="sky"||file=="skyline"||file.EndsWith("_head");
         t.SetPlatformTextureSettings(new TextureImporterPlatformSettings{name="WebGL",overridden=true,maxTextureSize=4096,
             format=backdrop?TextureImporterFormat.ASTC_6x6:TextureImporterFormat.ASTC_4x4,compressionQuality=100});
+    }
+    // The 3D dice table (Tools/bake_dice.py): mipmapped textures; the felt repeats and its height map
+    // becomes the normal map (three.js bumpMap).
+    void Dice(TextureImporter t){
+        string file=System.IO.Path.GetFileNameWithoutExtension(assetPath);
+        bool felt=file.StartsWith("felt"),bump=file=="felt_bump";
+        t.textureType=bump?TextureImporterType.NormalMap:TextureImporterType.Default;
+        if(bump){t.convertToNormalmap=true;t.heightmapScale=.12f;t.normalmapFilter=TextureImporterNormalFilter.Standard;}
+        t.textureCompression=TextureImporterCompression.Uncompressed;
+        t.mipmapEnabled=true;t.alphaSource=TextureImporterAlphaSource.None;
+        t.wrapMode=felt?TextureWrapMode.Repeat:TextureWrapMode.Clamp;
+        t.anisoLevel=4;t.sRGBTexture=!bump;t.maxTextureSize=512;
+        t.SetPlatformTextureSettings(new TextureImporterPlatformSettings{name="WebGL",overridden=true,maxTextureSize=512,
+            format=TextureImporterFormat.ASTC_6x6,compressionQuality=100});
     }
 }

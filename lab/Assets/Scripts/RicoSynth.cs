@@ -84,9 +84,10 @@ public sealed class RicoSynth {
     }
 
     // OscillatorNode shapes, phase 0..1 (Web Audio starts both rising from zero).
-    public const int Sine=0,Triangle=1;
+    public const int Sine=0,Triangle=1,Saw=2;
     static double Wave(int type,double ph){
         if(type==Sine)return Math.Sin(2*Math.PI*ph);
+        if(type==Saw)return 2*Frac(ph+.5)-1;
         return ph<.25?4*ph:ph<.75?2-4*ph:4*ph-4;
     }
     static double Frac(double x)=>x-Math.Floor(x);
@@ -150,6 +151,27 @@ public sealed class RicoSynth {
         for(int i=Math.Max(0,Index(start));i<Math.Min(Buf.Length,Index(stop));i++){
             double t=(double)i/Rate;Buf[i]+=(float)(Wave(type,ph)*g.At(t));ph=Frac(ph+f.At(t)/Rate);
         }
+    }
+
+    // circus-sfx.js hiss(): fc.noise through a filter (frequency ramping to f2 when given), .008 s attack.
+    public void Hiss(double freq,double q,double vol,double dur,double when,int type,double f2=0){
+        var g=new Param(1).Set(.0001,when).Exp(vol,when+.008).Exp(.0001,when+dur);
+        var f=new Param(freq).Set(freq,when);if(f2>0)f.Exp(f2,when+dur);
+        var bq=new Biquad(type,q);int i0=Index(when),i1=Math.Min(Buf.Length,Index(when+dur+.05));
+        for(int i=Math.Max(0,i0),k=0;i<i1&&k<brown.Length;i++,k++){double t=(double)i/Rate;Buf[i]+=(float)(bq.Run(brown[k],f.At(t),Rate)*g.At(t));}
+    }
+    // circus-sfx.js sweep(): an oscillator gliding exponentially from f1 to f2 over `dur`.
+    public void Glide(int type,double f1,double f2,double dur,double vol,double when){
+        Sweep(type,f1,f2,dur,new Param(1).Set(.0001,when).Exp(vol,when+.012).Exp(.0001,when+dur),when,when+dur+.05);
+    }
+    // sfxVillain (x1.4): the circus "uh-oh" (G -> C#) and a low puff, then each villain's signature: Tony's
+    // growl, Tucker's two chirps, Ray's three falling notes.
+    public void Villain(int kind){
+        const double K=1.4;
+        Pluck(392,.1*K,.32,0);Pluck(277.18,.1*K,.5,.16);Hiss(160,.8,.08*K,.25,0,Lowpass);
+        if(kind==0)Glide(Saw,110,70,.55,.03*K,.05);
+        else if(kind==1){Glide(Sine,1600,2600,.07,.05*K,.36);Glide(Sine,1700,2900,.07,.05*K,.47);}
+        else{double[] f={523.25,466.16,392};for(int i=0;i<3;i++)Pluck(f[i],.06*K,.12,.36+i*.09);}
     }
 
     // ---- the slot sounds ----
