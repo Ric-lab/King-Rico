@@ -22,7 +22,7 @@ public static class RicoBuilder {
     public const string ScenePath="Assets/Scenes/Main.unity",SlotPath="Assets/Prefabs/Slot.prefab";
     const string Art="Assets/Art/",FontPath="Assets/Fonts/Baloo.ttf",SdfPath="Assets/Fonts/Baloo SDF.asset";
     const string DimMat="Assets/Materials/RicoDim.mat",PlateMat="Assets/Materials/RicoPlate.mat",RingMat="Assets/Materials/RicoRing.mat";
-    const string AnticMat="Assets/Materials/RicoAntic.mat",StrokeMat="Assets/Materials/RicoStroke.mat";
+    const string AnticMat="Assets/Materials/RicoAntic.mat",StrokeMat="Assets/Materials/RicoStroke.mat",BlurMat="Assets/Materials/RicoBlur.mat";
     // Every character the texts show (wallet, prize, counters, x2): the font atlas is static.
     const string Glyphs="0123456789.,+-/x";
     // The words of the villain scenes (dado, resultado) and the rest of Portuguese, added to a second atlas.
@@ -100,6 +100,9 @@ public static class RicoBuilder {
         Radial("pulse_comet",64,new[]{0f,.32f,.58f,.86f},new[]{Rgba(255,255,255,1),Hex("fff8c4"),Rgba(255,204,54,.95f),Rgba(255,168,24,0)},.5f);
         Astroid("pulse_star",48);
         FrameGlow("pulse_halo");
+        // tony.js claw marks and the result portraits' drop-shadow (park.css .park-tony-portrait).
+        Claws("tony_claws");
+        foreach(var k in new[]{"tony","tucker","ray"})HeadShadow(k+"_head_shadow",k+"_head");
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -145,6 +148,7 @@ public static class RicoBuilder {
         Mat(RingMat,"Rico/UIRing");
         Mat(AnticMat,"Rico/UIAntic");
         Mat(StrokeMat,"Rico/UIStroke");
+        Mat(BlurMat,"Rico/UIBlur");
         AssetDatabase.SaveAssets();
     }
     static float P(string s)=>float.Parse(s,System.Globalization.CultureInfo.InvariantCulture);
@@ -318,6 +322,77 @@ public static class RicoBuilder {
             px[y*N+x]=pa>0?new Color(pr/pa,pg/pa,pb/pa,pa):new Color(1,.67f,.08f,0);
         }
         t.SetPixels(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // tony.js claw marks: the three slashes of its 320 x 180 SVG (quadratic curves and lines), white
+    // (tinted #101018 by the image), at 3 texture px per unit, 4 rows a pixel with exact spans.
+    static void Claws(string name){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        const int K=3,W=320*K,H=180*K;
+        float[][] paths={
+            new float[]{8,49, 111,7,310,10, 237,16,168,32, 154,29, 143,36, 62,39,8,49},
+            new float[]{0,105, 116,55,320,62, 244,68,182,84, 165,80, 151,88, 58,94,0,105},
+            new float[]{18,164, 123,111,303,121, 222,125,175,144, 158,140, 149,146, 68,150,18,164}};
+        // Each path: M p0, Q c p1, Q c p2, L p3, L p4, Q c p5 (back to p0), Z.
+        var polys=new List<List<Vector2>>();
+        foreach(var d in paths){
+            var pts=new List<Vector2>{new Vector2(d[0],d[1])};
+            void Quad(float cx,float cy,float x,float y){var a=pts[pts.Count-1];for(int i=1;i<=32;i++){float t=i/32f,u=1-t;pts.Add(new Vector2(u*u*a.x+2*u*t*cx+t*t*x,u*u*a.y+2*u*t*cy+t*t*y));}}
+            Quad(d[2],d[3],d[4],d[5]);Quad(d[6],d[7],d[8],d[9]);
+            pts.Add(new Vector2(d[10],d[11]));pts.Add(new Vector2(d[12],d[13]));
+            Quad(d[14],d[15],d[16],d[17]);
+            for(int i=0;i<pts.Count;i++)pts[i]*=K;
+            polys.Add(pts);
+        }
+        var cover=new float[W*H];var xs=new List<float>();
+        for(int y=0;y<H;y++)for(int sub=0;sub<4;sub++){
+            float sy=y+(sub+.5f)/4;
+            foreach(var pts in polys){
+                xs.Clear();
+                for(int i=0;i<pts.Count;i++){var a=pts[i];var b=pts[(i+1)%pts.Count];if(a.y<=sy==b.y<=sy)continue;xs.Add(a.x+(sy-a.y)/(b.y-a.y)*(b.x-a.x));}
+                xs.Sort();
+                for(int i=0;i+1<xs.Count;i+=2){
+                    float x0=Mathf.Clamp(xs[i],0,W),x1=Mathf.Clamp(xs[i+1],0,W);
+                    for(int x=(int)x0;x<Mathf.Min(W,Mathf.CeilToInt(x1));x++)cover[y*W+x]+=(Mathf.Min(x+1,x1)-Mathf.Max(x,x0))/4;
+                }
+            }
+        }
+        var t=new Texture2D(W,H,TextureFormat.RGBA32,false);var px=new Color32[W*H];
+        // Texture rows run bottom-up; the SVG runs top-down.
+        for(int y=0;y<H;y++)for(int x=0;x<W;x++)px[(H-1-y)*W+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(cover[y*W+x])*255));
+        t.SetPixels32(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // filter: drop-shadow(0 8px 14px) of a 125 px portrait: its silhouette at 2 texture px per design px,
+    // 24 design px of room around it, blurred with a 7 px standard deviation (CSS blur radius / 2).
+    static void HeadShadow(string name,string source){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        var src=new Texture2D(2,2,TextureFormat.RGBA32,false);src.LoadImage(File.ReadAllBytes(Art+source+".png"));
+        const int Side=250,Pad=48,N=Side+2*Pad;const float Sigma=14;
+        var a=new float[N*N];
+        int sw=src.width,sh=src.height;var sp=src.GetPixels32();
+        // Box-average the source alpha onto the 250 px square (object-fit: contain of a square image).
+        for(int y=0;y<Side;y++)for(int x=0;x<Side;x++){
+            int x0=x*sw/Side,x1=(x+1)*sw/Side,y0=y*sh/Side,y1=(y+1)*sh/Side;float sum=0;int n=0;
+            for(int yy=y0;yy<y1;yy++)for(int xx=x0;xx<x1;xx++){sum+=sp[yy*sw+xx].a;n++;}
+            a[(y+Pad)*N+x+Pad]=n>0?sum/n/255:0;
+        }
+        Object.DestroyImmediate(src);
+        int r=Mathf.CeilToInt(3*Sigma);var k=new float[2*r+1];float kt=0;
+        for(int i=-r;i<=r;i++){k[i+r]=Mathf.Exp(-i*i/(2*Sigma*Sigma));kt+=k[i+r];}
+        for(int i=0;i<k.Length;i++)k[i]/=kt;
+        var b=new float[N*N];
+        for(int y=0;y<N;y++)for(int x=0;x<N;x++){float s2=0;for(int i=-r;i<=r;i++){int xx=x+i;if(xx>=0&&xx<N)s2+=a[y*N+xx]*k[i+r];}b[y*N+x]=s2;}
+        for(int y=0;y<N;y++)for(int x=0;x<N;x++){float s2=0;for(int i=-r;i<=r;i++){int yy=y+i;if(yy>=0&&yy<N)s2+=b[yy*N+x]*k[i+r];}a[y*N+x]=s2;}
+        var t=new Texture2D(N,N,TextureFormat.RGBA32,false);var px=new Color32[N*N];
+        for(int i=0;i<px.Length;i++)px[i]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(a[i])*255));
+        t.SetPixels32(px);t.Apply();
         File.WriteAllBytes(path,t.EncodeToPNG());
         Object.DestroyImmediate(t);
         AssetDatabase.ImportAsset(path);
@@ -506,8 +581,9 @@ public static class RicoBuilder {
         var fx=BuildWinFx();
         var specials=BuildSpecials();
         var dice=BuildDice();
+        var villain=BuildVillain();
         var menu=BuildMenu();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Apply();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Apply();
         var wood=new AudioClip[9];
         for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
         new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
@@ -574,6 +650,7 @@ public static class RicoBuilder {
         var ws=Spot("wallet");
         var wallet=Img(g,"Wallet",Need("wallet"),ws.x+ws.width/2,ws.y+ws.height/2,ws.width,ws.height);
         wallet.type=Image.Type.Sliced;wallet.pixelsPerUnitMultiplier=3;
+        var walletRing=Img(g,"Wallet Hit",null,ws.x+ws.width/2,ws.y+ws.height/2,10,10);walletRing.material=LoadMat(PlateMat);walletRing.enabled=false;
         Img(g,"Coin",Need("coin"),6.89f+3*k+14.25f*k,25.78f+2*k+14.25f*k,28.5f*k,28.5f*k);
         var walletText=Text(g,"Balance","5.050",90,25.78f+16.25f*k,19*k,Hex("662c2c"),200,40);
         Put(g,"menu","Speed");Put(g,"park","Park");Put(g,"ad","Reward");
@@ -584,7 +661,7 @@ public static class RicoBuilder {
         Text(turbo,"Shadow","x2",367,68+1.2f,12,Hex("340a63"),40,20);
         Text(turbo,"Label","x2",367,68,12,Hex("fff9e4"),40,20);
         turbo.gameObject.SetActive(false);
-        new Wire(hud).Set("wallet",wallet).Set("walletText",walletText).Set("walletSpot",ws)
+        new Wire(hud).Set("wallet",wallet).Set("walletRing",walletRing).Set("walletText",walletText).Set("walletSpot",ws)
             .Set("turbo",turbo.gameObject).Set("turboPill",pill).Apply();
         return king;
     }
@@ -931,6 +1008,36 @@ public static class RicoBuilder {
             .Set("felt",felt).Set("die",die).Set("gold",gold).Set("wood",wood).Set("emblem",emblem).Apply();
         AssetDatabase.SaveAssets();
         return dice;
+    }
+
+    // tony.js strikes (veil, claw marks) and the villains' result (.park-modal with .park-tony-result):
+    // above the die table, under the Menu. RicoVillain sizes everything to the view each frame.
+    static RicoVillain BuildVillain(){
+        var g=Group(stage,"Villain");var fx=g.gameObject.AddComponent<RicoVillain>();
+        var veil=Img(g,"Veil",null,195,422,Width,Height);veil.material=LoadMat(BlurMat);veil.enabled=false;
+        var marks=new Image[6];var shadows=new Image[6];
+        for(int i=0;i<6;i++){
+            shadows[i]=Filled(Pool(g,"Claw Shadow "+i,Need("tony_claws")),Image.FillMethod.Horizontal);
+            marks[i]=Filled(Pool(g,"Claw "+i,Need("tony_claws")),Image.FillMethod.Horizontal);
+        }
+        var result=Group(g,"Result");
+        var shade=Img(result,"Shade",null,195,422,Width,Height);shade.material=LoadMat(BlurMat);shade.raycastTarget=true;
+        var ring=Img(result,"Ring",null,195,422,410,375);ring.material=LoadMat(PlateMat);
+        var panel=Img(result,"Panel",null,195,422,406,371);panel.material=LoadMat(PlateMat);panel.raycastTarget=true;
+        string[] kinds={"tony","tucker","ray"};var heads=new Sprite[3];var headShadows=new Sprite[3];
+        for(int k=0;k<3;k++){heads[k]=Need(kinds[k]+"_head");headShadows[k]=Need(kinds[k]+"_head_shadow");}
+        var portraitShadow=Img(result,"Portrait Shadow",headShadows[0],195,330,173,173);portraitShadow.color=new Color(42/255f,10/255f,8/255f,.35f);
+        var portrait=Img(result,"Portrait",heads[0],195,322,125,125);portrait.preserveAspect=true;
+        var total=Text(result,"Total","0",195,452,42.9f,Hex("c22036"),358,94);
+        var button=Img(result,"Continue",null,195,528,356,104);button.material=LoadMat(PlateMat);button.raycastTarget=true;
+        // .park-action-blue: 800 18 px #fff5c6, text-shadow 0 2px #254572.
+        var labelShadow=Text(result,"Label Shadow","CONTINUAR",195,530,18,Hex("254572"),308,30);
+        var label=Text(result,"Label","CONTINUAR",195,528,18,Hex("fff5c6"),308,30);
+        foreach(var x in new Graphic[]{shade,ring,panel,portraitShadow,portrait,total,button,labelShadow,label})x.enabled=false;
+        new Wire(fx).Set("veil",veil).Set("shade",shade).Set("ring",ring).Set("panel",panel).Set("portrait",portrait).Set("portraitShadow",portraitShadow)
+            .Set("button",button).Set("marks",marks).Set("markShadows",shadows).Set("total",total).Set("label",label).Set("labelShadow",labelShadow)
+            .Set("heads",heads).Set("headShadows",headShadows).Set("layer",g).Apply();
+        return fx;
     }
 
     static RicoWinFx BuildWinFx(){

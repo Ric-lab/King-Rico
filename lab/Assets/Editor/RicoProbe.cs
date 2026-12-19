@@ -9,7 +9,7 @@ using System.IO;
 // engine), then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
 // spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
-// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), the gear's menu and paytable (menu, pays), then the
+// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), Tony's strike and result, Ray's result (claw, result, ray), the gear's menu and paytable (menu, pays), then the
 // WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
@@ -199,11 +199,53 @@ public static class RicoProbe {
             Debug.Log("RICO_DICE landed after "+(t2-thrown).ToString("0.00")+" s on face "+game.Dice.Face);
             for(float t=t2;t<t2+.5f;t+=.05f)game.Frame(t);
             Capture("rolled",t2+.5f);
-            clock=game.Dice.DoneAt+.05f;
-            for(float t=t2+.5f;t<clock;t+=.05f)game.Frame(t);
-            game.Frame(clock);
-            if(game.VillainScene||game.Dice.Active||game.Credits!=coins-2500-7500||game.KingMood!=RicoKing.Idle||game.Lines!=0)
-                throw new System.Exception("villain did not pay: "+(game.Credits-coins)+" mood "+game.KingMood);
+            // The die rests: three strikes (0.7 s after it, 1.55 s apart) take a bet each from the shown
+            // balance under the red veil, the result opens 1.6 s after the last and holds until CONTINUAR.
+            float done=game.Dice.DoneAt;
+            for(float t=t2+.5f;t<done+.05f;t+=.05f)game.Frame(t);
+            var fx=game.VillainFx;
+            if(game.Dice.Active||!fx.Active||fx.Strikes!=3)throw new System.Exception("villain strikes did not start");
+            float first=done+RicoVillain.FirstStrike;
+            for(float t=done+.05f;t<first+.3f;t+=.05f)game.Frame(t);
+            Capture("claw",first+.3f);
+            if(fx.Struck!=1||game.Credits!=coins-2500-2500||!game.WalletHit(first+.3f))throw new System.Exception("first strike: "+fx.Struck+" "+(game.Credits-coins));
+            float open=fx.OpenAt;
+            if(Mathf.Abs(open-(first+2*RicoVillain.StrikeGap+RicoVillain.ResultAfter))>.051f)throw new System.Exception("result at "+(open-done));
+            for(float t=first+.3f;t<open+.3f;t+=.05f)game.Frame(t);
+            Capture("result",open+.3f);
+            if(!fx.Open||game.VillainScene||game.Credits!=coins-2500-7500||game.Lines!=0)throw new System.Exception("villain did not pay: "+(game.Credits-coins));
+            // The game waits on the result: SPIN does nothing until CONTINUAR.
+            clock=open+.5f;game.KeyDown(RicoKey.Spin,clock);game.KeyUp(clock);
+            for(float t=clock;t<clock+1;t+=.05f)game.Frame(t);
+            clock+=1;
+            if(game.Rolling||game.Queued||!fx.Open)throw new System.Exception("the result did not hold the game");
+            fx.Continue(clock);clock+=.05f;game.Frame(clock);
+            if(fx.Active||game.KingMood!=RicoKing.Idle||game.Credits!=coins-2500-7500)throw new System.Exception("CONTINUAR did not release: mood "+game.KingMood);
+            Debug.Log("RICO_VILLAIN tony 3 strikes, result after "+(open-done).ToString("0.00")+" s, -"+(coins-game.Credits));
+            // Ray with 3 shields: the die says 2, he takes 2 (the counter falls to 1) and his result shows
+            // -2 250 ms after the die; CONTINUAR lets go 200 ms later.
+            clock+=.5f;game.Frame(clock);
+            var ray=new RicoEconomy.Receipt{Grid=new[]{10,2,0,14,14,14,2,0,6},Res=res,Stake=2500,Cost=2500,Villain=RicoEconomy.Ray,Stolen=2,Net=0,
+                ResourceBefore=3,Shields=1,Peaches=game.Specials.Shown(1,clock),Spins=0,
+                Dice=new RicoEconomy.Die{Value=2,Index=2,Faces=new[]{0,1,2,3,4,5}}};
+            game.Settle(ray,clock);
+            for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
+            for(float t=clock;t<clock+1.5f;t+=.05f)game.Frame(t);
+            clock+=1.5f;
+            if(!game.Dice.Ready(clock))throw new System.Exception("ray die not ready");
+            game.Dice.Launch(0,-150,240,clock);
+            float limit=clock+6;while(!game.Dice.Landed&&clock<limit){clock+=1/60f;game.Frame(clock);}
+            if(!game.Dice.Landed||game.Dice.Face!=2)throw new System.Exception("ray die landed on "+game.Dice.Face);
+            float rayDone=game.Dice.DoneAt;
+            for(float t=clock;t<rayDone+.4f;t+=.05f)game.Frame(t);
+            clock=rayDone+.4f;
+            Capture("ray",clock);
+            if(!fx.Open||game.Specials.Shown(0,clock)!=1)throw new System.Exception("ray result: open "+fx.Open+" shields "+game.Specials.Shown(0,clock));
+            fx.Continue(clock);
+            for(float t=clock;t<clock+.3f;t+=.05f)game.Frame(t);
+            clock+=.3f;game.Frame(clock);
+            if(fx.Active||game.KingMood!=RicoKing.Idle)throw new System.Exception("ray did not release");
+            Debug.Log("RICO_VILLAIN ray -2, released");
         }
         // Forest cameos: run the clock until Tony is out, then until Tucker is perched.
         while(!(game.Cameo=="tony"&&game.CameoAge>1.6f)&&clock<160){clock+=.05f;game.Frame(clock);}

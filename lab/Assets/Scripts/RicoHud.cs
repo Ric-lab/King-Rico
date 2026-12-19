@@ -12,6 +12,8 @@ public sealed class RicoHud : RicoPart {
     [SerializeField] Image wallet;
     [SerializeField] TMP_Text walletText;
     [SerializeField] Rect walletSpot;
+    // Tony's strike (.kr-hud-balance.is-tony-hit): a 3 px #ec3046 outline, the plate in #ffcfcc, the value in #ac1128.
+    [SerializeField] Image walletRing;
     [SerializeField] GameObject turbo;
     [SerializeField] Image turboPill;
     [Header("SPIN key")]
@@ -31,7 +33,7 @@ public sealed class RicoHud : RicoPart {
     // Keys: 1 spin, 2 minus, 3 plus.
     int held,releasedKey;float pressAt=-10,releaseAt=-10,releaseFrom;
     float activeAt=-10,idleAt=-10,idleFrom;
-    string shownWallet;int shownCounts=-1;
+    string shownWallet;int shownCounts=-1;bool shownHit;float plateW;
 
     public int Held=>held;
     Vector2[] countBase,countPivot;
@@ -40,7 +42,10 @@ public sealed class RicoHud : RicoPart {
         base.Bind(owner);
         // The x2 pill is a CSS plate drawn by Rico/UIPlate; its rect has 24 px of room on each side.
         turboPill.material=PlateMaterial(turboPill.material,PillLook,24,15);
+        walletRing.material=PlateMaterial(walletRing.material,new Look{top=Clear,mid=Clear,bot=Clear,stop=.5f,edge=Hex("ec3046"),lip=Clear,radius=99,border=3,ring=1},136,41);
+        walletRing.enabled=false;
     }
+    static readonly Color Clear=new Color(0,0,0,0);
     // A plate material for one image (sizes in design px).
     public static Material PlateMaterial(Material shared,in Look l,float w,float h){
         var m=new Material(shared);
@@ -79,15 +84,25 @@ public sealed class RicoHud : RicoPart {
     public void PaintTop(float now,float age,bool showWin){
         // Wallet grows with its value (min 130 CSS px); gear, Park and reward buttons are fixed.
         string value=Money(game.coins,false);
-        if(value!=shownWallet){
-            shownWallet=value;
-            const float hud=1.25f*.8609f;
+        const float hud=1.25f*.8609f;
+        bool hit=game.WalletHit(now);
+        if(value!=shownWallet||hit!=shownHit){
+            shownWallet=value;shownHit=hit;
             walletText.text=value;
             float textW=walletText.GetPreferredValues(value,1000,100).x;
-            float plateW=Mathf.Max(130*hud,(2+33+8+2)*hud+textW);
+            plateW=Mathf.Max(130*hud,(2+33+8+2)*hud+textW);
             float pad=(walletSpot.width-130*hud)/2;
             RicoUI.Place(wallet,6.89f-pad+(plateW+2*pad)/2,walletSpot.y+walletSpot.height/2,plateW+2*pad,walletSpot.height);
             Label(walletText,6.89f+(2+33)*hud+(plateW-(2+33+8+2)*hud)/2,25.78f+16.25f*hud,19*hud);
+            wallet.color=hit?new Color(1,207/243f,204/209f):Color.white;
+            walletText.color=Hex(hit?"ac1128":"662c2c");
+            RicoUI.Show(walletRing,hit);
+            if(hit){
+                // outline: 3 px outside the plate (6.89, 25.78, plateW x 32.5 CSS px).
+                float w=plateW+6,h=32.5f*hud+6;
+                RicoUI.Place(walletRing,6.89f+plateW/2,25.78f+16.25f*hud,w+48,h+48);
+                walletRing.material.SetVector("_Size",new Vector4(w,h,0,0));
+            }
         }
         RicoUI.Show(turbo,game.turbo);
     }

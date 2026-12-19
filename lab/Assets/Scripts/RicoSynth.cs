@@ -174,6 +174,27 @@ public sealed class RicoSynth {
         else{double[] f={523.25,466.16,392};for(int i=0;i<3;i++)Pluck(f[i],.06*K,.12,.36+i*.09);}
     }
 
+    // sfxClaw (x3.4): one swipe, a band of noise falling from 3200 to 260 Hz and a sine falling from
+    // 220 Hz (10 Hz lower each claw) to 50 Hz under the same swell (peak at 55% of the 0.3 s).
+    public void Claw(int n){
+        const double K=3.4,d=.3;
+        var noise=new Param(1).Set(.0001,0).Exp(.55*K,d*.55).Exp(.0001,d);
+        var tone=new Param(1).Set(.0001,0).Exp(.4*K,d*.55).Exp(.0001,d);
+        var band=new Param(3200).Set(3200,0).Exp(260,d);var pitch=new Param(220-n*10).Set(220-n*10,0).Exp(50,d);
+        var bq=new Biquad(Bandpass,1.1);double ph=0;
+        for(int i=0,end=Math.Min(Buf.Length,Index(d+.02));i<end&&i<brown.Length;i++){
+            double t=(double)i/Rate;
+            Buf[i]+=(float)(bq.Run(brown[i],band.At(t),Rate)*noise.At(t)+Math.Sin(2*Math.PI*ph)*tone.At(t));
+            ph=Frac(ph+pitch.At(t)/Rate);
+        }
+    }
+    // sfxCoinsLose (x2.2): seven falling bells, each 120 Hz lower (60 Hz lower per n), and a soft hiss.
+    public void CoinsLose(int n){
+        const double K=2.2;
+        for(int i=0;i<7;i++)Bell(1400-i*120-n*60,.16,.04*K,.14+i*.06+R()*.03);
+        Hiss(900,.6,.035*K,.35,.2,Lowpass);
+    }
+
     // ---- the slot sounds ----
     public static readonly double[] Notes={261.63,293.66,329.63,392,440,523.25,587.33,659.25,784};
     public static double ColumnNote(int col)=>Notes[col*3+2];

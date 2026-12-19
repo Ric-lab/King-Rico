@@ -16,6 +16,7 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoDice dice;
     [SerializeField] RicoMenu menu;
     [SerializeField] RicoPulse pulse;
+    [SerializeField] RicoVillain villainFx;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -48,7 +49,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -65,7 +66,7 @@ public sealed class RicoGame : MonoBehaviour {
     public float ImpactTime(int col)=>started+reels.ImpactAt(col)/1000;
     // The sound track of the current spin, rendered again (the probe checks it).
     public float[] SpinTrack()=>sound.Track(reels.Tape,anticipate);
-    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn);
+    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now);
     // A shield is stopping the attack: the payout waits (defense.js).
     internal bool defending;
     // Tony, Tucker or Ray took the line: the red line, then the die (tony.js / tucker.js / ray.js).
@@ -73,6 +74,9 @@ public sealed class RicoGame : MonoBehaviour {
     public RicoDice Dice=>dice;
     public RicoMenu Menu=>menu;
     public RicoPulse Pulse=>pulse;
+    public RicoVillain VillainFx=>villainFx;
+    // Tony's strikes paint the wallet red until the result opens.
+    public bool WalletHit(float now)=>villainFx.WalletHit(now);
     public string LastBuzz=>sound.LastBuzz;
     public bool Turbo=>turbo;
     public bool VillainScene=>villainOn;
@@ -90,7 +94,7 @@ public sealed class RicoGame : MonoBehaviour {
         sound=GetComponent<RicoSound>();
         var random=new System.Random(economySeed??System.Guid.NewGuid().GetHashCode());
         economy=new RicoEconomy(coins,random.NextDouble);
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);specials.Clear();
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
@@ -106,7 +110,7 @@ public sealed class RicoGame : MonoBehaviour {
             hud.Press(1,now);holdAt=now;holdFired=false;sound.Click(true);sound.Hap(RicoSound.SpinPress);
             return;
         }
-        if(Rolling||queued||villainOn||now-finished<.32f)return;
+        if(Rolling||queued||villainOn||villainFx.Busy(now)||now-finished<.32f)return;
         if(free||auto)return;
         hud.Press(key,now);
         stake=Mathf.Clamp(stake+(key==RicoKey.Minus?-1:1),0,RicoRules.Stakes.Length-1);
@@ -168,7 +172,8 @@ public sealed class RicoGame : MonoBehaviour {
         }
         defending=false;
         // A villain line stops auto, surprises the King and draws the line in red; the die decides what
-        // he takes, then the round pays (the King rests: never sad after a villain).
+        // he takes, then the round pays (RicoVillain: Tony's strikes first) and the result holds the game
+        // until CONTINUAR, when the King rests (never sad after a villain).
         if(receipt!=null&&receipt.Villain>=0&&receipt.Defense==null&&!villainOn){
             Rolling=false;villainOn=true;villainAt=now;finished=now;auto=false;autoAt=-10;
             System.Array.Copy(receipt.Grid,board,9);win=lines=0;
@@ -181,6 +186,8 @@ public sealed class RicoGame : MonoBehaviour {
         bool villainRound=villainOn;villainOn=false;
         Rolling=false;finished=now;
         if(receipt!=null)System.Array.Copy(receipt.Grid,board,9);else next.CopyTo(board,0);
+        // Tony's strikes already took their coins from the shown balance.
+        if(villainRound)coins+=(int)villainFx.Taken;
         int cost=RicoRules.Stakes[stake];
         win=RicoRules.Evaluate(board,cost,out lines);
         bool special=false;var settled=receipt;bool full=receipt!=null&&receipt.Res.Full;
@@ -197,7 +204,7 @@ public sealed class RicoGame : MonoBehaviour {
         // The emotion shows only after the last reel: a big prize is twenty bets.
         bigWin=win>=cost*20;
         if(win>0)sound.Win(bigWin,full?RicoSound.Jackpot:bigWin?RicoSound.WinBig:win>=cost*4?RicoSound.WinMid:RicoSound.Win1);
-        king.Play(villainRound?RicoKing.Idle:bigWin?RicoKing.Cheer:win>0||special?RicoKing.Happy:RicoKing.Sad,now);
+        if(!villainRound)king.Play(bigWin?RicoKing.Cheer:win>0||special?RicoKing.Happy:RicoKing.Sad,now);
         // Auto waits for the specials: the wheel dance holds the next round 3.91 s (+1.35 s with a
         // shield line, +.2 s without a prize), and the shield flights hold it until they land.
         if(auto){
@@ -241,9 +248,13 @@ public sealed class RicoGame : MonoBehaviour {
             if(specials.Struck(now))board[receipt.Defense.Cell]=receipt.Defense.Replacement;
             if(!specials.Defending(now))Pay(now);
         }
-        // Without a die (nothing to take) the result follows the line after 300 ms (250 for Tucker and Ray).
-        if(villainOn&&now>=(dice.Active?dice.DoneAt:villainAt+(receipt.Villain==RicoEconomy.Tony?.3f:.25f))){
-            dice.End();specials.Unmark();Pay(now);
+        // The die done (or none: nothing to take), the villain plays out: Tucker and Ray settle the counts
+        // at once and show the result 250 ms later; Tony strikes, and the round pays when his result opens.
+        if(villainOn&&!villainFx.Active&&now>=(dice.Active?dice.DoneAt:villainAt)){dice.End();villainFx.Begin(receipt,now);}
+        if(villainFx.Active){
+            coins-=(int)villainFx.Strike(now);
+            if(villainOn&&(receipt.Villain!=RicoEconomy.Tony||now>=villainFx.OpenAt))Pay(now);
+            if(villainFx.Done(now)){villainFx.End();specials.Unmark();king.Play(RicoKing.Idle,now);}
         }
         sound.Rolling(Rolling&&lands<3);
         float age=now-finished;
@@ -271,6 +282,7 @@ public sealed class RicoGame : MonoBehaviour {
         winFx.Paint(now,age,dt);
         specials.Paint(now);
         dice.Paint(now,viewW,viewH);
+        villainFx.Paint(now,viewW,viewH);
         menu.Paint(viewW,viewH);
     }
 }
