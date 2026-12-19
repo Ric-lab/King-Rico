@@ -85,11 +85,13 @@ public sealed class RicoLuck : RicoPart {
             game.ShowLuckGrid(grid);
             game.Sound.FeatureSound();game.Shake(now);
         }
-        // A charge (peachPress): the bar pours 2 out, the bolt strikes SPIN 640 ms later (the storm is drawn
-        // from 3b-2), SPIN is held 220 ms and the respin starts.
+        // A charge (peachPress): the bar pours 2 out, the bolt strikes SPIN 640 ms later (RicoStorm), SPIN
+        // is held 220 ms and the respin starts.
         if(chargeAt>0&&now>=chargeAt){
             chargeAt=-10;fillFrom=left*2;fillTo=Mathf.Max(0,left-1)*2;fillAt0=now;left--;
             hitAt=now+Flight;hit=released=false;
+            // The lightning in the color leaving the bar (colorAt(from / 10)) and its crackle, timed to the strike.
+            game.Storm.Strike(now,fillFrom/10);game.Sound.Lightning();
         }
         if(hitAt>0&&!hit&&now>=hitAt){hit=true;releaseAt=now+Release;game.LuckPress(now,true);}
         if(hit&&!released&&now>=releaseAt){released=true;hitAt=-10;game.LuckPress(now,false);StartRespin(now);}

@@ -35,8 +35,9 @@ sealed class RicoTextures : AssetPostprocessor {
         if(assetPath.EndsWith("/pulse_halo.png"))s.spriteBorder=new Vector4(148,148,148,148);
         t.SetTextureSettings(s);
         string file=System.IO.Path.GetFileNameWithoutExtension(assetPath);
-        // The villain portraits only show zoomed past the screen or at 30% on the dice felt.
-        bool backdrop=file=="garden"||file=="sky"||file=="skyline"||file.EndsWith("_head");
+        // The villain portraits only show zoomed past the screen or at 30% on the dice felt; the Good Luck bolts
+        // are soft glows that flash for a quarter of a second.
+        bool backdrop=file=="garden"||file=="sky"||file=="skyline"||file.EndsWith("_head")||file.StartsWith("bolt");
         t.SetPlatformTextureSettings(new TextureImporterPlatformSettings{name="WebGL",overridden=true,maxTextureSize=4096,
             format=backdrop?TextureImporterFormat.ASTC_6x6:TextureImporterFormat.ASTC_4x4,compressionQuality=100});
     }

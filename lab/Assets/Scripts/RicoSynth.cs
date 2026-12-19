@@ -241,6 +241,15 @@ public sealed class RicoSynth {
     public void Feature(){Tone(70,.6,Sine,.09,0);double[] f={392,523,659,784,1047};for(int i=0;i<5;i++)Bell(f[i],.55,.11,i*.1);}
     // A Good Luck column at contact (respin onImpact): its pluck, and a bell above it when a cell matched.
     public void Respin(int col,bool good,double at){double note=ColumnNote(col);Pluck(note,good?.09:.05,.45,at);if(good)Bell(note*4,.3,.05,at+.04);}
+    // sfxLightning (x1.5, ui/park/circus-sfx.js): six rising bells charging up to the strike at d, a crack of
+    // noise and a rising triangle at d, four bright bells on it and three faint sparkles after.
+    public void Lightning(double d){
+        const double K=1.5;
+        double[] up={784,880,988,1175,1319,1568};for(int i=0;i<6;i++)Bell(up[i],.18,(.035+i*.006)*K,d*(.12+i*.14));
+        Hiss(5200,3,.09*K,.05,d-.005,Bandpass);Glide(Triangle,2400,4200,.08,.12*K,d);
+        double[] hit={1047,1319,1568,2093};for(int i=0;i<4;i++)Bell(hit[i],.9,(.1-i*.012)*K,d+i*.035);
+        double[] after={2637,3136,3520};for(int i=0;i<3;i++)Bell(after[i],.35,.03*K,d+.18+i*.08);
+    }
     public void Clover(){double[] f={523.25,659.25,783.99};for(int i=0;i<3;i++)Bell(f[i],.5,.07,i*.16);}
     public void Coins(){
         for(int i=0;i<11;i++){double d=.06+i*.055+R()*.04;Bell(1500+R()*1100,.2,.045,d);Burst(4200,4,.012,.05,d);}

@@ -20,6 +20,7 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoReward reward;
     [SerializeField] RicoClover clover;
     [SerializeField] RicoLuck luck;
+    [SerializeField] RicoStorm storm;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -48,6 +49,8 @@ public sealed class RicoGame : MonoBehaviour {
     // Looks only (camera zoom): never the draw of the round.
     static System.Random looks=new System.Random();
     public static void SeedLooks(int seed)=>looks=new System.Random(seed);
+    // Looks-only randomness (Math.random in the web): clouds, sparks, the first bolt sprite.
+    internal double Looks()=>looks.NextDouble();
 
     // Fortune Circus timings: the queued press (280 ms), the hold for auto (650 ms), the prize
     // presentation (250 + 1620 ms) and the pause before the next auto spin (600 ms, 480 ms after a loss).
@@ -56,7 +59,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward&&clover&&luck;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward&&clover&&luck&&storm;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -85,6 +88,7 @@ public sealed class RicoGame : MonoBehaviour {
     public RicoReward Reward=>reward;
     public RicoClover Clover=>clover;
     public RicoLuck Luck=>luck;
+    public RicoStorm Storm=>storm;
     public bool Free=>free;
     // The clover free spin waits for its shield to reach SPIN; the cell it flies from.
     bool cloverOk;int cloverCell=-1;float cloverUp=-1;
@@ -115,7 +119,7 @@ public sealed class RicoGame : MonoBehaviour {
             coins=(int)economy.Balance;shields=economy.Shields;wheels=economy.Peaches;meter=economy.Spins;free=economy.CloverFreeBet>0;
             if(free)stake=System.Array.IndexOf(RicoRules.Stakes,(int)economy.CloverFreeBet);
         }
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);clover.Bind(this);luck.Bind(this);specials.Clear();
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);clover.Bind(this);luck.Bind(this);storm.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
@@ -391,6 +395,9 @@ public sealed class RicoGame : MonoBehaviour {
         specials.Paint(now);
         clover.Paint(now);
         luck.Paint(now);
+        storm.Paint(now,viewW,viewH);
+        // The Good Luck strike shakes the whole stage (.park-circus-stage).
+        var jolt=storm.StageOffset(now);((RectTransform)transform).anchoredPosition=new Vector2(jolt.x,-jolt.y);
         dice.Paint(now,viewW,viewH);
         villainFx.Paint(now,viewW,viewH);
         reward.Paint(now,viewW,viewH);

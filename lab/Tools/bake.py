@@ -557,6 +557,13 @@ def bake_win():
 # =============================================================================
 # Forest cameos (circus-aaa-fx.js drawWalker / drawPerchedTucker): the art split by
 # the same clip rectangles and wing polygons, each part kept at full image size.
+def bake_bolts():
+    """Good Luck bolts (ui/park/goodluck-energy.js): the three 9:16 sprites' red channel, the grey level
+    the page tints (halo in the bar's color, white core); Rico/UIBolt does it on the GPU."""
+    for i in range(3):
+        Image.open(f'{ROOT}machine/goodluck-bolt-{i + 1}.webp').convert('RGB').getchannel('R').save(f'{OUT}/bolt{i}.png')
+
+
 def bake_cameos():
     from PIL import ImageDraw
     def part(im, name, rects=(), polys=(), evenodd=False):
@@ -648,7 +655,7 @@ def mock(path):
 if __name__ == '__main__':
     lines = bake_symbols()
     SYM = {int(l.split()[0][3:]): l.split()[1:] for l in lines}
-    bake_sky(); bake_reels(); bake_hud(); bake_keys(); bake_labels(); bake_win(); bake_cameos()
+    bake_sky(); bake_reels(); bake_hud(); bake_keys(); bake_labels(); bake_win(); bake_cameos(); bake_bolts()
     with open(f'{OUT}/bake.txt', 'w') as fh:
         for l in lines: fh.write(l + '\n')
         for n, x, y, w, h in place: fh.write(f'{n} {x:.3f} {y:.3f} {w:.3f} {h:.3f}\n')
