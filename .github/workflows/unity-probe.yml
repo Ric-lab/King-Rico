@@ -34,7 +34,7 @@ jobs:
       - name: Return frames
         if: always()
         run: |
-          for pose in idle rolling antic win win2 loss villain hold auto trinca fly clover shield warning strike line dice roll rolled cameo tucker menu pays pulse pulse2; do
+          for pose in idle rolling antic win win2 loss villain hold auto trinca fly clover shield warning strike line dice roll rolled claw result ray cameo tucker menu pays pulse pulse2; do
             test -s output/$pose.jpg
             echo "FRAME $pose $(base64 -w0 output/$pose.jpg)"
           done

@@ -26,7 +26,8 @@ public sealed class RicoSound : MonoBehaviour {
     readonly AudioClip[] down=new AudioClip[4],up=new AudioClip[4],coins=new AudioClip[3],rolls=new AudioClip[6];
     readonly AudioClip[][] tracks={new AudioClip[2],new AudioClip[1],new AudioClip[1],new AudioClip[2],new AudioClip[1],new AudioClip[1]};
     AudioClip bet,winSmall,winBig,loop,dance,land,clover,warn,ward;
-    readonly AudioClip[] villains=new AudioClip[3];
+    readonly AudioClip[] villains=new AudioClip[3],claws=new AudioClip[6];
+    AudioClip coinsLose;
     // The nine wooden contacts of assets/sfx/dice-wood.wav (Tools/bake_dice.py), played at their own pitch.
     [SerializeField] AudioClip[] wood=new AudioClip[9];
     readonly AudioSource[] knocks=new AudioSource[4];int knock,lastWood=-1;
@@ -72,6 +73,9 @@ public sealed class RicoSound : MonoBehaviour {
         yield return null;
         for(int i=0;i<3;i++){int k=i;villains[i]=Effect("Villain",.75,s=>s.Villain(k));}
         yield return null;
+        for(int i=0;i<claws.Length;i++){int k=i;claws[i]=Effect("Claw",.35,s=>s.Claw(k));}
+        coinsLose=Effect("Coins Lose",.65,s=>s.CoinsLose(2));
+        yield return null;
         // The 60 s music loop, two bars a frame.
         var m=new RicoSynth(MusicRate,20261218);m.BeginMusic();
         for(int b=0;b<RicoSynth.Bars;b++){m.MusicBar(b);if(b%2==1)yield return null;}
@@ -109,6 +113,14 @@ public sealed class RicoSound : MonoBehaviour {
     public void Ward()=>One(ward);
     // 0 Tony, 1 Tucker, 2 Ray.
     public void Villain(int kind){if(!effects)return;if(!villains[kind])villains[kind]=Effect("Villain",.75,s=>s.Villain(kind));One(villains[kind]);}
+    // Tony's claw n (sfxClaw, a lower thump each time) with its 70 ms buzz, and the coins leaving on
+    // CONTINUAR (sfxCoinsLose(2)).
+    public void Claw(int n){
+        n=Mathf.Clamp(n,0,claws.Length-1);
+        if(effects&&!claws[n])claws[n]=Effect("Claw",.35,s=>s.Claw(n));
+        One(claws[n]);Buzz(70);
+    }
+    public void CoinsLose(){if(effects&&!coinsLose)coinsLose=Effect("Coins Lose",.65,s=>s.CoinsLose(2));One(coinsLose);}
     // sfxDiceThrow and sfxDiceHit: a cut of the wooden bank at a rate and level (the .9 effects gain).
     void Wood(int index,float level,float rate){
         if(!effects||index<0||index>=wood.Length||!wood[index])return;
