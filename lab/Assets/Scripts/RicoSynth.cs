@@ -191,6 +191,9 @@ public sealed class RicoSynth {
     // A wheel credit or a shield reaching its counter.
     public void Land(){Bell(1760,.4,.07,.04);Pluck(880,.06,.25,0);}
     // celebrateClover: three bells over a shield line.
+    // defense.js: the warning thump and the shield's strike.
+    public void Warn()=>Pluck(196,.13,.35,0);
+    public void Ward()=>Bell(1046.5,.4,.09,0);
     public void Clover(){double[] f={523.25,659.25,783.99};for(int i=0;i<3;i++)Bell(f[i],.5,.07,i*.16);}
     public void Coins(){
         for(int i=0;i<11;i++){double d=.06+i*.055+R()*.04;Bell(1500+R()*1100,.2,.045,d);Burst(4200,4,.012,.05,d);}

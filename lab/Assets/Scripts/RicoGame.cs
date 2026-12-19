@@ -62,7 +62,9 @@ public sealed class RicoGame : MonoBehaviour {
     public float ImpactTime(int col)=>started+reels.ImpactAt(col)/1000;
     // The sound track of the current spin, rendered again (the probe checks it).
     public float[] SpinTrack()=>sound.Track(reels.Tape,anticipate);
-    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now));
+    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending);
+    // A shield is stopping the attack: the payout waits (defense.js).
+    internal bool defending;
     public int Credits=>coins;
     public string Cameo=>sky.Cameo;
     public float CameoAge=>sky.CameoAge;
@@ -121,10 +123,11 @@ public sealed class RicoGame : MonoBehaviour {
         var settled=economy.Round(RicoRules.Stakes[stake]);
         if(settled==null){auto=false;return;}
         receipt=settled;
-        Spin(settled.Grid,now);
+        // A defended attack lands on the villains first (defense.beforeGrid).
+        Spin(settled.Defense?.Before??settled.Grid,now);
     }
     // Spins to a receipt settled elsewhere (the probe shows specials with it).
-    public void Settle(RicoEconomy.Receipt settled,float now){if(Rolling)return;receipt=settled;Spin(settled.Grid,now);}
+    public void Settle(RicoEconomy.Receipt settled,float now){if(Rolling)return;receipt=settled;Spin(settled.Defense?.Before??settled.Grid,now);}
     // Starts a spin that stops on `target` (9 cells). Without a receipt (the probe) it charges the bet
     // and pays the base lines.
     public void Spin(int[] target,float now){
@@ -142,7 +145,14 @@ public sealed class RicoGame : MonoBehaviour {
         king.Play(RicoKing.Root,now);
     }
     void Pay(float now){
-        Rolling=false;finished=now;next.CopyTo(board,0);
+        if(receipt?.Defense!=null&&!defending){
+            Rolling=false;defending=true;finished=now;next.CopyTo(board,0);win=lines=0;
+            specials.Defend(receipt,now);
+            return;
+        }
+        defending=false;
+        Rolling=false;finished=now;
+        if(receipt!=null)System.Array.Copy(receipt.Grid,board,9);else next.CopyTo(board,0);
         int cost=RicoRules.Stakes[stake];
         win=RicoRules.Evaluate(board,cost,out lines);
         bool special=false;var settled=receipt;
@@ -190,6 +200,10 @@ public sealed class RicoGame : MonoBehaviour {
         while(Rolling&&impacts<3&&ms>=reels.ImpactAt(impacts)){king.ReelStop(impacts,now);impacts++;}
         while(Rolling&&lands<3&&ms>=reels.LandAt(lands)){lands++;antic=lands==2&&anticipate;}
         if(Rolling&&lands==3&&ms>=reels.LandAt(2)+65)Pay(now);
+        if(defending){
+            if(specials.Struck(now))board[receipt.Defense.Cell]=receipt.Defense.Replacement;
+            if(!specials.Defending(now))Pay(now);
+        }
         sound.Rolling(Rolling&&lands<3);
         float age=now-finished;
         // countUp: a count bell on each odd step of the 28 (46 ms apart, from 250 ms after the stop).
