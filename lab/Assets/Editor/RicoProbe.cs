@@ -364,6 +364,11 @@ public static class RicoProbe {
             Run(t0+1.7f);
             for(int i=0;i<9;i++)if(game.Cell(i)>=0)throw new System.Exception("Good Luck grid not blank");
             game.KeyDown(RicoKey.Spin,clock);game.KeyUp(clock+.05f);
+            // The first charge's lightning: the bolt flickering down at 450 ms, the strike's flash at 720 ms.
+            Run(t0+2.95f);
+            if(!game.Storm.Busy(clock))throw new System.Exception("no lightning on the first charge");
+            Capture("bolt",clock);
+            Run(t0+3.22f);Capture("flash",clock);
             Run(t0+3.3f);
             if(game.Rolling||game.Luck.Round!=0)throw new System.Exception("respin before its charge");
             Run(t0+3.45f);

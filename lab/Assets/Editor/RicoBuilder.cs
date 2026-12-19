@@ -23,6 +23,7 @@ public static class RicoBuilder {
     const string Art="Assets/Art/",FontPath="Assets/Fonts/Baloo.ttf",SdfPath="Assets/Fonts/Baloo SDF.asset";
     const string DimMat="Assets/Materials/RicoDim.mat",PlateMat="Assets/Materials/RicoPlate.mat",RingMat="Assets/Materials/RicoRing.mat";
     const string AnticMat="Assets/Materials/RicoAntic.mat",StrokeMat="Assets/Materials/RicoStroke.mat",BlurMat="Assets/Materials/RicoBlur.mat";
+    const string BoltMat="Assets/Materials/RicoBolt.mat",GlowMat="Assets/Materials/RicoGlow.mat";
     // Every character the texts show (wallet, prize, counters, x2): the font atlas is static.
     const string Glyphs="0123456789.,+-/x";
     // The words of the villain scenes (dado, resultado) and the rest of Portuguese, added to a second atlas.
@@ -118,6 +119,8 @@ public static class RicoBuilder {
         Radial("luck_empty",128,new[]{0f,1f},new[]{Rgba(255,220,140,.38f),Rgba(255,200,100,0)},.5f);
         RectBlur("luck_shadow",133.4f,88.85f,20*Sk,15*Sk);
         RectBlur("luck_glow",133.4f,88.85f,20*Sk,20*Sk);
+        // .park-gl-spark glow: box-shadow 0 0 10px 2px around the 8 px dot (a 12 px disc, sigma 5).
+        RectBlur("gl_spark",12,12,6,5);
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -165,6 +168,8 @@ public static class RicoBuilder {
         Mat(AnticMat,"Rico/UIAntic");
         Mat(StrokeMat,"Rico/UIStroke");
         Mat(BlurMat,"Rico/UIBlur");
+        Mat(BoltMat,"Rico/UIBolt");
+        Mat(GlowMat,"Rico/UIGlow");
         AssetDatabase.SaveAssets();
     }
     static float P(string s)=>float.Parse(s,System.Globalization.CultureInfo.InvariantCulture);
@@ -644,11 +649,12 @@ public static class RicoBuilder {
         var specials=BuildSpecials();
         var clover=BuildClover();
         var luck=BuildLuck();
+        var storm=BuildStorm();
         var dice=BuildDice();
         var villain=BuildVillain();
         var reward=BuildReward();
         var menu=BuildMenu();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Set("clover",clover).Set("luck",luck).Apply();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Set("clover",clover).Set("luck",luck).Set("storm",storm).Apply();
         var wood=new AudioClip[9];
         for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
         new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
@@ -1181,6 +1187,25 @@ public static class RicoBuilder {
         var tx=Text(g,"Text","GOOD\nLUCK!",195,292,32*Sk,Color.white,200,120);
         foreach(var t in new[]{ts,tx}){t.lineSpacing=(1.05f-1.602f)*100;t.enabled=false;}
         new Wire(fx).Set("plate",plate).Set("shadow",shadow).Set("glow",glow).Set("text",tx).Set("textShadow",ts).Apply();
+        return fx;
+    }
+
+    // The Good Luck charge's lightning (goodluck-energy.js strike, park.css .park-gl-*), over the stage in
+    // the page's order: the storm (backdrop and clouds), the bolt, the sparks and the white flash.
+    static RicoStorm BuildStorm(){
+        var g=Group(stage,"Storm");var fx=g.gameObject.AddComponent<RicoStorm>();
+        var sky=Group(g,"Sky");var layer=sky.gameObject.AddComponent<CanvasGroup>();layer.blocksRaycasts=false;layer.interactable=false;
+        var back=Img(sky,"Back",null,195,422,Width,Height);back.material=LoadMat(GlowMat);
+        var clouds=Pool(sky,"Cloud",8,null);foreach(var c in clouds){c.material=LoadMat(GlowMat);c.enabled=true;}
+        var bolt=Pool(g,"Bolt",Need("bolt0"));bolt.material=LoadMat(BoltMat);
+        var glows=Pool(g,"Spark Glow",14,Need("gl_spark"));
+        var sparks=Pool(g,"Spark",14,Need("dot"));
+        var flash=Img(g,"Flash",null,195,422,Width,Height);flash.enabled=false;
+        // The backdrop and clouds show with their layer (RicoStorm turns the whole Sky on and off).
+        sky.gameObject.SetActive(false);
+        new Wire(fx).Set("storm",layer).Set("back",back).Set("bolt",bolt).Set("flash",flash)
+            .Set("clouds",clouds).Set("sparks",sparks).Set("sparkGlows",glows)
+            .Set("bolts",new[]{Need("bolt0"),Need("bolt1"),Need("bolt2")}).Apply();
         return fx;
     }
 

@@ -27,7 +27,7 @@ public sealed class RicoSound : MonoBehaviour {
     readonly AudioClip[][] tracks={new AudioClip[2],new AudioClip[1],new AudioClip[1],new AudioClip[2],new AudioClip[1],new AudioClip[1]};
     AudioClip bet,winSmall,winBig,loop,dance,land,clover,warn,ward;
     readonly AudioClip[] villains=new AudioClip[3],claws=new AudioClip[6];
-    AudioClip coinsLose,feature;
+    AudioClip coinsLose,feature,lightning;
     // The Good Luck respins of the round in play, rendered one per frame while the round opens.
     readonly System.Collections.Generic.List<AudioClip> luck=new System.Collections.Generic.List<AudioClip>();
     readonly System.Collections.Generic.List<(RicoTape tape,int good)> luckPlans=new System.Collections.Generic.List<(RicoTape,int)>();
@@ -79,6 +79,7 @@ public sealed class RicoSound : MonoBehaviour {
         for(int i=0;i<claws.Length;i++){int k=i;claws[i]=Effect("Claw",.35,s=>s.Claw(k));}
         coinsLose=Effect("Coins Lose",.65,s=>s.CoinsLose(2));
         feature=Effect("Good Luck",1,s=>s.Feature());
+        lightning=Effect("Lightning",1.8,s=>s.Lightning(.64));
         yield return null;
         // The 60 s music loop, two bars a frame.
         var m=new RicoSynth(MusicRate,20261218);m.BeginMusic();
@@ -227,6 +228,8 @@ public sealed class RicoSound : MonoBehaviour {
     // sfxWin alone (the Good Luck opening and its banner), without the coins of a paid prize.
     public void Jingle(bool big)=>One(big?winBig:winSmall);
     public void FeatureSound()=>One(feature);
+    // sfxLightning(.64): the bolt's crackle, timed to strike SPIN 640 ms after the charge.
+    public void Lightning()=>One(lightning);
     // The respins of a Good Luck round: each plan with the columns that lock a cell (bit per column).
     public void PrepareLuck(System.Collections.Generic.List<(RicoTape tape,int good)> plans){
         luckPlans.Clear();luckPlans.AddRange(plans);luck.Clear();
