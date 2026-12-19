@@ -1,3 +1,5 @@
+import {installDestinations} from '../prototypes/circus-preview/destinations.mjs';
+import {loadForge,factorySession} from './factory.mjs';
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, getRedirectResult,
   onAuthStateChanged, signOut, connectAuthEmulator, setPersistence, browserLocalPersistence } from 'firebase/auth';
@@ -12,7 +14,7 @@ const watchers = new Set(), SKEY = 'fortuneCircus.slot.v3';
 let resolveReady, selectedConsent, lastInteraction = Date.now();
 let confirmedPlayer=null,settingsBuffer;
 const Cloud = window.KingRicoCloud = {
-  slotVersion:8,
+  slotVersion:9,
   enabled: config.enabled === true, player: null, uid: null,park:parkEngine.publicState(),parkMode:false,
   ready: new Promise(resolve => { resolveReady = resolve; }),
   watch(handler) { watchers.add(handler); if (Cloud.player) handler({...Cloud.player,settings:settingsBuffer?.overlay(Cloud.player.settings)||Cloud.player.settings}); return () => watchers.delete(handler); },
@@ -69,6 +71,14 @@ else {
     connectAuthEmulator(auth, `http://${config.emulators.host}:9099`, { disableWarnings: true });
     connectFirestoreEmulator(db, config.emulators.host, 8085);
   }
+  Cloud.installDestinations=installDestinations;
+  Cloud.startFactory=async()=>{
+    const uid=Cloud.uid;
+    const forge=await loadForge(db,uid);
+    if(!uid||uid!==Cloud.uid)throw Error('Conta desconectada.');
+    const session=factorySession(db,uid,forge,()=>notify('Não foi possível salvar a Factory.'));
+    return {get player(){return Cloud.player;},park:{forge},factory:session.submit,flush:session.flush};
+  };
   const telemetry = createTelemetry(app,config);
   Cloud.syncTelemetry = player => telemetry.sync(player,Cloud.uid);
   Cloud.clearTelemetry = () => telemetry.clear();
@@ -119,7 +129,7 @@ else {
       throw error;
     }
   }
-  Cloud.spin = (game, bet, selected) => mutate({ action:'spin', game, bet, ...(game === 'wheel' ? {selected} : {park:true,slotVersion:8,...(Cloud.park?.cloverFreeSpinId?{freeSpinId:Cloud.park.cloverFreeSpinId}:{})}) });
+  Cloud.spin = (game, bet, selected) => mutate({ action:'spin', game, bet, ...(game === 'wheel' ? {selected} : {park:true,slotVersion:9,...(Cloud.park?.cloverFreeSpinId?{freeSpinId:Cloud.park.cloverFreeSpinId}:{})}) });
   Cloud.parkEntry=(game,method)=>mutate({action:'parkEntry',game,method});
   Cloud.parkBonus=wheelId=>mutate({action:'parkBonus',wheelId});
   Cloud.royalComplete=(roundId,quit=false)=>mutate({action:'royalComplete',roundId,quit});

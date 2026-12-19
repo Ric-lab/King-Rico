@@ -72,6 +72,15 @@ catch(error) {
 await copyFile('cloud/client.js',path.join(destination,'cloud/client.js'));
 await cp('runtime',path.join(destination,'runtime'),{recursive:true});
 await cp('ui',path.join(destination,'ui'),{recursive:true});
+await import('../prototypes/circus-preview/factory-assets.mjs');
+await build({entryPoints:['prototypes/circus-preview/factory-three.mjs'],outfile:'dist/ui/park/factory-three.js',bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'factory-shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'../../runtime/three.module.js',external:true}));}}]});
+const spinStyle='dist/ui/park/spin-v7.css';
+await writeFile(spinStyle,await readFile(spinStyle,'utf8')+'\n'+await readFile('prototypes/circus-preview/destinations.css','utf8'));
+if(!process.argv.includes('--preview')) {
+  const portrait=(await readFile('prototypes/circus-preview/portrait.html','utf8'))
+    .replace(' · Prévia','').replace(/^if.*Preview.*$/m,'');
+  await writeFile(path.join(destination,'portrait.html'),portrait);
+}
 if(production) {
   const menuFile=path.join(destination,'ui/menu.js');
   const menu=(await readFile(menuFile,'utf8')).replace(/^\s*window\.KingRicoPreviewPicker && h\('button'.*\n/m,'');

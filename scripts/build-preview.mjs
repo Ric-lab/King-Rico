@@ -8,10 +8,6 @@ import {relocatePreview} from './preview-base.mjs';
 const root=path.resolve(import.meta.dirname,'..');process.chdir(root);
 execFileSync(process.execPath,['scripts/build.mjs','--emulator','--preview'],{stdio:'inherit'});
 await mkdir('work',{recursive:true});
-await import('../prototypes/circus-preview/factory-assets.mjs');
-await build({entryPoints:['prototypes/circus-preview/factory-three.mjs'],outfile:'dist/ui/park/factory-three.js',bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'factory-shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'../../runtime/three.module.js',external:true}));}}]});
-const spinStyle='dist/ui/park/spin-v7.css';
-await writeFile(spinStyle,await readFile(spinStyle,'utf8')+'\n'+await readFile('prototypes/circus-preview/destinations.css','utf8'));
 const native=await readFile('ui/park/index.js','utf8');
 const imports=[...native.matchAll(/^import .*;$/gm)].map(m=>m[0].replace(/from '([^']+)'/,(_,p)=>'from '+JSON.stringify(path.resolve('ui/park',p))));
 // Count commits on the preview branch only. Rebuilding a SHA keeps its version.

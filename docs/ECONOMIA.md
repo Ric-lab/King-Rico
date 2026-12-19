@@ -1,8 +1,7 @@
-## Circus v9 — prévia 18/12/2026: trio por giro, prêmios próximos, vilões tempero
+## Circus v9 — Web 19/12/2026: trio por giro, prêmios próximos, vilões tempero
 
 Pedido do dono: vilões são tensão, não rotina; capa dominava (98% das linhas) e o
-saldo "andava" menos do que a tela sugeria. `slotVersion:9` só na prévia
-(`wallet-client.js`; `?slot=8` mantém a v8 para testes de grade forçada).
+saldo "andava" menos do que a tela sugeria. `slotVersion:9` na oficial e na prévia. O parâmetro `?slot=8` mantém a v8 para testes de grade forçada na prévia.
 
 - **Trio por giro:** cada giro sorteia 3 dos 5 símbolos pagantes (`WEIGHTS_V9`
   capa30·moeda25·diamante20·coroa15·baú10, sem repetição); as casas usam
@@ -20,8 +19,7 @@ saldo "andava" menos do que a tela sugeria. `slotVersion:9` só na prévia
   `tenth-high` 97,95%, `armor-farm` 97,98%, `alternating` 97,92%, `armor` 98,00%.
 - Versões 1–8 intocadas (saída determinística conferida antes/depois; hashes
   das auditorias antigas atualizados só por isso).
-- **Antes do oficial:** `firestore.rules` ainda aceita só v6–v8 e valida pela
-  tabela v7; promover a v9 exige regras/testes de transação para a nova tabela.
+- O Firestore valida os prêmios v9 nas linhas, na defesa e na rodada especial. Os testes de transação cobrem repetição do giro, crédito e rejeição de grades adulteradas.
 
 ## Circus v8 — prévia10/12/2026: roleta por trinca, controle retirado
 

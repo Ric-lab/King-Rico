@@ -14,11 +14,11 @@ export function openFactory(cloud,host,fc){
  root.className='kr-forge';
  root.innerHTML=`<div class="forge-stock"><span><img src="/assets/symbols/sym-coin.webp" alt="Moedas"><b></b></span><span><i></i><b></b></span></div>
  <div class="forge-stages">
- <button type="button" data-step="-1" aria-label="Fase anterior"></button>
+ ${cloud.flush?'<span></span>':'<button type="button" data-step="-1" aria-label="Fase anterior"></button>'}
  <div class="forge-level"><b aria-live="polite"></b><div><i></i></div>
- <select aria-label="Testar fase da Factory"><option value="0">Seguir meu progresso</option>
- ${stages.map(({name},i)=>`<option value="${i+1}">Fase ${i+1} · ${name}</option>`).join('')}</select></div>
- <button type="button" data-step="1" aria-label="Próxima fase"></button>
+ ${cloud.flush?'':`<select aria-label="Testar fase da Factory"><option value="0">Seguir meu progresso</option>
+ ${stages.map(({name},i)=>`<option value="${i+1}">Fase ${i+1} · ${name}</option>`).join('')}</select>`}</div>
+ ${cloud.flush?'<span></span>':'<button type="button" data-step="1"  aria-label="Próxima fase"></button>'}
  </div>
  <button class="forge-machine" aria-label="Soltar minério"><canvas width="720" height="920"></canvas>${mineralBank()}</button>
  <button type="button" class="forge-shake" aria-label="Sacudir máquina" title="Sacudir máquina">
@@ -55,8 +55,8 @@ export function openFactory(cloud,host,fc){
  });
  let drawnAt=-Infinity;
  const chooser=root.querySelector('.forge-level select');
- const currentStage=()=>Number(chooser.value)||stageOf(f);
- chooser.onchange=refresh;
+ const currentStage=()=>Number(chooser?.value)||stageOf(f);
+ if(chooser)chooser.onchange=refresh;
  for(const arrow of root.querySelectorAll('.forge-stages button')){
   arrow.onclick=()=>{
    chooser.value=String(1+(currentStage()-1+Number(arrow.dataset.step)+stages.length)%stages.length);
@@ -79,9 +79,9 @@ export function openFactory(cloud,host,fc){
   }
   const phase=currentStage(),{name,start:from,route,goal}=stages[phase-1];
   const progress=Math.max(0,Math.min((f.total??0)-from,goal));
-  const testing=!!Number(chooser.value);
+  const testing=!!Number(chooser?.value);
   root.querySelector('.forge-level b').textContent='Fase '+phase+' · '+name+
-    (testing?' · teste':progress===goal?' · concluída':'  '+fmt(progress)+'/'+fmt(goal))+' ▾';
+    (testing?' · teste':progress===goal?' · concluída':'  '+fmt(progress)+'/'+fmt(goal))+(chooser?' ▾':'');
   root.querySelector('.forge-level i').style.width=(testing?100*phase/stages.length:100*progress/goal)+'%';
   root.dataset.phase=phase;root.dataset.route=route;
   if(shown&&shown!==phase&&!reduced.matches){
@@ -289,7 +289,7 @@ export function openFactory(cloud,host,fc){
   const queued=mask;
   if(command!=='press')upgrades.forEach(b=>b.disabled=true);
   try{
-   const r=await cloud.previewFactory(command,queued);
+   const r=await cloud.factory(command,queued);
    if(!alive)return;
    f=r.park.forge;
    if(command!=='press')start=performance.now()-phaseTime*cycleMs(f);

@@ -1486,7 +1486,23 @@ test('v8 Rules accept every wheel line, exact bank debit, bonus and concurrent r
   }
  }
 });
-test('v8 Rules reject singleton wheels, fake credits and removed controller',async()=>{
+test('v9 Rules settle spins once, including actual line payouts',async()=>{
+ let seed=42;
+ const c=await client('v9-'+randomUUID(),undefined,{rng:()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296});
+ await c.call(request({action:'bootstrap'}));
+ let wins=0;
+ for(let i=0;i<16;i++){
+  if(i)await new Promise(resolve=>setTimeout(resolve,800));
+  const req=request({action:'spin',game:'circus',park:true,slotVersion:9,bet:10});
+  const r=await c.call(req);
+  assert.equal(r.outcome.slotVersion,9);
+  if(r.outcome.res.win>0)wins++;
+  assert.equal((await c.call(req)).player.balance,r.player.balance);
+  if(r.park.wheel){for(const action of ['parkBonus','parkBonusClose'])await c.call(request({action,wheelId:r.park.wheel.id}));}
+ }
+ assert.ok(wins>0);
+});
+for(const version of [8,9])test('v'+version+' Rules reject singleton wheels, fake credits and removed controller',async()=>{
  const {default:park}=await import('../cloud/park.cjs');
  const c=await client('v8-forge-'+randomUUID());await c.call(request({action:'bootstrap'}));
  const ref=doc(c.db,'players',c.uid),pr=doc(c.db,'players',c.uid,'park','state'),old=(await getDoc(ref)).data();
@@ -1495,7 +1511,7 @@ test('v8 Rules reject singleton wheels, fake credits and removed controller',asy
   x=>{x.grid[0]=x.grid[1]=x.grid[2]=11;x.wheelLines=[0];x.res.peach=[0];x.peaches=1;x.peachBank={count:1,units:1000};},
   x=>{x.grid[0]=15;}
  ]){
-  const id=randomUUID(),s=park.fresh(),x=park.spin(old,s,10,id,()=>.99,8);change(x);
+  const id=randomUUID(),s=park.fresh(),x=park.spin(old,s,10,id,()=>.99,version);change(x);
   const p={...old,balanceUnits:old.balanceUnits-1000+x.winUnits,peaches:x.peaches,peachBank:x.peachBank,revision:old.revision+1,lastOperationId:id,updatedAt:serverTimestamp(),lastSpinAt:serverTimestamp(),firstSpinAt:serverTimestamp()};
   s.revision=1;s.playerRevision=p.revision;s.lastOperationId=id;
   const result={game:'circus',bet:10,balanceBefore:1000,balanceDebited:990,baseBalance:p.balanceUnits/100,outcome:x};
@@ -1527,4 +1543,23 @@ test('Circus v7 to v8 preserves four stakes through reload and two tabs claiming
   const final=await tab.call(request({action:'bootstrap'}));
   assert.equal(final.player.balance,r.player.balance+paid.wheel.result.extraUnits/100);
  }
+});
+
+test('Factory paid upgrades debit once, persist on reload and reject forged upgrades',async()=>{
+ const {loadForge,saveForge}=await import('../cloud/factory.mjs');
+ const c=await client('forge-'+randomUUID());await c.call(request({action:'bootstrap'}));
+ const ref=doc(c.db,'players',c.uid);
+ await environment.withSecurityRulesDisabled(async ctx=>updateDoc(doc(ctx.firestore(),'players',c.uid),{balanceUnits:500000}));
+ const start=await loadForge(c.db,c.uid);
+ const base=await saveForge(c.db,c.uid,start,{...start,turn:4,total:1,iron:1});
+ const id='forge-'+randomUUID();
+ const buy=()=>saveForge(c.db,c.uid,base,base,'power',id);
+ await Promise.all([buy(),buy()]);
+ const current=await loadForge(c.db,c.uid);
+ assert.equal(current.power,1);assert.equal(current.total,1);
+ assert.equal((await getDoc(ref)).data().balanceUnits,350000);
+ await assertFails(saveForge(c.db,c.uid,current,{...current,power:3}));
+ await assertFails(saveForge(c.db,c.uid,current,{...current,iron:99,total:99}));
+ await assert.rejects(saveForge(c.db,c.uid,current,current,'auto','forge-'+randomUUID()));
+ assert.equal((await getDoc(ref)).data().balanceUnits,350000);
 });

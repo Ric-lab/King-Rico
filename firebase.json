@@ -155,11 +155,11 @@
     "rewrites": [
       {
         "source": "/home",
-        "destination": "/Fortune Circus.dc.html"
+        "destination": "/portrait.html"
       },
       {
         "source": "/circus",
-        "destination": "/Fortune Circus.dc.html"
+        "destination": "/portrait.html"
       },
       {
         "source": "/fingo",

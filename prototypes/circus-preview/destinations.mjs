@@ -39,11 +39,18 @@ export function installDestinations(stage,fc,cloud){
  const content=dialog.querySelector('.rico-content');
  dialog.classList.add('in-factory');
  let dispose;
- entry.onclick=()=>{
+ entry.onclick=async()=>{
   if(fc.cloudBusy()||fc.state.auto||fc.state.menu||fc.state.pays||fc.state.balPending||
     fc._parkCollecting||cloud.dailyRewardActive||cloud.park?.wheel||fc._royalPlaying)return;
   dialog.showModal();
-  dispose=openFactory(cloud,content,fc);
+  try{
+   const session=cloud.startFactory?await cloud.startFactory():cloud;
+   if(!dialog.open)return;
+   const close=openFactory(session,content,fc);
+   const flush=()=>{if(document.hidden)session.flush?.();};
+   document.addEventListener('visibilitychange',flush);
+   dispose=()=>{document.removeEventListener('visibilitychange',flush);close();session.flush?.();};
+  }catch(e){content.textContent='Não foi possível carregar a Factory.';}
  };
  dialog.querySelector('header button').onclick=()=>dialog.close();
  dialog.onclose=()=>{dispose?.();dispose=null;content.replaceChildren();};
