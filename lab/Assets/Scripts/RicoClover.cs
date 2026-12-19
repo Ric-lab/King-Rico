@@ -12,8 +12,8 @@ public sealed class RicoClover : RicoPart {
     [SerializeField] Image shield,glow;
 
     const float Flight=1.05f,Fade=.18f,Retry=3,Size=56;
-    // [data-spin-btn]: the centre of the SPIN key.
-    static readonly Vector2 Target=new Vector2(195,674.93f);
+    // [data-spin-btn] (75.89, 606.59, 238.22 x 141.9): its centre.
+    static readonly Vector2 Target=new Vector2(195,677.54f);
 
     float flownAt=-10,nextTry=-10,impactAt=-10;
     Vector2 from;
