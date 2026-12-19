@@ -7,7 +7,8 @@ using System.IO;
 
 // Batch check of the committed scene: v9 economy, then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
-// spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop), then the
+// spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
+// track and the music level), then the
 // WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
@@ -41,6 +42,26 @@ public static class RicoProbe {
         Capture("idle",1);
         // A prize with anticipation: the pair (3,4) holds the third reel (soft suspense) under gold stars.
         game.Spin(new[]{0,10,6,2,2,2,6,8,10},2);
+        // The spin track: each latch rises well over the whirr before it, nothing clips, the anticipation run follows.
+        var track=game.SpinTrack();
+        float Rms(float from,float to){int lo=Mathf.Max(0,(int)(from*RicoSound.Rate)),hi=Mathf.Min(track.Length,(int)(to*RicoSound.Rate));double e=0;for(int i=lo;i<hi;i++)e+=track[i]*track[i];return Mathf.Sqrt((float)(e/Mathf.Max(1,hi-lo)));}
+        float peak=0;foreach(var x in track)peak=Mathf.Max(peak,Mathf.Abs(x));
+        string latchLog="";
+        for(int c=0;c<3;c++){
+            float at=game.ImpactTime(c)-2,before=Rms(at-.06f,at),after=Rms(at,at+.06f);
+            latchLog+=" "+(after/before).ToString("0.0");
+            if(after<before*1.6f)throw new System.Exception("latch "+c+" not heard over the whirr");
+        }
+        float tail=Rms(game.LandTime(1)-2+.1f,game.LandTime(1)-2+.9f);
+        Debug.Log("RICO_SOUND track "+(track.Length/(float)RicoSound.Rate).ToString("0.00")+" s peak "+peak.ToString("0.000")+" latch x"+latchLog+" antic "+tail.ToString("0.0000"));
+        if(peak<.05f||peak>.6f||tail<.004f||track.Length<(game.LandTime(2)-2)*RicoSound.Rate)throw new System.Exception("invalid spin track");
+        // The music loop: 60 s at the web level (RMS .056 measured on the Chromium render).
+        var music=new RicoSynth(RicoSound.MusicRate,20261218);music.BeginMusic();
+        for(int bar=0;bar<RicoSynth.Bars;bar++)music.MusicBar(bar);
+        music.MusicBus();
+        double sum=0;foreach(var x in music.Buf)sum+=x*x;float musicRms=Mathf.Sqrt((float)(sum/music.Buf.Length));
+        Debug.Log("RICO_SOUND music "+(music.Buf.Length/(float)RicoSound.MusicRate).ToString("0.0")+" s rms "+musicRms.ToString("0.0000"));
+        if(Mathf.Abs(musicRms-.056f)>.008f)throw new System.Exception("music level off");
         Capture("rolling",2.37f);
         float settle=(game.LandTime(1)+game.LandTime(2))/2;
         for(float t=2.4f;t<settle;t+=.05f)game.Frame(t);
