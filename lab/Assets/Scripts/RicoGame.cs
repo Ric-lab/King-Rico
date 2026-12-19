@@ -12,6 +12,7 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoWinFx winFx;
 
     [SerializeField] RicoKing king;
+    [SerializeField] RicoSpecials specials;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -44,7 +45,12 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials;
+    internal RicoSound Sound=>sound;
+    internal RicoReels Reels=>reels;
+    public RicoSpecials Specials=>specials;
+    // Reel cells the specials draw over (a mask of the 9 cells).
+    internal int hidden;
     public bool Queued=>queued;
     public bool Antic=>antic;
     public bool Villain=>villain;
@@ -56,7 +62,7 @@ public sealed class RicoGame : MonoBehaviour {
     public float ImpactTime(int col)=>started+reels.ImpactAt(col)/1000;
     // The sound track of the current spin, rendered again (the probe checks it).
     public float[] SpinTrack()=>sound.Track(reels.Tape,anticipate);
-    bool Celebrating(float now)=>!Rolling&&win>0&&now-finished<PrizeTime;
+    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now));
     public int Credits=>coins;
     public string Cameo=>sky.Cameo;
     public float CameoAge=>sky.CameoAge;
@@ -70,7 +76,7 @@ public sealed class RicoGame : MonoBehaviour {
         sound=GetComponent<RicoSound>();
         var random=new System.Random(economySeed??System.Guid.NewGuid().GetHashCode());
         economy=new RicoEconomy(coins,random.NextDouble);
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
@@ -117,10 +123,13 @@ public sealed class RicoGame : MonoBehaviour {
         receipt=settled;
         Spin(settled.Grid,now);
     }
+    // Spins to a receipt settled elsewhere (the probe shows specials with it).
+    public void Settle(RicoEconomy.Receipt settled,float now){if(Rolling)return;receipt=settled;Spin(settled.Grid,now);}
     // Starts a spin that stops on `target` (9 cells). Without a receipt (the probe) it charges the bet
     // and pays the base lines.
     public void Spin(int[] target,float now){
         if(Rolling)return;
+        specials.Clear();
         coins-=receipt==null?RicoRules.Stakes[stake]:(int)receipt.Cost;win=lines=lands=impacts=0;
         System.Array.Copy(target,next,9);
         // The anticipation is known from the first two columns: the third one waits for it.
@@ -136,7 +145,11 @@ public sealed class RicoGame : MonoBehaviour {
         Rolling=false;finished=now;next.CopyTo(board,0);
         int cost=RicoRules.Stakes[stake];
         win=RicoRules.Evaluate(board,cost,out lines);
+        bool special=false;var settled=receipt;
         if(receipt!=null){
+            // The specials play from the counts before this round; the receipt holds the ones after.
+            specials.Begin(receipt,now,now+.25f+28*.046f,receipt.Shields-receipt.CedarAward,wheels);
+            special=receipt.WheelLines.Count>0||receipt.CedarLines.Count>0;
             cost=(int)receipt.Stake;
             win=(int)receipt.Net;shields=receipt.Shields;wheels=receipt.Peaches;free=receipt.CloverFreeBet>0;meter=receipt.Spins;receipt=null;
         }
@@ -144,8 +157,14 @@ public sealed class RicoGame : MonoBehaviour {
         // The emotion shows only after the last reel: a big prize is twenty bets.
         bigWin=win>=cost*20;
         if(win>0)sound.Win(bigWin);
-        king.Play(bigWin?RicoKing.Cheer:win>0?RicoKing.Happy:RicoKing.Sad,now);
-        if(auto)autoAt=now+(win>0?PrizeTime:LossGap)+AutoGap;
+        king.Play(bigWin?RicoKing.Cheer:win>0||special?RicoKing.Happy:RicoKing.Sad,now);
+        // Auto waits for the specials: the wheel dance holds the next round 3.91 s (+1.35 s with a
+        // shield line, +.2 s without a prize), and the shield flights hold it until they land.
+        if(auto){
+            autoAt=now+(win>0?PrizeTime:LossGap)+AutoGap;
+            if(settled!=null&&settled.WheelLines.Count>0)autoAt=Mathf.Max(autoAt,now+3.91f+(settled.CedarLines.Count>0?1.35f:0)+(win>0?0:.2f)+AutoGap);
+            autoAt=Mathf.Max(autoAt,specials.Until);
+        }
     }
     void Update(){
         Frame(Time.time);
@@ -190,8 +209,10 @@ public sealed class RicoGame : MonoBehaviour {
         sky.Paint(now,dt,Rolling||prize,viewW,viewH);
         hud.PaintTop(now,age,showWin);
         king.Paint(now,Rolling?9-3*lands:0);
+        hidden=specials.Hidden(now);
         reels.Paint(now,elapsed,age,prize,viewW,camera,level);
         hud.PaintKeys(now);
         winFx.Paint(now,age,dt);
+        specials.Paint(now);
     }
 }

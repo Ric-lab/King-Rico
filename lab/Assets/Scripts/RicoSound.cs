@@ -21,7 +21,7 @@ public sealed class RicoSound : MonoBehaviour {
     AudioSource effects,spin,music;
     readonly AudioClip[] down=new AudioClip[4],up=new AudioClip[4],coins=new AudioClip[3],rolls=new AudioClip[6];
     readonly AudioClip[][] tracks={new AudioClip[2],new AudioClip[1],new AudioClip[1],new AudioClip[2],new AudioClip[1],new AudioClip[1]};
-    AudioClip bet,winSmall,winBig,loop;
+    AudioClip bet,winSmall,winBig,loop,dance,land,clover;
     float musicVolume,musicTau=.2f;bool rolling;
 
     public bool EffectsReady=>coins[2]!=null;
@@ -53,6 +53,10 @@ public sealed class RicoSound : MonoBehaviour {
         for(int i=0;i<6;i++){int k=i;rolls[i]=Effect("Count",.25,s=>s.Roll(k));}
         yield return null;
         for(int i=0;i<3;i++){coins[i]=Effect("Coins",1.1,s=>s.Coins());yield return null;}
+        dance=Effect("Wheel Trio",RicoSynth.DanceLength,s=>s.Dance());
+        yield return null;
+        land=Effect("Counter",.5,s=>s.Land());clover=Effect("Shield Line",.9,s=>s.Clover());
+        yield return null;
         // The 60 s music loop, two bars a frame.
         var m=new RicoSynth(MusicRate,20261218);m.BeginMusic();
         for(int b=0;b<RicoSynth.Bars;b++){m.MusicBar(b);if(b%2==1)yield return null;}
@@ -80,6 +84,9 @@ public sealed class RicoSound : MonoBehaviour {
     public void Bet()=>One(bet);
     public void Win(bool big){One(big?winBig:winSmall);if(big)One(coins[Pick(3)]);}
     public void Count(int step)=>One(rolls[step%6]);
+    public void Dance()=>One(dance);
+    public void Land()=>One(land);
+    public void Clover()=>One(clover);
 
     static int Key(bool fast,int suspense)=>(fast?3:0)+suspense;
     AudioClip Render(bool fast,int suspense){

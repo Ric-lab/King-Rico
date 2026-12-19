@@ -42,6 +42,9 @@ public sealed class RicoReels : RicoPart {
     public void Plan(bool fast,int suspense)=>Tape.Plan(fast,suspense);
     public float ImpactAt(int col)=>Tape.ImpactAt(col);
     public float LandAt(int col)=>Tape.LandAt(col);
+    // The resting symbol art and its place in the cell (the specials redraw cells).
+    public Sprite Sharp(int i)=>sharp[i];
+    public Rect Spot(int i)=>symbolSpots[i];
 
     // ---- reel camera: .park-cabinet-body scale and translate (spin-v7.css) ----
     // Pushes by zoom level (still, small, medium, large, max): scale and lift in stage px.
@@ -126,8 +129,9 @@ public sealed class RicoReels : RicoPart {
                 int index=offset>=0?board[offset*3+col]:offset>=-count&&offset<3-count?next[(offset+count)*3+col]:tape[(-offset+col*3)%tape.Length];
                 float y=CellY0+CellH/2+RowPitch*(row+p-whole);
                 bool visible=!(y+CellH/2<ReelTop||y-CellH/2>ReelBottom);
+                bool drawn=visible&&!(row>=0&&!rolling&&(game.hidden&(1<<(row*3+col)))!=0);
                 bool hit=visible&&lit&&row>=0&&(lines&(1<<(row*3+col)))!=0;
-                RicoUI.Show(ha,hit);RicoUI.Show(hb,hit);RicoUI.Show(a,visible);RicoUI.Show(b,visible&&blur>0);
+                RicoUI.Show(ha,hit);RicoUI.Show(hb,hit);RicoUI.Show(a,drawn);RicoUI.Show(b,drawn&&blur>0);
                 if(!visible)continue;
                 if(hit){
                     // .park-win-fx: scale .96 -> 1, opacity .75 -> 1, between the two baked shadow keyframes.
