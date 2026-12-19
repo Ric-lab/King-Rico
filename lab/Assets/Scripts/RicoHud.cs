@@ -34,6 +34,7 @@ public sealed class RicoHud : RicoPart {
     string shownWallet;int shownCounts=-1;
 
     public int Held=>held;
+    Vector2[] countBase,countPivot;
 
     public override void Bind(RicoGame owner){
         base.Bind(owner);
@@ -137,11 +138,18 @@ public sealed class RicoHud : RicoPart {
             betFaces[s].color=new Color(1,1,1,game.free?.45f:1);
             betKeys[s].alpha=game.auto?.45f:1;
         }
-        // Shield and wheel counts.
-        int key=game.shields*8+game.wheels;
+        // Shield and wheel counts, as the specials reveal them, bumping on each arrival (around the medallion).
+        int sh=game.Specials.Shown(0,now),wh=game.Specials.Shown(1,now),key=sh*8+wh;
         if(key!=shownCounts){
             shownCounts=key;
-            for(int d=0;d<2;d++){string n=(d==0?game.shields:game.wheels)+"/5";counts[d].text=n;countShadows[d].text=n;}
+            for(int d=0;d<2;d++){string n=(d==0?sh:wh)+"/5";counts[d].text=n;countShadows[d].text=n;}
+        }
+        for(int d=0;d<2;d++){
+            var g=(RectTransform)counts[d].transform.parent;
+            if(countBase==null){countBase=new Vector2[2];countPivot=new Vector2[2];}
+            if(countPivot[d]==Vector2.zero){countBase[d]=g.anchoredPosition;countPivot[d]=((RectTransform)g.GetChild(0)).anchoredPosition;}
+            float k=game.Specials.Scale(d,now);
+            g.localScale=new Vector3(k,k,1);g.anchoredPosition=countBase[d]+(1-k)*countPivot[d];
         }
     }
     // A circular mask of radius r centered on (x, y).

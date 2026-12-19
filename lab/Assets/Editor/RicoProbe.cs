@@ -9,7 +9,7 @@ using System.IO;
 // engine), then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
 // spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
-// track and the music level), then the
+// track and the music level), the specials (trinca, fly, clover, shield), then the
 // WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
@@ -117,6 +117,36 @@ public static class RicoProbe {
         if(game.Rolling||game.Auto)throw new System.Exception("auto kept spinning");
         // The auto spin was settled by the C# economy.
         if(game.Economy.RoundsPlayed!=1)throw new System.Exception("auto spin not settled by RicoEconomy");
+        // Specials: a wheel trio on the middle row and a shield line below. The wheels spin in their
+        // cells and the center one flies to the wheel counter; then the shields turn and one flies to
+        // the shield counter.
+        {
+            var r=new RicoEconomy.Receipt{Grid=new[]{0,10,2,11,11,11,5,5,5},Res=RicoEconomy.Evaluate(new[]{0,10,2,11,11,11,5,5,5},2500),
+                Stake=2500,Cost=2500,Net=0,CedarAward=1,Spins=0};
+            r.WheelLines.Add(1);r.CedarLines.Add(2);
+            clock+=1;game.Frame(clock);
+            int w0=game.Specials.Shown(1,clock),s0=game.Specials.Shown(0,clock);
+            r.Peaches=w0+1;r.Shields=s0+1;
+            game.Settle(r,clock);
+            for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
+            float paid=clock;
+            if(game.KingMood!=RicoKing.Happy)throw new System.Exception("King not happy with specials");
+            if(game.Specials.Shown(1,paid)!=w0||game.Specials.Shown(0,paid)!=s0)throw new System.Exception("counters ahead of the specials");
+            for(float t=paid;t<paid+1.25f;t+=.05f)game.Frame(t);
+            Capture("trinca",paid+1.25f);
+            for(float t=paid+1.25f;t<paid+2.8f;t+=.05f)game.Frame(t);
+            Capture("fly",paid+2.8f);
+            for(float t=paid+2.8f;t<paid+3.9f;t+=.05f)game.Frame(t);
+            if(game.Specials.Shown(1,paid+3.9f)!=w0+1||game.Specials.Shown(0,paid+3.9f)!=s0)throw new System.Exception("wheel credit not counted");
+            Capture("clover",paid+3.9f);
+            for(float t=paid+3.9f;t<paid+4.95f;t+=.05f)game.Frame(t);
+            Capture("shield",paid+4.95f);
+            clock=game.Specials.Until+.5f;
+            for(float t=paid+4.95f;t<clock;t+=.05f)game.Frame(t);
+            game.Frame(clock);
+            if(game.Specials.Busy(clock)||game.Specials.Shown(0,clock)!=s0+1||game.Specials.Shown(1,clock)!=w0+1)throw new System.Exception("shield not counted");
+            Debug.Log("RICO_SPECIALS done at "+(game.Specials.Until-paid).ToString("0.00")+" s");
+        }
         // Forest cameos: run the clock until Tony is out, then until Tucker is perched.
         while(!(game.Cameo=="tony"&&game.CameoAge>1.6f)&&clock<160){clock+=.05f;game.Frame(clock);}
         Capture("cameo",clock+.05f);

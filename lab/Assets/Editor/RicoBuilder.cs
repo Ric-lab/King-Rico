@@ -66,6 +66,12 @@ public static class RicoBuilder {
         Sign("star_gold",false,Hex("ffe066"));
         Sign("star_amber",false,Hex("ffaa18"));
         Sign("cross_red",true,Color.white);
+        // Specials (Fortune Circus dance, celebrateClover, flyTickets): CSS radial-gradient(circle) glows.
+        Radial("glow_wheel",128,new[]{0f,.42f,.7f},new[]{new Color(1,240/255f,175/255f,.95f),new Color(1,190/255f,60/255f,.5f),new Color(1,190/255f,60/255f,0)});
+        Radial("glow_pop",128,new[]{0f,.7f},new[]{new Color(1,240/255f,180/255f,.95f),new Color(1,190/255f,60/255f,0)});
+        Radial("glow_clover",128,new[]{.24f,.45f,.7f},new[]{Hex("ffd855",0),Hex("ffe081",.533f),Hex("ffc132",0)});
+        string[] tw={"fff6c8","ffd257","ff8cc0","ffffff","ffb347"};
+        for(int i=0;i<tw.Length;i++)Twinkle("twinkle"+i,Hex(tw[i]));
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -115,6 +121,55 @@ public static class RicoBuilder {
             px[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(r-d+.5f)*255));
         }
         t.SetPixels32(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // radial-gradient(circle, ...) in a square box: the gradient ray reaches the farthest corner
+    // (half the diagonal); colors mix premultiplied, as browsers do.
+    static void Radial(string name,int size,float[] at,Color[] col){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        var t=new Texture2D(size,size,TextureFormat.RGBA32,false);
+        var px=new Color[size*size];float c=size/2f,ray=size*.70710678f;
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            float d=Mathf.Sqrt((x+.5f-c)*(x+.5f-c)+(y+.5f-c)*(y+.5f-c))/ray;
+            int k=0;while(k<at.Length-1&&d>at[k+1])k++;
+            Color a=col[k],b=col[Mathf.Min(k+1,at.Length-1)];
+            float u=d<=at[0]?0:k==at.Length-1?1:Mathf.Clamp01((d-at[k])/(at[k+1]-at[k]));
+            if(d<=at[0]){b=a;}
+            float alpha=Mathf.Lerp(a.a,b.a,u);
+            Color pre=Color.Lerp(new Color(a.r*a.a,a.g*a.a,a.b*a.a),new Color(b.r*b.a,b.g*b.a,b.b*b.a),u);
+            px[y*size+x]=alpha>0?new Color(pre.r/alpha,pre.g/alpha,pre.b/alpha,alpha):new Color(b.r,b.g,b.b,0);
+        }
+        t.SetPixels(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // Fortune Circus starUrls: a 48 px canvas with a warm radial glow and an eight-point star, at 2x
+    // with 4 x 4 supersampling.
+    static void Twinkle(string name,Color tone){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        const int N=96;const float K=48f/N;
+        var star=new[]{new Vector2(24,4),new Vector2(29,19),new Vector2(44,24),new Vector2(29,29),new Vector2(24,44),new Vector2(19,29),new Vector2(4,24),new Vector2(19,19)};
+        bool Inside(Vector2 p){bool o=false;for(int i=0,j=star.Length-1;i<star.Length;j=i++){var a=star[i];var b=star[j];if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)o=!o;}return o;}
+        var t=new Texture2D(N,N,TextureFormat.RGBA32,false);var px=new Color[N*N];
+        for(int y=0;y<N;y++)for(int x=0;x<N;x++){
+            float r=0,g=0,b=0,a=0;
+            for(int sy=0;sy<4;sy++)for(int sx=0;sx<4;sx++){
+                var p=new Vector2((x+(sx+.5f)/4)*K,48-(y+(sy+.5f)/4)*K);
+                float u=Mathf.Clamp01(Vector2.Distance(p,new Vector2(24,24))/24);
+                float ga=.55f*(1-u);Color under=Color.Lerp(new Color(1,230/255f,140/255f),new Color(1,220/255f,120/255f),u);
+                float pr=under.r*ga,pg=under.g*ga,pb=under.b*ga,pa=ga;
+                if(Inside(p)){pr=tone.r;pg=tone.g;pb=tone.b;pa=1;}
+                r+=pr;g+=pg;b+=pb;a+=pa;
+            }
+            r/=16;g/=16;b/=16;a/=16;
+            px[y*N+x]=a>0?new Color(r/a,g/a,b/a,a):new Color(1,1,1,0);
+        }
+        t.SetPixels(px);t.Apply();
         File.WriteAllBytes(path,t.EncodeToPNG());
         Object.DestroyImmediate(t);
         AssetDatabase.ImportAsset(path);
@@ -267,7 +322,8 @@ public static class RicoBuilder {
         var reels=BuildReels();
         BuildKeys(hud,game);
         var fx=BuildWinFx();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Apply();
+        var specials=BuildSpecials();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Apply();
         if(!game.Wired)throw new System.Exception("Slot: RicoGame references not set");
         PrefabUtility.SaveAsPrefabAsset(root,SlotPath);
         Object.DestroyImmediate(root);
@@ -450,6 +506,21 @@ public static class RicoBuilder {
             .Set("holdLine",hold).Set("betKeys",keys)
             .Set("betEdges",edges).Set("betFaces",faces).Set("betFaceSpots",faceSpots)
             .Set("counts",counts).Set("countShadows",shadows).Apply();
+    }
+
+    // Wheel trio dance, shield lines and counter flights (pooled images, placed each frame).
+    static RicoSpecials BuildSpecials(){
+        var g=Group(stage,"Specials");var sp=g.gameObject.AddComponent<RicoSpecials>();
+        var glows=Pool(g,"Glow",9,Need("glow_clover"));
+        var copies=Pool(g,"Symbol",9,Need("s11"));
+        var stars=Pool(g,"Star",7,Need("twinkle0"));
+        var pop=Pool(g,"Pop",Need("glow_pop"));
+        var flyer=Pool(g,"Flyer",Need("s11"));
+        var tw=new Sprite[5];for(int i=0;i<5;i++)tw[i]=Need("twinkle"+i);
+        new Wire(sp).Set("glows",glows).Set("copies",copies).Set("stars",stars).Set("pop",pop).Set("flyer",flyer)
+            .Set("twinkles",tw).Set("wheelGlow",Need("glow_wheel")).Set("cloverGlow",Need("glow_clover"))
+            .Set("wheel",Need("s11")).Set("shield",Need("s5")).Apply();
+        return sp;
     }
 
     static RicoWinFx BuildWinFx(){

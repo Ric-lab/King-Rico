@@ -176,6 +176,22 @@ public sealed class RicoSynth {
         }
     }
     public void Roll(int i){Bell(1046+(i%6)*55,.1,.035,0);}
+    // sfxDance: the wheel trio spins (plucked arpeggio, shimmer, landing thump, hi-hat and bass, fanfare).
+    public void Dance(){
+        double[] up={523,659,784,1047};for(int i=0;i<4;i++)Pluck(up[i],.05,.2,.1+i*.045);
+        Burst(2600,2,.02,.18,.12);
+        Bell(1568,.3,.05,.5);Bell(2093,.3,.05,.57);
+        Burst(260,1.2,.05,.12,.89);Pluck(196,.08,.3,.89);
+        for(int i=0;i<16;i++)Burst(i%2==1?7400:5600,4,i%4==0?.016:.008,.035,1.0+i*.066);
+        double[] bass={196,0,262,196,0,262,196,294};for(int i=0;i<8;i++)if(bass[i]>0)Pluck(bass[i],.06,.18,1.0+i*.132);
+        double[] lead={784,988,1175,988};for(int i=0;i<4;i++)Pluck(lead[i],.045,.16,1.07+i*.264);
+        double[] fan={1047,1319,1568,2093};for(int i=0;i<4;i++)Bell(fan[i],.5,.07,2.12+i*.05);
+    }
+    public const double DanceLength=3.0;
+    // A wheel credit or a shield reaching its counter.
+    public void Land(){Bell(1760,.4,.07,.04);Pluck(880,.06,.25,0);}
+    // celebrateClover: three bells over a shield line.
+    public void Clover(){double[] f={523.25,659.25,783.99};for(int i=0;i<3;i++)Bell(f[i],.5,.07,i*.16);}
     public void Coins(){
         for(int i=0;i<11;i++){double d=.06+i*.055+R()*.04;Bell(1500+R()*1100,.2,.045,d);Burst(4200,4,.012,.05,d);}
     }
