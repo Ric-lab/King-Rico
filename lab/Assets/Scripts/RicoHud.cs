@@ -14,6 +14,8 @@ public sealed class RicoHud : RicoPart {
     [SerializeField] Rect walletSpot;
     // Tony's strike (.kr-hud-balance.is-tony-hit): a 3 px #ec3046 outline, the plate in #ffcfcc, the value in #ac1128.
     [SerializeField] Image walletRing;
+    // The wallet plate and its coin draw with Rico/UIFilter: brightness() flashes them when reward coins land.
+    [SerializeField] Image walletCoin;
     [SerializeField] GameObject turbo;
     [SerializeField] Image turboPill;
     [Header("SPIN key")]
@@ -33,7 +35,10 @@ public sealed class RicoHud : RicoPart {
     // Keys: 1 spin, 2 minus, 3 plus.
     int held,releasedKey;float pressAt=-10,releaseAt=-10,releaseFrom;
     float activeAt=-10,idleAt=-10,idleFrom;
-    string shownWallet;int shownCounts=-1;bool shownHit;float plateW;
+    string shownWallet;int shownCounts=-1;bool shownHit;float plateW,shownGlow=1;
+    Material walletMat,coinMat;
+    const float Hud=1.25f*.8609f;
+    public Vector2 WalletCenter=>new Vector2(6.89f+plateW/2,25.78f+16.25f*Hud);
 
     public int Held=>held;
     Vector2[] countBase,countPivot;
@@ -44,6 +49,8 @@ public sealed class RicoHud : RicoPart {
         turboPill.material=PlateMaterial(turboPill.material,PillLook,24,15);
         walletRing.material=PlateMaterial(walletRing.material,new Look{top=Clear,mid=Clear,bot=Clear,stop=.5f,edge=Hex("ec3046"),lip=Clear,radius=99,border=3,ring=1},136,41);
         walletRing.enabled=false;
+        walletMat=wallet.material=new Material(wallet.material);coinMat=walletCoin.material=new Material(walletCoin.material);
+        walletMat.SetVector("_Filter",new Vector4(1,1,0,0));coinMat.SetVector("_Filter",new Vector4(1,1,0,0));
     }
     static readonly Color Clear=new Color(0,0,0,0);
     // A plate material for one image (sizes in design px).
@@ -103,6 +110,13 @@ public sealed class RicoHud : RicoPart {
                 RicoUI.Place(walletRing,6.89f+plateW/2,25.78f+16.25f*hud,w+48,h+48);
                 walletRing.material.SetVector("_Size",new Vector4(w,h,0,0));
             }
+        }
+        // filter: brightness(1 → 1.5 → 1) over the whole wallet (plate, coin and value).
+        float glow=game.WalletGlow(now);
+        if(glow!=shownGlow){
+            shownGlow=glow;var f=new Vector4(glow,1,0,0);
+            walletMat.SetVector("_Filter",f);coinMat.SetVector("_Filter",f);
+            var c=Hex(hit?"ac1128":"662c2c");walletText.color=new Color(Mathf.Min(1,c.r*glow),Mathf.Min(1,c.g*glow),Mathf.Min(1,c.b*glow));
         }
         RicoUI.Show(turbo,game.turbo);
     }

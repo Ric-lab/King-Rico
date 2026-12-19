@@ -31,9 +31,14 @@ public static class RicoBuilder {
     const string SymbolPath="Assets/Fonts/DejaVuSans-Bold.ttf",SymbolSdf="Assets/Fonts/Symbols SDF.asset",SymbolGlyphs="♪♫≈◇✕";
     static TMP_FontAsset symbols,body;
     // Baloo 2 Regular (400) for the menu paragraphs.
-    const string Details="Gire os símbolos e veja os prêmios na tabela. A barra lateral ativa os 5 giros Good Luck e 5 roletas abrem a Roleta Bônus.",Saved="Ajustes salvos neste aparelho.",Virtual="Moedas virtuais, sem dinheiro real.";
+    const string Details="Gire os símbolos e veja os prêmios na tabela. A barra lateral ativa os 5 giros Good Luck e 5 roletas abrem a Roleta Bônus.",Saved="Saldo e ajustes salvos neste aparelho.",Virtual="Moedas virtuais, sem dinheiro real.";
     const string BodyText=Details+Saved+Virtual;
     const string BodyPath="Assets/Fonts/BalooRegular.ttf",BodySdf="Assets/Fonts/Baloo Regular SDF.asset";
+    // The test ad (reward-ad.js): its paragraph in Baloo 2 SemiBold (600, an instance of the web's variable
+    // font) and its footer in Regular.
+    const string AdNote0="Ao terminar, você volta ao jogo com as",AdNote1="moedas.",AdFooter="Tela de teste • nenhum anúncio real é exibido";
+    const string SemiPath="Assets/Fonts/BalooSemi.ttf",SemiSdf="Assets/Fonts/Baloo SemiBold SDF.asset";
+    static TMP_FontAsset semi;
 
     static Dictionary<string,Rect> spots;
     static TMP_FontAsset font;
@@ -103,6 +108,9 @@ public static class RicoBuilder {
         // tony.js claw marks and the result portraits' drop-shadow (park.css .park-tony-portrait).
         Claws("tony_claws");
         foreach(var k in new[]{"tony","tucker","ray"})HeadShadow(k+"_head_shadow",k+"_head");
+        // The reward receipt coin's drop-shadow (0 8px 10px: sigma 5 px at 110 px) and the ad clock ring.
+        HeadShadow("coin_shadow","coin",5*250/110f);
+        Annulus("ad_ring",400,82*400/180f,5*400/180f);
         spots=new Dictionary<string,Rect>();
         foreach(var line in File.ReadAllLines(Art+"bake.txt")){
             var f=line.Trim().Split(' ');if(f.Length!=5)continue;
@@ -136,7 +144,8 @@ public static class RicoBuilder {
             AssetDatabase.SaveAssets();
         }
         symbols=StaticFont(SymbolPath,SymbolSdf,"Symbols SDF",SymbolGlyphs,256);
-        body=StaticFont(BodyPath,BodySdf,"Baloo Regular SDF",BodyText,512,64,6);
+        body=StaticFont(BodyPath,BodySdf,"Baloo Regular SDF",BodyText+AdFooter,512,64,6);
+        semi=StaticFont(SemiPath,SemiSdf,"Baloo SemiBold SDF",AdNote0+AdNote1,256,64,6);
         // TMP defaults: Baloo is the only font, with no emoji sprites (the TMP sample font and
         // EmojiOne were removed from the Essentials: whatever sits in Resources ships in the build).
         var settings=new SerializedObject(AssetDatabase.LoadAssetAtPath<TMP_Settings>("Assets/TextMesh Pro/Resources/TMP Settings.asset"));
@@ -171,10 +180,37 @@ public static class RicoBuilder {
         Object.DestroyImmediate(t);
         AssetDatabase.ImportAsset(path);
     }
-    // A static SDF font asset of a few glyphs (created once, committed).
+    // A white antialiased ring (an SVG circle stroke) centred in a size x size sprite.
+    static void Annulus(string name,int size,float radius,float width){
+        string path=Art+"Shapes/"+name+".png";
+        if(File.Exists(path))return;
+        var t=new Texture2D(size,size,TextureFormat.RGBA32,false);
+        var px=new Color32[size*size];float c=(size-1)/2f;
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            float d=Mathf.Abs(Mathf.Sqrt((x-c)*(x-c)+(y-c)*(y-c))-radius);
+            px[y*size+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(width/2-d+.5f)*255));
+        }
+        t.SetPixels32(px);t.Apply();
+        File.WriteAllBytes(path,t.EncodeToPNG());
+        Object.DestroyImmediate(t);
+        AssetDatabase.ImportAsset(path);
+    }
+    // A static SDF font asset of a few glyphs (created once, committed; topped up when texts gain letters).
     static TMP_FontAsset StaticFont(string ttfPath,string sdfPath,string name,string chars,int atlas,int sampling=90,int padding=9){
         var f=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(sdfPath);
-        if(f)return f;
+        if(f){
+            if(f.HasCharacters(chars,out _))return f;
+            // New characters go to a further atlas texture, so the glyphs already there stay exactly.
+            f.atlasPopulationMode=AtlasPopulationMode.Dynamic;f.isMultiAtlasTexturesEnabled=true;
+            if(!f.TryAddCharacters(chars,out string lacking))throw new System.Exception(name+" lacks "+lacking);
+            for(int i=1;i<f.atlasTextures.Length;i++){
+                var tex=f.atlasTextures[i];
+                if(tex&&!AssetDatabase.Contains(tex)){tex.name=name+" Atlas "+i;AssetDatabase.AddObjectToAsset(tex,f);}
+            }
+            f.atlasPopulationMode=AtlasPopulationMode.Static;
+            EditorUtility.SetDirty(f);AssetDatabase.SaveAssets();
+            return f;
+        }
         var ttf=AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
         if(!ttf)throw new System.Exception("Missing "+ttfPath);
         f=TMP_FontAsset.CreateFontAsset(ttf,sampling,padding,GlyphRenderMode.SDFAA,atlas,atlas,AtlasPopulationMode.Dynamic,false);
@@ -370,11 +406,11 @@ public static class RicoBuilder {
     }
     // filter: drop-shadow(0 8px 14px) of a 125 px portrait: its silhouette at 2 texture px per design px,
     // 24 design px of room around it, blurred with a 7 px standard deviation (CSS blur radius / 2).
-    static void HeadShadow(string name,string source){
+    static void HeadShadow(string name,string source,float sigma=14){
         string path=Art+"Shapes/"+name+".png";
         if(File.Exists(path))return;
         var src=new Texture2D(2,2,TextureFormat.RGBA32,false);src.LoadImage(File.ReadAllBytes(Art+source+".png"));
-        const int Side=250,Pad=48,N=Side+2*Pad;const float Sigma=14;
+        const int Side=250,Pad=48,N=Side+2*Pad;float Sigma=sigma;
         var a=new float[N*N];
         int sw=src.width,sh=src.height;var sp=src.GetPixels32();
         // Box-average the source alpha onto the 250 px square (object-fit: contain of a square image).
@@ -582,8 +618,9 @@ public static class RicoBuilder {
         var specials=BuildSpecials();
         var dice=BuildDice();
         var villain=BuildVillain();
+        var reward=BuildReward();
         var menu=BuildMenu();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Apply();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Apply();
         var wood=new AudioClip[9];
         for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
         new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
@@ -648,10 +685,10 @@ public static class RicoBuilder {
         w.Apply();
         const float k=1.25f*.8609f;
         var ws=Spot("wallet");
-        var wallet=Img(g,"Wallet",Need("wallet"),ws.x+ws.width/2,ws.y+ws.height/2,ws.width,ws.height);
+        var wallet=Img(g,"Wallet",Need("wallet"),ws.x+ws.width/2,ws.y+ws.height/2,ws.width,ws.height);wallet.material=LoadMat(DimMat);
         wallet.type=Image.Type.Sliced;wallet.pixelsPerUnitMultiplier=3;
         var walletRing=Img(g,"Wallet Hit",null,ws.x+ws.width/2,ws.y+ws.height/2,10,10);walletRing.material=LoadMat(PlateMat);walletRing.enabled=false;
-        Img(g,"Coin",Need("coin"),6.89f+3*k+14.25f*k,25.78f+2*k+14.25f*k,28.5f*k,28.5f*k);
+        var walletCoin=Img(g,"Coin",Need("coin"),6.89f+3*k+14.25f*k,25.78f+2*k+14.25f*k,28.5f*k,28.5f*k);walletCoin.material=LoadMat(DimMat);
         var walletText=Text(g,"Balance","5.050",90,25.78f+16.25f*k,19*k,Hex("662c2c"),200,40);
         Put(g,"menu","Speed");Put(g,"park","Park");Put(g,"ad","Reward");
         // The x2 pill of the fast mode: a CSS plate (Rico/UIPlate, 24 px of room around it) and its label.
@@ -661,7 +698,7 @@ public static class RicoBuilder {
         Text(turbo,"Shadow","x2",367,68+1.2f,12,Hex("340a63"),40,20);
         Text(turbo,"Label","x2",367,68,12,Hex("fff9e4"),40,20);
         turbo.gameObject.SetActive(false);
-        new Wire(hud).Set("wallet",wallet).Set("walletRing",walletRing).Set("walletText",walletText).Set("walletSpot",ws)
+        new Wire(hud).Set("wallet",wallet).Set("walletCoin",walletCoin).Set("walletRing",walletRing).Set("walletText",walletText).Set("walletSpot",ws)
             .Set("turbo",turbo.gameObject).Set("turboPill",pill).Apply();
         return king;
     }
@@ -757,6 +794,8 @@ public static class RicoBuilder {
         Touch(touch,"Minus Key",game,RicoKey.Minus,12.25f,631.1f,77.4f,93.4f);
         Touch(touch,"Plus Key",game,RicoKey.Plus,300.35f,631.1f,77.4f,93.4f);
         Touch(touch,"Spin Key",game,RicoKey.Spin,SpinX,601.43f,238.22f,147);
+        var ad=Spot("ad");
+        Touch(touch,"Reward Key",game,RicoKey.Reward,ad.x,ad.y,ad.width,ad.height);
         var labels=new Sprite[13];var lits=new Sprite[13];var labelSpots=new Rect[13];var litSpots=new Rect[13];
         for(int i=0;i<13;i++){labels[i]=Need("label"+i);lits[i]=Need("lit"+i);labelSpots[i]=Spot("label"+i);litSpots[i]=Spot("lit"+i);}
         new Wire(hud).Set("spinEdge",edge).Set("spinFace",face).Set("label",label).Set("rim",rim).Set("luckFill",fill)
@@ -1037,6 +1076,51 @@ public static class RicoBuilder {
         new Wire(fx).Set("veil",veil).Set("shade",shade).Set("ring",ring).Set("panel",panel).Set("portrait",portrait).Set("portraitShadow",portraitShadow)
             .Set("button",button).Set("marks",marks).Set("markShadows",shadows).Set("total",total).Set("label",label).Set("labelShadow",labelShadow)
             .Set("heads",heads).Set("headShadows",headShadows).Set("layer",g).Apply();
+        return fx;
+    }
+
+    // The +1.000 test ad, its receipt and the coins flying to the wallet (reward-ad.js, reward-receipt.js):
+    // over everything but the Menu. RicoReward lays them out to the view each frame.
+    static RicoReward BuildReward(){
+        var g=Group(stage,"Reward");var fx=g.gameObject.AddComponent<RicoReward>();
+        var ad=Group(g,"Ad");
+        var back=Img(ad,"Back",null,195,422,Width,Height);back.color=Color.black;back.raycastTarget=true;
+        var title=Text(ad,"Title","SIMULAÇÃO DE ANÚNCIO",170,38,12,Hex("c5bca9"),300,24);title.alignment=TextAlignmentOptions.Left;title.characterSpacing=1.3f/12*100;
+        var close=Img(ad,"Close",null,348,38,92,92);close.material=LoadMat(PlateMat);close.raycastTarget=true;
+        var mark=Text(ad,"Close Mark","✕",348,38,20,Hex("fff3c4"),44,44);mark.font=symbols;
+        var track=Img(ad,"Track",Need("ad_ring"),195,352,200,200);track.color=Hex("292319");
+        var progress=Filled(Img(ad,"Progress",Need("ad_ring"),195,352,200,200),Image.FillMethod.Radial360);
+        progress.fillOrigin=(int)Image.Origin360.Top;progress.fillClockwise=true;progress.color=Hex("ffd257");
+        var capStart=Img(ad,"Cap Start",Need("dot"),195,261,6,6);capStart.color=Hex("ffd257");
+        var capEnd=Img(ad,"Cap End",Need("dot"),195,261,6,6);capEnd.color=Hex("ffd257");
+        var digits=Text(ad,"Digits","30",195,338,76,Hex("fff3c4"),120,152);
+        var seconds=Text(ad,"Seconds","SEGUNDOS",195,394,12,Hex("b9a982"),120,24);seconds.characterSpacing=2f/12*100;
+        var heading=Text(ad,"Heading","Aguarde para ganhar",195,485,25,Hex("fff3c4"),360,50);
+        var prizeCoin=Img(ad,"Prize Coin",Need("coin"),103,536,36,36);
+        var prize=Text(ad,"Prize","+1.000 MOEDAS",217,536,25,Hex("ffd257"),180,50);
+        var note0=Text(ad,"Note 0",AdNote0,195,584,17,Hex("c5bca9"),300,34);note0.font=semi;
+        var note1=Text(ad,"Note 1",AdNote1,195,608,17,Hex("c5bca9"),300,34);note1.font=semi;
+        var footer=Text(ad,"Footer",AdFooter,195,820,12,Hex("8e887e"),360,24);footer.font=body;
+        var rc=Group(g,"Receipt");
+        var shade=Img(rc,"Shade",null,195,422,Width,Height);shade.raycastTarget=true;
+        var panel=Img(rc,"Panel",null,195,422,396,443);panel.material=LoadMat(PlateMat);panel.raycastTarget=true;
+        var head=Text(rc,"Heading","Você ganhou!",195,270,27,Hex("ffd257"),342,54);
+        var coinShadow=Img(rc,"Coin Shadow",Need("coin_shadow"),195,366,152,152);coinShadow.color=new Color(33/255f,3/255f,61/255f,.4f);
+        var coin=Img(rc,"Coin",Need("coin"),195,358,110,110);coin.preserveAspect=true;
+        var amount=Text(rc,"Amount","1.000",195,455,48,Hex("fff3c4"),342,96);
+        var unit=Text(rc,"Unit","moedas",195,498,25,Hex("fff3c4"),342,50);
+        var ok=Img(rc,"OK",null,195,558,348,114);ok.material=LoadMat(PlateMat);ok.raycastTarget=true;
+        var okShadow=Text(rc,"OK Shadow","OK",195,560,22,Hex("147a36"),294,44);
+        var okLabel=Text(rc,"OK Label","OK",195,558,22,Hex("fff3c4"),294,44);
+        var flying=Pool(g,"Flying Coin",12,Need("coin"));
+        foreach(var x in new Graphic[]{back,title,close,mark,track,progress,capStart,capEnd,digits,seconds,heading,prizeCoin,prize,note0,note1,footer,
+            shade,panel,head,coinShadow,coin,amount,unit,ok,okShadow,okLabel})x.enabled=false;
+        new Wire(fx).Set("adBack",back).Set("close",close).Set("track",track).Set("progress",progress).Set("capStart",capStart).Set("capEnd",capEnd)
+            .Set("prizeCoin",prizeCoin).Set("adTitle",title).Set("closeMark",mark).Set("digits",digits).Set("seconds",seconds).Set("adHeading",heading)
+            .Set("prize",prize).Set("note0",note0).Set("note1",note1).Set("footer",footer)
+            .Set("shade",shade).Set("panel",panel).Set("coin",coin).Set("coinShadow",coinShadow).Set("ok",ok)
+            .Set("heading",head).Set("amount",amount).Set("unit",unit).Set("okLabel",okLabel).Set("okShadow",okShadow)
+            .Set("flying",flying).Apply();
         return fx;
     }
 

@@ -9,7 +9,7 @@ using System.IO;
 // engine), then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
 // spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
-// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), Tony's strike and result, Ray's result (claw, result, ray), the gear's menu and paytable (menu, pays), then the
+// track and the music level), the specials (trinca, fly, clover, shield, warning, strike), the villain die (line, dice, roll, rolled), Tony's strike and result, Ray's result (claw, result, ray), the gear's menu and paytable (menu, pays), the golden pulse (pulse, pulse2), the +1.000 ad, receipt and coins (ad, receipt, coins), then the
 // WebGL player if RICO_WEB=1.
 public static class RicoProbe {
     public static void Run(){
@@ -279,6 +279,40 @@ public static class RicoProbe {
         Capture("pulse2",clock+.5f);
         for(int i=0;i<200&&(game.Rolling||game.Queued);i++){clock+=.05f;game.Frame(clock);}
         Debug.Log("RICO_HAPTIC last "+game.LastBuzz);
+        // The +1.000: the test ad counts 30 s with SPIN blocked, the 1.000 coins are saved when it ends
+        // while the shown balance waits, OK sends 12 coins to the wallet and the balance reaches the saved one;
+        // ✕ leaves with nothing. The saved state reads back the same.
+        {
+            var reward=game.Reward;
+            // After the pulse round's prize and specials.
+            for(float end=clock+8;clock<end;){clock+=.05f;game.Frame(clock);}
+            long before=game.Economy.Balance;int shown=game.Credits;
+            game.KeyDown(RicoKey.Reward,clock);
+            if(!reward.AdOpen)throw new System.Exception("the +1.000 did not open the ad");
+            game.KeyDown(RicoKey.Spin,clock+.05f);game.KeyUp(clock+.05f);
+            if(game.Queued||game.Rolling)throw new System.Exception("SPIN not blocked by the ad");
+            float t0=clock;
+            while(clock<t0+14.99f){clock+=.05f;game.Frame(clock);}
+            Capture("ad",clock);
+            while(!reward.ReceiptOpen&&clock<t0+32){clock+=.05f;game.Frame(clock);}
+            if(!reward.ReceiptOpen||game.Economy.Balance!=before+RicoEconomy.RechargeUnits||game.Credits!=shown||game.Economy.Recharges!=1)
+                throw new System.Exception("recharge not saved before the receipt: "+(game.Economy.Balance-before)+" shown "+(game.Credits-shown));
+            float paidAfter=clock-t0;
+            clock+=.05f;Capture("receipt",clock);
+            reward.Collect(clock);
+            Capture("coins",clock+.5f);
+            // The first coin lands at 0.72 s, then one every 34 ms.
+            game.Frame(clock+.9f);clock+=.9f;
+            if(game.Credits<=shown||game.Credits>=before+RicoEconomy.RechargeUnits)throw new System.Exception("balance not counting up with the coins");
+            while(reward.Busy&&clock<t0+40){clock+=.05f;game.Frame(clock);}
+            if(reward.Busy||game.Credits!=game.Economy.Balance||reward.Glow(clock+.15f)<1.3f)throw new System.Exception("coins did not reach the wallet");
+            game.KeyDown(RicoKey.Reward,clock+1);game.Frame(clock+1.05f);reward.Cancel();
+            if(reward.Busy||game.Economy.Balance!=before+RicoEconomy.RechargeUnits)throw new System.Exception("✕ did not leave without coins");
+            var copy=new RicoEconomy(0,()=>0);string saved=game.Economy.Save();
+            if(!copy.Restore(saved)||copy.Save()!=saved||copy.Balance!=game.Economy.Balance||copy.Recharges!=1)throw new System.Exception("saved state does not read back");
+            if(copy.Restore("rico1;x")||copy.Balance!=game.Economy.Balance)throw new System.Exception("bad save accepted");
+            Debug.Log("RICO_REWARD paid after "+paidAfter.ToString("0.00")+" s, +"+RicoEconomy.RechargeUnits/100+", saved "+saved);
+        }
         cam.targetTexture=null;
         RenderTexture.active=null;
         EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);
