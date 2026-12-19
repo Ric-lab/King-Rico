@@ -237,6 +237,10 @@ public sealed class RicoSynth {
     // defense.js: the warning thump and the shield's strike.
     public void Warn()=>Pluck(196,.13,.35,0);
     public void Ward()=>Bell(1046.5,.4,.09,0);
+    // sfxFeature: the Good Luck round opens (a low sine and five rising bells).
+    public void Feature(){Tone(70,.6,Sine,.09,0);double[] f={392,523,659,784,1047};for(int i=0;i<5;i++)Bell(f[i],.55,.11,i*.1);}
+    // A Good Luck column at contact (respin onImpact): its pluck, and a bell above it when a cell matched.
+    public void Respin(int col,bool good,double at){double note=ColumnNote(col);Pluck(note,good?.09:.05,.45,at);if(good)Bell(note*4,.3,.05,at+.04);}
     public void Clover(){double[] f={523.25,659.25,783.99};for(int i=0;i<3;i++)Bell(f[i],.5,.07,i*.16);}
     public void Coins(){
         for(int i=0;i<11;i++){double d=.06+i*.055+R()*.04;Bell(1500+R()*1100,.2,.045,d);Burst(4200,4,.012,.05,d);}
@@ -257,7 +261,8 @@ public sealed class RicoSynth {
         const double roll=.085;
         var g=new Param(1).Set(.0001,0).Lin(roll,.12);
         var f=new Param(520).Set(270,0).Exp(810,.29);
-        for(int k=0;k<3;k++){
+        // A Good Luck respin has no latches: the air holds until stopWhirr.
+        for(int k=0;latches!=null&&k<3;k++){
             bool last=k==2;double at=latches[k];
             f.Target(last?210:k==0?610:405,at,.044);
             g.Target(last?.0001:roll*(1-(k+1)*.25),at,.036);

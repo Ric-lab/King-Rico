@@ -23,6 +23,10 @@ public sealed class RicoReels : RicoPart {
     [SerializeField] Image anticGlow;
     [SerializeField] Image[] signs=new Image[10];
     [SerializeField] Sprite goldStar,amberStar,redCross;
+    [Header("Good Luck: locked cells (paper, symbol, .park-lock-fx) and blank cells (fcShimmer)")]
+    [SerializeField] Image[] lockPatch=new Image[9],lockSym=new Image[9],lockA=new Image[9],lockB=new Image[9],emptyGlow=new Image[9];
+    [SerializeField] Sprite[] lockFrames=new Sprite[5];
+    [SerializeField] Vector2 lockSize;
     Material glow;bool glowRed=true;
 
     public override void Bind(RicoGame owner){
@@ -63,7 +67,8 @@ public sealed class RicoReels : RicoPart {
         var rt=(RectTransform)transform;
         float cy=Mathf.Abs(1-camS)<1e-5f?CamY:CamY+camL/(1-camS);
         rt.pivot=new Vector2(CamX/Width,1-cy/Height);
-        rt.anchoredPosition=new Vector2(CamX,-cy);
+        var jolt=game.ShakeOffset(now);
+        rt.anchoredPosition=new Vector2(CamX+jolt.x,-cy-jolt.y);
         rt.localScale=new Vector3(camS,camS,1);
     }
 
@@ -124,10 +129,11 @@ public sealed class RicoReels : RicoPart {
                 int index=offset>=0?board[offset*3+col]:offset>=-count&&offset<3-count?next[(offset+count)*3+col]:tape[(-offset+col*3)%tape.Length];
                 float y=CellY0+CellH/2+RowPitch*(row+p-whole);
                 bool visible=!(y+CellH/2<ReelTop||y-CellH/2>ReelBottom);
-                bool drawn=visible&&!(row>=0&&!rolling&&(game.hidden&(1<<(row*3+col)))!=0);
+                // A Good Luck blank (-1) shows the paper only.
+                bool drawn=visible&&index>=0&&!(row>=0&&!rolling&&(game.hidden&(1<<(row*3+col)))!=0);
                 bool hit=visible&&lit&&row>=0&&(lines&(1<<(row*3+col)))!=0;
                 RicoUI.Show(ha,hit);RicoUI.Show(hb,hit);RicoUI.Show(a,drawn);RicoUI.Show(b,drawn&&blur>0);
-                if(!visible)continue;
+                if(!visible||index<0)continue;
                 if(hit){
                     // .park-win-fx: scale .96 -> 1, opacity .75 -> 1, between the two baked shadow keyframes.
                     float fs=.96f+.04f*beat,fo=.75f+.25f*beat;
@@ -157,6 +163,7 @@ public sealed class RicoReels : RicoPart {
                 Material(a,lit&&!hit?dim:null);
             }
         }
+        PaintLuck(now);
         // Paylines (data-payline 0..7) fade in over .4 s above the symbols.
         float la=1-Mathf.Pow(1-Mathf.Clamp01(age/.4f),2);
         var path=RicoRules.Paths;
@@ -170,6 +177,41 @@ public sealed class RicoReels : RicoPart {
         RicoUI.Place(barTop,195,barTopSpot.y+barTopSpot.height/2,barW,barTopSpot.height);
         RicoUI.Place(barBot,195,barBotSpot.y+barBotSpot.height/2,barW,barBotSpot.height);
         PaintAntic(now);
+    }
+    // ---- Good Luck cells ----
+    // Web cells in stage px (Fortune Circus .park-reel-cell): column widths and row heights.
+    static readonly float[] WebCellW={126.5f,122.5f,130},WebCellH={127.5f,126,120};
+    // Row borders between the cell centres, and the column dividers.
+    static float Border(int row)=>CellY0+CellH/2+RowPitch*(row+.5f);
+    static readonly float[] Dividers={-10,128.65f,261.35f,400};
+    void PaintLuck(float now){
+        var luck=game.Luck;bool on=luck.Showing;
+        int locked=on?luck.Locked:0,blank=on?luck.Empty:0;
+        for(int i=0;i<9;i++){
+            int col=i%3,row=i/3;bool l=(locked&1<<i)!=0,e=(blank&1<<i)!=0;
+            RicoUI.Show(lockPatch[i],l);RicoUI.Show(lockSym[i],l);RicoUI.Show(lockA[i],l);RicoUI.Show(lockB[i],l);RicoUI.Show(emptyGlow[i],e);
+            float x=CellX[col]+CellW/2,y=CellY0+CellH/2+RowPitch*row,age=now-luck.Since(i);
+            if(e){
+                // radial-gradient(circle, rgba(255,220,140,.38), transparent 66%) over the cell, fcShimmer 1.8 s.
+                float u=age%1.8f/1.8f,tri=u<.5f?u*2:2-u*2,d=2*.66f*Mathf.Sqrt(WebCellW[col]*WebCellW[col]+WebCellH[row]*WebCellH[row])/2*Sk;
+                RicoUI.Place(emptyGlow[i],x,y,d,d);emptyGlow[i].color=new Color(1,1,1,.35f+.65f*EaseInOut(tri));
+            }
+            if(!l)continue;
+            // The held cell paints the paper over the moving tape (data-held); the tape stays hidden 4 px
+            // into the open neighbours too (reel-tape.js movingWindows).
+            float top=row==0?ReelTop:Border(row-1)-4,bottom=row==2?ReelBottom:Border(row)+4;
+            RicoUI.Place(lockPatch[i],(Dividers[col]+Dividers[col+1])/2,(top+bottom)/2,Dividers[col+1]-Dividers[col],bottom-top);
+            int sym=luck.Shown(i);var sp=symbolSpots[sym];
+            lockSym[i].sprite=sharp[sym];
+            RicoUI.Place(lockSym[i],x+sp.x+sp.width/2-CellW/2,y+sp.y+sp.height/2-CellH/2,sp.width,sp.height);
+            // parkReelLock 1 s ease-in-out: five baked frames between its 0% and 50% shadows, opacity .75 -> 1.
+            float v=age%1f,tri2=v<.5f?v*2:2-v*2,beat=EaseInOut(tri2);
+            int f0=Mathf.Min(3,Mathf.FloorToInt(beat*4));float ff=beat*4-f0,fo=.75f+.25f*beat;
+            float hy=y-(row==2?.25f:2);
+            lockA[i].sprite=lockFrames[f0];lockB[i].sprite=lockFrames[f0+1];
+            RicoUI.Place(lockA[i],x,hy,lockSize.x,lockSize.y);lockA[i].color=new Color(1,1,1,fo);
+            RicoUI.Place(lockB[i],x,hy,lockSize.x,lockSize.y);lockB[i].color=new Color(1,1,1,fo*ff);
+        }
     }
     static void Material(Image img,Material m){if(img.material!=(m??img.defaultMaterial))img.material=m;}
 }

@@ -339,6 +339,47 @@ public static class RicoProbe {
             for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
             Debug.Log("RICO_CLOVER shield from cell 4, spin "+spun.ToString("0.00")+" s after take-off, free "+game.Free);
         }
+        // The Good Luck round: one bet, the base grid at once (no reel run), the banner, the blank grid, five
+        // charges each pressing SPIN for a respin of the open cells, matches locked, and the whole receipt
+        // (opening line included) paid on the Good Luck grid, its blank filled afterwards.
+        {
+            for(float end=clock+4;clock<end;){clock+=.05f;game.Frame(clock);}
+            int[] grid={10,10,10,2,0,6,8,6,2};
+            var f=new RicoEconomy.Feature{Sym=2,BetUnits=400,Grid=new[]{2,2,2,2,2,-1,2,2,2}};
+            f.Rounds.Add(new System.Collections.Generic.List<(int,int)>{(6,-1),(3,2),(0,-1),(7,2),(4,2),(1,-1),(8,-1),(5,-1),(2,-1)});
+            f.Rounds.Add(new System.Collections.Generic.List<(int,int)>{(6,2),(0,2),(1,-1),(8,-1),(5,-1),(2,-1)});
+            f.Rounds.Add(new System.Collections.Generic.List<(int,int)>{(1,2),(8,2),(5,-1),(2,2)});
+            f.Rounds.Add(new System.Collections.Generic.List<(int,int)>{(5,-1)});
+            f.Rounds.Add(new System.Collections.Generic.List<(int,int)>{(5,-1)});
+            f.Res=RicoEconomy.Evaluate(f.Grid,f.BetUnits);
+            var opening=RicoEconomy.Evaluate(grid,2500);
+            var r=new RicoEconomy.Receipt{Grid=grid,Res=opening,Feature=f,Stake=2500,Cost=2500,WinUnits=opening.WinUnits+f.Res.WinUnits,
+                Shields=game.Specials.Shown(0,clock),Peaches=game.Specials.Shown(1,clock),Spins=10};
+            r.Net=r.WinUnits;
+            int before=game.Credits;float t0=clock;
+            game.Settle(r,clock);
+            if(!game.Luck.Active||game.Rolling||game.Credits!=before-2500||game.Cell(0)!=10)throw new System.Exception("Good Luck did not open on the base grid");
+            void Run(float until){while(clock<until){clock+=.05f;game.Frame(clock);}}
+            Run(t0+.75f);Capture("luck",clock);
+            Run(t0+1.7f);
+            for(int i=0;i<9;i++)if(game.Cell(i)>=0)throw new System.Exception("Good Luck grid not blank");
+            game.KeyDown(RicoKey.Spin,clock);game.KeyUp(clock+.05f);
+            Run(t0+3.3f);
+            if(game.Rolling||game.Luck.Round!=0)throw new System.Exception("respin before its charge");
+            Run(t0+3.45f);
+            if(!game.Rolling||game.Luck.Round!=1)throw new System.Exception("first respin not started by its charge");
+            Run(t0+4.1f);Capture("respin",clock);
+            while(game.Luck.Round<3&&clock<t0+30){clock+=.05f;game.Frame(clock);}
+            Run(clock+.5f);Capture("locked",clock);
+            if(game.Luck.Locked!=(1<<3|1<<7|1<<4|1<<6|1<<0))throw new System.Exception("locks after two respins: "+game.Luck.Locked);
+            while(game.Luck.PaidAt<0&&clock<t0+40){clock+=.05f;game.Frame(clock);}
+            float paid=game.Luck.PaidAt-t0;
+            if(game.Luck.Round!=5||game.Credits!=before-2500+(int)r.Net)throw new System.Exception("Good Luck paid wrong: round "+game.Luck.Round+" coins "+(game.Credits-before));
+            Run(clock+.9f);Capture("luckwin",clock);
+            while(game.Luck.Active&&clock<t0+50){clock+=.05f;game.Frame(clock);}
+            for(int i=0;i<9;i++)if(game.Cell(i)<0)throw new System.Exception("blank left after the Good Luck");
+            Debug.Log("RICO_LUCK paid "+r.Net+" at "+paid.ToString("0.00")+" s, 5 respins, grid "+string.Join(",",f.Grid));
+        }
         cam.targetTexture=null;
         RenderTexture.active=null;
         EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);

@@ -515,6 +515,16 @@ def bake_win():
         g = radial(c, [(0, hexc('ffe79900')), (.40, hexc('ffe79900')), (.64, hexc('ffd34d22')), (.84, hexc('ffc13a55')), (1, hexc('ffc13a00'))], 0, 0, W, H, .5, .5)
         box(c, d, d, [(g, 'border')], shadows)
         c.save(f'winfx{f}', 0, 0, crop=False); shrink(f'winfx{f}', .5)
+    # Good Luck lock ring (.park-lock-fx): radial-gradient(ellipse, #79ffb000 40%, #79ffb022 68%, #49e68c44 86%,
+    # #49e68c00), border-radius 50%, inset box-shadow keyframes of parkReelLock at 0% and 50% (the opacity
+    # .75 -> 1 is applied at runtime). Same box as the prize halo.
+    for f in range(5):
+        t = f / 4
+        c = Canvas(W, H, 1.0, pad=2)
+        d = ellipse(c, 0, 0, W, H)
+        g = radial(c, [(0, hexc('79ffb000')), (.40, hexc('79ffb000')), (.68, hexc('79ffb022')), (.86, hexc('49e68c44')), (1, hexc('49e68c00'))], 0, 0, W, H, .5, .5)
+        box(c, d, d, [(g, 'border')], [(0, 0, 14 + 8 * t, 3 + 2 * t, mix('60ee9a66', '8cffb399', t), True)])
+        c.save(f'lockfx{f}', 0, 0, crop=False); shrink(f'lockfx{f}', .5)
     # Gemini sparkle (drawGeminiSparkle) at r = 1 -> 48 texture px; aura reaches 1.15 r.
     from PIL import ImageDraw
     R = 48; N = int(R * 2.4); o = N / 2

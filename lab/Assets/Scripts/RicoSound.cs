@@ -27,7 +27,10 @@ public sealed class RicoSound : MonoBehaviour {
     readonly AudioClip[][] tracks={new AudioClip[2],new AudioClip[1],new AudioClip[1],new AudioClip[2],new AudioClip[1],new AudioClip[1]};
     AudioClip bet,winSmall,winBig,loop,dance,land,clover,warn,ward;
     readonly AudioClip[] villains=new AudioClip[3],claws=new AudioClip[6];
-    AudioClip coinsLose;
+    AudioClip coinsLose,feature;
+    // The Good Luck respins of the round in play, rendered one per frame while the round opens.
+    readonly System.Collections.Generic.List<AudioClip> luck=new System.Collections.Generic.List<AudioClip>();
+    readonly System.Collections.Generic.List<(RicoTape tape,int good)> luckPlans=new System.Collections.Generic.List<(RicoTape,int)>();
     // The nine wooden contacts of assets/sfx/dice-wood.wav (Tools/bake_dice.py), played at their own pitch.
     [SerializeField] AudioClip[] wood=new AudioClip[9];
     readonly AudioSource[] knocks=new AudioSource[4];int knock,lastWood=-1;
@@ -75,6 +78,7 @@ public sealed class RicoSound : MonoBehaviour {
         yield return null;
         for(int i=0;i<claws.Length;i++){int k=i;claws[i]=Effect("Claw",.35,s=>s.Claw(k));}
         coinsLose=Effect("Coins Lose",.65,s=>s.CoinsLose(2));
+        feature=Effect("Good Luck",1,s=>s.Feature());
         yield return null;
         // The 60 s music loop, two bars a frame.
         var m=new RicoSynth(MusicRate,20261218);m.BeginMusic();
@@ -216,6 +220,38 @@ public sealed class RicoSound : MonoBehaviour {
         for(int c=0;c<3;c++)s.Latch(c,latches[c]);
         if(tease>=0){if(big)s.Antic(tease);else s.Pluck(RicoSynth.ColumnNote(2)*.75,.03,.3,tease);}
         if(anticipate)s.Antic(anticAt);
+        s.Master();
+        return s.Buf;
+    }
+
+    // sfxWin alone (the Good Luck opening and its banner), without the coins of a paid prize.
+    public void Jingle(bool big)=>One(big?winBig:winSmall);
+    public void FeatureSound()=>One(feature);
+    // The respins of a Good Luck round: each plan with the columns that lock a cell (bit per column).
+    public void PrepareLuck(System.Collections.Generic.List<(RicoTape tape,int good)> plans){
+        luckPlans.Clear();luckPlans.AddRange(plans);luck.Clear();
+        foreach(var _ in plans)luck.Add(null);
+        if(isActiveAndEnabled)StartCoroutine(RenderLuck());
+    }
+    IEnumerator RenderLuck(){
+        for(int i=0;i<luck.Count;i++){if(!luck[i])luck[i]=LuckClip(i);yield return null;}
+    }
+    AudioClip LuckClip(int i)=>Clip("Respin",LuckTrack(luckPlans[i].tape,luckPlans[i].good),Rate);
+    public void Luck(int round){
+        if(!effects||round>=luck.Count)return;
+        if(!luck[round])luck[round]=LuckClip(round);
+        spin.Stop();spin.clip=luck[round];spin.Play();
+    }
+    // respin: startWhirr at 0, the ratchet, each moving column's pluck (and bell when it locks) at contact,
+    // stopWhirr 260 ms after the last column rests.
+    public float[] LuckTrack(RicoTape tape,int good){
+        var s=Synth;
+        double stop=(tape.End+260)/1000.0;
+        s.Begin(stop+.25);
+        var teeth=new System.Collections.Generic.List<double>();
+        foreach(var t in tape.Teeth)teeth.Add(t/1000.0);
+        s.Whirr(null,stop,teeth,tape.Odd);
+        for(int c=0;c<3;c++)if(tape.Moves(c))s.Respin(c,(good&1<<c)!=0,tape.ImpactAt(c)/1000.0);
         s.Master();
         return s.Buf;
     }
