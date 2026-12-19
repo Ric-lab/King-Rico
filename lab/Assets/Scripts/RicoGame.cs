@@ -23,7 +23,11 @@ public sealed class RicoGame : MonoBehaviour {
     internal bool antic,villain;
     internal int lands,zoom;
     bool anticipate,bigWin;
-    int[] receipt;
+    // The Circus v9 economy in C# (RicoEconomy): it settles every round before the reels move.
+    RicoEconomy economy;
+    RicoEconomy.Receipt receipt;
+    static int? economySeed;
+    public static void SeedEconomy(int seed)=>economySeed=seed;
     int impacts,shown;
     float queuedAt=-10,holdAt=-10,autoAt=-10;
     bool queued,holdFired,stopKey;
@@ -57,14 +61,15 @@ public sealed class RicoGame : MonoBehaviour {
     public string Cameo=>sky.Cameo;
     public float CameoAge=>sky.CameoAge;
 
-    [System.Runtime.InteropServices.DllImport("__Internal")]
-    static extern string RicoRound(int stake);
+    public RicoEconomy Economy=>economy;
     [System.Runtime.InteropServices.DllImport("__Internal")]
     static extern void RicoReady();
 
     void Start(){Setup();}
     public void Setup(){
         sound=GetComponent<RicoSound>();
+        var random=new System.Random(economySeed??System.Guid.NewGuid().GetHashCode());
+        economy=new RicoEconomy(coins,random.NextDouble);
         sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);
         reels.Plan(false,RicoReels.Quick);
     }
@@ -104,23 +109,19 @@ public sealed class RicoGame : MonoBehaviour {
     }
     void StopAuto(){auto=false;autoAt=-10;sound.Click(true);}
 
-    // Draws the round (the v9 engine in the player, the tape in the editor) and spins.
+    // Settles the round with the v9 economy, then spins to its grid. A clover free spin keeps its bet.
     void Round(float now){
-        if(!free&&coins<RicoRules.Stakes[stake]){auto=false;return;}
-#if UNITY_WEBGL && !UNITY_EDITOR
-        string data=RicoRound(RicoRules.Stakes[stake]);
-        if(string.IsNullOrEmpty(data)){auto=false;return;}
-        receipt=System.Array.ConvertAll<string,int>(data.Split(','),int.Parse);
-        Spin(receipt,now);
-#else
-        var grid=new int[9];for(int i=0;i<9;i++)grid[i]=RicoRules.Tape[Random.Range(0,RicoRules.Tape.Length)];
-        Spin(grid,now);
-#endif
+        if(economy.CloverFreeBet>0)stake=System.Array.IndexOf(RicoRules.Stakes,(int)economy.CloverFreeBet);
+        var settled=economy.Round(RicoRules.Stakes[stake]);
+        if(settled==null){auto=false;return;}
+        receipt=settled;
+        Spin(settled.Grid,now);
     }
-    // Starts a spin that stops on `target` (9 cells; the v9 receipt carries the settlement after them).
+    // Starts a spin that stops on `target` (9 cells). Without a receipt (the probe) it charges the bet
+    // and pays the base lines.
     public void Spin(int[] target,float now){
         if(Rolling)return;
-        coins-=receipt==null?RicoRules.Stakes[stake]:receipt[9];win=lines=lands=impacts=0;
+        coins-=receipt==null?RicoRules.Stakes[stake]:(int)receipt.Cost;win=lines=lands=impacts=0;
         System.Array.Copy(target,next,9);
         // The anticipation is known from the first two columns: the third one waits for it.
         anticipate=RicoRules.Anticipates(next,out villain);antic=false;bigWin=false;
@@ -136,8 +137,8 @@ public sealed class RicoGame : MonoBehaviour {
         int cost=RicoRules.Stakes[stake];
         win=RicoRules.Evaluate(board,cost,out lines);
         if(receipt!=null){
-            cost=receipt[9]>0?receipt[9]:cost;
-            win=receipt[10];shields=receipt[11];wheels=receipt[12];free=receipt[13]>0;meter=receipt[14];receipt=null;
+            cost=(int)receipt.Stake;
+            win=(int)receipt.Net;shields=receipt.Shields;wheels=receipt.Peaches;free=receipt.CloverFreeBet>0;meter=receipt.Spins;receipt=null;
         }
         coins+=win;counted=0;
         // The emotion shows only after the last reel: a big prize is twenty bets.

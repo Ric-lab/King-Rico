@@ -5,7 +5,8 @@ using UnityEditor.SceneManagement;
 using UnityEditor.Build.Reporting;
 using System.IO;
 
-// Batch check of the committed scene: v9 economy, then frames rendered through the canvas at
+// Batch check of the committed scene: v9 economy (base lines and 20 000 C# rounds against the web
+// engine), then frames rendered through the canvas at
 // 390 x 844 (idle, rolling, antic, win, win2, loss, villain, hold, auto, cameo, tucker), with the
 // spin feel checked on the way (anticipation, King moods, hold to auto, touch to stop, the spin sound
 // track and the music level), then the
@@ -13,9 +14,11 @@ using System.IO;
 public static class RicoProbe {
     public static void Run(){
         V9.Verify();
+        Economy();
         // Fixed seed: sky visitors, cameo timing and coin spray repeat on every run.
         Random.InitState(20261218);
         RicoGame.SeedLooks(20261218);
+        RicoGame.SeedEconomy(20261218);
         // The committed scene is tested as shipped and reopened unchanged at the end.
         EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);
         var game=Object.FindAnyObjectByType<RicoGame>();
@@ -112,6 +115,8 @@ public static class RicoProbe {
         for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
         clock+=3;game.Frame(clock);
         if(game.Rolling||game.Auto)throw new System.Exception("auto kept spinning");
+        // The auto spin was settled by the C# economy.
+        if(game.Economy.RoundsPlayed!=1)throw new System.Exception("auto spin not settled by RicoEconomy");
         // Forest cameos: run the clock until Tony is out, then until Tucker is perched.
         while(!(game.Cameo=="tony"&&game.CameoAge>1.6f)&&clock<160){clock+=.05f;game.Frame(clock);}
         Capture("cameo",clock+.05f);
@@ -134,5 +139,24 @@ public static class RicoProbe {
         assets.Sort((a,b)=>b.packedSize.CompareTo(a.packedSize));
         for(int i=0;i<Mathf.Min(15,assets.Count);i++)Debug.Log("RICO_SIZE asset "+assets[i].sourceAssetPath+" "+assets[i].packedSize);
         if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("build failed");
+    }
+
+    // 20 000 rounds under the LCG of lab/verify.cjs (seed 912, bets 1, 2.50, 5, 10, 0.10 or the clover
+    // bet): FNV-1a of grid, cost, net, shields, wheel credits, clover bet, meter and balance per round,
+    // against the same lines written by cloud/park.cjs (lab/Tools/economy/ref.cjs). The full receipt
+    // (villains, dice, defense, Good Luck, wheel) is compared over 200 000 rounds by check.sh.
+    static void Economy(){
+        uint seed=912,hash=2166136261;
+        var e=new RicoEconomy(505000,()=>{seed=unchecked(seed*1664525u+1013904223u);return seed/4294967296.0;});
+        long[] stakes={100,250,500,1000,10};
+        for(int i=1;i<=20000;i++){
+            long stake=e.CloverFreeBet!=0?e.CloverFreeBet:stakes[i%5];
+            if(e.Cost(stake)>e.Balance)e.Balance+=500000;
+            var r=e.Round(stake);
+            string line=string.Join(" ",r.Grid)+","+r.Cost+","+r.Net+","+r.Shields+","+r.Peaches+","+r.CloverFreeBet+","+r.Spins+","+r.Balance+"\n";
+            foreach(byte b in System.Text.Encoding.ASCII.GetBytes(line))hash=unchecked((hash^b)*16777619u);
+        }
+        Debug.Log("RICO_ECONOMY 20000 rounds hash "+hash+" balance "+e.Balance);
+        if(hash!=2128745794u||e.Balance!=368120)throw new System.Exception("RicoEconomy differs from park.cjs");
     }
 }

@@ -1,9 +1,9 @@
 // Base game rules of King Rico V2: bets, the idle tape and the 8 paylines.
-// The WebGL build settles rounds with the Circus v9 engine (Plugins/Rico.jslib); the editor
-// and the tests use Evaluate, checked against the web preview by Editor/V9.cs.
+// Rounds are settled by RicoEconomy (the Circus v9 engine in C#); Evaluate pays the base lines of
+// a grid given directly (the probe), checked against the web preview by Editor/V9.cs.
 public static class RicoRules {
     public static readonly int[] Stakes={100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000};
-    // Symbols shown on the tape while it runs, and drawn at random by the editor.
+    // Symbols shown on the tape while it runs.
     public static readonly int[] Tape={0,10,2,8,12,6,0,11,5,13,14};
     // Cells of each payline in the 3 x 3 grid (index = row * 3 + column).
     public static readonly int[,] Paths={{0,1,2},{3,4,5},{6,7,8},{0,4,8},{2,4,6},{0,3,6},{1,4,7},{2,5,8}};
