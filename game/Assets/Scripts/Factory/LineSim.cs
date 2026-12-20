@@ -69,7 +69,7 @@ namespace KingRico.Factory {
         }
 
         // What is saved when the player leaves: jobs in progress are folded into where their goods would go.
-        [System.Serializable] public class Saved{public int queue,tray,rack,made;public bool metal,built;public int[] stock=new int[4];}
+        [System.Serializable] public class Saved{public int queue,tray,rack,made;public bool metal,built;public int[] order;public int[] stock=new int[4];}
         public Saved Save(){
             var s=new Saved{order=(int[])order.Clone(),queue=queue+(crushing?1:0),tray=tray+(claw==1?2:0),rack=rack+(pouring?1:0),made=made,metal=metal||claw==2,built=built,stock=(int[])stock.Clone()};
             if(moulding)s.stock[mouldShape]++;

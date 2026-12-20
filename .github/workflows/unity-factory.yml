@@ -1,7 +1,7 @@
 name: King Rico Unity Factory
 on:
   push:
-    branches: ['codex/linha-impacto']
+    branches: ['codex/linha-impacto', 'codex/factory-**', 'claude/factory-**']
     paths: ["game/**", ".github/workflows/unity-factory.yml"]
 permissions:
   contents: read
