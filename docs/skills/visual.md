@@ -7,6 +7,8 @@
 5. Contraste e legibilidade para idosos acima de efeito.
 
 Rejeitado:
+-20/12 (Unity, `game/`): máquina de slot realista feita por código (`LookTest`) rejeitada ("coisa horrorosa"). O alvo do Unity é o estilo de Coins Clicker / Coin Station, não um gabinete realista.
+-20/12 (Unity, `game/`): prova `CoinLook` rejeitada ("mt fraco"): pilares soltos e vazios, máquinas como caixas com textura, luz chapada. Refeita com modelagem no Blender e shader próprio (ver HANDOFF). Lightmap físico do Unity foi testado e descartado: o roxo das paredes rebate e suja os blocos brancos.
 -17/12: física livre `cannon-es` na Factory (`0863b0a`) rejeitada pelo dono ("está tudo cagado"): gerou minérios sem toque, desincronizou lingotes do contador real e vazou/atravessou peças fora das máquinas nas 6 rotas. Revertido; não substituir as trajetórias sincronizadas por física solta sem contenção real e sincronia exata com o contador.
 - Factory 3D inicial rejeitada por materiais, cores e iluminação. Comparar o percurso no Drive (Fortune Tiger, vídeos de 39 s e 41 s), incluindo sombra no contato e transição entre máquinas. Cor amostrada sozinha não reproduz o volume.
 -15/12: ponta de asa não incluída na máscara ficou estática junto ao bico do Tucker. Conferir cada membro recolhido e aberto em tamanho de uso e ampliado; o complemento da máscara também precisa ficar limpo.

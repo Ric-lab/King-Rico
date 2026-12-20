@@ -11,7 +11,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "",
-      "notes": "Projeto Unity novo em game/. Pipeline de estúdio: modelagem no Blender por script (game/Art/factory.py) com oclusão calculada, shader próprio de luz dirigida no Unity (KR/Toy) e moedas com física (FactoryLook.cs). Estilo de Coins Clicker e Coin Station com cara de circo: canhão, esteira, bandejas, pinos, carrinho GOLD. Próximo: dono aprovar a direção; depois cena jogável e app Android."
+      "notes": "Projeto Unity novo em game/. Pipeline de estúdio: modelagem no Blender por script (game/Art/factory.py), shader próprio de luz dirigida (KR/Toy) e moedas assentadas por física para a foto (FactoryLook.cs). Próximo: dono aprovar a direção; a cena jogável porta a Factory da Web (36 fases, rotas, Sacudir, economia) com moedas contidas e sincronizadas ao contador (rejeição de 17/12)."
     },
     {
       "id": "t-laboratorio-godot-web-do",
