@@ -23,13 +23,15 @@ public static class FactoryBuild {
         try{
             LookTest.Pipeline();
             Settings();
-            Directory.CreateDirectory(Dir);Directory.CreateDirectory("Assets/Scenes");
+            if(AssetDatabase.IsValidFolder(Dir+"/Meshes"))AssetDatabase.DeleteAsset(Dir+"/Meshes");
+            Directory.CreateDirectory(Dir);Directory.CreateDirectory(Dir+"/Meshes");Directory.CreateDirectory("Assets/Scenes");AssetDatabase.Refresh();
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             var game=Build();
             EditorSceneManager.SaveScene(scene,ScenePath);
             AssetDatabase.SaveAssets();
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
             Debug.Log("KR_SCENE saved "+ScenePath);
+            if(System.Environment.GetEnvironmentVariable("KR_SHOT")=="1"){for(int k=1;k<=3;k++)Shot(game,k);}
             if(System.Environment.GetEnvironmentVariable("KR_NOBUILD")=="1"){EditorApplication.Exit(0);return;}
             var report=BuildPipeline.BuildPlayer(new[]{ScenePath},Path.Combine(Out,"Web"),BuildTarget.WebGL,BuildOptions.None);
             Debug.Log("KR_BUILD "+report.summary.result+" size="+report.summary.totalSize+" errors="+report.summary.totalErrors);
@@ -72,10 +74,15 @@ public static class FactoryBuild {
     static readonly Dictionary<string,Material> mats=new();
     static Material Mat(string name){
         if(mats.TryGetValue(name,out var m))return m;
+        if(name=="KR_Sky"){
+            m=new Material(Shader.Find("KR/Sky")){name=name};
+            m.SetColor("_Bottom",Hex("bfe6ff"));m.SetColor("_Top",Hex("2f8bff"));m.SetFloat("_Y0",2);m.SetFloat("_Y1",12);
+            return mats[name]=Save(m,$"{Dir}/{name}.mat");
+        }
         m=Make(name,Shader.Find("KR/Toy"));
         return mats[name]=Save(m,$"{Dir}/{name}.mat");
     }
-    static TMP_FontAsset Font(out Material hud,out Material label,out Material pop){
+    static TMP_FontAsset Font(out Material hud,out Material label,out Material pop,out Material plain){
         var ttf=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Baloo2-ExtraBold.ttf");
         var fa=TMP_FontAsset.CreateFontAsset(ttf,90,10,GlyphRenderMode.SDFAA,2048,2048,AtlasPopulationMode.Dynamic,false);
         fa.name="Baloo2 SDF";
@@ -95,89 +102,142 @@ public static class FactoryBuild {
         hud=Variant("Text HUD",new Color(.1f,0,.2f,.6f),.12f,false);
         label=Variant("Text Label",Hex("0e5a1a"),.18f,false);
         pop=Variant("Text Pop",Hex("0a5a16"),.28f,true);
+        plain=Variant("Text Plain",Color.clear,0,false);
         return fa;
     }
 
     // ---------- Scene ----------
     static FactoryGame Build(){
-        var font=Font(out var textHud,out var textLabel,out var textPop);
+        var font=Font(out var textHud,out var textLabel,out var textPop,out var textPlain);
         var world=new GameObject("World").transform;
         var factoryModel=FactoryLook.Import("Assets/Models/Factory.fbx",true);
         var coinModel=FactoryLook.Import("Assets/Models/Coin.fbx",false);
         var factory=(GameObject)PrefabUtility.InstantiatePrefab(factoryModel);factory.transform.SetParent(world,false);
         PrefabUtility.UnpackPrefabInstance(factory,PrefabUnpackMode.OutermostRoot,InteractionMode.AutomatedAction);
+        Regroup(factory.transform);
         var marks=new Dictionary<string,Transform>();
-        foreach(var t in factory.GetComponentsInChildren<Transform>())if(t.GetComponent<MeshFilter>()==null&&t!=factory.transform)marks[t.name]=t;
+        foreach(var t in factory.GetComponentsInChildren<Transform>())if(t.GetComponent<MeshFilter>()==null&&t!=factory.transform)marks[Clean(t.name)]=t;
         Vector3 M(string n)=>marks.TryGetValue(n,out var t)?t.position:Vector3.zero;
         var colliders=new List<Collider>();
         foreach(var r in factory.GetComponentsInChildren<MeshRenderer>()){
             var ms=r.sharedMaterials;for(int i=0;i<ms.Length;i++)ms[i]=Mat(Clean(ms[i]?ms[i].name:"?"));r.sharedMaterials=ms;
-            r.shadowCastingMode=ShadowCastingMode.On;r.receiveShadows=true;
-            // Belt parts move, so they stay out of static batching.
-            GameObjectUtility.SetStaticEditorFlags(r.gameObject,r.name.StartsWith("BeltB")||r.name.StartsWith("Cannon")?0:StaticEditorFlags.BatchingStatic);
+            bool sky=Clean(r.name)=="Sky";
+            r.shadowCastingMode=sky?ShadowCastingMode.Off:ShadowCastingMode.On;r.receiveShadows=!sky;
             var mc=r.gameObject.AddComponent<MeshCollider>();mc.sharedMesh=r.GetComponent<MeshFilter>().sharedMesh;colliders.Add(mc);
         }
         Lights(world,M("KeyFrom")-M("KeyOrigin"));
-        Decor(world,coinModel,M);
+        // Coins already resting in each stage's chest, settled with physics once and then frozen.
+        foreach(Transform st in factory.transform){
+            if(!st.name.StartsWith("Stage"))continue;
+            string k=st.name.Substring(5);
+            Transform chest=null;foreach(Transform m in st)if(Clean(m.name).EndsWith("_chest"))chest=m;
+            if(chest!=null)Decor(chest,coinModel,M($"S{k}_Drop_Chest"),int.Parse(k));
+        }
         foreach(var c in colliders)Object.DestroyImmediate(c);
+        // Draw calls: the park is static; every stage module is merged per material (except its moving parts),
+        // because modules sink and rise when the stage changes.
+        foreach(Transform t in factory.transform){
+            if(t.name.StartsWith("Stage")){foreach(Transform m in t)Merge(m);}
+            else foreach(var r in t.GetComponentsInChildren<MeshRenderer>())GameObjectUtility.SetStaticEditorFlags(r.gameObject,StaticEditorFlags.BatchingStatic);
+        }
         Reflections();
         Post(world);
-        var cam=MakeCamera(M("CamTarget"),M("CamFrom"));
+        Transform cam1=null;foreach(var t in factory.GetComponentsInChildren<Transform>())if(Clean(t.name)=="S1_Cam")cam1=t;
+        var cam=MakeCamera(cam1?cam1.position:Vector3.zero,(M("CamDirB")-M("CamDirA")).normalized);
 
         var es=new GameObject("EventSystem");es.AddComponent<EventSystem>();es.AddComponent<StandaloneInputModule>();
         var game=new GameObject("Game").AddComponent<FactoryGame>();
         game.factory=factory.transform;game.cam=cam;game.coinModel=coinModel;
         game.toy=Shader.Find("KR/Toy");game.glow=Shader.Find("KR/Glow");
-        game.font=font;game.textHud=textHud;game.textLabel=textLabel;game.textPop=textPop;
+        game.font=font;game.textHud=textHud;game.textLabel=textLabel;game.textPop=textPop;game.textPlain=textPlain;
         return game;
+    }
+
+    // The FBX is flat (nested transforms break with baked axes). Rebuild the tree from the names:
+    // "S1_M2_belt__BeltCleat" goes under the group "S1_M2_belt" and becomes "BeltCleat"; every "S1_..." goes under "Stage1".
+    static void Regroup(Transform factory){
+        var all=new List<Transform>();foreach(Transform t in factory)all.Add(t);
+        var groups=new Dictionary<string,Transform>();foreach(var t in all)if(!Clean(t.name).Contains("__"))groups[Clean(t.name)]=t;
+        foreach(var t in all){
+            var n=Clean(t.name);int i=n.IndexOf("__");if(i<0)continue;
+            if(groups.TryGetValue(n.Substring(0,i),out var g)){t.SetParent(g,true);t.name=n.Substring(i+2);}
+        }
+        foreach(var t in all){
+            if(t.parent!=factory)continue;
+            var n=Clean(t.name);
+            if(n.Length>2&&n[0]=='S'&&char.IsDigit(n[1])&&n[2]=='_'&&groups.TryGetValue("Stage"+n[1],out var st))t.SetParent(st,true);
+        }
+    }
+
+    // Parts that move at run time keep their own renderers; everything else in a module becomes one mesh per material.
+    static readonly HashSet<string> Moving=new(){"BeltCleat","BeltRoller","Pusher","PusherStripe","DrumSkin","DrumStar","Cannon","CannonMouth","CannonRing"};
+    static int merged;
+    static void Merge(Transform module){
+        var groups=new Dictionary<Material,List<CombineInstance>>();var doomed=new List<GameObject>();
+        foreach(var r in module.GetComponentsInChildren<MeshRenderer>()){
+            var n=Clean(r.name);if(Moving.Contains(n))continue;
+            var mf=r.GetComponent<MeshFilter>();var mesh=mf.sharedMesh;
+            for(int i=0;i<mesh.subMeshCount;i++){
+                var m=r.sharedMaterials[Mathf.Min(i,r.sharedMaterials.Length-1)];
+                if(!groups.TryGetValue(m,out var list))groups[m]=list=new List<CombineInstance>();
+                list.Add(new CombineInstance{mesh=mesh,subMeshIndex=i,transform=module.worldToLocalMatrix*r.transform.localToWorldMatrix});
+            }
+            doomed.Add(r.gameObject);
+        }
+        foreach(var (m,list) in groups){
+            var mesh=new Mesh{name=Clean(module.name)+" "+m.name,indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
+            mesh.CombineMeshes(list.ToArray(),true,true);mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh,$"{Dir}/Meshes/{mesh.name}.asset");
+            var go=new GameObject(m.name);go.transform.SetParent(module,false);
+            go.AddComponent<MeshFilter>().sharedMesh=mesh;var r=go.AddComponent<MeshRenderer>();r.sharedMaterial=m;
+            r.shadowCastingMode=ShadowCastingMode.On;r.receiveShadows=true;merged++;
+        }
+        foreach(var g in doomed){
+            // Keep any child that is not merged (markers, moving parts) by lifting it out first.
+            for(int i=g.transform.childCount-1;i>=0;i--)g.transform.GetChild(i).SetParent(module,true);
+            Object.DestroyImmediate(g);
+        }
     }
 
     static void Lights(Transform world,Vector3 from){
         var key=new GameObject("Key").AddComponent<Light>();key.transform.SetParent(world);
-        key.type=LightType.Directional;key.color=Hex("ffeed8");key.intensity=1.25f;key.shadows=LightShadows.Soft;key.shadowStrength=.8f;key.shadowBias=.02f;key.shadowNormalBias=.25f;
+        key.type=LightType.Directional;key.color=Hex("fff2dc");key.intensity=1.3f;key.shadows=LightShadows.Soft;key.shadowStrength=.8f;key.shadowBias=.02f;key.shadowNormalBias=.25f;
         key.transform.rotation=Quaternion.LookRotation(-from.normalized);
         RenderSettings.ambientMode=AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor=Hex("cdb8ff");RenderSettings.ambientEquatorColor=Hex("9a82d8");RenderSettings.ambientGroundColor=Hex("5a3a8a");
+        RenderSettings.ambientSkyColor=Hex("d6ecff");RenderSettings.ambientEquatorColor=Hex("bcdcf0");RenderSettings.ambientGroundColor=Hex("8cc46a");
         RenderSettings.fog=false;RenderSettings.skybox=null;
     }
 
     // Coins already resting in the machines when the game opens, settled once here with physics and then
     // frozen as plain meshes: the running game has no physics.
-    static void Decor(Transform world,GameObject coinModel,System.Func<string,Vector3> M){
+    static void Decor(Transform chest,GameObject coinModel,Vector3 at,int seed){
         var coinMat=Mat("KR_Coin");var starMat=Mat("KR_CoinStar");
-        var holder=new GameObject("Resting Coins").transform;holder.SetParent(world,false);
+        var holder=new GameObject("Resting Coins").transform;holder.SetParent(chest,false);
         var bodies=new List<Rigidbody>();
-        void Drop(Vector3 c,Vector2 spread,int count,int seed){
-            var r=new System.Random(seed);
-            for(int i=0;i<count;i++){
-                var go=(GameObject)PrefabUtility.InstantiatePrefab(coinModel);go.transform.SetParent(holder,true);
-                PrefabUtility.UnpackPrefabInstance(go,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
-                go.transform.position=c+new Vector3(((float)r.NextDouble()-.5f)*spread.x,i*.07f,((float)r.NextDouble()-.5f)*spread.y);
-                go.transform.rotation=Quaternion.Euler((float)r.NextDouble()*50-25,(float)r.NextDouble()*360,(float)r.NextDouble()*50-25);
-                go.transform.localScale=Vector3.one*.72f;
-                foreach(var mr in go.GetComponentsInChildren<MeshRenderer>()){
-                    var ms=mr.sharedMaterials;for(int k=0;k<ms.Length;k++)ms[k]=Clean(ms[k]?ms[k].name:"").Contains("Star")?starMat:coinMat;mr.sharedMaterials=ms;
-                }
-                var mf=go.GetComponentInChildren<MeshFilter>();
-                var mc=mf.gameObject.AddComponent<MeshCollider>();mc.sharedMesh=mf.sharedMesh;mc.convex=true;
-                var rb=go.AddComponent<Rigidbody>();rb.mass=.01f;rb.linearDamping=.05f;rb.angularDamping=.3f;bodies.Add(rb);
+        var r=new System.Random(seed);
+        for(int i=0;i<34;i++){
+            var go=(GameObject)PrefabUtility.InstantiatePrefab(coinModel);go.transform.SetParent(holder,true);
+            PrefabUtility.UnpackPrefabInstance(go,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+            go.transform.position=at+new Vector3(((float)r.NextDouble()-.5f)*1.2f,i*.06f,((float)r.NextDouble()-.5f)*.7f);
+            go.transform.rotation=Quaternion.Euler((float)r.NextDouble()*50-25,(float)r.NextDouble()*360,(float)r.NextDouble()*50-25);
+            foreach(var mr in go.GetComponentsInChildren<MeshRenderer>()){
+                var ms=mr.sharedMaterials;for(int k=0;k<ms.Length;k++)ms[k]=Clean(ms[k]?ms[k].name:"").Contains("Star")?starMat:coinMat;mr.sharedMaterials=ms;
             }
+            var mf=go.GetComponentInChildren<MeshFilter>();
+            var mc=mf.gameObject.AddComponent<MeshCollider>();mc.sharedMesh=mf.sharedMesh;mc.convex=true;
+            var rb=go.AddComponent<Rigidbody>();rb.mass=.01f;rb.linearDamping=.05f;rb.angularDamping=.3f;bodies.Add(rb);
         }
-        // Tray A keeps its pile at the back, out of the running coins' way; C is full; the cart starts with a heap.
-        Drop(M("Drop_A")+new Vector3(.35f,0,.35f),new Vector2(.8f,.8f),12,1);
-        Drop(M("Drop_C"),new Vector2(1.2f,1.2f),18,3);
-        Drop(M("Drop_Cart"),new Vector2(.8f,.5f),36,5);
         Physics.simulationMode=SimulationMode.Script;
         for(int i=0;i<480;i++)Physics.Simulate(1/120f);
         Physics.simulationMode=SimulationMode.FixedUpdate;
         int lost=0;
         foreach(var b in bodies){
-            if(b.position.y<.35f){lost++;Object.DestroyImmediate(b.gameObject);continue;}
+            if(b.position.y<at.y-.8f){lost++;Object.DestroyImmediate(b.gameObject);continue;}
             var go=b.gameObject;Object.DestroyImmediate(b);
             foreach(var c in go.GetComponentsInChildren<Collider>())Object.DestroyImmediate(c);
-            GameObjectUtility.SetStaticEditorFlags(go,StaticEditorFlags.BatchingStatic);
         }
-        Debug.Log("KR_DECOR coins="+(bodies.Count-lost)+" fell="+lost);
+        Debug.Log("KR_DECOR at="+at+" chest="+chest.position+" bounds="+chest.GetComponentInChildren<Renderer>().bounds);
+        Debug.Log("KR_DECOR "+chest.name+" coins="+(bodies.Count-lost)+" fell="+lost);
     }
 
     static void Reflections(){
@@ -190,18 +250,35 @@ public static class FactoryBuild {
         var bloom=Add<Bloom>();bloom.threshold.Override(1.05f);bloom.intensity.Override(.55f);bloom.scatter.Override(.65f);
         var tone=Add<Tonemapping>();tone.mode.Override(TonemappingMode.Neutral);
         var grade=Add<ColorAdjustments>();grade.contrast.Override(8);grade.saturation.Override(10);grade.postExposure.Override(.1f);
-        var vig=Add<Vignette>();vig.intensity.Override(.2f);vig.color.Override(Hex("12002a"));
+        var vig=Add<Vignette>();vig.intensity.Override(.18f);vig.color.Override(Hex("10204a"));
         EditorUtility.SetDirty(profile);
         var go=new GameObject("Post");go.transform.SetParent(world);var v=go.AddComponent<Volume>();v.isGlobal=true;v.sharedProfile=profile;
     }
-    static Camera MakeCamera(Vector3 target,Vector3 from){
+    static Camera MakeCamera(Vector3 target,Vector3 dir){
         var go=new GameObject("Camera");go.tag="MainCamera";var cam=go.AddComponent<Camera>();
-        var dir=(from-target).normalized;
-        cam.fieldOfView=24;cam.transform.position=target+dir*36;cam.transform.LookAt(target,Vector3.up);
+        cam.fieldOfView=24;cam.transform.position=target+dir*FactoryGame.CamDistance;cam.transform.LookAt(target,Vector3.up);
         cam.nearClipPlane=1;cam.farClipPlane=200;cam.allowHDR=true;cam.allowMSAA=true;
-        cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Hex("3a1070");
+        cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Hex("7cc2ff");
         go.AddComponent<AudioListener>();
         var d=cam.GetUniversalAdditionalCameraData();d.renderPostProcessing=true;d.antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;d.antialiasingQuality=AntialiasingQuality.High;d.renderShadows=true;
         return cam;
+    }
+
+    // A still of stage k from the game camera, as the game frames it (stage moved onto the park), for checks.
+    static void Shot(FactoryGame game,int k){
+        Transform root=null;var saved=new Dictionary<Transform,(Vector3,bool)>();
+        foreach(Transform t in game.factory){if(!t.name.StartsWith("Stage"))continue;saved[t]=(t.localPosition,t.gameObject.activeSelf);t.gameObject.SetActive(t.name=="Stage"+k);if(t.name=="Stage"+k)root=t;}
+        root.localPosition=Vector3.zero;
+        Transform c=null;foreach(var t in root.GetComponentsInChildren<Transform>())if(Clean(t.name)==$"S{k}_Cam")c=t;
+        var cam=game.cam;var dir=-cam.transform.forward;cam.transform.position=c.position+dir*FactoryGame.CamDistance;
+        const int W=540,H=1170;
+        var rt=new RenderTexture(new RenderTextureDescriptor(W,H,RenderTextureFormat.ARGB32,24){sRGB=true,msaaSamples=4});rt.Create();
+        cam.targetTexture=rt;cam.aspect=W/(float)H;
+        for(int i=0;i<3;i++)cam.Render();
+        RenderTexture.active=rt;var tex=new Texture2D(W,H,TextureFormat.RGB24,false,false);tex.ReadPixels(new Rect(0,0,W,H),0,0);tex.Apply();RenderTexture.active=null;
+        File.WriteAllBytes(Path.Combine(Out,$"shot{k}.png"),tex.EncodeToPNG());
+        cam.targetTexture=null;
+        foreach(var (t,(p,a)) in saved){t.localPosition=p;t.gameObject.SetActive(a);}
+        Debug.Log("KR_SHOT "+k);
     }
 }
