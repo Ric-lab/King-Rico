@@ -647,6 +647,48 @@ def stock(f):
         pts.append((f"Bin{k}", (x, 0, t + .06)))
     return pts
 
+def plot(f):
+    # The Park's building plot: a round stage with a socket in each piece's colour, in front of the wheel.
+    f.add(lathe("PlotBase", [(0, .28), (.92, .28), (.98, .22), (.98, .05), (1.03, 0), (0, 0)], (0, 0, 0), "KR_Plinth", 48))
+    f.add(lathe("PlotTop", [(0, .33), (.86, .33), (.9, .29), (0, .28)], (0, 0, 0), "KR_BlockTop", 48))
+    f.add(lathe("PlotRim", [(.86, .35), (.96, .35), (.98, .3), (.86, .3)], (0, 0, 0), "KR_Gold", 48, closed=True))
+    pts = []
+    for k, m in enumerate(PIECE_BINS):
+        x = -.45 + k * .3
+        f.add(lathe(f"PlotSocket{k}", [(0, .37), (.12, .37), (.13, .35), (.13, .33), (0, .33)], (x, -.6, 0), m, 28))
+        pts.append((f"Socket{k}", (x, -.6, .37)))
+    return pts
+
+WHEEL_H, WHEEL_R = 2.0, 1.12
+def wheel(f):
+    # The Ferris wheel: violet A-frame legs, a gold double rim on eight spokes, and eight cabins in the
+    # four piece colours that stay upright as it turns. Local Y is the wheel's axle (toward the camera's left).
+    H, R = WHEEL_H, WHEEL_R
+    for y in (-.3, .3):
+        for x in (-.72, .72):
+            f.add(beam("WheelLeg", (x, y, .32), (0, y, H), .13, .13, "KR_Violet", r=.04))
+        f.add(beam("WheelBrace", (-.42, y, .9), (.42, y, .9), .08, .08, "KR_Gold", r=.025))
+    parts = [cylinder("WheelHub", (0, 0, H), .17, .8, "KR_Gold", 32, (math.radians(90), 0, 0), r=.03)]
+    for y in (-.18, .18):
+        prof = [(R + .05 * math.cos(a), -y + .05 * math.sin(a)) for a in [2 * math.pi * i / 12 for i in range(12)]]
+        parts.append(lathe("WheelRing", prof, (0, 0, H), "KR_Gold", 64, (math.radians(90), 0, 0), closed=True))
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        cx, cz = math.cos(a) * R, H + math.sin(a) * R
+        for y in (-.18, .18):
+            parts.append(beam("WheelSpoke", (0, y, H), (cx * .97, y, H + math.sin(a) * R * .97), .045, .045, "KR_Cream", r=.015, cell=.1))
+        parts.append(beam("WheelBar", (cx, -.2, cz), (cx, .2, cz), .06, .06, "KR_Gold", r=.02, cell=.1))
+    f.add(fused("WheelRim", parts))
+    pts = [("WheelHub", (0, 0, H)), ("WheelAxle", (0, 1, H))]
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + math.pi / 8
+        hx, hz = math.cos(a) * R, H + math.sin(a) * R
+        rod = cylinder("GondolaRod", (hx, 0, hz - .1), .025, .2, "KR_Gold", 12, r=0)
+        cab = box("GondolaCab", (hx, 0, hz - .34), (.34, .3, .26), PIECE_BINS[k % 4], r=.07, seg=3, cell=.1)
+        roof = box("GondolaRoof", (hx, 0, hz - .19), (.4, .34, .06), "KR_Gold", r=.025, seg=2, cell=.1)
+        g = fused("Gondola", [rod, cab, roof]); at(g, (hx, 0, hz)); f.add(g)
+    return pts
+
 def build_line():
     ox = LINE_X
     root = empty("Line", (ox, 0, 0))
@@ -664,6 +706,10 @@ def build_line():
     module(5, "oven", -1.6, -1.1, oven, 1.6)
     module(6, "paint", -1.06, -3.2, paint, 1.0)
     module(7, "stock", -3.96, -2.55, stock, d=(math.sqrt(.5), math.sqrt(.5)))
+    # The Park: the Ferris wheel's plot, and the wheel itself (hidden in the game until it is built).
+    dd = (math.sqrt(.5), math.sqrt(.5))
+    module(8, "plot", -2.47, -5.31, plot, d=dd)
+    module(9, "wheel", -2.47, -5.31, wheel, d=dd)
     # The claw gantry: a gold rail between two circus poles, from over the tray's front pair to over the lava.
     home = Vector((ox + .92, -.92, 0)); over = Vector((ox - .99, .99, 0))
     a = (over - home).normalized(); RZ = 5.4

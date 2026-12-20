@@ -16,6 +16,8 @@ namespace KingRico.Factory {
     // The line's stock is its own: it never touches the coin wallet. Fictional goods only.
     public class LineGame : MonoBehaviour {
         public const string SaveKey="kr.linha.v1";
+        // A little farther than the coin stages, so the Park's wheel fits beside the line.
+        const float CamDistance=41;
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void FabricaVibrate(string pattern);
 #else
@@ -48,6 +50,12 @@ namespace KingRico.Factory {
         Transform[] mouldBars;Transform mouldPiece;int mouldShape;bool pressed; // the oven's job
         Transform paintPiece;int paintShape;bool sprayed,coloured,landed;     // the paint booth's job
         readonly List<Transform>[] binItems={new(),new(),new(),new()};
+        // The Park: the Ferris wheel's plot (sockets glow for the pieces in stock) and the wheel, built with one of each.
+        RectTransform buildHolder;
+        Transform wheelGroup,wheelRim;Vector3 hubLocal,axleLocal;Quaternion rimRest;float wheelAngle,buildAge=-1;
+        readonly List<(Transform t,Vector3 rest)> gondolas=new();
+        readonly Renderer[][] socketR=new Renderer[4][];readonly Vector3[] socketAt=new Vector3[4];
+        readonly Transform[] socketPiece=new Transform[4];readonly Vector3[] flyFrom=new Vector3[4];readonly bool[] seated=new bool[4];bool raised;
         int lastWheel;string lastLog="";float saveTimer,holdAcc;bool dirty;
 
         static readonly string[] PieceMat={"KR_PieceRed","KR_PieceYellow","KR_PieceBlue","KR_PieceGreen"};
@@ -64,7 +72,7 @@ namespace KingRico.Factory {
 
             // Camera: the same angle as the coin stages, aimed at the line.
             var target=M("L_Cam");var dir=-cam.transform.forward;
-            cam.transform.position=target+dir*FactoryGame.CamDistance;cam.transform.LookAt(target,Vector3.up);
+            cam.transform.position=target+dir*CamDistance;cam.transform.LookAt(target,Vector3.up);
             Frame();
 
             snd=gameObject.AddComponent<FactorySound>();
@@ -81,6 +89,17 @@ namespace KingRico.Factory {
             for(int i=0;i<sim.tray;i++){var c=Spawn(1);c.position=slot[i];trayItems.Add(c);}
             for(int i=0;i<sim.rack;i++){var b=Spawn(2);Lay(b,yAxis);b.position=rackAt[i];rackItems.Add(b);}
             for(int k=0;k<4;k++)for(int i=0;i<Mathf.Min(sim.stock[k],3);i++){var p=Piece(k,true);p.position=BinTop(k,i);binItems[k].Add(p);}
+            // The build button is the round gold one of the coin factory, moved down beside SOLTAR.
+            // They move into one holder that is scaled up and breathes (the button itself sinks when pressed).
+            var safe=(RectTransform)hud.root.Find("Safe");
+            buildHolder=new GameObject("Build Holder",typeof(RectTransform)).GetComponent<RectTransform>();buildHolder.SetParent(safe,false);
+            buildHolder.anchorMin=buildHolder.anchorMax=new Vector2(1,0);buildHolder.pivot=new Vector2(.5f,.5f);buildHolder.anchoredPosition=new Vector2(-150,250);buildHolder.sizeDelta=Vector2.zero;
+            foreach(var n in new[]{"Sacudir Contact","Sacudir Shadow","Sacudir"}){var t=(RectTransform)safe.Find(n);if(t==null)continue;var ap=t.anchoredPosition;t.SetParent(buildHolder,false);t.anchorMin=t.anchorMax=new Vector2(.5f,.5f);t.anchoredPosition=ap-new Vector2(-150,420);t.gameObject.SetActive(true);}
+            buildHolder.gameObject.SetActive(false);
+            hud.shakeText.text="CONSTRUIR";hud.shakeText.fontSize=34;hud.shakeWait.fillAmount=0;
+            hud.shakeButton.onPress=()=>BuildWheel();
+            wheelGroup.gameObject.SetActive(sim.built);
+            if(sim.built)for(int k=0;k<4;k++){socketPiece[k]=Piece(k,true);socketPiece[k].position=socketAt[k];}
             lastWheel=sim.Wheel;
             sim.boundary=Boundary;
             Hud();
@@ -111,6 +130,11 @@ namespace KingRico.Factory {
             float tip=headRest.y-Lowest(jawA);
             dTray=headRest.y-(slot[0].y-.06f+tip);dLava=headRest.y-(lavaIn.y+.18f+tip);
             cable=Cylinder("Claw Cable",Mat("KR_Dark"));
+            wheelGroup=Find("L_M9_wheel");wheelRim=Find("WheelRim");
+            var hub=M("L_WheelHub");var axle=(M("L_WheelAxle")-hub).normalized;
+            var wp=wheelRim.parent;hubLocal=wp.InverseTransformPoint(hub);axleLocal=wp.InverseTransformDirection(axle);rimRest=wheelRim.localRotation;
+            foreach(var t in wheelGroup.GetComponentsInChildren<Transform>(true))if(Clean(t.name)=="Gondola")gondolas.Add((t,t.localPosition));
+            for(int k=0;k<4;k++){var sk=Find($"PlotSocket{k}");socketR[k]=sk!=null?sk.GetComponentsInChildren<Renderer>():new Renderer[0];socketAt[k]=M($"L_Socket{k}");}
         }
         static float Lowest(Transform t){float y=float.MaxValue;foreach(var r in t.GetComponentsInChildren<Renderer>())y=Mathf.Min(y,r.bounds.min.y);return y;}
 
@@ -170,6 +194,7 @@ namespace KingRico.Factory {
             sim.Advance(dt);
             float p=sim.Phase;
             Crusher(p,dt);Tray(dt);Claw(p,dt);Lava(p,dt);Oven(p);PaintBooth(p,dt);
+            Park(dt);
             Effects(dt);
             saveTimer+=dt;if(dirty&&saveTimer>2){saveTimer=0;Save();}
         }
@@ -299,11 +324,60 @@ namespace KingRico.Factory {
             paintNozzle.position=nozzleRest+(jig>0?Random.insideUnitSphere*.015f:Vector3.zero);
         }
 
+        // ---------- The Park ----------
+        void BuildWheel(){
+            if(buildAge>=0||!sim.Build()){snd.Play(snd.deny,.5f);return;}
+            Save();snd.Play(snd.buy,1);Vibrate("12");
+            // One piece of each colour leaves the top of its bin for its socket on the plot.
+            for(int k=0;k<4;k++){
+                var list=binItems[k];flyFrom[k]=list.Count>0?list[list.Count-1].position:bin[k];
+                foreach(var b in list)Destroy(b.gameObject);list.Clear();
+                for(int i=0;i<Mathf.Min(sim.stock[k],3);i++){var p=Piece(k,true);p.position=BinTop(k,i);list.Add(p);}
+                socketPiece[k]=Piece(k,true);socketPiece[k].position=flyFrom[k];seated[k]=false;
+            }
+            buildAge=0;raised=false;Hud();
+            Debug.Log("KR_LINE build "+sim);
+        }
+        void Park(float dt){
+            if(buildAge>=0){
+                buildAge+=dt;
+                for(int k=0;k<4;k++){
+                    float u=Mathf.Clamp01((buildAge-.15f*k)/.6f);
+                    socketPiece[k].position=Arc(flyFrom[k],socketAt[k],E(u),1.2f);
+                    if(u>=1&&!seated[k]){seated[k]=true;snd.Play(snd.note,.9f,1+.12f*k);for(int i=0;i<5;i++)Spark(socketAt[k]+Vector3.up*.15f,sprayMat[k],Random.insideUnitSphere*1f+Vector3.up*1.2f);}
+                }
+                // The wheel rises out of the plot with a little overshoot, as the stages assemble.
+                float r=buildAge-1.15f;
+                if(r>=0){
+                    if(!raised){raised=true;wheelGroup.gameObject.SetActive(true);snd.Play(snd.stage,1);Vibrate("20,60,20,60,40");hud.banner.text="Roda-gigante!";bannerAge=0;}
+                    float e=Mathf.Clamp01(r/.7f);float sc=e<1?1-Mathf.Pow(1-e,3)*Mathf.Cos(e*9f):1;
+                    wheelGroup.localScale=new Vector3(1,Mathf.Max(.01f,sc),1);
+                    if(r>.7f){wheelGroup.localScale=Vector3.one;buildAge=-1;Hud();}
+                }
+            }
+            if(wheelGroup.gameObject.activeSelf){
+                // The rim turns; each cabin rides on it and stays upright.
+                wheelAngle+=16*dt;var q=Quaternion.AngleAxis(wheelAngle,axleLocal);
+                wheelRim.localRotation=q*rimRest;
+                foreach(var (t,rest) in gondolas)t.localPosition=hubLocal+q*(rest-hubLocal);
+            }
+            // Before the wheel is built, each socket glows while its piece is in stock.
+            for(int k=0;k<4;k++){
+                bool on=!sim.built&&sim.stock[k]>0;
+                mpb.Clear();mpb.SetColor("_EmissionColor",Hex(PieceGlow[k],.35f+.3f*Mathf.Sin(Time.time*4+k)));
+                foreach(var r in socketR[k])r.SetPropertyBlock(on?mpb:null);
+            }
+            bool can=sim.CanBuild&&buildAge<0;
+            if(buildHolder.gameObject.activeSelf!=can)buildHolder.gameObject.SetActive(can);
+            // Big enough for an old hand, and breathing so it is seen.
+            if(can)buildHolder.localScale=Vector3.one*1.32f*(1+.05f*Mathf.Sin(Time.time*5));
+        }
+
         // ---------- HUD ----------
         void Hud(){
-            hud.stageText.text=$"Roda {sim.Wheel}/4";
+            hud.stageText.text=sim.built?"Roda pronta":$"Roda {sim.Wheel}/4";
             hud.rateText.text=sim.queue>0?"+"+sim.queue:"";
-            if(sim.Wheel==4&&lastWheel<4){hud.banner.text="Roda pronta!";bannerAge=0;snd.Play(snd.stage,.9f);Vibrate("20,60,20,60,40");}
+            if(!sim.built&&sim.Wheel==4&&lastWheel<4){hud.banner.text="Pode construir!";bannerAge=0;snd.Play(snd.stage,.9f);Vibrate("20,60,20,60,40");}
             lastWheel=sim.Wheel;
         }
         float bannerAge=9;

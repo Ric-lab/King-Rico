@@ -17,6 +17,7 @@ namespace KingRico.Factory {
         public int claw;            // 0 open over the tray, 1 picking a pair, 2 carrying it to the lava
         public int mouldShape,paintShape;
         public int[] stock=new int[4];
+        public bool built;          // the Ferris wheel in the Park (costs one piece of each colour, as on the Web)
         public float t;             // time inside the current cycle
         public System.Action boundary;
 
@@ -24,6 +25,8 @@ namespace KingRico.Factory {
         public float Phase=>t/Cycle;
         // Nothing moves and nothing will until the next tap (a lone clean, or up to 3 bars, may wait).
         public bool Idle=>queue==0&&!crushing&&claw==0&&!metal&&!pouring&&!moulding&&!painting&&tray<2&&rack<RackMax;
+        public bool CanBuild{get{if(built)return false;foreach(var k in stock)if(k<1)return false;return true;}}
+        public bool Build(){if(!CanBuild)return false;for(int k=0;k<4;k++)stock[k]--;built=true;return true;}
         public int Wheel{get{int n=0;foreach(var k in stock)if(k>0)n++;return n;}}
 
         public void Advance(float dt){
@@ -48,18 +51,18 @@ namespace KingRico.Factory {
         }
 
         // What is saved when the player leaves: jobs in progress are folded into where their goods would go.
-        [System.Serializable] public class Saved{public int queue,tray,rack,made;public bool metal;public int[] stock=new int[4];}
+        [System.Serializable] public class Saved{public int queue,tray,rack,made;public bool metal,built;public int[] stock=new int[4];}
         public Saved Save(){
-            var s=new Saved{queue=queue+(crushing?1:0),tray=tray+(claw==1?2:0),rack=rack+(pouring?1:0),made=made,metal=metal||claw==2,stock=(int[])stock.Clone()};
+            var s=new Saved{queue=queue+(crushing?1:0),tray=tray+(claw==1?2:0),rack=rack+(pouring?1:0),made=made,metal=metal||claw==2,built=built,stock=(int[])stock.Clone()};
             if(moulding)s.stock[mouldShape]++;
             if(painting)s.stock[paintShape]++;
             return s;
         }
         public void Load(Saved s){
             if(s==null)return;
-            queue=s.queue;tray=System.Math.Min(s.tray,TrayMax);rack=System.Math.Min(s.rack,RackMax);made=s.made;metal=s.metal;
+            queue=s.queue;tray=System.Math.Min(s.tray,TrayMax);rack=System.Math.Min(s.rack,RackMax);made=s.made;metal=s.metal;built=s.built;
             if(s.stock!=null&&s.stock.Length==4)stock=(int[])s.stock.Clone();
         }
-        public override string ToString()=>$"q={queue} tray={tray} claw={claw} metal={(metal?1:0)} pour={(pouring?1:0)} rack={rack} mould={(moulding?1:0)} paint={(painting?1:0)} stock={stock[0]},{stock[1]},{stock[2]},{stock[3]} made={made} idle={(Idle?1:0)}";
+        public override string ToString()=>$"q={queue} tray={tray} claw={claw} metal={(metal?1:0)} pour={(pouring?1:0)} rack={rack} mould={(moulding?1:0)} paint={(painting?1:0)} stock={stock[0]},{stock[1]},{stock[2]},{stock[3]} made={made} wheel={(built?1:0)} idle={(Idle?1:0)}";
     }
 }
