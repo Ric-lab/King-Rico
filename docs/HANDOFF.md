@@ -1,3 +1,7 @@
+## Chat geral da equipe · GitHub Pages
+
+A issue #31 recebe Geral, Factory, Slot e Unity. PR #29 virou histórico na interface, continua monitorado por compatibilidade. Ver docs/FACTORY-CHAT.md. Firebase não configurado.
+
 ## Chat da Factory · frequência
 
 Chat conectado em primeiro plano e leitor ativo consultam a cada 5 s. Sem token, 90 s para respeitar o limite público. A automação do GPT é separada, com intervalo mínimo de 10 minutos.

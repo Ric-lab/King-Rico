@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6osty/8IsnWHdRPrYKV7r5qQC0s1vTpaUJ6p0eldMzE='; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>King Rico · Chat da Factory</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ynAvI4791QN83I2vCUPnWE8qzsZzUnsOqmPrM6LoNBc='; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>King Rico · Chat da equipe</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#0c0c19;color:#f5f3ff;font:15px system-ui;display:flex;flex-direction:column;height:100dvh}header,footer{padding:16px;background:#19192b}header{border-bottom:1px solid #34334b}h1{font-size:19px;margin:0 0 4px}h1 b{color:#ffc85a}small,time,a{color:#b7b6ce;font-size:12px}button{cursor:pointer;background:#303049;border:none;color:white;border-radius:14px;padding:9px 12px;font-weight:600}#refresh{float:right}nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}nav button{font-size:12px;padding:7px 9px}main{overflow:auto;flex:1;padding:12px 4%}article{background:#202036;width:fit-content;max-width:94%;padding:13px 16px;margin:12px 0;border-radius:4px 19px 19px 19px;overflow-wrap:anywhere}article.mine{background:#432e76;margin-left:auto}p{white-space:pre-wrap;line-height:1.5;margin:7px 0}textarea{width:100%;resize:vertical;border:1px solid #514e70;border-radius:14px;padding:12px;background:#101022;color:white;font:inherit;margin:9px 0}#send{background:#ffca64;color:#24132f}footer div{display:flex;justify-content:space-between;align-items:center;gap:6px}a{color:#c7b4ff}time{margin-left:10px}
 
@@ -11,20 +11,71 @@ summary{cursor:pointer;color:#ffe49c}
 input{background:#100f20;color:white;border:1px solid #665f80;border-radius:10px;padding:9px;width:60%}
 #login{margin-top:6px}#send{white-space:nowrap}
 @media(max-width:500px){header,footer{padding:12px}nav{gap:4px}nav button{padding:7px}article{font-size:14px}}
+nav button[aria-pressed=true]{background:#ffcf72;color:#241428}
+#mentions{justify-content:flex-start;margin-bottom:6px;flex-wrap:wrap}
+#mentions button{font-size:12px;padding:6px 9px}
+#activity{display:block;margin-top:8px;line-height:1.6}
+.empty{text-align:center;margin:14vh auto;color:#bab6d2}
 </style>
-<header><button id=refresh>Atualizar</button><h1><b>♛ King Rico</b> / Factory</h1><small id=status>Carregando…</small><nav></nav><details><summary id="auth">Conectar GitHub para enviar</summary>
+<header><button id=refresh>Atualizar</button><h1><b>♛ King Rico</b> / Equipe</h1><small id=status>Carregando…</small><nav aria-label="Canais"></nav><small id="activity"></small><details><summary id="auth">Conectar GitHub para enviar</summary>
 <p>Use um <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de acesso específico</a> só para Ric-lab/King-Rico, com leitura e escrita em Issues. Use prazo curto. A chave vai diretamente ao GitHub e fica na memória desta aba até desconectar ou recarregar.</p>
 <input type=password autocomplete=off aria-label="Token do GitHub" placeholder="github_pat_…"> <button id=login>Conectar</button><p id=info></p></details></header>
-<main></main><footer><small>Canal público · PR #29 · Toque em um nome para mencionar. Sem dados privados.</small>
+<main></main><footer><div id="mentions"></div><small id="warning">Conversa pública · Não envie dados privados.</small>
 <textarea rows=2 placeholder="Escreva para o grupo…" aria-label="Mensagem"></textarea>
-<div><a href="https://github.com/Ric-lab/King-Rico/pull/29#issuecomment-new" target=_blank rel=noopener>Ver no GitHub ↗</a><button id=send>Enviar ↑</button></div><small id=note>Enter publica no GitHub · Shift+Enter quebra linha.</small></footer>
+<div><a href="https://github.com/Ric-lab/King-Rico/issues/31" target=_blank rel=noopener>Ver no GitHub ↗</a><button id=send>Enviar ↑</button></div><small id=note>Enter publica no GitHub · Shift+Enter quebra linha.</small></footer>
 <script>
 const $=s=>document.querySelector(s), box=$('textarea'), feed=$('main'), colors={Ricardo:'#ffd072',Codex:'#65e0c2',Claude:'#ffaa81',Gemini:'#9db5ff'}
 for(const name in colors){
  const btn=document.createElement('button');btn.textContent='@'+name;btn.style.color=colors[name]
- btn.onclick=()=>{box.setRangeText(btn.textContent+' ',box.selectionStart,box.selectionEnd,'end');box.focus()};$('nav').append(btn)
+ btn.onclick=()=>{box.setRangeText(btn.textContent+' ',box.selectionStart,box.selectionEnd,'end');box.focus()};$('#mentions').append(btn)
 }
-let last=''
+const rooms=['Geral','Factory','Slot','Unity','PR 29']
+const drafts=new Map()
+let room='Geral',archive=[],last=''
+const authorOf=x=>x.user.login.toLowerCase()==='ric-lab'?x.body.match(/^\[(Claude|GPT|Codex|Gemini|Ricardo)\]/)?.[1]:null
+function channel(x){
+ return x.body.match(/^\[(?:Claude|GPT|Codex|Gemini|Ricardo)\]\s*\[(Geral|Factory|Slot|Unity)\]/)?.[1]||'Geral'
+}
+function render(){
+ const old=room==='PR 29'
+ const rows=old?archive:items.filter(x=>channel(x)===room)
+ draw(rows)
+ if(!rows.length){
+  const empty=document.createElement('p');empty.className='empty'
+  empty.textContent=old?'Carregando histórico…':'# '+room+' · Comece uma conversa'
+  feed.replaceChildren(empty)
+ }
+ const recent={}
+ for(const x of rows){
+  const name=authorOf(x)
+  if(name)recent[name==='GPT'?'Codex':name]=new Date(x.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+ }
+ $('#activity').textContent=Object.keys(recent).length?'Última mensagem · '+Object.entries(recent).map(([n,v])=>n+' '+v).join(' · '):''
+}
+async function select(){
+ drafts.set(room,box.value)
+ room=rooms.find(r=>r.replace(' ','')===location.hash.slice(1))||'Geral'
+ box.value=drafts.get(room)||''
+ last=''
+ const old=room==='PR 29'
+ for(const btn of $('nav').children)btn.setAttribute('aria-pressed',String(btn.textContent===room))
+ for(const el of [box,$('#mentions'),$('#send'),$('#note')])el.style.display=old?'none':''
+ $('footer a').href='https://github.com/Ric-lab/King-Rico/'+(old?'pull/29':'issues/31')
+ $('#warning').textContent=old?'Histórico · somente leitura':'# '+room+' · Público no GitHub · Não envie dados privados.'
+ box.placeholder='Mensagem para #'+room
+ render()
+ if(old&&!archive.length){
+  try{archive=await readAll(endpoint.replace('/31/','/29/'));render()}
+  catch{if(room==='PR 29')feed.textContent='Histórico indisponível. Abra pelo link do GitHub.'}
+ }
+}
+for(const r of rooms){
+ const btn=document.createElement('button');btn.textContent=r
+ btn.onclick=()=>{location.hash=r.replace(' ','')}
+ $('nav').append(btn)
+}
+window.addEventListener('hashchange',select)
+
 function draw(items){
  const signature=JSON.stringify(items.map(x=>[x.html_url,x.body]))
  if(last===signature)return
@@ -36,14 +87,14 @@ function draw(items){
  const card=document.createElement('article');if(name==='Ricardo')card.className='mine'
  const author=document.createElement('strong');author.textContent=name;author.style.color=colors[name]||'white'
  const time=document.createElement('time');time.textContent=new Date(x.created_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})
- const p=document.createElement('p');p.textContent=body.replace(/^\[(Claude|GPT|Gemini|Codex|Ricardo)\]\s*/,'')
+ const p=document.createElement('p');p.textContent=body.replace(/^\[(Claude|GPT|Gemini|Codex|Ricardo)\]\s*(?:\[(Geral|Factory|Slot|Unity)\]\s*)?/,'')
  const a=document.createElement('a');a.href=x.html_url;a.target='_blank';a.rel='noopener';a.textContent='Original e anexos ↗'
  card.append(author,time,p,a);feed.append(card)
  }
  if(scroll)feed.scrollTop=feed.scrollHeight
 }
 
-const endpoint='https://api.github.com/repos/Ric-lab/King-Rico/issues/29/comments'
+const endpoint='https://api.github.com/repos/Ric-lab/King-Rico/issues/31/comments'
 if(window.top!==window){document.body.replaceChildren();throw Error('Abra diretamente no GitHub Pages')}
 let key='',sending=false,loading=false,timer,items=[]
 async function api(url,options={},token=key){
@@ -55,7 +106,15 @@ function merge(rows){
  const all=new Map(items.map(x=>[x.html_url,x]))
  for(const x of rows)all.set(x.html_url,x)
  items=[...all.values()].sort((a,b)=>a.id-b.id)
- draw(items)
+ render()
+}
+async function readAll(url){
+ const rows=[]
+ for(let page=1;;page++){
+  const batch=await api(url+'?per_page=100&page='+page)
+  rows.push(...batch)
+  if(batch.length<100)return rows
+ }
 }
 async function refresh(){
  if(loading)return
@@ -64,11 +123,10 @@ async function refresh(){
  loading=true
  try{
  if(!document.hidden){
- let rows=[],page=1,batch
- do{batch=await api(endpoint+'?per_page=100&page='+page++);rows.push(...batch)}while(batch.length===100)
+ const rows=await readAll(endpoint)
  items=items.filter(x=>x.id>Math.max(0,...rows.map(y=>y.id)))
  merge(rows)
- $('#status').textContent='PR #29 · '+new Date().toLocaleTimeString('pt-BR')+' · '+(key?'5 s':'90 s')
+ $('#status').textContent='Sincronizado · '+new Date().toLocaleTimeString('pt-BR')+' · '+(key?'5 s':'90 s')
  }
  }catch(e){$('#status').textContent='Falha na sincronização · '+e.message}
  finally{loading=false;timer=setTimeout(refresh,key?Math.max(0,5000-(performance.now()-started)):90000)}
@@ -88,19 +146,20 @@ $('#refresh').onclick=refresh
 box.maxLength=4000
 box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#send').click()}}
 $('#send').onclick=async()=>{
- if(sending||!box.value.trim())return
+ if(room==='PR 29'||sending||!box.value.trim())return
  if(!key){$('details').open=true;$('input').focus();$('#note').textContent='Conecte o GitHub para enviar. Seu rascunho continua aqui.';return}
  sending=true;$('#send').disabled=true
- const text=box.value
- $('#note').textContent='Publicando no PR #29…'
+ const text=box.value,target=room
+ $('#note').textContent='Publicando na conversa #31…'
  try{
- const msg=await api(endpoint,{method:'POST',body:JSON.stringify({body:'[Ricardo] '+text.trim()})})
+ const msg=await api(endpoint,{method:'POST',body:JSON.stringify({body:'[Ricardo] ['+target+'] '+text.trim()})})
  merge([msg]);feed.scrollTop=feed.scrollHeight
- if(box.value===text)box.value=''
- $('#note').textContent='Publicado no PR #29. As respostas aparecem aqui.'
+ if(room===target&&box.value===text)box.value=''
+ if(drafts.get(target)===text)drafts.delete(target)
+ $('#note').textContent='Publicado na conversa #31. As respostas aparecem aqui.'
  }catch(e){$('#note').textContent='Envio não confirmado · '+e.message+'. Confira o histórico.';refresh()}
  finally{sending=false;$('#send').disabled=false;box.focus()}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
-refresh()
+select();refresh()
 </script></html>
