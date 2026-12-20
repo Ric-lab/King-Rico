@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-factory-mina-real",
+      "title": "Factory • Mina Real na primeira fase",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Linha de peças com garra, esteira, queda no vagão e indicadores de barras. Pendente avaliação em celular físico."
+    },
+    {
       "id": "t-factory-bolinhas",
       "title": "Factory • Linha de peças e garra",
       "status": "preview",

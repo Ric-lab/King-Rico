@@ -870,3 +870,6 @@ PAYS/WEIGHTS, probabilidades ou regras para fazer a arte coincidir com o ID.
 spin, +/− e contadores sem mover herói/prêmio/saldo. Mantém o vão máquina→spin.
 As caixas prêmio/máquina sobrepõem5,25 unidades por causa do recorte transparente
 do prêmio; bordas visíveis encostam. Validado em três celulares e no pulso dinâmico.
+
+### Mina Real · fase 1 da Linha de peças
+Codex concentrou o refinamento WebGL na primeira rota, sem adicionar fases. Na primeira visita após a atualização, mineSeen seleciona a mina uma vez e conserva a produção. Depois vale a escolha salva. A alternativa Canvas mantém a apresentação simplificada. Em crown-motion.mjs, ajustar contatos junto com os sons de game.mjs. A bandeja empurra até 39% do ciclo, rolos recebem aos 81%, garra fecha antes de subir. Em crown-line.mjs, as lâmpadas contam as barras. O destino da peça em scene.mjs corresponde à posição ocupada no vagão. Oito entradas produzem uma peça após esvaziar a linha. Testar estoque parcial, troca de rota e retorno à Factory. Validar em celular físico o ritmo, a leitura do minério escuro na bandeja e a fluidez antes de aplicar às demais rotas.

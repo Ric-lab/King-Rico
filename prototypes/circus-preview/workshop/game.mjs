@@ -18,8 +18,9 @@ function audio(){
 }
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Som':'Mudo';audio()}
 const key='kr-preview-marbles-1'
-let s={route:9,path:0,first:0,arm:0,q:0,clean:0,bar:0,oven:false,stock:[0,0,0,0],built:false,rows:[0,0,0],batch:[],turn:0,iron:0}
+let s={route:0,path:0,first:0,arm:0,q:0,clean:0,bar:0,oven:false,stock:[0,0,0,0],built:false,rows:[0,0,0],batch:[],turn:0,iron:0}
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{}
+if(!s.mineSeen){s.route=0;s.path=0;s.mineSeen=true}
 s.cargo??=[]
 $('mine').disabled=true
 const routes=[...layouts.map(l=>l[0]),'Circuito']
@@ -73,18 +74,18 @@ function tick(now){
  if(start===null&&busy){start=now;s.path=s.route===9?[0,2,1,4,3,5,6,7,8][Math.floor(s.turn/32)%9]:s.route;s.feed=!!s.q&&s.clean+Number(!!s.rows[0])+Number(!!s.rows[1])<12}
  const t=start===null?0:Math.min(1,(now-start)/810)
  const crosses=time=>prev<time&&t>=time
- if(s.feed&&crosses(.86))sfx.rock(1)
- if(s.rows[0]&&crosses(.91))sfx.machine(1)
- if(s.rows[1]&&crosses(.76))sfx.machine([1,3,2,5,4,1,2,3,6][s.path])
+ if(s.feed&&crosses(s.path===0?.82:.86))sfx.rock(1)
+ if(s.rows[0]&&crosses(s.path===0?.81:.91))sfx.machine(1)
+ if(s.rows[1]&&crosses(s.path===0?.57:.76))sfx.machine([1,3,2,5,4,1,2,3,6][s.path])
  if(s.rows[2]&&crosses(.32))sfx.quench()
  if(s.oven&&crosses(.54))sfx.steel(1)
  draw(t,s,s.feed?4:0,0,6)
  prev=t
  if(t<1)return
  if(s.cargo.length===4)s.cargo=[]
+ const delivered=s.batch[0]
  if(s.batch.length){
   const k=s.batch[0];s.stock[k]++;s.cargo.push(k);sfx.collect(1)
-  $('hint').textContent='+1 • '+names[k]
   document.querySelectorAll('#inventory span')[k].animate([{transform:'scale(1.3)',background:'#9962fa'},{}],450)
  }
  if(s.rows[1])s.clean++
@@ -99,7 +100,8 @@ function tick(now){
  if(s.rows[2])s.bar++
  s.rows=[s.feed?4:0,s.rows[0],forge?4:0]
  if(s.feed)s.q--;s.feed=false
- if(s.batch.length)$('hint').textContent='Pintando a peça…'
+ if(delivered!=null)$('hint').textContent='+1 • '+names[delivered]
+ else if(s.batch.length)$('hint').textContent='Pintando a peça…'
  else if(s.oven)$('hint').textContent='Forno • moldando 4 barras'
  else if(forge)$('hint').textContent='Fundição • 2 minérios limpos'
  else if(s.arm)$('hint').textContent=['','Garra • pegando 2 minérios','Garra • levando o par','Garra • soltando na lava','Garra • retornando'][s.arm]

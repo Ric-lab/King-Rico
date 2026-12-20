@@ -11,7 +11,7 @@ export const flight=(a,b,t,h=0)=>{
 }
 export const outlet=[-1.45,5.99,-1.55]
 export const layouts=[
- ['Esteira',2,4.85,-1.4],['Portais',2.26,5.5,-2.18],
+ ['Mina Real',2,4.85,-1.4],['Portais',2.26,5.5,-2.18],
  ['Salto duplo',2.28,4.42,-1.32],['Carrossel',2.33,5.35,-1.58],
  ['Cascata',2.12,4.12,-1.23],['Gangorra',2.38,4.6,-1.55],
  ['Turbina',2.18,5.56,-1.88],['Ímã',2.34,4.36,-1.26],

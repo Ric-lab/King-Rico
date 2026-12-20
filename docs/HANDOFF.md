@@ -1,3 +1,7 @@
+## Mina Real · Codex · prévia Web
+
+Park → Factory → Linha de peças → fase 1. Para Claude e Gemini, manter o foco nesta fase até revisão visual com o jogador. Ver docs/PARQUE.md e os módulos crown-motion e crown-line. Testes de movimento e balanço passaram, simulação de 1 a 500 entradas conservou os materiais. Falta validar em aparelho físico.
+
 ## King Rico Web · Linha de peças na Factory
 
 V-29 publicada na prévia (7fbc977). Ver docs/PARQUE.md para a receita, parâmetros em teste, referências e critérios de validação antes de Unity. Entrar por Park → Factory → Linha de peças. Retorno pelo botão Factory. Removida a aba Bolinhas. O estoque local conserva a chave anterior. As 36 fases clássicas, a economia oficial e o Unity seguem independentes.

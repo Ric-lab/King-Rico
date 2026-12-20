@@ -1,3 +1,5 @@
+import {crownLine} from './crown-line.mjs'
+import {pickup,feedRack,pushOre,loadTray,stroke,lip,crush,beltEnd} from './crown-motion.mjs'
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -190,7 +192,7 @@ export async function createWorkshop(host,signal){
  const collar=cap(scene,gold,0,8.23,0,.177,.31)
  const hook=box(scene,steel,0,8.14,0,.24,.22,.26)
  function grip(f,t){
-  const r=f.path,[,x,y,z]=layouts[r],{p,open,drop,load}=claw(r,f.arm,t)
+  const r=f.path,[,x,y,z]=layouts[r],{p,open,drop,load}=r===0?pickup(t,f.arm):claw(r,f.arm,t)
   store.position.set(x,y,z)
   const high=r===1||r===7?9.18:8.15
   const baseX=x+.82,baseZ=z+.94
@@ -352,6 +354,14 @@ export async function createWorkshop(host,signal){
    const fall=clamp((t-.78)/.22)
    g.position.set(.07-1.36*ease((t-.43)/.35)-.83*fall,1.52-.91*fall*fall,2.96+.2*fall)
    g.rotation.z=fall*.3
+   if(f.path===0){
+    const slot=cargo[(f.cargo?.length||0)%4][k].position
+    const v=clamp((t-.72)/.245)
+    const bounce=clamp((t-.965)/.035)
+    g.position.set(.07-1.36*stroke((t-.43)/.29)+(-.83+slot.x)*v,1.52+(slot.y-1.21)*v*v+.1*Math.sin(Math.PI*v)+.025*Math.sin(Math.PI*bounce),2.96+(.2+slot.z)*v)
+    g.rotation.z=.21*Math.sin(Math.PI*v)
+    g.scale.setScalar(1-.32*ease(v))
+   }else g.scale.setScalar(1)
   })
  }
  bake(plant)
@@ -364,11 +374,13 @@ export async function createWorkshop(host,signal){
  const drivers=routes.map(()=>[])
 
  const tube=(g,c,points,radius)=>shape(g,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),28,radius,10,false),c,0,0,0)
+ const crownDrive=crownLine(routes[0],{group,box,shape,cap,tube,bake,bolt,halo,steel,gold,blue,ink})
  for(let r=0;r<routes.length;r++){
   const g=routes[r],a=route(r,0),b=route(r,1),mid=route(r,.5)
   const pin=(name,p,s)=>{
    const model=put(name,...p);g.add(model);model.scale.setScalar(s);return model
   }
+  if(r===0)continue
   if(r===1){
    const gates=[[-.44,5.99,-1.55],[b[0],b[1]+1.61,b[2]]]
    gates.forEach((p,i)=>{
@@ -469,10 +481,12 @@ export async function createWorkshop(host,signal){
   drivers[f.path].forEach(fn=>fn(clamp(t/.76),t))
   dig(feed?t:0)
   raw.visible=!!feed;next.visible=!!f.rows[0]
+  const royal=f.path===0
+  if(royal)crownDrive(t,f)
   const hit=clamp((t-.43)/.43)
   const seat=[-2,7,-3.48]
-  raw.position.set(...(t<.43?dig(t):flight(release,seat,hit)))
-  raw.position.y+=.074*Math.sin(Math.PI*clamp((t-.86)/.14))
+  raw.position.set(...(t<.43?dig(t):royal?loadTray(release,t):flight(release,seat,hit)))
+  if(!royal)raw.position.y+=.074*Math.sin(Math.PI*clamp((t-.86)/.14))
   raw.rotation.x=t*5
   tumble.forEach((chip,i)=>{
 
@@ -486,16 +500,21 @@ export async function createWorkshop(host,signal){
   const push=ease(t/.46),fall=clamp((t-.45)/.48)
   ram.position.z=-4.05+.89*(push-ease((t-.48)/.52))
   next.position.set(...flight([-2,7,-3.48+.93*push],[-1.49,6.13,-1.55],fall))
-  next.rotation.x=t*7;next.scale.setScalar(1-.4*ease((t-.9)/.1))
-  rolls.forEach((m,i)=>m.rotation.z=(i?1:-1)*t*Math.PI)
+  if(royal){
+   ram.position.z=-4.14+.92*(stroke(t/lip)-stroke((t-.44)/.42))
+   next.position.set(...pushOre(t))
+  }
+  next.rotation.x=royal?5+5*stroke(t):t*7;next.scale.setScalar(1-.4*ease((t-.9)/.1))
+  rolls.forEach((m,i)=>m.rotation.z=(i?1:-1)*t*Math.PI*(royal?4:1))
+  if(royal)next.scale.setScalar(1-.95*ease((t-crush)/(1-crush)))
   grip(f,t)
   process(f,t)
   const clean=ores[14],r=f.path
   clean.visible=!!f.rows[1]
   const q=clamp(t/.76),index=ease((t-.76)/.24)
-  clean.position.set(...mix(route(r,q),rack(r,f.clean),index))
+  clean.position.set(...(royal?feedRack(t,f.clean):mix(route(r,q),rack(r,f.clean),index)))
   clean.scale.setScalar(r===1?clamp(Math.abs(q-.5)*9):1)
-  clean.rotation.x=t*7
+  clean.rotation.x=royal?Math.PI*2*ease((t-beltEnd)/(1-beltEnd)):t*7
   const [,x,y,z]=layouts[r]
   deliveryShadow.visible=clean.visible&&Math.abs(clean.position.x-x)<.75
   deliveryShadow.position.set(clean.position.x,y+.02,clean.position.z)
