@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-unity-aaa-prova-de-visua",
+      "title": "Unity AAA: prova de visual 100% Unity (projeto game/, URP)",
+      "status": "todo",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Projeto Unity novo em game/, sem nada do web. URP com HDR, bloom e reflexos. Máquina, moedas, diamantes e coroas modelados por código; título KING RICO em letras 3D extrudadas do contorno da fonte Baloo 2. Personagens 3D aguardam decisão do dono. Próximo: aprovação do visual, depois base técnica (app Android + link)."
+    },
     {
       "id": "t-laboratorio-godot-web-do",
       "title": "Laboratório Godot Web dos rolos do Circus",
