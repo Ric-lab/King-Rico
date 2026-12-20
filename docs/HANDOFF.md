@@ -1,3 +1,7 @@
+## King Rico Web · Fundição na prévia
+
+Rota Resfriamento nas seis profundidades, começando na fase 6. A escavadeira alimenta o triturador e o cadinho verte metal na água. A barra passa ao vagão pelo ciclo original. Mantidos os preços, metas, Sacudir e crédito de ferro. Efeitos em factory-three.mjs, alternativa 2D em factory.mjs e sons em factory-sfx.mjs. Testar pelo seletor da Factory. Sem alterações na oficial ou no Unity.
+
 ## Nomes das versões
 
 **King Rico Web** (ou **Web**) é o jogo original anterior ao Unity. A prévia fica na branch `preview`.

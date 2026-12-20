@@ -41,7 +41,7 @@ export function openFactory(cloud,host,fc){
  machine.setAttribute('aria-busy','true');
  machine.firstElementChild.hidden=true;
  const controller=new AbortController();
- const sceneURL='/ui/park/factory-three.js?v=9';
+ const sceneURL='/ui/park/factory-three.js?v=10';
  import(sceneURL).then(async scene=>{
   if(!alive)return;
   draw3D=await scene.createWorkshop(machine,controller.signal);
@@ -262,6 +262,24 @@ export function openFactory(cloud,host,fc){
    const v=(now+j*.37)%1;
    oval(94+Math.sin(j*7)*25,285-35*v,1.8*(1-v),3*(1-v),'#ffef86');
   }
+  if(phase===6){
+   oval(94,286,38,12,'#ff6209');
+   oval(94,285,31,8,'#ffcb25');
+   for(let i=0;i<7;i++)oval(94+23*Math.sin(i*9+now*6),285+4*Math.cos(i*7+now*6),4,2,'#fff497');
+   if(f.rows[2]&&q<.64){
+    for(let i=0;i<=24;i++){
+     const a=i/24;
+     if(a>q/.39)break;
+     oval(94+78*a,288+65*a*a,6,6,'#ff6400');
+     oval(94+78*a,286+65*a*a,3,3,'#ffdf45');
+    }
+   }
+   for(let i=0;i<14;i++){
+    const a=(now*3+i*.37)%1;
+    oval(198-25*a,310+45*a*a,2,3,'#89faff');
+    if(f.rows[2]&&q>.39&&q<.82)oval(172+13*Math.sin(i),353-34*a,3+6*a,3+7*a,'#e2ffff65');
+   }
+  }
   // The cart's front wall masks the fall into the bin.
   for(const a of [228,292]){
    oval(a,437,13,13,'#1b152c');oval(a,437,8,8,'#adb3da');oval(a,437,4,4,'#5d4063');
@@ -269,6 +287,7 @@ export function openFactory(cloud,host,fc){
   box(202,391,119,44,12,wine,'#3e1036');
   box(200,386,123,26,12,gold);box(207,390,109,17,9,'#29102e');
   run(f.rows[2],(i,k)=>{
+   if(phase===6&&q<.39)return;
    const u=Math.min(1,q*1.19),fall=Math.max(0,(q-.84)/.16);
    const stagger=(i%2?9:-9)*(1-fall);
    const x=94+168*u+k+stagger,y=319+74*u-k*.5+stagger*.48;
@@ -310,7 +329,7 @@ export function openFactory(cloud,host,fc){
   // Coalesce simultaneous impacts, including a jump from Shake.
   if(t>cueTime&&!resting&&!document.hidden){
    const {route,depth}=stages[currentStage()-1];
-   const feed=incoming(),contact=[0,.35,.50,.12,.36,.55,.38][route];
+   const feed=incoming(),contact=[0,.35,.50,.12,.36,.55,.78][route];
    let stone=-1,metal=-1,tool=Infinity;
    for(let i=0;i<5;i++){
     const bit=1<<i,delay=laneDelay(i,depth);
@@ -321,7 +340,10 @@ export function openFactory(cloud,host,fc){
    }
    if(feed&&cueTime<.275&&t>=.275)sfx.scoop();
    if(stone>=0)sfx.rock(stone);
-   if(metal>=0)sfx.steel(metal);
+   if(metal>=0){
+    if(route===6)sfx.quench();
+    sfx.steel(metal);
+   }
    if(cueTime<tool&&tool<=t)sfx.machine(route);
   }
   cueTime=t;

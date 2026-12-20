@@ -194,7 +194,8 @@ export async function createWorkshop(host,signal){
  const rams=[.39,1,1.61].map(x=>put('Push',x,top,-1.56));
  const crusher=put('Crusher',1,mid,1);
  const rolls=[1.33,1.7].map(x=>put('Roll',x,mid+.355,1));
- put('Kiln',3,kiln,1);
+ const furnace=put('Kiln',3,kiln,1);
+ const melt=foundry(scene,camera,kiln,bath);
  const flame=Array.from({length:9},(_,i)=>{
   const m=new T.Mesh(new T.ConeGeometry(.089,.29,6),new T.MeshBasicMaterial({color:i%2?0xffc200:0xff7400}));
   m.position.set(3.949,kiln+.26,.49+i*.128);scene.add(m);return m;
@@ -287,7 +288,9 @@ export async function createWorkshop(host,signal){
     tower.position.z=deck.position.z=stage===6?0:1;
    }
   });
-  for(const m of [crusher,...rolls])m.visible=stage===1;
+  for(const m of [crusher,...rolls])m.visible=stage===1||stage===6;
+  furnace.visible=stage!==6;
+  for(const tip of flame)tip.visible=stage!==6;
   for(const m of springs)m.visible=stage===2;
   for(const m of portals)m.visible=stage===3;
   cascade.visible=stage===4;
@@ -307,6 +310,11 @@ export async function createWorkshop(host,signal){
    camera.position.set(13.1,19.74,16.3);camera.lookAt(target);
   }
   if(active!==level)setStage(level);
+  if(stage===6){
+   let delay=1;
+   for(let i=0;i<5;i++)if(f.rows[2]&(1<<i))delay=Math.min(delay,laneDelay(i,depth));
+   melt(true,reduced.matches?0:ms,delay===1?0:clamp((u-delay)/(1-delay)),f.rows[2]);
+  }else melt(false);
   rotor.rotation.y=Math.PI*.5*smooth(u/.55)+Math.PI/6*smooth((u-.55)/.45);
   if(stage===3)portals.forEach((gate,i)=>{
    gate.rotation.z=u*Math.PI/3;
@@ -390,7 +398,7 @@ export async function createWorkshop(host,signal){
     m.rotation.set(v*6,i,-v*5);
     m.scale.setScalar(.7);
     y=-5;
-    if(stage===1){
+    if(stage===1||stage===6){
      if(first){
       const z=-.74+1.68*v,a=clamp((v-.39)/.61);
       y=z<0?top:mid+.42;
@@ -441,19 +449,21 @@ export async function createWorkshop(host,signal){
       const theta=Math.PI*(1-.5*smooth(a));
       m.position.set(3+radius*Math.cos(theta)+dx*b,mid+.4-2.03*b*b,-1+radius*Math.sin(theta)+(2-radius)*b);
      }
-    }else{
-     if(first){
-      const a=clamp((v-.4)/.6);
-      m.position.set(1+lane,top+.16-(top-mid)*a*a,-.74+1.74*v);
-      y=v<.4?top:mid;
-     }else m.position.set(1+lane+2*v,mid+.16-1.79*v*v+.54*arc,1+dx*v);
     }
+   }else if(stage===6){
+    const solid=smooth((v-.31)/.16),fall=clamp((v-.71)/.29);
+    m.scale.setScalar(.72*solid);
+    m.position.set(5+lane*solid,bath+.11+.18*fall-1.55*fall*fall,
+      1+.72*smooth((v-.47)/.27)+1.47*fall);
+    m.rotation.set(fall*.37,0,0);
+    y=bath;
    }else{
     const release=clamp(v/metalImpact),fall=clamp((v-.71)/.29);
     const x=3.75+(1.25+lane*.61)*smooth(release);
     y=release<.52?kiln:bath;
-    const travel=stage===6?1.32:1.03;
-    const entry=stage===6?.38:.8;
+    m.scale.setScalar(.72);
+    const travel=1.03;
+    const entry=.8;
     m.position.set(x,kiln+.11+.25*release-1.9*release*release+.18*fall-1.55*fall*fall,
       entry+lane*.51*(1-fall)+travel*smooth((v-.34)/.45)+(3.19-entry-travel)*fall);
     const settle=clamp((v-metalImpact)/.14);
@@ -492,4 +502,74 @@ export async function createWorkshop(host,signal){
  signal.addEventListener('abort',dispose,{once:true});
  host.append(canvas,pickup);
  return draw;
+}
+
+// An open crucible replaces the closed kiln on the cooling route.
+function foundry(scene,camera,kiln,bath){
+ const group=new T.Group();
+ scene.add(group);
+ const iron=new T.MeshStandardMaterial({color:0x273359,metalness:.56,roughness:.36});
+ const brass=new T.MeshStandardMaterial({color:0xffaa24,metalness:.46,roughness:.31});
+ function mesh(shape,material,x,y,z){
+  const m=new T.Mesh(shape,material);
+  m.position.set(x,y,z);group.add(m);return m;
+ }
+ const box=(w,h,d,mat,x,y,z)=>mesh(new T.BoxGeometry(w,h,d),mat,x,y,z);
+ box(1.86,.39,1.86,iron,3,kiln+.2,1);
+ for(const s of [-1,1]){
+  box(.13,.14,1.86,brass,3+s*.865,kiln+.42,1);
+  box(1.62,.14,.13,brass,3,kiln+.42,1+s*.865);
+  box(1.8,.064,.04,brass,3,kiln+.14,1+s*.93);
+  for(let i=-2;i<=2;i++)mesh(new T.SphereGeometry(.055,8,6),brass,3+i*.33,kiln+.29,1+s*.93);
+ }
+ const time={value:0},heat={value:0};
+ const lava=new T.ShaderMaterial({
+  uniforms:{time,heat},side:T.DoubleSide,
+  vertexShader:'varying vec2 p; void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec2 p; uniform float time,heat;
+   void main(){
+    vec2 q=p*8.;
+    q+=.8*vec2(sin(q.y+time),cos(q.x-time));
+    float w=.5+.22*sin(q.x*2.+time)+.19*cos(q.y*2.-time)+.16*sin(q.x+q.y*1.5);
+    float edge=min(min(p.x,p.y),min(1.-p.x,1.-p.y));
+    vec3 c=mix(vec3(.68,.035,.005),vec3(1.,.42,.015),smoothstep(.02,.5,w));
+    c=mix(c,vec3(1.,.98,.48),smoothstep(.53,.89,w+heat*.2));
+    gl_FragColor=vec4(c*(.72+.28*smoothstep(0.,.1,edge)),1.);
+   }`
+ });
+ mesh(new T.PlaneGeometry(1.63,1.63),lava,3,kiln+.406,1).rotation.x=-Math.PI/2;
+ const path=new T.CatmullRomCurve3([
+  new T.Vector3(3.66,kiln+.43,1),new T.Vector3(4.1,kiln+.55,1),
+  new T.Vector3(4.52,kiln+.3,1),new T.Vector3(5,bath+.12,1)]);
+ for(const s of [-1,1]){
+  box(.66,.12,.08,brass,3.98,kiln+.53,1+s*.23);
+  box(1.69,.1,.072,iron,5,bath+.07,1+s*.35);
+ }
+ const stream=mesh(new T.TubeGeometry(path,24,.15,10,false),lava,0,0,0);
+ const light=new T.PointLight(0xff520b,0,3.8);
+ light.position.set(3.6,kiln+.95,1);group.add(light);
+ const fog=new T.ShaderMaterial({
+  uniforms:{opacity:{value:0}},transparent:true,depthWrite:false,
+  vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 p;uniform float opacity;void main(){gl_FragColor=vec4(.84,.98,1.,opacity*(1.-smoothstep(.04,.5,length(p))));}'
+ });
+ const puff=Array.from({length:7},()=>mesh(new T.PlaneGeometry(1,1),fog,0,0,0));
+ return (enabled,ms,u,row)=>{
+  group.visible=enabled;
+  light.intensity=0;
+  if(!enabled)return;
+  time.value=ms*.002;
+  heat.value=row?1-smooth((u-.3)/.24):0;
+  light.intensity=3+heat.value*5+.45*Math.sin(time.value*3);
+  stream.visible=!!row&&u<.73;
+  const head=clamp(u/.34),tail=clamp((u-.39)/.34);
+  stream.geometry.setDrawRange(Math.floor(tail*24)*60,(Math.ceil(head*24)-Math.floor(tail*24))*60);
+  fog.uniforms.opacity.value=row ? .68*Math.sin(Math.PI*clamp((u-.32)/.55)):0;
+  puff.forEach((p,i)=>{
+   const a=clamp((u-.32-i*.021)/.46);
+   p.visible=fog.uniforms.opacity.value>0;
+   p.position.set(5+Math.sin(i*12)*(.25+a*.4),bath+.12+a*(1.4+.1*i),1+.23*Math.cos(i*5)+a*.38);
+   p.scale.setScalar(.18+a*.93);p.quaternion.copy(camera.quaternion);
+  });
+ };
 }

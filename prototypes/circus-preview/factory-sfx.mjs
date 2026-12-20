@@ -85,7 +85,10 @@ export function createFactorySfx(fc){
    else if(route===3){tone(480,1180,.12,'sine',.045);hiss(1800,3600,2.2,.028,.11);}
    else if(route===4){[1318,1568,2093].forEach((f,i)=>tone(f,f,.045,'sine',.034,i*.045));}
    else if(route===5){tone(340,520,.055,'triangle',.045);tone(680,540,.04,'sine',.028,.05);}
-   else{hiss(2400,4400,1.4,.04,.11);tone(780,1120,.06,'sine',.022,.02);}
+   else{hiss(530,165,1.2,.064,.32);tone(164,81,.21,'triangle',.038);}
+  }),
+  quench:run(()=>{
+   hiss(4600,1550,.8,.045,.34);
   }),
   collect:run((produced=1)=>{
    strike('latch',.74,.115);

@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-20",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-factory-fundicao",
+      "title": "Factory • Fundição e resfriamento",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Selecionar fase 6, tocar em Sacudir e acompanhar o metal até o vagão."
+    },
     {
       "id": "t-limpar-a-previa-web-e-re",
       "title": "Limpar a prévia web e registrar a referência do Circus para o Unity",
