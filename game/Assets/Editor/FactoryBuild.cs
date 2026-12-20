@@ -176,6 +176,7 @@ public static class FactoryBuild {
         var groups=new Dictionary<Material,List<CombineInstance>>();var doomed=new List<GameObject>();
         foreach(var r in module.GetComponentsInChildren<MeshRenderer>()){
             var n=Clean(r.name);if(Moving.Contains(n))continue;
+            if(r.GetComponentInParent<PileTag>(true)!=null)continue;
             var mf=r.GetComponent<MeshFilter>();var mesh=mf.sharedMesh;
             for(int i=0;i<mesh.subMeshCount;i++){
                 var m=r.sharedMaterials[Mathf.Min(i,r.sharedMaterials.Length-1)];
@@ -210,15 +211,16 @@ public static class FactoryBuild {
 
     // Coins already resting in the machines when the game opens, settled once here with physics and then
     // frozen as plain meshes: the running game has no physics.
+    const int PileCoins=96;
     static void Decor(Transform chest,GameObject coinModel,Vector3 at,int seed){
         var coinMat=Mat("KR_Coin");var starMat=Mat("KR_CoinStar");
         var holder=new GameObject("Resting Coins").transform;holder.SetParent(chest,false);
         var bodies=new List<Rigidbody>();
         var r=new System.Random(seed);
-        for(int i=0;i<34;i++){
+        for(int i=0;i<PileCoins;i++){
             var go=(GameObject)PrefabUtility.InstantiatePrefab(coinModel);go.transform.SetParent(holder,true);
             PrefabUtility.UnpackPrefabInstance(go,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
-            go.transform.position=at+new Vector3(((float)r.NextDouble()-.5f)*1.2f,i*.06f,((float)r.NextDouble()-.5f)*.7f);
+            go.transform.position=at+new Vector3(((float)r.NextDouble()-.5f)*.95f,i*.045f,((float)r.NextDouble()-.5f)*.5f);
             go.transform.rotation=Quaternion.Euler((float)r.NextDouble()*50-25,(float)r.NextDouble()*360,(float)r.NextDouble()*50-25);
             foreach(var mr in go.GetComponentsInChildren<MeshRenderer>()){
                 var ms=mr.sharedMaterials;for(int k=0;k<ms.Length;k++)ms[k]=Clean(ms[k]?ms[k].name:"").Contains("Star")?starMat:coinMat;mr.sharedMaterials=ms;
@@ -230,12 +232,17 @@ public static class FactoryBuild {
         Physics.simulationMode=SimulationMode.Script;
         for(int i=0;i<480;i++)Physics.Simulate(1/120f);
         Physics.simulationMode=SimulationMode.FixedUpdate;
-        int lost=0;
+        int lost=0;var kept=new List<Transform>();
         foreach(var b in bodies){
             if(b.position.y<at.y-.8f){lost++;Object.DestroyImmediate(b.gameObject);continue;}
             var go=b.gameObject;Object.DestroyImmediate(b);
             foreach(var c in go.GetComponentsInChildren<Collider>())Object.DestroyImmediate(c);
+            kept.Add(go.transform);
         }
+        // The game reveals the pile in child order as the stage fills: lowest coins first, the heap's top last.
+        kept.Sort((a,b)=>a.position.y.CompareTo(b.position.y));
+        for(int i=0;i<kept.Count;i++)kept[i].SetSiblingIndex(i);
+        holder.gameObject.AddComponent<PileTag>();
         Debug.Log("KR_DECOR at="+at+" chest="+chest.position+" bounds="+chest.GetComponentInChildren<Renderer>().bounds);
         Debug.Log("KR_DECOR "+chest.name+" coins="+(bodies.Count-lost)+" fell="+lost);
     }
