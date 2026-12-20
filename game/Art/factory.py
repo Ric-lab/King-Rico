@@ -484,6 +484,220 @@ def park():
 
 park()
 for k, spec in enumerate(STAGES): build_stage(k, spec)
+
+# ---------------------------------------------------------------- the pilot piece line (?linha=1)
+# Ricardo's and GPT's recipe (#31): every tap throws one raw ore into the crusher; one raw becomes one clean
+# ore that waits on a 12-place tray; the claw takes two cleans to the lava and one bar comes out onto the
+# oven's rack (4 places); four bars make one piece in the oven-mould; the paint booth gives it its colour and
+# it lands in its bin on the stock shelf, which feeds the Park. Modules here are world aligned (no flow
+# rotation), and their markers are named L_<what> for LineGame. Moving parts keep their own names.
+LINE_X = STAGE_DX * 5
+
+def at(ob, p):
+    # Moves an object's origin to the point p (same frame), so it can turn or slide about that point.
+    ob.data.transform(Matrix.Translation(Vector(ob.location) - Vector(p))); ob.location = p
+    return ob
+
+def beam(name, p0, p1, w, t, material, r=.03, cell=.12):
+    # A box running from p0 to p1.
+    p0, p1 = Vector(p0), Vector(p1); d = p1 - p0
+    ob = box(name, tuple((p0 + p1) / 2), (w, d.length, t), material, r=r, seg=3, cell=cell)
+    ob.rotation_euler = Vector((0, 1, 0)).rotation_difference(d.normalized()).to_euler()
+    return ob
+
+def fused(name, objs):
+    # Applies every part's modifiers, then joins them into one object (the first part's origin).
+    for o in objs:
+        for x in bpy.context.selected_objects: x.select_set(False)
+        o.select_set(True); bpy.context.view_layer.objects.active = o
+        for m in list(o.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
+    return join(name, objs)
+
+def pole(name, x, y, top, r=.14):
+    out = []
+    n = max(2, int(top / .5))
+    for k in range(n):
+        z0, z1 = k * top / n, (k + 1) * top / n
+        out.append(lathe(name, [(r, z1), (r, z0)], (x, y, 0), "KR_Red" if k % 2 == 0 else "KR_Cream", 32))
+    out.append(lathe(name + "Base", [(0, .28), (r + .12, .28), (r + .24, .16), (r + .3, 0), (0, 0)], (x, y, 0), "KR_Gold", 32))
+    out.append(lathe(name + "Top", [(0, .14), (r + .06, .13), (r + .1, .05), (r + .06, -.02), (0, -.02)], (x, y, top), "KR_Gold", 32))
+    return out
+
+def marks(prefix, f, pts):
+    for n, p in pts: empty(f"L_{n}", tuple(f.p(*p)))
+
+def crusher(f, h):
+    # Blue jaw crusher: a square hopper over two toothed steel rollers, a chute to the tray in front.
+    block(f, 1.9, 1.9, h)
+    t = h + .04
+    for s in (-1, 1):
+        f.add(box("CrushCheek", (s * .64, 0, t + .44), (.22, 1.32, .88), "KR_Blue", r=.08, seg=3, cell=.14))
+        for y in (-.22, .22):
+            f.add(cylinder("CrushHub", (s * .77, y, t + .5), .1, .06, "KR_Gold", 24, (0, math.radians(90), 0), r=.015))
+    for y in (-.6, .6):
+        f.add(box("CrushWall", (0, y, t + .3), (1.1, .14, .6), "KR_BlueDark", r=.05, seg=3, cell=.14))
+    for y in (-.22, .22):
+        parts = [cylinder("CrushRoller", (0, y, t + .5), .17, 1.04, "KR_Metal", 32, (0, math.radians(90), 0), r=.02)]
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            tooth = box("CrushTooth", (0, y + math.cos(a) * .18, t + .5 + math.sin(a) * .18), (.98, .08, .08), "KR_Gold", r=.025, seg=2, cell=.12)
+            tooth.rotation_euler = (a, 0, 0); parts.append(tooth)
+        f.add(fused("CrushRoller", parts))
+    # The hopper: a square funnel (a four-sided lathe turned 45 degrees), with a gold rim.
+    q = math.radians(45)
+    f.add(lathe("Hopper", [(.96, t + 1.42), (.46, t + .86), (.38, t + .86), (.88, t + 1.42)], (0, 0, 0), "KR_BlueLight", 4, (0, 0, q), closed=True))
+    f.add(lathe("HopperRim", [(.84, t + 1.5), (1.0, t + 1.5), (1.0, t + 1.4), (.84, t + 1.4)], (0, 0, 0), "KR_Gold", 4, (0, 0, q), closed=True))
+    # Chute from under the rollers down to the back of the tray (the tray sits 2.37 m in front, 1 m lower).
+    c0, c1 = Vector((0, -.66, t + .3)), Vector((0, -1.52, h - .78))
+    f.add(beam("Chute", c0, c1, .5, .06, "KR_Metal", r=.02))
+    for s in (-1, 1):
+        f.add(beam("ChuteRail", c0 + Vector((s * .27, 0, .07)), c1 + Vector((s * .27, 0, .07)), .06, .16, "KR_Gold", r=.025))
+    return [("Hopper", (0, 0, t + 1.5)), ("Nip", (0, 0, t + .62)), ("ChuteTop", tuple(c0 + Vector((0, 0, .16)))), ("ChuteOut", tuple(c1 + Vector((0, 0, .16))))]
+
+SLOT = .36
+def tray(f, h):
+    # Green tray with 12 cups in two columns: clean ore waits here, moving to the front pair the claw takes.
+    block(f, 1.5, 2.6, h)
+    t = h + .04
+    f.add(box("TrayBase", (0, 0, t + .06), (1.16, 2.3, .12), "KR_Green", r=.04, seg=3))
+    for s in (-1, 1):
+        f.add(box("TrayRim", (s * .56, 0, t + .17), (.1, 2.3, .26), "KR_CartDark", r=.04, seg=3, cell=.12))
+    f.add(box("TrayBack", (0, 1.12, t + .17), (1.16, .1, .26), "KR_CartDark", r=.04, seg=3, cell=.12))
+    f.add(box("TrayLip", (0, -1.12, t + .14), (1.2, .1, .14), "KR_Gold", r=.03, seg=3, cell=.12))
+    pts = []
+    for i in range(12):
+        x, y = (i % 2 - .5) * SLOT, -.9 + (i // 2) * SLOT
+        f.add(lathe("Cup", [(0, t + .125), (.13, t + .125), (.155, t + .14), (.16, t + .12), (.0, t + .115)], (x, y, 0), "KR_GreenLight", 24))
+        pts.append((f"Slot{i:02d}", (x, y, t + .25)))
+    return pts
+
+def lava(f, h):
+    # The lava foundry: a cast-iron cauldron of glowing lava on gold feet, a spout toward the oven.
+    block(f, 2.0, 2.0, h)
+    t = h + .04
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + .5
+        f.add(lathe("CauldronFoot", [(0, .2), (.1, .19), (.13, .1), (.1, 0), (0, 0)], (math.cos(a) * .55, math.sin(a) * .55, t), "KR_Gold", 16))
+    z0 = t + .16
+    f.add(lathe("Cauldron", [(0, z0 + .62), (.74, z0 + .62), (.82, z0 + .5), (.84, z0 + .3), (.76, z0 + .1), (.56, z0), (0, z0)], (0, 0, 0), "KR_Dark", 48))
+    for z in (z0 + .22, z0 + .42):
+        f.add(lathe("CauldronBand", [(.8, z + .04), (.87, z + .03), (.87, z - .03), (.8, z - .04)], (0, 0, 0), "KR_Gold", 48, closed=True))
+    f.add(lathe("LavaSurface", [(0, z0 + .67), (.72, z0 + .67), (.72, z0 + .6), (0, z0 + .6)], (0, 0, 0), "KR_Lava", 48))
+    f.add(lathe("CauldronRim", [(.7, z0 + .76), (.86, z0 + .76), (.9, z0 + .7), (.86, z0 + .63), (.7, z0 + .63)], (0, 0, 0), "KR_Gold", 48, closed=True))
+    s0, s1 = Vector((0, -.7, z0 + .6)), Vector((0, -1.5, z0 + .38))
+    f.add(beam("Spout", s0, s1, .3, .12, "KR_Dark", r=.04))
+    f.add(beam("SpoutLava", s0 + Vector((0, 0, .07)), s1 + Vector((0, 0, .07)), .16, .03, "KR_Lava", r=.01))
+    return [("LavaIn", (0, 0, z0 + .66)), ("Spout", tuple(s1 + Vector((0, -.06, .02))))]
+
+def oven(f, h):
+    # The oven-mould: a red kiln with a rack of four bars on its roof, a gold press that thumps the bars into
+    # a piece, and a door in front that lifts to let the new piece out.
+    block(f, 2.0, 1.8, h)
+    t = h + .04
+    f.add(box("OvenBody", (0, -.2, t + .5), (1.4, 1.0, 1.0), "KR_Red", r=.14, seg=5, cell=.14))
+    f.add(box("OvenTop", (0, -.2, t + 1.02), (1.5, 1.1, .1), "KR_RedDark", r=.05, seg=3, cell=.14))
+    f.add(box("OvenBand", (0, -.2, t + .2), (1.44, 1.04, .08), "KR_Gold", r=.03, seg=2, cell=.12))
+    f.add(box("OvenMouth", (0, -.7, t + .4), (.72, .06, .6), "KR_Dark", r=.04, seg=2, cell=.1))
+    f.add(box("OvenGlow", (0, -.67, t + .38), (.6, .04, .5), "KR_Lava", r=.02, seg=2, cell=.1))
+    f.add(box("OvenDoor", (0, -.75, t + .4), (.68, .06, .56), "KR_Gold", r=.04, seg=3, cell=.1))
+    # Rack for four bars across the back of the roof.
+    for y in (-.05, .25):
+        f.add(box("RackRail", (0, y, t + 1.1), (1.3, .07, .07), "KR_Metal", r=.025, seg=2, cell=.12))
+    for x in (-.66, .66):
+        f.add(box("RackStop", (x, .1, t + 1.14), (.07, .4, .14), "KR_Gold", r=.03, seg=2, cell=.1))
+    # Press over the front of the roof: a dark housing on two posts and a gold ram.
+    for x in (-.32, .32):
+        f.add(box("PressPost", (x, -.48, t + 1.32), (.1, .1, .5), "KR_Gold", r=.03, seg=2, cell=.1))
+    f.add(box("PressHouse", (0, -.48, t + 1.6), (.84, .3, .16), "KR_Dark", r=.05, seg=3, cell=.1))
+    f.add(at(lathe("OvenPress", [(0, t + 1.52), (.07, t + 1.52), (.07, t + 1.3), (.15, t + 1.28), (.15, t + 1.17), (0, t + 1.17)], (0, -.48, 0), "KR_Gold", 24), (0, -.48, t + 1.52)))
+    pts = [(f"Rack{i}", (.45 - i * .3, .1, t + 1.14)) for i in range(4)]
+    return pts + [("OvenIn", (0, -.48, t + 1.1)), ("OvenOut", (0, -.86, t + .1))]
+
+def paint(f, h):
+    # The paint booth: a violet arch over a turntable, four paint pots on top, a gold nozzle that sprays.
+    block(f, 1.6, 1.6, h)
+    t = h + .04
+    f.add(lathe("PaintPlate", [(0, t + .12), (.42, t + .12), (.46, t + .08), (.46, t + .02), (0, t + .02)], (0, 0, 0), "KR_White", 40))
+    f.add(lathe("PaintBase", [(.5, t + .04), (.5, t)], (0, 0, 0), "KR_Gold", 40))
+    for s in (-1, 1):
+        f.add(box("PaintPost", (s * .62, .2, t + .66), (.18, .26, 1.32), "KR_Violet", r=.06, seg=3, cell=.12))
+    f.add(box("PaintBeam", (0, .2, t + 1.38), (1.48, .34, .22), "KR_Violet", r=.07, seg=3, cell=.12))
+    f.add(box("PaintStripe", (0, .02, t + 1.38), (1.5, .04, .07), "KR_Gold", r=.015, seg=2, cell=.1))
+    for k, m in enumerate(["KR_PieceRed", "KR_PieceYellow", "KR_PieceBlue", "KR_PieceGreen"]):
+        x = -.5 + k * .333
+        f.add(lathe("PaintPot", [(.11, t + 1.72), (.12, t + 1.7), (.12, t + 1.5), (.11, t + 1.49)], (x, .2, 0), m, 24))
+        f.add(lathe("PaintLid", [(0, t + 1.76), (.12, t + 1.75), (.13, t + 1.71), (0, t + 1.71)], (x, .2, 0), "KR_Gold", 24))
+    f.add(box("PaintHose", (0, .12, t + 1.17), (.07, .07, .22), "KR_Dark", r=.02, seg=2, cell=.1))
+    f.add(at(lathe("PaintNozzle", [(0, t + 1.1), (.08, t + 1.09), (.1, t + 1.0), (.05, t + .9), (0, t + .9)], (0, .12, 0), "KR_Gold", 20), (0, .12, t + 1.1)))
+    return [("Plate", (0, 0, t + .12)), ("Nozzle", (0, .12, t + .9))]
+
+PIECE_BINS = ["KR_PieceRed", "KR_PieceYellow", "KR_PieceBlue", "KR_PieceGreen"]
+def stock(f):
+    # The stock shelf on the lawn: four open bins, each fronted in its piece's colour.
+    block(f, 2.7, 1.0, .55)
+    t = .59
+    pts = []
+    for k, m in enumerate(PIECE_BINS):
+        x = -.96 + k * .64
+        f.add(box("BinFloor", (x, 0, t + .03), (.58, .72, .06), "KR_Cream", r=.02, seg=2, cell=.1))
+        f.add(box("BinFront", (x, -.34, t + .17), (.58, .06, .3), m, r=.025, seg=2, cell=.1))
+        f.add(box("BinBack", (x, .34, t + .2), (.58, .06, .36), "KR_Cream", r=.025, seg=2, cell=.1))
+        for s in (-1, 1):
+            f.add(box("BinSide", (x + s * .27, 0, t + .18), (.05, .72, .32), "KR_Gold", r=.02, seg=2, cell=.1))
+        pts.append((f"Bin{k}", (x, 0, t + .06)))
+    return pts
+
+def build_line():
+    ox = LINE_X
+    root = empty("Line", (ox, 0, 0))
+    mods = []
+    def module(j, kind, x, y, build, *args, d=(0, 1)):
+        f = Frame((ox + x, y, 0), d)
+        pts = build(f, *args)
+        m = empty(f"L_M{j}_{kind}", tuple(f.o)); m.rotation_euler = (0, 0, f.th)
+        parent_all(m, f.parts); mods.append(m)
+        marks("L", f, pts)
+        return f, pts
+    module(1, "crusher", 1.05, 2.35, crusher, 4.6)
+    module(2, "tray", .92, -.02, tray, 3.6)
+    module(4, "lava", -.99, .99, lava, 2.8)
+    module(5, "oven", -1.6, -1.1, oven, 1.6)
+    module(6, "paint", -1.06, -3.2, paint, 1.0)
+    module(7, "stock", -3.96, -2.55, stock, d=(math.sqrt(.5), math.sqrt(.5)))
+    # The claw gantry: a gold rail between two circus poles, from over the tray's front pair to over the lava.
+    home = Vector((ox + .92, -.92, 0)); over = Vector((ox - .99, .99, 0))
+    a = (over - home).normalized(); RZ = 5.4
+    p1, p2 = home - a * .95, over + a * 1.6
+    parts = pole("GantryPole", p1.x, p1.y, RZ + .1) + pole("GantryPole", p2.x, p2.y, RZ + .1)
+    parts.append(beam("GantryRail", (p1.x, p1.y, RZ + .1), (p2.x, p2.y, RZ + .1), .2, .16, "KR_Gold", r=.05))
+    parts.append(beam("GantryTrack", (p1.x, p1.y, RZ - .02), (p2.x, p2.y, RZ - .02), .1, .08, "KR_Dark", r=.02))
+    ang = math.atan2(a.y, a.x)
+    car = box("ClawCarriage", (home.x, home.y, RZ - .2), (.56, .4, .3), "KR_Red", r=.08, seg=4, cell=.1); car.rotation_euler = (0, 0, ang)
+    head = at(lathe("ClawHead", [(0, 0), (.12, -.01), (.2, -.08), (.2, -.16), (.15, -.2), (0, -.2)], (home.x, home.y, RZ - 1.0), "KR_Gold", 32), (home.x, home.y, RZ - 1.0))
+    jaws = []
+    for s, n in ((1, "ClawJawA"), (-1, "ClawJawB")):
+        c = home + a * (s * .26)
+        j = box(n, (c.x, c.y, RZ - 1.42), (.08, .3, .46), "KR_Red", r=.035, seg=3, cell=.1); j.rotation_euler = (0, 0, ang + math.pi / 2)
+        tip = box(n + "Tip", (c.x - a.x * s * .06, c.y - a.y * s * .06, RZ - 1.62), (.08, .3, .08), "KR_Gold", r=.03, seg=2, cell=.1); tip.rotation_euler = (0, 0, ang + math.pi / 2)
+        jw = fused(n, [j, tip]); at(jw, (c.x, c.y, RZ - 1.2)); jaws.append(jw)
+    parts += [car, head] + jaws
+    g = empty("L_M3_claw", (home.x, home.y, 0)); parent_all(g, parts); mods.append(g)
+    empty("L_ClawHome", (home.x, home.y, RZ - .2)); empty("L_ClawOver", (over.x, over.y, RZ - .2))
+    # The excavator's cannon throws the raw ore into the hopper from the screen right.
+    hop = scene.objects["L_Hopper"].location.copy()
+    muzzle = hop + Vector((1.3, -1.0, .9))
+    cparts = cannon(None, tuple(muzzle), tuple(hop))
+    c0 = empty("L_M0_cannon", (muzzle.x, muzzle.y, 0)); parent_all(c0, cparts); mods.insert(0, c0)
+    empty("L_Muzzle", tuple(muzzle))
+    xs = [m.location.x for m in mods]; ys = [m.location.y for m in mods]
+    gx0, gx1 = math.floor(min(xs) - 3.5), math.ceil(max(xs) + 3.5); gy0, gy1 = math.floor(min(ys) - 3.5), math.ceil(max(ys) + 3.5)
+    gr = empty("L_Ground", (ox, 0, 0)); parent_all(gr, lawn("Grass", gx0, gx1, gy0, gy1, 0, .25))
+    empty("L_Cam", (ox - .42, -.71, 2.0))
+    print("LINE modules", len(mods))
+    return root
+
+build_line()
+
 empty("KeyFrom", (-1, -.25, 1.0))
 empty("CamDirA", (0, 0, 0))
 empty("CamDirB", (-1, -1.05, 1.15))   # the camera looks down this line, from the front left
@@ -520,14 +734,17 @@ if PREVIEW:
         bsdf = m.node_tree.nodes.get("Principled BSDF")
         col = [c ** 2.2 for c in col]
         bsdf.inputs["Base Color"].default_value = (*col, 1); bsdf.inputs["Roughness"].default_value = .6
-    k = int(PREVIEW)
+    line = PREVIEW == "L"
+    k = 0 if line else int(PREVIEW)
     for o in scene.objects:
         mm = re.match(r"S(\d)_", o.name)
-        if mm:
-            if int(mm.group(1)) != k: o.hide_render = True
-            else: o.location.x -= STAGE_DX * k
+        if mm and (line or int(mm.group(1)) != k): o.hide_render = True
+        elif mm: o.location.x -= STAGE_DX * k
+        elif o.name.startswith("L_"):
+            if line: o.location.x -= LINE_X
+            else: o.hide_render = True
     bpy.context.view_layer.update()
-    tgt = scene.objects[f"S{k}_Cam"].matrix_world.translation
+    tgt = scene.objects["L_Cam" if line else f"S{k}_Cam"].matrix_world.translation
     if os.environ.get("KR_PREVIEW_AT"): tgt = scene.objects[os.environ["KR_PREVIEW_AT"]].matrix_world.translation + Vector((0, 0, 2))
     d = Vector((-1, -1.05, 1.15)).normalized()
     cam = bpy.data.cameras.new("Cam"); cam.sensor_fit = "VERTICAL"; cam.angle = math.radians(24)
