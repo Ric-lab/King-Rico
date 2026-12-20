@@ -1,3 +1,5 @@
+Para trabalho simultâneo na Factory, consultar [a conversa e o leitor ao vivo](FACTORY-CHAT.md) antes de editar.
+
 ## Mina Real · Codex · prévia Web
 
 Park → Factory → Linha de peças → fase 1. Para Claude e Gemini, manter o foco nesta fase até revisão visual com o jogador. Ver docs/PARQUE.md e os módulos crown-motion e crown-line. Testes de movimento e balanço passaram, simulação de 1 a 500 entradas conservou os materiais. Falta validar em aparelho físico.

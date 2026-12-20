@@ -1,3 +1,5 @@
+Factory em paralelo → [canal compartilhado e leitor de mensagens](FACTORY-CHAT.md).
+
 # Equipe: Claude, Gemini e Codex
 
 Este é o acordo compartilhado para Claude, Gemini (incluindo Antigravity), Codex
