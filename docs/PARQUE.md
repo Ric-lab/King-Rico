@@ -1,5 +1,6 @@
 ## Factory 3D na prévia
 
+Na prévia, Bolinhas ao lado de Factory abre o laboratório em prototypes/circus-preview/marbles. A tela usa o mesmo forge-kit.glb da Factory e muda para Canvas 2D quando WebGL falha. Os nove percursos e o circuito automático compartilham estoque local próprio. Os recursos do laboratório são gerados por scripts/build-preview.mjs.
 A aba Factory carrega Three.js sob demanda. O build gera `dist/ui/park/forge-kit.glb` com os modelos de `prototypes/circus-preview/factory-assets.mjs`. O arquivo `factory-three.mjs` controla a câmera, os materiais, as sombras e o movimento. A versão 2D continua disponível se a inicialização 3D falhar. Ambas usam as mesmas regras em `forge.mjs`.
 
 A rota Resfriamento (primeira ocorrência na fase 6) usa os rolos do Triturador, cadinho aberto com lava, jato de água e vapor. O primeiro canal ocupado inicia o despejo. Cada barra se forma no seu próprio tempo de impacto. O seletor da prévia altera só a rota exibida. Para testar, escolha a fase 6 e use Sacudir.

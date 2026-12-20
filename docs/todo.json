@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-factory-bolinhas",
+      "title": "Factory • Bolinhas e garra",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Park → Bolinhas. Testar Auto, fila manual, peças e roda-gigante."
+    },
+    {
       "id": "t-factory-fundicao",
       "title": "Factory • Fundição e resfriamento",
       "status": "preview",

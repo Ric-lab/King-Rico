@@ -1,3 +1,7 @@
+## King Rico Web · Bolinhas na prévia
+
+Park → Bolinhas abre a oficina de teste em marbles.html pelo build de prévia. A aba Factory mantém o fluxo clássico. Estoque separado na chave kr-preview-marbles-1. O circuito alterna o trajeto a cada oito ciclos. Auto inicia ligado exceto com movimento reduzido. A garra leva pares, a fundição entrega uma barra por par, o forno consome quatro barras e a pintura sorteia a peça. Roda de teste custa uma de cada cor. Sem migração de saldos.
+
 ## King Rico Web · Fundição na prévia
 
 Rota Resfriamento nas seis profundidades, começando na fase 6. A escavadeira alimenta o triturador e o cadinho verte metal na água. A barra passa ao vagão pelo ciclo original. Mantidos os preços, metas, Sacudir e crédito de ferro. Efeitos em factory-three.mjs, alternativa 2D em factory.mjs e sons em factory-sfx.mjs. Testar pelo seletor da Factory. Sem alterações na oficial ou no Unity.

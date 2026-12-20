@@ -39,9 +39,38 @@ export function installDestinations(stage,fc,cloud){
  const content=dialog.querySelector('.rico-content');
  dialog.classList.add('in-factory');
  let dispose;
+ const classic=dialog.querySelector('[data-area=factory]');
+ const balls=document.createElement('button');
+ balls.textContent='Bolinhas';
+ balls.dataset.area='marbles';
+ function selectTab(tab){
+  classic.removeAttribute('aria-current');
+  balls.removeAttribute('aria-current');
+  tab.setAttribute('aria-current','page');
+ }
+ function showFactory(){
+  selectTab(classic);
+  content.replaceChildren();
+  dispose=openFactory(cloud,content,fc);
+ }
+ if(window.KingRicoPreviewVersion){
+  classic.after(balls);
+  balls.onclick=()=>{
+   if(balls.hasAttribute('aria-current'))return;
+   dispose?.();dispose=null;
+   selectTab(balls);
+   const frame=document.createElement('iframe');
+   frame.title='Factory de bolinhas';
+   frame.style.cssText='border:0;width:100%;min-width:0;height:100%';
+   frame.src='/ui/park/marbles.html?v='+window.KingRicoPreviewVersion;
+   content.replaceChildren(frame);
+  };
+  classic.onclick=()=>{if(balls.hasAttribute('aria-current'))showFactory();};
+ }
  entry.onclick=async()=>{
   if(fc.cloudBusy()||fc.state.auto||fc.state.menu||fc.state.pays||fc.state.balPending||
     fc._parkCollecting||cloud.dailyRewardActive||cloud.park?.wheel||fc._royalPlaying)return;
+  selectTab(classic);
   dialog.showModal();
   try{
    const session=cloud.startFactory?await cloud.startFactory():cloud;
