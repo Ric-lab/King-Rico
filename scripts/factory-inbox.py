@@ -11,6 +11,7 @@ deadline = time.monotonic() + args.wait
 seen = set()
 first = True
 while True:
+    started = time.monotonic()
     messages = []
     for number in (29, 28):
         endpoint = f"repos/Ric-lab/King-Rico/issues/{number}/comments?per_page=100"
@@ -27,4 +28,6 @@ while True:
     if time.monotonic() >= deadline:
         break
     first = False
-    time.sleep(min(15, max(0, deadline-time.monotonic())))
+    time.sleep(max(0, min(started + 5, deadline) - time.monotonic()))
+    if time.monotonic() >= deadline:
+        break
