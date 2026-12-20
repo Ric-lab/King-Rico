@@ -11,7 +11,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "",
-      "notes": "Projeto Unity novo em game/, sem nada do web. URP com HDR, bloom e reflexos. Máquina, moedas, diamantes e coroas modelados por código; título KING RICO em letras 3D extrudadas do contorno da fonte Baloo 2. Personagens 3D aguardam decisão do dono. Próximo: aprovação do visual, depois base técnica (app Android + link)."
+      "notes": "Projeto Unity novo em game/, sem nada do web. Máquina de slot realista foi reprovada pelo dono. Nova direção no estilo de Coins Clicker e Coin Station: blocos brancos arredondados, câmera isométrica, SSAO, moedas com estrela assentadas por física real, esteira, bandeja de chevrons, carrinho GOLD, etiquetas de preço e HUD (CoinLook.cs). Próximo: dono aprovar a direção e dizer se a máquina de moedas fica junto com a slot ou a substitui; depois cena jogável e app Android."
     },
     {
       "id": "t-laboratorio-godot-web-do",

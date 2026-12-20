@@ -29,8 +29,8 @@ public static class LookTest {
     }
 
     // ---------- Render pipeline ----------
-    static UniversalRenderPipelineAsset urp;
-    static void Pipeline(){
+    public static UniversalRenderPipelineAsset urp;
+    public static void Pipeline(){
         Directory.CreateDirectory("Assets/Settings");
         PlayerSettings.colorSpace=ColorSpace.Linear;
         var data=AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/Renderer.asset");
