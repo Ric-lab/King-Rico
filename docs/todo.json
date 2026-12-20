@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-unity-aaa-prova-de-visua",
+      "title": "Unity AAA: fábrica de moedas jogável (projeto game/, URP)",
+      "status": "todo",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Jogar: https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/ . Blender por script (game/Art/factory.py) + shader próprio (KR/Toy). Moedas em rota roteirizada, sem física; saldo sincronizado; compras A/B/D/E, VALOR, RÁPIDO; fases com comemoração; save no aparelho. Próximo: dono jogar e dizer o que muda; música; decidir se fica junto da slot ou a substitui."
+    },
     {
       "id": "t-laboratorio-godot-web-do",
       "title": "Laboratório Godot Web dos rolos do Circus",
