@@ -24,6 +24,8 @@ public static class RicoBuilder {
     const string DimMat="Assets/Materials/RicoDim.mat",PlateMat="Assets/Materials/RicoPlate.mat",RingMat="Assets/Materials/RicoRing.mat";
     const string AnticMat="Assets/Materials/RicoAntic.mat",StrokeMat="Assets/Materials/RicoStroke.mat",BlurMat="Assets/Materials/RicoBlur.mat";
     const string BoltMat="Assets/Materials/RicoBolt.mat",GlowMat="Assets/Materials/RicoGlow.mat",TextGlowMat="Assets/Materials/RicoTextGlow.mat";
+    const string LawnMat="Assets/Materials/RicoFlightLawn.mat",HighSkyMat="Assets/Materials/RicoFlightHighSky.mat",StarMat="Assets/Materials/RicoFlightStar.mat",
+        DiscMat="Assets/Materials/RicoPropellerDisc.mat",RotorMat="Assets/Materials/RicoPropellerRotor.mat",GhostMat="Assets/Materials/RicoPropellerGhost.mat";
     // Every character the texts show (wallet, prize, counters, x2): the font atlas is static.
     const string Glyphs="0123456789.,+-/x";
     // The words of the villain scenes (dado, resultado) and the rest of Portuguese, added to a second atlas.
@@ -1213,82 +1215,204 @@ public static class RicoBuilder {
 
     // The big win flight (bigwin-flight.js/.css) over everything, in the page's order: the sky (lawn, high
     // sky, space with its stars, the two cloud banks), the plane (propeller, body, pilot, front), the
-    // jumping King and the score. A clear image over the whole view takes the touches.
+    // jumping King and the score. A clear image over the whole view takes the touches. All of its art is
+    // the repository's own files in Assets/Originals (Tools/originals.py), shown as the page shows them:
+    // the plane through the regions of its SVG masks, the scenery atlas by halves, the stars drawn from
+    // their SVG, and the page's blur, fades and gradients done by Rico/UISoft and Rico/UIGradient.
     static RicoFlight BuildFlight(){
         var g=Group(stage,"Flight");var fx=g.gameObject.AddComponent<RicoFlight>();
+        var planeTex=Original<Texture2D>("assets/circus/bonus-plane.png");
+        var atlas=Original<Texture2D>("assets/circus/flight-scenery-atlas.png");
+        var lawnTex=Original<Texture2D>("assets/scenes/circus-garden-lawn-v2.png");
+        var bankTex=Original<Texture2D>("assets/circus/flight-cloud-bank.png");
         var scene=Group(g,"Scene");var fade=scene.gameObject.AddComponent<CanvasGroup>();
         var shield=Img(scene,"Shield",null,195,422,Width*4,Height*4);shield.color=Color.clear;shield.raycastTarget=true;
         CanvasGroup Layer(RectTransform rt){var cg=rt.gameObject.AddComponent<CanvasGroup>();cg.blocksRaycasts=false;cg.interactable=false;return cg;}
-        var skyRt=Group(scene,"Sky");var sky=Layer(skyRt);
-        var skyBack=Img(skyRt,"Back",Need("flight_sky"),195,422,Width,Height);
-        var ground=Group(skyRt,"Ground");
-        var lawn=new Image[4];for(int i=0;i<4;i++)lawn[i]=Img(ground,"Lawn "+i,Need("flight_lawn"),0,0,10,10);
-        var highRt=Group(skyRt,"High Sky");var high=Layer(highRt);
-        var highBack=Img(highRt,"Back",Need("flight_sky"),195,422,Width,Height);
-        var highTint=Img(highRt,"Tint",Need("flight_high"),195,422,Width,Height);
-        var spaceRt=Group(skyRt,"Space");var space=Layer(spaceRt);
-        var spaceBack=Img(spaceRt,"Back",Need("flight_space"),195,422,Width,Height);
-        var stars=new Image[3];for(int i=0;i<3;i++){stars[i]=Img(spaceRt,"Stars "+i,Need("flight_stars"),0,0,10,10);stars[i].color=new Color(1,1,1,.45f);}
-        RawImage[] Banks(RectTransform parent,int n){
-            var list=new RawImage[n];
-            for(int i=0;i<n;i++){
-                var go=new GameObject("Cloud "+i,typeof(RectTransform));var rt=(RectTransform)go.transform;rt.SetParent(parent,false);
-                rt.anchorMin=rt.anchorMax=new Vector2(0,1);rt.pivot=new Vector2(.5f,.5f);
-                var raw=go.AddComponent<RawImage>();raw.texture=Need("flight_cloud").texture;raw.raycastTarget=false;list[i]=raw;
-            }
-            return list;
-        }
-        var cloudsRt=Group(skyRt,"Clouds");var clouds=Layer(cloudsRt);var bank=Banks(cloudsRt,5);
-        var nearRt=Group(skyRt,"Near Clouds");var near=Layer(nearRt);var nearBank=Banks(nearRt,2);
-        // The plane box (S px, pivot at 51.5% 42%); its parts sit at fractions of it (Unity's y up).
-        var plane=Group(scene,"Plane",0,0,241.8f,241.8f);plane.pivot=new Vector2(.515f,.58f);
         RectTransform Box(Transform parent,string name,float x0,float y0,float x1,float y1,Vector2 pivot){
             var rt=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rt.SetParent(parent,false);
             rt.anchorMin=new Vector2(x0,y0);rt.anchorMax=new Vector2(x1,y1);rt.pivot=pivot;rt.offsetMin=rt.offsetMax=Vector2.zero;
             return rt;
         }
-        Image Part(Transform parent,string name,Sprite sprite,float x0,float y0,float x1,float y1,float alpha=1){
-            var img=Box(parent,name,x0,y0,x1,y1,new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
-            img.sprite=sprite;img.raycastTarget=false;img.color=new Color(1,1,1,alpha);return img;
+        // A texture shown whole or in part (uv in Unity's y-up units), as a free box or filling anchors.
+        RawImage Raw(Transform parent,string name,Texture tex,Rect uv,Material mat=null){
+            var go=new GameObject(name,typeof(RectTransform));var rt=(RectTransform)go.transform;rt.SetParent(parent,false);
+            rt.anchorMin=rt.anchorMax=new Vector2(0,1);rt.pivot=new Vector2(.5f,.5f);
+            var raw=go.AddComponent<RawImage>();raw.texture=tex;raw.uvRect=uv;raw.material=mat;raw.raycastTarget=false;return raw;
         }
+        // An SVG region (viewBox units, y down) of the plane box: the same part of the image, sharp or blurred.
+        RawImage Region(Transform parent,string name,Rect r,Vector2 view,Material mat=null,float alpha=1){
+            var uv=new Rect(r.xMin/view.x,1-r.yMax/view.y,r.width/view.x,r.height/view.y);
+            var raw=Raw(parent,name,planeTex,uv,mat);var rt=raw.rectTransform;
+            rt.anchorMin=uv.min;rt.anchorMax=uv.max;rt.offsetMin=rt.offsetMax=Vector2.zero;
+            raw.color=new Color(1,1,1,alpha);return raw;
+        }
+        var skyRt=Group(scene,"Sky");var sky=Layer(skyRt);
+        // .park-bigwin-sky and .park-flight-highsky show the atlas's left half, .park-flight-space its right.
+        var skyBack=Raw(skyRt,"Back",atlas,new Rect(0,0,.5f,1));
+        var ground=Group(skyRt,"Ground");
+        // .park-flight-ground: mask-image linear-gradient(transparent, #000 22%) over the lawn's own height.
+        var lawnMat=Mat(LawnMat,"Rico/UISoft");lawnMat.SetFloat("_Sigma",0);lawnMat.SetFloat("_Fade",.22f);
+        var lawn=new RawImage[4];for(int i=0;i<4;i++)lawn[i]=Raw(ground,"Lawn "+i,lawnTex,new Rect(0,0,1,1),lawnMat);
+        var highRt=Group(skyRt,"High Sky");var high=Layer(highRt);
+        var highBack=Raw(highRt,"Back",atlas,new Rect(0,0,.5f,1));
+        var highMat=Gradient(HighSkyMat,0,new[]{0,.55f,1,1},new[]{"164b9eaa","3b8bd466","a6e7ff22","a6e7ff22"});
+        var highTint=Img(highRt,"Tint",null,195,422,Width,Height);highTint.material=highMat;
+        var spaceRt=Group(skyRt,"Space");var space=Layer(spaceRt);
+        var spaceBack=Raw(spaceRt,"Back",atlas,new Rect(.5f,0,.5f,1));
+        // .park-flight-stars: the SVG pattern (1000 x 1700) at the full width, three tiles, opacity .45.
+        var starSvg=System.IO.File.ReadAllText(OriginalPath("ui/park/flight-stars.svg"));
+        var starView=SvgView(starSvg);var starMat=Gradient(StarMat,1,new[]{0f,0,0,1},new[]{"ffffffff","ffffffff","ffffffff","ffffffff"});
+        starMat.SetFloat("_Clip",1);starMat.SetVector("_Box",new Vector4(.5f,.5f,0,0));
+        var stars=new RectTransform[3];
+        for(int i=0;i<3;i++){
+            var tile=Group(spaceRt,"Stars "+i);tile.pivot=new Vector2(.5f,.5f);stars[i]=tile;
+            tile.gameObject.AddComponent<CanvasGroup>().alpha=.45f;
+            foreach(var c in SvgCircles(starSvg)){
+                // Each quad is twice the dot (_Box .5), room for its antialiased edge.
+                var dot=Box(tile,"Star",(c.x-2*c.z)/starView.x,1-(c.y+2*c.z)/starView.y,(c.x+2*c.z)/starView.x,1-(c.y-2*c.z)/starView.y,new Vector2(.5f,.5f))
+                    .gameObject.AddComponent<Image>();
+                dot.material=starMat;dot.raycastTarget=false;var col=c.color;col.a*=c.w;dot.color=col;
+            }
+        }
+        var cloudsRt=Group(skyRt,"Clouds");var clouds=Layer(cloudsRt);
+        var bank=new RawImage[5];for(int i=0;i<5;i++)bank[i]=Raw(cloudsRt,"Cloud "+i,bankTex,new Rect(0,0,1,1));
+        var nearRt=Group(skyRt,"Near Clouds");var near=Layer(nearRt);
+        var nearBank=new RawImage[2];for(int i=0;i<2;i++)nearBank[i]=Raw(nearRt,"Cloud "+i,bankTex,new Rect(0,0,1,1));
+        // The plane box (S px, pivot at 51.5% 42%); its parts sit at fractions of it (Unity's y up).
+        var plane=Group(scene,"Plane",0,0,241.8f,241.8f);plane.pivot=new Vector2(.515f,.58f);
+        var bodyMask=MaskRects(OriginalPath("ui/park/plane-body-mask.svg"),out var view);
+        var bladeMask=MaskRects(OriginalPath("ui/park/plane-propeller-mask.svg"),out var bladeView);
         var propeller=Box(plane,"Propeller",0,0,1,1,new Vector2(.5f,.5f));
-        // .park-propeller-disc (left 88%, top 22%, 9% x 54%; its sprite has 2 px of blur room around it).
+        // .park-propeller-disc: left 88%, top 22%, 9% x 54%, a radial gradient cut round, blur(.5px); its
+        // quad has 2 px of room on each side for that edge.
         float pad=2/241.8f;
-        Part(propeller,"Disc",Need("plane_disc"),.88f-pad,.24f-pad,.97f+pad,.78f+pad);
-        // The rotors turn around 92.5% 49.2%: their boxes fill the plane, the blades sit in the mask's band.
-        var ghost=Box(propeller,"Ghost",0,0,1,1,new Vector2(.925f,.508f));Part(ghost,"Blades",Need("plane_ghost"),.872f,.225f,.985f,.79f,.28f);
-        var rotor=Box(propeller,"Rotor",0,0,1,1,new Vector2(.925f,.508f));Part(rotor,"Blades",Need("plane_rotor"),.872f,.225f,.985f,.79f,.46f);
-        Part(plane,"Body",Need("plane_body"),0,0,1,1);
+        var discMat=Gradient(DiscMat,1,new[]{.2f,.65f,.72f,.74f},new[]{"fff0ba0a","fff9df33","fff6db09","00000000"});
+        discMat.SetFloat("_Clip",1);discMat.SetFloat("_Soft",2);discMat.SetVector("_Box",new Vector4(.09f/(.09f+2*pad),.54f/(.54f+2*pad),0,0));
+        var disc=Box(propeller,"Disc",.88f-pad,.24f-pad,.97f+pad,.78f+pad,new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        disc.material=discMat;disc.raycastTarget=false;
+        // The rotors (.park-propeller-rotor): the whole image blurred (1.4 px, the ghost 1 px, RicoFlight
+        // keeps it at the plane's size), seen through the blade mask, turning around 92.5% 49.2%.
+        var rotorMat=Mat(RotorMat,"Rico/UISoft");rotorMat.SetFloat("_Sigma",1.4f/241.8f);rotorMat.SetFloat("_Fade",0);
+        var ghostMat=Mat(GhostMat,"Rico/UISoft");ghostMat.SetFloat("_Sigma",1f/241.8f);ghostMat.SetFloat("_Fade",0);
+        var ghost=Box(propeller,"Ghost",0,0,1,1,new Vector2(.925f,.508f));
+        foreach(var r in bladeMask)Region(ghost,"Blade",r,bladeView,ghostMat,.28f);
+        var rotor=Box(propeller,"Rotor",0,0,1,1,new Vector2(.925f,.508f));
+        foreach(var r in bladeMask)Region(rotor,"Blade",r,bladeView,rotorMat,.46f);
+        var body=Box(plane,"Body",0,0,1,1,new Vector2(.5f,.5f));
+        foreach(var r in bodyMask)Region(body,"Part",r,view);
         var pilotBox=Box(plane,"Pilot",.31f,.44f,.74f,.87f,new Vector2(.5f,.5f));
         var pilotActor=Box(pilotBox,"Actor",0,0,1,1,new Vector2(.5f,.03f));
-        Image Drawing(Transform parent,string name){var img=Part(parent,name,Need("master"),0,0,1,1);img.preserveAspect=true;return img;}
+        Image Drawing(Transform parent,string name){
+            var img=Box(parent,name,0,0,1,1,new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+            img.sprite=Need("master");img.raycastTarget=false;img.preserveAspect=true;return img;
+        }
         var pilot=Drawing(pilotActor,"Drawing");var pilotOld=Drawing(pilotActor,"Leaving");pilotOld.enabled=false;
-        Part(plane,"Front",Need("plane_front"),0,0,1,.53f);
+        // .park-bigwin-front: the masked image again, clip-path polygon(0 47%, 100% 47%, 100% 100%, 0 100%).
+        var front=Box(plane,"Front",0,0,1,1,new Vector2(.5f,.5f));
+        foreach(var r in bodyMask){
+            float top=Mathf.Max(r.yMin,.47f*view.y);
+            if(top<r.yMax)Region(front,"Part",Rect.MinMaxRect(r.xMin,top,r.xMax,r.yMax),view);
+        }
         var jumper=Group(scene,"Jumper",0,0,203.48f,204.34f);jumper.pivot=new Vector2(.5f,.5f);
         var jumpActor=Box(jumper,"Actor",0,0,1,1,new Vector2(.5f,.03f));
         var jump=Drawing(jumpActor,"Drawing");var jumpOld=Drawing(jumpActor,"Leaving");jumpOld.enabled=false;
         var scoreRt=Group(scene,"Score");var score=Layer(scoreRt);
-        var tierGlow=Img(scoreRt,"Tier Glow",Need("tier0_glow"),195,500,10,10);var tier=Img(scoreRt,"Tier",Need("tier0"),195,500,10,10);
+        RawImage GlowImage(Transform parent,string name){
+            var raw=Raw(parent,name,null,new Rect(0,0,1,1));return raw;
+        }
+        // The tier (.park-bigwin-score>span): its result halo, its glow, two shadows and the stroked text.
+        var tierHalo=GlowImage(scoreRt,"Tier Halo");var tierGlow=GlowImage(scoreRt,"Tier Glow");
+        var tierDrop=Text(scoreRt,"Tier Drop","",195,500,31.2f,Color.black,600,80);
+        var tierShade=Text(scoreRt,"Tier Shadow","",195,500,31.2f,Color.black,600,80);
+        var tierFace=Text(scoreRt,"Tier","",195,500,31.2f,Color.white,600,80);
         var amount=Group(scoreRt,"Amount",195,600,100,100);amount.pivot=new Vector2(.5f,.5f);
-        var glowGo=new GameObject("Glow",typeof(RectTransform));var glowRt=(RectTransform)glowGo.transform;glowRt.SetParent(amount,false);
-        glowRt.anchorMin=glowRt.anchorMax=new Vector2(0,1);glowRt.pivot=new Vector2(.5f,.5f);
-        var glow=glowGo.AddComponent<RawImage>();glow.raycastTarget=false;
+        var glow=GlowImage(amount,"Glow");
         var drop=Text(amount,"Drop","",195,600,72,Color.black,600,144);
         var shade=Text(amount,"Shadow","",195,600,72,Color.black,600,144);
         var face=Text(amount,"Face","",195,600,72,Color.white,600,144);
-        var tiers=new Sprite[3];var glows=new Sprite[3];var spotsT=new Rect[3];var spotsG=new Rect[3];
-        for(int i=0;i<3;i++){tiers[i]=Need("tier"+i);glows[i]=Need("tier"+i+"_glow");spotsT[i]=Spot("tier"+i);spotsG[i]=Spot("tier"+i+"_glow");}
         new Wire(fx).Set("scene",scene.gameObject).Set("fade",fade).Set("sky",sky).Set("high",high).Set("space",space).Set("clouds",clouds).Set("near",near).Set("score",score)
             .Set("skyBack",skyBack).Set("highBack",highBack).Set("highTint",highTint).Set("spaceBack",spaceBack).Set("lawn",lawn).Set("stars",stars)
             .Set("cloudBank",bank).Set("nearBank",nearBank).Set("plane",plane).Set("rotor",rotor).Set("ghost",ghost).Set("pilotBox",pilotBox).Set("jumper",jumper)
-            .Set("pilot",pilot).Set("pilotOld",pilotOld).Set("jump",jump).Set("jumpOld",jumpOld).Set("tier",tier).Set("tierGlow",tierGlow)
-            .Set("tiers",tiers).Set("tierGlows",glows).Set("tierSpots",spotsT).Set("glowSpots",spotsG)
+            .Set("rotorBlur",rotorMat).Set("ghostBlur",ghostMat)
+            .Set("pilot",pilot).Set("pilotOld",pilotOld).Set("jump",jump).Set("jumpOld",jumpOld)
+            .Set("tierFace",tierFace).Set("tierShadow",tierShade).Set("tierDrop",tierDrop).Set("tierGlow",tierGlow).Set("tierHalo",tierHalo)
             .Set("amount",amount).Set("amountGlow",glow).Set("amountFace",face).Set("amountShadow",shade).Set("amountDrop",drop)
             .Set("blur",LoadMat(TextGlowMat))
             .Set("master",Need("master")).Set("cheerRise",Need("cheerRise")).Set("cheer",Need("cheer")).Set("cheerFall",Need("cheerFall"))
             .Set("land",Need("land")).Set("happy",Need("happy")).Set("pilotSide",Need("pilotSide")).Apply();
         scene.gameObject.SetActive(false);
         return fx;
+    }
+
+    // ---------- the repository's original files (Assets/Originals, Tools/originals.py) ----------
+    static string OriginalPath(string path)=>"Assets/Originals/"+path;
+    static T Original<T>(string path) where T:Object{
+        var a=AssetDatabase.LoadAssetAtPath<T>(OriginalPath(path));
+        if(!a)throw new System.Exception("Missing original "+path);
+        return a;
+    }
+    // A CSS gradient material (Rico/UIGradient): mode 0 linear top to bottom, 1 radial; four stops of
+    // #rrggbbaa colors, premultiplied as the browser interpolates them.
+    static Material Gradient(string path,int mode,float[] at,string[] colors){
+        var m=Mat(path,"Rico/UIGradient");m.SetFloat("_Mode",mode);m.SetFloat("_Clip",0);m.SetFloat("_Soft",1);
+        m.SetVector("_Box",new Vector4(1,1,0,0));m.SetVector("_Stops",new Vector4(at[0],at[1],at[2],at[3]));
+        for(int i=0;i<4;i++){var c=Hex8(colors[i]);m.SetColor("_C"+i,new Color(c.r*c.a,c.g*c.a,c.b*c.a,c.a));}
+        return m;
+    }
+    static Color Hex8(string h)=>new Color(System.Convert.ToInt32(h.Substring(0,2),16)/255f,System.Convert.ToInt32(h.Substring(2,2),16)/255f,
+        System.Convert.ToInt32(h.Substring(4,2),16)/255f,System.Convert.ToInt32(h.Substring(6,2),16)/255f);
+    static Vector2 SvgView(string svg){
+        var v=System.Text.RegularExpressions.Regex.Match(svg,"viewBox=\"([^\"]+)\"").Groups[1].Value.Split(' ');
+        return new Vector2(P(v[2]),P(v[3]));
+    }
+    // The circles of an SVG (cx, cy, r as xyz, opacity as w) with the fill they inherit.
+    static List<(float x,float y,float z,float w,Color color)> SvgCircles(string svg){
+        var list=new List<(float,float,float,float,Color)>();
+        var fill=System.Text.RegularExpressions.Regex.Match(svg,"fill=\"#([0-9a-fA-F]{6})\"").Groups[1].Value;
+        var color=Hex8(fill+"ff");
+        foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(svg,"<circle([^>]*)/>")){
+            string A(string name){var a=System.Text.RegularExpressions.Regex.Match(m.Groups[1].Value,name+"=\"([^\"]+)\"");return a.Success?a.Groups[1].Value:null;}
+            list.Add((P(A("cx")),P(A("cy")),P(A("r")),A("opacity")!=null?P(A("opacity")):1,color));
+        }
+        if(list.Count==0)throw new System.Exception("No circles in the stars SVG");
+        return list;
+    }
+    // The filled area of an SVG mask drawn with straight horizontal and vertical lines (M, H, V, L, Z),
+    // as rectangles in viewBox units (y down): the area between the x of its corners, strip by strip,
+    // inside where an odd number of its horizontal edges lie above (the even-odd rule, which equals
+    // nonzero for these simple shapes); strips with the same rows merge.
+    static List<Rect> MaskRects(string path,out Vector2 view){
+        var svg=System.IO.File.ReadAllText(path);view=SvgView(svg);
+        var edges=new List<(float y,float x0,float x1)>();var xs=new SortedSet<float>();
+        foreach(System.Text.RegularExpressions.Match d in System.Text.RegularExpressions.Regex.Matches(svg," d=\"([^\"]+)\"")){
+            var tokens=System.Text.RegularExpressions.Regex.Matches(d.Groups[1].Value,@"[MHVLZ]|-?\d*\.?\d+");
+            float x=0,y=0,sx=0,sy=0;char cmd='M';
+            void Line(float nx,float ny){if(ny==y&&nx!=x)edges.Add((y,Mathf.Min(x,nx),Mathf.Max(x,nx)));else if(nx!=x)throw new System.Exception("Diagonal edge in "+path);x=nx;y=ny;xs.Add(x);}
+            for(int i=0;i<tokens.Count;i++){
+                var t=tokens[i].Value;
+                if(char.IsLetter(t[0])){cmd=t[0];if(cmd=='Z'){Line(sx,y);Line(sx,sy);}continue;}
+                switch(cmd){
+                    case 'M':x=sx=P(t);y=sy=P(tokens[++i].Value);xs.Add(x);cmd='L';break;
+                    case 'L':Line(P(t),P(tokens[++i].Value));break;
+                    case 'H':Line(P(t),y);break;
+                    case 'V':Line(x,P(t));break;
+                    default:throw new System.Exception("Unsupported path command in "+path);
+                }
+            }
+        }
+        var rects=new List<Rect>();var cut=new List<float>(xs);
+        for(int i=0;i+1<cut.Count;i++){
+            float mid=(cut[i]+cut[i+1])/2;var ys=new List<float>();
+            foreach(var e in edges)if(e.x0<mid&&mid<e.x1)ys.Add(e.y);
+            ys.Sort();
+            for(int k=0;k+1<ys.Count;k+=2){
+                var r=Rect.MinMaxRect(cut[i],ys[k],cut[i+1],ys[k+1]);
+                int j=rects.FindIndex(o=>o.xMax==r.xMin&&o.yMin==r.yMin&&o.yMax==r.yMax);
+                if(j>=0)rects[j]=Rect.MinMaxRect(rects[j].xMin,r.yMin,r.xMax,r.yMax);else rects.Add(r);
+            }
+        }
+        if(rects.Count==0)throw new System.Exception("Empty mask "+path);
+        return rects;
     }
 
     static RicoWinFx BuildWinFx(){

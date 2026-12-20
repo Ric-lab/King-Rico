@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RicoPropellerDisc
+  m_Shader: {fileID: 4800000, guid: a0bf954bf83a012d389bb216b92d540b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Clip: 1
+    - _Mode: 1
+    - _Soft: 2
+    m_Colors:
+    - _Box: {r: 0.8447326, g: 0.9702761, b: 0, a: 0}
+    - _C0: {r: 0.039215688, g: 0.036908884, b: 0.028604385, a: 0.039215688}
+    - _C1: {r: 0.2, g: 0.19529413, b: 0.17490196, a: 0.2}
+    - _C2: {r: 0.03529412, g: 0.034048446, b: 0.03031142, a: 0.03529412}
+    - _C3: {r: 0, g: 0, b: 0, a: 0}
+    - _Stops: {r: 0.2, g: 0.65, b: 0.72, a: 0.74}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

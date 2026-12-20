@@ -43,5 +43,7 @@ PY
 pyftsubset /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf --text="♪♫≈◇✕" --name-IDs='*' --output-file=lab/Assets/Fonts/DejaVuSans-Bold.ttf
 # Interface art (keys, reels, HUD) from the repository SVG/webp and the preview CSS.
 python3 lab/Tools/bake.py "$out"
+# The repository art Unity shows unchanged (only .webp becomes .png, same pixels): lab/Assets/Originals.
+python3 lab/Tools/originals.py
 # Villain dice: die faces, felt and the wooden contact sounds.
 python3 lab/Tools/bake_dice.py lab/Assets

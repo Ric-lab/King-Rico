@@ -8,9 +8,10 @@ using UnityEngine;
 // large painted backdrops, the villain portraits and the dice textures ASTC 6x6 (3.6 bits per pixel), where the loss does not show.
 sealed class RicoTextures : AssetPostprocessor {
     // Raise it when these settings change: Unity then reimports the art.
-    public override uint GetVersion()=>7;
+    public override uint GetVersion()=>8;
     void OnPreprocessTexture(){
         if(assetPath.StartsWith("Assets/Dice/")){Dice((TextureImporter)assetImporter);return;}
+        if(assetPath.StartsWith("Assets/Originals/")){Original((TextureImporter)assetImporter);return;}
         if(!assetPath.StartsWith("Assets/Art/"))return;
         var t=(TextureImporter)assetImporter;
         t.textureType=TextureImporterType.Sprite;
@@ -40,6 +41,20 @@ sealed class RicoTextures : AssetPostprocessor {
         bool backdrop=file=="garden"||file=="sky"||file=="skyline"||file.EndsWith("_head")||file.StartsWith("bolt");
         t.SetPlatformTextureSettings(new TextureImporterPlatformSettings{name="WebGL",overridden=true,maxTextureSize=4096,
             format=backdrop?TextureImporterFormat.ASTC_6x6:TextureImporterFormat.ASTC_4x4,compressionQuality=100});
+    }
+    // The repository's own art, unchanged (Tools/originals.py): textures without mipmaps that RawImages
+    // show whole or in part (uvRect) and Unity's shaders mask, blur and fade at run time. The player
+    // gets the plane at 512 px (it shows at most 260 design px, 2 device px each) and the three large
+    // painted backdrops at their own size in ASTC 6x6, like the other backdrops.
+    void Original(TextureImporter t){
+        string file=System.IO.Path.GetFileNameWithoutExtension(assetPath);
+        bool plane=file=="bonus-plane";
+        t.textureType=TextureImporterType.Default;
+        t.textureCompression=TextureImporterCompression.Uncompressed;
+        t.mipmapEnabled=false;t.alphaIsTransparency=true;t.wrapMode=TextureWrapMode.Clamp;
+        t.npotScale=TextureImporterNPOTScale.None;t.sRGBTexture=true;t.maxTextureSize=4096;
+        t.SetPlatformTextureSettings(new TextureImporterPlatformSettings{name="WebGL",overridden=true,maxTextureSize=plane?512:2048,
+            format=plane?TextureImporterFormat.ASTC_4x4:TextureImporterFormat.ASTC_6x6,compressionQuality=100});
     }
     // The 3D dice table (Tools/bake_dice.py): mipmapped textures; the felt repeats and its height map
     // becomes the normal map (three.js bumpMap).
