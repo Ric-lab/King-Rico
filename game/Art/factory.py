@@ -76,22 +76,31 @@ def cylinder(name, loc, radius, depth, material, verts=32, rot=(0, 0, 0), r=.02)
     smooth(ob, 50)
     return ob
 
-def lathe(name, profile, loc, material, segs=48, rot=(0, 0, 0)):
-    # profile: list of (radius, z) from top to bottom; revolved around Z.
+def lathe(name, profile, loc, material, segs=48, rot=(0, 0, 0), closed=False):
+    # profile: list of (radius, z) from top to bottom; revolved around Z. A zero radius becomes one pole
+    # vertex, so the mesh stays manifold and its normals point out.
     bm = bmesh.new()
     rings = []
     for (r, z) in profile:
+        if r < 1e-4:
+            rings.append([bm.verts.new((0, 0, z))] * segs)
+            continue
         ring = []
         for i in range(segs):
             a = 2 * math.pi * i / segs
             ring.append(bm.verts.new((math.cos(a) * r, math.sin(a) * r, z)))
         rings.append(ring)
-    for a, b in zip(rings, rings[1:]):
+    pairs = list(zip(rings, rings[1:])) + ([(rings[-1], rings[0])] if closed else [])
+    for a, b in pairs:
         for i in range(segs):
             j = (i + 1) % segs
-            bm.faces.new((a[i], a[j], b[j], b[i]))
-    if profile[0][0] > 1e-4: bm.faces.new(list(reversed(rings[0])))
-    if profile[-1][0] > 1e-4: bm.faces.new(rings[-1])
+            quad = [a[i], a[j], b[j], b[i]]
+            vs = []
+            for v in quad:
+                if v not in vs: vs.append(v)
+            if len(vs) >= 3: bm.faces.new(vs)
+    if not closed and profile[0][0] > 1e-4: bm.faces.new(list(reversed(rings[0])))
+    if not closed and profile[-1][0] > 1e-4: bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     ob = mesh_obj(name, bm, material, loc)
     ob.rotation_euler = rot
@@ -124,250 +133,347 @@ def join(name, objs):
     objs[0].name = name
     return objs[0]
 
-# ---------------------------------------------------------------- layout (Z up, metres)
-# The camera looks into the back corner from the front-left: walls at x = WX and y = WY.
-WX, WY = 4.8, 3.4
-BLOCKS = {
-    # name: (xmin, xmax, ymin, ymax, height)
-    "A": (0.0, 2.4, 0.5, 2.7, 7.2),
-    "B": (-2.4, 0.0, -0.5, 1.9, 5.0),
-    "C": (0.25, 2.45, -1.75, 0.5, 3.4),
-    "D": (-2.3, 0.25, -2.6, -0.5, 1.7),
-    "E": (2.45, 4.3, -1.3, 0.5, 4.6),
-}
+# ---------------------------------------------------------------- module kit (Z up, metres)
+# Every machine is a module: a cream block with a gold trim and a machine on top, built in a local frame
+# where the coin flows along +Y. Each module carries its own route points (In, waypoints, Out); a stage
+# chains modules into a staircase that comes down toward the camera, and its route is the cannon mouth,
+# then each module's points in order, then the treasure chest.
+#
+# Route markers are named S<k>_P<ii>_<mode>_<pay>:
+#   mode, how the coin travels from this point to the next one:
+#     f fall (ballistic), b bounce (ballistic, thrown up by a drum), s slide, k slide through pins (tick on
+#     arrival), r ride a belt, p pushed by a pusher, e end (the chest)
+#   pay, what is paid when a coin touches this point: x nothing, M<j> machine j, C the chest, M<j>C both.
+# Money is paid on contact: a machine pays when the coin it threw lands on the next module.
 
-def room():
-    # Floor of bevelled tiles.
-    tiles = []
-    n = 0
-    for i in range(-9, 5):
-        for j in range(-9, 4):
-            x, y = i + .5, j + .5
-            if x > WX or y > WY: continue
-            mname = "KR_Floor" if (i + j) % 2 == 0 else "KR_FloorAlt"
-            t = box("Tile", (x, y, -.06), (.96, .96, .12), mname, r=.03, seg=2, cell=.32)
-            tiles.append(t); n += 1
-    grout = box("Grout", (-2.5, -2.5, -.14), (15, 13, .1), "KR_Grout", r=0, cell=.5)
-    # Two walls of circus stripes: wide panels in two violets with a raised rib between them.
-    walls = []
-    for k in range(-12, 10):
-        w = .6
-        c = k * w + w / 2
-        mname = "KR_Wall" if k % 2 == 0 else "KR_WallAlt"
-        if c < WX: walls.append(box("WallX", (c, WY + .1, 7), (w - .04, .2, 14), mname, r=.03, seg=2, cell=.35))
-        if c < WY: walls.append(box("WallY", (WX + .1, c, 7), (.2, w - .04, 14), mname, r=.03, seg=2, cell=.35))
-    walls.append(box("WallBackX", (-2, WY + .22, 7), (14, .1, 14), "KR_WallAlt", r=0, cell=.6))
-    walls.append(box("WallBackY", (WX + .22, -2, 7), (.1, 14, 14), "KR_WallAlt", r=0, cell=.6))
-    # Gold baseboard along both walls.
-    walls.append(box("Base", (-2.2, WY - .02, .18), (14, .1, .36), "KR_Gold", r=.03, seg=3, cell=.3))
-    walls.append(box("Base", (WX - .02, -2.2, .18), (.1, 14, .36), "KR_Gold", r=.03, seg=3, cell=.3))
-    return tiles + [grout] + walls
+STAGE_DX = 60.0      # stages are modelled side by side so their occlusion bakes stay apart
 
-def block(key):
-    x0, x1, y0, y1, h = BLOCKS[key]
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    sx, sy = x1 - x0, y1 - y0
-    parts = []
-    parts.append(box(f"Block{key}", (cx, cy, (h - .2) / 2 + .2), (sx - .04, sy - .04, h - .2), "KR_Block", r=.1, seg=5))
-    parts.append(box(f"Plinth{key}", (cx, cy, .11), (sx + .04, sy + .04, .22), "KR_Plinth", r=.05, seg=3))
-    parts.append(box(f"Cap{key}", (cx, cy, h - .04), (sx + .08, sy + .08, .16), "KR_BlockTop", r=.07, seg=4))
-    parts.append(box(f"Trim{key}", (cx, cy, h - .2), (sx + .02, sy + .02, .07), "KR_Gold", r=.02, seg=2))
-    return parts, (cx, cy, h, sx, sy)
+def rz(t): return Matrix.Rotation(t, 4, "Z")
 
-def chevron_tray(name, cx, cy, top, sx, sy, open_side):
-    parts = []
-    parts.append(box(name + "Base", (cx, cy, top + .05), (sx - .25, sy - .25, .1), "KR_Blue", r=.03, seg=2))
-    # Raised chevrons: V shapes whose tips point toward the open side.
-    f = {"-x": Vector((-1, 0, 0)), "-y": Vector((0, -1, 0))}[open_side]
-    l = Vector((-f.y, f.x, 0))
-    along = sx if open_side == "-x" else sy
-    across = sy if open_side == "-x" else sx
-    rows = 4; half = (across - .55) / 2; back = .32
-    for k in range(rows):
-        t = (k + .5) / rows
-        tip = Vector((cx, cy, top + .13)) + f * ((along - .7) * (t - .5) + back / 2)
-        for s_ in (-1, 1):
-            end = tip - f * back + l * s_ * half
-            mid = (tip + end) / 2; d = tip - end
-            b = box(name + "Chev", tuple(mid), (d.length + .08, .1, .06), "KR_BlueLight", r=.025, seg=2, cell=.1)
-            b.rotation_euler = (0, 0, math.atan2(d.y, d.x)); parts.append(b)
-    # Rim on three sides, open toward the next machine.
-    h = .3; th = .12
-    sides = {
-        "+x": ((cx + sx / 2 - .16, cy, top + h / 2), (th, sy - .2, h)),
-        "-x": ((cx - sx / 2 + .16, cy, top + h / 2), (th, sy - .2, h)),
-        "+y": ((cx, cy + sy / 2 - .16, top + h / 2), (sx - .2, th, h)),
-        "-y": ((cx, cy - sy / 2 + .16, top + h / 2), (sx - .2, th, h)),
-    }
-    for k, (loc, size) in sides.items():
-        if k == open_side: continue
-        parts.append(box(name + "Rim", loc, size, "KR_BlueDark", r=.05, seg=3, cell=.12))
-    return parts
+class Frame:
+    # A module's local frame: origin at the block base centre, +Y along the coin flow.
+    def __init__(s, origin, d):
+        s.o = Vector(origin); s.th = math.atan2(-d[0], d[1]); s.R = rz(s.th); s.parts = []; s.pre = Matrix()
+    def p(s, x, y, z):
+        return s.o + (s.R @ (s.pre @ Vector((x, y, z))))
+    def add(s, ob):
+        ob.matrix_world = Matrix.Translation(s.o) @ s.R @ s.pre @ ob.matrix_basis
+        s.parts.append(ob); return ob
+    def addall(s, obs):
+        for o in obs: s.add(o)
 
-def conveyor(name, cx, cy, top, sx, sy):
-    # Belt runs along -y (toward the camera).
-    parts = []
-    w = sx - .5; L = sy - .1
-    parts.append(box(name + "Frame", (cx, cy, top + .12), (w + .24, L, .24), "KR_Dark", r=.05, seg=3))
-    parts.append(box(name + "Belt", (cx, cy, top + .27), (w, L - .1, .06), "KR_Green", r=.025, seg=2, cell=.12))
-    n = int(L / .26)
+def parent_all(root, objs):
+    # FBX export with baked axes breaks nested transforms, so the file stays flat: a part's group is the
+    # prefix of its name ("S1_M2_belt__BeltCleat"), and Unity rebuilds the hierarchy (FactoryBuild).
+    for o in objs:
+        o.name = root.name + "__" + o.name
+
+def block(f, sx, sy, h, inset=0):
+    f.add(box("Block", (0, 0, (h - .2) / 2 + .2), (sx - .04, sy - .04, h - .2), "KR_Block", r=.1, seg=5))
+    f.add(box("Plinth", (0, 0, .11), (sx + .06, sy + .06, .22), "KR_Plinth", r=.05, seg=3))
+    f.add(box("Cap", (0, 0, h - .04), (sx + .08, sy + .08, .16), "KR_BlockTop", r=.07, seg=4))
+    f.add(box("Trim", (0, 0, h - .2), (sx + .02, sy + .02, .07), "KR_Gold", r=.02, seg=2))
+    # Gold studs on the front corners, a little jewel-box detail.
+    for sx_ in (-1, 1):
+        f.add(lathe("Stud", [(0, .07), (.06, .065), (.075, .03), (.06, 0), (0, 0)], (sx_ * (sx / 2 - .06), -sy / 2 + .06, h - .2), "KR_Gold", 16))
+
+def pusher(f, h):
+    # A tray whose back wall shoves the coins to the open front edge.
+    S = 2.2
+    block(f, S, S, h)
+    t = h + .04
+    f.add(box("TrayBase", (0, 0, t + .05), (S - .2, S - .2, .1), "KR_Blue", r=.03, seg=2))
+    for k in range(5):
+        f.add(box("TrayRib", (0, -.55 + k * .35, t + .115), (S - .55, .05, .03), "KR_BlueLight", r=.012, seg=2, cell=.1))
+    for sx_ in (-1, 1):
+        f.add(box("TrayRim", (sx_ * (S / 2 - .14), 0, t + .17), (.12, S - .2, .34), "KR_BlueDark", r=.05, seg=3, cell=.12))
+    f.add(box("TrayLip", (0, S / 2 - .12, t + .1), (S - .3, .1, .12), "KR_Gold", r=.03, seg=3, cell=.12))
+    f.add(box("PusherHouse", (0, -S / 2 + .2, t + .32), (S - .2, .3, .64), "KR_BlueDark", r=.06, seg=3, cell=.12))
+    f.add(box("Pusher", (0, -S / 2 + .5, t + .22), (S - .62, .3, .3), "KR_Red", r=.06, seg=3, cell=.1))
+    f.add(box("PusherStripe", (0, -S / 2 + .66, t + .22), (S - .66, .02, .08), "KR_Gold", r=.008, seg=2, cell=.1))
+    return [("In", (0, -.05, t + .22)), ("Out", (0, S / 2 - .05, t + .2))], "p"
+
+def belt(f, h):
+    # An inclined conveyor: high at the back, low at the front edge.
+    W, L, lift0, lift1 = 1.5, 2.7, .95, .35
+    block(f, W + .5, L + .3, h)
+    a = math.atan2(lift0 - lift1, L)
+    zc = h + (lift0 + lift1) / 2
+    base = f.pre
+    f.pre = Matrix.Translation((0, 0, zc)) @ Matrix.Rotation(-a, 4, "X")
+    f.add(box("BeltFrame", (0, 0, -.06), (W + .24, L, .22), "KR_Dark", r=.05, seg=3))
+    f.add(box("BeltBelt", (0, 0, .08), (W, L - .1, .06), "KR_Green", r=.025, seg=2, cell=.12))
+    n = int(L / .27)
     for k in range(n):
-        y = cy - L / 2 + .2 + k * (L - .4) / (n - 1)
-        parts.append(box(name + "Cleat", (cx, y, top + .32), (w - .04, .07, .05), "KR_GreenLight", r=.02, seg=2, cell=.12))
+        y = -L / 2 + .2 + k * (L - .4) / (n - 1)
+        f.add(box("BeltCleat", (0, y, .13), (W - .04, .07, .05), "KR_GreenLight", r=.02, seg=2, cell=.12))
     for s in (-1, 1):
-        parts.append(box(name + "Rail", (cx + s * (w / 2 + .14), cy, top + .4), (.08, L, .22), "KR_Gold", r=.035, seg=3, cell=.15))
-        for k in range(4):
-            y = cy - L / 2 + .3 + k * (L - .6) / 3
-            parts.append(cylinder(name + "Bolt", (cx + s * (w / 2 + .19), y, top + .42), .035, .03, "KR_Metal", 16, (0, math.radians(90), 0), r=.008))
+        f.add(box("BeltRail", (s * (W / 2 + .14), 0, .2), (.08, L, .22), "KR_Gold", r=.035, seg=3, cell=.15))
+        f.add(cylinder("BeltRoller", (0, s * (L / 2 - .02), 0), .14, W + .3, "KR_Metal", 32, (0, math.radians(90), 0), r=.02))
+    pin = (0, -L / 2 + .45, .22); pout = (0, L / 2 - .08, .2)
+    pin_w = f.pre @ Vector(pin); pout_w = f.pre @ Vector(pout)
+    f.pre = base
+    # Legs from the block top up to the raised back of the belt.
     for s in (-1, 1):
-        parts.append(cylinder(name + "Roller", (cx, cy + s * (L / 2 - .02), top + .2), .14, w + .3, "KR_Metal", 32, (0, math.radians(90), 0), r=.02))
-    return parts
+        for y, top in ((-L / 2 + .25, lift0 - .2), (L / 2 - .3, lift1 - .15)):
+            if top > .1:
+                f.add(box("BeltLeg", (s * (W / 2 - .05), y, h + top / 2), (.14, .14, top), "KR_Gold", r=.04, seg=3, cell=.12))
+    return [("In", tuple(pin_w)), ("Out", tuple(pout_w))], "r"
 
-def pegboard(name, cx, cy, top, sx, sy):
-    parts = [box(name + "Plate", (cx, cy, top + .06), (sx - .3, sy - .3, .12), "KR_Red", r=.04, seg=3)]
-    rows, cols = 4, 5
-    for i in range(rows):
-        for j in range(cols):
-            off = .5 if i % 2 else 0
-            if j + off > cols - .6: continue
-            x = cx - (sx - .7) / 2 + (j + off) * (sx - .7) / (cols - 1)
-            y = cy - (sy - .7) / 2 + i * (sy - .7) / (rows - 1)
-            parts.append(lathe(name + "Peg", [(0, .42), (.06, .41), (.075, .37), (.06, .33), (.035, .3), (.035, .14), (.07, .12), (.07, .1)],
-                               (x, y, top), "KR_White" if (i + j) % 2 else "KR_Gold", 20))
-    for s in (-1, 1):
-        parts.append(box(name + "Side", (cx + s * (sx / 2 - .16), cy, top + .18), (.12, sy - .2, .3), "KR_RedDark", r=.05, seg=3))
-    parts.append(box(name + "Back", (cx, cy + sy / 2 - .16, top + .18), (sx - .2, .12, .3), "KR_RedDark", r=.05, seg=3))
-    return parts
+def drum(f, h):
+    # A circus drum: coins land on the skin and are thrown on to the next machine.
+    S = 1.9
+    block(f, S, S, h)
+    t = h + .04; R = .74; H = .6
+    f.add(lathe("DrumBody", [(R, t + H - .06), (R, t + .06)], (0, 0, 0), "KR_Red", 48))
+    for z in (t + .05, t + H - .05):
+        f.add(lathe("DrumRim", [(R - .03, z + .07), (R + .06, z + .07), (R + .09, z + .03), (R + .09, z - .03), (R + .06, z - .07), (R - .03, z - .07)], (0, 0, 0), "KR_Gold", 48, closed=True))
+    # Zigzag cords around the shell.
+    n = 10
+    for k in range(n):
+        for side in (0, 1):
+            a0 = 2 * math.pi * (k + side * .5) / n; a1 = 2 * math.pi * (k + .5 + side * .5) / n
+            z0, z1 = (t + .12, t + H - .12) if side == 0 else (t + H - .12, t + .12)
+            p0 = Vector((math.cos(a0) * (R + .02), math.sin(a0) * (R + .02), z0)); p1 = Vector((math.cos(a1) * (R + .02), math.sin(a1) * (R + .02), z1))
+            mid = (p0 + p1) / 2; d = p1 - p0
+            c = cylinder("DrumCord", tuple(mid), .022, d.length, "KR_Cream", 8, (0, 0, 0), r=0)
+            c.rotation_euler = Vector((0, 0, 1)).rotation_difference(d).to_euler()
+            f.add(c)
+    # The skin gets a ring at the star's edge, so the star's contact shading stays under the star.
+    f.add(lathe("DrumSkin", [(0, t + H + .02), (.2, t + H + .02), (.45, t + H + .02), (R - .02, t + H + .02), (R - .02, t + H - .04), (0, t + H - .04)], (0, 0, 0), "KR_Cream", 48))
+    f.add(lathe("DrumStar", [(0, t + H + .034), (.22, t + H + .034), (.22, t + H + .026), (0, t + H + .026)], (0, 0, 0), "KR_Gold", 32))
+    return [("In", (0, 0, t + H + .1))], "b"
 
-def cannon(mouth, tilt_deg):
-    # The coin dispenser is a circus cannon hung from the back wall, mouth down over the first tray.
+def pins(f, h):
+    # A board of pins: the coin zigzags through the gaps, row by row.
+    W, L = 2.0, 2.4
+    block(f, W + .2, L + .2, h)
+    t = h + .04
+    f.add(box("PinPlate", (0, 0, t + .06), (W - .2, L - .2, .12), "KR_Red", r=.04, seg=3))
+    rows = [-.66, -.22, .22, .66]
+    for i, y in enumerate(rows):
+        xs = (-.6, -.2, .2, .6) if i % 2 == 0 else (-.4, 0, .4)
+        for j, x in enumerate(xs):
+            f.add(lathe("Pin", [(0, .42), (.06, .41), (.075, .37), (.06, .33), (.035, .3), (.035, .14), (.07, .12), (.07, .1)],
+                        (x, y, t), "KR_White" if (i + j) % 2 else "KR_Gold", 20))
+    for s in (-1, 1):
+        f.add(box("PinSide", (s * (W / 2 - .06), 0, t + .18), (.12, L - .2, .3), "KR_RedDark", r=.05, seg=3))
+    f.add(box("PinBack", (0, -L / 2 + .06, t + .18), (W - .2, .12, .3), "KR_RedDark", r=.05, seg=3))
+    z = t + .2
+    pts = [("In", (0, -.95, z)), ("W", (0, -.66, z)), ("W", (.2, -.22, z)), ("W", (0, .22, z)), ("W", (-.2, .66, z)), ("Out", (-.1, L / 2 - .12, z))]
+    return pts, "k"
+
+def chest(f):
+    # The treasure chest every coin ends in: red wood, gold bands, lid thrown open.
+    W, D, H = 1.9, 1.3, .9
+    f.add(box("ChestBody", (0, 0, H / 2 + .02), (W, D, H), "KR_Chest", r=.08, seg=4, cell=.14))
+    f.add(box("ChestInner", (0, 0, H - .06), (W - .16, D - .16, .06), "KR_ChestDark", r=.02, seg=2, cell=.12))
+    for x in (-W / 2 + .3, W / 2 - .3):
+        f.add(box("ChestBand", (x, 0, H / 2 + .02), (.16, D + .04, H + .04), "KR_Gold", r=.04, seg=3, cell=.12))
+    for y in (-D / 2 + .02, D / 2 - .02):
+        f.add(box("ChestRim", (0, y, H + .01), (W + .06, .14, .1), "KR_Gold", r=.035, seg=3, cell=.14))
+    for x in (-W / 2 + .02, W / 2 - .02):
+        f.add(box("ChestRim", (x, 0, H + .01), (.14, D - .1, .1), "KR_Gold", r=.035, seg=3, cell=.14))
+    f.add(box("ChestFoot", (0, 0, .05), (W + .08, D + .08, .1), "KR_Gold", r=.03, seg=2, cell=.14))
+    f.add(box("ChestLock", (0, -D / 2 - .04, H - .2), (.3, .1, .36), "KR_Gold", r=.05, seg=3, cell=.08))
+    # Lid: a half barrel hinged at the back, opened past vertical.
+    lid = []
+    bm = bmesh.new()
+    segs = 16; rr = D / 2
+    ring = []
+    for side in (-1, 1):
+        row = []
+        for i in range(segs + 1):
+            a = math.pi * i / segs
+            row.append(bm.verts.new((side * W / 2, -math.cos(a) * rr, math.sin(a) * rr * .8)))
+        ring.append(row)
+    for i in range(segs):
+        bm.faces.new((ring[0][i], ring[0][i + 1], ring[1][i + 1], ring[1][i]))
+    bm.faces.new(ring[0][::-1]); bm.faces.new(ring[1])
+    bm.faces.new((ring[0][0], ring[1][0], ring[1][segs], ring[0][segs]))   # flat underside, so the lid is closed
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True)
+    lidob = mesh_obj("ChestLid", bm, "KR_Chest", (0, 0, 0)); bevel(lidob, .04, 3, 30); smooth(lidob)
+    band = [box("ChestLidBand", (x, 0, rr * .8 + .01), (.17, .12, .06), "KR_Gold", r=.02, seg=2, cell=.08) for x in (-W / 2 + .3, W / 2 - .3)]
+    hinge = Matrix.Translation((0, D / 2, H + .05)) @ Matrix.Rotation(math.radians(-105), 4, "X") @ Matrix.Translation((0, -D / 2, 0))
+    for o in [lidob] + band:
+        o.matrix_world = hinge @ o.matrix_basis
+        f.add(o)
+    return [("In", (0, 0, H + .25))]
+
+def cannon(stage_parts, muzzle, target):
+    # The coin cannon on a striped circus pole, its mouth aimed at the first machine.
     parts = []
+    d = (Vector(target) - Vector(muzzle)).normalized()
+    q = Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4()
     prof = [(0, .0), (.3, .0), (.36, -.04), (.36, -.14), (.29, -.18), (.27, -.5), (.31, -.54), (.31, -.62), (.26, -.66),
             (.25, -1.0), (.3, -1.04), (.3, -1.12), (.24, -1.16), (.2, -1.24), (0, -1.26)]
-    barrel = lathe("Cannon", prof, mouth, "KR_Red", 48)
-    inner = lathe("CannonMouth", [(0, .005), (.24, .005), (.24, -.03), (0, -.03)], mouth, "KR_Dark", 32)
-    rings = [lathe("CannonRing", [(0, z + .045), (.335, z + .045), (.35, z), (.335, z - .045), (0, z - .045)], mouth, "KR_Gold", 48)
-             for z in (-.1, -.58, -1.08)]
-    rot = Matrix.Rotation(math.radians(180 - tilt_deg), 4, "X")
-    for o in [barrel, inner] + rings: o.rotation_euler = rot.to_euler()
-    parts += [barrel, inner] + rings
-    base = Vector(mouth) + rot.to_3x3() @ Vector((0, 0, -1.26))
-    # Hub on the base and an arm back to the wall.
-    parts.append(cylinder("Hub", tuple(base), .2, .62, "KR_Gold", 32, (0, math.radians(90), 0), r=.04))
-    arm_len = WY - base.y
-    parts.append(box("Arm", (base.x, base.y + arm_len / 2, base.z), (.26, arm_len, .26), "KR_Gold", r=.08, seg=4, cell=.15))
-    parts.append(box("WallPlate", (base.x, WY - .02, base.z), (.8, .08, .8), "KR_Gold", r=.06, seg=3, cell=.15))
+    T = Matrix.Translation(muzzle)
+    objs = [lathe("Cannon", prof, (0, 0, 0), "KR_Red", 48), lathe("CannonMouth", [(0, .005), (.24, .005), (.24, -.03), (0, -.03)], (0, 0, 0), "KR_Dark", 32)]
+    objs += [lathe("CannonRing", [(0, z + .045), (.335, z + .045), (.35, z), (.335, z - .045), (0, z - .045)], (0, 0, 0), "KR_Gold", 48) for z in (-.1, -.58, -1.08)]
+    for o in objs: o.matrix_world = T @ q
+    parts += objs
+    hub = Vector(muzzle) - d * 1.3
+    flat = Vector((-d.x, -d.y, 0)).normalized()
+    pole = hub + flat * 1.2
+    parts.append(lathe("CannonHub", [(0, .2), (.16, .19), (.22, .1), (.22, -.1), (.16, -.19), (0, -.2)], tuple(hub), "KR_Gold", 32))
+    arm = pole - hub; mid = (pole + hub) / 2
+    a = box("CannonArm", tuple(mid), (.24, arm.length, .24), "KR_Gold", r=.08, seg=4, cell=.15)
+    a.rotation_euler = (0, 0, math.atan2(-arm.x, arm.y)); parts.append(a)
+    parts.append(lathe("PoleTop", [(0, .34), (.2, .3), (.28, .14), (.24, 0), (.14, -.06), (0, -.06)], tuple(pole), "KR_Gold", 32))
+    top = pole.z
+    n = int(top / .5)
+    for k in range(n):
+        z0 = k * top / n; z1 = (k + 1) * top / n
+        parts.append(lathe("Pole", [(.17, z1), (.17, z0)], (pole.x, pole.y, 0), "KR_Red" if k % 2 == 0 else "KR_Cream", 32))
+    parts.append(lathe("PoleBase", [(0, .3), (.3, .3), (.42, .18), (.48, 0), (0, 0)], (pole.x, pole.y, 0), "KR_Gold", 32))
+    for o in parts: smooth(o, 50)
     return parts
 
-def cart(cx, cy):
-    parts = []
-    w, d, h = 1.5, 1.15, .85
-    z = .32
-    # Tapered bucket: wider at the top.
-    bm = bmesh.new()
-    bot = [(-w / 2 + .08, -d / 2 + .06), (w / 2 - .08, -d / 2 + .06), (w / 2 - .08, d / 2 - .06), (-w / 2 + .08, d / 2 - .06)]
-    top = [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
-    ib = [(-w / 2 + .2, -d / 2 + .18), (w / 2 - .2, -d / 2 + .18), (w / 2 - .2, d / 2 - .18), (-w / 2 + .2, d / 2 - .18)]
-    it = [(-w / 2 + .1, -d / 2 + .1), (w / 2 - .1, -d / 2 + .1), (w / 2 - .1, d / 2 - .1), (-w / 2 + .1, d / 2 - .1)]
-    vb = [bm.verts.new((x, y, 0)) for x, y in bot]
-    vt = [bm.verts.new((x, y, h)) for x, y in top]
-    vit = [bm.verts.new((x, y, h)) for x, y in it]
-    vib = [bm.verts.new((x, y, .12)) for x, y in ib]
-    bm.faces.new(list(reversed(vb)))
-    for i in range(4):
-        j = (i + 1) % 4
-        bm.faces.new((vb[i], vb[j], vt[j], vt[i]))
-        bm.faces.new((vt[i], vt[j], vit[j], vit[i]))
-        bm.faces.new((vit[i], vit[j], vib[j], vib[i]))
-    bm.faces.new(vib)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=3, use_grid_fill=True)
-    body = mesh_obj("Cart", bm, "KR_Cart", (cx, cy, z))
-    bevel(body, .05, 4, 30); smooth(body)
-    parts.append(body)
-    parts.append(box("CartRimF", (cx, cy - d / 2 + .05, z + h + .02), (w + .06, .12, .08), "KR_Gold", r=.03, seg=3, cell=.12))
-    parts.append(box("CartRimB", (cx, cy + d / 2 - .05, z + h + .02), (w + .06, .12, .08), "KR_Gold", r=.03, seg=3, cell=.12))
-    parts.append(box("CartRimL", (cx - w / 2 + .05, cy, z + h + .02), (.12, d + .06, .08), "KR_Gold", r=.03, seg=3, cell=.12))
-    parts.append(box("CartRimR", (cx + w / 2 - .05, cy, z + h + .02), (.12, d + .06, .08), "KR_Gold", r=.03, seg=3, cell=.12))
-    parts.append(box("CartGlow", (cx, cy, z + .14), (w - .5, d - .45, .02), "KR_Glow", r=0, cell=.1))
-    parts.append(box("CartPlate", (cx, cy - d / 2 + .01, z + h * .5), (.9, .05, .36), "KR_CartDark", r=.05, seg=3, cell=.08))
-    parts.append(text("CartLabel", "GOLD", (cx, cy - d / 2 - .035, z + h * .5 - .02), .34, "KR_Gold", .025))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            parts.append(lathe("Wheel", [(0, .06), (.15, .06), (.19, .03), (.19, -.03), (.15, -.06), (0, -.06)],
-                               (cx + sx * .48, cy + sy * (d / 2 - .05), .19), "KR_Dark", 32, (math.radians(90), 0, 0)))
-            parts.append(lathe("Hubcap", [(0, .075), (.07, .07), (.08, .055), (0, .055)], (cx + sx * .48, cy + sy * (d / 2 - .05), .19),
-                               "KR_Gold", 24, (math.radians(-90 if sy < 0 else 90), 0, 0)))
-    return parts
+def lawn(name, x0, x1, y0, y1, z, cell):
+    # Mowed lawn: strips one metre wide in two greens, aligned to the world grid so stages and the park match.
+    out = []
+    for j in range(int(math.floor(y0)), int(math.ceil(y1))):
+        out.append(box(name, ((x0 + x1) / 2, j + .5, z - .05), (x1 - x0, 1.0, .1), "KR_Grass" if j % 2 == 0 else "KR_GrassAlt", r=0, cell=cell))
+    return out
 
-def rails(y):
-    parts = []
-    for s in (-1, 1):
-        parts.append(box("Rail", (-2.6, y + s * .48, .06), (14, .09, .12), "KR_Gold", r=.03, seg=3, cell=.3))
-    for k in range(-16, 10):
-        parts.append(box("Sleeper", (k * .55, y, .03), (.26, 1.35, .07), "KR_Dark", r=.025, seg=2, cell=.15))
-    return parts
-
-def pill_sign(name, loc):
-    return empty(name, loc)
-
-# ---------------------------------------------------------------- build
-static = []
-static += room()
-tops = {}
-for k in BLOCKS:
-    p, t = block(k); static += p; tops[k] = t
-
-cxA, cyA, hA, sxA, syA = tops["A"]
-static += chevron_tray("TrayA", cxA, cyA, hA + .04, sxA, syA, "-x")
-cxB, cyB, hB, sxB, syB = tops["B"]
-static += conveyor("BeltB", cxB, cyB, hB + .04, sxB, syB)
-cxC, cyC, hC, sxC, syC = tops["C"]
-static += chevron_tray("TrayC", cxC, cyC, hC + .04, sxC, syC, "-y")
-cxD, cyD, hD, sxD, syD = tops["D"]
-static += pegboard("PegsD", cxD, cyD, hD + .04, sxD, syD)
-cxE, cyE, hE, sxE, syE = tops["E"]
-static.append(box("SlotE", (cxE, cyE, hE + .05), (sxE - .45, syE - .45, .03), "KR_Slot", r=.012, seg=2))
-static.append(text("PlusE", "+", (cxE, cyE, hE + .08), 1.1, "KR_SlotMark", .02, (0, 0, math.radians(45))))
-static += cannon((cxA + .1, cyA - .1, hA + 1.7), 30)
-static += rails(-3.6)
-static += cart(-.9, -3.6)
-
-# Markers read by Unity: coin drop zones, label anchors and the camera.
-empty("Drop_A", (cxA + .1, cyA, hA + .6))
-empty("Drop_B", (cxB, cyB, hB + .7))
-empty("Drop_C", (cxC, cyC, hC + .6))
-empty("Drop_D", (cxD, cyD, hD + .9))
-empty("Drop_Cart", (-.9, -3.6, 1.6))
-empty("Label_A", (cxA + sxA / 2 + .3, cyA - syA / 2, hA + .5))
-empty("Label_B", (cxB - sxB / 2 - .1, cyB - syB / 2, hB + .5))
-empty("Label_C", (cxC + sxC / 2 + .2, cyC - syC / 2, hC + .5))
-empty("Label_D", (cxD - sxD / 2 - .1, cyD - syD / 2, hD + .5))
-empty("Label_E", (cxE - .3, cyE + .2, hE + 1.0))
-empty("Muzzle", (cxA + .1, cyA - .1, hA + 1.7))
-# The coin route, in order. Unity flies each coin through these points (no free physics): a drop
-# between two points when the next is clearly lower, a slide or a belt ride otherwise.
-ROUTE = [
-    (cxA + .1, cyA - .1, hA + 1.7),     # 0 cannon mouth
-    (1.45, 1.55, hA + .26),             # 1 lands on tray A
-    (.3, 1.25, hA + .26),               # 2 slides down the chevrons
-    (.05, 1.15, hA + .22),              # 3 tray A edge (A pays here)
-    (-1.1, 1.6, hB + .38),              # 4 drops on the belt
-    (-1.1, -.35, hB + .38),             # 5 belt front end (B pays here)
-    (-1.025, -1.08, hD + .2),           # 6 drops between the third and second rows of pins
-    (-.794, -1.317, hD + .2),           # 7 through the gaps, row by row (the pins sit on a .4625 grid)
-    (-1.025, -1.783, hD + .2),          # 8
-    (-.794, -2.25, hD + .2),            # 9
-    (-.794, -2.5, hD + .18),            # 10 pin board edge (D pays here)
-    (-.9, -3.55, .78),                  # 11 lands in the cart
+# ---------------------------------------------------------------- stages
+KINDS = {"pusher": pusher, "belt": belt, "drum": drum, "pins": pins}
+DIRS = {"-y": (0, -1), "-x": (-1, 0), "+x": (1, 0)}
+# Each stage: the machines in coin order, each (kind, base centre x, y, block height, flow direction),
+# then the chest position. The staircase comes down toward the camera, alternating screen right and left.
+STAGES = [
+    {"machines": [("pusher", .4, 1.6, 5.0, "-y"), ("belt", -.35, -.75, 3.3, "-x"), ("drum", -3.0, -.55, 1.7, "-y")],
+     "chest": (-2.6, -3.0)},
+    {"machines": [("belt", .4, 1.5, 5.2, "-y"), ("pins", -.2, -1.2, 3.4, "-x"), ("drum", -3.0, -1.0, 1.7, "-y")],
+     "chest": (-2.6, -3.4)},
+    {"machines": [("drum", .6, 1.7, 5.6, "-y"), ("pusher", .5, -.4, 4.0, "-x"), ("pins", -2.2, -.2, 2.5, "-y"), ("belt", -2.5, -2.9, 1.0, "-x")],
+     "chest": (-5.4, -3.0)},
 ]
-for i, p in enumerate(ROUTE): empty(f"Path_{i:02d}", p)
-empty("AxisX", (1, 0, 0))
-empty("CamTarget", (.2, -.3, 4.4))
-empty("CamFrom", (.2 - 1, -.3 - 1.05, 4.4 + 1.15))
-empty("KeyFrom", (-1, -.25, 1.0))
-empty("KeyOrigin", (0, 0, 0))
 
+def build_stage(k, spec):
+    ox = STAGE_DX * (k + 1)
+    root = empty(f"Stage{k + 1}", (ox, 0, 0))
+    route = []   # (point, mode, pay)
+    modules = []
+    for j, (kind, x, y, h, d) in enumerate(spec["machines"]):
+        f = Frame((ox + x, y, 0), DIRS[d])
+        pts, mode = KINDS[kind](f, h)
+        mroot = empty(f"S{k + 1}_M{j + 1}_{kind}", tuple(f.o)); mroot.rotation_euler = (0, 0, f.th)
+        parent_all(mroot, f.parts); modules.append(mroot)
+        for tag, p in pts:
+            m = "b" if kind == "drum" else ("f" if tag == "Out" else mode)
+            pay = f"M{j}" if (tag == "In" and j > 0) else "x"
+            route.append((f.p(*p), m, pay))
+        # Label anchor: above the back-right corner of the block, facing the camera.
+        top = max(p[2] for _, p in pts)
+        empty(f"S{k + 1}_Label_M{j + 1}", tuple(f.p(0, 0, top + 1.0)))
+    cx, cy = spec["chest"]
+    last = spec["machines"][-1]
+    f = Frame((ox + cx, cy, 0), (0, 1))   # lock and open front toward the camera
+    pin = chest(f)
+    croot = empty(f"S{k + 1}_M{len(spec['machines']) + 1}_chest", tuple(f.o)); croot.rotation_euler = (0, 0, f.th)
+    parent_all(croot, f.parts); modules.append(croot)
+    route.append((f.p(*pin[0][1]), "e", f"M{len(spec['machines'])}C"))
+    empty(f"S{k + 1}_Drop_Chest", tuple(f.p(0, 0, 1.4)))
+    # The cannon: mouth up and behind the first machine's landing point.
+    first = route[0][0]
+    # Off to the screen right of the landing point, so the barrel reads side on instead of end on.
+    muzzle = first + Vector((1.55, -.55, 1.5))
+    cparts = cannon(None, tuple(muzzle), tuple(first))
+    c0 = empty(f"S{k + 1}_M0_cannon", (muzzle.x, muzzle.y, 0)); parent_all(c0, cparts); modules.insert(0, c0)
+    route.insert(0, (muzzle, "f", "x"))
+    for i, (p, m, pay) in enumerate(route):
+        empty(f"S{k + 1}_P{i:02d}_{m}_{pay}", tuple(p))
+    # Ground patch baked with the stage, so blocks get soft contact shadows on the grass.
+    xs = [m.location.x for m in modules] + [ox + cx]; ys = [m.location.y for m in modules] + [cy]
+    gx0, gx1 = math.floor(min(xs) - 3.5), math.ceil(max(xs) + 3.5); gy0, gy1 = math.floor(min(ys) - 3.5), math.ceil(max(ys) + 3.5)
+    ground = lawn("Grass", gx0, gx1, gy0, gy1, 0, .25)
+    g = empty(f"S{k + 1}_Ground", (ox, 0, 0)); parent_all(g, ground)
+    # Camera aim: the middle of the stage, a little above.
+    allp = [p for p, _, _ in route]
+    tgt = Vector((sum(p.x for p in allp) / len(allp), sum(p.y for p in allp) / len(allp), 3.2))
+    empty(f"S{k + 1}_Cam", tuple(tgt))
+    print("STAGE", k + 1, "route", len(route), "modules", len(modules))
+    return root
+
+# ---------------------------------------------------------------- the park around the stages
+def cloud(name, c, s):
+    puffs = [(0, 0, 0, 1), (-.9, .1, -.15, .72), (.95, -.05, -.2, .7), (-.4, .2, .45, .62), (.45, .1, .4, .66), (1.6, 0, -.35, .45), (-1.6, .05, -.35, .48)]
+    out = []
+    for i, (x, y, z, r) in enumerate(puffs):
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=r * s)
+        o = mesh_obj(name, bm, "KR_Cloud", (c[0] + x * s, c[1] + y * s, c[2] + z * s)); o.scale = (1, .7, .85); smooth(o, 80); out.append(o)
+    return out
+
+def tree(name, c, s, leaf):
+    out = [cylinder(name + "Trunk", (c[0], c[1], .7 * s), .14 * s, 1.4 * s, "KR_Trunk", 16, r=.02)]
+    for (x, y, z, r) in [(0, 0, 1.9, .95), (-.5, .1, 1.6, .62), (.5, -.1, 1.65, .66), (0, -.2, 2.5, .6)]:
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=r * s)
+        o = mesh_obj(name, bm, leaf, (c[0] + x * s, c[1] + y * s, z * s)); smooth(o, 80); out.append(o)
+    return out
+
+def tent(c, s):
+    out = []
+    n = 16
+    for i in range(n):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        bm = bmesh.new()
+        def ring(r, z, a): return (math.cos(a) * r * s, math.sin(a) * r * s, z * s)
+        vs = [bm.verts.new(ring(1.9, 2.0, a0)), bm.verts.new(ring(1.9, 2.0, a1)), bm.verts.new(ring(0, 4.0, a1)), bm.verts.new(ring(0, 4.0, a0))]
+        bm.faces.new(vs)
+        ws = [bm.verts.new(ring(1.9, 0, a0)), bm.verts.new(ring(1.9, 0, a1)), bm.verts.new(ring(1.9, 2.0, a1)), bm.verts.new(ring(1.9, 2.0, a0))]
+        bm.faces.new(ws)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=4, use_grid_fill=True)
+        out.append(mesh_obj("Tent", bm, "KR_Red" if i % 2 == 0 else "KR_Cream", c))
+    out.append(lathe("TentRim", [(0, 2.05 * s), (1.95 * s, 2.05 * s), (2.0 * s, 1.95 * s), (1.95 * s, 1.85 * s), (0, 1.85 * s)], c, "KR_Gold", 48))
+    out.append(cylinder("TentFlagPole", (c[0], c[1], c[2] + 4.4 * s), .04 * s, .9 * s, "KR_Gold", 12, r=0))
+    fl = box("TentFlag", (c[0] + .3 * s, c[1], c[2] + 4.65 * s), (.55 * s, .04, .32 * s), "KR_Violet", r=.02, seg=2, cell=.1)
+    out.append(fl)
+    return out
+
+def park():
+    objs = []
+    objs += lawn("Lawn", -34, 30, -30, 34, -.006, 2.0)
+    # Hills and trees around the back of the stage, a circus tent among them.
+    C = Vector((-1, -.5, 0))
+    for (ang, r, sx, sz) in [(-35, 11, 4, 2.0), (0, 11.5, 4.5, 2.6), (35, 11, 4.2, 2.2), (70, 11.5, 4.6, 2.7), (105, 11, 4.2, 2.1), (140, 11.5, 4, 1.9)]:
+        a = math.radians(ang); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=1)
+        o = mesh_obj("Hill", bm, "KR_Hill", (C.x + math.cos(a) * r, C.y + math.sin(a) * r, -.3)); o.scale = (sx, sx, sz); smooth(o, 80); objs.append(o)
+    for i, (ang, r, s) in enumerate([(-8, 8.2, 1.1), (12, 8.8, .95), (30, 8.0, 1.2), (66, 8.3, 1.05), (98, 8.6, 1.15), (124, 8.0, .95), (-30, 8.6, 1.0), (150, 8.6, 1.05)]):
+        a = math.radians(ang)
+        objs += tree("Tree", (C.x + math.cos(a) * r, C.y + math.sin(a) * r, 0), s, "KR_Leaf" if i % 2 else "KR_LeafAlt")
+    a = math.radians(105); objs += tent((C.x + math.cos(a) * 10.5, C.y + math.sin(a) * 10.5, 0), 1.15)
+    # Bushes along the stage edge.
+    for (ang, r, s) in [(-45, 7.0, .6), (-18, 7.2, .7), (20, 7.0, .55), (82, 7.1, .7), (112, 6.9, .6), (165, 7.2, .65)]:
+        a = math.radians(ang)
+        for (x, y, z, rr) in [(0, 0, .35, .6), (.5, .1, .25, .45), (-.5, .05, .25, .48)]:
+            bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=rr * s)
+            o = mesh_obj("Bush", bm, "KR_LeafAlt", (C.x + math.cos(a) * r + x * s, C.y + math.sin(a) * r + y * s, z * s)); smooth(o, 80); objs.append(o)
+    # Sky cyclorama: a curved backdrop shaded by height in Unity (KR/Sky), clouds in front of it.
+    bm = bmesh.new(); R = 15; rows = []
+    for zi in range(9):
+        z = -1 + zi * 4
+        row = []
+        for ai in range(41):
+            a = math.radians(-60 + ai * 240 / 40)
+            row.append(bm.verts.new((C.x + math.cos(a) * R, C.y + math.sin(a) * R, z)))
+        rows.append(row)
+    for a_, b_ in zip(rows, rows[1:]):
+        for i in range(40): bm.faces.new((b_[i], b_[i + 1], a_[i + 1], a_[i]))   # wound to face the centre
+    sky = mesh_obj("Sky", bm, "KR_Sky"); objs.append(sky)
+    for (ang, r, z, s) in [(-15, 13, 8.5, 1.3), (22, 13.5, 11, 1.6), (58, 13, 8, 1.2), (92, 13.5, 10.5, 1.5), (128, 13, 8.5, 1.2), (5, 12.5, 6, .9)]:
+        a = math.radians(ang); objs += cloud("Cloud", (C.x + math.cos(a) * r, C.y + math.sin(a) * r, z), s)
+    env = empty("Park", (0, 0, 0)); parent_all(env, objs)
+    return env
+
+park()
+for k, spec in enumerate(STAGES): build_stage(k, spec)
+empty("KeyFrom", (-1, -.25, 1.0))
+empty("CamDirA", (0, 0, 0))
+empty("CamDirB", (-1, -1.05, 1.15))   # the camera looks down this line, from the front left
+empty("KeyOrigin", (0, 0, 0))
 # ---------------------------------------------------------------- bake occlusion into vertex colors
 def apply_mods(ob):
     for o in bpy.context.selected_objects: o.select_set(False)
@@ -389,22 +495,59 @@ world.light_settings.distance = .9
 for m in bpy.data.materials:
     m.use_nodes = True
 
-print("BAKE objects", len(meshes), "verts", sum(len(o.data.vertices) for o in meshes))
-for i, o in enumerate(meshes):
+# Preview: KR_PREVIEW=<stage> renders that stage from the game camera with flat palette colors and exits.
+PREVIEW = os.environ.get("KR_PREVIEW")
+if PREVIEW:
+    import re
+    pal = dict(re.findall(r'\["(KR_\w+)"\]=L\("([0-9a-f]{6})"', open(os.path.join(HERE, "..", "Assets", "Scripts", "Factory", "FactoryPalette.cs")).read()))
+    pal["KR_Sky"] = "8fd0ff"
+    for m in bpy.data.materials:
+        h = pal.get(m.name.split(".")[0], "ff00ff"); col = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        bsdf = m.node_tree.nodes.get("Principled BSDF")
+        col = [c ** 2.2 for c in col]
+        bsdf.inputs["Base Color"].default_value = (*col, 1); bsdf.inputs["Roughness"].default_value = .6
+    k = int(PREVIEW)
+    for o in scene.objects:
+        mm = re.match(r"S(\d)_", o.name)
+        if mm:
+            if int(mm.group(1)) != k: o.hide_render = True
+            else: o.location.x -= STAGE_DX * k
+    bpy.context.view_layer.update()
+    tgt = scene.objects[f"S{k}_Cam"].matrix_world.translation
+    if os.environ.get("KR_PREVIEW_AT"): tgt = scene.objects[os.environ["KR_PREVIEW_AT"]].matrix_world.translation + Vector((0, 0, 2))
+    d = Vector((-1, -1.05, 1.15)).normalized()
+    cam = bpy.data.cameras.new("Cam"); cam.sensor_fit = "VERTICAL"; cam.angle = math.radians(24)
+    co = bpy.data.objects.new("Cam", cam); scene.collection.objects.link(co)
+    co.location = tgt + d * float(os.environ.get("KR_PREVIEW_DIST", "36")); co.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = co
+    sun = bpy.data.lights.new("Sun", "SUN"); sun.energy = 3.5; so = bpy.data.objects.new("Sun", sun); scene.collection.objects.link(so)
+    so.rotation_euler = Vector((-1, -.25, 1.0)).normalized().to_track_quat("Z", "Y").to_euler()
+    world.use_nodes = True; world.node_tree.nodes["Background"].inputs[0].default_value = (.55, .7, .9, 1); world.node_tree.nodes["Background"].inputs[1].default_value = .9
+    scene.render.resolution_x, scene.render.resolution_y = 540, 1170
+    scene.cycles.samples = 24; scene.render.filepath = os.environ.get("KR_PREVIEW_OUT", "/tmp/preview.png")
+    bpy.ops.render.render(write_still=True)
+    print("PREVIEW", scene.render.filepath); sys.exit(0)
+
+# Bake every object at once (one scene sync); the sky backdrop is shaded in Unity and needs no occlusion.
+bakeable = [o for o in meshes if not o.name.startswith("Sky")]
+for o in meshes:
     ca = o.data.color_attributes.new("AO", "BYTE_COLOR", "CORNER")
     o.data.color_attributes.active_color = ca
-    for x in bpy.context.selected_objects: x.select_set(False)
-    o.select_set(True); bpy.context.view_layer.objects.active = o
-    bpy.ops.object.bake(type="AO")
+for x in bpy.context.selected_objects: x.select_set(False)
+for o in bakeable: o.select_set(True)
+bpy.context.view_layer.objects.active = bakeable[0]
+print("BAKE objects", len(bakeable), "verts", sum(len(o.data.vertices) for o in bakeable))
+bpy.ops.object.bake(type="AO")
+for o in meshes:
     # Pack the height gradient into G: 0 at the bottom of the object, 1 at its top (world space).
     zs = [(o.matrix_world @ v.co).z for v in o.data.vertices]
     z0, z1 = min(zs), max(zs); span = max(z1 - z0, 1e-4)
-    data = ca.data
+    data = o.data.color_attributes["AO"].data
+    sky = o.name.startswith("Sky")
     for li, loop in enumerate(o.data.loops):
         c = data[li].color
-        g = (zs[loop.vertex_index] - z0) / span
-        data[li].color = (c[0], g, 0, 1)
-    if i % 50 == 0: print("baked", i)
+        data[li].color = (1 if sky else c[0], (zs[loop.vertex_index] - z0) / span, 0, 1)
+print("BAKED")
 
 # ---------------------------------------------------------------- export
 os.makedirs(OUT, exist_ok=True)
@@ -424,25 +567,24 @@ prof = [(0, T / 2 - .012), (R * .62, T / 2 - .012), (R * .68, T / 2 - .004), (R 
         (R * .97, T / 2 + .002), (R, T / 2 - .012), (R, -T / 2 + .012), (R * .97, -T / 2 - .002), (R * .9, -T / 2 - .006),
         (R * .8, -T / 2 - .004), (R * .68, -T / 2 + .004), (R * .62, -T / 2 + .012), (0, -T / 2 + .012)]
 body = lathe("Coin", prof, (0, 0, 0), "KR_Coin", 48)
-def star(name, z, up):
+CROWN = [(-.52, -.32), (.52, -.32), (.6, .3), (.3, .02), (0, .42), (-.3, .02), (-.6, .3)]
+def crown(name, z, up):
+    # The King Rico crown embossed on both faces.
     bm = bmesh.new()
-    pts = []
-    for i in range(10):
-        a = math.pi / 2 + i * math.pi / 5
-        r = R * (.5 if i % 2 == 0 else .21)
-        pts.append(bm.verts.new((math.cos(a) * r, math.sin(a) * r, z)))
+    pts = [bm.verts.new((x * R * .62, y * R * .62 - R * .03, z)) for x, y in CROWN]
     f = bm.faces.new(pts if up else list(reversed(pts)))
     ext = bmesh.ops.extrude_face_region(bm, geom=[f])
     vs = [g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)]
-    bmesh.ops.translate(bm, vec=(0, 0, .014 if up else -.014), verts=vs)
+    bmesh.ops.translate(bm, vec=(0, 0, .016 if up else -.016), verts=vs)
     c = sum((v.co for v in vs), Vector()) / len(vs)
-    for v in vs: v.co = c + (v.co - c) * .86 + Vector((0, 0, 0))
+    for v in vs: v.co = c + (v.co - c) * .9
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
     ob = mesh_obj(name, bm, "KR_CoinStar")
-    bevel(ob, .004, 2, 30); smooth(ob, 35)
+    smooth(ob, 35)
     return ob
-s1 = star("StarTop", T / 2 - .013, True)
-s2 = star("StarBottom", -T / 2 + .013, False)
+s1 = crown("CrownTop", T / 2 - .013, True)
+s2 = crown("CrownBottom", -T / 2 + .013, False)
 coin = join("Coin", [body, s1, s2])
 apply_mods(coin)
 export(os.path.join(OUT, "Coin.fbx"), [coin])
