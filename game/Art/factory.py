@@ -266,16 +266,30 @@ def pins(f, h):
 def chest(f):
     # The treasure chest every coin ends in: red wood, gold bands, lid thrown open.
     W, D, H = 1.9, 1.3, .9
-    f.add(box("ChestBody", (0, 0, H / 2 + .02), (W, D, H), "KR_Chest", r=.08, seg=4, cell=.14))
-    f.add(box("ChestInner", (0, 0, H - .06), (W - .16, D - .16, .06), "KR_ChestDark", r=.02, seg=2, cell=.12))
+    # A real hollow: thick red walls around a deep wine-coloured well, so the heap starts low inside
+    # (GPT, #31: the first coins looked as if they lay at rim height).
+    FL, WT = .34, .12                      # floor height inside, wall thickness
+    f.add(box("ChestBase", (0, 0, (FL + .02) / 2 + .01), (W, D, FL + .02), "KR_Chest", r=.08, seg=4, cell=.14))
+    wh = H - FL + .02
+    for y in (-D / 2 + WT / 2, D / 2 - WT / 2):
+        f.add(box("ChestWall", (0, y, FL + wh / 2), (W, WT, wh), "KR_Chest", r=.05, seg=3, cell=.14))
+    for x in (-W / 2 + WT / 2, W / 2 - WT / 2):
+        f.add(box("ChestWall", (x, 0, FL + wh / 2), (WT, D - 2 * WT + .02, wh), "KR_Chest", r=.05, seg=3, cell=.14))
+    iw, idp = W - 2 * WT, D - 2 * WT
+    f.add(box("ChestInner", (0, 0, FL + .02), (iw - .01, idp - .01, .04), "KR_ChestDark", r=.015, seg=2, cell=.12))
+    for y in (-idp / 2 + .012, idp / 2 - .012):
+        f.add(box("ChestLining", (0, y, FL + wh / 2), (iw - .02, .024, wh - .03), "KR_ChestDark", r=.008, seg=1, cell=.12))
+    for x in (-iw / 2 + .012, iw / 2 - .012):
+        f.add(box("ChestLining", (x, 0, FL + wh / 2), (.024, idp - .04, wh - .03), "KR_ChestDark", r=.008, seg=1, cell=.12))
     for x in (-W / 2 + .3, W / 2 - .3):
-        f.add(box("ChestBand", (x, 0, H / 2 + .02), (.16, D + .04, H + .04), "KR_Gold", r=.04, seg=3, cell=.12))
+        for y in (-D / 2 + WT / 2, D / 2 - WT / 2):
+            f.add(box("ChestBand", (x, y + (-.02 if y < 0 else .02), H / 2 + .02), (.16, WT + .04, H + .04), "KR_ChestGold", r=.04, seg=3, cell=.12))
     for y in (-D / 2 + .02, D / 2 - .02):
-        f.add(box("ChestRim", (0, y, H + .01), (W + .06, .14, .1), "KR_Gold", r=.035, seg=3, cell=.14))
+        f.add(box("ChestRim", (0, y, H + .01), (W + .06, .14, .1), "KR_ChestGold", r=.035, seg=3, cell=.14))
     for x in (-W / 2 + .02, W / 2 - .02):
-        f.add(box("ChestRim", (x, 0, H + .01), (.14, D - .1, .1), "KR_Gold", r=.035, seg=3, cell=.14))
-    f.add(box("ChestFoot", (0, 0, .05), (W + .08, D + .08, .1), "KR_Gold", r=.03, seg=2, cell=.14))
-    f.add(box("ChestLock", (0, -D / 2 - .04, H - .2), (.3, .1, .36), "KR_Gold", r=.05, seg=3, cell=.08))
+        f.add(box("ChestRim", (x, 0, H + .01), (.14, D - .1, .1), "KR_ChestGold", r=.035, seg=3, cell=.14))
+    f.add(box("ChestFoot", (0, 0, .05), (W + .08, D + .08, .1), "KR_ChestGold", r=.03, seg=2, cell=.14))
+    f.add(box("ChestLock", (0, -D / 2 - .04, H - .2), (.3, .1, .36), "KR_ChestGold", r=.05, seg=3, cell=.08))
     # Lid: a half barrel hinged at the back, opened past vertical.
     lid = []
     bm = bmesh.new()
@@ -294,12 +308,12 @@ def chest(f):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=2, use_grid_fill=True)
     lidob = mesh_obj("ChestLid", bm, "KR_Chest", (0, 0, 0)); bevel(lidob, .04, 3, 30); smooth(lidob)
-    band = [box("ChestLidBand", (x, 0, rr * .8 + .01), (.17, .12, .06), "KR_Gold", r=.02, seg=2, cell=.08) for x in (-W / 2 + .3, W / 2 - .3)]
+    band = [box("ChestLidBand", (x, 0, rr * .8 + .01), (.17, .12, .06), "KR_ChestGold", r=.02, seg=2, cell=.08) for x in (-W / 2 + .3, W / 2 - .3)]
     hinge = Matrix.Translation((0, D / 2, H + .05)) @ Matrix.Rotation(math.radians(-105), 4, "X") @ Matrix.Translation((0, -D / 2, 0))
     for o in [lidob] + band:
         o.matrix_world = hinge @ o.matrix_basis
         f.add(o)
-    return [("In", (0, 0, H + .25))]
+    return [("In", (0, 0, H - .05))]
 
 def cannon(stage_parts, muzzle, target):
     # The coin cannon on a striped circus pole, its mouth aimed at the first machine.
@@ -567,6 +581,10 @@ prof = [(0, T / 2 - .012), (R * .62, T / 2 - .012), (R * .68, T / 2 - .004), (R 
         (R * .97, T / 2 + .002), (R, T / 2 - .012), (R, -T / 2 + .012), (R * .97, -T / 2 - .002), (R * .9, -T / 2 - .006),
         (R * .8, -T / 2 - .004), (R * .68, -T / 2 + .004), (R * .62, -T / 2 + .012), (0, -T / 2 + .012)]
 body = lathe("Coin", prof, (0, 0, 0), "KR_Coin", 48)
+# Amber on the milled edge, light gold reserved for the faces (GPT, #31).
+body.data.materials.append(mat("KR_CoinEdge"))
+for poly in body.data.polygons:
+    if abs(poly.normal.z) < .5: poly.material_index = 1
 CROWN = [(-.52, -.32), (.52, -.32), (.6, .3), (.3, .02), (0, .42), (-.3, .02), (-.6, .3)]
 def crown(name, z, up):
     # The King Rico crown embossed on both faces.
