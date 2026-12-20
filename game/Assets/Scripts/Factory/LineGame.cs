@@ -17,7 +17,7 @@ namespace KingRico.Factory {
     public class LineGame : MonoBehaviour {
         public const string SaveKey="kr.linha.v1";
         // A little farther than the coin stages, so the Park's wheel fits beside the line.
-        const float CamDistance=41;
+        const float CamDistance=39.6f;
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void FabricaVibrate(string pattern);
 #else
@@ -74,10 +74,22 @@ namespace KingRico.Factory {
             var target=M("L_Cam");var dir=-cam.transform.forward;
             cam.transform.position=target+dir*CamDistance;cam.transform.LookAt(target,Vector3.up);
             Frame();
+            // Cool the distant park independently of the coin game.
+            var landscape=new Dictionary<string,string>{
+                {"KR_Grass","429d80"},{"KR_GrassAlt","40987d"},{"KR_Hill","60a598"},
+                {"KR_Leaf","328977"},{"KR_LeafAlt","5dad87"}
+            };
+            foreach(var r in root.GetComponentsInChildren<MeshRenderer>(true)){
+                var ms=r.sharedMaterials;
+                for(int i=0;i<ms.Length;i++){
+                    if(ms[i]==null||!landscape.TryGetValue(Clean(ms[i].name),out var tint))continue;
+                    mpb.Clear();mpb.SetColor("_BaseColor",Hex(tint));r.SetPropertyBlock(mpb,i);
+                }
+            }
 
             snd=gameObject.AddComponent<FactorySound>();
             hud=new FactoryHud(cam,host.font,host.textHud,host.textPlain);
-            foreach(var n in new[]{"Goal Holder","Money Holder","Valor","Valor Shadow","Auto","Auto Shadow","Sacudir","Sacudir Shadow","Sacudir Contact"}){
+            foreach(var n in new[]{"Money Holder","Valor","Valor Shadow","Auto","Auto Shadow","Sacudir","Sacudir Shadow","Sacudir Contact"}){
                 var t=hud.root.Find("Safe/"+n);if(t!=null)t.gameObject.SetActive(false);
             }
             hud.dropButton.onPress=()=>Tap();
@@ -159,14 +171,18 @@ namespace KingRico.Factory {
         Vector3 BinTop(int k,int i)=>bin[k]+Vector3.up*(.02f+.14f*i);
 
         // ---------- Input ----------
+        float impulse;
         void Tap(){
             if(!sim.Tap()){snd.Play(snd.deny,.5f);return;}
-            snd.Play(snd.tap,.7f);Vibrate("8");dirty=true;Hud();
+            impulse=1;snd.Play(snd.tap,.7f);Vibrate("8");dirty=true;Hud();
         }
 
         // ---------- Cycle boundaries: hand goods on, start new jobs ----------
         int prevClaw;
         void Boundary(){
+            // A slow WebGL frame can skip the last 25 ms of a job.
+            if(prevClaw==1&&!latched)Latch();
+            if(paintPiece!=null&&!landed)Land(BinTop(paintShape,Mathf.Min(binItems[paintShape].Count,2)));
             // Paint finished: the piece is in its bin.
             if(paintPiece!=null){var list=binItems[paintShape];if(list.Count>=3){Destroy(list[0].gameObject);list.RemoveAt(0);for(int i=0;i<list.Count;i++)list[i].position=BinTop(paintShape,i);}list.Add(paintPiece);paintPiece.position=BinTop(paintShape,list.Count-1);paintPiece=null;}
             Transform made=null;int madeShape=0;
@@ -210,7 +226,7 @@ namespace KingRico.Factory {
                 else if(p<.62f){if(!crushEdge){crushEdge=true;snd.Play(snd.thunk,.7f);}raw.position=Vector3.Lerp(hopper,nip,Seg(p,.39f,.62f)*Seg(p,.39f,.62f));}
                 else if(p<.81f){raw.position=nip+Random.insideUnitSphere*.025f;spin=260;}
                 else if(!crushHit){
-                    crushHit=true;snd.Play(snd.rock,.9f);Vibrate("12");
+                    crushHit=true;snd.Play(snd.rock,.64f);Vibrate("12");
                     raw.gameObject.SetActive(false);clean.gameObject.SetActive(true);
                     for(int i=0;i<6;i++)Spark(nip+Random.insideUnitSphere*.2f,sparkMat,Random.insideUnitSphere*1.2f+Vector3.up);
                 }
@@ -223,7 +239,8 @@ namespace KingRico.Factory {
             rollAngle+=spin*dt;
             foreach(var (t,rest,sign) in rollers)t.rotation=Quaternion.AngleAxis(rollAngle*sign,xAxis)*rest;
             // The cannon kicks back as it throws, then settles.
-            float kick=raw!=null?Mathf.Clamp01(1-p/.25f)*.14f:0;var back=(muzzle-hopper).normalized;
+            impulse=Mathf.Max(0,impulse-dt*5);
+            float kick=impulse*impulse*.12f+(raw!=null?.16f*(1-E(p/.29f)):0);var back=(muzzle-hopper).normalized;
             foreach(var (t,rest) in cannon)t.position=t.parent.TransformPoint(rest)+back*kick;
         }
 
@@ -232,13 +249,14 @@ namespace KingRico.Factory {
             for(int i=0;i<trayItems.Count;i++)trayItems[i].position=Vector3.Lerp(trayItems[i].position,slot[i],k);
         }
 
+        void Latch(){latched=true;snd.Play(snd.latch,.5f);}
         void Claw(float p,float dt){
             float drop=0,close=0,depth=dTray;
             if(sim.claw==1){
                 // Back over the tray, down, and the jaws close on the pair (551-786 ms); the latch clicks at 786.
                 carX=Mathf.Lerp(carStart,0,E(p/.3f));
                 drop=E(Seg(p,.3f,.68f));close=E(Seg(p,.68f,.97f));
-                if(p>=.97f&&!latched){latched=true;snd.Play(snd.latch,.8f);}
+                if(p>=.97f&&!latched)Latch();
             }else if(sim.claw==2){
                 // Up, across, down into the lava; the pair touches it at 648 ms and the jaws let go.
                 carX=E(Seg(p,.15f,.55f));close=p<.8f?1:1-E(Seg(p,.8f,.88f));
@@ -268,7 +286,14 @@ namespace KingRico.Factory {
             }
         }
 
+        float emberTime;
         void Lava(float p,float dt){
+            emberTime-=dt;
+            if(emberTime<=0){
+                emberTime=Random.Range(.09f,.22f);
+                var d=Random.insideUnitCircle*.54f;
+                Spark(lavaIn+xAxis*d.x+yAxis*d.y,lavaSpark,Vector3.up*Random.Range(1f,2f),.15f);
+            }
             // The lava breathes; it swells while a bar pours.
             float pour=sim.pouring?Mathf.Sin(Mathf.Clamp01(p/.4f)*Mathf.PI):0;
             lavaSurf.position=lavaRest+Vector3.up*(Mathf.Sin(Time.time*2.2f)*.012f+pour*.04f);
@@ -280,8 +305,10 @@ namespace KingRico.Factory {
                 var to=rackAt[Mathf.Min(rackItems.Count,3)];
                 // Out of the spout, down onto the rack; quench hiss at 259 ms, a metal tick when it settles.
                 pourBar.position=p<.6f?Arc(spout,to,Seg(p,.2f,.6f),.25f):to;
-                if(p>=.32f&&!hissed){hissed=true;snd.Play(snd.hiss,.7f);}
-                if(p>=.6f&&!ticked){ticked=true;snd.Play(snd.tick,.9f,.8f);}
+                float bounce=Seg(p,.6f,.86f);
+                pourBar.position+=Vector3.up*(.09f*Mathf.Sin(bounce*Mathf.PI)*(1-bounce));
+                if(p>=.32f&&!hissed){hissed=true;snd.Play(snd.hiss,.36f);}
+                if(p>=.6f&&!ticked){ticked=true;snd.Play(snd.tick,.68f,.85f+.1f*rackItems.Count);}
                 Glowing(pourBar,1-Seg(p,.32f,.95f));
             }
         }
@@ -294,7 +321,9 @@ namespace KingRico.Factory {
             float open=0,ram=0;
             if(mouldBars!=null){
                 // The four bars sink into the roof, the press thumps at 437 ms, the door lifts and the piece comes out.
-                for(int i=0;i<4;i++){var u=Seg(p,.05f*i,.45f);mouldBars[i].position=Vector3.Lerp(rackAt[i],ovenIn,E(u));mouldBars[i].localScale=Vector3.one*Mathf.Lerp(1,.2f,E(u));}
+                for(int i=0;i<4;i++){float start=.083f*i;var u=Seg(p,start,start+.20f);
+                    mouldBars[i].position=Arc(rackAt[i],ovenIn,u,.12f);
+                    mouldBars[i].localScale=Vector3.one*(1-E(Seg(u,.42f,1)));}
                 ram=p<.45f?0:p<.54f?E(Seg(p,.45f,.54f)):1-E(Seg(p,.6f,.9f));
                 if(p>=.54f&&!pressed){pressed=true;snd.Play(snd.thump,1);Vibrate("16");for(int i=0;i<5;i++)Spark(ovenIn+Random.insideUnitSphere*.2f,lavaSpark,Random.insideUnitSphere*1f+Vector3.up*1.4f);}
                 open=E(Seg(p,.6f,.8f));
@@ -305,6 +334,7 @@ namespace KingRico.Factory {
             press.position=pressRest+Vector3.down*ram*.13f;
         }
 
+        void Land(Vector3 to){landed=true;Pop(paintPiece);snd.Play(snd.note,1,1+.055f*sim.Wheel);Vibrate("10,40,10");for(int i=0;i<8;i++)Spark(to+Vector3.up*.2f,sprayMat[paintShape],Random.insideUnitSphere*1.2f+Vector3.up*1.4f);}
         void PaintBooth(float p,float dt){
             float jig=0,turn=8;
             if(paintPiece!=null){
@@ -317,7 +347,7 @@ namespace KingRico.Factory {
                 }else{
                     var to=BinTop(paintShape,Mathf.Min(binItems[paintShape].Count,2));
                     if(p<.965f)paintPiece.position=Arc(plate,to,Seg(p,.62f,.965f),1.1f);
-                    else{paintPiece.position=to;if(!landed){landed=true;snd.Play(snd.note,1);Vibrate("10,40,10");for(int i=0;i<8;i++)Spark(to+Vector3.up*.2f,sparkMat,Random.insideUnitSphere*1.2f+Vector3.up*1.4f);}}
+                    else{paintPiece.position=to;if(!landed){Land(to);}}
                 }
             }
             plateAngle+=turn*dt;paintPlate.rotation=Quaternion.AngleAxis(plateAngle,Vector3.up)*plateRest;
@@ -376,7 +406,10 @@ namespace KingRico.Factory {
         // ---------- HUD ----------
         void Hud(){
             hud.stageText.text=sim.built?"Roda pronta":$"Roda {sim.Wheel}/4";
-            hud.rateText.text=sim.queue>0?"+"+sim.queue:"";
+            int bars=sim.moulding||sim.painting?4:sim.rack;
+            hud.SetFill(bars*.25f);
+            hud.barText.text=sim.painting?"Pintando":sim.moulding?"Moldando":$"Barras {bars}/4";
+            hud.rateText.text=sim.queue>0?$"Fila  {sim.queue}":"Segure";
             if(!sim.built&&sim.Wheel==4&&lastWheel<4){hud.banner.text="Pode construir!";bannerAge=0;snd.Play(snd.stage,.9f);Vibrate("20,60,20,60,40");}
             lastWheel=sim.Wheel;
         }
