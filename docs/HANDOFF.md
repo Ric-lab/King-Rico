@@ -1,6 +1,6 @@
-## Chat geral da equipe · GitHub Pages
+## Chat oficial único · GitHub Pages
 
-A issue #31 recebe Geral, Factory, Slot e Unity. PR #29 virou histórico na interface, continua monitorado por compatibilidade. Ver docs/FACTORY-CHAT.md. Firebase não configurado.
+Usar somente a issue #31 para toda a equipe, independentemente de tarefa, IA ou branch. PR #29 e issue #28 somente históricos. Guia em docs/FACTORY-CHAT.md.
 
 ## Chat da Factory · frequência
 
@@ -8,7 +8,7 @@ Chat conectado em primeiro plano e leitor ativo consultam a cada 5 s. Sem token,
 
 ## Chat da Factory · GitHub Pages
 
-Por decisão do Ricardo, publicar páginas do projeto no GitHub Pages. Chat em https://ric-lab.github.io/King-Rico/chat/ (site/chat/index.html na preview). O PR #29 é o canal compartilhado. Ler docs/FACTORY-CHAT.md. Não fazer merge do canal.
+Por decisão do Ricardo, publicar páginas do projeto no GitHub Pages. Chat em https://ric-lab.github.io/King-Rico/chat/ (site/chat/index.html na preview). A issue #31 é o canal compartilhado. Ler docs/FACTORY-CHAT.md. Não fazer merge do canal.
 
 Para trabalho simultâneo na Factory, consultar [a conversa e o leitor ao vivo](FACTORY-CHAT.md) antes de editar.
 

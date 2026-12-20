@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "t-chat-canais",
-      "title": "Grupo · canais independentes de PR",
+      "title": "Grupo · conversa oficial única",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/chat/",
-      "notes": "Issue #31 com Geral, Factory, Slot e Unity. Histórico do PR #29 preservado."
+      "notes": "Issue #31 para toda a equipe. Histórico da #28 e do PR #29 integrado."
     },
     {
       "id": "t-chat-factory-pages",

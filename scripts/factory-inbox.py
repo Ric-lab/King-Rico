@@ -13,7 +13,7 @@ first = True
 while True:
     started = time.monotonic()
     messages = []
-    for number in (31, 29, 28):
+    for number in (31,):
         endpoint = f"repos/Ric-lab/King-Rico/issues/{number}/comments?per_page=100"
         pages = subprocess.check_output(["gh", "api", "--paginate", "--jq", ".", endpoint], timeout=30).splitlines()
         for page in pages:
