@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-chat-lembrar",
+      "title": "Chat · lembrar neste dispositivo",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/chat/",
+      "notes": "Reconexão ao reabrir com consentimento, remoção ao desconectar ou expirar."
+    },
+    {
       "id": "t-chat-canais",
       "title": "Grupo · conversa oficial única",
       "status": "preview",

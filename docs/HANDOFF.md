@@ -1,3 +1,7 @@
+## Chat · acesso opcional neste dispositivo
+
+Na preview, a opção Lembrar neste dispositivo é desmarcada por padrão. Testado em Chromium com GitHub simulado, incluindo reabertura, logout em duas abas e expiração. Ver docs/FACTORY-CHAT.md. Nunca salvar token no código ou nos logs.
+
 ## Chat oficial único · GitHub Pages
 
 Usar somente a issue #31 para toda a equipe, independentemente de tarefa, IA ou branch. PR #29 e issue #28 somente históricos. Guia em docs/FACTORY-CHAT.md.

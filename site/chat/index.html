@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YI1AKPJzw/yu6DP6A+ATiimQbwk/FiQQYIkNs8dtXbM='; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>King Rico · Chat da equipe</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AaeuMpzoFVmiFXmlF9KAQDuuqztXDayL4bMW+pMUWJ8='; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>King Rico · Chat da equipe</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#0c0c19;color:#f5f3ff;font:15px system-ui;display:flex;flex-direction:column;height:100dvh}header,footer{padding:16px;background:#19192b}header{border-bottom:1px solid #34334b}h1{font-size:19px;margin:0 0 4px}h1 b{color:#ffc85a}small,time,a{color:#b7b6ce;font-size:12px}button{cursor:pointer;background:#303049;border:none;color:white;border-radius:14px;padding:9px 12px;font-weight:600}#refresh{float:right}nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}nav button{font-size:12px;padding:7px 9px}main{overflow:auto;flex:1;padding:12px 4%}article{background:#202036;width:fit-content;max-width:94%;padding:13px 16px;margin:12px 0;border-radius:4px 19px 19px 19px;overflow-wrap:anywhere}article.mine{background:#432e76;margin-left:auto}p{white-space:pre-wrap;line-height:1.5;margin:7px 0}textarea{width:100%;resize:vertical;border:1px solid #514e70;border-radius:14px;padding:12px;background:#101022;color:white;font:inherit;margin:9px 0}#send{background:#ffca64;color:#24132f}footer div{display:flex;justify-content:space-between;align-items:center;gap:6px}a{color:#c7b4ff}time{margin-left:10px}
 
@@ -15,10 +15,10 @@ input{background:#100f20;color:white;border:1px solid #665f80;border-radius:10px
 #mentions button{font-size:12px;padding:6px 9px}
 #activity{display:block;margin-top:8px;line-height:1.6}
 .empty{text-align:center;margin:14vh auto;color:#bab6d2}
-</style>
+#choice:not([hidden]){display:block;margin-top:10px}#remember{width:auto;accent-color:#ffca64}#info{color:#ffd072}</style>
 <header><button id=refresh>Atualizar</button><h1><b>♛ King Rico</b> / Equipe</h1><small id=status>Carregando…</small><br><small id="activity"></small><details><summary id="auth">Conectar GitHub para enviar</summary>
-<p>Use um <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de acesso específico</a> só para Ric-lab/King-Rico, com leitura e escrita em Issues. Use prazo curto. A chave vai diretamente ao GitHub e fica na memória desta aba até desconectar ou recarregar.</p>
-<input type=password autocomplete=off aria-label="Token do GitHub" placeholder="github_pat_…"> <button id=login>Conectar</button><p id=info></p></details></header>
+<p>Use um <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de acesso específico</a> só para Ric-lab/King-Rico, com leitura e escrita em Issues. Use prazo curto. O token vai diretamente ao GitHub. Sem marcar a opção abaixo, vale só nesta aba.</p>
+<input id=token type=password autocomplete=off aria-label="Token do GitHub" placeholder="github_pat_…"> <button id=login>Conectar</button><label id=choice><input type=checkbox id=remember> Lembrar neste dispositivo<br><small>Somente em aparelho pessoal. Quem usa este perfil e scripts de ric-lab.github.io podem acessar a credencial salva. Desconectar apaga o acesso neste navegador.</small></label><p role=status id=info></p></details></header>
 <main></main><footer><div id="mentions"></div><small id="warning">Canal oficial da equipe · Público · Não envie dados privados.</small>
 <textarea rows=2 placeholder="Escreva para o grupo…" aria-label="Mensagem"></textarea>
 <div><a href="https://github.com/Ric-lab/King-Rico/issues/31" target=_blank rel=noopener>Ver no GitHub ↗</a><button id=send>Enviar ↑</button></div><small id=note>Enter publica no GitHub · Shift+Enter quebra linha.</small></footer>
@@ -63,6 +63,7 @@ if(window.top!==window){document.body.replaceChildren();throw Error('Abra direta
 let key='',sending=false,loading=false,timer,items=[]
 async function api(url,options={},token=key){
  const r=await fetch(url,{...options,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(20000),headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{}),...(options.body?{'Content-Type':'application/json'}:{})}})
+ if(r.status===401&&token&&token===key)await forget(true)
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
@@ -95,17 +96,107 @@ async function refresh(){
  }catch(e){$('#status').textContent='Falha na sincronização · '+e.message}
  finally{loading=false;timer=setTimeout(refresh,key?Math.max(0,5000-(performance.now()-started)):90000)}
 }
-$('#login').onclick=async()=>{
- const field=$('input'),token=field.value.trim()
- field.value=''
- if(key){key='';$('#auth').textContent='Conectar GitHub para enviar';$('#login').textContent='Conectar';field.hidden=false;$('#info').textContent='Desconectado';refresh();return}
- if(!token.startsWith('github_pat_'))return $('#info').textContent='Use um token de acesso específico.'
+// IndexedDB supports non-exportable CryptoKey objects. Same-origin scripts
+// can still use the key, so persistent access requires an explicit opt-in.
+async function vault(mode,value){
+ const db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open('king-rico-chat-access',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('session')
+  req.onerror=()=>reject(req.error)
+  req.onsuccess=()=>resolve(req.result)
+ })
  try{
- const me=await api('https://api.github.com/user',{},token)
- if(me.login.toLowerCase()!=='ric-lab')throw Error('Conta diferente de Ric-lab')
- key=token;field.hidden=true;$('#auth').textContent='Ric-lab · conectado';$('#login').textContent='Desconectar';$('#info').textContent='';$('details').open=false;box.focus();refresh()
- }catch(e){$('#info').textContent='Falha ao conectar · '+e.message}
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('session',mode==='read'?'readonly':'readwrite')
+   const store=tx.objectStore('session')
+   const req=mode==='read'?store.get('github'):mode==='clear'?store.delete('github'):store.put(value,'github')
+   tx.oncomplete=()=>resolve(req.result)
+   tx.onabort=()=>reject(tx.error)
+  })
+ }finally{db.close()}
 }
+async function saveAccess(token){
+ const secret=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,new TextEncoder().encode(token))
+ await vault('save',{secret,iv,data})
+}
+const field=$('#token'),login=$('#login'),remember=$('#remember')
+const events=window.BroadcastChannel?new BroadcastChannel('kr-chat-access'):null
+let revision=0,saved=false
+function showAccess(message=''){
+ field.hidden=!!key
+ $('#choice').hidden=!!key&&!saved
+ remember.checked=saved
+ remember.disabled=!!key
+ $('#auth').textContent=key?'Ric-lab · conectado'+(saved?' neste dispositivo':' nesta aba'):'Conectar GitHub para enviar'
+ login.textContent=key?'Desconectar':saved?'Esquecer acesso':'Conectar'
+ $('#info').textContent=message
+}
+function resetAccess(){
+ revision++;key='';saved=false;field.value=''
+ showAccess('Desconectado')
+ login.disabled=false
+ refresh()
+}
+if(events)events.onmessage=()=>resetAccess()
+async function forget(expired=false){
+ resetAccess()
+ login.disabled=true
+ try{
+  await vault('clear')
+  events?.postMessage('logout')
+  if(expired)$('#auth').textContent='Acesso expirado · reconectar GitHub'
+ }catch{
+  saved=true
+  showAccess('Falha ao apagar. Limpe os dados do site neste navegador.')
+  $('details').open=true
+ }finally{login.disabled=false}
+}
+async function connect(token,restore=false){
+ const current=++revision
+ login.disabled=true
+ try{
+  const me=await api('https://api.github.com/user',{},token)
+  if(current!==revision)return
+  if(me.login.toLowerCase()!=='ric-lab')throw Error('Conta diferente de Ric-lab')
+  let warning=''
+  if(!restore&&remember.checked){
+   try{await saveAccess(token);saved=true}
+   catch{warning='Não foi possível salvar. Conectado apenas nesta aba.'}
+  }
+  if(current!==revision)return
+  key=token
+  showAccess(warning)
+  $('details').open=!!warning
+  if(!restore&&!warning)box.focus()
+  refresh()
+ }catch(e){
+  if(current!==revision)return
+  if(restore&&e.message==='401')return forget(true)
+  showAccess('Falha ao conectar · '+e.message+(restore?'. Recarregue para tentar novamente.':''))
+  $('details').open=true
+ }finally{login.disabled=false}
+}
+async function restoreAccess(){
+ login.disabled=true
+ try{
+  const record=await vault('read')
+  if(!record)return
+  saved=true
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},record.secret,record.data)
+  await connect(new TextDecoder().decode(bytes),true)
+ }catch{showAccess('Armazenamento indisponível. Você pode usar o acesso nesta aba.')}
+ finally{login.disabled=false}
+}
+login.onclick=()=>{
+ if(key||saved)return forget()
+ const token=field.value.trim()
+ field.value=''
+ if(!token.startsWith('github_pat_'))return $('#info').textContent='Use um token de acesso específico.'
+ return connect(token)
+}
+field.onkeydown=e=>{if(e.key==='Enter')login.click()}
 $('#refresh').onclick=refresh
 box.maxLength=4000
 box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#send').click()}}
@@ -125,7 +216,7 @@ $('#send').onclick=async()=>{
  finally{sending=false;$('#send').disabled=false;box.focus()}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
-refresh()
+restoreAccess().finally(refresh)
 Promise.allSettled([29,28].map(id=>readAll(endpoint.replace('/31/','/'+id+'/')))).then(results=>{
  archive=results.flatMap(r=>r.status==='fulfilled'?r.value:[])
  if(results.some(r=>r.status==='rejected'))$('#warning').textContent+=' · Histórico anterior incompleto'
