@@ -46,7 +46,7 @@ namespace KingRico.Factory {
             dropButton=drop.gameObject.AddComponent<HoldButton>();
 
             valor=Upgrade("Valor","VALOR",p,new Vector2(0,0),new Vector2(150,190),out valorPrice,out valorLevel,out valorTag);valorButton=valor.gameObject.AddComponent<HoldButton>();
-            rapid=Upgrade("Rapido","RÁPIDO",p,new Vector2(1,0),new Vector2(-150,190),out rapidPrice,out rapidLevel,out rapidTag);rapidButton=rapid.gameObject.AddComponent<HoldButton>();
+            rapid=Upgrade("Auto","AUTO",p,new Vector2(1,0),new Vector2(-150,190),out rapidPrice,out rapidLevel,out rapidTag);rapidButton=rapid.gameObject.AddComponent<HoldButton>();
 
             // Stage celebration banner across the middle of the screen.
             var b=Panel("Banner",p,new Vector2(.5f,.62f),Vector2.zero,new Vector2(760,190),Hex("ffc21a"));
