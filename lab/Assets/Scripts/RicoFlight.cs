@@ -15,13 +15,16 @@ using static RicoLayout;
 public sealed class RicoFlight : RicoPart {
     [SerializeField] GameObject scene;
     [SerializeField] CanvasGroup fade,sky,high,space,clouds,near,score;
-    [SerializeField] Image skyBack,highBack,highTint,spaceBack;
-    [SerializeField] Image[] lawn,stars;
+    [SerializeField] RawImage skyBack,highBack,spaceBack;
+    [SerializeField] Image highTint;
+    [SerializeField] RawImage[] lawn;
+    [SerializeField] RectTransform[] stars;
     [SerializeField] RawImage[] cloudBank,nearBank;
     [SerializeField] RectTransform plane,rotor,ghost,pilotBox,jumper;
+    [SerializeField] Material rotorBlur,ghostBlur;
     [SerializeField] Image pilot,pilotOld,jump,jumpOld;
-    [SerializeField] Image tier,tierGlow;
-    [SerializeField] Sprite[] tiers,tierGlows;
+    [SerializeField] TMP_Text tierFace,tierShadow,tierDrop;
+    [SerializeField] RawImage tierGlow,tierHalo;
     [SerializeField] RectTransform amount;
     [SerializeField] RawImage amountGlow;
     [SerializeField] TMP_Text amountFace,amountShadow,amountDrop;
@@ -57,10 +60,24 @@ public sealed class RicoFlight : RicoPart {
     }
     Actor dancer,pilotActor;
 
+    // cloud/prize-tier.cjs labels, by tier.
+    static readonly string[] Labels={"GRANDE PRÊMIO","MEGA PRÊMIO","SUPER PRÊMIO"};
+    Halo amountHalo,labelGlow,labelHalo;
+    float blurFor;
+
     public override void Bind(RicoGame owner){
         base.Bind(owner);
         dancer=new Actor(jump,jumpOld);pilotActor=new Actor(pilot,pilotOld);
+        // The rotors' blur follows the plane's size (CSS px of its box): each set gets its own material.
+        rotorBlur=Own(rotor,rotorBlur);ghostBlur=Own(ghost,ghostBlur);
+        amountHalo=new Halo(amountGlow,256,128,"Flight Glow");
+        labelGlow=new Halo(tierGlow,256,64,"Tier Glow");labelHalo=new Halo(tierHalo,256,64,"Tier Halo");
         RicoUI.Show(scene,false);
+    }
+    static Material Own(RectTransform parts,Material shared){
+        var m=new Material(shared);
+        foreach(var raw in parts.GetComponentsInChildren<RawImage>(true))raw.material=m;
+        return m;
     }
 
     public bool Active=>at>=0;
@@ -84,9 +101,8 @@ public sealed class RicoFlight : RicoPart {
         source=new Rect(91.97f,44.76f,203.48f,204.34f);
         dancer.Reset(departure);pilotActor.Reset(master);
         RicoUI.Show(pilot.gameObject,false);RicoUI.Show(jumper.gameObject,true);
-        tier.sprite=tiers[tierIndex];tierGlow.sprite=tierGlows[tierIndex];
         finalText="+"+Money((int)amount,true);
-        amountFace.text=amountShadow.text=amountDrop.text="";glowFor=null;
+        amountFace.text=amountShadow.text=amountDrop.text="";
         RicoUI.Show(scene,true);
         game.King.Hidden=true;
     }
@@ -176,6 +192,8 @@ public sealed class RicoFlight : RicoPart {
         if(t<Board){sky.alpha=0;score.alpha=0;fade.alpha=1;}
         // The plane: translate(x - .515 S, y - .42 S) rotate scale around 51.5% 42%.
         plane.sizeDelta=new Vector2(size,size);
+        // filter: blur(1.4px) and blur(1px) in the box's CSS px, over the image's width (uv).
+        if(size!=blurFor){blurFor=size;rotorBlur.SetFloat("_Sigma",1.4f/size);ghostBlur.SetFloat("_Sigma",1f/size);}
         var o=RicoUI.Origin(plane.parent);
         plane.anchoredPosition=new Vector2(left+x-o.x,-(top+y-o.y));
         plane.localRotation=Quaternion.Euler(0,0,-angle);plane.localScale=new Vector3(scale,scale,1);
@@ -197,7 +215,7 @@ public sealed class RicoFlight : RicoPart {
         high.alpha=hi;space.alpha=sp;clouds.alpha=near.alpha=1-sp;
         float cloudY=p*H*3.4f,starY=p*H*.45f,nearY=p*H*5.2f,groundX=-(t-Board)*.32f,groundY=(1-Mathf.Pow(1-p,2.2f))*H*1.2f;
         // .park-flight-ground: -6% to 106% wide, the bottom 64%, the lawn repeating across at its own width.
-        float gh=.64f*H,gw=gh*lawn[0].sprite.rect.width/lawn[0].sprite.rect.height,gx=-.06f*W,gy=H-gh+groundY;
+        float gh=.64f*H,gw=gh*lawn[0].texture.width/lawn[0].texture.height,gx=-.06f*W,gy=H-gh+groundY;
         float off=groundX%gw;if(off>0)off-=gw;
         for(int i=0;i<lawn.Length;i++){
             float lx=gx+off+i*gw;bool on=lx<1.06f*W;
@@ -231,14 +249,24 @@ public sealed class RicoFlight : RicoPart {
     void Score(float t,long value,float left,float top,float p){
         float u=Bezier(.25f,.1f,.25f,1,Mathf.Clamp01((t-Board)/600));
         score.alpha=u;
-        float labelSize=Mathf.Clamp(.08f*W,27,38),k=labelSize/31.2f,line=1.602f*labelSize;
+        float labelSize=Mathf.Clamp(.08f*W,27,38),line=1.602f*labelSize;
         float y0=top+.55f*H+22*(1-u),cx=195;
-        var spot=Spot(tierIndex);
-        RicoUI.Place(tier,cx+(spot.x+spot.width/2)*k,y0+(spot.y+spot.height/2)*k,spot.width*k,spot.height*k);
-        var g=GlowSpot(tierIndex);
+        // The tier: #fff8cc under a 1.4 px #7d480a stroke (half outside), letter-spacing 1px, text-shadows
+        // 0 3px 0 #7a4208, 0 6px 0 rgba(48,20,4,.48) and 0 0 18px rgba(255,220,96,.72); in the result phase
+        // the whole span glows (filter: drop-shadow(0 0 9px #ffe38b99)).
+        string label=Labels[tierIndex];float ly=y0+line/2;
+        Line(tierFace,label,labelSize,1,cx,ly,0,Hex("fff8cc"),Hex("7d480a"),.7f);
+        Line(tierShadow,label,labelSize,1,cx,ly,3,Hex("7a4208"),Hex("7a4208"),.7f);
+        var deep=new Color(48/255f,20/255f,4/255f,.48f);Line(tierDrop,label,labelSize,1,cx,ly,6,deep,deep,.7f);
+        float lc=ly+.0265f*labelSize;
+        labelGlow.Draw(label+labelSize,blur,9,(tierFace,0f));
+        labelGlow.Place(cx,lc,new Color(1,220/255f,96/255f,.72f));
         bool result=t>=resultAt&&t<=resultAt+Result;
-        RicoUI.Show(tierGlow,result);
-        if(result)RicoUI.Place(tierGlow,cx+(g.x+g.width/2)*k,y0+(g.y+g.height/2)*k,g.width*k,g.height*k);
+        RicoUI.Show(tierHalo,result);
+        if(result){
+            labelHalo.Draw(label+labelSize,blur,4.5f,(tierFace,0f),(tierShadow,3f),(tierDrop,6f));
+            labelHalo.Place(cx,lc,new Color(1,227/255f,139/255f,.6f));
+        }
         fontSize=Mathf.Clamp(Mathf.Min(96,W*.88f/(finalText.Length*.55f)),32,96);
         float cy=y0+line+24+.65f*fontSize;
         RicoUI.Place(amount,cx,cy,100,100);
@@ -250,51 +278,55 @@ public sealed class RicoFlight : RicoPart {
         string text="+"+Money((int)value,true);
         // text-shadow 0 4px 0 #8a4c0c, 0 8px 0 rgba(42,18,4,.46), 0 0 26px rgba(255,214,72,.82) under a 2 px
         // stroke (#7a4408, half outside) and the #fff7b2 fill, letter-spacing -1px.
-        Line(amountFace,text,cx,cy,0,Hex("fff7b2"),Hex("7a4408"));
-        Line(amountShadow,text,cx,cy,4,Hex("8a4c0c"),Hex("8a4c0c"));
-        var drop=new Color(42/255f,18/255f,4/255f,.46f);Line(amountDrop,text,cx,cy,8,drop,drop);
-        Glow(text,cx,cy+.0265f*fontSize,13,new Color(1,214/255f,72/255f,.82f));
+        Line(amountFace,text,fontSize,-1,cx,cy,0,Hex("fff7b2"),Hex("7a4408"),1);
+        Line(amountShadow,text,fontSize,-1,cx,cy,4,Hex("8a4c0c"),Hex("8a4c0c"),1);
+        var drop=new Color(42/255f,18/255f,4/255f,.46f);Line(amountDrop,text,fontSize,-1,cx,cy,8,drop,drop,1);
+        // The glow (26 px text-shadow: sigma 13) sits in the amount, which pulses around its center.
+        amountHalo.Draw(text+fontSize,blur,13,(amountFace,0f));
+        amountHalo.Place(cx,cy+.0265f*fontSize,new Color(1,214/255f,72/255f,.82f));
     }
     float now()=>last;
-    void Line(TMP_Text t,string text,float cx,float cy,float dy,Color fill,Color stroke){
-        t.fontSize=fontSize;t.characterSpacing=-100/fontSize;
+    // A line of text centered on (cx, cy) (the CSS line box center), dy px lower, at size px with the
+    // letter-spacing in px and the stroke's outer half in px.
+    void Line(TMP_Text t,string text,float size,float spacing,float cx,float cy,float dy,Color fill,Color stroke,float strokePx){
+        t.fontSize=size;t.characterSpacing=spacing*100/size;
         if(t.text!=text)t.text=text;
         t.color=fill;
-        RicoUI.Place(t.rectTransform,cx,cy+.0265f*fontSize+dy,600,fontSize*2);
-        RicoText.Stroke(t,1,stroke);
+        RicoUI.Place(t.rectTransform,cx,cy+.0265f*size+dy,600,size*2);
+        RicoText.Stroke(t,strokePx,stroke);
     }
 
-    // The tier sprites' boxes around the top center of the span at 31.2 px (Art/bake.txt, set by the builder).
-    [SerializeField] Rect[] tierSpots,glowSpots;
-    Rect Spot(int i)=>tierSpots[i];
-    Rect GlowSpot(int i)=>glowSpots[i];
-
-    // The amount's glow: its stroked text drawn into a texture (half a texel per design px), blurred by
-    // sigma 13 px (a 26 px text-shadow) and shown tinted under the shadows. Redrawn when the text changes.
-    RenderTexture glowA,glowB;CommandBuffer draw;string glowFor;float glowSize;
-    const int GlowW=256,GlowH=128;const float GlowK=.5f;
-    void Glow(string text,float cx,float cy,float sigma,Color color){
-        if(glowA==null){
-            glowA=new RenderTexture(GlowW,GlowH,0,RenderTextureFormat.ARGB32){name="Flight Glow"};
-            glowB=new RenderTexture(GlowW,GlowH,0,RenderTextureFormat.ARGB32){name="Flight Glow Blur"};
-            draw=new CommandBuffer{name="Flight Glow"};
-            amountGlow.texture=glowA;
-        }
-        float w=GlowW/GlowK,h=GlowH/GlowK;
-        if(text!=glowFor||fontSize!=glowSize){
-            glowFor=text;glowSize=fontSize;
-            amountFace.ForceMeshUpdate();
+    // A text-shadow or drop-shadow glow: the stroked text meshes (each dy px lower) drawn into a texture
+    // at half a texel per design px, blurred by sigma px (Hidden/RicoTextGlow, across then down) and shown
+    // tinted under the text. Redrawn only when its key (text and size) changes.
+    sealed class Halo {
+        const float K=.5f;
+        readonly RawImage image;readonly int w,h;readonly string name;
+        RenderTexture a,b;CommandBuffer draw;string key;
+        public Halo(RawImage image,int w,int h,string name){this.image=image;this.w=w;this.h=h;this.name=name;}
+        public void Draw(string key,Material blur,float sigma,params (TMP_Text text,float dy)[] parts){
+            if(a==null){
+                a=new RenderTexture(w,h,0,RenderTextureFormat.ARGB32){name=name};
+                b=new RenderTexture(w,h,0,RenderTextureFormat.ARGB32){name=name+" Blur"};
+                draw=new CommandBuffer{name=name};image.texture=a;
+            }
+            if(key==this.key)return;
+            this.key=key;
+            float W=w/K,H=h/K;
             draw.Clear();
-            draw.SetRenderTarget(glowA);draw.ClearRenderTarget(false,true,Color.clear);
-            draw.SetGlobalVector("_ScreenParams",new Vector4(GlowW,GlowH,1+1f/GlowW,1+1f/GlowH));
-            draw.SetViewProjectionMatrices(Matrix4x4.identity,Matrix4x4.Ortho(-w/2,w/2,-h/2,h/2,-100,100));
-            draw.DrawMesh(amountFace.mesh,Matrix4x4.identity,amountFace.fontMaterial,0,0);
+            draw.SetRenderTarget(a);draw.ClearRenderTarget(false,true,Color.clear);
+            draw.SetGlobalVector("_ScreenParams",new Vector4(w,h,1+1f/w,1+1f/h));
+            draw.SetViewProjectionMatrices(Matrix4x4.identity,Matrix4x4.Ortho(-W/2,W/2,-H/2,H/2,-100,100));
+            foreach(var part in parts){
+                part.text.ForceMeshUpdate();
+                draw.DrawMesh(part.text.mesh,Matrix4x4.Translate(new Vector3(0,-part.dy,0)),part.text.fontMaterial,0,0);
+            }
             Graphics.ExecuteCommandBuffer(draw);
-            blur.SetFloat("_Sigma",sigma*GlowK);
-            Graphics.Blit(glowA,glowB,blur,0);Graphics.Blit(glowB,glowA,blur,1);
+            blur.SetFloat("_Sigma",sigma*K);
+            Graphics.Blit(a,b,blur,0);Graphics.Blit(b,a,blur,1);
         }
-        RicoUI.Place(amountGlow,cx,cy,w,h);
-        amountGlow.color=color;
+        public void Place(float cx,float cy,Color color){RicoUI.Place(image,cx,cy,w/K,h/K);image.color=color;}
+        public void Release(){if(a){a.Release();b.Release();}draw?.Release();}
     }
-    void OnDestroy(){if(glowA){glowA.Release();glowB.Release();}draw?.Release();}
+    void OnDestroy(){amountHalo?.Release();labelGlow?.Release();labelHalo?.Release();}
 }
