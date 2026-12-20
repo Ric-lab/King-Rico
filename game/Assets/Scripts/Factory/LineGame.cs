@@ -79,7 +79,7 @@ namespace KingRico.Factory {
                 {"KR_Grass","429d80"},{"KR_GrassAlt","40987d"},{"KR_Hill","60a598"},
                 {"KR_Leaf","328977"},{"KR_LeafAlt","5dad87"}
             };
-            foreach(var r in root.GetComponentsInChildren<MeshRenderer>(true)){
+            foreach(var r in host.factory.GetComponentsInChildren<MeshRenderer>()){
                 var ms=r.sharedMaterials;
                 for(int i=0;i<ms.Length;i++){
                     if(ms[i]==null||!landscape.TryGetValue(Clean(ms[i].name),out var tint))continue;
@@ -287,7 +287,20 @@ namespace KingRico.Factory {
         }
 
         float emberTime;
+        readonly Transform[] eddies=new Transform[5];
         void Lava(float p,float dt){
+            // Pools of heat fold back into the surface. Reuse the five glows.
+            for(int i=0;i<eddies.Length;i++){
+                var t=eddies[i];
+                if(t==null)t=eddies[i]=Quad("Molten",sparkMat).transform;
+                float angle=Time.time*.86f+i*2.4f;
+                float swell=.5f+.5f*Mathf.Sin(Time.time*4+i*1.7f);
+                float radius=.09f+.08f*i;
+                t.position=lavaIn+Vector3.up*(.045f+lavaSurf.position.y-lavaRest.y)
+                    +radius*(xAxis*Mathf.Cos(angle)+yAxis*Mathf.Sin(angle));
+                t.rotation=Quaternion.LookRotation(Vector3.down);
+                t.localScale=Vector3.one*(.14f+.42f*swell);
+            }
             emberTime-=dt;
             if(emberTime<=0){
                 emberTime=Random.Range(.09f,.22f);

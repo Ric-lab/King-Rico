@@ -21,6 +21,7 @@ public static class FactoryBuild {
 
     public static void Run(){
         try{
+            CheckLine();
             LookTest.Pipeline();
             Settings();
             if(AssetDatabase.IsValidFolder(Dir+"/Meshes"))AssetDatabase.DeleteAsset(Dir+"/Meshes");
@@ -37,6 +38,31 @@ public static class FactoryBuild {
             Debug.Log("KR_BUILD "+report.summary.result+" size="+report.summary.totalSize+" errors="+report.summary.totalErrors);
             EditorApplication.Exit(report.summary.result==UnityEditor.Build.Reporting.BuildResult.Succeeded?0:1);
         }catch(System.Exception e){Debug.LogError("KR_FAIL "+e);EditorApplication.Exit(1);}
+    }
+
+    // Exercise the actual save format, including reloads mid-claw and mid-press.
+    static void CheckLine(){
+        foreach(int taps in new[]{1,7,8,17,32,40,99}){
+            var sim=new LineSim();
+            for(int i=0;i<taps;i++)if(!sim.Tap())throw new System.Exception("Tap refused");
+            if(!sim.crushing)throw new System.Exception("First tap delayed");
+            for(int i=0;i<200&&!sim.Idle;i++){
+                sim.Advance(LineSim.Cycle);
+                if(i%5==2){
+                    string json=JsonUtility.ToJson(sim.Save());
+                    sim=new LineSim();
+                    sim.Load(JsonUtility.FromJson<LineSim.Saved>(json));
+                }
+            }
+            int total=0;
+            foreach(var count in sim.stock)total+=count;
+            if(!sim.Idle||sim.tray!=taps%2||sim.rack!=taps/2%4||total!=taps/8)
+                throw new System.Exception("Line lost goods at "+taps);
+            if(taps>=32&&(!sim.Build()||sim.Build()||!sim.built))
+                throw new System.Exception("Wheel recipe failed");
+            if(taps<32&&sim.CanBuild)throw new System.Exception("Early wheel");
+        }
+        Debug.Log("KR_LINE save and production checks passed");
     }
 
     static void Settings(){
