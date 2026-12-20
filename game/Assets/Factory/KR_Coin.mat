@@ -29,17 +29,17 @@ Material:
     - _Ambient: 0.22
     - _Gloss: 70
     - _GradAmount: 0
-    - _Reflect: 0.65
+    - _Reflect: 0.6
     - _RimPower: 3
     - _Spec: 1.3
     - _UseVC: 0
     - _Wrap: 0.3
     m_Colors:
     - _AOColor: {r: 0.35999998, g: 0.23999995, b: 0.58, a: 1}
-    - _BaseColor: {r: 1, g: 0.63529414, b: 0.10980392, a: 1}
-    - _EmissionColor: {r: 0.1764706, g: 0.056862745, b: 0, a: 1}
+    - _BaseColor: {r: 1, g: 0.8, b: 0.2, a: 1}
+    - _EmissionColor: {r: 0.15882353, g: 0.07058824, b: 0, a: 1}
     - _GradBottom: {r: 0.82, g: 0.76, b: 0.92, a: 1}
-    - _RimColor: {r: 1, g: 0.9, b: 0.8, a: 0.5}
-    - _ShadeColor: {r: 0.8156863, g: 0.34509805, b: 0.101960786, a: 1}
+    - _RimColor: {r: 1, g: 0.9, b: 0.8, a: 0.45}
+    - _ShadeColor: {r: 0.83137256, g: 0.47843137, b: 0.10980392, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
