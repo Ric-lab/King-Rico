@@ -174,7 +174,8 @@ public static class FactoryBuild {
 
     // Parts that move at run time keep their own renderers; everything else in a module becomes one mesh per material.
     static readonly HashSet<string> Moving=new(){"BeltCleat","BeltRoller","Pusher","PusherStripe","DrumSkin","DrumStar","Cannon","CannonMouth","CannonRing",
-        "CrushRoller","ClawCarriage","ClawHead","ClawJawA","ClawJawB","LavaSurface","OvenDoor","OvenPress","PaintNozzle","PaintPlate"};
+        "CrushRoller","ClawCarriage","ClawHead","ClawJawA","ClawJawB","LavaSurface","OvenDoor","OvenPress","PaintNozzle","PaintPlate",
+        "WheelRim","Gondola","PlotSocket0","PlotSocket1","PlotSocket2","PlotSocket3"};
     static int merged;
     static void Merge(Transform module){
         var groups=new Dictionary<Material,List<CombineInstance>>();var doomed=new List<GameObject>();
