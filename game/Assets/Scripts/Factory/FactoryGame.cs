@@ -31,7 +31,7 @@ namespace KingRico.Factory {
 #endif
 
         // ---------- State and economy ----------
-        [System.Serializable] class State{public double money,stageEarned,total;public int stage=1,value=1,rapid;public int[] lv=new int[6];}
+        [System.Serializable] class State{public double money,stageEarned,total;public int stage=1,value=1,rapid;public int[] lv=new int[6];public long saved;}
         State s=new();
         const string SaveKey="kr.fabrica.v2",OldKey="kr.fabrica.v1";
         bool dirty,hudDirty=true;float saveTimer;
@@ -48,6 +48,12 @@ namespace KingRico.Factory {
         // The cannon only fires when touched until AUTO is bought (dono, 20/12: "ta clicando sozinho").
         float Rate=>s.rapid==0?0:.6f+.35f*(s.rapid-1);
         double CoinValue=>s.value*StageMul;
+        // Money one AUTO coin brings: the chest plus every machine it touches on the way.
+        double PerCoin{get{double k=1;for(int j=1;j<=stage.machines&&j<s.lv.Length;j++)k+=s.lv[j];return CoinValue*k;}}
+        // Away earnings (GPT, #31): 25% of the AUTO income, at most 2 hours away, only once AUTO is bought.
+        const double AwayShare=.25,AwayMaxSeconds=7200,AwayMinSeconds=60;
+        double awaySeconds,awayGain;
+        static long Now=>System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         static double Goal(int stage)=>System.Math.Round(120*System.Math.Pow(2.4,stage-1));
 
         // ---------- Stages, modules and the route ----------
@@ -80,6 +86,10 @@ namespace KingRico.Factory {
             var rm=System.Text.RegularExpressions.Regex.Match(url,@"ritmo=(\d+)");
             if(rm.Success)Time.timeScale=Mathf.Clamp(int.Parse(rm.Groups[1].Value),1,20);
             Load();
+            // ?fora=N pretends the player left N minutes ago (for tests).
+            var fm=System.Text.RegularExpressions.Regex.Match(url,@"fora=(\d+)");
+            if(fm.Success&&s.saved>0)s.saved-=long.Parse(fm.Groups[1].Value)*60;
+            awaySeconds=s.saved>0?System.Math.Min(System.Math.Max(0,Now-s.saved),AwayMaxSeconds):0;
 
             mpb=new MaterialPropertyBlock();
             coinMat=Make("KR_Coin",toy);starMat=Make("KR_CoinStar",toy);
@@ -261,6 +271,15 @@ namespace KingRico.Factory {
             if(montage>=last){
                 montage=-1;
                 if(!firstEnter){showers+=10;}
+                else if(s.rapid>0&&awaySeconds>=AwayMinSeconds){
+                    awayGain=System.Math.Round(AwayShare*Rate*PerCoin*awaySeconds);
+                    if(awayGain>0){
+                        s.money+=awayGain;s.stageEarned+=awayGain;s.total+=awayGain;dirty=hudDirty=true;Save();
+                        hud.banner.text="+$ "+Fmt(awayGain);bannerAge=0;chestPulse=1;
+                        Punch(hud.money,.2f);snd.Play(snd.cash,.6f);Vibrate("30,50,30");
+                    }
+                }
+                awaySeconds=0;
             }
         }
         void StageUp(){
@@ -541,6 +560,7 @@ namespace KingRico.Factory {
                 if(showers>0){showerAcc+=dt*8;while(showerAcc>=1&&showers>0){showerAcc-=1;showers--;Fire();}}
             }
             for(int i=live.Count-1;i>=0;i--)if(i<live.Count)Step(live[i],dt);
+            if(!stageUpPending&&!Busy&&s.stageEarned>=Goal(s.stage))stageUpPending=true;
             if(stageUpPending){stageUpPending=false;StageUp();}
             Montage(dt);
             if(camT<1){camT=Mathf.Min(1,camT+dt/1.2f);float e=camT*camT*(3-2*camT);cam.transform.position=Vector3.Lerp(camFrom,camTo,e);}
@@ -688,7 +708,7 @@ namespace KingRico.Factory {
             }
             if(s.value<1)s.value=1;if(s.stage<1)s.stage=1;if(s.lv==null||s.lv.Length<6)s.lv=new int[6];
         }
-        void Save(){dirty=false;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(s));PlayerPrefs.Save();}
+        void Save(){dirty=false;s.saved=Now;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(s));PlayerPrefs.Save();}
         void OnApplicationPause(bool p){if(p)Save();}
         void OnApplicationQuit(){Save();}
     }
