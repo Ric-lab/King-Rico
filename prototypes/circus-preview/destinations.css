@@ -152,3 +152,6 @@
 .forge-stages button:first-child::after{transform:translateX(2px) rotate(-135deg)}
 .forge-stages button:active{transform:translateY(2px)}
 .in-factory .forge-stages .forge-level b{overflow:hidden;text-overflow:ellipsis}
+.forge-line{position:absolute;bottom:115px;left:10px;z-index:3;padding:0 12px;min-height:46px;color:white;background:linear-gradient(#8c58fb,#5921b5);border:2px solid #ffde77;border-radius:18px;box-shadow:inset 0 2px #d2b0ff,0 3px #381057,0 5px 9px #12052177;text-shadow:0 2px #34104c;font:800 15px/1 'Baloo 2',sans-serif}
+.forge-line:active{translate:0 2px}
+.in-factory .rico-content:has(iframe){padding:0}

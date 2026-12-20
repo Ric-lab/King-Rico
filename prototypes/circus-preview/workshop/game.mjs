@@ -1,4 +1,5 @@
 import {createWorkshop} from './scene.mjs'
+import {layouts} from './motion.mjs'
 import {createFactorySfx} from '../factory-sfx.mjs'
 const $=id=>document.getElementById(id)
 const colors=['#ff374d','#ffce19','#269aff','#26e477'],names=['Quadrado vermelho','Linha amarela','Canto azul','T verde']
@@ -15,14 +16,16 @@ function audio(){
  if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
  ac.resume()
 }
-$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Som ligado':'Som desligado';audio()}
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'Som':'Mudo';audio()}
 const key='kr-preview-marbles-1'
 let s={route:9,path:0,first:0,arm:0,q:0,clean:0,bar:0,oven:false,stock:[0,0,0,0],built:false,rows:[0,0,0],batch:[],turn:0,iron:0}
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{}
-const routes=['Esteira e empurrador','Portais','Salto duplo','Carrossel','Cascata','Rampa basculante','Turbina','Ímã','Resfriamento','Circuito']
+s.cargo??=[]
+$('mine').disabled=true
+const routes=[...layouts.map(l=>l[0]),'Circuito']
 $('route').innerHTML=routes.map((name,i)=>'<option value="'+i+'">Fase '+(i+1)+' · '+name+'</option>').join('')
 $('route').value=s.route
-$('route').onchange=()=>{s.route=Number($('route').value);update()}
+$('route').onchange=()=>{s.route=Number($('route').value);if(!s.feed&&!s.rows.some(Boolean)&&!s.arm)s.path=s.route%9;update()}
 for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{$('route').value=(s.route+d+routes.length)%routes.length;$('route').onchange()}
 function update(){
  try{localStorage.setItem(key,JSON.stringify(s))}catch{}
@@ -36,7 +39,7 @@ function update(){
  $('build').hidden=s.built
  $('wheel').classList.toggle('live',s.built)
  $('park').classList.toggle('gold',!missing.length||s.built)
- $('park').textContent=s.built?'Ver atração':'Roda-gigante '+(4-missing.length)+'/4'
+ $('park').textContent=s.built?'Ver atração':'Roda '+(4-missing.length)+'/4'
  $('need').textContent=s.built?'Atração liberada!':missing.length?'Falta uma de cada · '+missing.join(', '):'Construir com uma peça de cada cor?'
 }
 $('park').onclick=()=>$('ride').showModal()
@@ -48,7 +51,7 @@ $('build').onclick=()=>{
 let auto=!matchMedia('(prefers-reduced-motion: reduce)').matches
 function showAuto(){
  $('auto').setAttribute('aria-pressed',String(auto))
- $('auto').textContent=auto?'Auto ligado':'Auto parado'
+ $('auto').textContent=auto?'Auto ✓':'Auto'
 }
 $('auto').onclick=()=>{auto=!auto;audio();showAuto()}
 showAuto()
@@ -67,18 +70,20 @@ function tick(now){
  const busy=s.arm||s.clean>=2||s.q||s.rows.some(Boolean)||s.bar===4||s.oven||s.batch.length
  if(!busy&&lastDraw&&now-lastDraw<150)return
  lastDraw=now
- if(start===null&&busy){start=now;s.path=s.route===9?[0,2,1,4,3,5,6,7,8][Math.floor(s.turn/8)%9]:s.route;s.feed=!!s.q&&s.clean+Number(!!s.rows[0])+Number(!!s.rows[1])<12}
- const t=start===null?0:Math.min(1,(now-start)/600)
- if(t>.48&&prev<=.48){
-  if(s.feed)sfx.rock(1)
-  if(s.rows[1])sfx.steel(1)
-  if(s.rows[2])sfx.quench()
- }
+ if(start===null&&busy){start=now;s.path=s.route===9?[0,2,1,4,3,5,6,7,8][Math.floor(s.turn/32)%9]:s.route;s.feed=!!s.q&&s.clean+Number(!!s.rows[0])+Number(!!s.rows[1])<12}
+ const t=start===null?0:Math.min(1,(now-start)/810)
+ const crosses=time=>prev<time&&t>=time
+ if(s.feed&&crosses(.86))sfx.rock(1)
+ if(s.rows[0]&&crosses(.91))sfx.machine(1)
+ if(s.rows[1]&&crosses(.76))sfx.machine([1,3,2,5,4,1,2,3,6][s.path])
+ if(s.rows[2]&&crosses(.32))sfx.quench()
+ if(s.oven&&crosses(.54))sfx.steel(1)
  draw(t,s,s.feed?4:0,0,6)
  prev=t
  if(t<1)return
+ if(s.cargo.length===4)s.cargo=[]
  if(s.batch.length){
-  const k=s.batch[0];s.stock[k]++;sfx.collect(1)
+  const k=s.batch[0];s.stock[k]++;s.cargo.push(k);sfx.collect(1)
   $('hint').textContent='+1 • '+names[k]
   document.querySelectorAll('#inventory span')[k].animate([{transform:'scale(1.3)',background:'#9962fa'},{}],450)
  }
@@ -98,7 +103,7 @@ function tick(now){
  else if(s.oven)$('hint').textContent='Forno • moldando 4 barras'
  else if(forge)$('hint').textContent='Fundição • 2 minérios limpos'
  else if(s.arm)$('hint').textContent=['','Garra • pegando 2 minérios','Garra • levando o par','Garra • soltando na lava','Garra • retornando'][s.arm]
- else if(s.clean)$('hint').textContent='Falta 1 minério limpo para fundir'
+ else if(s.clean===1)$('hint').textContent='Falta 1 minério limpo para fundir'
  else if(s.bar&&!s.rows.some(Boolean))$('hint').textContent=s.bar===4?'4 barras • forno pronto':'Faltam '+(4-s.bar)+' barras para o forno'
  else if(!s.batch.length&&!s.rows.some(Boolean)&&!s.q&&!s.bar&&!s.clean&&!s.oven)$('hint').textContent='Toque para extrair minério'
  s.turn++;start=null;prev=0;update()
@@ -108,5 +113,5 @@ createWorkshop($('machine'),new AbortController().signal).catch(async()=>{
  const {fallback}=await import('./flat.mjs')
  return fallback($('machine'))
 }).then(d=>{
- draw=d;$('hint').textContent='Garra • 2 limpos por viagem · 4 barras por peça';requestAnimationFrame(tick)
+ draw=d;$('mine').disabled=false;$('hint').textContent='Garra • 2 limpos por viagem · 4 barras por peça';requestAnimationFrame(tick)
 }).catch(()=>{$('hint').textContent='Abra no Chrome com WebGL ativado'})

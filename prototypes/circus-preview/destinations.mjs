@@ -40,42 +40,40 @@ export function installDestinations(stage,fc,cloud){
  dialog.classList.add('in-factory');
  let dispose;
  const classic=dialog.querySelector('[data-area=factory]');
- const balls=document.createElement('button');
- balls.textContent='Bolinhas';
- balls.dataset.area='marbles';
- function selectTab(tab){
-  classic.removeAttribute('aria-current');
-  balls.removeAttribute('aria-current');
-  tab.setAttribute('aria-current','page');
- }
- function showFactory(){
-  selectTab(classic);
-  content.replaceChildren();
-  dispose=openFactory(cloud,content,fc);
- }
- if(window.KingRicoPreviewVersion){
-  classic.after(balls);
-  balls.onclick=()=>{
-   if(balls.hasAttribute('aria-current'))return;
+ function attachLine(){
+  if(!window.KingRicoPreviewVersion)return;
+  const open=document.createElement('button');
+  open.type='button';
+  open.textContent='Linha de peças';
+  open.className='forge-line';
+  content.querySelector('.kr-forge').append(open);
+  open.onclick=()=>{
    dispose?.();dispose=null;
-   selectTab(balls);
    const frame=document.createElement('iframe');
-   frame.title='Factory de bolinhas';
+   frame.title='Linha de peças';
    frame.style.cssText='border:0;width:100%;min-width:0;height:100%';
-   frame.src='/ui/park/marbles.html?v='+window.KingRicoPreviewVersion;
+   frame.src='/ui/park/workshop.html?v='+window.KingRicoPreviewVersion;
    content.replaceChildren(frame);
+   classic.textContent='‹ Factory';
+   classic.onclick=()=>{
+    classic.onclick=null;
+    classic.textContent='Factory';
+    content.replaceChildren();
+    dispose=openFactory(cloud,content,fc);
+    attachLine();
+   };
   };
-  classic.onclick=()=>{if(balls.hasAttribute('aria-current'))showFactory();};
  }
  entry.onclick=async()=>{
   if(fc.cloudBusy()||fc.state.auto||fc.state.menu||fc.state.pays||fc.state.balPending||
     fc._parkCollecting||cloud.dailyRewardActive||cloud.park?.wheel||fc._royalPlaying)return;
-  selectTab(classic);
+  classic.onclick=null;classic.textContent="Factory";
   dialog.showModal();
   try{
    const session=cloud.startFactory?await cloud.startFactory():cloud;
    if(!dialog.open)return;
    const close=openFactory(session,content,fc);
+   attachLine();
    const flush=()=>{if(document.hidden)session.flush?.();};
    document.addEventListener('visibilitychange',flush);
    dispose=()=>{document.removeEventListener('visibilitychange',flush);close();session.flush?.();};

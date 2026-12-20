@@ -1,6 +1,8 @@
-## King Rico Web · Bolinhas na prévia
+## King Rico Web · Linha de peças na Factory
 
-Park → Bolinhas abre a oficina de teste em marbles.html pelo build de prévia. A aba Factory mantém o fluxo clássico. Estoque separado na chave kr-preview-marbles-1. O circuito alterna o trajeto a cada oito ciclos. Auto inicia ligado exceto com movimento reduzido. A garra leva pares, a fundição entrega uma barra por par, o forno consome quatro barras e a pintura sorteia a peça. Roda de teste custa uma de cada cor. Sem migração de saldos.
+Prévia apenas. Entrar por Park → Factory → Linha de peças. Retorno pelo botão Factory. Removida a aba Bolinhas. O estoque local conserva a chave anterior. As 36 fases clássicas, a economia oficial e o Unity seguem independentes.
+
+A pasta prototypes/circus-preview/workshop separa o ciclo (game.mjs), trajetórias e pontos de entrega (motion.mjs), cena 3D (scene.mjs) e alternativa Canvas (flat.mjs). Movimento guiado com gravidade nos voos. A garra tira dois minérios, quatro barras viram uma peça. O circuito troca o percurso a cada 32 ciclos. Conferir com node --test tests/workshop-motion.test.mjs tests/preview-balance.test.mjs. Pendente validação de fluidez em celular físico.
 
 ## King Rico Web · Fundição na prévia
 

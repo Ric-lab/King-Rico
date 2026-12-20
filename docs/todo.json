@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "t-factory-bolinhas",
-      "title": "Factory • Bolinhas e garra",
+      "title": "Factory • Linha de peças e garra",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Park → Bolinhas. Testar Auto, fila manual, peças e roda-gigante."
+      "notes": "Park → Factory → Linha de peças. Testar nove percursos, garra, forno, coleta e retorno à Factory."
     },
     {
       "id": "t-factory-fundicao",

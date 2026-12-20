@@ -1,0 +1,42 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>King Rico • Oficina do Parque</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1a3d;color:white;font:750 16px system-ui;text-align:center;display:grid;place-items:center}
+main{width:min(100vw,530px);height:100dvh;min-height:474px;display:flex;flex-direction:column;gap:7px;padding:6px 10px 10px}
+section,nav,footer,#inventory,#inventory span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+select,button{font:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+button{border-radius:16px;min-height:44px;min-width:44px;padding:0 10px;background:linear-gradient(#955bff,#5625ac);box-shadow:inset 0 2px 0 #ffffff55,0 3px #270c57,0 4px 7px #040a1b70;border:1px solid #b386ff;text-shadow:0 1px 1px #231440}
+button:active{transform:translateY(2px)}
+section button{font-size:24px;border-radius:50%;color:#ffdf83}
+select{background:#172c57;border:1px solid #5475a9;flex:1;min-width:0;height:42px;border-radius:20px;text-align:center;font-size:15px}
+nav{padding:4px 0;border-radius:17px;background:linear-gradient(#213c6a,#11274e);box-shadow:inset 0 1px #89beff40,0 3px 8px #070e22}
+nav div{flex:1;color:#c5dcff;font-size:12px}
+nav div+div{border-left:1px solid #728ec84d}
+b{display:block;color:#ffdf84;font-size:19px;line-height:1.2}
+#machine{position:relative;flex:1;cursor:pointer;touch-action:manipulation;margin:0 -10px;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 95%,transparent)}
+#hint{font-size:13px;color:#d4e9ff;height:19px;line-height:19px}
+#inventory{border-radius:16px;background:#071331;box-shadow:inset 0 2px 5px #0007,0 1px #5374af80;padding:3px 9px}
+#inventory span{flex:1;justify-content:center;font-size:17px}
+svg{width:33px;filter:drop-shadow(0 3px 1px #13082e)}
+footer button{font-size:14px;min-height:52px;flex:1;padding:0 4px}
+#sound,#auto{font-size:12px;flex:0 0 15%;background:linear-gradient(#3761a6,#183875);border-color:#6089ce}
+#auto[aria-pressed=true]{background:linear-gradient(#0fb599,#057565);border-color:#5cffdc}
+#mine,.gold{background:linear-gradient(#fff798,#ffc339 50%,#ff8900);color:#551935;border:2px solid #fff1a0;box-shadow:0 4px #a84622;text-shadow:0 1px #fff2ad}
+dialog{background:linear-gradient(#582393,#25104e);color:white;border:3px solid #ffdc6a;border-radius:23px;width:min(90vw,360px)}
+dialog::backdrop{background:#0a0222b0}
+#wheel{width:180px;display:block;margin:auto}
+#wheel.live{animation:spin 15s infinite linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog p{font-size:14px}
+#build:disabled{opacity:.5}
+@media(max-height:610px){main{gap:3px;padding:3px 8px 7px}footer button{min-height:44px}#inventory svg{width:26px}b{font-size:16px}}
+@media(max-width:355px){footer button{font-size:12px}select{font-size:13px}}
+</style>
+<main>
+<section><button id="prev" aria-label="Anterior">‹</button><select aria-label="Percurso" id="route"></select><button id="next" aria-label="Próximo">›</button></section>
+<nav><div>Bruto<b id=ore>0</b></div><div>Estoque<b id=clean>0/12</b></div><div>Barras<b id=bars>0/4</b></div><div>Peças<b id=total>0</b></div></nav>
+<div id=machine></div><div id=hint role=status>Carregando a fábrica…</div><div id=inventory></div>
+<footer><button id=sound>Som</button><button id=mine>Extrair</button><button id=park>Roda-gigante</button><button id=auto>Auto</button></footer></main>
+<dialog id=ride><h2>Roda-gigante</h2><svg id=wheel viewBox="-90 -90 180 180"><circle r="70" fill="#180932" stroke="#ffbe26" stroke-width="8"/></svg><p id=need></p><button id=back>Voltar</button> <button id=build class=gold>Construir</button></dialog>
+<script type=module src="./workshop.js"></script></html>
