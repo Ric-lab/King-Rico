@@ -43,7 +43,8 @@ namespace KingRico.Factory {
             Machine.Valor=>Price(50,1.75,s.value-1),_=>Price(75,1.7,s.rapid)};
         int LevelOf(Machine m)=>m switch{Machine.A=>s.a,Machine.B=>s.b,Machine.D=>s.d,Machine.E=>s.e?1:0,Machine.Valor=>s.value,_=>s.rapid};
         bool Maxed(Machine m)=>(m==Machine.E&&s.e)||(m==Machine.Rapid&&s.rapid>=RapidMax);
-        float Rate=>.6f+.35f*s.rapid;
+        // The cannon only fires when touched until AUTO is bought (dono, 20/12: "ta clicando sozinho").
+        float Rate=>s.rapid==0?0:.6f+.35f*(s.rapid-1);
         double CoinValue=>s.value*(s.e?2:1);
         static double Goal(int stage)=>System.Math.Round(120*System.Math.Pow(2.4,stage-1));
 
@@ -452,12 +453,12 @@ namespace KingRico.Factory {
             hud.fill.sizeDelta=new Vector2(Mathf.Lerp(42,FactoryHud.BarWidth,f),42);
             hud.barText.text=Fmt(s.stageEarned)+" / "+Fmt(goal);
             hud.moneyText.text=Fmt(s.money);
-            hud.rateText.text=Dec(Rate)+" moedas/s";
+            hud.rateText.text=s.rapid==0?"toque para soltar":"auto "+Dec(Rate)+" moedas/s";
             Upgrade(Machine.Valor,hud.valorPrice,hud.valorLevel,hud.valorTag);
             Upgrade(Machine.Rapid,hud.rapidPrice,hud.rapidLevel,hud.rapidTag);
         }
         void Upgrade(Machine m,TextMeshProUGUI price,TextMeshProUGUI level,UnityEngine.UI.Image tag){
-            level.text=(m==Machine.Valor?s.value:s.rapid+1).ToString();
+            level.text=(m==Machine.Valor?s.value:s.rapid).ToString();
             if(Maxed(m)){price.text="MÁX";tag.color=Hex("ffc21a");return;}
             double p=PriceOf(m);price.text="$ "+Fmt(p);
             tag.color=s.money>=p?Hex("3fd250"):Hex("8a9a90");
