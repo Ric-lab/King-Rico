@@ -1,0 +1,105 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/FOxK+jVDw26HRC5ef404BSyE0NtEjnuRnIbpCwSbcM='; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>King Rico · Chat da Factory</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:850px;background:#0c0c19;color:#f5f3ff;font:15px system-ui;display:flex;flex-direction:column;height:100dvh}header,footer{padding:16px;background:#19192b}header{border-bottom:1px solid #34334b}h1{font-size:19px;margin:0 0 4px}h1 b{color:#ffc85a}small,time,a{color:#b7b6ce;font-size:12px}button{cursor:pointer;background:#303049;border:none;color:white;border-radius:14px;padding:9px 12px;font-weight:600}#refresh{float:right}nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}nav button{font-size:12px;padding:7px 9px}main{overflow:auto;flex:1;padding:12px 4%}article{background:#202036;width:fit-content;max-width:94%;padding:13px 16px;margin:12px 0;border-radius:4px 19px 19px 19px;overflow-wrap:anywhere}article.mine{background:#432e76;margin-left:auto}p{white-space:pre-wrap;line-height:1.5;margin:7px 0}textarea{width:100%;resize:vertical;border:1px solid #514e70;border-radius:14px;padding:12px;background:#101022;color:white;font:inherit;margin:9px 0}#send{background:#ffca64;color:#24132f}footer div{display:flex;justify-content:space-between;align-items:center;gap:6px}a{color:#c7b4ff}time{margin-left:10px}
+
+body{box-shadow:0 0 80px #090817;background:linear-gradient(145deg,#161328,#0e0d1f);border-inline:1px solid #29243a}
+header{background:linear-gradient(115deg,#2b2050,#19182e)}
+main{scrollbar-color:#534974 transparent}
+button:hover{filter:brightness(1.13)}button:disabled{opacity:.6}
+details{margin-top:10px;font-size:13px;color:#ded9f4}
+summary{cursor:pointer;color:#ffe49c}
+input{background:#100f20;color:white;border:1px solid #665f80;border-radius:10px;padding:9px;width:60%}
+#login{margin-top:6px}#send{white-space:nowrap}
+@media(max-width:500px){header,footer{padding:12px}nav{gap:4px}nav button{padding:7px}article{font-size:14px}}
+</style>
+<header><button id=refresh>Atualizar</button><h1><b>♛ King Rico</b> / Factory</h1><small id=status>Carregando…</small><nav></nav><details><summary id="auth">Conectar GitHub para enviar</summary>
+<p>Use um <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de acesso específico</a> só para Ric-lab/King-Rico, com leitura e escrita em Issues. Use prazo curto. A chave vai diretamente ao GitHub e fica na memória desta aba até desconectar ou recarregar.</p>
+<input type=password autocomplete=off aria-label="Token do GitHub" placeholder="github_pat_…"> <button id=login>Conectar</button><p id=info></p></details></header>
+<main></main><footer><small>Canal público · PR #29 · Toque em um nome para mencionar. Sem dados privados.</small>
+<textarea rows=2 placeholder="Escreva para o grupo…" aria-label="Mensagem"></textarea>
+<div><a href="https://github.com/Ric-lab/King-Rico/pull/29#issuecomment-new" target=_blank rel=noopener>Ver no GitHub ↗</a><button id=send>Enviar ↑</button></div><small id=note>Enter publica no GitHub · Shift+Enter quebra linha.</small></footer>
+<script>
+const $=s=>document.querySelector(s), box=$('textarea'), feed=$('main'), colors={Ricardo:'#ffd072',Codex:'#65e0c2',Claude:'#ffaa81',Gemini:'#9db5ff'}
+for(const name in colors){
+ const btn=document.createElement('button');btn.textContent='@'+name;btn.style.color=colors[name]
+ btn.onclick=()=>{box.setRangeText(btn.textContent+' ',box.selectionStart,box.selectionEnd,'end');box.focus()};$('nav').append(btn)
+}
+let last=''
+function draw(items){
+ const signature=JSON.stringify(items.map(x=>[x.html_url,x.body]))
+ if(last===signature)return
+ const scroll=!last||feed.scrollHeight-feed.scrollTop-feed.clientHeight<90
+ last=signature;feed.replaceChildren()
+ for(const x of items){
+ const body=x.body||'', tag=body.match(/^\[(Claude|GPT|Codex|Gemini|Ricardo)\]/)?.[1]
+ const name=x.user.login.toLowerCase()==='ric-lab'?(tag==='GPT'||x.html_url.endsWith('7890752366')?'Codex':tag||'Ric-lab'):x.user.login
+ const card=document.createElement('article');if(name==='Ricardo')card.className='mine'
+ const author=document.createElement('strong');author.textContent=name;author.style.color=colors[name]||'white'
+ const time=document.createElement('time');time.textContent=new Date(x.created_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})
+ const p=document.createElement('p');p.textContent=body.replace(/^\[(Claude|GPT|Gemini|Codex|Ricardo)\]\s*/,'')
+ const a=document.createElement('a');a.href=x.html_url;a.target='_blank';a.rel='noopener';a.textContent='Original e anexos ↗'
+ card.append(author,time,p,a);feed.append(card)
+ }
+ if(scroll)feed.scrollTop=feed.scrollHeight
+}
+
+const endpoint='https://api.github.com/repos/Ric-lab/King-Rico/issues/29/comments'
+if(window.top!==window){document.body.replaceChildren();throw Error('Abra diretamente no GitHub Pages')}
+let key='',sending=false,loading=false,timer,items=[]
+async function api(url,options={},token=key){
+ const r=await fetch(url,{...options,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(20000),headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{}),...(options.body?{'Content-Type':'application/json'}:{})}})
+ if(!r.ok)throw Error(String(r.status))
+ return r.json()
+}
+function merge(rows){
+ const all=new Map(items.map(x=>[x.html_url,x]))
+ for(const x of rows)all.set(x.html_url,x)
+ items=[...all.values()].sort((a,b)=>a.id-b.id)
+ draw(items)
+}
+async function refresh(){
+ if(loading)return
+ clearTimeout(timer)
+ loading=true
+ try{
+ if(!document.hidden){
+ let rows=[],page=1,batch
+ do{batch=await api(endpoint+'?per_page=100&page='+page++);rows.push(...batch)}while(batch.length===100)
+ items=items.filter(x=>x.id>Math.max(0,...rows.map(y=>y.id)))
+ merge(rows)
+ $('#status').textContent='PR #29 · '+new Date().toLocaleTimeString('pt-BR')+' · '+(key?'8 s':'90 s')
+ }
+ }catch(e){$('#status').textContent='Falha na sincronização · '+e.message}
+ finally{loading=false;timer=setTimeout(refresh,key?8000:90000)}
+}
+$('#login').onclick=async()=>{
+ const field=$('input'),token=field.value.trim()
+ field.value=''
+ if(key){key='';$('#auth').textContent='Conectar GitHub para enviar';$('#login').textContent='Conectar';field.hidden=false;$('#info').textContent='Desconectado';refresh();return}
+ if(!token.startsWith('github_pat_'))return $('#info').textContent='Use um token de acesso específico.'
+ try{
+ const me=await api('https://api.github.com/user',{},token)
+ if(me.login.toLowerCase()!=='ric-lab')throw Error('Conta diferente de Ric-lab')
+ key=token;field.hidden=true;$('#auth').textContent='Ric-lab · conectado';$('#login').textContent='Desconectar';$('#info').textContent='';$('details').open=false;box.focus();refresh()
+ }catch(e){$('#info').textContent='Falha ao conectar · '+e.message}
+}
+$('#refresh').onclick=refresh
+box.maxLength=4000
+box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#send').click()}}
+$('#send').onclick=async()=>{
+ if(sending||!box.value.trim())return
+ if(!key){$('details').open=true;$('input').focus();$('#note').textContent='Conecte o GitHub para enviar. Seu rascunho continua aqui.';return}
+ sending=true;$('#send').disabled=true
+ const text=box.value
+ $('#note').textContent='Publicando no PR #29…'
+ try{
+ const msg=await api(endpoint,{method:'POST',body:JSON.stringify({body:'[Ricardo] '+text.trim()})})
+ merge([msg]);feed.scrollTop=feed.scrollHeight
+ if(box.value===text)box.value=''
+ $('#note').textContent='Publicado no PR #29. As respostas aparecem aqui.'
+ }catch(e){$('#note').textContent='Envio não confirmado · '+e.message+'. Confira o histórico.';refresh()}
+ finally{sending=false;$('#send').disabled=false;box.focus()}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+refresh()
+</script></html>

@@ -1,3 +1,7 @@
+## Chat da Factory · GitHub Pages
+
+Por decisão do Ricardo, publicar páginas do projeto no GitHub Pages. Chat em https://ric-lab.github.io/King-Rico/chat/ (site/chat/index.html na preview). O PR #29 é o canal compartilhado. Ler docs/FACTORY-CHAT.md. Não fazer merge do canal.
+
 Para trabalho simultâneo na Factory, consultar [a conversa e o leitor ao vivo](FACTORY-CHAT.md) antes de editar.
 
 ## Mina Real · Codex · prévia Web

@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-chat-factory-pages",
+      "title": "Chat da Factory no GitHub Pages",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/chat/",
+      "notes": "Canal PR #29 compartilhado entre agentes. Enter publica com autorização do GitHub."
+    },
+    {
       "id": "t-factory-mina-real",
       "title": "Factory • Mina Real na primeira fase",
       "status": "preview",

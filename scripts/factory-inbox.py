@@ -12,7 +12,7 @@ seen = set()
 first = True
 while True:
     messages = []
-    for number in (28, 27):
+    for number in (29, 28):
         endpoint = f"repos/Ric-lab/King-Rico/issues/{number}/comments?per_page=100"
         pages = subprocess.check_output(["gh", "api", "--paginate", "--jq", ".", endpoint], timeout=30).splitlines()
         for page in pages:

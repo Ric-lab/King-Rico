@@ -56,6 +56,7 @@ await writeFile('dist/Preview/index.html',portrait);
 await mkdir('dist/todo',{recursive:true});
 await writeFile('dist/todo/index.html',await readFile('site/todo/index.html','utf8'));
 await writeFile('dist/todo/todo.json',await readFile('docs/todo.json','utf8'));
+await cp('site/chat','dist/chat',{recursive:true});
 // Standalone source-preserving pose editor; preview only, no game code or production build change.
 execFileSync('python3',['scripts/characters/package-king-rico-2d.py','--output','dist/king-rico-2d/index.html'],{stdio:'inherit'});
 execFileSync('python3',['scripts/characters/package-king-rico-face.py','--output','dist/king-rico-2d/rosto/index.html'],{stdio:'inherit'});
