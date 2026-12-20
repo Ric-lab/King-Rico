@@ -214,6 +214,14 @@ public static class FactoryBuild {
     const int PileCoins=96;
     static void Decor(Transform chest,GameObject coinModel,Vector3 at,int seed){
         var coinMat=Mat("KR_Coin");var starMat=Mat("KR_CoinStar");var edgeMat=Mat("KR_CoinEdge");
+        // The well of the chest: coins must rest inside it (or on top of the heap), never inside a wall.
+        Bounds inner=default,outer=default;float rimTop=float.MinValue;bool haveInner=false,haveOuter=false;
+        foreach(var cr in chest.GetComponentsInChildren<MeshRenderer>()){
+            var cn=Clean(cr.name);
+            if(cn.EndsWith("ChestInner")){inner=cr.bounds;haveInner=true;}
+            if(cn.EndsWith("ChestRim"))rimTop=Mathf.Max(rimTop,cr.bounds.max.y);
+            if(!haveOuter){outer=cr.bounds;haveOuter=true;}else outer.Encapsulate(cr.bounds);
+        }
         var holder=new GameObject("Resting Coins").transform;holder.SetParent(chest,false);
         var bodies=new List<Rigidbody>();
         var r=new System.Random(seed);
@@ -232,9 +240,13 @@ public static class FactoryBuild {
         Physics.simulationMode=SimulationMode.Script;
         for(int i=0;i<480;i++)Physics.Simulate(1/120f);
         Physics.simulationMode=SimulationMode.FixedUpdate;
-        int lost=0;var kept=new List<Transform>();
+        int lost=0,walled=0;var kept=new List<Transform>();
         foreach(var b in bodies){
-            if(b.position.y<at.y-.8f){lost++;Object.DestroyImmediate(b.gameObject);continue;}
+            var bp=b.position;
+            bool insideWell=haveInner&&bp.x>inner.min.x+.06f&&bp.x<inner.max.x-.06f&&bp.z>inner.min.z+.06f&&bp.z<inner.max.z-.06f;
+            bool inWall=haveInner&&!insideWell&&bp.y<rimTop+.06f;
+            bool outside=haveOuter&&(bp.x<outer.min.x||bp.x>outer.max.x||bp.z<outer.min.z||bp.z>outer.max.z);
+            if(bp.y<at.y-1.2f||inWall||outside){if(inWall)walled++;else lost++;Object.DestroyImmediate(b.gameObject);continue;}
             var go=b.gameObject;Object.DestroyImmediate(b);
             foreach(var c in go.GetComponentsInChildren<Collider>())Object.DestroyImmediate(c);
             kept.Add(go.transform);
@@ -242,9 +254,16 @@ public static class FactoryBuild {
         // The game reveals the pile in child order as the stage fills: lowest coins first, the heap's top last.
         kept.Sort((a,b)=>a.position.y.CompareTo(b.position.y));
         for(int i=0;i<kept.Count;i++)kept[i].SetSiblingIndex(i);
+        // Contact occlusion: the coins in the lower part of the well take the darker coin materials.
+        float floor=haveInner?inner.max.y:at.y-1;float deepY=floor+(rimTop-floor)*.42f;
+        var deep=new Dictionary<Material,Material>{[coinMat]=Mat("KR_CoinDeep"),[starMat]=Mat("KR_CoinStarDeep"),[edgeMat]=Mat("KR_CoinEdgeDeep")};
+        foreach(var k in kept){
+            if(k.position.y>deepY)continue;
+            foreach(var mr in k.GetComponentsInChildren<MeshRenderer>()){var ms=mr.sharedMaterials;for(int q=0;q<ms.Length;q++)if(deep.TryGetValue(ms[q],out var d))ms[q]=d;mr.sharedMaterials=ms;}
+        }
         holder.gameObject.AddComponent<PileTag>();
         Debug.Log("KR_DECOR at="+at+" chest="+chest.position+" bounds="+chest.GetComponentInChildren<Renderer>().bounds);
-        Debug.Log("KR_DECOR "+chest.name+" coins="+(bodies.Count-lost)+" fell="+lost);
+        Debug.Log("KR_DECOR "+chest.name+" coins="+kept.Count+" fell="+lost+" walled="+walled+" rimTop="+rimTop+" inner="+inner);
     }
 
     static void Reflections(){

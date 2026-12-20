@@ -53,6 +53,10 @@ namespace KingRico.Factory {
             ["KR_Coin"]=L("ffcc33","d47a1c",1.3f,70,.6f,.45f,0,Hex("5a2800",.45f),false),
             ["KR_CoinEdge"]=L("e8871a","a8420f",1.1f,60,.5f,.4f,0,Hex("4a1400",.4f),false),
             ["KR_CoinStar"]=L("ffe58a","d08a2a",1.4f,80,.7f,.5f,0,Hex("6a3800",.4f),false),
+            // The same coins deep in the chest's heap, where neighbours block the light (contact occlusion).
+            ["KR_CoinDeep"]=L("c98f1c","8a4210",.8f,60,.35f,.2f,0,Hex("3a1800",.3f),false),
+            ["KR_CoinEdgeDeep"]=L("a85a10","6a2408",.6f,50,.25f,.15f,0,Hex("2a0c00",.3f),false),
+            ["KR_CoinStarDeep"]=L("d6a84a","8a5018",.8f,70,.4f,.2f,0,Hex("3a2000",.3f),false),
         };
         public static Material Make(string name,Shader toy){
             if(!Looks.TryGetValue(name,out var l)){Debug.LogWarning("KR_NOMAT "+name);l=L("ff00ff");}

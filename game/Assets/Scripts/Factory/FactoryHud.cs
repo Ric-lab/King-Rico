@@ -8,20 +8,21 @@ namespace KingRico.Factory {
     // text, the King's violet for the big SOLTAR button (like SPIN) and sky blue for the two upgrades.
     // Built in code on a 1080 x 2340 reference; everything shown here is live game state.
     public class FactoryHud {
-        public RectTransform root,stage,bar,fill,money,coinIcon,drop,valor,rapid;
+        public RectTransform root,stage,bar,fill,money,coinIcon,drop,valor,rapid,shake;
+        public Image shakeWait;public TextMeshProUGUI shakeText;
         public TextMeshProUGUI stageText,barText,moneyText,dropText,rateText,valorPrice,rapidPrice,valorLevel,rapidLevel,banner;
-        public HoldButton dropButton,valorButton,rapidButton;
+        public HoldButton dropButton,valorButton,rapidButton,shakeButton;
         public Image valorTag,rapidTag;
         public CanvasGroup bannerGroup;
         readonly TMP_FontAsset font;readonly Material text,plain;
-        readonly Sprite pill,round,crown;
+        readonly Sprite pill,round,crown,soft;
         public const float BarWidth=452;
         static readonly Color Cream=Hex("fff3dc"),Gold=Hex("f2b632"),GoldDark=Hex("b9761a"),Brown=Hex("6b3a12"),
             Violet=Hex("7a3ff0"),VioletDark=Hex("4a1aa8"),Blue=Hex("3d8bff"),BlueDark=Hex("1f5fd0"),Green=Hex("3fc94e");
 
         public FactoryHud(Camera cam,TMP_FontAsset font,Material text,Material plain){
             this.font=font;this.text=text;this.plain=plain;
-            pill=Rounded(128,60);round=Rounded(128,64);crown=Crown(128);
+            pill=Rounded(128,60);round=Rounded(128,64);crown=Crown(128);soft=Soft(64);
             var go=new GameObject("HUD");var canvas=go.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=cam;canvas.planeDistance=2;
             var scaler=go.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1080,2340);scaler.matchWidthOrHeight=0;
             go.AddComponent<GraphicRaycaster>();
@@ -45,16 +46,31 @@ namespace KingRico.Factory {
             coinIcon=Coin(money,new Vector2(0,.5f),new Vector2(40,0),78);
 
             // Bottom: SOLTAR in the King's violet on a gold plate, the upgrades in sky blue at its sides.
+            // A soft dark contact shadow sits the row on the lawn and calms the grass stripes behind it (GPT, #31).
+            var ground=Panel("Ground Shadow",p,new Vector2(.5f,0),new Vector2(0,150),new Vector2(1180,330),new Color(.02f,.12f,.01f,.7f),soft);
+            ground.GetComponent<Image>().type=Image.Type.Simple;ground.GetComponent<Image>().raycastTarget=false;
+            var dropShadow=Panel("Soltar Contact",p,new Vector2(.5f,0),new Vector2(0,82),new Vector2(560,90),new Color(0,.08f,0,.55f),soft);
+            dropShadow.GetComponent<Image>().type=Image.Type.Simple;dropShadow.GetComponent<Image>().raycastTarget=false;
             var plate=Panel("Soltar Plate",p,new Vector2(.5f,0),new Vector2(0,176),new Vector2(470,200),Gold);plate.GetComponent<Image>().raycastTarget=false;
             Panel("Soltar Plate Edge",plate,new Vector2(.5f,0),new Vector2(0,10),new Vector2(470,24),GoldDark).GetComponent<Image>().raycastTarget=false;
-            drop=Shadowed("Soltar",p,new Vector2(.5f,0),new Vector2(0,196),new Vector2(420,164),Violet,VioletDark);
+            drop=Shadowed("Soltar",p,new Vector2(.5f,0),new Vector2(0,196),new Vector2(420,164),Hex("6a2fe6"),Hex("3a1090"));
             Panel("Soltar Shine",drop,new Vector2(.5f,1),new Vector2(0,-26),new Vector2(360,26),Hex("9a6bff")).GetComponent<Image>().raycastTarget=false;
-            dropText=Text(drop,68,Color.white,new Vector2(0,18));dropText.text="SOLTAR";
+            dropText=Text(drop,74,Color.white,new Vector2(0,18));dropText.text="SOLTAR";
             rateText=Text(drop,30,Hex("ffe08a"),new Vector2(0,-46));
             dropButton=drop.gameObject.AddComponent<HoldButton>();
 
             valor=Upgrade("Valor","VALOR",p,new Vector2(0,0),new Vector2(150,196),out valorPrice,out valorLevel,out valorTag);valorButton=valor.gameObject.AddComponent<HoldButton>();
             rapid=Upgrade("Auto","AUTO",p,new Vector2(1,0),new Vector2(-150,196),out rapidPrice,out rapidLevel,out rapidTag);rapidButton=rapid.gameObject.AddComponent<HoldButton>();
+
+            // SACUDIR: a round gold button above AUTO; a dark wedge shows the 12 s it needs to recharge.
+            Panel("Sacudir Contact",p,new Vector2(1,0),new Vector2(-150,346),new Vector2(220,60),new Color(0,.08f,0,.45f),soft).GetComponent<Image>().raycastTarget=false;
+            var ssh=Panel("Sacudir Shadow",p,new Vector2(1,0),new Vector2(-150,410),new Vector2(188,188),GoldDark,round).GetComponent<Image>();ssh.raycastTarget=false;ssh.type=Image.Type.Simple;
+            shake=Panel("Sacudir",p,new Vector2(1,0),new Vector2(-150,420),new Vector2(188,188),Gold,round);shake.GetComponent<Image>().type=Image.Type.Simple;
+            var sf=Panel("Sacudir Face",shake,new Vector2(.5f,.5f),new Vector2(0,2),new Vector2(160,160),Hex("ffd45a"),round).GetComponent<Image>();sf.raycastTarget=false;sf.type=Image.Type.Simple;
+            var wait=Panel("Sacudir Wait",shake,new Vector2(.5f,.5f),Vector2.zero,new Vector2(188,188),new Color(.2f,.08f,0,.55f),round);
+            shakeWait=wait.GetComponent<Image>();shakeWait.type=Image.Type.Filled;shakeWait.fillMethod=Image.FillMethod.Radial360;shakeWait.fillOrigin=2;shakeWait.fillClockwise=false;shakeWait.fillAmount=0;shakeWait.raycastTarget=false;
+            shakeText=Text(shake,38,Brown,new Vector2(0,0),true);shakeText.text="SACUDIR";
+            shakeButton=shake.gameObject.AddComponent<HoldButton>();
 
             // Stage celebration banner across the middle of the screen.
             var b=Framed("Banner",p,new Vector2(.5f,.62f),Vector2.zero,new Vector2(760,200),Cream);
@@ -97,6 +113,17 @@ namespace KingRico.Factory {
             t.SetPixels32(px);t.Apply(false,true);
             int b=Mathf.Min(radius,size/2-1);
             return Sprite.Create(t,new Rect(0,0,size,size),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(b,b,b,b));
+        }
+        // A round soft blob for contact shadows.
+        static Sprite Soft(int size){
+            var t=new Texture2D(size,size,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+            var px=new Color32[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                float dx=(x+.5f)/size*2-1,dy=(y+.5f)/size*2-1,d=Mathf.Sqrt(dx*dx+dy*dy);
+                float a=Mathf.Clamp01(1-d);a=a*a*(3-2*a);px[y*size+x]=new Color32(255,255,255,(byte)(a*255));
+            }
+            t.SetPixels32(px);t.Apply(false,true);
+            return Sprite.Create(t,new Rect(0,0,size,size),new Vector2(.5f,.5f),100);
         }
         // The crown outline, filled with 4x4 supersampling for clean edges.
         static Sprite Crown(int size){
