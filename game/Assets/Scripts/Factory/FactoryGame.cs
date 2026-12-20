@@ -109,6 +109,7 @@ namespace KingRico.Factory {
             hud.dropButton.onPress=()=>{if(ManualFire())Vibrate("8");};
             hud.valorButton.onPress=()=>BuyValor();
             hud.rapidButton.onPress=()=>BuyRapid();
+            hud.shakeButton.onPress=()=>Shake();
 
             flash=Quad("Muzzle Flash",Vector3.zero,1.2f,flashMat).transform;flash.gameObject.SetActive(false);
             chestGlow=Quad("Chest Glow",Vector3.zero,2.8f,glowMat).transform;
@@ -181,7 +182,7 @@ namespace KingRico.Factory {
             return st;
         }
         // ---------- The chest's heap grows with the stage goal ----------
-        const int PileMin=5;
+        const int PileMin=0;   // the chest starts each stage empty (GPT, #31)
         int PileTarget(Stage st){
             int n=st.pile.Length;if(n==0)return 0;
             float f=Mathf.Clamp01((float)(s.stageEarned/Goal(s.stage)));
@@ -319,7 +320,7 @@ namespace KingRico.Factory {
         // ---------- Coins ----------
         class Coin{
             public Transform t;public TrailRenderer trail;public Vector3[] pts=new Vector3[24];
-            public int seg,state;public float time,dur,vy,spin,yaw,yawSpeed,rest,land,squash;public bool fall;
+            public int seg,state;public float time,dur,vy,spin,yaw,yawSpeed,rest,land,squash;public bool fall,boost;
             public Vector3 a,b,axis;public Quaternion rot;
         }
         readonly List<Coin> live=new();
@@ -360,7 +361,7 @@ namespace KingRico.Factory {
                 else if(r[i].jitter>0)p+=r[i].side*(r[i].mode=='k'?Random.Range(-1f,1f):lane)*r[i].jitter;
                 c.pts[i]=W(p);
             }
-            c.state=0;c.rot=Quaternion.LookRotation(fireDir)*Quaternion.Euler(90,0,0);c.yaw=Random.Range(0,360f);c.land=9;c.squash=0;
+            c.boost=false;c.state=0;c.rot=Quaternion.LookRotation(fireDir)*Quaternion.Euler(90,0,0);c.yaw=Random.Range(0,360f);c.land=9;c.squash=0;
             c.t.SetPositionAndRotation(c.pts[0],c.rot);
             c.trail.Clear();c.trail.emitting=true;
             Begin(c,0,0);
@@ -439,6 +440,26 @@ namespace KingRico.Factory {
             if(s.stageEarned>=Goal(s.stage)&&!Busy)stageUpPending=true;
         }
         int showers;float showerAcc,bannerAge=99;bool stageUpPending;
+
+        // ---------- Sacudir (GPT, #31) ----------
+        // A manual jolt: the machines kick for 0.35 s and settle, the coins already in transit run 1.5x for 2 s,
+        // then 12 s to recharge. It never creates coins nor pays anything by itself, and away earnings ignore it.
+        const float ShakeKick=.35f,ShakeBoost=1.5f,ShakeBoostTime=2,ShakeRecharge=12;
+        float shakeCool,boostLeft,shakeAge=9;
+        void Shake(){
+            if(Busy||shakeCool>0){snd.Play(snd.deny,.4f);Punch(hud.shake,.08f);return;}
+            shakeCool=ShakeRecharge;boostLeft=ShakeBoostTime;shakeAge=0;
+            foreach(var c in live)c.boost=true;
+            BumpPile();Punch(hud.shake,.18f);
+            snd.Play(snd.stage,.35f,1.6f);snd.Clink(.6f);Vibrate("30,40,30");
+            hudDirty=true;
+        }
+        void ShakeStage(float dt){
+            if(shakeAge>ShakeKick+.05f){return;}
+            shakeAge+=dt;float u=Mathf.Clamp01(shakeAge/ShakeKick),damp=(1-u)*(1-u);
+            stage.root.localPosition=new Vector3(Mathf.Sin(shakeAge*2*Mathf.PI*7)*.09f*damp,Mathf.Abs(Mathf.Sin(shakeAge*2*Mathf.PI*7))*.05f*damp,0);
+            if(u>=1)stage.root.localPosition=Vector3.zero;
+        }
 
         void BuyMachine(Label l){
             int j=l.machine;double price=MachinePrice(j);
@@ -567,7 +588,10 @@ namespace KingRico.Factory {
                 if(hud.dropButton.held&&hud.dropButton.heldFor>.25f){holdAcc+=dt*6;while(holdAcc>=1){holdAcc-=1;Fire();}}else holdAcc=0;
                 if(showers>0){showerAcc+=dt*8;while(showerAcc>=1&&showers>0){showerAcc-=1;showers--;Fire();}}
             }
-            for(int i=live.Count-1;i>=0;i--)if(i<live.Count)Step(live[i],dt);
+            shakeCool=Mathf.Max(0,shakeCool-dt);boostLeft-=dt;
+            for(int i=live.Count-1;i>=0;i--)if(i<live.Count){var c=live[i];Step(c,c.boost&&boostLeft>0?dt*ShakeBoost:dt);}
+            ShakeStage(dt);
+            hud.shakeWait.fillAmount=shakeCool/ShakeRecharge;hud.shakeText.alpha=shakeCool>0?.55f:1;
             if(!stageUpPending&&!Busy&&s.stageEarned>=Goal(s.stage))stageUpPending=true;
             if(stageUpPending&&bannerAge>=2.7f){stageUpPending=false;StageUp();}
             Montage(dt);
