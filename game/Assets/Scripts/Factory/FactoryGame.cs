@@ -58,7 +58,8 @@ namespace KingRico.Factory {
             public Transform skin;public Label label;
         }
         class Pt{public Vector3 p;public char mode;public int pay;public bool chest;public Vector3 side;public float jitter;public int module;}
-        class Stage{public Transform root;public Module[] mods;public Pt[] route;public Vector3 camTarget;public int machines;public Transform chestGlowAt;}
+        class Stage{public Transform root;public Module[] mods;public Pt[] route;public Vector3 camTarget;public int machines;public Transform chestGlowAt;
+            public Transform[] pile=new Transform[0];public Vector3[] pileScale,pileRest;public float[] pileAge;public int pileShown;}
         readonly List<Stage> stages=new();
         Stage stage;
         Vector3 camDir;float camDist;Vector3 camFrom,camTo;float camT=1;
@@ -161,7 +162,52 @@ namespace KingRico.Factory {
                     M.cleatMax+=(M.cleatMax-M.cleatMin)/Mathf.Max(1,M.cleats.Count-1);
                 }
             }
+            // The heap of coins in the chest, ordered bottom to top by the builder.
+            var tag=st.mods[st.mods.Length-1].root.GetComponentInChildren<PileTag>(true);
+            if(tag!=null){
+                int n=tag.transform.childCount;st.pile=new Transform[n];st.pileScale=new Vector3[n];st.pileRest=new Vector3[n];st.pileAge=new float[n];
+                for(int i=0;i<n;i++){st.pile[i]=tag.transform.GetChild(i);st.pileScale[i]=st.pile[i].localScale;st.pileRest[i]=st.pile[i].localPosition;st.pileAge[i]=99;}
+            }
             return st;
+        }
+        // ---------- The chest's heap grows with the stage goal ----------
+        const int PileMin=5;
+        int PileTarget(Stage st){
+            int n=st.pile.Length;if(n==0)return 0;
+            float f=Mathf.Clamp01((float)(s.stageEarned/Goal(s.stage)));
+            int lo=Mathf.Min(PileMin,n);return lo+Mathf.FloorToInt((n-lo)*f+.0001f);
+        }
+        void SetPile(Stage st,int shown){
+            st.pileShown=shown;
+            for(int i=0;i<st.pile.Length;i++){st.pile[i].gameObject.SetActive(i<shown);st.pile[i].localScale=st.pileScale[i];st.pile[i].localPosition=st.pileRest[i];st.pileAge[i]=99;}
+        }
+        float pileGap,pileBump;bool pileWas;
+        // Every coin that reaches the chest shakes the top of the heap, even when it does not add a new coin.
+        void BumpPile(){pileBump=1;}
+        void GrowPile(float dt){
+            var st=stage;if(st.pile.Length==0)return;
+            pileGap-=dt;
+            int target=PileTarget(st);
+            // One coin at a time, quickly, so a big payout visibly pours into the chest.
+            while(st.pileShown<target&&pileGap<=0){
+                int i=st.pileShown++;st.pile[i].gameObject.SetActive(true);st.pileAge[i]=0;
+                pileGap+=target-st.pileShown>12?.012f:.045f;
+            }
+            if(pileGap<0)pileGap=0;
+            for(int i=Mathf.Max(0,st.pileShown-40);i<st.pileShown;i++){
+                float a=st.pileAge[i];if(a>=1)continue;
+                a+=dt;st.pileAge[i]=a;float u=Mathf.Clamp01(a/.22f);
+                float k=u<1?1+2.4f*Mathf.Pow(u-1,3)+1.4f*Mathf.Pow(u-1,2):1;
+                st.pile[i].localScale=st.pileScale[i]*k;
+            }
+            if(pileBump>0||pileWas){
+                pileBump=Mathf.Max(0,pileBump-dt*4.5f);pileWas=pileBump>0;
+                float hop=Mathf.Sin((1-pileBump)*Mathf.PI)*pileBump;
+                for(int i=Mathf.Max(0,st.pileShown-8);i<st.pileShown;i++){
+                    float w=(i-(st.pileShown-8))/8f;
+                    st.pile[i].localPosition=st.pileRest[i]+Vector3.up*(.07f*hop*(.4f+.6f*w)*(1+(i%3)*.25f));
+                }
+            }
         }
         static int Nearest(Stage st,Vector3 local){
             int best=1;float bd=float.MaxValue;
@@ -178,6 +224,7 @@ namespace KingRico.Factory {
             stage.root.gameObject.SetActive(true);
             foreach(var M in stage.mods)M.root.localPosition=M.rest;
             Labels();   // placed while the modules stand at rest, then they go down with them
+            SetPile(stage,PileTarget(stage));
             foreach(var M in stage.mods)M.root.localPosition=M.rest-Vector3.up*M.depth;
             fireDir=(stage.route[1].p-stage.route[0].p).normalized;
             flash.position=W(stage.route[0].p);
@@ -347,7 +394,7 @@ namespace KingRico.Factory {
                 if(amount>0){Pay(M.label,p+Vector3.up*.6f,amount);Spark(p+Vector3.up*.2f);}
             }
             if(pt.chest){
-                Pay(null,p+Vector3.up*1.0f,CoinValue);chestPulse=1;
+                Pay(null,p+Vector3.up*1.0f,CoinValue);chestPulse=1;BumpPile();
                 Spark(p+Vector3.up*.3f);
                 var chest=stage.mods[stage.mods.Length-1].root;if(!punches.ContainsKey(chest))Punch(chest,.035f);
                 if(Time.time-lastCash>.12f){lastCash=Time.time;snd.Play(snd.cash,.4f,Random.Range(.96f,1.06f));}else snd.Clink(.4f);
@@ -565,6 +612,7 @@ namespace KingRico.Factory {
                 else{flash.rotation=camRot;flash.localScale=Vector3.one*(.8f+.7f*(1-a));SetColor(flash.GetComponent<Renderer>(),Hex("ffd27a",2.5f*a));}
             }
             chestPulse=Mathf.MoveTowards(chestPulse,0,dt*3);
+            if(!Busy)GrowPile(dt);
             chestGlow.gameObject.SetActive(!Busy);
             chestGlow.rotation=camRot;SetColor(chestGlow.GetComponent<Renderer>(),Hex("ffd24a",.25f+.7f*chestPulse));
             for(int i=pops.Count-1;i>=0;i--){
