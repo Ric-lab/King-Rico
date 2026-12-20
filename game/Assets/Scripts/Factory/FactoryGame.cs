@@ -65,7 +65,7 @@ namespace KingRico.Factory {
         }
         class Pt{public Vector3 p;public char mode;public int pay;public bool chest;public Vector3 side;public float jitter;public int module;}
         class Stage{public Transform root;public Module[] mods;public Pt[] route;public Vector3 camTarget;public int machines;public Transform chestGlowAt;
-            public Transform[] pile=new Transform[0];public Vector3[] pileScale,pileRest;public float[] pileAge;public int pileShown;}
+            public Transform[] pile=new Transform[0];public Vector3[] pileScale,pileRest;public float[] pileAge;public Renderer[] pileR;public int pileShown;}
         readonly List<Stage> stages=new();
         Stage stage;
         Vector3 camDir;float camDist;Vector3 camFrom,camTo;float camT=1;
@@ -74,7 +74,7 @@ namespace KingRico.Factory {
         FactoryHud hud;
         Vector3 fireDir;float recoil;
         Transform flash,chestGlow;MaterialPropertyBlock mpb;float chestPulse;
-        Material coinMat,starMat,trailMat,sparkMat,flashMat,pillOn,pillOff,pillGold,pillEdge,glowMat;
+        Material coinMat,starMat,edgeMat,trailMat,sparkMat,flashMat,pillOn,pillOff,pillGold,pillEdge,glowMat;
         const float G=16f;
         public const float CamDistance=38;
 
@@ -92,7 +92,7 @@ namespace KingRico.Factory {
             awaySeconds=s.saved>0?System.Math.Min(System.Math.Max(0,Now-s.saved),AwayMaxSeconds):0;
 
             mpb=new MaterialPropertyBlock();
-            coinMat=Make("KR_Coin",toy);starMat=Make("KR_CoinStar",toy);
+            coinMat=Make("KR_Coin",toy);starMat=Make("KR_CoinStar",toy);edgeMat=Make("KR_CoinEdge",toy);
             trailMat=Glow(glow,Hex("ffb020",1.4f),3,1.5f);sparkMat=Glow(glow,Hex("ffe9a0",3f),2,4f);flashMat=Glow(glow,Hex("ffd27a",2.5f),0,2.5f);
             glowMat=Glow(glow,Hex("ffd24a",.4f),0,3f);
             pillOn=Flat("Pill",toy,Hex("3fd250"),Hex("0d4a14",.25f));pillOff=Flat("Pill Off",toy,Hex("fff3dc"),Hex("3a2a10",.05f));
@@ -175,8 +175,8 @@ namespace KingRico.Factory {
             // The heap of coins in the chest, ordered bottom to top by the builder.
             var tag=st.mods[st.mods.Length-1].root.GetComponentInChildren<PileTag>(true);
             if(tag!=null){
-                int n=tag.transform.childCount;st.pile=new Transform[n];st.pileScale=new Vector3[n];st.pileRest=new Vector3[n];st.pileAge=new float[n];
-                for(int i=0;i<n;i++){st.pile[i]=tag.transform.GetChild(i);st.pileScale[i]=st.pile[i].localScale;st.pileRest[i]=st.pile[i].localPosition;st.pileAge[i]=99;}
+                int n=tag.transform.childCount;st.pile=new Transform[n];st.pileScale=new Vector3[n];st.pileRest=new Vector3[n];st.pileAge=new float[n];st.pileR=new Renderer[n];
+                for(int i=0;i<n;i++){st.pile[i]=tag.transform.GetChild(i);st.pileR[i]=st.pile[i].GetComponentInChildren<Renderer>();st.pileScale[i]=st.pile[i].localScale;st.pileRest[i]=st.pile[i].localPosition;st.pileAge[i]=99;}
             }
             return st;
         }
@@ -209,6 +209,12 @@ namespace KingRico.Factory {
                 a+=dt;st.pileAge[i]=a;float u=Mathf.Clamp01(a/.22f);
                 float k=u<1?1+2.4f*Mathf.Pow(u-1,3)+1.4f*Mathf.Pow(u-1,2):1;
                 st.pile[i].localScale=st.pileScale[i]*k;
+                // A short glow on the coin that just arrived, and only on it (GPT, #31).
+                var pr=st.pileR[i];
+                if(pr!=null){
+                    if(a<.45f){mpb.Clear();mpb.SetColor("_EmissionColor",Hex("ffd27a",1.6f*(1-a/.45f)));pr.SetPropertyBlock(mpb);}
+                    else pr.SetPropertyBlock(null);
+                }
             }
             if(pileBump>0||pileWas){
                 pileBump=Mathf.Max(0,pileBump-dt*4.5f);pileWas=pileBump>0;
@@ -254,8 +260,9 @@ namespace KingRico.Factory {
                     var M=leaving.mods[i];float t0=(leaving.mods.Length-1-i)*.06f;
                     float u=Mathf.Clamp01((montage-t0)/(SinkTime-.3f));
                     M.root.localPosition=M.rest-Vector3.up*M.depth*u*u;
+                    M.root.gameObject.SetActive(u<1);
                 }
-                if(montage>=SinkTime){leaving.root.gameObject.SetActive(false);foreach(var M in leaving.mods)M.root.localPosition=M.rest;leaving=null;}
+                if(montage>=SinkTime){leaving.root.gameObject.SetActive(false);foreach(var M in leaving.mods){M.root.localPosition=M.rest;M.root.gameObject.SetActive(true);}leaving=null;}
             }
             // New stage: modules rise one by one from the cannon down to the chest, with a little overshoot.
             float last=0;
@@ -264,6 +271,7 @@ namespace KingRico.Factory {
                 float u=Mathf.Clamp01((montage-t0)/RiseTime);
                 float k=u<1?1+2.2f*Mathf.Pow(u-1,3)+1.2f*Mathf.Pow(u-1,2):1;
                 M.root.localPosition=M.rest-Vector3.up*M.depth*(1-k);
+                M.root.gameObject.SetActive(u>0);
                 if(u>=1&&M.label!=null&&!M.label.root.gameObject.activeSelf){M.label.root.gameObject.SetActive(true);Punch(M.label.root,.25f);snd.Play(snd.tap,.3f,1+.08f*i);}
                 if(u>0&&u<1&&Mathf.Abs(u-.5f)<dt/RiseTime)snd.Play(snd.tick,.25f,.8f+.1f*i);
                 last=t0+RiseTime;
@@ -324,7 +332,7 @@ namespace KingRico.Factory {
             if(live.Count>=MaxCoins)return null;
             var go=Instantiate(coinModel,transform);go.name="Coin";go.transform.localScale=Vector3.one;
             foreach(var r in go.GetComponentsInChildren<MeshRenderer>()){
-                var ms=r.sharedMaterials;for(int i=0;i<ms.Length;i++)ms[i]=Clean(ms[i]?ms[i].name:"").Contains("Star")?starMat:coinMat;r.sharedMaterials=ms;
+                var ms=r.sharedMaterials;for(int i=0;i<ms.Length;i++){var n=Clean(ms[i]?ms[i].name:"");ms[i]=n.Contains("Star")?starMat:n.Contains("Edge")?edgeMat:coinMat;}r.sharedMaterials=ms;
                 r.shadowCastingMode=ShadowCastingMode.On;
             }
             var tr=go.AddComponent<TrailRenderer>();tr.sharedMaterial=trailMat;tr.time=.16f;tr.minVertexDistance=.05f;
@@ -561,7 +569,7 @@ namespace KingRico.Factory {
             }
             for(int i=live.Count-1;i>=0;i--)if(i<live.Count)Step(live[i],dt);
             if(!stageUpPending&&!Busy&&s.stageEarned>=Goal(s.stage))stageUpPending=true;
-            if(stageUpPending){stageUpPending=false;StageUp();}
+            if(stageUpPending&&bannerAge>=2.7f){stageUpPending=false;StageUp();}
             Montage(dt);
             if(camT<1){camT=Mathf.Min(1,camT+dt/1.2f);float e=camT*camT*(3-2*camT);cam.transform.position=Vector3.Lerp(camFrom,camTo,e);}
             Machines(dt);

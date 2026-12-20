@@ -213,7 +213,7 @@ public static class FactoryBuild {
     // frozen as plain meshes: the running game has no physics.
     const int PileCoins=96;
     static void Decor(Transform chest,GameObject coinModel,Vector3 at,int seed){
-        var coinMat=Mat("KR_Coin");var starMat=Mat("KR_CoinStar");
+        var coinMat=Mat("KR_Coin");var starMat=Mat("KR_CoinStar");var edgeMat=Mat("KR_CoinEdge");
         var holder=new GameObject("Resting Coins").transform;holder.SetParent(chest,false);
         var bodies=new List<Rigidbody>();
         var r=new System.Random(seed);
@@ -223,7 +223,7 @@ public static class FactoryBuild {
             go.transform.position=at+new Vector3(((float)r.NextDouble()-.5f)*.95f,i*.045f,((float)r.NextDouble()-.5f)*.5f);
             go.transform.rotation=Quaternion.Euler((float)r.NextDouble()*50-25,(float)r.NextDouble()*360,(float)r.NextDouble()*50-25);
             foreach(var mr in go.GetComponentsInChildren<MeshRenderer>()){
-                var ms=mr.sharedMaterials;for(int k=0;k<ms.Length;k++)ms[k]=Clean(ms[k]?ms[k].name:"").Contains("Star")?starMat:coinMat;mr.sharedMaterials=ms;
+                var ms=mr.sharedMaterials;for(int k=0;k<ms.Length;k++){var n=Clean(ms[k]?ms[k].name:"");ms[k]=n.Contains("Star")?starMat:n.Contains("Edge")?edgeMat:coinMat;}mr.sharedMaterials=ms;
             }
             var mf=go.GetComponentInChildren<MeshFilter>();
             var mc=mf.gameObject.AddComponent<MeshCollider>();mc.sharedMesh=mf.sharedMesh;mc.convex=true;

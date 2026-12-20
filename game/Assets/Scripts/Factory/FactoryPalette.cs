@@ -21,7 +21,7 @@ namespace KingRico.Factory {
             ["KR_Plinth"]=L("7a3ff0","8a7ad0",.3f,40,0,.25f,0),
             // King Rico park: mowed lawn, hills, round trees, clouds and the cyclorama sky (KR/Sky in Unity).
             ["KR_Grass"]=L("6cc23a","7fa8c8",.12f,20,0,.12f,0),
-            ["KR_GrassAlt"]=L("5fb332","7fa8c8",.12f,20,0,.12f,0),
+            ["KR_GrassAlt"]=L("65ba36","7fa8c8",.12f,20,0,.12f,0),
             ["KR_Hill"]=L("4fa83a","8fb4d8",.1f,16,0,.25f,.3f),
             ["KR_Leaf"]=L("3f9e3a","8fb4d8",.2f,24,0,.3f,.45f),
             ["KR_LeafAlt"]=L("58b83e","8fb4d8",.2f,24,0,.3f,.45f),
@@ -30,7 +30,9 @@ namespace KingRico.Factory {
             ["KR_Cream"]=L("fff1d6","c4b8ec",.3f,40,0,.3f,0),
             ["KR_Violet"]=L("7a3ff0","8a7ad0",.3f,40,0,.25f,0),
             ["KR_Chest"]=L("d8343e","b07ab8",.5f,50,.1f,.35f,.25f),
-            ["KR_ChestDark"]=L("4a0f22","8a7ad0",.2f,20,0,.1f,0),
+            ["KR_ChestDark"]=L("5e1226","3a0a20",.15f,20,0,.05f,0),
+            // Aged gold for the chest frame, so the bright coins read apart from it (GPT, #31).
+            ["KR_ChestGold"]=L("cf9a34","8a4a1e",.6f,45,.3f,.25f,.2f),
             ["KR_Sky"]=L("8fd0ff"),
             ["KR_Blue"]=L("2f7bff","8da0f0",.4f,50,.1f,.3f,0),
             ["KR_BlueLight"]=L("74bbff","8da0f0",.6f,60,.1f,.3f,0),
@@ -47,8 +49,10 @@ namespace KingRico.Factory {
             ["KR_Glow"]=L("6cff7a","ffffff",0,8,0,0,0,Hex("4dff66",2.6f)),
             ["KR_Slot"]=L("ebe2f6","b9abea",.1f,20,0,.2f,0),
             ["KR_SlotMark"]=L("c8b5ea","b9abea",.1f,20,0,.2f,0),
-            ["KR_Coin"]=L("ffa21c","d0581a",1.3f,70,.65f,.5f,0,Hex("5a1d00",.5f),false),
-            ["KR_CoinStar"]=L("ffd45a","d0681a",1.4f,80,.7f,.5f,0,Hex("6a3000",.5f),false),
+            // Light gold on the faces, amber on the edge, a paler crown (GPT, #31).
+            ["KR_Coin"]=L("ffcc33","d47a1c",1.3f,70,.6f,.45f,0,Hex("5a2800",.45f),false),
+            ["KR_CoinEdge"]=L("e8871a","a8420f",1.1f,60,.5f,.4f,0,Hex("4a1400",.4f),false),
+            ["KR_CoinStar"]=L("ffe58a","d08a2a",1.4f,80,.7f,.5f,0,Hex("6a3800",.4f),false),
         };
         public static Material Make(string name,Shader toy){
             if(!Looks.TryGetValue(name,out var l)){Debug.LogWarning("KR_NOMAT "+name);l=L("ff00ff");}
