@@ -1,3 +1,23 @@
+## Linha de peças · decisões compartilhadas da Web
+
+A V-29 (7fbc977) está na prévia. Abrir Park → Factory → Linha de peças. O dono pediu amadurecer a ideia na Web antes de migrá-la ao Unity, como na slot. A V-29 ainda está em avaliação. Manter a Factory clássica e seu saldo independentes. A aba Bolinhas foi descartada.
+
+### Receita definida pelo dono
+
+- Cada toque coloca um minério bruto na fila da escavadeira. O triturador produz um minério limpo. A plataforma depois do triturador começa vazia, acumula material e permite ver a garra retirar dois por viagem.
+- Dois minérios limpos na fundição rendem uma barra. Quatro barras no forno rendem uma peça. A máquina sorteia o tipo, com uma cor fixa por forma. Um ciclo completo consome oito minérios. A regra antiga de duas barras por peça foi substituída.
+- Cada brinquedo do Parque deve exigir quantidades específicas das quatro peças. Na experiência atual, a roda-gigante custa uma de cada. Custo, capacidade de 12 minérios, tempos, sorteio uniforme e associação de formas a cores são parâmetros de teste. Quadrado vermelho, linha amarela, canto azul e T verde.
+- Cada fase deve preservar a receita e combinar mecanismos para variar o percurso. Na V-29 há nove percursos e um circuito que alterna entre eles. Ainda falta avaliar combinações simultâneas e a diversidade das fases.
+
+### Referências e validação
+
+Nos vídeos do dono, observar Coin Station Idle Pusher, fase 6 (13–16 s), para o acúmulo, o avanço da pilha e a recompensa na chegada ao vagão. Em Coins Clicker Idle Collector, fase 13 (57–60 s), observar a leitura do trajeto, os portais e a retenção na esteira. A versão 0.3 de Coin Station foi informada pelo dono. O vídeo não identifica a versão. O pacote 1.0.14 de Coins Clicker contém 24 prefabs de fases. Usar as referências para avaliar movimento e acabamento, preservando os assets próprios.
+
+1. Desligar Auto, esvaziar a fila e testar de um estado novo. Sete entradas deixam três barras e um minério limpo. A oitava completa uma peça. Dezessete entradas rendem duas peças e um minério limpo.
+2. Conferir em movimento a saída da caçamba, a pegada da garra, o contato com a lava, os quatro moldes, a pintura e a permanência no vagão. Verificar cortes, sobreposições e travamentos ao trocar o percurso. A física é guiada, com gravidade nos voos. A experiência anterior de física livre foi revertida na Factory clássica.
+3. Executar `node --test tests/workshop-motion.test.mjs tests/preview-balance.test.mjs`. A V-29 passou na verificação publicada em Chromium com viewport 390 × 844. Permanecem pendentes fluidez em celular físico e aprovação do acabamento pelo dono. O padrão AAA é a meta.
+4. A implementação está em `prototypes/circus-preview/workshop/`. A chave local `kr-preview-marbles-1` foi preservada para manter estoques antigos. Somente o build de prévia inclui a linha de peças.
+
 ## Factory 3D na prévia
 
 Na prévia, Park → Factory → Linha de peças abre a oficina em prototypes/circus-preview/workshop. A tela usa o mesmo forge-kit.glb da Factory e muda para Canvas 2D quando WebGL falha. Os nove percursos e o circuito automático compartilham estoque local próprio. O botão Factory retorna à linha original.

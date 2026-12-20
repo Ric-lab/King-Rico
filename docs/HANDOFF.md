@@ -1,6 +1,6 @@
 ## King Rico Web · Linha de peças na Factory
 
-Prévia apenas. Entrar por Park → Factory → Linha de peças. Retorno pelo botão Factory. Removida a aba Bolinhas. O estoque local conserva a chave anterior. As 36 fases clássicas, a economia oficial e o Unity seguem independentes.
+V-29 publicada na prévia (7fbc977). Ver docs/PARQUE.md para a receita, parâmetros em teste, referências e critérios de validação antes de Unity. Entrar por Park → Factory → Linha de peças. Retorno pelo botão Factory. Removida a aba Bolinhas. O estoque local conserva a chave anterior. As 36 fases clássicas, a economia oficial e o Unity seguem independentes.
 
 A pasta prototypes/circus-preview/workshop separa o ciclo (game.mjs), trajetórias e pontos de entrega (motion.mjs), cena 3D (scene.mjs) e alternativa Canvas (flat.mjs). Movimento guiado com gravidade nos voos. A garra tira dois minérios, quatro barras viram uma peça. O circuito troca o percurso a cada 32 ciclos. Conferir com node --test tests/workshop-motion.test.mjs tests/preview-balance.test.mjs. Pendente validação de fluidez em celular físico.
 
