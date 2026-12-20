@@ -345,6 +345,24 @@ empty("Label_C", (cxC + sxC / 2 + .2, cyC - syC / 2, hC + .5))
 empty("Label_D", (cxD - sxD / 2 - .1, cyD - syD / 2, hD + .5))
 empty("Label_E", (cxE - .3, cyE + .2, hE + 1.0))
 empty("Muzzle", (cxA + .1, cyA - .1, hA + 1.7))
+# The coin route, in order. Unity flies each coin through these points (no free physics): a drop
+# between two points when the next is clearly lower, a slide or a belt ride otherwise.
+ROUTE = [
+    (cxA + .1, cyA - .1, hA + 1.7),     # 0 cannon mouth
+    (1.45, 1.55, hA + .26),             # 1 lands on tray A
+    (.3, 1.25, hA + .26),               # 2 slides down the chevrons
+    (.05, 1.15, hA + .22),              # 3 tray A edge (A pays here)
+    (-1.1, 1.6, hB + .38),              # 4 drops on the belt
+    (-1.1, -.35, hB + .38),             # 5 belt front end (B pays here)
+    (-1.025, -1.08, hD + .2),           # 6 drops between the third and second rows of pins
+    (-.794, -1.317, hD + .2),           # 7 through the gaps, row by row (the pins sit on a .4625 grid)
+    (-1.025, -1.783, hD + .2),          # 8
+    (-.794, -2.25, hD + .2),            # 9
+    (-.794, -2.5, hD + .18),            # 10 pin board edge (D pays here)
+    (-.9, -3.55, .78),                  # 11 lands in the cart
+]
+for i, p in enumerate(ROUTE): empty(f"Path_{i:02d}", p)
+empty("AxisX", (1, 0, 0))
 empty("CamTarget", (.2, -.3, 4.4))
 empty("CamFrom", (.2 - 1, -.3 - 1.05, 4.4 + 1.15))
 empty("KeyFrom", (-1, -.25, 1.0))

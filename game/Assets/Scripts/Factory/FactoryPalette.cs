@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace KingRico.Factory {
+    // The art bible of the coin factory: the single source of color. Every material of the diorama, the coins,
+    // the labels and the HUD comes from here (editor builders save the KR/Toy ones as assets).
+    public static class FactoryPalette {
+        public static Color Hex(string h,float k=1){ColorUtility.TryParseHtmlString("#"+h,out var c);return new Color(c.r*k,c.g*k,c.b*k,c.a);}
+        public struct Look{public string c,shade;public float spec,gloss,reflect,rim,grad;public Color emit;public bool vc;}
+        static Look L(string c,string shade="9e8cdb",float spec=.2f,float gloss=40,float reflect=0,float rim=.25f,float grad=.35f,Color emit=default,bool vc=true)
+            =>new Look{c=c,shade=shade,spec=spec,gloss=gloss,reflect=reflect,rim=rim,grad=grad,emit=emit,vc=vc};
+        public static readonly Dictionary<string,Look> Looks=new(){
+            ["KR_Floor"]=L("3f1e80","6a5aa8",.15f,30,0,.1f,0),
+            ["KR_FloorAlt"]=L("4a2492","6a5aa8",.15f,30,0,.1f,0),
+            ["KR_Grout"]=L("1f0d40","6a5aa8",0,8,0,0,0),
+            ["KR_Wall"]=L("7330d8","8a7ad0",.1f,20,0,.15f,.45f),
+            ["KR_WallAlt"]=L("5d23b8","8a7ad0",.1f,20,0,.15f,.45f),
+            ["KR_Gold"]=L("ffc23a","c77a2a",1.1f,60,.55f,.4f,0),
+            ["KR_Block"]=L("fbf5ee","a592e2",.15f,24,0,.3f,.4f),
+            ["KR_BlockTop"]=L("ffffff","b9abea",.25f,40,0,.3f,0),
+            ["KR_Plinth"]=L("8240ea","8a7ad0",.3f,40,0,.25f,0),
+            ["KR_Blue"]=L("2f7bff","8da0f0",.4f,50,.1f,.3f,0),
+            ["KR_BlueLight"]=L("74bbff","8da0f0",.6f,60,.1f,.3f,0),
+            ["KR_BlueDark"]=L("1d56dc","8da0f0",.5f,50,.1f,.35f,0),
+            ["KR_Dark"]=L("2d2448","8a7ad0",.4f,40,.1f,.2f,0),
+            ["KR_Green"]=L("2fbf45","8fb0c8",.3f,40,0,.3f,0),
+            ["KR_GreenLight"]=L("86e872","8fb0c8",.4f,50,0,.3f,0),
+            ["KR_Metal"]=L("d9dde9","9aa0c8",1.4f,90,.8f,.4f,0),
+            ["KR_Red"]=L("f0344f","b07ab8",.5f,50,.1f,.35f,0),
+            ["KR_RedDark"]=L("b81d3b","b07ab8",.5f,50,.1f,.35f,0),
+            ["KR_White"]=L("fff7ef","b9abea",.6f,60,.1f,.3f,0),
+            ["KR_Cart"]=L("2fc24a","8fb0c8",.5f,50,.1f,.35f,.3f),
+            ["KR_CartDark"]=L("17852c","8fb0c8",.4f,40,.1f,.3f,0),
+            ["KR_Glow"]=L("6cff7a","ffffff",0,8,0,0,0,Hex("4dff66",2.6f)),
+            ["KR_Slot"]=L("ebe2f6","b9abea",.1f,20,0,.2f,0),
+            ["KR_SlotMark"]=L("c8b5ea","b9abea",.1f,20,0,.2f,0),
+            ["KR_Coin"]=L("ffa21c","d0581a",1.3f,70,.65f,.5f,0,Hex("5a1d00",.5f),false),
+            ["KR_CoinStar"]=L("ffd45a","d0681a",1.4f,80,.7f,.5f,0,Hex("6a3000",.5f),false),
+        };
+        public static Material Make(string name,Shader toy){
+            if(!Looks.TryGetValue(name,out var l)){Debug.LogWarning("KR_NOMAT "+name);l=L("ff00ff");}
+            var m=new Material(toy){name=name};
+            m.SetColor("_BaseColor",Hex(l.c));m.SetColor("_ShadeColor",Hex(l.shade));
+            m.SetFloat("_Spec",l.spec);m.SetFloat("_Gloss",l.gloss);m.SetFloat("_Reflect",l.reflect);
+            m.SetColor("_RimColor",new Color(1,.9f,.8f,l.rim));m.SetFloat("_GradAmount",l.grad);
+            m.SetColor("_EmissionColor",l.emit);m.SetFloat("_UseVC",l.vc?1:0);
+            return m;
+        }
+        // Flat toy plastic for labels and pills (no baked occlusion).
+        public static Material Flat(string name,Shader toy,Color c,Color emit){
+            var m=new Material(toy){name=name};m.SetColor("_BaseColor",c);m.SetColor("_ShadeColor",new Color(.85f,.85f,.9f));
+            m.SetFloat("_Wrap",1);m.SetFloat("_UseVC",0);m.SetFloat("_Spec",.5f);m.SetColor("_EmissionColor",emit);m.SetColor("_RimColor",new Color(1,1,1,.2f));return m;
+        }
+        public static Material Glow(Shader glow,Color c,int shape,float soft=2){
+            var m=new Material(glow);m.SetColor("_Color",c);m.SetFloat("_Shape",shape);m.SetFloat("_Softness",soft);return m;
+        }
+        public static string Clean(string n){int i=n.IndexOf('.');n=i>0?n.Substring(0,i):n;i=n.IndexOf(' ');return i>0?n.Substring(0,i):n;}
+
+        // Studio environment for metals and coins: bright top, warm horizon, violet floor.
+        public static Cubemap Environment(){
+            const int size=64;var cube=new Cubemap(size,TextureFormat.RGBAHalf,true){name="Factory Environment"};
+            foreach(CubemapFace f in System.Enum.GetValues(typeof(CubemapFace))){
+                if(f==CubemapFace.Unknown)continue;
+                var px=new Color[size*size];
+                for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                    float v=1-y/(size-1f);
+                    px[y*size+x]=f==CubemapFace.PositiveY?Hex("fff6ec",2.2f):f==CubemapFace.NegativeY?Hex("3a1470",.5f):Color.Lerp(Hex("4a1a8a",.7f),Hex("ffe6c8",1.6f),Mathf.SmoothStep(0,1,v));
+                }
+                cube.SetPixels(px,f);
+            }
+            cube.Apply(true);return cube;
+        }
+    }
+}
