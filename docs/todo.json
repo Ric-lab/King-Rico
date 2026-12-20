@@ -11,7 +11,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "",
-      "notes": "Projeto Unity novo em game/, sem nada do web. Máquina de slot realista foi reprovada pelo dono. Nova direção no estilo de Coins Clicker e Coin Station: blocos brancos arredondados, câmera isométrica, SSAO, moedas com estrela assentadas por física real, esteira, bandeja de chevrons, carrinho GOLD, etiquetas de preço e HUD (CoinLook.cs). Próximo: dono aprovar a direção e dizer se a máquina de moedas fica junto com a slot ou a substitui; depois cena jogável e app Android."
+      "notes": "Projeto Unity novo em game/. Pipeline de estúdio: modelagem no Blender por script (game/Art/factory.py) com oclusão calculada, shader próprio de luz dirigida no Unity (KR/Toy) e moedas com física (FactoryLook.cs). Estilo de Coins Clicker e Coin Station com cara de circo: canhão, esteira, bandejas, pinos, carrinho GOLD. Próximo: dono aprovar a direção; depois cena jogável e app Android."
     },
     {
       "id": "t-laboratorio-godot-web-do",
