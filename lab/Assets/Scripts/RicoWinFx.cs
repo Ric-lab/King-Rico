@@ -45,9 +45,13 @@ public sealed class RicoWinFx : RicoPart {
         dt=Mathf.Min(dt,.05f);
         // countUp: 28 steps of 46 ms from 250 ms after the stop; the pop shows with the first step.
         bool big=win>=RicoRules.Stakes[game.stake]*3;
-        float shownAt=.25f+.046f;
-        if(!rolling&&win>0&&age>=shownAt&&sprayedFor!=game.finished){
-            sprayedFor=game.finished;
+        float shownAt=.25f+.046f,key=game.finished;
+        // A prize that flew (RicoFlight) pops whole when the plane is gone, with its spray (the balloon
+        // that follows dismissWin, no count).
+        bool flown=game.Flown;
+        if(flown){key=game.LandedAt;age=key<0?-1:now-key+shownAt;}
+        if(!rolling&&win>0&&age>=shownAt&&sprayedFor!=key){
+            sprayedFor=key;
             Vector2 sum=Vector2.zero;int n=0;var cells=new List<int>();
             for(int c=0;c<9;c++)if((lines&(1<<c))!=0){sum+=CellCenter(c);n++;cells.Add(c);}
             if(n==0){sum=CellCenter(4);n=1;}
@@ -85,19 +89,19 @@ public sealed class RicoWinFx : RicoPart {
             }
         }
         for(int i=used;i<sparkImages.Length;i++)RicoUI.Show(sparkImages[i],false);
-        Pop(rolling,win,lines,age,big,shownAt);
+        Pop(rolling,win,lines,age,big,shownAt,flown);
     }
 
     // .park-aaa-win-pop: fades in 160 ms, holds 1550 ms (big 1800) after the last count, fades 340 ms.
-    void Pop(bool rolling,int win,int lines,float age,bool big,float shownAt){
-        float fadeAt=.25f+28*.046f+(big?1.8f:1.55f);
+    void Pop(bool rolling,int win,int lines,float age,bool big,float shownAt,bool flown){
+        float fadeAt=flown?shownAt+1.8f:.25f+28*.046f+(big?1.8f:1.55f);
         bool on=!rolling&&win>0&&age>=shownAt&&age<=fadeAt+.34f;
         RicoUI.Show(pop.gameObject,on);
         if(!on)return;
         float op=1-Mathf.Pow(1-Mathf.Clamp01((age-shownAt)/.16f),2);
         if(age>fadeAt){float f=Mathf.Clamp01((age-fadeAt)/.34f);op*=1-f*f;}
         pop.alpha=op;
-        int step=Mathf.Min(28,Mathf.FloorToInt((age-.25f)/.046f));
+        int step=flown?28:Mathf.Min(28,Mathf.FloorToInt((age-.25f)/.046f));
         int value=Mathf.RoundToInt(win*(1-Mathf.Pow(1-step/28f,2.2f)));
         Vector2 at=Vector2.zero;int m=0;
         for(int c=0;c<9;c++)if((lines&(1<<c))!=0){at+=CellCenter(c);m++;}

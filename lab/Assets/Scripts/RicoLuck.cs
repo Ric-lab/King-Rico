@@ -123,7 +123,8 @@ public sealed class RicoLuck : RicoPart {
         if(endAt>0&&now>=endAt){
             endAt=-10;paid=true;paidAt=now;fillTo=fillFrom=0;fillAt0=now;
             game.LuckPay(receipt,grid,now);
-            fillAt=now+RicoGame.PrizeSeconds+Fill;
+            // A big prize flies first (RicoFlight): the fill waits for the plane (AfterFlight).
+            fillAt=game.Flying?-10:now+RicoGame.PrizeSeconds+Fill;
         }
         if(fillAt>0&&now>=fillAt){
             // after(): the blanks get random symbols and the King rests; the next auto round may start.
@@ -131,6 +132,8 @@ public sealed class RicoLuck : RicoPart {
             game.LuckFilled(now);
         }
     }
+    // dismissWin after the flight: after() runs, the blanks fill 1.8 s later.
+    public void AfterFlight(float now){if(Active&&paid)fillAt=now+Fill;}
     void StartRespin(float now){
         var res=feature.Rounds[round];round++;
         int cols=0;target=0;

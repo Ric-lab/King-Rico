@@ -21,6 +21,7 @@ public sealed class RicoGame : MonoBehaviour {
     [SerializeField] RicoClover clover;
     [SerializeField] RicoLuck luck;
     [SerializeField] RicoStorm storm;
+    [SerializeField] RicoFlight flight;
 
     // Round state read by the parts.
     internal readonly int[] board={10,2,0,6,8,5,11,12,14};
@@ -59,7 +60,7 @@ public sealed class RicoGame : MonoBehaviour {
 
     public bool Rolling{get;private set;}
     internal int HudHeld=>hud.Held;
-    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward&&clover&&luck&&storm;
+    public bool Wired=>sky&&hud&&reels&&winFx&&king&&specials&&dice&&menu&&pulse&&villainFx&&reward&&clover&&luck&&storm&&flight;
     internal RicoSound Sound=>sound;
     internal RicoReels Reels=>reels;
     public RicoSpecials Specials=>specials;
@@ -76,7 +77,7 @@ public sealed class RicoGame : MonoBehaviour {
     public float ImpactTime(int col)=>started+reels.ImpactAt(col)/1000;
     // The sound track of the current spin, rendered again (the probe checks it).
     public float[] SpinTrack()=>sound.Track(reels.Tape,anticipate);
-    bool Celebrating(float now)=>!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now)||reward.Busy||clover.Flying||luck.Active;
+    bool Celebrating(float now)=>Flying||!Rolling&&(win>0&&now-finished<PrizeTime||specials.Busy(now)||defending||villainOn)||villainFx.Busy(now)||reward.Busy||clover.Flying||luck.Active;
     // A shield is stopping the attack: the payout waits (defense.js).
     internal bool defending;
     // Tony, Tucker or Ray took the line: the red line, then the die (tony.js / tucker.js / ray.js).
@@ -89,6 +90,22 @@ public sealed class RicoGame : MonoBehaviour {
     public RicoClover Clover=>clover;
     public RicoLuck Luck=>luck;
     public RicoStorm Storm=>storm;
+    public RicoFlight Flight=>flight;
+    internal RicoKing King=>king;
+    // The flight's sound track as rendered (the probe checks its level).
+    public float[] FlightTrack=>sound.FlightTrack;
+    // The big win flight (bigwin-flight.js): a prize of twenty bets or more leaves in the plane instead of
+    // the prize modal, 570 ms after the payout (after the wheel dance and the shield line when they play,
+    // 950 ms into a Good Luck payout). The prize's pop and spray wait for it to land, then show the whole
+    // amount (the balloon after dismissWin); auto and the Good Luck fill go on from there.
+    float flightAt=-10,landedAt=-10;long flightPrize,flightBet;
+    internal bool Flown{get;private set;}
+    internal float LandedAt=>landedAt;
+    public bool Flying=>flightAt>0||flight.Active;
+    void PlanFlight(float now,float delay,long amount,long bet){
+        Flown=true;landedAt=-10;flightAt=now+delay;flightPrize=amount;flightBet=bet;autoAt=-10;
+        sound.PrepareFlight(RicoFlight.ClimbFor(amount,bet)/1000,(RicoFlight.LengthFor(amount,bet)-2600)/1000);
+    }
     public bool Free=>free;
     // The clover free spin waits for its shield to reach SPIN; the cell it flies from.
     bool cloverOk;int cloverCell=-1;float cloverUp=-1;
@@ -119,7 +136,7 @@ public sealed class RicoGame : MonoBehaviour {
             coins=(int)economy.Balance;shields=economy.Shields;wheels=economy.Peaches;meter=economy.Spins;free=economy.CloverFreeBet>0;
             if(free)stake=System.Array.IndexOf(RicoRules.Stakes,(int)economy.CloverFreeBet);
         }
-        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);clover.Bind(this);luck.Bind(this);storm.Bind(this);specials.Clear();
+        sky.Bind(this);hud.Bind(this);reels.Bind(this);winFx.Bind(this);king.Bind(this);specials.Bind(this);dice.Bind(this);menu.Bind(this);pulse.Bind(this);villainFx.Bind(this);reward.Bind(this);clover.Bind(this);luck.Bind(this);storm.Bind(this);flight.Bind(this);specials.Clear();
         reels.Plan(false,RicoReels.Quick);
     }
 
@@ -131,6 +148,7 @@ public sealed class RicoGame : MonoBehaviour {
     // SPIN spins on release (the web onClick), 280 ms after it; held 650 ms it starts auto; a touch
     // during auto stops it. Nothing starts while the reels run or a prize is shown.
     public void KeyDown(int key,float now){
+        if(flight.Active)return;
         // The gear opens the Menu at any time; the game waits paused behind it (toggleMenu).
         if(key==RicoKey.Menu){menu.Show();return;}
         // The +1.000 waits for the round and its prize, and stops auto (KingRicoCircusRecharge).
@@ -200,7 +218,7 @@ public sealed class RicoGame : MonoBehaviour {
     void Start(RicoEconomy.Receipt settled,float now){
         if(settled.Feature==null){Spin(settled.Defense?.Before??settled.Grid,now);return;}
         specials.Clear();
-        coins-=(int)settled.Cost;win=lines=lands=impacts=0;antic=villain=false;
+        coins-=(int)settled.Cost;win=lines=lands=impacts=0;antic=villain=false;Flown=false;
         System.Array.Copy(settled.Grid,board,9);
         shields=settled.Shields;wheels=settled.Peaches;free=settled.CloverFreeBet>0;cloverCell=-1;
         receipt=null;
@@ -240,6 +258,7 @@ public sealed class RicoGame : MonoBehaviour {
         long bet=System.Math.Max(1,r.Feature.BetUnits);bigWin=win>=bet*20;
         if(win>0)sound.Win(bigWin,r.Feature.Res.Full?RicoSound.Jackpot:bigWin?RicoSound.WinBig:win>=bet?RicoSound.WinMid:RicoSound.Win1);
         king.Play(bigWin?RicoKing.Cheer:RicoKing.Happy,now);
+        if(RicoFlight.Tier(win,bet)>=0)PlanFlight(now,.95f,win,bet);
     }
     // after(): the blanks get random symbols (looks only), the King rests and auto goes on 600 ms later.
     internal void LuckFilled(float now){
@@ -257,7 +276,7 @@ public sealed class RicoGame : MonoBehaviour {
         coins-=receipt==null?RicoRules.Stakes[stake]:(int)receipt.Cost;win=lines=lands=impacts=0;teased=false;
         System.Array.Copy(target,next,9);
         // The anticipation is known from the first two columns: the third one waits for it.
-        anticipate=RicoRules.Anticipates(next,out villain);antic=false;bigWin=false;
+        anticipate=RicoRules.Anticipates(next,out villain);antic=false;bigWin=false;Flown=false;
         int sample=looks.Next(256);zoom=sample<51?0:sample<128?1:sample<205?2:3;
         fast=turbo;started=now;Rolling=true;
         reels.Plan(fast,anticipate?(auto?RicoReels.Big:RicoReels.Soft):RicoReels.Quick);
@@ -306,9 +325,16 @@ public sealed class RicoGame : MonoBehaviour {
         bigWin=win>=cost*20;
         if(win>0)sound.Win(bigWin,full?RicoSound.Jackpot:bigWin?RicoSound.WinBig:win>=cost*4?RicoSound.WinMid:RicoSound.Win1);
         if(!villainRound)king.Play(bigWin?RicoKing.Cheer:win>0||special?RicoKing.Happy:RicoKing.Sad,now);
+        // The flight starts when the modal would: after the wheel trio's dance (3.3 s more per extra
+        // trio) and the shield line's hold.
+        if(!villainRound&&RicoFlight.Tier(win,cost)>=0){
+            int got=settled!=null?settled.Res.Peach.Count:0;
+            float delay=(got>0?.25f+3.21f+3.3f*(got-1)+.45f:.57f)+(settled!=null&&settled.CedarLines.Count>0?1.35f:0);
+            PlanFlight(now,delay,win,cost);
+        }
         // Auto waits for the specials: the wheel dance holds the next round 3.91 s (+1.35 s with a
         // shield line, +.2 s without a prize), and the shield flights hold it until they land.
-        if(auto){
+        if(auto&&!Flying){
             autoAt=now+(win>0?PrizeTime:LossGap)+AutoGap;
             if(settled!=null&&settled.WheelLines.Count>0)autoAt=Mathf.Max(autoAt,now+3.91f+(settled.CedarLines.Count>0?1.35f:0)+(win>0?0:.2f)+AutoGap);
             autoAt=Mathf.Max(autoAt,specials.Until);
@@ -341,6 +367,12 @@ public sealed class RicoGame : MonoBehaviour {
         }
         if(cloverUp>0&&now>=cloverUp){cloverUp=-1;hud.Release(now);sound.Click(false);sound.Hap(RicoSound.SpinRelease);}
         if(auto&&autoAt>0&&now>=autoAt&&!Rolling&&!queued&&!(free&&!cloverOk)&&!luck.Active){autoAt=-10;Round(now);}
+        if(flightAt>0&&now>=flightAt){flightAt=-10;flight.Begin(now,flightPrize,flightBet,king.Current);}
+        if(flight.Done(now)){
+            flight.End();landedAt=now;
+            if(auto)autoAt=Mathf.Max(now+AutoGap,specials.Until);
+            luck.AfterFlight(now);
+        }
         luck.Step(now);
         bool reeling=Rolling&&!luck.Active;
         float elapsed=now-started,ms=elapsed*1000;
@@ -371,14 +403,14 @@ public sealed class RicoGame : MonoBehaviour {
         sound.Rolling(Rolling&&lands<3);
         float age=now-finished;
         // countUp: a count bell on each odd step of the 28 (46 ms apart, from 250 ms after the stop).
-        if(!Rolling&&win>0&&counted<28){
+        if(!Rolling&&win>0&&counted<28&&!Flown){
             int step=Mathf.Clamp(Mathf.FloorToInt((age-.25f)/.046f),0,28),bell=0;
             while(counted<step){counted++;if(counted%2==1)bell=counted;}
             if(bell>0)sound.Count(bell);
         }
         bool showWin=win>0&&age<2.4f;
         // Web prize state: lines, halos and beat last until winCalm (250 + 1620 ms).
-        bool prize=!Rolling&&win>0&&age<PrizeTime;
+        bool prize=!Rolling&&win>0&&(age<PrizeTime||Flying);
         if((king.Mood==RicoKing.Happy||king.Mood==RicoKing.Cheer)&&!Rolling&&age>=PrizeTime)king.Play(RicoKing.Idle,now);
         // Reel camera: roll until the second reel rests, prize push while the prize shows.
         int camera=Rolling?(lands<2?1:0):prize&&!queued?2:0;
@@ -402,5 +434,6 @@ public sealed class RicoGame : MonoBehaviour {
         villainFx.Paint(now,viewW,viewH);
         reward.Paint(now,viewW,viewH);
         menu.Paint(viewW,viewH);
+        flight.Paint(now,viewW,viewH);
     }
 }

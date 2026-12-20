@@ -385,6 +385,37 @@ public static class RicoProbe {
             for(int i=0;i<9;i++)if(game.Cell(i)<0)throw new System.Exception("blank left after the Good Luck");
             Debug.Log("RICO_LUCK paid "+r.Net+" at "+paid.ToString("0.00")+" s, 5 respins, grid "+string.Join(",",f.Grid));
         }
+        // The big win flight: a prize of 24 bets (GRANDE PRÊMIO) leaves in the plane 570 ms after the payout.
+        // Frames: the plane coming in while the King dances, the jump into the cockpit, the climb with the
+        // count, the top (slam), and the prize's pop when the plane is gone.
+        {
+            void Run(float until){while(clock<until){clock+=.05f;game.Frame(clock);}}
+            Run(clock+1);
+            int[] grid={8,8,8,8,8,8,2,0,6};
+            var r=new RicoEconomy.Receipt{Grid=grid,Res=RicoEconomy.Evaluate(grid,2500),Stake=2500,Cost=2500,Net=60000,
+                Shields=game.Specials.Shown(0,clock),Peaches=game.Specials.Shown(1,clock),Spins=0};
+            int before=game.Credits;
+            game.Settle(r,clock);
+            for(int i=0;i<200&&game.Rolling;i++){clock+=.05f;game.Frame(clock);}
+            float paid=clock;
+            if(!game.Flying||game.Flight.Active||game.Credits!=before+57500)throw new System.Exception("big win not waiting for its flight");
+            Run(paid+.6f);
+            if(!game.Flight.Active)throw new System.Exception("flight not started 570 ms after the payout");
+            float t0=game.Flight.Started;
+            game.KeyDown(RicoKey.Spin,clock);game.KeyUp(clock+.02f);
+            Run(t0+.7f);Capture("flyin",clock);
+            Run(t0+2.0f);Capture("board",clock);
+            Run(t0+4.4f);Capture("climb",clock);
+            if(game.Rolling||game.Queued)throw new System.Exception("SPIN worked under the flight");
+            var flightTrack=game.FlightTrack;float flightPeak=0;foreach(var x in flightTrack)flightPeak=Mathf.Max(flightPeak,Mathf.Abs(x));
+            float climb=RicoFlight.ClimbFor(60000,2500),length=RicoFlight.LengthFor(60000,2500)/1000;
+            Run(t0+(2600+climb+300)/1000);Capture("top",clock);
+            Run(t0+length+.1f);
+            if(game.Flight.Active||game.Flying)throw new System.Exception("flight did not end at "+length.ToString("0.00")+" s");
+            Run(clock+.3f);Capture("landed",clock);
+            Debug.Log("RICO_FLIGHT GRANDE 24 bets, climb "+climb.ToString("0")+" ms, ends "+length.ToString("0.00")+" s, track "+(flightTrack.Length/(float)RicoSound.Rate).ToString("0.00")+" s peak "+flightPeak.ToString("0.000"));
+            if(flightPeak>1||flightPeak<.05f)throw new System.Exception("flight track level "+flightPeak);
+        }
         cam.targetTexture=null;
         RenderTexture.active=null;
         EditorSceneManager.OpenScene(RicoBuilder.ScenePath,OpenSceneMode.Single);
