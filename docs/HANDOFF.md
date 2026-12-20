@@ -1,6 +1,6 @@
 ## Chat · acesso opcional neste dispositivo
 
-Na preview, a opção Lembrar neste dispositivo é desmarcada por padrão. Testado em Chromium com GitHub simulado, incluindo reabertura, logout em duas abas e expiração. Ver docs/FACTORY-CHAT.md. Nunca salvar token no código ou nos logs.
+Na preview, a opção Lembrar neste dispositivo é marcada por padrão a pedido do Ricardo. Testado em Chromium com GitHub simulado, incluindo reabertura, logout em duas abas e expiração. Ver docs/FACTORY-CHAT.md. Nunca salvar token no código ou nos logs.
 
 ## Chat oficial único · GitHub Pages
 

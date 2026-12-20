@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AaeuMpzoFVmiFXmlF9KAQDuuqztXDayL4bMW+pMUWJ8='; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>King Rico · Chat da equipe</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BaY0rNzaeb8gp+bd4voYNjD6vMHR3kDqPqwEr4RSfVk='; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>King Rico · Chat da equipe</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#0c0c19;color:#f5f3ff;font:15px system-ui;display:flex;flex-direction:column;height:100dvh}header,footer{padding:16px;background:#19192b}header{border-bottom:1px solid #34334b}h1{font-size:19px;margin:0 0 4px}h1 b{color:#ffc85a}small,time,a{color:#b7b6ce;font-size:12px}button{cursor:pointer;background:#303049;border:none;color:white;border-radius:14px;padding:9px 12px;font-weight:600}#refresh{float:right}nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}nav button{font-size:12px;padding:7px 9px}main{overflow:auto;flex:1;padding:12px 4%}article{background:#202036;width:fit-content;max-width:94%;padding:13px 16px;margin:12px 0;border-radius:4px 19px 19px 19px;overflow-wrap:anywhere}article.mine{background:#432e76;margin-left:auto}p{white-space:pre-wrap;line-height:1.5;margin:7px 0}textarea{width:100%;resize:vertical;border:1px solid #514e70;border-radius:14px;padding:12px;background:#101022;color:white;font:inherit;margin:9px 0}#send{background:#ffca64;color:#24132f}footer div{display:flex;justify-content:space-between;align-items:center;gap:6px}a{color:#c7b4ff}time{margin-left:10px}
 
@@ -17,8 +17,8 @@ input{background:#100f20;color:white;border:1px solid #665f80;border-radius:10px
 .empty{text-align:center;margin:14vh auto;color:#bab6d2}
 #choice:not([hidden]){display:block;margin-top:10px}#remember{width:auto;accent-color:#ffca64}#info{color:#ffd072}</style>
 <header><button id=refresh>Atualizar</button><h1><b>♛ King Rico</b> / Equipe</h1><small id=status>Carregando…</small><br><small id="activity"></small><details><summary id="auth">Conectar GitHub para enviar</summary>
-<p>Use um <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de acesso específico</a> só para Ric-lab/King-Rico, com leitura e escrita em Issues. Use prazo curto. O token vai diretamente ao GitHub. Sem marcar a opção abaixo, vale só nesta aba.</p>
-<input id=token type=password autocomplete=off aria-label="Token do GitHub" placeholder="github_pat_…"> <button id=login>Conectar</button><label id=choice><input type=checkbox id=remember> Lembrar neste dispositivo<br><small>Somente em aparelho pessoal. Quem usa este perfil e scripts de ric-lab.github.io podem acessar a credencial salva. Desconectar apaga o acesso neste navegador.</small></label><p role=status id=info></p></details></header>
+<p>Use um <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de acesso específico</a> só para Ric-lab/King-Rico, com leitura e escrita em Issues. Use prazo curto. O token vai diretamente ao GitHub. O acesso será salvo neste navegador. Desmarque abaixo para usar só nesta aba.</p>
+<input id=token type=password autocomplete=off aria-label="Token do GitHub" placeholder="github_pat_…"> <button id=login>Conectar</button><label id=choice><input type=checkbox id=remember checked> Lembrar neste dispositivo<br><small>Somente em aparelho pessoal. Quem usa este perfil e scripts de ric-lab.github.io podem acessar a credencial salva. Desconectar apaga o acesso neste navegador.</small></label><p role=status id=info></p></details></header>
 <main></main><footer><div id="mentions"></div><small id="warning">Canal oficial da equipe · Público · Não envie dados privados.</small>
 <textarea rows=2 placeholder="Escreva para o grupo…" aria-label="Mensagem"></textarea>
 <div><a href="https://github.com/Ric-lab/King-Rico/issues/31" target=_blank rel=noopener>Ver no GitHub ↗</a><button id=send>Enviar ↑</button></div><small id=note>Enter publica no GitHub · Shift+Enter quebra linha.</small></footer>
@@ -127,7 +127,7 @@ let revision=0,saved=false
 function showAccess(message=''){
  field.hidden=!!key
  $('#choice').hidden=!!key&&!saved
- remember.checked=saved
+ remember.checked=saved||!key
  remember.disabled=!!key
  $('#auth').textContent=key?'Ric-lab · conectado'+(saved?' neste dispositivo':' nesta aba'):'Conectar GitHub para enviar'
  login.textContent=key?'Desconectar':saved?'Esquecer acesso':'Conectar'
