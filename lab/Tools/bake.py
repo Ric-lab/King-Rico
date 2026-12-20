@@ -564,6 +564,72 @@ def bake_bolts():
         Image.open(f'{ROOT}machine/goodluck-bolt-{i + 1}.webp').convert('RGB').getchannel('R').save(f'{OUT}/bolt{i}.png')
 
 
+FLIGHT_S = min(260, .62 * 390, .33 * 844)   # bigwin-flight.js plane box at the 390 x 844 view (241.8 px)
+TIERS = ('GRANDE PRÊMIO', 'MEGA PRÊMIO', 'SUPER PRÊMIO')
+
+
+def bake_flight():
+    """Big win flight (ui/park/bigwin-flight.js/.css). The plane image split as its masks split it:
+    plane-body-mask.svg keeps the body and the hub, plane-propeller-mask.svg the two blades, which the
+    page blurs (filter: blur(1.4px), the ghost 1px, in the S px plane box) before the mask cuts them.
+    The front is the body below 47% (clip-path), drawn over the pilot. Sky and space are the two halves
+    of the scenery atlas; the lawn carries the ground's mask (transparent to #000 at 22%) in its alpha,
+    the box being as tall as the image (background-size auto 100%)."""
+    from PIL import ImageDraw
+    N = 768
+    plane = Image.open(ROOT + 'circus/bonus-plane.webp').convert('RGBA').resize((N, N), Image.LANCZOS)
+
+    def keep(im, rects):
+        m = Image.new('L', (N * 4, N * 4), 0); dr = ImageDraw.Draw(m)
+        for x0, y0, x1, y1 in rects: dr.rectangle([x0 * N * 4, y0 * N * 4, x1 * N * 4 - 1, y1 * N * 4 - 1], fill=255)
+        a = np.asarray(im, np.float32).copy(); a[..., 3] *= np.asarray(m.resize((N, N), Image.LANCZOS), np.float32) / 255
+        return Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), 'RGBA')
+
+    def blur(im, sigma):   # premultiplied gaussian, sigma in image px
+        a = np.asarray(im, np.float32) / 255; a[..., :3] *= a[..., 3:4]
+        b = gauss(gauss(a, sigma, 0), sigma, 1); al = b[..., 3:4]
+        b[..., :3] = np.where(al > 1e-5, b[..., :3] / np.maximum(al, 1e-5), 0)
+        return Image.fromarray(np.clip(b * 255 + .5, 0, 255).astype(np.uint8), 'RGBA')
+
+    body = keep(plane, [(0, 0, .872, 1), (.872, .435, 1, .547)])
+    body.save(f'{OUT}/plane_body.png')
+    body.crop((0, round(.47 * N), N, N)).save(f'{OUT}/plane_front.png')
+    blades = [(.872, .21, .98, .435), (.872, .547, .985, .775)]
+    for name, sig in (('plane_rotor', 1.4), ('plane_ghost', 1.0)):
+        keep(blur(plane, sig * N / FLIGHT_S), blades).crop((round(.872 * N), round(.21 * N), round(.985 * N), round(.775 * N))).save(f'{OUT}/{name}.png')
+    # .park-propeller-disc: left 88% top 22%, 9% x 54% of the box, radial ellipse, blur(.5px).
+    w, h = .09 * FLIGHT_S, .54 * FLIGHT_S
+    c = Canvas(w, h, 1, pad=2)
+    c.over(radial(c, [(.2, hexc('fff0ba0a')), (.65, hexc('fff9df33')), (.72, hexc('fff6db09')), (.74, (0, 0, 0, 0)), (1, (0, 0, 0, 0))], 0, 0, w, h, .5, .5))
+    c.a = np.stack([c.blur(c.a[..., i], 1.0) for i in range(4)], -1)   # blur(.5px): sigma .5
+    c.save('plane_disc', 0, 0, crop=False)
+    atlas = Image.open(ROOT + 'circus/flight-scenery-atlas.webp').convert('RGB')
+    W2 = atlas.width // 2
+    atlas.crop((0, 0, W2, atlas.height)).save(f'{OUT}/flight_sky.png')
+    atlas.crop((W2, 0, atlas.width, atlas.height)).save(f'{OUT}/flight_space.png')
+    # .park-flight-highsky gradient: #164b9eaa, #3b8bd466 55%, #a6e7ff22 (top to bottom).
+    c = Canvas(4, 256, 1 / S)
+    c.over(linear(c, [(0, hexc('164b9eaa')), (.55, hexc('3b8bd466')), (1, hexc('a6e7ff22'))], 0, 0, 4, 256))
+    c.save('flight_high', 0, 0, crop=False)
+    bank = Image.open(ROOT + 'circus/flight-cloud-bank.webp').convert('RGBA')
+    bank.resize((768, round(768 * bank.height / bank.width)), Image.LANCZOS).save(f'{OUT}/flight_cloud.png')
+    lawn = Image.open(ROOT + 'scenes/circus-garden-lawn-v2.webp').convert('RGBA')
+    lawn = lawn.resize((round(1024 * lawn.width / lawn.height), 1024), Image.LANCZOS)
+    a = np.asarray(lawn, np.float32).copy(); a[..., 3] *= np.clip((np.arange(1024) + .5) / 1024 / .22, 0, 1)[:, None]
+    Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), 'RGBA').save(f'{OUT}/flight_lawn.png')
+    svg('ui/park/flight-stars.svg', 390, 663, 2).save(f'{OUT}/flight_stars.png')
+    # .park-bigwin-score>span at the 390 px view (font clamp(27px, 8vw, 38px), line-height normal), its
+    # text-shadows and stroke; the result phase adds filter: drop-shadow(0 0 9px #ffe38b99).
+    size = min(38, max(27, .08 * 390)); line = (ASC + DESC) * size
+    for i, label in enumerate(TIERS):
+        c = Canvas(380, line, 1, pad=30)
+        css_text(c, label, size, 190, 0, line, hexc('fff8cc'), 1.4, hexc('7d480a'),
+                 [(0, 3, 0, hexc('7a4208')), (0, 6, 0, rgba(48, 20, 4, .48)), (0, 0, 18, rgba(255, 220, 96, .72))], spacing=1)
+        glow = drop_shadow(c, c.a, 0, 0, 9, hexc('ffe38b99'))
+        c.save(f'tier{i}', -190, 0)
+        c.a = glow; c.save(f'tier{i}_glow', -190, 0)
+
+
 def bake_cameos():
     from PIL import ImageDraw
     def part(im, name, rects=(), polys=(), evenodd=False):
@@ -655,7 +721,7 @@ def mock(path):
 if __name__ == '__main__':
     lines = bake_symbols()
     SYM = {int(l.split()[0][3:]): l.split()[1:] for l in lines}
-    bake_sky(); bake_reels(); bake_hud(); bake_keys(); bake_labels(); bake_win(); bake_cameos(); bake_bolts()
+    bake_sky(); bake_reels(); bake_hud(); bake_keys(); bake_labels(); bake_win(); bake_cameos(); bake_bolts(); bake_flight()
     with open(f'{OUT}/bake.txt', 'w') as fh:
         for l in lines: fh.write(l + '\n')
         for n, x, y, w, h in place: fh.write(f'{n} {x:.3f} {y:.3f} {w:.3f} {h:.3f}\n')

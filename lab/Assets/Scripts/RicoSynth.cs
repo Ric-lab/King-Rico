@@ -195,6 +195,57 @@ public sealed class RicoSynth {
         Hiss(900,.6,.035*K,.35,.2,Lowpass);
     }
 
+    // ---- the big win flight (ui/park/bigwin-flight.js, circus-sfx.js) ----
+    // The jump into the plane: two triangle notes and two bells.
+    public void Jump(){Tone(330,.12,Triangle,.13,0);Tone(494,.14,Triangle,.11,.07);Bell(1318.5,.26,.07,.13);Bell(1760,.18,.04,.19);}
+    // Everything the flight plays from the takeoff (time 0), `climb` and `end` in seconds after it: the
+    // takeoff thump and sfxTakeoff (x1.7), the engine (sfxEngine, its pitch following the altitude), the
+    // rank ticks (16 steps of the climb), the slam at the top (sfxWin(true), a chord, two low tones) and
+    // sfxBank (x1.4) when the scene closes. The engine runs on the master bus with the rest, as on the page.
+    // Rendered a slice at a time (a step per half second of engine) so a frame never waits for all of it.
+    public IEnumerable<bool> Flight(double climb,double end){
+        foreach(var step in Engine(climb,end,.5))yield return step;
+        Tone(98,.26,Sine,.3,0);Tone(147,.2,Triangle,.14,.02);Bell(392,.22,.07,.05);
+        Hiss(500,.8,.06*1.7,.7,0,Bandpass,2400);
+        double[] up={523.25,659.25,783.99,1046.5};
+        for(int i=0;i<4;i++)Bell(up[i],.35,.07*1.7,.08+i*.09);
+        double[][] ch={new[]{261.63,329.63,392,523.25},new[]{349.23,440,523.25,698.46},new[]{392,493.88,587.33,783.99},new[]{523.25,659.25,783.99,1046.5}};
+        double[] bass={130.81,174.61,196,261.63};
+        for(int n=0;n<16;n++){
+            double w=climb*n/16,f=ch[n/4][n%4];
+            Pluck(f,.12,.38,w);Bell(f*2,.1,.01,w+.01);
+            if(n%4==0){Tone(bass[n/4],.6,Triangle,.09,w);for(int k=0;k<3;k++)Tone(ch[n/4][k]/2,.75,Sine,.03,w);}
+        }
+        Win(true,climb);
+        for(int i=0;i<4;i++)Bell(up[i],.7,.07,climb+i*.04);
+        Tone(130.81,.8,Triangle,.12,climb);Tone(65.41,.8,Sine,.12,climb);
+        for(int i=0;i<12;i++)Bell(1300+i*90,.18,.045*1.4,end+i*.07);
+        double[] bank={1046.5,1318.5,1568,2093};
+        for(int i=0;i<4;i++)Bell(bank[i],.6,.1*1.4,end+.9+i*.06);
+        yield return true;
+    }
+    public static double FlightLength(double climb,double end)=>end+1.75;
+    // sfxEngine: looped fc.noise through a band-pass (Q 1.6) chopped by a sine LFO (gain .3 + .35 LFO), a
+    // triangle (x.5) and a sine (x.18); the master gain rises to .05 over .6 s. set(p) retargets every
+    // frame with a .15 s time constant: LFO 14 + 16p Hz, band 520 + 500p, 140 + 90p and 210 + 135p, p the
+    // climb. At `end` it fades out over .5 s and stops 50 ms later.
+    IEnumerable<bool> Engine(double climb,double end,double slice){
+        var g=new Param(1).Set(.0001,0).Exp(.05,.6);
+        double held=Math.Max(g.At(end),.0002);g.Set(held,end).Exp(.0001,end+.5);
+        var bp=new Biquad(Bandpass,1.6);
+        double lfo=14,band=520,h=140,h2=210,pl=0,ph=0,ph2=0,k=1-Math.Exp(-1.0/(.15*Rate));
+        int stop=Math.Min(Buf.Length,Index(end+.55)),each=Math.Max(1,Index(slice));
+        for(int i=0;i<stop;i++){
+            if(i>0&&i%each==0)yield return false;
+            double t=(double)i/Rate,p=Math.Min(1,t/climb);
+            lfo+=(14+16*p-lfo)*k;band+=(520+500*p-band)*k;h+=(140+90*p-h)*k;h2+=(210+135*p-h2)*k;
+            double chop=.3+.35*Math.Sin(2*Math.PI*pl);
+            double x=bp.Run(brown[i%brown.Length],band,Rate)*chop+Wave(Triangle,ph)*.5+Math.Sin(2*Math.PI*ph2)*.18;
+            Buf[i]+=(float)(x*g.At(t));
+            pl=Frac(pl+lfo/Rate);ph=Frac(ph+h/Rate);ph2=Frac(ph2+h2/Rate);
+        }
+    }
+
     // ---- the slot sounds ----
     public static readonly double[] Notes={261.63,293.66,329.63,392,440,523.25,587.33,659.25,784};
     public static double ColumnNote(int col)=>Notes[col*3+2];
@@ -207,15 +258,15 @@ public sealed class RicoSynth {
         Bell(1568,.7,.05,d);
     }
     public const double AnticLength=1.62;
-    public void Win(bool big){
+    public void Win(bool big,double at=0){
         if(big){
-            Tone(84,.5,Sine,.1,0);
+            Tone(84,.5,Sine,.1,at);
             double[] f={523,659,784,1047,1319,1568,2093};
-            for(int i=0;i<f.Length;i++){Bell(f[i],.75,.13,i*.085);Burst(5200,3,.012,.09,i*.085);}
+            for(int i=0;i<f.Length;i++){Bell(f[i],.75,.13,at+i*.085);Burst(5200,3,.012,.09,at+i*.085);}
         }else{
-            Pluck(330,.048,.26,0);
+            Pluck(330,.048,.26,at);
             double[] f={659,880,1319};
-            for(int i=0;i<f.Length;i++)Bell(f[i],.39,.094,i*.085);
+            for(int i=0;i<f.Length;i++)Bell(f[i],.39,.094,at+i*.085);
         }
     }
     public void Roll(int i){Bell(1046+(i%6)*55,.1,.035,0);}

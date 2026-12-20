@@ -16,6 +16,10 @@ public sealed class RicoKing : RicoPart {
     float y,r,sx=1,sy=1,last=-1;
 
     public int Mood=>mood;
+    // The big win flight takes him off the stage (bigwin-flight.js hides the mascot) and starts its jumper
+    // from the drawing he shows.
+    public bool Hidden;
+    public Sprite Current=>current??master;
     // A new reaction restarts its clock, also for the same mood (kingKey).
     public void Play(int m,float now){mood=m;moodAt=now;stopColumn=-1;}
     // A reel locked while he watches: his gaze moves to the next column with a small nod.
@@ -84,7 +88,7 @@ public sealed class RicoKing : RicoPart {
         y+=(q.y-y)*a;r+=(q.r-r)*a;sx+=(q.sx-sx)*a;sy+=(q.sy-sy)*a;
         // The old drawing above the new one, fading out ease-in-out.
         float f=(now-fadeAt)/fadeFor;
-        RicoUI.Show(fade,f<1);
+        RicoUI.Show(body,!Hidden);RicoUI.Show(fade,f<1&&!Hidden);
         if(f<1)fade.color=new Color(1,1,1,1-EaseInOut(f));
         // krKingBreathe: 3.4 s ease-in-out, translateY(-14 -> -16.5) scale(1.38 -> 1.392, 1.398) from the top.
         float phase=now%3.4f/3.4f,breathe=EaseInOut(phase<.5f?phase*2:2-phase*2);

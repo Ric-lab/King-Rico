@@ -23,7 +23,7 @@ public static class RicoBuilder {
     const string Art="Assets/Art/",FontPath="Assets/Fonts/Baloo.ttf",SdfPath="Assets/Fonts/Baloo SDF.asset";
     const string DimMat="Assets/Materials/RicoDim.mat",PlateMat="Assets/Materials/RicoPlate.mat",RingMat="Assets/Materials/RicoRing.mat";
     const string AnticMat="Assets/Materials/RicoAntic.mat",StrokeMat="Assets/Materials/RicoStroke.mat",BlurMat="Assets/Materials/RicoBlur.mat";
-    const string BoltMat="Assets/Materials/RicoBolt.mat",GlowMat="Assets/Materials/RicoGlow.mat";
+    const string BoltMat="Assets/Materials/RicoBolt.mat",GlowMat="Assets/Materials/RicoGlow.mat",TextGlowMat="Assets/Materials/RicoTextGlow.mat";
     // Every character the texts show (wallet, prize, counters, x2): the font atlas is static.
     const string Glyphs="0123456789.,+-/x";
     // The words of the villain scenes (dado, resultado) and the rest of Portuguese, added to a second atlas.
@@ -170,6 +170,7 @@ public static class RicoBuilder {
         Mat(BlurMat,"Rico/UIBlur");
         Mat(BoltMat,"Rico/UIBolt");
         Mat(GlowMat,"Rico/UIGlow");
+        Mat(TextGlowMat,"Hidden/RicoTextGlow");
         AssetDatabase.SaveAssets();
     }
     static float P(string s)=>float.Parse(s,System.Globalization.CultureInfo.InvariantCulture);
@@ -654,7 +655,8 @@ public static class RicoBuilder {
         var villain=BuildVillain();
         var reward=BuildReward();
         var menu=BuildMenu();
-        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Set("clover",clover).Set("luck",luck).Set("storm",storm).Apply();
+        var flight=BuildFlight();
+        new Wire(game).Set("sky",sky).Set("hud",hud).Set("reels",reels).Set("winFx",fx).Set("king",king).Set("specials",specials).Set("dice",dice).Set("menu",menu).Set("pulse",pulse).Set("villainFx",villain).Set("reward",reward).Set("clover",clover).Set("luck",luck).Set("storm",storm).Set("flight",flight).Apply();
         var wood=new AudioClip[9];
         for(int i=0;i<9;i++){wood[i]=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/dice"+i+".wav");if(!wood[i])throw new System.Exception("Missing Assets/Audio/dice"+i+".wav");}
         new Wire(root.GetComponent<RicoSound>()).Set("wood",wood).Apply();
@@ -1206,6 +1208,86 @@ public static class RicoBuilder {
         new Wire(fx).Set("storm",layer).Set("back",back).Set("bolt",bolt).Set("flash",flash)
             .Set("clouds",clouds).Set("sparks",sparks).Set("sparkGlows",glows)
             .Set("bolts",new[]{Need("bolt0"),Need("bolt1"),Need("bolt2")}).Apply();
+        return fx;
+    }
+
+    // The big win flight (bigwin-flight.js/.css) over everything, in the page's order: the sky (lawn, high
+    // sky, space with its stars, the two cloud banks), the plane (propeller, body, pilot, front), the
+    // jumping King and the score. A clear image over the whole view takes the touches.
+    static RicoFlight BuildFlight(){
+        var g=Group(stage,"Flight");var fx=g.gameObject.AddComponent<RicoFlight>();
+        var scene=Group(g,"Scene");var fade=scene.gameObject.AddComponent<CanvasGroup>();
+        var shield=Img(scene,"Shield",null,195,422,Width*4,Height*4);shield.color=Color.clear;shield.raycastTarget=true;
+        CanvasGroup Layer(RectTransform rt){var cg=rt.gameObject.AddComponent<CanvasGroup>();cg.blocksRaycasts=false;cg.interactable=false;return cg;}
+        var skyRt=Group(scene,"Sky");var sky=Layer(skyRt);
+        var skyBack=Img(skyRt,"Back",Need("flight_sky"),195,422,Width,Height);
+        var ground=Group(skyRt,"Ground");
+        var lawn=new Image[4];for(int i=0;i<4;i++)lawn[i]=Img(ground,"Lawn "+i,Need("flight_lawn"),0,0,10,10);
+        var highRt=Group(skyRt,"High Sky");var high=Layer(highRt);
+        var highBack=Img(highRt,"Back",Need("flight_sky"),195,422,Width,Height);
+        var highTint=Img(highRt,"Tint",Need("flight_high"),195,422,Width,Height);
+        var spaceRt=Group(skyRt,"Space");var space=Layer(spaceRt);
+        var spaceBack=Img(spaceRt,"Back",Need("flight_space"),195,422,Width,Height);
+        var stars=new Image[3];for(int i=0;i<3;i++){stars[i]=Img(spaceRt,"Stars "+i,Need("flight_stars"),0,0,10,10);stars[i].color=new Color(1,1,1,.45f);}
+        RawImage[] Banks(RectTransform parent,int n){
+            var list=new RawImage[n];
+            for(int i=0;i<n;i++){
+                var go=new GameObject("Cloud "+i,typeof(RectTransform));var rt=(RectTransform)go.transform;rt.SetParent(parent,false);
+                rt.anchorMin=rt.anchorMax=new Vector2(0,1);rt.pivot=new Vector2(.5f,.5f);
+                var raw=go.AddComponent<RawImage>();raw.texture=Need("flight_cloud").texture;raw.raycastTarget=false;list[i]=raw;
+            }
+            return list;
+        }
+        var cloudsRt=Group(skyRt,"Clouds");var clouds=Layer(cloudsRt);var bank=Banks(cloudsRt,5);
+        var nearRt=Group(skyRt,"Near Clouds");var near=Layer(nearRt);var nearBank=Banks(nearRt,2);
+        // The plane box (S px, pivot at 51.5% 42%); its parts sit at fractions of it (Unity's y up).
+        var plane=Group(scene,"Plane",0,0,241.8f,241.8f);plane.pivot=new Vector2(.515f,.58f);
+        RectTransform Box(Transform parent,string name,float x0,float y0,float x1,float y1,Vector2 pivot){
+            var rt=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rt.SetParent(parent,false);
+            rt.anchorMin=new Vector2(x0,y0);rt.anchorMax=new Vector2(x1,y1);rt.pivot=pivot;rt.offsetMin=rt.offsetMax=Vector2.zero;
+            return rt;
+        }
+        Image Part(Transform parent,string name,Sprite sprite,float x0,float y0,float x1,float y1,float alpha=1){
+            var img=Box(parent,name,x0,y0,x1,y1,new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+            img.sprite=sprite;img.raycastTarget=false;img.color=new Color(1,1,1,alpha);return img;
+        }
+        var propeller=Box(plane,"Propeller",0,0,1,1,new Vector2(.5f,.5f));
+        // .park-propeller-disc (left 88%, top 22%, 9% x 54%; its sprite has 2 px of blur room around it).
+        float pad=2/241.8f;
+        Part(propeller,"Disc",Need("plane_disc"),.88f-pad,.24f-pad,.97f+pad,.78f+pad);
+        // The rotors turn around 92.5% 49.2%: their boxes fill the plane, the blades sit in the mask's band.
+        var ghost=Box(propeller,"Ghost",0,0,1,1,new Vector2(.925f,.508f));Part(ghost,"Blades",Need("plane_ghost"),.872f,.225f,.985f,.79f,.28f);
+        var rotor=Box(propeller,"Rotor",0,0,1,1,new Vector2(.925f,.508f));Part(rotor,"Blades",Need("plane_rotor"),.872f,.225f,.985f,.79f,.46f);
+        Part(plane,"Body",Need("plane_body"),0,0,1,1);
+        var pilotBox=Box(plane,"Pilot",.31f,.44f,.74f,.87f,new Vector2(.5f,.5f));
+        var pilotActor=Box(pilotBox,"Actor",0,0,1,1,new Vector2(.5f,.03f));
+        Image Drawing(Transform parent,string name){var img=Part(parent,name,Need("master"),0,0,1,1);img.preserveAspect=true;return img;}
+        var pilot=Drawing(pilotActor,"Drawing");var pilotOld=Drawing(pilotActor,"Leaving");pilotOld.enabled=false;
+        Part(plane,"Front",Need("plane_front"),0,0,1,.53f);
+        var jumper=Group(scene,"Jumper",0,0,203.48f,204.34f);jumper.pivot=new Vector2(.5f,.5f);
+        var jumpActor=Box(jumper,"Actor",0,0,1,1,new Vector2(.5f,.03f));
+        var jump=Drawing(jumpActor,"Drawing");var jumpOld=Drawing(jumpActor,"Leaving");jumpOld.enabled=false;
+        var scoreRt=Group(scene,"Score");var score=Layer(scoreRt);
+        var tierGlow=Img(scoreRt,"Tier Glow",Need("tier0_glow"),195,500,10,10);var tier=Img(scoreRt,"Tier",Need("tier0"),195,500,10,10);
+        var amount=Group(scoreRt,"Amount",195,600,100,100);amount.pivot=new Vector2(.5f,.5f);
+        var glowGo=new GameObject("Glow",typeof(RectTransform));var glowRt=(RectTransform)glowGo.transform;glowRt.SetParent(amount,false);
+        glowRt.anchorMin=glowRt.anchorMax=new Vector2(0,1);glowRt.pivot=new Vector2(.5f,.5f);
+        var glow=glowGo.AddComponent<RawImage>();glow.raycastTarget=false;
+        var drop=Text(amount,"Drop","",195,600,72,Color.black,600,144);
+        var shade=Text(amount,"Shadow","",195,600,72,Color.black,600,144);
+        var face=Text(amount,"Face","",195,600,72,Color.white,600,144);
+        var tiers=new Sprite[3];var glows=new Sprite[3];var spotsT=new Rect[3];var spotsG=new Rect[3];
+        for(int i=0;i<3;i++){tiers[i]=Need("tier"+i);glows[i]=Need("tier"+i+"_glow");spotsT[i]=Spot("tier"+i);spotsG[i]=Spot("tier"+i+"_glow");}
+        new Wire(fx).Set("scene",scene.gameObject).Set("fade",fade).Set("sky",sky).Set("high",high).Set("space",space).Set("clouds",clouds).Set("near",near).Set("score",score)
+            .Set("skyBack",skyBack).Set("highBack",highBack).Set("highTint",highTint).Set("spaceBack",spaceBack).Set("lawn",lawn).Set("stars",stars)
+            .Set("cloudBank",bank).Set("nearBank",nearBank).Set("plane",plane).Set("rotor",rotor).Set("ghost",ghost).Set("pilotBox",pilotBox).Set("jumper",jumper)
+            .Set("pilot",pilot).Set("pilotOld",pilotOld).Set("jump",jump).Set("jumpOld",jumpOld).Set("tier",tier).Set("tierGlow",tierGlow)
+            .Set("tiers",tiers).Set("tierGlows",glows).Set("tierSpots",spotsT).Set("glowSpots",spotsG)
+            .Set("amount",amount).Set("amountGlow",glow).Set("amountFace",face).Set("amountShadow",shade).Set("amountDrop",drop)
+            .Set("blur",LoadMat(TextGlowMat))
+            .Set("master",Need("master")).Set("cheerRise",Need("cheerRise")).Set("cheer",Need("cheer")).Set("cheerFall",Need("cheerFall"))
+            .Set("land",Need("land")).Set("happy",Need("happy")).Set("pilotSide",Need("pilotSide")).Apply();
+        scene.gameObject.SetActive(false);
         return fx;
     }
 

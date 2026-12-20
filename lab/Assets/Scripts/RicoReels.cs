@@ -110,7 +110,8 @@ public sealed class RicoReels : RicoPart {
         bool rolling=game.Rolling;int lines=game.lines;
         int[] board=game.board,next=game.next,tape=RicoRules.Tape;
         RicoUI.Place(paper,195,ReelTop+(ReelBottom-ReelTop)/2,Mathf.Max(394,viewW+4),ReelBottom-ReelTop);
-        bool lit=!rolling&&age<1.87f&&lines!=0;
+        // A flying prize stays lit until the plane is gone (winCalm comes with dismissWin).
+        bool lit=!rolling&&(age<1.87f||game.Flying||game.Flown&&now-game.LandedAt<1.8f)&&lines!=0;
         // parkReelWin / fcBeat: .58 s ease-in-out between the 0% and 50% keyframes.
         float beatT=(age%.58f)/.58f,beatTri=beatT<.5f?beatT*2:2-beatT*2,beat=beatTri*beatTri*(3-2*beatTri);
         for(int col=0;col<3;col++){

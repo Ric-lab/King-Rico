@@ -9,7 +9,7 @@ out=lab/Assets/Art
 mkdir -p "$out"
 pack() { convert "$2" -resize "$3>" -strip "$out/$1.png"; }
 pack garden assets/scenes/circus-garden-lawn-v2.webp 900
-for name in master look blink wink cheer happy sad surprised; do
+for name in master look blink wink cheer happy sad surprised cheerRise cheerFall land pilotSide; do
   pack "$name" assets/king-rico/violet-v3/$name.webp 512
 done
 pack sky assets/circus/sky-horizon-aaa-v1.webp 1040

@@ -27,7 +27,8 @@ public sealed class RicoSound : MonoBehaviour {
     readonly AudioClip[][] tracks={new AudioClip[2],new AudioClip[1],new AudioClip[1],new AudioClip[2],new AudioClip[1],new AudioClip[1]};
     AudioClip bet,winSmall,winBig,loop,dance,land,clover,warn,ward;
     readonly AudioClip[] villains=new AudioClip[3],claws=new AudioClip[6];
-    AudioClip coinsLose,feature,lightning;
+    AudioClip coinsLose,feature,lightning,jump,flight;
+    float[] flightBuf;IEnumerator flightJob;
     // The Good Luck respins of the round in play, rendered one per frame while the round opens.
     readonly System.Collections.Generic.List<AudioClip> luck=new System.Collections.Generic.List<AudioClip>();
     readonly System.Collections.Generic.List<(RicoTape tape,int good)> luckPlans=new System.Collections.Generic.List<(RicoTape,int)>();
@@ -80,6 +81,7 @@ public sealed class RicoSound : MonoBehaviour {
         coinsLose=Effect("Coins Lose",.65,s=>s.CoinsLose(2));
         feature=Effect("Good Luck",1,s=>s.Feature());
         lightning=Effect("Lightning",1.8,s=>s.Lightning(.64));
+        jump=Effect("Jump",.5,s=>s.Jump());
         yield return null;
         // The 60 s music loop, two bars a frame.
         var m=new RicoSynth(MusicRate,20261218);m.BeginMusic();
@@ -230,6 +232,26 @@ public sealed class RicoSound : MonoBehaviour {
     public void FeatureSound()=>One(feature);
     // sfxLightning(.64): the bolt's crackle, timed to strike SPIN 640 ms after the charge.
     public void Lightning()=>One(lightning);
+    // The big win flight: the jump into the plane, and the track from the takeoff (RicoSynth.Flight) on its
+    // own synth, rendered a slice per frame from the payout; the takeoff waits for nothing (a late track is
+    // finished on the spot).
+    public void Jump()=>One(jump);
+    public void PrepareFlight(float climb,float end){
+        flight=null;var s=new RicoSynth(Rate,20261220);
+        s.Begin(RicoSynth.FlightLength(climb,end));flightBuf=s.Buf;
+        flightJob=FlightJob(s,climb,end);
+        if(isActiveAndEnabled)StartCoroutine(flightJob);
+    }
+    IEnumerator FlightJob(RicoSynth s,float climb,float end){
+        foreach(var _ in s.Flight(climb,end))yield return null;
+        s.Master();flight=Clip("Flight",s.Buf,Rate);flightJob=null;
+    }
+    public void Takeoff(){
+        if(flight==null&&flightJob!=null){StopCoroutine(flightJob);while(flightJob!=null&&flightJob.MoveNext()){}}
+        One(flight);
+    }
+    // The flight track as rendered (the probe checks it).
+    public float[] FlightTrack=>flightBuf;
     // The respins of a Good Luck round: each plan with the columns that lock a cell (bit per column).
     public void PrepareLuck(System.Collections.Generic.List<(RicoTape tape,int good)> plans){
         luckPlans.Clear();luckPlans.AddRange(plans);luck.Clear();
