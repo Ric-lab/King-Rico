@@ -7,6 +7,8 @@ namespace KingRico.Factory {
         const int Rate=44100;
         AudioSource[] pool;int next;
         public AudioClip fire,clink,tick,cash,buy,stage,deny,tap;
+        // The piece line (?linha=1): one clip per contact GPT timed in #31.
+        public AudioClip thunk,rock,latch,blub,hiss,thump,spray,note;
         float lastClink;
         public bool muted;
 
@@ -21,6 +23,14 @@ namespace KingRico.Factory {
             stage=Make("Stage",1.6f,Stage);
             deny=Make("Deny",.2f,t=>Tri(t*170)*.35f*Env(t,.01f,.18f));
             tap=Make("Tap",.06f,t=>Tri(t*900)*.4f*Env(t,.002f,.05f));
+            thunk=Make("Thunk",.14f,t=>Sin(95*t-20*t*t)*.8f*Env(t,.002f,.06f)+Noise()*.15f*Env(t,.001f,.02f));
+            rock=Make("Rock",.119f,Rock);
+            latch=Make("Latch",.083f,t=>Bell(t,new[]{1900f,3300f},new[]{.7f,.4f},70)+Noise()*.2f*Env(t,.001f,.008f));
+            blub=Make("Blub",.3f,t=>Sin(140*t+60*t*t)*.5f*Env(t,.01f,.12f)+Sin(220*t+30*t*t)*.3f*Env(t,.05f,.08f));
+            hiss=Make("Hiss",.259f,t=>Noise()*.45f*Env(t,.01f,.14f)*(.6f+.4f*Sin(37*t)));
+            thump=Make("Thump",.22f,t=>Sin(70*t)*.95f*Env(t,.002f,.08f)+Bell(t,new[]{780f,1240f},new[]{.25f,.12f},30));
+            spray=Make("Spray",.267f,t=>Noise()*.3f*Mathf.Clamp01(t*30)*Mathf.Clamp01((.267f-t)*25));
+            note=Make("Note",.29f,t=>Arp(t,new[]{783.99f,1174.66f},.06f,.2f));
         }
         public void Play(AudioClip c,float vol=1,float pitch=1){
             if(muted||c==null)return;
@@ -54,6 +64,12 @@ namespace KingRico.Factory {
         static float Fire(float t){
             float ph=(150/9f)*(1-Mathf.Exp(-t*9))+45*t;
             return Sin(ph)*.9f*Env(t,.004f,.12f)+Noise()*.25f*Env(t,.002f,.05f);
+        }
+        // Stone breaking between steel rollers: a low crack and grit.
+        static float Rock(float t){
+            float s=Noise()*.6f*Env(t,.001f,.03f);
+            if(t>.03f){float u=t-.03f;s+=Noise()*.35f*Env(u,.001f,.04f)+Sin(120*u)*.4f*Env(u,.002f,.05f);}
+            return s;
         }
         static float Cash(float t){
             float s=Bell(t,new[]{2600f,4100f},new[]{.8f,.4f},18);

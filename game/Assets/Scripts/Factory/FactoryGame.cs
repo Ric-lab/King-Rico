@@ -18,6 +18,7 @@ namespace KingRico.Factory {
         public Transform factory;
         public Camera cam;
         public GameObject coinModel;
+        public GameObject[] goods;   // RawOre, CleanOre, Bar, Piece0-3 for the piece line (?linha=1)
         public Shader toy,glow;
         public TMP_FontAsset font;
         public Material textHud,textLabel,textPop,textPlain;
@@ -85,6 +86,15 @@ namespace KingRico.Factory {
             if(url.Contains("novo=1")){PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.DeleteKey(OldKey);}
             var rm=System.Text.RegularExpressions.Regex.Match(url,@"ritmo=(\d+)");
             if(rm.Success)Time.timeScale=Mathf.Clamp(int.Parse(rm.Groups[1].Value),1,20);
+            // ?linha=1 opens the pilot piece line instead (LineGame); the coin factory and its save stay untouched.
+            var line=factory.Find("Line");
+            if(url.Contains("linha=1")&&line!=null&&goods!=null&&goods.Length==7){
+                if(url.Contains("novo=1"))PlayerPrefs.DeleteKey(LineGame.SaveKey);
+                foreach(Transform t in factory)if(t.name.StartsWith("Stage"))t.gameObject.SetActive(false);
+                gameObject.AddComponent<LineGame>().Begin(this,line);
+                enabled=false;FabricaReady();return;
+            }
+            if(line!=null)line.gameObject.SetActive(false);
             Load();
             // ?fora=N pretends the player left N minutes ago (for tests).
             var fm=System.Text.RegularExpressions.Regex.Match(url,@"fora=(\d+)");

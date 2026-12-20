@@ -57,6 +57,18 @@ namespace KingRico.Factory {
             ["KR_CoinDeep"]=L("c98f1c","8a4210",.8f,60,.35f,.2f,0,Hex("3a1800",.3f),false),
             ["KR_CoinEdgeDeep"]=L("a85a10","6a2408",.6f,50,.25f,.15f,0,Hex("2a0c00",.3f),false),
             ["KR_CoinStarDeep"]=L("d6a84a","8a5018",.8f,70,.4f,.2f,0,Hex("3a2000",.3f),false),
+            // Pilot piece line (?linha=1): lava, ores, steel bars and the four painted toy pieces.
+            ["KR_Lava"]=L("ff4a12","c0200a",.3f,30,0,.2f,0,Hex("ff3000",.9f),false),
+            ["KR_OreRaw"]=L("6f7f99","5a5a8a",.15f,20,0,.2f,.2f),
+            ["KR_OreDirt"]=L("7a5236","5a3a4a",.05f,12,0,.1f,0),
+            ["KR_OreClean"]=L("a9c8ee","8a9ad8",.7f,60,.3f,.4f,0),
+            ["KR_Bar"]=L("c9d3e2","8a92c0",1.3f,80,.7f,.4f,0,default,false),
+            ["KR_BarStamp"]=L("ffc23a","c77a2a",1.1f,60,.55f,.4f,0,default,false),
+            ["KR_PieceRed"]=L("ff2f4a","b04a8a",.6f,60,.1f,.35f,0,default,false),
+            ["KR_PieceYellow"]=L("ffc81a","c78a2a",.6f,60,.1f,.35f,0,default,false),
+            ["KR_PieceBlue"]=L("1f86ff","6a7ae0",.6f,60,.1f,.35f,0,default,false),
+            ["KR_PieceGreen"]=L("23d24a","6aa88a",.6f,60,.1f,.35f,0,default,false),
+            ["KR_PieceDot"]=L("ffffff","c4b8ec",.5f,50,0,.3f,0,default,false),
         };
         public static Material Make(string name,Shader toy){
             if(!Looks.TryGetValue(name,out var l)){Debug.LogWarning("KR_NOMAT "+name);l=L("ff00ff");}

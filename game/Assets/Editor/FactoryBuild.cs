@@ -31,7 +31,7 @@ public static class FactoryBuild {
             AssetDatabase.SaveAssets();
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
             Debug.Log("KR_SCENE saved "+ScenePath);
-            if(System.Environment.GetEnvironmentVariable("KR_SHOT")=="1"){for(int k=1;k<=3;k++)Shot(game,k);}
+            if(System.Environment.GetEnvironmentVariable("KR_SHOT")=="1"){for(int k=1;k<=4;k++)Shot(game,k);}
             if(System.Environment.GetEnvironmentVariable("KR_NOBUILD")=="1"){EditorApplication.Exit(0);return;}
             var report=BuildPipeline.BuildPlayer(new[]{ScenePath},Path.Combine(Out,"Web"),BuildTarget.WebGL,BuildOptions.None);
             Debug.Log("KR_BUILD "+report.summary.result+" size="+report.summary.totalSize+" errors="+report.summary.totalErrors);
@@ -112,6 +112,8 @@ public static class FactoryBuild {
         var world=new GameObject("World").transform;
         var factoryModel=FactoryLook.Import("Assets/Models/Factory.fbx",true);
         var coinModel=FactoryLook.Import("Assets/Models/Coin.fbx",false);
+        var goods=new List<GameObject>();
+        foreach(var n in new[]{"RawOre","CleanOre","Bar","Piece0","Piece1","Piece2","Piece3"})goods.Add(FactoryLook.Import($"Assets/Models/{n}.fbx",false));
         var factory=(GameObject)PrefabUtility.InstantiatePrefab(factoryModel);factory.transform.SetParent(world,false);
         PrefabUtility.UnpackPrefabInstance(factory,PrefabUnpackMode.OutermostRoot,InteractionMode.AutomatedAction);
         Regroup(factory.transform);
@@ -137,7 +139,7 @@ public static class FactoryBuild {
         // Draw calls: the park is static; every stage module is merged per material (except its moving parts),
         // because modules sink and rise when the stage changes.
         foreach(Transform t in factory.transform){
-            if(t.name.StartsWith("Stage")){foreach(Transform m in t)Merge(m);}
+            if(t.name.StartsWith("Stage")||t.name=="Line"){foreach(Transform m in t)Merge(m);}
             else foreach(var r in t.GetComponentsInChildren<MeshRenderer>())GameObjectUtility.SetStaticEditorFlags(r.gameObject,StaticEditorFlags.BatchingStatic);
         }
         Reflections();
@@ -147,7 +149,7 @@ public static class FactoryBuild {
 
         var es=new GameObject("EventSystem");es.AddComponent<EventSystem>();es.AddComponent<StandaloneInputModule>();
         var game=new GameObject("Game").AddComponent<FactoryGame>();
-        game.factory=factory.transform;game.cam=cam;game.coinModel=coinModel;
+        game.factory=factory.transform;game.cam=cam;game.coinModel=coinModel;game.goods=goods.ToArray();
         game.toy=Shader.Find("KR/Toy");game.glow=Shader.Find("KR/Glow");
         game.font=font;game.textHud=textHud;game.textLabel=textLabel;game.textPop=textPop;game.textPlain=textPlain;
         return game;
@@ -166,11 +168,13 @@ public static class FactoryBuild {
             if(t.parent!=factory)continue;
             var n=Clean(t.name);
             if(n.Length>2&&n[0]=='S'&&char.IsDigit(n[1])&&n[2]=='_'&&groups.TryGetValue("Stage"+n[1],out var st))t.SetParent(st,true);
+            else if(n.StartsWith("L_")&&groups.TryGetValue("Line",out var ln))t.SetParent(ln,true);
         }
     }
 
     // Parts that move at run time keep their own renderers; everything else in a module becomes one mesh per material.
-    static readonly HashSet<string> Moving=new(){"BeltCleat","BeltRoller","Pusher","PusherStripe","DrumSkin","DrumStar","Cannon","CannonMouth","CannonRing"};
+    static readonly HashSet<string> Moving=new(){"BeltCleat","BeltRoller","Pusher","PusherStripe","DrumSkin","DrumStar","Cannon","CannonMouth","CannonRing",
+        "CrushRoller","ClawCarriage","ClawHead","ClawJawA","ClawJawB","LavaSurface","OvenDoor","OvenPress","PaintNozzle","PaintPlate"};
     static int merged;
     static void Merge(Transform module){
         var groups=new Dictionary<Material,List<CombineInstance>>();var doomed=new List<GameObject>();
@@ -293,9 +297,11 @@ public static class FactoryBuild {
     // A still of stage k from the game camera, as the game frames it (stage moved onto the park), for checks.
     static void Shot(FactoryGame game,int k){
         Transform root=null;var saved=new Dictionary<Transform,(Vector3,bool)>();
-        foreach(Transform t in game.factory){if(!t.name.StartsWith("Stage"))continue;saved[t]=(t.localPosition,t.gameObject.activeSelf);t.gameObject.SetActive(t.name=="Stage"+k);if(t.name=="Stage"+k)root=t;}
+        // Shot 4 is the piece line (?linha=1).
+        string want=k==4?"Line":"Stage"+k,camName=k==4?"L_Cam":$"S{k}_Cam";
+        foreach(Transform t in game.factory){if(!t.name.StartsWith("Stage")&&t.name!="Line")continue;saved[t]=(t.localPosition,t.gameObject.activeSelf);t.gameObject.SetActive(t.name==want);if(t.name==want)root=t;}
         root.localPosition=Vector3.zero;
-        Transform c=null;foreach(var t in root.GetComponentsInChildren<Transform>())if(Clean(t.name)==$"S{k}_Cam")c=t;
+        Transform c=null;foreach(var t in root.GetComponentsInChildren<Transform>())if(Clean(t.name)==camName)c=t;
         var cam=game.cam;var dir=-cam.transform.forward;cam.transform.position=c.position+dir*FactoryGame.CamDistance;
         const int W=540,H=1170;
         var rt=new RenderTexture(new RenderTextureDescriptor(W,H,RenderTextureFormat.ARGB32,24){sRGB=true,msaaSamples=4});rt.Create();
