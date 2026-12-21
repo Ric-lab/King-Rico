@@ -1,12 +1,10 @@
 """Silver ore for the Factory. Built in isolation or via goods.py."""
 import math
-import random
 import bmesh
 import bpy
 from mathutils import Vector
 
 def build():
-    rng = random.Random(89)
     mesh = bmesh.new()
 
     def hull(points, material, bevel):
@@ -25,20 +23,25 @@ def build():
             mesh.faces.new([verts[v] for v in f.verts]).material_index = material
         part.free()
 
-    def basalt(center, radii, phase):
-        points = []
-        for k, (z, width, count) in enumerate([(-.83,.58,5),(-.28,1,8),(.42,.88,7),(.86,.46,5)]):
-            for i in range(count):
-                t = phase + i*math.tau/count + .32*k + rng.uniform(-.14,.14)
-                r = width*rng.uniform(.87,1.09)
-                points.append(Vector(center) + Vector((math.cos(t)*r*radii[0], math.sin(t)*r*radii[1],
-                                                        (z+rng.uniform(-.105,.105))*radii[2])))
-        hull(points, 0, .045*min(radii))
-
-    basalt((0,0,0), (1,.88,.91), .32)
-    basalt((-.57,-.22,-.19), (.55,.57,.57), .1)
-    basalt((.49,.1,-.29), (.59,.65,.53), .23)
-    basalt((-.3,.27,.4), (.59,.5,.57), .81)
+    # Fractured wedge. Staggered strata and a chipped lower lip break up
+    # the silhouette, even when the ore tumbles and the tip faces the camera.
+    hull([(-.93,-.36,-.39), (-.64,-.68,-.46), (.42,-.62,-.53), (.94,-.22,-.46),
+          (.91,.44,-.27), (-.14,.61,-.48), (-.92,.27,-.26),
+          (-.87,-.32,.41), (-.37,-.59,.28), (.13,-.67,.08), (.85,-.39,.03),
+          (1.03,.24,.09), (.42,.57,.22), (-.58,.45,.53),
+          (-.65,-.17,.81), (-.29,-.29,.83), (.15,.24,.62), (-.58,.25,.75)], 0, .045)
+    hull([(-1.08,-.30,.12), (-.88,-.56,.06), (-.47,-.51,.08), (-.45,.23,.35),
+          (-.68,.47,.40), (-1.05,.23,.24), (-1.03,-.19,.61), (-.75,-.36,.88),
+          (-.58,-.14,.90), (-.68,.37,.77), (-.93,.25,.56)], 0, .035)
+    hull([(-.72,-.56,-.48), (-.07,-.79,-.51), (.24,-.62,-.55), (.44,-.32,-.46),
+          (-.27,-.30,-.14), (-.71,-.53,.05), (-.31,-.76,.04), (.17,-.78,-.21),
+          (.39,-.5,-.23)], 0, .03)
+    hull([(.27,-.54,-.33), (.58,-.62,-.34), (1.01,-.46,-.22), (1.12,-.10,-.14),
+          (.95,.22,-.07), (.38,.16,.10), (.42,-.50,.31), (.66,-.49,.21),
+          (.97,-.28,.05), (.58,.09,.34)], 0, .034)
+    hull([(-.79,-.35,-.35), (-.36,-.57,-.66), (.44,-.33,-.68), (.72,.15,-.49),
+          (.11,.46,-.62), (-.68,.26,-.54), (-.54,.37,-.14), (.46,.21,-.14),
+          (.32,-.39,-.25)], 0, .028)
     mesh.normal_update()
     from mathutils.bvhtree import BVHTree
     surface = BVHTree.FromBMesh(mesh)
@@ -60,13 +63,15 @@ def build():
                 points.append(pos + size*(u*(a*width)+v*(c*width*.87)+axis*(z+a*.19-c*.15)))
         hull(points, 1, 0)
 
+    # One slanted seam, smaller satellites, and exposed silver on the reverse.
     for d, r, t in [
-        ((.05,-1,.73),.32,.2), ((.52,-1,.49),.235,.21), ((.79,-1,.18),.13,.65),
-        ((-.48,-1,.88),.16,.34), ((.4,-.2,1),.23,-.4), ((.75,-.17,1),.097,.14),
-        ((1,-.22,-.1),.26,.32), ((1,.19,.06),.14,.92), ((-.6,-1,-.29),.17,.1),
-        ((-.91,.14,.27),.27,.51), ((-.87,.51,.12),.14,.8), ((-.3,.9,.66),.32,.2),
-        ((.13,1,.43),.19,1), ((.63,.88,-.41),.26,.4), ((.18,-.7,-1),.245,.26),
-        ((-.4,.3,-1),.31,.1), ((-.16,.15,-1),.145,-.18)]:
+        ((-.68,-1,.94),.18,.42), ((-.37,-1,.53),.32,.41), ((.18,-1,.21),.26,.47),
+        ((.47,-1,-.07),.13,.62), ((.65,-1,-.33),.09,.34), ((-.8,-1,-.48),.13,.7),
+        ((-.64,-.34,1),.24,.55), ((-.2,.15,1),.18,.13), ((.76,.11,1),.105,.48),
+        ((1,-.22,.04),.19,.59), ((1,.23,-.09),.13,.82),
+        ((-1,.12,.15),.23,.47), ((-1,.44,.32),.12,.45), ((-.61,1,.37),.27,.62),
+        ((-.05,1,.15),.20,.92), ((.70,1,-.51),.23,.3), ((.80,-.3,-1),.24,.18),
+        ((.23,-.28,-1),.12,-.1), ((-.48,.25,-1),.26,.22)]:
         silver(d, r, t)
     # Match the radius of the old asset while rotating about the chute axis.
     scale = .239 / max(v.co.length for v in mesh.verts)
@@ -77,7 +82,7 @@ def build():
     mesh.to_mesh(data)
     mesh.free()
     data.update()
-    for name, color, metal, rough in [('KR_Basalt','2e3851',.20,.44), ('KR_SilverOre','e5f5ff',.9,.19)]:
+    for name, color, metal, rough in [('KR_Basalt','50273f',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]:
         m = bpy.data.materials.new(name)
         m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
         m.metallic, m.roughness = metal, rough

@@ -158,6 +158,9 @@ public static class FactoryBuild {
         if(!names.SetEquals(new[]{"KR_Basalt","KR_SilverOre"}))throw new System.Exception("RawOre needs basalt and silver");
         var mesh=renderers[0].GetComponent<MeshFilter>().sharedMesh;
         if(mesh.subMeshCount!=2||mesh.triangles.Length>4500)throw new System.Exception("RawOre mesh budget exceeded");
+        var toy=Shader.Find("KR/Toy");
+        if(!toy||toy.FindPropertyIndex("_SilverFilm")<0||ShaderUtil.ShaderHasError(toy))
+            throw new System.Exception("KR/Toy silver film unavailable");
         Debug.Log("KR_SILVER RawOre materials OK, triangles="+mesh.triangles.Length/3);
     }
 

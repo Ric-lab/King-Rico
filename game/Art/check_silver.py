@@ -30,6 +30,21 @@ if not os.getenv('KR_PROOF_DIR'):
 else:
     out = Path(os.environ['KR_PROOF_DIR'])
     out.mkdir(parents=True, exist_ok=True)
+    # Approximate the Unity film at grazing angles on the reimported FBX.
+    silver = ore.data.materials['KR_SilverOre']
+    silver.use_nodes = True
+    tree = silver.node_tree
+    facing = tree.nodes.new('ShaderNodeLayerWeight')
+    tint = tree.nodes.new('ShaderNodeValToRGB')
+    ramp = tint.color_ramp
+    ramp.interpolation = 'EASE'
+    ramp.elements.remove(ramp.elements[1])
+    ramp.elements[0].color = (.62,.73,.92,1)
+    for pos, rgba in [(.17,(.36,.84,1,1)),(.51,(.61,.51,1,1)),(.90,(1,.63,.82,1))]:
+        ramp.elements.new(pos).color = rgba
+    tree.links.new(facing.outputs['Facing'], tint.inputs['Fac'])
+    tree.links.new(tint.outputs['Color'], tree.nodes['Principled BSDF'].inputs['Base Color'])
+
     def point(obj):
         obj.rotation_euler = (-obj.location).to_track_quat('-Z','Y').to_euler()
 

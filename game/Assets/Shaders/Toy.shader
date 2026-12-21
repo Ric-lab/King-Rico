@@ -16,6 +16,7 @@ Shader "KR/Toy" {
         _Spec ("Specular", Range(0,3)) = 0.25
         _Gloss ("Gloss", Range(2,512)) = 48
         _Reflect ("Reflection", Range(0,2)) = 0
+        _SilverFilm ("Silver iridescence", Range(0,1)) = 0
         _EmissionColor ("Emission", Color) = (0,0,0,1)
         _UseVC ("Use vertex color", Float) = 1
     }
@@ -26,7 +27,7 @@ Shader "KR/Toy" {
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor, _ShadeColor, _AOColor, _GradBottom, _RimColor, _EmissionColor;
-            half _AOStrength, _GradAmount, _Wrap, _Ambient, _RimPower, _Spec, _Gloss, _Reflect, _UseVC;
+            half _AOStrength, _GradAmount, _Wrap, _Ambient, _RimPower, _Spec, _Gloss, _Reflect, _UseVC, _SilverFilm;
         CBUFFER_END
         struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
         ENDHLSL
@@ -72,6 +73,15 @@ Shader "KR/Toy" {
                 if (_Reflect > 0) col += _Reflect * base * GlossyEnvironmentReflection(reflect(-v, n), 0.3, 1);
                 half fr = pow(1 - saturate(dot(n, v)), _RimPower);
                 col += _RimColor.rgb * fr * _RimColor.a * lerp(0.4, 1, ao);
+                // View-dependent film on silver inclusions only. No animation clock or extra texture.
+                if (_SilverFilm > 0) {
+                    half angle = 1 - saturate(dot(n, v));
+                    half shift = smoothstep(.18,.51,angle);
+                    half3 film = lerp(half3(.41,1.06,1.23), half3(.85,.51,1.24), shift);
+                    film = lerp(film, half3(1.30,.62,.94), smoothstep(.51,.90,angle));
+                    half sheen = .58 + .38 * shift + .2 * smoothstep(.1,.69,reflect(-v,n).y);
+                    col *= sheen * lerp(half3(1,1,1), film, _SilverFilm * smoothstep(0,.135,angle));
+                }
                 col += _EmissionColor.rgb;
                 return half4(col, 1);
             }
