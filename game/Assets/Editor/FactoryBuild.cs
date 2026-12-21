@@ -208,6 +208,7 @@ public static class FactoryBuild {
 
         var es=new GameObject("EventSystem");es.AddComponent<EventSystem>();es.AddComponent<StandaloneInputModule>();
         var game=new GameObject("Game").AddComponent<FactoryGame>();
+        game.oreConveyor=FactoryLook.Import("Assets/Models/OreConveyor.fbx",false);
         game.royalCannon=FactoryLook.Import("Assets/Models/RoyalCannon.fbx",false);
         game.cannonOres=new GameObject[5];
         game.cannonOres[0]=goods[0];

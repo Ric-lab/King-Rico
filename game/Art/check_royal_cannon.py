@@ -3,13 +3,20 @@ import bpy,bmesh
 from pathlib import Path
 p=Path(__file__).resolve().parents[1]/'Assets'
 palette=(p/'Scripts/Factory/FactoryPalette.cs').read_text()
-for name in ['RoyalCannon','RawOre','RawOre02','RawOre03','RawOre04','RawOre05']:
+for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre04','RawOre05']:
  bpy.ops.wm.read_factory_settings(use_empty=True)
  bpy.ops.import_scene.fbx(filepath=str((p/'Models'/(name+'.fbx')).absolute()))
  objects=bpy.context.scene.objects
  if name=='RoyalCannon':
   assert {'Exit','RearAxis','SideAxis','TubeCrown','Chamber','Backdrop','Track'} <= set(objects.keys())
   assert abs((objects['Exit'].location-objects['RearAxis'].location).length-1)<.001
+ elif name=='OreConveyor':
+  assert len([o for o in objects if o.name.startswith('Tread')])==7
+  assert len([o for o in objects if o.name.startswith('Drum')])==2
+  assert len([o for o in objects if o.name.startswith('Ember')])==22
+  top=max((o.matrix_world@v.co).z for o in objects if o.name.startswith('Tread') for v in o.data.vertices)
+  assert abs(top+1.467)<.001
+  assert abs(min(o.location.y for o in objects if o.name.startswith('Drum'))+2.32)<.001
  else:
   assert max(v.co.length for v in objects[0].data.vertices)*.735 < .18
  for o in objects:

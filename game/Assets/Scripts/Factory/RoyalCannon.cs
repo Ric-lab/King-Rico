@@ -15,8 +15,9 @@ namespace KingRico.Factory {
         float age=Recharge;
         int index;
         bool closeUp;
+        OreConveyor belt;
 
-        public void Begin(FactoryGame host,bool inspect){
+        public void Begin(FactoryGame host,bool inspect,bool withBelt){
             host.factory.gameObject.SetActive(false);
             cam=host.cam;
             closeUp=inspect;
@@ -50,6 +51,13 @@ namespace KingRico.Factory {
                 rocks[i].localScale=Vector3.one*.735f;
                 rock.SetActive(i==0);
             }
+            if(withBelt){
+                var deck=Instantiate(host.oreConveyor,transform);
+                if(Vector3.Dot(Marker("SideAxis")-origin,side)<0)
+                    deck.transform.localScale=new Vector3(-1,1,1);
+                Paint(deck);
+                belt=new OreConveyor(deck.transform,rocks,origin,side,forward,sound);
+            }
             var flash=Glow(host.glow,Hex("ff9b22",4),0,2.6f);
             var spark=Glow(host.glow,Hex("ffcb60",3),2,3);
             var steam=Glow(host.glow,Hex("bfd6ff",.16f),0,2.5f);
@@ -71,15 +79,17 @@ namespace KingRico.Factory {
         }
 
         void Update(){
+            belt?.Tick(Time.deltaTime);
             float before=age;
             age=Mathf.Min(Recharge,age+Time.deltaTime);
             if(before<1.6f && age>=1.6f){
-                rocks[index].gameObject.SetActive(false);
+                if(belt==null)rocks[index].gameObject.SetActive(false);
                 index=(index+1)%rocks.Length;
             }
             bool tap=Input.touchCount>0?Input.GetTouch(0).phase==TouchPhase.Began:Input.GetMouseButtonDown(0);
             if(age>=Recharge&&tap){
                 rocks[index].gameObject.SetActive(true);
+                belt?.Fire(index);
                 age=0;
                 sound.Play(sound.fire,.78f);
             }
@@ -90,14 +100,20 @@ namespace KingRico.Factory {
             cam.orthographicSize=Mathf.Max(closeUp?1.45f:2.5f,(closeUp?1.48f:2.4f)/cam.aspect);
             // Reserve the lower part of a portrait screen for future machines.
             var aim=origin-forward*.34f-Vector3.up*(closeUp ? .46f : cam.orthographicSize*.48f);
-            cam.transform.position=aim+side*4+Vector3.up*4.4f+forward*8;
+            if(belt!=null){
+                float width=closeUp?5.26f:8f;
+                cam.orthographicSize=Mathf.Max(closeUp?2.86f:4.6f,width/(2*cam.aspect));
+                aim=origin+forward*1.35f-side*(closeUp?0:1.08f)-Vector3.up*(closeUp?1.52f:cam.orthographicSize*.46f);
+                cam.transform.position=aim+side*5+Vector3.up*6.7f+forward*8;
+                cam.transform.LookAt(aim);
+            }else cam.transform.position=aim+side*4+Vector3.up*4.4f+forward*8;
             float kick=.085f*Mathf.Clamp01(age/.04f)*Mathf.Pow(1-Mathf.Clamp01((age-.04f)/.18f),2);
             foreach(var (part,rest) in moving)
                 part.position=rest-forward*kick*(part.name.StartsWith("Rod") ? .55f:1f);
 
             // Constrain the centre to the bore for the first 100 ms. Then gravity takes over.
             float fall=Mathf.Max(0,age-ExitTime);
-            if(age<1.6f){
+            if(belt==null && age<1.6f){
                 var ore=rocks[index];
                 ore.position=origin+forward*(-.02f+2.6f*Mathf.Min(age,ExitTime)+1.04f*fall)
                     -Vector3.up*(5*fall*fall);
@@ -108,7 +124,8 @@ namespace KingRico.Factory {
                 ore.gameObject.SetActive(true);
                 float u=(Recharge-age)/LoadTime;
                 ore.position=origin-forward*(.02f+.31f*u*u);
-                ore.rotation=Quaternion.Euler(63,23,0);
+                ore.rotation=belt==null?Quaternion.Euler(63,23,0):
+                    Quaternion.AngleAxis(297f,side)*Quaternion.AngleAxis(index*35f+13f,Vector3.up);
             }
             float flash=Mathf.Clamp01(1-age/.19f);
             bool emerald=index==4;

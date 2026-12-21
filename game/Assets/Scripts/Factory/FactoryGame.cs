@@ -17,9 +17,9 @@ namespace KingRico.Factory {
         [Header("Set by FactoryBuild")]
         public Transform factory;
         public Camera cam;
-        public GameObject coinModel,royalCannon;
+        public GameObject coinModel,royalCannon,oreConveyor;
         public GameObject[] cannonOres;
-        public bool inspectCannon;
+        public bool inspectCannon,inspectConveyor;
         bool cannonMode;
         public GameObject[] cleanSilver;
         public GameObject[] goods;   // RawOre, CleanOre, Bar, Piece0-3 for the piece line (?linha=1)
@@ -89,9 +89,10 @@ namespace KingRico.Factory {
             var url=Application.absoluteURL??"";
             var rm=System.Text.RegularExpressions.Regex.Match(url,@"ritmo=(\d+)");
             if(rm.Success)Time.timeScale=Mathf.Clamp(int.Parse(rm.Groups[1].Value),1,20);
-            cannonMode=inspectCannon||url.Contains("spawner=1");
+            bool belt=inspectConveyor||url.Contains("esteira=1");
+            cannonMode=belt||inspectCannon||url.Contains("spawner=1");
             if(cannonMode){
-                gameObject.AddComponent<RoyalCannon>().Begin(this,inspectCannon||url.Contains("close=1"));
+                gameObject.AddComponent<RoyalCannon>().Begin(this,inspectCannon||url.Contains("close=1"),belt);
                 enabled=false;FabricaReady();return;
             }
             // ?linha=1 opens the pilot piece line instead (LineGame); the coin factory and its save stay untouched.

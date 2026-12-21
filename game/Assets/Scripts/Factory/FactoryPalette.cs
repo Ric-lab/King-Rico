@@ -10,6 +10,12 @@ namespace KingRico.Factory {
         static Look L(string c,string shade="9e8cdb",float spec=.2f,float gloss=40,float reflect=0,float rim=.25f,float grad=.35f,Color emit=default,bool vc=true)
             =>new Look{c=c,shade=shade,spec=spec,gloss=gloss,reflect=reflect,rim=rim,grad=grad,emit=emit,vc=vc};
         public static readonly Dictionary<string,Look> Looks=new(){
+            ["KR_Belt"]=L("9278de","aca4e2",.18f,42,.04f,.12f,0,default,false),
+            ["KR_Ridge"]=L("c4b6ff","aca4e2",.18f,42,.04f,.12f,0,default,false),
+            ["KR_Tower"]=L("ffdfc3","aca4e2",.18f,42,.04f,.12f,0,default,false),
+            ["KR_Lip"]=L("fff2d8","aca4e2",.18f,42,.04f,.12f,0,default,false),
+            ["KR_Base"]=L("494584","aca4e2",.18f,42,.04f,.12f,0,default,false),
+            ["KR_Melt"]=L("ffbd24","aca4e2",.18f,42,.04f,.12f,0,Hex("ff8500",1.2f),false),
             ["KR_GunViolet"]=L("5524c5","8173bc",.38f,72,.28f,.08f,0,default,false),
             ["KR_GunRim"]=L("ffae16","8173bc",1.25f,72,.6f,.08f,0,default,false),
             ["KR_GunSteel"]=L("ced5fa","8173bc",1.25f,72,.68f,.08f,0,default,false),
