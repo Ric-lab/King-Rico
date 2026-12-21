@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "t-unity-linha-minerio",
-      "title": "Unity — Linha de minério e roda-gigante",
+      "title": "Unity — Fábrica de Prata e Parque",
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "d4f2a4f",
+      "commit": "c676717",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Ciclo de produção, vagão coletor, fichas, oficina, dinamite e gerador. Fases usam a mesma planta. Pendem braço da escavadeira, acabamento dos pedestais, áudio e toque em Android e aprovação visual."
+      "notes": "Direção em docs/FACTORY-PRATA.md. Etapa 01 em codex/factory-prata-01, minério bruto de prata. A demo anterior ainda usa peças e fichas. Validar o bruto em movimento no Android antes de avançar para minério limpo e barra. Lançador móvel, lava exposta, rota ×2, cunhagem e esmeraldas são propostas pendentes."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
