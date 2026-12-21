@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "26c0a34",
+      "commit": "d4f2a4f",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Ciclo de produção, fila, quatro cores sorteadas por grupo, recarga e construção. Pendem braço da escavadeira, acabamento dos pedestais, áudio e toque em Android e aprovação visual."
+      "notes": "Ciclo de produção, vagão coletor, fichas, oficina, dinamite e gerador. Fases usam a mesma planta. Pendem braço da escavadeira, acabamento dos pedestais, áudio e toque em Android e aprovação visual."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
