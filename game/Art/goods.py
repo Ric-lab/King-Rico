@@ -44,7 +44,7 @@ def lump(radius, seed, squash=(1, 1, 1), rough=.28, subdiv=3, scale=1.6):
 
 # ---------------------------------------------------------------- raw and clean ore
 def raw():
-    return runpy.run_path(os.path.join(HERE, "silver_ore.py"))["build"]()
+    return runpy.run_path(os.path.join(HERE, "silver_ore.py"))["build"](int(os.getenv("KR_ORE_VARIANT", "1")))
 
 def clean():
     # Clean ore after the crusher: smaller, smoother and lighter, with soft facets that catch the light.
@@ -122,7 +122,7 @@ def export(path, ob):
                              bake_space_transform=True, axis_forward="-Z", axis_up="Y", mesh_smooth_type="OFF",
                              use_mesh_modifiers=True, add_leaf_bones=False, bake_anim=False)
 
-# KR_ORE_ONLY=1 blender -b -P game/Art/goods.py
+# KR_ORE_ONLY=1 KR_ORE_VARIANT=2 blender -b -P game/Art/goods.py
 items = [raw()]
 if not os.environ.get("KR_ORE_ONLY"):
     items += [clean(), bar()] + [piece(k) for k in range(4)]
