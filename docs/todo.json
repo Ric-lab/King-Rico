@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "52b6d81",
+      "commit": "672517f",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Cinco brutos e três formas de prata limpa validados no Blender. Conferir alternância na bandeja e coleta no Unity antes da barra."
+      "notes": "Cinco brutos, três pratas limpas e um fragmento de esmeralda validados no Blender. Esmeralda isolada. Falta conferir bandeja e garra no Unity."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
