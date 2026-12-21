@@ -16,11 +16,11 @@ jobs:
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           name: king-rico-factory
-          run-id: 50701467803
+          run-id: 50703270071
           github-token: ${{ github.token }}
           path: output
       - run: |
           cp output/Web/Build/Web.{loader.js,data.unityweb,framework.js.unityweb,wasm.unityweb} lab/Build/Fabrica/Build/
           git add lab/Build/Fabrica/Build
-          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Unity Factory WebGL f843a6c (Actions 50701467803)"
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Unity Factory WebGL d4f2a4f (Actions 50703270071)"
           git push origin HEAD:codex/factory-trilho
