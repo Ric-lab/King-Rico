@@ -1,7 +1,7 @@
 # King Rico factory goods: what travels the line before it becomes a coin.
 #   RawOre    silver-bearing basalt (what the excavator drops)
 #   CleanOre  smaller and lighter, after the crusher (1 raw -> 1 clean)
-#   Bar       a silver bar with King Rico engraved on top (2 clean -> 1 bar, in the lava)
+#   Bar       a silver bar with the crown engraved on top (2 clean -> 1 bar, in the lava)
 #   Piece0-3  the four painted toy pieces for the Park (4 bars -> 1 piece)
 # Run: python goods.py   (Blender as a Python module). Writes Assets/Models/<Name>.fbx for each item.
 # KR_PREVIEW=1 renders the three side by side with Cycles to KR_PREVIEW_OUT (default /tmp/goods.png) and exits.
@@ -35,7 +35,7 @@ ore = runpy.run_path(os.path.join(HERE, "silver_ore.py"))
 
 # ---------------------------------------------------------------- bar
 def bar():
-    # A silver bar: wide base, narrower top, bevelled, with King Rico engraved on top.
+    # A silver bar: wide base, narrower top, bevelled, with the crown engraved on top.
     L0, W0, L1, W1, H = .44, .22, .36, .15, .12
     bm = bmesh.new()
     b = [bm.verts.new((x * L0 / 2, y * W0 / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -52,45 +52,20 @@ def bar():
     bevel.segments = 4
     apply_mods(ob)
     ore["set_material"](mat("KR_SilverOre"), *ore["SILVER"][1:])
-    ore["set_material"](mat("KR_BarStamp"), "445579", .85, .26)
-    return engrave(ob, king_face(), "KR_BarStamp", .001, .0025, 0)
-
-
-def king_face():
-    # Front-facing reduction of assets/king-rico/fw6/master.webp.
-    # Broad ears, tusks in negative space and the characteristic upturned trunk.
-    ear = [(24,28),(34,37),(45,41),(57,40),(67,34),(75,24),(83,10),
-           (94,0),(92,-6),(84,-10),(87,-14),(84,-20),(77,-23),
-           (77,-27),(70,-32),(61,-34),(52,-32),(43,-26),(38,-22),
-           (44,-18),(53,-23),(62,-24),(67,-21),(57,-20),(47,-13),
-           (41,-4),(36,10),(30,21)]
-    cheek = [(28,23),(35,12),(36,1),(43,-5),(46,-12),(43,-18),(38,-20),
-             (32,-19),(27,-15),(24,-9),(26,-8),(31,-12),(36,-12),
-             (37,-9),(30,-4),(29,8),(25,17)]
-    brow = [(7,14),(11,19),(18,20),(21,16),(22,12),(17,14),(10,12)]
-    eye = [(10,2),(12,7),(16,9),(20,8),(22,4),(21,-1),(18,-4),(13,-4)]
-    ear = [(x+8,y) for x,y in ear]
-    for shape in [ear,cheek,brow,eye]:
-        for side in (-1,1):
-            yield [(x*side,y) for x,y in shape]
-    yield [(-20,25),(-27,48),(-12,39),(0,56),(12,39),(27,48),(20,25),(0,28)]
-    yield [(-8,-10),(-5,-5),(1,-4),(7,-7),(10,-15),(11,-31),(14,-39),
-           (20,-42),(26,-41),(30,-36),(29,-32),(25,-31),(22,-35),(17,-34),
-           (17,-29),(22,-24),(29,-23),(36,-27),(39,-35),(36,-43),(30,-49),
-           (21,-52),(12,-51),(4,-47),(-1,-40),(-3,-29),(-4,-18)]
-    yield [(-30,-20),(-23,-23),(-15,-24),(-8,-22),(-7,-32),(-14,-34),(-21,-31)]
+    ore["set_material"](mat("KR_BarStamp"), "536387", .85, .26)
+    return engrave(ob, "KR_BarStamp", .001, .007, .0018)
 
 
 def cut_emerald():
     ob = ore["build_cut_emerald"]()
-    crown = [
+    return engrave(ob, "KR_GemDepth", .00072, .005, .001)
+
+
+def engrave(ob, material, scale, depth, lip):
+    outlines = [
         [(-54,-22),(54,-22),(72,36),(32,9),(0,51),(-32,9),(-72,36)],
         [(-52,-44),(52,-44),(54,-30),(-54,-30)]
     ]
-    return engrave(ob, crown, "KR_GemDepth", .00072, .005, .001)
-
-
-def engrave(ob, outlines, material, scale, depth, lip):
     top = max(v.co.z for v in ob.data.vertices)
     bm = bmesh.new()
     for outline in outlines:
@@ -111,8 +86,6 @@ def engrave(ob, outlines, material, scale, depth, lip):
     bpy.data.objects.remove(cutter, do_unlink=True)
     if not ob.data.polygons:
         raise ValueError(f"Empty engraving on {ob.name}")
-    if not lip:
-        return ob
     bevel = ob.modifiers.new("Stamp lip", "BEVEL")
     bevel.width = lip
     bevel.segments = 1

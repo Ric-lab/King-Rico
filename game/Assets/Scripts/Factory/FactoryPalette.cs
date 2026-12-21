@@ -70,7 +70,7 @@ namespace KingRico.Factory {
             ["KR_OreDirt"]=L("7a5236","5a3a4a",.05f,12,0,.1f,0),
             ["KR_OreClean"]=L("a9c8ee","8a9ad8",.7f,60,.3f,.4f,0),
             ["KR_Bar"]=L("c9d3e2","8a92c0",1.3f,80,.7f,.4f,0,default,false),
-            ["KR_BarStamp"]=L("445579","323857",.65f,60,.12f,.1f,0,default,false),
+            ["KR_BarStamp"]=L("536387","323857",.65f,60,.12f,.1f,0,default,false),
             ["KR_PieceRed"]=L("ff2f4a","b04a8a",.6f,60,.1f,.35f,0,default,false),
             ["KR_PieceYellow"]=L("ffc81a","c78a2a",.6f,60,.1f,.35f,0,default,false),
             ["KR_PieceBlue"]=L("1f86ff","6a7ae0",.6f,60,.1f,.35f,0,default,false),
