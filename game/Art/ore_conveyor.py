@@ -105,7 +105,7 @@ for i in range(3):
 for i in range(8):
     box('RamStripe%02d'%i,-.778+i*.222,2.521,-2.723,.101,.009,.18,'GunShadow',.004)
     bpy.context.object.rotation_euler.y=-.42
-# Third deck turns toward +X. Nested rigid leaves retract inside the side wall.
+# Third deck turns toward +X. One continuous surface per lane, anchored inside the wall.
 box('TripleFoot',-.302,5.40,-5.91,2.745,2.17,.25,'Base',.07)
 box('TripleColumn',-.302,5.40,-5.035,2.685,2.12,1.58,'Tower',.075)
 box('TripleLip',-.302,5.40,-4.27,2.685,2.132,.165,'Lip',.05)
@@ -120,9 +120,9 @@ box('TripleLintel',-1.02,5.40,-3.803,.085,2.02,.084,'GunRim',.018)
 for i in range(3):
     d=5.40+(i-1)*.62
     prefix='Shoe%d'%i
+    box(prefix+'Plate',-1.21,d,-3.999,.58,.588,.246,'Belt',.012)
     for j in range(3):
-        box(prefix+'Leaf%d'%j,-1.238,d,-4.08+j*.082,.638,.588,.080,'Belt',.015)
-        box(prefix+'Line%d'%j,-.985,d,-4.038+j*.082,.041,.41,.008,'Lip',.003)
+        box(prefix+'Line%d'%j,-1.106-.213*j,d,-3.874,.041,.41,.009,'Lip',.003)
     box(prefix+'Blade',-.923,d,-4.003,.086,.598,.233,'GunRim',.024)
     for j in range(2):
         box(prefix+'Stripe%d'%j,-.879,d+(j-.5)*.224,-4.003,.009,.102,.176,'GunShadow',.004)

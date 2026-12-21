@@ -26,16 +26,20 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   assert abs(max(v.x for v in points('SideWall'))+1.04)<.001
   for lane in range(3):
    prefix='Shoe%d'%lane
-   assert len([o for o in objects if o.name.startswith(prefix)])==9
+   assert len([o for o in objects if o.name.startswith(prefix)])==7
    target=5.40+(lane-1)*.62
    assert abs(-objects[prefix+'Blade'].location.y-target)<.001
    blade=max(v.x for v in points(prefix+'Blade'))
    assert abs(blade+.88)<.001 and blade+1.701<1.04
-   for j in range(3):
-    leaf=points(prefix+'Leaf%d'%j)
-    assert min(v.x for v in leaf)>min(v.x for v in points('SideWall'))
-    assert max(v.x for v in leaf)-min(v.x for v in leaf)>1.701/3
-    assert all(abs(-v.y-target)<.30 for v in leaf)
+   plate=points(prefix+'Plate')
+   assert all(abs(-v.y-target)<.30 for v in plate)
+   assert abs(max(v.z for v in plate)+3.876)<.001
+   assert max(v.x for v in points(prefix+'Line'))<-1.04
+   for stroke in (0,.85,1.701):
+    xs=[-1.21+stroke/2+v.co.x*(1+stroke/.58) for v in objects[prefix+'Plate'].data.vertices]
+    assert abs(min(xs)+1.50)<.001
+    assert abs(max(xs)-(blade+stroke-.04))<.001
+    assert min(v.x for v in points(prefix+'Line'))+stroke>-1.65
   for side in (-1,1):
    assert abs(max(side*p.x for p in points('Guide'))-1.066)<.001
   for i in range(7):

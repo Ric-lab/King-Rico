@@ -12,7 +12,8 @@ namespace KingRico.Factory {
         readonly Load[] loads;
         readonly List<(Transform part,Vector3 rest)> ram=new();
         const float Table=-2.85f, Lip=4.30f, Blade=2.52f, PushSpeed=1.85f;
-        readonly List<(Transform part,Vector3 rest,int lane,float ratio)> shoes=new();
+        readonly List<(Transform part,Vector3 rest,int lane)> shoes=new();
+        readonly (Transform part,Vector3 rest,Vector3 scale)[] plates=new (Transform,Vector3,Vector3)[3];
         readonly float[] strokes=new float[3], laneZ=new float[3];
         int nextLane;
         float offset,clock,stroke;
@@ -30,9 +31,8 @@ namespace KingRico.Factory {
             foreach(var t in deck.GetComponentsInChildren<Transform>()){
                 if(t.name.StartsWith("Shoe")){
                     int lane=t.name[4]-'0';
-                    bool nested=t.name.Contains("Leaf")||t.name.Contains("Line");
-                    float ratio=nested ? (t.name[t.name.Length-1]-'0'+1)/3f : 1f;
-                    shoes.Add((t,t.position,lane,ratio));
+                    if(t.name.EndsWith("Plate"))plates[lane]=(t,t.position,t.localScale);
+                    else shoes.Add((t,t.position,lane));
                     if(t.name.EndsWith("Blade"))laneZ[lane]=Vector3.Dot(t.position-origin,forward);
                 }
                 if(t.name=="TripleSlot"){
@@ -99,7 +99,15 @@ namespace KingRico.Factory {
                 if(before<load.impact && load.time>=load.impact)sound.Play(sound.thunk,.42f);
                 Place(load);
             }
-            foreach(var (shoe,pos,lane,ratio) in shoes)shoe.position=pos+lateral*(ratio*strokes[lane]);
+            // Keep the rear of each continuous plate inside the wall. The blade
+            // and painted lines move at full speed without changing their shape.
+            for(int i=0;i<plates.Length;i++){
+                var (plate,rest,scale)=plates[i];
+                plate.position=rest+lateral*(strokes[i]*.5f);
+                scale.x*=1+strokes[i]/.58f;
+                plate.localScale=scale;
+            }
+            foreach(var (shoe,pos,lane) in shoes)shoe.position=pos+lateral*strokes[lane];
             foreach(var (part,rest) in ram)part.position=rest+forward*stroke;
         }
 
