@@ -1,11 +1,11 @@
 # King Rico factory goods: what travels the line before it becomes a coin.
-#   RawOre    rough blue-grey iron ore (what the excavator drops)
+#   RawOre    silver-bearing basalt (what the excavator drops)
 #   CleanOre  smaller and lighter, after the crusher (1 raw -> 1 clean)
 #   Bar       a steel bar with the crown stamped on top (2 clean -> 1 bar, in the lava)
 #   Piece0-3  the four painted toy pieces for the Park (4 bars -> 1 piece)
 # Run: python goods.py   (Blender as a Python module). Writes Assets/Models/<Name>.fbx for each item.
 # KR_PREVIEW=1 renders the three side by side with Cycles to KR_PREVIEW_OUT (default /tmp/goods.png) and exits.
-import bpy, bmesh, math, os, random
+import bpy, bmesh, math, os, random, runpy
 from mathutils import Vector, Matrix, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,15 +44,7 @@ def lump(radius, seed, squash=(1, 1, 1), rough=.28, subdiv=3, scale=1.6):
 
 # ---------------------------------------------------------------- raw and clean ore
 def raw():
-    # Raw iron ore: a rough blue-grey stone with darker crusts of earth.
-    bm = lump(.19, 1, squash=(1.1, .95, .82), rough=.34, subdiv=2, scale=1.5)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    for f in bm.faces:
-        c = f.calc_center_median().normalized()
-        f.material_index = 1 if noise.noise(c * 3.2 + Vector((9, 2, 5))) > .18 else 0
-    ob = obj("RawOre", bm, ["KR_OreRaw", "KR_OreDirt"])
-    smooth(ob, 28)
-    return ob
+    return runpy.run_path(os.path.join(HERE, "silver_ore.py"))["build"]()
 
 def clean():
     # Clean ore after the crusher: smaller, smoother and lighter, with soft facets that catch the light.
@@ -130,7 +122,10 @@ def export(path, ob):
                              bake_space_transform=True, axis_forward="-Z", axis_up="Y", mesh_smooth_type="OFF",
                              use_mesh_modifiers=True, add_leaf_bones=False, bake_anim=False)
 
-items = [raw(), clean(), bar()] + [piece(k) for k in range(4)]
+# KR_ORE_ONLY=1 blender -b -P game/Art/goods.py
+items = [raw()]
+if not os.environ.get("KR_ORE_ONLY"):
+    items += [clean(), bar()] + [piece(k) for k in range(4)]
 
 if os.environ.get("KR_PREVIEW"):
     look = {"KR_OreRaw": (.33, .40, .50, .75, 0), "KR_OreDirt": (.24, .17, .13, .9, 0), "KR_OreClean": (.55, .70, .88, .35, .3),
@@ -141,7 +136,7 @@ if os.environ.get("KR_PREVIEW"):
         m = mat(name); m.use_nodes = True; p = m.node_tree.nodes["Principled BSDF"]
         p.inputs["Base Color"].default_value = (r, g, b, 1); p.inputs["Roughness"].default_value = rough
         p.inputs["Metallic"].default_value = metal
-    for i, o in enumerate(items): o.location = ((i - 3) * .6, 0, 0)
+    for i, o in enumerate(items): o.location = ((i - len(items)//2) * .6, 0, 0)
     bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, -.2))
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); scene.collection.objects.link(cam)
     cam.location = (0, -3.6, 1.9); cam.rotation_euler = (math.radians(62), 0, 0); scene.camera = cam

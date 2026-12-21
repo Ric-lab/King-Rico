@@ -1,0 +1,72 @@
+"""blender -b -t 4 -P game/Art/check_silver.py. Set KR_PROOF_DIR to render previews."""
+import math
+import os
+from pathlib import Path
+import bpy
+import bmesh
+from mathutils import Matrix
+
+assets = Path(__file__).resolve().parents[1] / 'Assets'
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=str(assets/'Models/RawOre.fbx'))
+scene = bpy.context.scene
+ore, = scene.objects
+assert ore.name == 'RawOre' and ore.type == 'MESH'
+assert ore.location.length < .001 and max(abs(x-1) for x in ore.scale) < .001
+assert .22 < max((ore.matrix_world @ v.co).length for v in ore.data.vertices) <= .241
+assert len(ore.data.loop_triangles) <= 1500
+assert {m.name for m in ore.data.materials} == {'KR_Basalt','KR_SilverOre'}
+assert {p.material_index for p in ore.data.polygons} == {0,1}
+palette = (assets/'Scripts/Factory/FactoryPalette.cs').read_text()
+assert all(f'["{m.name}"]=L(' in palette for m in ore.data.materials)
+mesh = bmesh.new()
+mesh.from_mesh(ore.data)
+assert all(e.is_manifold and e.is_contiguous for e in mesh.edges)
+assert all(f.calc_area() > 1e-11 for f in mesh.faces)
+mesh.free()
+print('KR_SILVER_OK', len(ore.data.loop_triangles), 'triangles', tuple(ore.dimensions))
+if not os.getenv('KR_PROOF_DIR'):
+    bpy.ops.wm.quit_blender()
+else:
+    out = Path(os.environ['KR_PROOF_DIR'])
+    out.mkdir(parents=True, exist_ok=True)
+    def point(obj):
+        obj.rotation_euler = (-obj.location).to_track_quat('-Z','Y').to_euler()
+
+    def light(p, power, size, rgb):
+        bpy.ops.object.light_add(type='AREA', location=p)
+        obj = bpy.context.object
+        obj.data.energy, obj.data.size, obj.data.color = power, size, rgb
+        obj.data.shape = 'DISK'
+        point(obj)
+
+    light((-.44,-.42,.85), 14,.56, (1,.96,.88))
+    light((.53,-.4,.28), 4,.32, (.58,.81,1))
+    light((-.13,.55,.4), 18,.39, (.45,.72,1))
+    light((-.5,-.14,.01), 2,.23, (.55,.4,1))
+    bpy.ops.object.camera_add(location=(.65,-1.45,.82))
+    cam = scene.camera = bpy.context.object
+    point(cam)
+    cam.data.type, cam.data.ortho_scale = 'ORTHO', .57
+    bpy.ops.mesh.primitive_plane_add(size=10)
+    plane = bpy.context.object
+    mat = bpy.data.materials.new('Stage')
+    mat.diffuse_color = (.032,.021,.105,1)
+    plane.data.materials.append(mat)
+    scene.world = bpy.data.worlds.new('Studio')
+    scene.world.color = (.32,.34,.42)
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = int(os.getenv("KR_SPP", "48"))
+    scene.cycles.max_bounces = 2
+    scene.cycles.use_denoising = False
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    rest = ore.rotation_euler.to_matrix()
+    for i, (axis, angle) in enumerate([('Z',0),('Z',90),('Z',180),('Z',270),('X',90),('X',180)]):
+        ore.rotation_euler = (Matrix.Rotation(math.radians(angle),3,axis) @ rest).to_euler()
+        bpy.context.view_layer.update()
+        plane.location.z = min((ore.matrix_world @ v.co).z for v in ore.data.vertices)+.002
+        for size in (int(os.getenv("KR_SIZE","640")) if i == 0 else 228, 26):
+            scene.render.resolution_x = scene.render.resolution_y = size
+            scene.render.filepath = str(out/f'ore-{i}-{size}.png')
+            bpy.ops.render.render(write_still=True)

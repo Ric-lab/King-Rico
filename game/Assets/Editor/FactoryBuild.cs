@@ -146,6 +146,21 @@ public static class FactoryBuild {
         return fa;
     }
 
+    // LineGame.Spawn binds the embedded material names through FactoryPalette.
+    static void CheckSilverOre(GameObject ore){
+        var renderers=ore.GetComponentsInChildren<MeshRenderer>(true);
+        if(renderers.Length!=1)throw new System.Exception("RawOre needs a single mesh");
+        var names=new HashSet<string>();
+        foreach(var m in renderers[0].sharedMaterials){
+            if(!m||!Looks.ContainsKey(Clean(m.name)))throw new System.Exception("RawOre material missing from palette");
+            names.Add(Clean(m.name));
+        }
+        if(!names.SetEquals(new[]{"KR_Basalt","KR_SilverOre"}))throw new System.Exception("RawOre needs basalt and silver");
+        var mesh=renderers[0].GetComponent<MeshFilter>().sharedMesh;
+        if(mesh.subMeshCount!=2||mesh.triangles.Length>4500)throw new System.Exception("RawOre mesh budget exceeded");
+        Debug.Log("KR_SILVER RawOre materials OK, triangles="+mesh.triangles.Length/3);
+    }
+
     // ---------- Scene ----------
     static FactoryGame Build(){
         var font=Font(out var textHud,out var textLabel,out var textPop,out var textPlain);
@@ -154,6 +169,7 @@ public static class FactoryBuild {
         var coinModel=FactoryLook.Import("Assets/Models/Coin.fbx",false);
         var goods=new List<GameObject>();
         foreach(var n in new[]{"RawOre","CleanOre","Bar","Piece0","Piece1","Piece2","Piece3"})goods.Add(FactoryLook.Import($"Assets/Models/{n}.fbx",false));
+        CheckSilverOre(goods[0]);
         var factory=(GameObject)PrefabUtility.InstantiatePrefab(factoryModel);factory.transform.SetParent(world,false);
         PrefabUtility.UnpackPrefabInstance(factory,PrefabUnpackMode.OutermostRoot,InteractionMode.AutomatedAction);
         Regroup(factory.transform);
