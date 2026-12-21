@@ -14,7 +14,7 @@ namespace KingRico.Factory {
     //   foundry  pours at the start of the next cycle, quench hiss 259 ms, metal tick when the bar settles
     //   oven     press hit at 437 ms; paint sprays 211-478 ms of the next cycle; the piece lands at 782 ms
     // The line's stock is its own: it never touches the coin wallet. Fictional goods only.
-    public class LineGame : MonoBehaviour {
+    public partial class LineGame : MonoBehaviour {
         public const string SaveKey="kr.linha.v1";
         // A little farther than the coin stages, so the Park's wheel fits beside the line.
         const float CamDistance=39.6f;
@@ -105,13 +105,14 @@ namespace KingRico.Factory {
             // They move into one holder that is scaled up and breathes (the button itself sinks when pressed).
             var safe=(RectTransform)hud.root.Find("Safe");
             buildHolder=new GameObject("Build Holder",typeof(RectTransform)).GetComponent<RectTransform>();buildHolder.SetParent(safe,false);
-            buildHolder.anchorMin=buildHolder.anchorMax=new Vector2(1,0);buildHolder.pivot=new Vector2(.5f,.5f);buildHolder.anchoredPosition=new Vector2(-150,250);buildHolder.sizeDelta=Vector2.zero;
+            buildHolder.anchorMin=buildHolder.anchorMax=new Vector2(1,0);buildHolder.pivot=new Vector2(.5f,.5f);buildHolder.anchoredPosition=new Vector2(-925,437);buildHolder.sizeDelta=Vector2.zero;
             foreach(var n in new[]{"Sacudir Contact","Sacudir Shadow","Sacudir"}){var t=(RectTransform)safe.Find(n);if(t==null)continue;var ap=t.anchoredPosition;t.SetParent(buildHolder,false);t.anchorMin=t.anchorMax=new Vector2(.5f,.5f);t.anchoredPosition=ap-new Vector2(-150,420);t.gameObject.SetActive(true);}
             buildHolder.gameObject.SetActive(false);
             hud.shakeText.text="CONSTRUIR";hud.shakeText.fontSize=34;hud.shakeWait.fillAmount=0;
             hud.shakeButton.onPress=()=>BuildWheel();
             wheelGroup.gameObject.SetActive(sim.built);
             if(sim.built)for(int k=0;k<4;k++){socketPiece[k]=Piece(k,true);socketPiece[k].position=socketAt[k];}
+            WorkshopUI(safe);
             lastWheel=sim.Wheel;
             sim.boundary=Boundary;
             Hud();
@@ -173,7 +174,7 @@ namespace KingRico.Factory {
         // ---------- Input ----------
         float impulse;
         void Tap(){
-            if(!sim.Tap()){snd.Play(snd.deny,.5f);return;}
+            if(!sim.Manual()){snd.Play(snd.deny,.5f);return;}
             impulse=1;snd.Play(snd.tap,.7f);Vibrate("8");dirty=true;Hud();
         }
 
@@ -207,6 +208,7 @@ namespace KingRico.Factory {
         void Update(){
             float dt=Mathf.Min(Time.deltaTime,.05f*Time.timeScale);
             if(hud.dropButton.held&&hud.dropButton.heldFor>.3f){holdAcc+=dt*5;while(holdAcc>=1){holdAcc-=1;Tap();}}else holdAcc=0;
+            WorkshopStep(dt);
             sim.Advance(dt);
             float p=sim.Phase;
             Crusher(p,dt);Tray(dt);Claw(p,dt);Lava(p,dt);Oven(p);PaintBooth(p,dt);
@@ -418,7 +420,9 @@ namespace KingRico.Factory {
 
         // ---------- HUD ----------
         void Hud(){
-            hud.stageText.text=sim.built?"Roda pronta":$"Roda {sim.Wheel}/4";
+            RefreshShop();
+            if(lastStage!=W.stage){lastStage=W.stage;hud.banner.text=$"Fase {W.stage}";bannerAge=0;}
+            hud.stageText.text=sim.built?$"Peças {sim.Delivered%4}/4":$"Roda {sim.Wheel}/4";
             int bars=sim.moulding||sim.painting?4:sim.rack;
             hud.SetFill(bars*.25f);
             hud.barText.text=sim.painting?"Pintando":sim.moulding?"Moldando":$"Barras {bars}/4";
@@ -464,12 +468,17 @@ namespace KingRico.Factory {
             var r=go.AddComponent<MeshRenderer>();r.sharedMaterial=m;r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;
             return go;
         }
-        // An open tube two units tall (radius one) for the claw's cable.
+        // A capped cylinder two units tall (radius one) for the claw's cable.
         Transform Cylinder(string name,Material m){
             if(tube==null){
-                const int n=12;var v=new Vector3[n*2];var tri=new int[n*6];
+                const int n=12;var v=new Vector3[n*2];var tri=new int[n*6+(n-2)*6];
                 for(int i=0;i<n;i++){float a=i*Mathf.PI*2/n;var d=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));v[i]=d+Vector3.down;v[i+n]=d+Vector3.up;}
                 for(int i=0;i<n;i++){int j=(i+1)%n;tri[i*6]=i;tri[i*6+1]=i+n;tri[i*6+2]=j;tri[i*6+3]=j;tri[i*6+4]=i+n;tri[i*6+5]=j+n;}
+                for(int i=1;i<n-1;i++){
+                    int k=6*n+6*(i-1);
+                    tri[k]=0;tri[k+1]=i;tri[k+2]=i+1;
+                    tri[k+3]=n;tri[k+4]=n+i+1;tri[k+5]=n+i;
+                }
                 tube=new Mesh{name="Cable",vertices=v,triangles=tri};tube.RecalculateNormals();tube.RecalculateBounds();
             }
             var go=new GameObject(name);go.transform.SetParent(transform,false);go.AddComponent<MeshFilter>().sharedMesh=tube;

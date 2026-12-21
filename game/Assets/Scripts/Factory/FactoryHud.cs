@@ -143,7 +143,7 @@ namespace KingRico.Factory {
             t.SetPixels32(px);t.Apply(false,true);
             return Sprite.Create(t,new Rect(0,0,size,size),new Vector2(.5f,.5f),100);
         }
-        RectTransform Panel(string name,RectTransform parent,Vector2 anchor,Vector2 pos,Vector2 size,Color c,Sprite s=null){
+        public RectTransform Panel(string name,RectTransform parent,Vector2 anchor,Vector2 pos,Vector2 size,Color c,Sprite s=null){
             var go=new GameObject(name,typeof(RectTransform));go.transform.SetParent(parent,false);
             var rt=(RectTransform)go.transform;rt.anchorMin=rt.anchorMax=anchor;rt.pivot=new Vector2(.5f,.5f);rt.anchoredPosition=pos;rt.sizeDelta=size;
             var img=go.AddComponent<Image>();img.sprite=s??pill;img.type=Image.Type.Sliced;img.color=c;return rt;
@@ -163,7 +163,7 @@ namespace KingRico.Factory {
             var r=Panel(name,frame,new Vector2(.5f,.5f),Vector2.zero,size,inner);
             return r;
         }
-        TextMeshProUGUI Text(RectTransform parent,float size,Color c,Vector2 offset=default,bool flat=false){
+        public TextMeshProUGUI Text(RectTransform parent,float size,Color c,Vector2 offset=default,bool flat=false){
             var go=new GameObject("Text",typeof(RectTransform));go.transform.SetParent(parent,false);
             var rt=(RectTransform)go.transform;rt.anchorMin=Vector2.zero;rt.anchorMax=Vector2.one;rt.offsetMin=rt.offsetMax=Vector2.zero;rt.anchoredPosition=offset;
             var t=go.AddComponent<TextMeshProUGUI>();t.font=font;t.fontSharedMaterial=flat?plain:text;t.fontSize=size;t.color=c;t.alignment=TextAlignmentOptions.Center;t.textWrappingMode=TextWrappingModes.NoWrap;
