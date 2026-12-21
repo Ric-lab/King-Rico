@@ -208,6 +208,10 @@ public static class FactoryBuild {
 
         var es=new GameObject("EventSystem");es.AddComponent<EventSystem>();es.AddComponent<StandaloneInputModule>();
         var game=new GameObject("Game").AddComponent<FactoryGame>();
+        game.royalCannon=FactoryLook.Import("Assets/Models/RoyalCannon.fbx",false);
+        game.cannonOres=new GameObject[5];
+        game.cannonOres[0]=goods[0];
+        for(int i=1;i<5;i++)game.cannonOres[i]=FactoryLook.Import($"Assets/Models/RawOre{i+1:00}.fbx",false);
         game.cleanSilver=new[]{goods[1],FactoryLook.Import("Assets/Models/CleanOre02.fbx",false),
             FactoryLook.Import("Assets/Models/CleanOre03.fbx",false)};
         game.factory=factory.transform;game.cam=cam;game.coinModel=coinModel;game.goods=goods.ToArray();

@@ -1,0 +1,22 @@
+"""blender -b --python-exit-code 1 -P game/Art/check_royal_cannon.py"""
+import bpy,bmesh
+from pathlib import Path
+p=Path(__file__).resolve().parents[1]/'Assets'
+palette=(p/'Scripts/Factory/FactoryPalette.cs').read_text()
+for name in ['RoyalCannon','RawOre','RawOre02','RawOre03','RawOre04','RawOre05']:
+ bpy.ops.wm.read_factory_settings(use_empty=True)
+ bpy.ops.import_scene.fbx(filepath=str((p/'Models'/(name+'.fbx')).absolute()))
+ objects=bpy.context.scene.objects
+ if name=='RoyalCannon':
+  assert {'Exit','RearAxis','SideAxis','TubeCrown','Chamber','Backdrop','Track'} <= set(objects.keys())
+  assert abs((objects['Exit'].location-objects['RearAxis'].location).length-1)<.001
+ else:
+  assert max(v.co.length for v in objects[0].data.vertices)*.735 < .18
+ for o in objects:
+  if o.type!='MESH':continue
+  for m in o.data.materials:assert '["'+m.name+'"]' in palette,m.name
+  bm=bmesh.new();bm.from_mesh(o.data)
+  assert all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  assert all(f.calc_area()>1e-11 for f in bm.faces),o.name
+  bm.free()
+ print('PASS',name,sum(len(o.data.loop_triangles) for o in objects if o.type=='MESH'))

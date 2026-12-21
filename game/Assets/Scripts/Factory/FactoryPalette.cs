@@ -10,6 +10,15 @@ namespace KingRico.Factory {
         static Look L(string c,string shade="9e8cdb",float spec=.2f,float gloss=40,float reflect=0,float rim=.25f,float grad=.35f,Color emit=default,bool vc=true)
             =>new Look{c=c,shade=shade,spec=spec,gloss=gloss,reflect=reflect,rim=rim,grad=grad,emit=emit,vc=vc};
         public static readonly Dictionary<string,Look> Looks=new(){
+            ["KR_GunViolet"]=L("5524c5","8173bc",.38f,72,.28f,.08f,0,default,false),
+            ["KR_GunRim"]=L("ffae16","8173bc",1.25f,72,.6f,.08f,0,default,false),
+            ["KR_GunSteel"]=L("ced5fa","8173bc",1.25f,72,.68f,.08f,0,default,false),
+            ["KR_GunShadow"]=L("271558","8173bc",.38f,72,.22f,.08f,0,default,false),
+            ["KR_GunGuide"]=L("9072ff","8173bc",.38f,72,.28f,.08f,0,default,false),
+            ["KR_GunPorcelain"]=L("f3eaff","8173bc",.38f,72,.12f,.08f,0,default,false),
+            ["KR_GunBore"]=L("421e27","8173bc",.38f,72,.28f,.08f,0,default,false),
+            ["KR_GunWall"]=L("182d68","8173bc",.025f,72,0f,.08f,0,default,false),
+            ["KR_GunTrim"]=L("38519b","8173bc",.38f,72,.14f,.08f,0,default,false),
             ["KR_Floor"]=L("3f1e80","6a5aa8",.15f,30,0,.1f,0),
             ["KR_FloorAlt"]=L("4a2492","6a5aa8",.15f,30,0,.1f,0),
             ["KR_Grout"]=L("1f0d40","6a5aa8",0,8,0,0,0),

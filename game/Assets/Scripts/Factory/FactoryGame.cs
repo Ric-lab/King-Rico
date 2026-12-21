@@ -17,7 +17,10 @@ namespace KingRico.Factory {
         [Header("Set by FactoryBuild")]
         public Transform factory;
         public Camera cam;
-        public GameObject coinModel;
+        public GameObject coinModel,royalCannon;
+        public GameObject[] cannonOres;
+        public bool inspectCannon;
+        bool cannonMode;
         public GameObject[] cleanSilver;
         public GameObject[] goods;   // RawOre, CleanOre, Bar, Piece0-3 for the piece line (?linha=1)
         public Shader toy,glow;
@@ -86,6 +89,11 @@ namespace KingRico.Factory {
             var url=Application.absoluteURL??"";
             var rm=System.Text.RegularExpressions.Regex.Match(url,@"ritmo=(\d+)");
             if(rm.Success)Time.timeScale=Mathf.Clamp(int.Parse(rm.Groups[1].Value),1,20);
+            cannonMode=inspectCannon||url.Contains("spawner=1");
+            if(cannonMode){
+                gameObject.AddComponent<RoyalCannon>().Begin(this,inspectCannon||url.Contains("close=1"));
+                enabled=false;FabricaReady();return;
+            }
             // ?linha=1 opens the pilot piece line instead (LineGame); the coin factory and its save stay untouched.
             var line=factory.Find("Line");
             if(url.Contains("linha=1")&&line!=null&&goods!=null&&goods.Length==7){
@@ -751,7 +759,7 @@ namespace KingRico.Factory {
             }
             if(s.value<1)s.value=1;if(s.stage<1)s.stage=1;if(s.lv==null||s.lv.Length<6)s.lv=new int[6];
         }
-        void Save(){dirty=false;s.saved=Now;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(s));PlayerPrefs.Save();}
+        void Save(){if(cannonMode)return;dirty=false;s.saved=Now;PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(s));PlayerPrefs.Save();}
         void OnApplicationPause(bool p){if(p)Save();}
         void OnApplicationQuit(){Save();}
     }
