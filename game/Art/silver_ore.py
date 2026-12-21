@@ -26,8 +26,8 @@ def build(variant=1):
     if variant == 1:
         _wedge(mesh, hull)
         name = 'RawOre'
-    elif variant in (2, 3, 4):
-        shape = {2: _slab, 3: _peaks, 4: _block}[variant]
+    elif variant in (2, 3, 4, 5):
+        shape = {2: _slab, 3: _peaks, 4: _block, 5: _emerald}[variant]
         shape(mesh, hull)
         bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=.0005)
         bmesh.ops.dissolve_degenerate(mesh, edges=list(mesh.edges), dist=.0005)
@@ -50,6 +50,9 @@ def build(variant=1):
         materials.append(("KR_OreGold","efb854",.88,.25))
     if variant == 4:
         materials.append(("KR_OreFleck","31ef8c",.24,.16))
+    if variant == 5:
+        materials += [('KR_Emerald','06c477',.27,.16), ('KR_EmeraldCrown','6bffbb',.25,.13),
+                      ('KR_EmeraldDeep','047754',.28,.21)]
     for material_name, color, metal, rough in materials:
         m = bpy.data.materials.new(material_name)
         m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
@@ -328,3 +331,50 @@ def _block_faults(trace):
     trace(-1,[(.05,.11,.010),(-.03,.25,.013),(-.01,.36,.009),(-.15,.51,.003)])
     trace(-1,[(.37,-.09,.011),(.49,-.15,.013),(.57,-.14,.009),(.60,-.30,.003)])
     trace(1,[(-.16,.05,.010),(-.30,.01,.013),(-.39,-.12,.008),(-.54,-.21,.003)])
+
+
+def _emerald(mesh, hull):
+    # Small rock heel under a fan of beryl prisms.
+    hull([(-.59,-.32,-.42),(-.28,-.55,-.43),(.42,-.46,-.41),(.62,.07,-.40),
+          (.19,.54,-.37),(-.49,.34,-.42),(-.32,-.28,-.72),(.15,-.38,-.78),
+          (.49,.14,-.65),(-.19,.38,-.71),(-.32,-.11,-.23),(.26,.19,-.19)],0,.04)
+    for v in mesh.verts:
+        v.co.z = -.34 + (v.co.z+.34)*.74
+    seat = _surface_insetter(mesh,hull)
+    for x,y in [(-.32,-.26),(.23,.26)]:
+        seat((x,y,0),(0,0,-1),.065,.6,1)
+
+    def prism(start, end, radius, angle):
+        root,tip = Vector(start),Vector(end)
+        axis = (tip-root).normalized()
+        u = axis.orthogonal().normalized()
+        v = axis.cross(u)
+        points = []
+        for height, width, twist in [(0,.60,0),(.32,1,0),(.83,.90,.08),(1,.59,.22)]:
+            for k in range(6):
+                t = angle + math.tau*k/6 + twist
+                ray = math.cos(t)*u + math.sin(t)*v
+                points.append(root.lerp(tip,height)+radius*width*ray)
+        before = len(mesh.faces)
+        hull(points,2,.014 if radius >= .34 else 0)
+        mesh.normal_update()
+        for face in list(mesh.faces)[before:]:
+            facing = face.normal.dot(axis)
+            if facing > .45:
+                face.material_index = 3
+            elif facing < -.10 or face.normal.dot(u) < -.74:
+                face.material_index = 4
+
+    prism((0,.04,-.60),(-.16,.12,1.02),.44,.26)
+    prism((-.05,.05,-.47),(-.82,-.12,.46),.32,.63)
+    prism((.09,.06,-.48),(.73,.13,.62),.34,.10)
+    prism((-.04,.04,-.57),(.24,-.64,.32),.35,.5)
+    prism((-.08,.0,-.55),(-.43,-.55,.13),.27,.14)
+    prism((.10,.04,-.53),(.79,-.29,-.06),.24,.56)
+    prism((0,.02,-.56),(-.31,.67,.26),.32,.28)
+    prism((.05,.08,-.55),(.46,.61,.01),.25,.18)
+    prism((-.19,0,-.48),(-.70,.26,-.14),.20,.35)
+    # Keep green visible even when the cluster tumbles heel-first.
+    prism((0,0,-.35),(-.25,.03,-.72),.29,.23)
+    prism((0,0,-.37),(.20,-.16,-.73),.225,.42)
+    prism((0,.02,-.35),(.16,.24,-.66),.185,.67)

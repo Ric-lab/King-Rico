@@ -8,7 +8,7 @@ from mathutils import Matrix
 
 assets = Path(__file__).resolve().parents[1] / 'Assets'
 bpy.ops.wm.read_factory_settings(use_empty=True)
-name = {1:'RawOre', 2:'RawOre02', 3:'RawOre03', 4:'RawOre04'}[int(os.getenv('KR_ORE_VARIANT','1'))]
+name = {1:'RawOre', 2:'RawOre02', 3:'RawOre03', 4:'RawOre04', 5:'RawOre05'}[int(os.getenv('KR_ORE_VARIANT','1'))]
 bpy.ops.import_scene.fbx(filepath=str(assets/'Models'/f'{name}.fbx'))
 scene = bpy.context.scene
 ore, = scene.objects
@@ -23,6 +23,8 @@ if name in ("RawOre03","RawOre04"):
     expected.add("KR_OreGold")
 if name == "RawOre04":
     expected.add("KR_OreFleck")
+if name == "RawOre05":
+    expected.update(("KR_Emerald","KR_EmeraldCrown","KR_EmeraldDeep"))
 assert {m.name for m in ore.data.materials} == expected
 if 'KR_OreGlass' in expected:
     glass = ore.data.materials['KR_OreGlass'].node_tree.nodes['Principled BSDF']
