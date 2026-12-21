@@ -6,14 +6,14 @@ namespace KingRico.Factory {
     public sealed class OreConveyor {
         const float Top=-1.467f, RollerZ=2.32f, AxisY=-1.595f;
         const float Speed=.51f, Pitch=.27f, Loop=7*Pitch, Gravity=10f;
-        readonly Vector3 origin, side, forward;
+        readonly Vector3 origin, side, forward, lateral;
         readonly FactorySound sound;
         readonly List<Transform> treads=new(), drums=new(), bubbles=new();
         readonly Load[] loads;
         readonly List<(Transform part,Vector3 rest)> ram=new();
         const float Table=-2.85f, Lip=4.30f, Blade=2.52f, PushSpeed=1.85f;
-        readonly List<(Transform part,Vector3 rest,int lane)> shoes=new();
-        readonly float[] strokes=new float[3], laneX=new float[3];
+        readonly List<(Transform part,Vector3 rest,int lane,float ratio)> shoes=new();
+        readonly float[] strokes=new float[3], laneZ=new float[3];
         int nextLane;
         float offset,clock,stroke;
         sealed class Load {
@@ -30,8 +30,14 @@ namespace KingRico.Factory {
             foreach(var t in deck.GetComponentsInChildren<Transform>()){
                 if(t.name.StartsWith("Shoe")){
                     int lane=t.name[4]-'0';
-                    shoes.Add((t,t.position,lane));
-                    if(t.name.EndsWith("Plate"))laneX[lane]=Vector3.Dot(t.position-origin,side);
+                    bool nested=t.name.Contains("Leaf")||t.name.Contains("Line");
+                    float ratio=nested ? (t.name[t.name.Length-1]-'0'+1)/3f : 1f;
+                    shoes.Add((t,t.position,lane,ratio));
+                    if(t.name.EndsWith("Blade"))laneZ[lane]=Vector3.Dot(t.position-origin,forward);
+                }
+                if(t.name=="TripleSlot"){
+                    // The imported rig may be mirrored. Always push away from the slot.
+                    lateral=side*Mathf.Sign(Vector3.Dot(origin-t.position,side));
                 }
                 if(t.name.StartsWith("Ram"))ram.Add((t,t.position));
                 if(t.name.StartsWith("Tread"))treads.Add(t);
@@ -53,7 +59,7 @@ namespace KingRico.Factory {
                         lowerHeight=Mathf.Max(lowerHeight,delta.y);
                         float depth=Vector3.Dot(delta,forward);
                         rear=Mathf.Max(rear,depth);
-                        thirdRear=Mathf.Max(thirdRear,-depth);
+                        thirdRear=Mathf.Max(thirdRear,-Vector3.Dot(delta,lateral));
                     }
                 }
                 loads[i]=new Load{ore=ore,rest=rest,height=height,lowerHeight=lowerHeight,rear=rear,thirdRear=thirdRear,
@@ -93,7 +99,7 @@ namespace KingRico.Factory {
                 if(before<load.impact && load.time>=load.impact)sound.Play(sound.thunk,.42f);
                 Place(load);
             }
-            foreach(var (shoe,pos,lane) in shoes)shoe.position=pos+forward*strokes[lane];
+            foreach(var (shoe,pos,lane,ratio) in shoes)shoe.position=pos+lateral*(ratio*strokes[lane]);
             foreach(var (part,rest) in ram)part.position=rest+forward*stroke;
         }
 
@@ -105,8 +111,8 @@ namespace KingRico.Factory {
         }
 
         // Coast to the lip as the blade brakes, retaining the exit speed in flight.
-        static float Coast(float t,float start,float speed,float lip,out float z,out float exitSpeed){
-            exitSpeed=Mathf.Sqrt(speed*speed-4.4f*(lip-start));
+        static float Coast(float t,float start,float speed,float lip,out float z){
+            float exitSpeed=Mathf.Sqrt(speed*speed-4.4f*(lip-start));
             float slip=(speed-exitSpeed)/2.2f;
             float d=Mathf.Min(t,slip), drop=Mathf.Max(0,t-slip);
             z=start+speed*d-1.1f*d*d+exitSpeed*drop;
@@ -124,18 +130,18 @@ namespace KingRico.Factory {
             z=Mathf.Max(landingZ+vx*(u-2.5f*u*u),Blade+travel+load.rear);
             if(t<.90f)return;
             float start=Blade+PushSpeed*.81f+load.rear;
-            float drop=Coast(t-.90f,start,PushSpeed,Lip,out z,out float speed);
+            float drop=Coast(t-.90f,start,PushSpeed,Lip,out z);
             const float thirdTop=-4.13f;
             float flight=Mathf.Sqrt(2*(Table+load.lowerHeight-thirdTop-load.height)/Gravity);
             float progress=Mathf.Clamp01(drop/flight);
-            x=laneX[load.lane]*progress;
+            if(drop>0)z=Mathf.Lerp(Lip,laneZ[load.lane],progress);
             roll+=180*progress;
             if(drop<flight){y-=.5f*Gravity*drop*drop;return;}
-            Triple(load,drop-flight,Lip+speed*flight,speed,ref z,ref y,ref roll);
+            Triple(load,drop-flight,ref x,ref y,ref roll);
         }
 
-        void Triple(Load load,float elapsed,float landingZ,float vx,ref float z,ref float y,ref float roll){
-            const float blade=4.46f, speed=2.1f, stagger=.18f, delay=.20f;
+        void Triple(Load load,float elapsed,ref float x,ref float y,ref float roll){
+            const float blade=-.88f, speed=2.1f, stagger=.18f, delay=.20f;
             if(!load.received){load.received=true;sound.Play(sound.thunk,.41f);}
             for(int i=0;i<3;i++){
                 float phase=Mathf.Max(0,elapsed-delay-i*stagger);
@@ -145,11 +151,11 @@ namespace KingRico.Factory {
             float t=elapsed-delay-load.lane*stagger;
             float u=Mathf.Min(elapsed,.2f);
             y=-4.13f+load.height+5*u*(.2f-u);
-            z=Mathf.Max(landingZ+vx*(u-2.5f*u*u),blade+strokes[load.lane]+load.thirdRear);
+            x=Mathf.Max(0,blade+strokes[load.lane]+load.thirdRear);
             if(t<.84f)return;
             if(t>=.96f && !load.braked){load.braked=true;sound.Play(sound.thunk,.23f);}
             float start=blade+speed*.75f+load.thirdRear;
-            float drop=Coast(t-.84f,start,speed,6.38f,out z,out _);
+            float drop=Coast(t-.84f,start,speed,1.04f,out x);
             y-=.5f*Gravity*drop*drop;
             roll+=drop*5*Mathf.Rad2Deg;
         }
@@ -185,7 +191,10 @@ namespace KingRico.Factory {
                     }
                 }
             }
-            load.ore.SetPositionAndRotation(origin+side*x+forward*z+Vector3.up*y,Quaternion.AngleAxis(-roll,side)*load.rest);
+            var rotation=load.received
+                ? Quaternion.AngleAxis(roll-360,Vector3.Cross(Vector3.up,lateral))*load.rest
+                : Quaternion.AngleAxis(-roll,side)*load.rest;
+            load.ore.SetPositionAndRotation(origin+lateral*x+forward*z+Vector3.up*y,rotation);
             // Keep the carrier alive until the plate has fully retracted.
             if(load.returned && y < -8.5f){
                 load.active=false;

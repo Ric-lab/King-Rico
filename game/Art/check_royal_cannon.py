@@ -22,13 +22,20 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   assert abs(max(-v.y for v in points('Landing'))-4.30)<.001
   assert abs(max(-v.y for v in points('RamBlade'))-2.52)<.001
   assert abs(max(v.z for v in points('TripleTable'))+4.13)<.001
-  assert abs(max(-v.y for v in points('TripleTable'))-6.38)<.001
+  assert abs(max(v.x for v in points('TripleTable'))-1.04)<.001
+  assert abs(max(v.x for v in points('SideWall'))+1.04)<.001
   for lane in range(3):
    prefix='Shoe%d'%lane
-   assert len([o for o in objects if o.name.startswith(prefix)])==7
-   assert abs(objects[prefix+'Plate'].location.x-(lane-1)*.62)<.001
-   assert abs(max(-v.y for v in points(prefix+'Blade'))-4.46)<.001
-   assert max(-v.y for v in points(prefix+'Blade'))+1.701<6.38
+   assert len([o for o in objects if o.name.startswith(prefix)])==9
+   target=5.40+(lane-1)*.62
+   assert abs(-objects[prefix+'Blade'].location.y-target)<.001
+   blade=max(v.x for v in points(prefix+'Blade'))
+   assert abs(blade+.88)<.001 and blade+1.701<1.04
+   for j in range(3):
+    leaf=points(prefix+'Leaf%d'%j)
+    assert min(v.x for v in leaf)>min(v.x for v in points('SideWall'))
+    assert max(v.x for v in leaf)-min(v.x for v in leaf)>1.701/3
+    assert all(abs(-v.y-target)<.30 for v in leaf)
   for side in (-1,1):
    assert abs(max(side*p.x for p in points('Guide'))-1.066)<.001
   for i in range(7):
@@ -55,7 +62,9 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   for rear in (0,.18):
    speed=math.sqrt(1.85**2-4.4*(4.3-4.0185-rear))
    flight=math.sqrt((1.28+back-h)/5)
-   assert 4.46+.18<4.30+speed*flight<4.30+speed*(flight+.1)<6.035
+   # The third deck catches along Z, then ejects on X.
+   start=-.88+2.1*.75+rear
+   assert start<1.04 and 2.1**2>4.4*(1.04-start)
    arrivals.append(classic+1.2+(1.85-speed)/2.2+flight)
  for o in objects:
   if o.type!='MESH':continue

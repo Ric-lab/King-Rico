@@ -105,26 +105,28 @@ for i in range(3):
 for i in range(8):
     box('RamStripe%02d'%i,-.778+i*.222,2.521,-2.723,.101,.009,.18,'GunShadow',.004)
     bpy.context.object.rotation_euler.y=-.42
-# Third deck. Three independent sliding shoes, 0.62 pitch.
-box('TripleFoot',0,5.34,-5.91,2.17,2.12,.25,'Base',.07)
-box('TripleColumn',0,5.34,-5.035,2.12,2.07,1.58,'Tower',.075)
-box('TripleLip',0,5.34,-4.27,2.132,2.07,.165,'Lip',.05)
-box('TripleTable',0,5.34,-4.18,1.968,2.08,.10,'Porcelain',.025)
+# Third deck turns toward +X. Nested rigid leaves retract inside the side wall.
+box('TripleFoot',-.302,5.40,-5.91,2.745,2.17,.25,'Base',.07)
+box('TripleColumn',-.302,5.40,-5.035,2.685,2.12,1.58,'Tower',.075)
+box('TripleLip',-.302,5.40,-4.27,2.685,2.132,.165,'Lip',.05)
+box('TripleTable',0,5.40,-4.18,2.08,1.968,.10,'Porcelain',.025)
 for s in (-1,1):
-    box('TripleGuide',s*1.009,5.34,-4.125,.112,2.07,.14,'GunRim',.032)
-    box('LaneMark',s*.31,5.34,-4.13,.022,2.0,.006,'Belt',.002)
-box('TripleSlot',0,4.30,-3.983,1.96,.05,.342,'GunShadow',.023)
-box('TripleLintel',0,4.32,-3.803,2.02,.085,.084,'GunRim',.018)
+    box('TripleGuide',0,5.40+s*1.009,-4.125,2.07,.112,.14,'GunRim',.032)
+    box('LaneMark',0,5.40+s*.31,-4.13,2,.022,.006,'Belt',.002)
+box('SideWall',-1.345,5.40,-3.855,.61,2.12,.59,'Tower',.045)
+box('SideCap',-1.345,5.40,-3.553,.63,2.132,.088,'Lip',.026)
+box('TripleSlot',-1.04,5.40,-3.983,.05,1.96,.342,'GunShadow',.023)
+box('TripleLintel',-1.02,5.40,-3.803,.085,2.02,.084,'GunRim',.018)
 for i in range(3):
-    x=(i-1)*.62
+    d=5.40+(i-1)*.62
     prefix='Shoe%d'%i
-    box(prefix+'Plate',x,3.463,-3.999,.593,1.91,.246,'Belt',.033)
-    box(prefix+'Blade',x,4.417,-4.003,.598,.086,.233,'GunRim',.024)
-    for j in range(2):
-        box(prefix+'Stripe%d'%j,x+(j-.5)*.224,4.461,-4.003,.102,.009,.176,'GunShadow',.004)
-        bpy.context.object.rotation_euler.y=-.42
     for j in range(3):
-        box(prefix+'Line%d'%j,x,4.215-.235*j,-3.874,.41,.041,.009,'Lip',.004)
+        box(prefix+'Leaf%d'%j,-1.238,d,-4.08+j*.082,.638,.588,.080,'Belt',.015)
+        box(prefix+'Line%d'%j,-.985,d,-4.038+j*.082,.041,.41,.008,'Lip',.003)
+    box(prefix+'Blade',-.923,d,-4.003,.086,.598,.233,'GunRim',.024)
+    for j in range(2):
+        box(prefix+'Stripe%d'%j,-.879,d+(j-.5)*.224,-4.003,.009,.102,.176,'GunShadow',.004)
+        bpy.context.object.rotation_euler.x=.42
 out=Path(__file__).resolve().parents[1]/'Assets/Models/OreConveyor.fbx'
 bpy.ops.export_scene.fbx(filepath=str(out),apply_scale_options='FBX_SCALE_ALL',
     bake_space_transform=True,axis_forward='-Z',axis_up='Y',bake_anim=False)
