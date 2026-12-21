@@ -122,4 +122,8 @@ O arquivo reimportado tem uma malha com 972 triângulos, dois materiais e raio m
 
 O perfil foi desenhado com cinco volumes de rocha quebrada e um veio inclinado. O material `KR_Basalt` tem base roxo-escuro `#381C56`, sombra `#624498` e reflexo frio nas bordas. Evitar tons de terra marrons sob a luz quente. A prata `KR_SilverOre` é o único material com `_SilverFilm` ativo em `KR/Toy`. O efeito depende do ângulo entre a câmera e a face. As faces frontais preservam a leitura de metal claro. As inclinadas refletem azul, lilás e rosado. O FBX carrega a geometria e os materiais de base. A prova em Blender aproxima o reflexo do shader do jogo.
 
-O pedido prevê cinco silhuetas ao todo. Esta etapa entrega uma para avaliação. Manter os próximos quatro formatos em espera. Variar a massa e a direção das fraturas ao criar os demais, preservando o alcance da queda, o pivô e a receita. Ainda não há sorteio de modelos.
+### Minério bruto 02 · lasca
+
+O 01 foi aprovado como padrão visual. A segunda das cinco silhuetas é uma lasca alongada com duas camadas e uma extremidade quebrada. A fissura lateral de prata sobe pela face superior. O 02 usa os mesmos materiais, pivô e raio máximo do primeiro. O FBX reimportado tem 1.062 triângulos. Conferido em oito ângulos e a 26 px.
+
+O arquivo `game/Assets/Models/RawOre02.fbx` está disponível para avaliação. O piloto continua usando o 01. Para exportar apenas o 02, definir `KR_ORE_VARIANT=2 KR_ORE_ONLY=1` ao executar `goods.py`. Para verificar o 02, definir `KR_ORE_VARIANT=2` ao executar `check_silver.py`. Com a variável ausente, permanece o 01. Ainda não há sorteio de modelos.

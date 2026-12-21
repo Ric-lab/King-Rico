@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "ac13684",
+      "commit": "a3451a7",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Etapa 01 em codex/factory-prata-01. Primeiro minério em cunha, terra roxo-escura e prata iridescente. Conferir queda no Android e aguardar avaliação antes das quatro variações. A demo publicada ainda é a anterior. Ver docs/FACTORY-PRATA.md para a direção da Factory e etapas pendentes."
+      "notes": "Minério 01 aprovado. Minério 02 em avaliação, lasca roxo-escura com fissura de prata. Piloto usa 01. Ver docs/FACTORY-PRATA.md."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
