@@ -5,7 +5,7 @@ from pathlib import Path
 import os, math, random
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
-colors = dict(Porcelain='ded8ff', Belt='9278de', Ridge='c4b6ff', Tower='ffdfc3', Lip='fff2d8', Base='494584',
+colors = dict(GemDepth='008562', GemLight='83ffcc', Porcelain='ded8ff', Belt='9278de', Ridge='c4b6ff', Tower='ffdfc3', Lip='fff2d8', Base='494584',
               GunSteel='ced5fa', GunRim='ffae16', GunShadow='271558', Lava='ff4a12', Melt='ffbd24')
 mats={}
 for key,color in colors.items():
@@ -127,6 +127,45 @@ for i in range(3):
     for j in range(2):
         box(prefix+'Stripe%d'%j,-.879,d+(j-.5)*.224,-4.003,.009,.102,.176,'GunShadow',.004)
         bpy.context.object.rotation_euler.x=.42
+# Rotary sorter. Local +X and -Y point to the two stationary chutes.
+cx,cd=2.52,5.40
+def disc(name,x,d,h,r,depth,mat,bevel=.014):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64 if r>.55 else 32 if r>.2 else 16,radius=r,depth=depth,location=(x,-d,h))
+    finish(name,mat,bevel)
+def badge(prefix,x,d,h,green):
+    if green:
+        box(prefix+'Diamond',x,d,h,.166,.166,.025,'GemLight',.011)
+        bpy.context.object.rotation_euler.z=math.pi/4
+    else:
+        disc(prefix+'Coin',x,d,h,.112,.026,'Melt',.008)
+disc('CarouselFoot',cx,cd,-5.91,1.46,.25,'Base',.05)
+disc('CarouselColumn',cx,cd,-5.64,1.409,.38,'Tower',.04)
+disc('CarouselBand',cx,cd,-5.48,1.43,.088,'GunRim')
+disc('CarouselRim',cx,cd,-5.405,1.422,.09,'Lip')
+disc('RotorFloor',cx,cd,-5.328,1.38,.064,'Belt')
+disc('RotorHub',cx,cd,-5.204,.562,.19,'GunShadow',.035)
+disc('RotorCollar',cx,cd,-5.091,.509,.094,'GunRim',.028)
+disc('RotorButton',cx,cd,-5.035,.433,.074,'Belt',.026)
+# Gold three-point crown on the bearing.
+box('RotorCrown',cx,cd+.064,-4.984,.45,.127,.036,'GunRim',.016)
+for j in (-1,0,1):
+    box('RotorPoint',cx+.176*j,cd-.041,-4.984,.112,.212-.065*abs(j),.036,'GunRim',.016)
+    bpy.context.object.rotation_euler.z=-j*.32
+    disc('RotorPearl',cx+.204*j,cd-.156+.04*abs(j),-4.98,.052,.04,'Melt',.012)
+for i in range(8):
+    a=i*math.pi/4
+    b=a+math.pi/8
+    x,d=cx+math.cos(a),cd+math.sin(a)
+    disc('RotorSeat',x,d,-5.288,.326,.036,'GemDepth' if i%2 else 'GunShadow',.012)
+    badge('Rotor',x,d,-5.258,i%2)
+    box('RotorFin',cx+.958*math.cos(b),cd+.958*math.sin(b),-5.218,.787,.063,.152,'Lip',.023)
+    bpy.context.object.rotation_euler.z=-b
+for i in range(2):
+    x,d=cx+1.63*(1-i),cd+1.63*i
+    box('Chute',x,d,-5.440,.62,.65,.166,'GemDepth' if i else 'GunShadow',.038)
+    badge('ExitMark',x,d,-5.345,i)
+    for j in (-1,1):
+        box('ChuteRail',x+i*j*.343,d+(1-i)*j*.343,-5.334,.60 if not i else .075,.075 if not i else .60,.114,'GunRim',.022)
 out=Path(__file__).resolve().parents[1]/'Assets/Models/OreConveyor.fbx'
 bpy.ops.export_scene.fbx(filepath=str(out),apply_scale_options='FBX_SCALE_ALL',
     bake_space_transform=True,axis_forward='-Z',axis_up='Y',bake_anim=False)

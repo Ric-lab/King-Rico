@@ -101,10 +101,10 @@ namespace KingRico.Factory {
             // Reserve the lower part of a portrait screen for future machines.
             var aim=origin-forward*.34f-Vector3.up*(closeUp ? .46f : cam.orthographicSize*.48f);
             if(belt!=null){
-                float width=closeUp?5.15f:7.15f;
+                float width=closeUp?5.32f:8.65f;
                 cam.orthographicSize=Mathf.Max(closeUp?3.45f:5.7f,width/(2*cam.aspect));
-                aim=origin+forward*(closeUp?4.55f:3.08f)-Vector3.up*(closeUp?3.52f:2.60f);
-                cam.transform.position=aim+side*6+Vector3.up*6.7f+forward*7;
+                aim=origin+belt.Lateral*(closeUp?2.15f:.74f)+forward*(closeUp?5.34f:3.45f)-Vector3.up*(closeUp?4.48f:2.75f);
+                cam.transform.position=aim+side*6+Vector3.up*8.2f+forward*7;
                 cam.transform.LookAt(aim);
             }else cam.transform.position=aim+side*4+Vector3.up*4.4f+forward*8;
             float kick=.085f*Mathf.Clamp01(age/.04f)*Mathf.Pow(1-Mathf.Clamp01((age-.04f)/.18f),2);

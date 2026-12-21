@@ -18,6 +18,10 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   def points(name):
    return [o.matrix_world@v.co for o in objects if o.name.startswith(name) for v in o.data.vertices]
   assert len([o for o in objects if o.name.startswith('Ram')])==13
+  assert sum(o.name.startswith('RotorSeat') for o in objects)==8
+  assert sum(o.name.startswith('RotorFin') for o in objects)==8
+  assert len(points('ChuteRail'))>0
+  assert abs(max(v.z for v in points('RotorSeat'))+5.27)<.001
   assert abs(max(v.z for v in points('Landing'))+2.85)<.001
   assert abs(max(-v.y for v in points('Landing'))-4.30)<.001
   assert abs(max(-v.y for v in points('RamBlade'))-2.52)<.001

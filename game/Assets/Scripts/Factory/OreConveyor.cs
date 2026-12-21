@@ -15,12 +15,19 @@ namespace KingRico.Factory {
         readonly List<(Transform part,Vector3 rest,int lane)> shoes=new();
         readonly (Transform part,Vector3 rest,Vector3 scale)[] plates=new (Transform,Vector3,Vector3)[3];
         readonly float[] strokes=new float[3], laneZ=new float[3];
+        const float Rate=1.28f, Step=Mathf.PI/4;
+        readonly List<(Transform part,Vector3 offset,Quaternion rest)> rotor=new();
+        readonly Vector3 center,axis;
+        public Vector3 Lateral=>lateral;
+        float phaseAngle;
         int nextLane;
         float offset,clock,stroke;
         sealed class Load {
             public Transform ore;
             public Quaternion rest;
             public int lane;
+            public bool seated,released;
+            public Quaternion spin;
             public bool received,braked,returned;
             public float thirdRear,height,lowerHeight,rear,impact,time;
             public bool active,landed,stopped;
@@ -44,6 +51,10 @@ namespace KingRico.Factory {
                 if(t.name.StartsWith("Drum"))drums.Add(t);
                 if(t.name.StartsWith("Ember"))bubbles.Add(t);
             }
+            center=origin+lateral*2.52f+forward*5.40f;
+            axis=Vector3.Cross(lateral,forward);
+            foreach(var t in deck.GetComponentsInChildren<Transform>())
+                if(t.name.StartsWith("Rotor"))rotor.Add((t,t.position-center,t.rotation));
             loads=new Load[rocks.Length];
             for(int i=0;i<rocks.Length;i++){
                 var ore=rocks[i];
@@ -74,12 +85,18 @@ namespace KingRico.Factory {
             load.received=load.braked=load.returned=false;
             load.lane=nextLane;
             nextLane=(nextLane+1)%3;
+            load.seated=load.released=false;
+            load.spin=Quaternion.identity;
             load.time=0;
             Place(load);
         }
 
         public void Tick(float dt){
             offset=Mathf.Repeat(offset+Speed*dt,Loop);
+            phaseAngle=Mathf.Repeat(phaseAngle+Rate*dt,2*Mathf.PI);
+            var turn=Quaternion.AngleAxis(-phaseAngle*Mathf.Rad2Deg,axis);
+            foreach(var (part,delta,q) in rotor)
+                part.SetPositionAndRotation(center+turn*delta,turn*q);
             clock=Mathf.Repeat(clock+4*dt,Mathf.PI*2);
             for(int i=0;i<treads.Count;i++){
                 float d=Mathf.Repeat(i*Pitch+offset+.135f,Loop);
@@ -145,10 +162,10 @@ namespace KingRico.Factory {
             if(drop>0)z=Mathf.Lerp(Lip,laneZ[load.lane],progress);
             roll+=180*progress;
             if(drop<flight){y-=.5f*Gravity*drop*drop;return;}
-            Triple(load,drop-flight,ref x,ref y,ref roll);
+            Triple(load,drop-flight,ref x,ref z,ref y,ref roll);
         }
 
-        void Triple(Load load,float elapsed,ref float x,ref float y,ref float roll){
+        void Triple(Load load,float elapsed,ref float x,ref float z,ref float y,ref float roll){
             const float blade=-.88f, speed=2.1f, stagger=.18f, delay=.20f;
             if(!load.received){load.received=true;sound.Play(sound.thunk,.41f);}
             for(int i=0;i<3;i++){
@@ -164,8 +181,32 @@ namespace KingRico.Factory {
             if(t>=.96f && !load.braked){load.braked=true;sound.Play(sound.thunk,.23f);}
             float start=blade+speed*.75f+load.thirdRear;
             float drop=Coast(t-.84f,start,speed,1.04f,out x);
-            y-=.5f*Gravity*drop*drop;
-            roll+=drop*5*Mathf.Rad2Deg;
+            if(drop>0)Carousel(load,drop,ref x,ref z,ref y,ref roll);
+        }
+
+        void Carousel(Load load,float drop,ref float x,ref float z,ref float y,ref float roll){
+            float flight=Mathf.Sqrt(2*1.14f/Gravity);
+            float ride=drop-flight, progress=Mathf.Clamp01(drop/flight);
+            // Sample at impact, even across a clock wrap. Eight seats repeat every revolution.
+            float entry=Mathf.PI-(load.lane-1)*.62f;
+            float phase=phaseAngle-Rate*ride;
+            int seat=Mathf.RoundToInt((entry+phase)/Step);
+            bool green=(seat&1)!=0;
+            float start=seat*Step-phase;
+            float duration=(start-(green ? Mathf.PI*.5f : 0))/Rate;
+            float swept=Rate*Mathf.Clamp(ride,0,duration);
+            float angle=start-swept;
+            float exit=Mathf.Max(0,ride-duration), radius=1+2*exit;
+            x=Mathf.Lerp(1.04f,2.52f+radius*Mathf.Cos(angle),progress);
+            z=Mathf.Lerp(laneZ[load.lane],5.40f+radius*Mathf.Sin(angle),progress);
+            float hop=Mathf.Clamp(ride,0,.16f), fall=Mathf.Max(0,exit-.47f);
+            y-=1.14f*progress*progress+Mathf.SmoothStep(0,.087f,(exit-.17f)/.13f);
+            y+=5*hop*(.16f-hop)-.5f*Gravity*fall*fall;
+            roll+=360*progress;
+            load.spin=Quaternion.AngleAxis(fall*5*Mathf.Rad2Deg,Vector3.Cross(Vector3.up,green?forward:lateral))
+                *Quaternion.AngleAxis(-swept*Mathf.Rad2Deg,axis);
+            if(ride>=0 && !load.seated){load.seated=true;sound.Play(sound.thunk,.36f);}
+            if(exit>.2f && !load.released){load.released=true;sound.Play(sound.thunk,.21f);}
         }
 
         void Place(Load load){
@@ -202,9 +243,9 @@ namespace KingRico.Factory {
             var rotation=load.received
                 ? Quaternion.AngleAxis(roll-360,Vector3.Cross(Vector3.up,lateral))*load.rest
                 : Quaternion.AngleAxis(-roll,side)*load.rest;
-            load.ore.SetPositionAndRotation(origin+lateral*x+forward*z+Vector3.up*y,rotation);
+            load.ore.SetPositionAndRotation(origin+lateral*x+forward*z+Vector3.up*y,load.spin*rotation);
             // Keep the carrier alive until the plate has fully retracted.
-            if(load.returned && y < -8.5f){
+            if(load.returned && y < -6.55f){
                 load.active=false;
                 load.ore.gameObject.SetActive(false);
             }
