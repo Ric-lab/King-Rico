@@ -1,3 +1,4 @@
+import {drawRound} from './cascade.mjs';
 import {runForge,IRON_PRICE} from './forge.mjs';
 import {RIDE,rideIncome} from './ride.mjs';
 import {randomUUID} from 'node:crypto';
@@ -84,7 +85,9 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    if(!engine.BETS.includes(data.bet))fail('Aposta inválida.');
    if(park.wheel)fail('Gire a roleta que está pronta antes de continuar.');
    if((data.freeSpinId||park.cloverFreeSpinId)&&data.freeSpinId!==park.cloverFreeSpinId)fail('Esse giro grátis já foi utilizado em outro aparelho.');
-   const cost=parkRules.spinCost(park,data.bet,data.slotVersion||8),before=p.balanceUnits;if(before<cost)fail('Moedas insuficientes.');
+   const base=parkRules.spinCost(park,data.bet,data.slotVersion||8);
+   const guaranteed=data.cascade&&data.sure&&base>0&&!data.previewForced;
+   const cost=base*(guaranteed?5:1),before=p.balanceUnits;if(before<cost)fail('Moedas insuficientes.');
    if(data.previewFullClover)park.cedros=5;
    // Forced selector spins never change the history that regulates Tony (98% control).
    const savedEconomy=data.previewForced?park.economyV6:null;
@@ -92,13 +95,24 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    if(data.previewTony)park.economyV6={...controllerV6.freshEconomy(),paidUnits:cost*100};
    if(data.previewGoodLuck){park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;Object.defineProperty(park,'_barSpins',{value:25,writable:true,configurable:true});}
    if(data.previewWheel&&!park.wheel){if((data.slotVersion||8)>=6){p.peaches=4;p.peachBank={count:4,units:cost*4};}else{park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;}}
-   const outcome=data.previewRay?rayDemo(p,park,data.bet,data.slotVersion||8):data.previewTucker?tuckerDemo(p,park,data.bet,data.slotVersion||8):parkRules.spin(p,park,data.bet,data.requestId,rng,data.slotVersion||8);
+   const outcome=data.previewRay?rayDemo(p,park,data.bet,data.slotVersion||8):data.previewTucker?tuckerDemo(p,park,data.bet,data.slotVersion||8):data.cascade?drawRound(p,park,data,rng,guaranteed,cost):parkRules.spin(p,park,data.bet,data.requestId,rng,data.slotVersion||8);
    if(data.previewForced){if(savedEconomy)park.economyV6=savedEconomy;else delete park.economyV6;}
    p.balanceUnits=before-cost+outcome.winUnits-(outcome.tony?.stolenUnits||0);p.peaches=outcome.peaches;p.peachBank=outcome.peachBank;
    p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);p.revision++;
    result={game:'circus',bet:data.bet,balanceBefore:before/100,balanceDebited:(before-cost)/100,
     baseBalance:p.balanceUnits/100,outcome,ticket:outcome.ticketAward===3};
+  }else if(data.action==='fire'){
+   const w=park.wheel;
+   if(!w||w.id!==data.wheelId||w.shots!==data.shot-1||w.shots>=5)fail('Disparo inválido.');
+   w.shots++;
+   result={shots:w.shots};
+   if(w.shots===5){
+    const extra=parkRules.bonus(park,w.id,rng);
+    p.balanceUnits+=extra;p.revision++;
+    result.prizeUnits=extra;
+   }
   }else if(data.action==='wheel'){
+   if(park.wheel?.shots!=null)fail('Use o canhão.');
    if(!park.wheel||data.wheelId!==park.wheel.id)fail('Essa roleta já foi encerrada.');
    if(!park.wheel.result){const multipliers=park.wheel.pockets?.includes(8)?[2,4,6,8,10]:[1,2,3,5,10],weights=[.34,.34,.20,.10,.02];let v=rng(),i=0;while(i<4&&v>=weights[i])v-=weights[i++];
     const multiplier=multipliers[i],pockets=park.wheel.pockets;

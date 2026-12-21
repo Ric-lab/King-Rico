@@ -1,0 +1,182 @@
+import {ball,pig} from './royal-art.mjs';
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const money=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const sound=(fc,hz,length=.14)=>{try{fc.pluck(hz,.05,length)}catch{}};
+const animate=(node,frames,duration)=>node?.animate?.(frames,{duration:reduced()?1:duration,easing:'ease-out'});
+export function installRoyal(fc,cloud){
+ const stage=document.querySelector('.park-circus-stage');
+ const css=document.createElement('style');
+ css.textContent=`
+ .park-circus-stage .park-reels [data-reel-symbol="11"],.park-pay-wheel{
+ --reel-art:url("${ball}")!important;--pay-resource:url("${ball}")!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
+ .park-circus-stage .park-reels [data-reel-symbol="11"]{scale:.91 .91!important}
+ .park-key-count-wheel img,.park-ticket-wallet-art{content:url("${ball}")}
+ .kr-royal{position:absolute;z-index:62;text-align:center;font:900 22px/1 'Baloo 2',sans-serif;left:50%;transform:translateX(-50%);border-radius:28px;border:3px solid #ffdb68;box-shadow:inset 0 2px 1px #ffffff73,0 3px 0 #672740,0 4px 7px #37202b66;background:linear-gradient(#8537c4,#321669);text-shadow:0 2px #4c1449;color:#fff6ad}
+ .kr-factor{top:calc(633px - var(--park-game-lift));min-width:152px;padding:4px 18px;white-space:nowrap;pointer-events:none}
+ .kr-sure{top:calc(830px - var(--park-game-lift));width:246px;height:56px;font-size:17px;color:white;cursor:pointer}
+ .kr-sure[aria-pressed=true]{background:linear-gradient(#29c79d,#025847)}
+ .kr-paid .park-spin-label{visibility:hidden}
+ .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae}
+ .kr-sure:disabled{filter:saturate(.5)}
+ .park-circus-stage:has([data-overlay="pays"]) .kr-royal{display:none}
+ .kr-mark:after{content:attr(data-boost);position:absolute;right:5px;top:6px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
+ .kr-hot{box-shadow:inset 0 0 0 4px #fff39d,inset 0 0 28px #ffb200;background:#ffbc2899}
+ .kr-cofre{position:fixed;inset:0;z-index:99997;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 39%,#9d47d4,#28064dfc 62%,#100623);font:900 25px/1.1 'Baloo 2',sans-serif;text-align:center;color:#fff2a2;text-shadow:0 3px #862350}
+ .kr-cofre section{width:min(94vw,51vh,430px);display:grid;justify-items:center;gap:1vh}
+ .kr-cofre svg{width:93%;filter:drop-shadow(0 0 20px #ffb3dc70)}
+ .kr-cofre button{min-width:75%;font:inherit;color:#591041;border:3px solid #fff2b6;padding:14px;border-radius:40px;background:linear-gradient(#ffed78,#ff9b13);box-shadow:0 6px #b84309}
+ .kr-cofre button:disabled{filter:saturate(.6)}
+ .kr-cannon{width:100%;height:16vh;position:relative;display:grid;justify-items:center;align-items:end}
+ .kr-cannon i{position:relative;width:25%;height:76%;background:linear-gradient(90deg,#18073f,#a085ff 32%,#5623a9 60%,#1f063d);border-radius:12% 12% 35% 35%;border-block:1.5vh solid #ffbe28;box-shadow:0 6px #85274c}
+ .kr-cannon i:before{content:'♛';position:absolute;inset:15% 0;color:#ffe06d;font-size:5vh}
+ .kr-cannon i:after{content:'';position:absolute;inset:-2.5vh -12% auto;height:2vh;background:#210831;border:5px solid #ffdc64;border-radius:50%}
+ .kr-cannon img{position:absolute;height:7vh;bottom:75%;opacity:0}
+ `;document.head.append(css);
+ const factor=document.createElement('div'),sure=document.createElement('button');
+ factor.className='kr-royal kr-factor';factor.textContent='✦  ×1  ✦';
+ sure.className='kr-royal kr-sure';sure.type='button';
+ stage.append(factor,sure);
+ function refresh(){
+  const free=!!cloud.park?.cloverFreeSpinId;
+  const demo=!!document.getElementById('kr-preview-pick');
+  if(demo)cloud.sure=false;
+  sure.disabled=!!(demo||fc.state.spinning||fc.state.auto||fc.state.queued||fc.state.feature||fc.isCeleb()||free||cloud.park?.wheel);
+  sure.setAttribute('aria-pressed',String(!!cloud.sure&&!free));
+  stage.classList.toggle('kr-paid',!!cloud.sure&&!free);
+  for(const n of stage.querySelectorAll('.park-spin-label'))if(n.dataset.price!==money(fc.bet()*5))n.dataset.price=money(fc.bet()*5);
+  const key=stage.querySelector('.park-key-count-wheel');
+  if(key?.getAttribute('aria-label')==='Suas roletas')key.setAttribute('aria-label','Balas do quebra-cofre');
+  const label=free?'GIRO GRÁTIS':(cloud.sure?'✓ ':'')+'GARANTIDO • '+money(fc.bet()*5);
+  if(sure.textContent!==label)sure.textContent=label;
+ }
+ stage.addEventListener('click',e=>{
+  if(!e.target.closest('.park-key-count-wheel'))return;
+  e.stopImmediatePropagation();
+  const m=window.KingRicoPark.modal('<img class="park-defense-art" src="'+ball+'" alt=""><h2>Quebra-cofre</h2><p>Cada trinca vale uma bala. Junte 5 e dispare no cofrinho para ganhar moedas.</p><p>Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.</p><button class="park-action park-action-blue">ENTENDI</button>','Quebra-cofre');
+  m.querySelector('button').onclick=m.close;
+ },true);
+ sure.onclick=()=>{cloud.sure=!cloud.sure;refresh();sound(fc,cloud.sure?880:440)};
+ refresh();const timer=setInterval(refresh,160);
+ window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
+ const cells=Array.from({length:9},(_,i)=>stage.querySelector('[data-sym="'+i+'"]').parentElement);
+ const clear=()=>cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot');delete c.dataset.boost;});
+ const start=fc.reelsStart.bind(fc);
+ let roll;
+ fc.reelsStart=(...args)=>{
+  clear();clearInterval(roll);
+  let i=0;const xs=['×2','×5','×1','×10'];
+  factor.textContent='✦  ×1  ✦';
+  if(fc._cloudSpin?.outcome?.cascade&&!reduced())roll=setInterval(()=>factor.textContent='✦  '+xs[i++%4]+'  ✦',120);
+  return start(...args);
+ };
+ async function show(round){
+  factor.textContent='✦  ×'+round.spinX+'  ✦';
+  animate(factor,[{scale:1.15},{scale:1}],300);
+  let sum=0,depth=0;
+  for(const s of round.steps){
+   depth++;sum+=s.units;
+   fc.kingSet(depth>1?'cheer':'happy');
+   const pitch=440*2**(Math.min(8,depth)/12);
+   sound(fc,pitch);setTimeout(()=>sound(fc,pitch*1.5),100);
+   factor.textContent='+'+money(s.units/100)+'   •   ×'+round.spinX;
+   if(s.ammo.length){
+    factor.textContent='+1 BALA';
+    const center=cells[s.ammo[0][1]].getBoundingClientRect(),end=stage.querySelector('.park-key-count-wheel').getBoundingClientRect();
+    const img=document.createElement('img');img.src=ball;
+    img.style.cssText='position:fixed;pointer-events:none;z-index:9998;width:64px;left:'+(center.x+center.width/2-32)+'px;top:'+(center.y+center.height/2-32)+'px';
+    document.body.append(img);
+    animate(img,[{scale:1.3},{translate:(end.x+end.width/2-center.x-center.width/2)+'px '+(end.y+end.height/2-center.y-center.height/2)+'px',scale:.35}],540);
+    setTimeout(()=>img.remove(),reduced()?0:530);
+   }
+   s.cells.forEach(i=>cells[i].classList.add('kr-hot'));
+   await wait(reduced()?250:fc.state.turbo?330:660);
+   for(const i of s.cells){
+    const c=cells[i];
+    animate(c.firstElementChild,[{scale:1},{scale:1.18,filter:'brightness(1.8)'},{scale:0,opacity:0}],230);
+    if(s.ammo.flat().includes(i))continue;
+    c.classList.add('kr-mark');c.dataset.boost='×'+Math.min(8,s.marks[i]*2);
+   }
+   if(!reduced())for(const i of s.cells){
+    for(let k=0;k<7;k++){
+     const spark=document.createElement('i'),a=k*Math.PI*2/7;
+     spark.style.cssText='position:absolute;left:47%;top:47%;width:9px;height:9px;border-radius:50%;background:#fff9c6;box-shadow:0 0 7px 3px #ffbd27';
+     cells[i].append(spark);
+     animate(spark,[{scale:1},{translate:Math.cos(a)*58+'px '+Math.sin(a)*58+'px',scale:0,opacity:0}],250);
+     setTimeout(()=>spark.remove(),240);
+    }
+   }
+   sound(fc,170,.08);
+   await wait(reduced()?0:220);
+   cells.forEach(c=>c.classList.remove('kr-hot'));
+   fc.setState({grid:s.next.slice()});
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+   s.from.forEach((src,i)=>{
+    if(i!==src)animate(cells[i].firstElementChild,[{translate:'0 '+((src-i)/3*128)+'px',opacity:src<0?0:1},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0'}],350);
+   });
+   await wait(reduced()?100:370);
+   sound(fc,300+depth*40,.07);
+  }
+  if(!sum)factor.textContent='✦  ×'+round.spinX+'  ✦';
+  if(sum){
+   factor.textContent=money(sum/100)+' × '+round.spinX+' = '+money(round.units/100);
+   if(round.spinX>1){sound(fc,1046,.32);fc.kingSet('cheer');await wait(480)}
+  }
+ }
+ const payout=fc.payout.bind(fc);
+ fc.payout=(res,...args)=>{
+  clearInterval(roll);
+  const x=fc._cloudSpin?.outcome,r=x?.cascade;
+  if(!r)return payout(res,...args);
+  if(!r.steps.length){factor.textContent='✦  ×'+r.spinX+'  ✦';return payout(res,...args)}
+  show(r).catch(console.error).finally(()=>{
+   clear();fc.setState({grid:r.grid.slice(),peaches:cloud.park?.wheel?5:x.peaches,...(cloud.park?.wheel?{auto:false}:{})});
+   payout({...res,peach:[],lines:[],cells:[]},...args);
+  });
+ };
+}
+
+export function openPig(fc,w,request,close,finish){
+ const el=document.createElement('div');
+ el.className='kr-cofre';el.setAttribute('role','dialog');el.setAttribute('aria-label','Quebra-cofre');
+ el.innerHTML=`<section>QUEBRA-COFRE REAL${pig}<strong></strong><div class="kr-cannon"><img alt="" src="${ball}"><i></i></div><button>DISPARAR</button></section>`;
+ document.body.append(el);
+ const btn=el.querySelector('button'),target=el.querySelector('svg'),barrel=el.querySelector('i'),score=el.querySelector('strong');
+ let shots=w.shots,prize=w.result?.extraUnits;
+ function paint(){
+  el.querySelectorAll('.fracture').forEach((n,i)=>n.setAttribute('opacity',i<shots?1:0));
+  score.textContent=shots===5?'+'+money(prize/100)+' MOEDAS':'● '.repeat(5-shots)+'○ '.repeat(shots);
+  if(shots>0&&shots<5)score.textContent+='  +'+money(Math.floor(w.baseUnits/10)*shots/100);
+  if(shots===5){btn.textContent='RECEBER';target.style.opacity='0';barrel.style.visibility='hidden';score.style.fontSize='1.4em';score.style.translate='0 -10vh'}
+ }
+ paint();btn.focus();
+ btn.onclick=async()=>{
+  if(btn.disabled)return;
+  btn.disabled=true;
+  try{
+   if(shots===5){
+    await close();el.remove();finish();return;
+   }
+   const result=await request(w.id,shots+1);
+   shots=result.shots;prize=result.prizeUnits;
+   sound(fc,88,.32);fc.hap('lastStop');
+   animate(barrel,[{translate:'0 0'},{translate:'0 20px'},{translate:'0 0'}],320);
+   animate(el.querySelector('img'),[{opacity:1},{opacity:1,translate:'0 -22vh',scale:.6}],220);
+   await wait(reduced()?0:215);
+   sound(fc,480+shots*75);paint();
+   animate(target,shots===5?[{scale:1,opacity:1},{scale:1.32,filter:'brightness(3)'},{scale:.2,opacity:0}]:[{rotate:'-6deg'},{rotate:'5deg'},{rotate:'0deg'}],390);
+   if(shots===5){
+    for(let i=0;i<22&&!reduced();i++){
+     const coin=document.createElement('b'),a=i*Math.PI*2/22;
+     coin.textContent='♛';
+     coin.style.cssText='position:absolute;top:39%;left:47%;pointer-events:none;border-radius:50%;background:#ffb800;color:#b04a06;border:3px solid #fff294;width:32px;height:32px;text-shadow:none';
+     el.append(coin);
+     animate(coin,[{scale:0},{translate:Math.cos(a)*17+'vh '+Math.sin(a)*16+'vh',offset:.45},{translate:Math.cos(a)*24+'vh 47vh',rotate:'540deg',opacity:0}],920);
+     setTimeout(()=>coin.remove(),910);
+    }
+    fc.sfxCoins();fc.kingSet('cheer')}
+   await wait(390);
+  }catch(e){score.textContent=e.message}
+  finally{btn.disabled=false}
+ };
+}

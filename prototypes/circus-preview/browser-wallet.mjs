@@ -1,7 +1,8 @@
 import {openRide} from './ride.mjs';
 import {createPreview} from './model.mjs';
 import engine from '../../cloud/engine.cjs';
-const KEY='kingRico.parque.mobile-preview.v1',networkFetch=globalThis.fetch.bind(globalThis);
+const cascades=new URLSearchParams(location.search).get('cascata')==='1';
+const KEY=cascades?'kingRico.cascata.v1':'kingRico.parque.mobile-preview.v1',networkFetch=globalThis.fetch.bind(globalThis);
 let tail=Promise.resolve();
 // Prévia padrão: demo normal (aleatório). Para forçar eventos, o dono usa o seletor no jogo (⚙ → 🎯).
 const DEFAULT_DEMO=null;
@@ -61,6 +62,9 @@ function openPicker(){document.getElementById('kr-preview-picker')?.remove();con
  mk('random','Aleatório','');PICKS.forEach(p=>mk(...p));card.append(g);
  const ok=document.createElement('button');ok.type='button';ok.textContent='FECHAR';ok.style.cssText='align-self:center;padding:10px 40px;border:0;border-radius:999px;font-weight:800;font-size:18px;font-family:inherit;color:#4a1a00;background:linear-gradient(180deg,#ffe27a,#f0a018);box-shadow:0 4px 0 #8a4a05;cursor:pointer';ok.onclick=()=>o.remove();card.append(ok);
  o.onclick=e=>{if(e.target===o)o.remove();};o.append(card);document.body.append(o);}
+if(cascades)for(const item of PICKS){
+ if(item[0].startsWith('wheel')){item[1]=item[0]==='wheel'?'Completar 5 balas':'Trinca de balas';item[2]='';}
+}
 globalThis.KingRicoPreviewPicker=openPicker;
 // Prévia: ?saldo=999999999.99 ou ?saldo=999.999.999,99 define o saldo local uma vez por carregamento.
 function parseBalance(raw){
@@ -70,6 +74,7 @@ function parseBalance(raw){
 }
 let saldoUnits=parseBalance(new URLSearchParams(location.search).get('saldo')||'');
 async function execute(data){
+ if(cascades&&data.action==='spin'&&data.game==='circus')data.cascade=true;
  let saved;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
  if(saldoUnits!=null){saved=saved||{};const rec=(saved.records||[]).find(r=>r[0]==='players/preview');if(rec)rec[1].balanceUnits=saldoUnits;else saved.initialBalanceUnits=saldoUnits;saldoUnits=null;}
  if(demoMode==='tucker'&&data.action==='state')data.previewTuckerSetup=true;

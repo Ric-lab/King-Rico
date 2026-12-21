@@ -110,6 +110,7 @@ function bootCircus(){
   installRay(fc);
   installDefense(fc,rails);installGoodLuckEnergy(fc,rails,{refresh:renderRails});installCloverFreeSpin(fc);installRecharge(fc);installCircusAaaFx(fc,stage);
   shieldWallet.onclick=e=>{e.preventDefault();const m=modal('<img class="park-defense-art" src="/assets/symbols/shield-defense-rainbow-gold-v1.webp" alt=""><h2>Seus escudos</h2><p>Guarde até 5 escudos.</p><p>Um escudo é gasto automaticamente quando bloqueia um ataque.</p><button class="park-action park-action-blue">ENTENDI</button>','Escudos de defesa');m.querySelector('button').onclick=m.close;};
+  Cloud.installRoyal?.(fc,Cloud);
   const original=fc.spin;fc.spin=()=>{if(state.wheel&&!fc.cloudBusy()&&!fc.state.showWin){showWheel();return;}original();};
   // Native save keeps sound, vibration and stake preferences in the shared account.
  }
@@ -149,6 +150,15 @@ function showWheel(){
  const visibleBalance=fc?.shownBalance()??Cloud.player.balance;
  const pendingCredit=()=>Math.max(0,Math.round((Cloud.player.balance-visibleBalance)*100)/100);
  if(fc){fc._parkWheelVisible=true;fc.setState({balance:Cloud.player.balance,balPending:pendingCredit(),auto:false});}
+ if(Cloud.openPig&&state.wheel.shots!=null){
+  const w=state.wheel,flight=fc._parkPrizeFlight;
+  Cloud.openPig(fc,w,()=>{
+   wheelOpen=false;fc._parkPrizeFlight=null;fc._parkCollecting=true;
+   fc.setState({balance:Cloud.player.balance,balPending:pendingCredit(),peaches:Cloud.player.peaches,peachShownBase:null,peachShownAdd:0});
+   flyMultipliedPrize(fc,w,flight,()=>Cloud.player);
+  });
+  return;
+ }
  const values=state.wheel.pockets||WHEEL_POCKETS,n=values.length,seg=360/n;
  const colors=pocketColors(n,values);
  const gradient=colors.map((c,i)=>`${c} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
