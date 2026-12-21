@@ -21,6 +21,53 @@ namespace KingRico.Factory {
         public float t;             // time inside the current cycle
         public System.Action boundary;
 
+        [System.Serializable] public class Workshop {
+            public int tokens,clicks,pending,speed,motor,power,fuse,bonus;
+            public float spawnLeft=1.8f,cooldown;
+            public int stage=1;
+            public float Interval=>System.Math.Max(.85f,1.8f-.12f*speed-.07f*motor);
+            public int Batch=>4+power*2;
+            public float Fuse=>24-3*fuse;
+            public int Level(int n)=>n==0?speed:n==1?motor:n==2?power:n==3?fuse:bonus;
+            public int Cost(int n)=>n==0?1+speed:3+Level(n)*2;
+            public bool Buy(int n){
+                if(n<0||n>4||Level(n)>=5||tokens<Cost(n))return false;
+                tokens-=Cost(n);
+                switch(n){case 0:speed++;break;case 1:motor++;break;case 2:power++;break;case 3:fuse++;break;case 4:bonus++;break;}
+                spawnLeft=System.Math.Min(spawnLeft,Interval);
+                return true;
+            }
+            public void CreditTap(){
+                if(++clicks>=5){clicks=0;pending+=1+bonus;}
+            }
+            public void Collect(){tokens+=pending;pending=0;}
+        }
+        public Workshop shop=new Workshop();
+        public int Delivered=>made-(painting?1:0)-(moulding?1:0);
+        public void Stage(){
+            int next=built?2+System.Math.Max(0,Delivered-4)/4:1;
+            if(next>shop.stage){shop.stage=next;shop.speed=0;}
+        }
+        public bool Manual(){
+            if(!Tap())return false;
+            shop.CreditTap();return true;
+        }
+        public bool Blast(){
+            if(shop.cooldown>0||queue+shop.Batch>QueueMax)return false;
+            for(int i=0;i<shop.Batch;i++)Tap();
+            shop.cooldown=shop.Fuse;
+            return true;
+        }
+        public void Auto(float dt){
+            shop.cooldown=System.Math.Max(0,shop.cooldown-dt);
+            shop.spawnLeft-=dt;
+            if(shop.spawnLeft<=0){
+                // Pause the feeder behind the player's queue instead of filling it unattended.
+                if(queue==0){Tap();shop.spawnLeft+=shop.Interval;}
+                else shop.spawnLeft=0;
+            }
+        }
+
         public bool Tap(){
             if(queue>=QueueMax)return false;
             bool start=Idle;
@@ -44,7 +91,7 @@ namespace KingRico.Factory {
         // Nothing moves and nothing will until the next tap (a lone clean, or up to 3 bars, may wait).
         public bool Idle=>queue==0&&!crushing&&claw==0&&!metal&&!pouring&&!moulding&&!painting&&tray<2&&rack<RackMax;
         public bool CanBuild{get{if(built)return false;foreach(var k in stock)if(k<1)return false;return true;}}
-        public bool Build(){if(!CanBuild)return false;for(int k=0;k<4;k++)stock[k]--;built=true;return true;}
+        public bool Build(){if(!CanBuild)return false;for(int k=0;k<4;k++)stock[k]--;built=true;Stage();return true;}
         public int Wheel{get{int n=0;foreach(var k in stock)if(k>0)n++;return n;}}
 
         public void Advance(float dt){
@@ -65,19 +112,21 @@ namespace KingRico.Factory {
             if(metal&&rack<RackMax){metal=false;pouring=true;}
             if(claw==0&&tray>=2&&!metal){tray-=2;claw=1;}
             if(queue>0&&tray<TrayMax){queue--;crushing=true;}
+            Stage();
             boundary?.Invoke();
         }
 
         // What is saved when the player leaves: jobs in progress are folded into where their goods would go.
-        [System.Serializable] public class Saved{public int queue,tray,rack,made;public bool metal,built;public int[] order;public int[] stock=new int[4];}
+        [System.Serializable] public class Saved{public Workshop shop;public int queue,tray,rack,made;public bool metal,built;public int[] order;public int[] stock=new int[4];}
         public Saved Save(){
-            var s=new Saved{order=(int[])order.Clone(),queue=queue+(crushing?1:0),tray=tray+(claw==1?2:0),rack=rack+(pouring?1:0),made=made,metal=metal||claw==2,built=built,stock=(int[])stock.Clone()};
+            var s=new Saved{shop=shop,order=(int[])order.Clone(),queue=queue+(crushing?1:0),tray=tray+(claw==1?2:0),rack=rack+(pouring?1:0),made=made,metal=metal||claw==2,built=built,stock=(int[])stock.Clone()};
             if(moulding)s.stock[mouldShape]++;
             if(painting)s.stock[paintShape]++;
             return s;
         }
         public void Load(Saved s){
             if(s==null)return;
+            shop=s.shop??new Workshop();
             queue=s.queue;tray=System.Math.Min(s.tray,TrayMax);rack=System.Math.Min(s.rack,RackMax);made=s.made;metal=s.metal;built=s.built;
             if(s.order!=null&&s.order.Length==4){
                 int mask=0;

@@ -62,6 +62,20 @@ public static class FactoryBuild {
                 throw new System.Exception("Wheel recipe failed");
             if(taps<32&&sim.CanBuild)throw new System.Exception("Early wheel");
         }
+        var line=new LineSim();
+        for(int i=0;i<20;i++)line.Manual();
+        if(line.shop.pending!=4||line.shop.tokens!=0)throw new System.Exception("Token cadence");
+        line.shop.Collect();
+        if(!line.shop.Buy(0)||!line.shop.Buy(1)||line.shop.Buy(2))throw new System.Exception("Upgrade price");
+        if(!line.Blast()||line.Blast())throw new System.Exception("Blast cooldown");
+        var resumed=new LineSim();
+        resumed.Load(JsonUtility.FromJson<LineSim.Saved>(JsonUtility.ToJson(line.Save())));
+        if(resumed.shop.cooldown<=0||resumed.shop.speed!=1||resumed.shop.motor!=1)throw new System.Exception("Workshop save");
+        for(int i=0;i<8;i++)resumed.Manual();
+        for(int i=0;i<60;i++)resumed.Advance(LineSim.Cycle);
+        if(!resumed.Build()||resumed.shop.speed!=0||resumed.shop.motor!=1||resumed.shop.stage!=2)throw new System.Exception("Workshop reset");
+        resumed.Auto(1.8f);
+        if(!resumed.crushing||resumed.shop.clicks!=3)throw new System.Exception("Auto feed");
         Debug.Log("KR_LINE save and production checks passed");
     }
 
