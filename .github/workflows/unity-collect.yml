@@ -1,0 +1,26 @@
+name: Recuperar Factory validada
+on:
+  push:
+    branches: [codex/linha-impacto]
+    paths: [.github/workflows/unity-collect.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: lab/Build/Fabrica
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: king-rico-factory
+          run-id: 50697149828
+          github-token: ${{ github.token }}
+          path: output
+      - run: |
+          cp output/Web/Build/Web.{loader.js,data.unityweb,framework.js.unityweb,wasm.unityweb} lab/Build/Fabrica/Build/
+          git add lab/Build/Fabrica/Build
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Unity Factory WebGL 26c0a34 (Actions 50697149828)"
+          git push origin HEAD:codex/linha-impacto
