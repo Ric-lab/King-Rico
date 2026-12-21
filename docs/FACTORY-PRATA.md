@@ -141,3 +141,11 @@ O vidro voltou ao azul #74DAFE e à opacidade total nos modelos 02 a 05 (1a0464a
 O canhão redondo substitui a caçamba proposta para a entrada. Na primeira prova, só a parede, o trilho e o canhão ficam visíveis. Um toque com carga dispara uma rocha. A boca libera o minério em 100 ms, com recuo de 0,085 unidade e retorno em 220 ms. A rocha avança 0,26 unidade até sair e cai com aceleração de 10 unidades/s². Não há mesa ou recompensa nesse teste. As cinco rochas se alternam para inspeção. A quinta usa luz verde. A recarga de 2,45 s é provisória.
 
 Gerar com `blender -b --python-exit-code 1 -P game/Art/royal_cannon.py` e conferir com `blender -b --python-exit-code 1 -P game/Art/check_royal_cannon.py`. Depois de reconstruir a cena pelo FactoryBuild, usar `?spawner=1` para a fase limpa ou acrescentar `&close=1` para detalhe. No editor, marcar inspectCannon antes de Play. Conferir toques durante a recarga, saída sem tocar o aro e preservação dos saves. A próxima etapa é posicionar a mesa sob a trajetória antes de ativar o deslocamento lateral.
+
+### Primeira plataforma · esteira
+
+Em `?esteira=1`, a câmera reserva a parte inferior para os andares seguintes. Para detalhe, usar `?esteira=1&close=1`. No editor, marcar inspectConveyor após gerar a cena. O teste separado do canhão continua em `?spawner=1`.
+
+Gerar com `blender -b --python-exit-code 1 -P game/Art/ore_conveyor.py` e verificar com `blender -b --python-exit-code 1 -P game/Art/check_royal_cannon.py`. A origem dos dois modelos é a boca. A esteira tem sete frisos móveis e rolo frontal a 2,32 unidades da origem. A velocidade de 0,51 unidade por segundo dá cerca de 3 s de percurso. O apoio usa a altura de cada malha na posição de repouso. A trajetória programada inclui dois pequenos saltos, transporte e saída tangente ao rolo. A carga anterior continua avançando durante a recarga.
+
+A lava à direita é visual enquanto o canhão estiver fixo. Sem colisões entre rochas ou recompensa. O teste encerra a queda abaixo da base. Integrar o triturador nessa saída antes de ajustar a economia. Conferir câmera, áudio e material das cinco variantes no Unity.

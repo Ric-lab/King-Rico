@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "26dcff9",
+      "commit": "e19e72b",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Canhão Real 02 isolado na parede. FBX e cinco rochas verificados. Testar ?spawner=1 no próximo build antes de montar a mesa."
+      "notes": "Primeira plataforma com esteira curta em ?esteira=1. FBXs validados. Conferir no Unity e ligar saída ao triturador."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
