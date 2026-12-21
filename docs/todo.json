@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "672517f",
+      "commit": "7d83ebc",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Cinco brutos, três pratas limpas e um fragmento de esmeralda validados no Blender. Esmeralda isolada. Falta conferir bandeja e garra no Unity."
+      "notes": "Barra de prata com coroa em baixo-relevo e esmeralda lapidada validadas no Blender. Falta conferir a linha no Unity. Esmeraldas isoladas."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
