@@ -17,6 +17,7 @@ WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, 
 - Moeda de prata (9673cb1) · SilverCoin.fbx isolada, coroa e K em relevo, aro duplo e 48 ranhuras. Gerar com KR_COIN_ONLY=1 blender -b -P game/Art/goods.py. FBX verificado no Blender. Integrar na prensa, preservando Coin.fbx do piloto.
 - Canhão Real 02 (26dcff9) · Após FactoryBuild, abrir ?spawner=1 ou ?spawner=1&close=1. Teste isolado sem progresso, parede e trilho fixos. FBXs validados. Falta rodar no editor Unity e avaliar escala, som e queda antes de montar a mesa.
 - Esteira (e19e72b) · Primeiro andar em ?esteira=1, detalhe com &close=1. Canhão fixo, lava lateral visual, saída livre para o próximo andar. Teste anterior ?spawner=1 preservado. Validar no editor após FactoryBuild.
+- Esteira (b290a16) · Guias alinhadas à largura total da plataforma e sete frisos em V apontando para a saída. Passo de 0,27. Geometria verificada no Blender.
 
 - [Jogar a V2](https://ric-lab.github.io/King-Rico/Unity/) · [Guia de build e testes](../lab/README.md) · [Referência web congelada](https://github.com/Ric-lab/King-Rico/tree/bdad647/docs/unity).
 - Branch de integração `lab/unity-preflight-01`. A entrega publicada corresponde a `aab172d`, com WebGL de `b5e3137` ([execução 50347877683](https://github.com/Ric-lab/King-Rico/actions/runs/50347877683)). Atualize a branch preservando o trabalho posterior. A prévia clássica e a produção seguem separadas.

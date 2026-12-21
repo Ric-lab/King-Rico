@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "e19e72b",
+      "commit": "b290a16",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Primeira plataforma com esteira curta em ?esteira=1. FBXs validados. Conferir no Unity e ligar saída ao triturador."
+      "notes": "Esteira ajustada à largura da plataforma com sete setas móveis. FBX validado. Conferir no Unity antes do triturador."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
