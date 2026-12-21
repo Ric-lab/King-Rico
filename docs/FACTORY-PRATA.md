@@ -134,4 +134,4 @@ O 02 foi aprovado. O 03 tem duas pontas de alturas diferentes, fenda central e b
 
 ### Minério bruto 04 · bloco fraturado
 
-Base larga e topo inclinado com depósito de prata no canto quebrado. Vidro junto aos degraus da fratura e pontos verdes nas bifurcações do ouro. Os cinco materiais são os mesmos do 03. O FBX reimportado tem 1.388 triângulos. Conferido em oito ângulos e junto dos anteriores a 26 px. Usar KR_ORE_VARIANT=4 nos comandos de geração isolada e verificação. Aguarda avaliação visual.
+Base larga e topo inclinado com depósito de prata no canto quebrado. Vidro junto aos degraus da fratura e pontos verdes nas bifurcações do ouro. Os cinco materiais são os mesmos do 03. O ajuste acrescenta três ramificações finas de ouro, duas na frente e uma no verso. O FBX reimportado tem 1.448 triângulos. Conferido em oito ângulos e junto dos anteriores a 26 px. Usar KR_ORE_VARIANT=4 nos comandos de geração isolada e verificação. Aguarda avaliação visual.
