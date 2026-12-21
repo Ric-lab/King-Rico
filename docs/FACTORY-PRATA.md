@@ -122,16 +122,15 @@ O arquivo reimportado tem uma malha com 972 triângulos, dois materiais e raio m
 
 O perfil foi desenhado com cinco volumes de rocha quebrada e um veio inclinado. O material `KR_Basalt` tem base roxo-escuro `#381C56`, sombra `#624498` e reflexo frio nas bordas. Evitar tons de terra marrons sob a luz quente. A prata `KR_SilverOre` é o único material com `_SilverFilm` ativo em `KR/Toy`. O efeito depende do ângulo entre a câmera e a face. As faces frontais preservam a leitura de metal claro. As inclinadas refletem azul, lilás e rosado. O FBX carrega a geometria e os materiais de base. A prova em Blender aproxima o reflexo do shader do jogo.
 
-### Minério bruto 02 · lasca
+### Série cumulativa de minério bruto
 
-O 01 foi aprovado como padrão visual. A segunda das cinco silhuetas é uma lasca alongada com duas camadas e uma extremidade quebrada. Na revisão 6723499 a fissura é escura. A prata aparece separada nas laterais, no topo e na base. O 02 preserva a rocha e a prata do 01 e acrescenta lascas vítreas azul-claras e pequenos pontos verdes decorativos sem valor de esmeralda. O GLB usa transmissão parcial. Na Unity o efeito usa brilho e reflexo opaco. O FBX reimportado tem 1.378 triângulos e quatro materiais. Conferido em oito ângulos.
+O commit `917f562` organiza as quatro silhuetas. Cada uma preserva os materiais da anterior. A rocha roxa é comum a todas.
 
-O arquivo `game/Assets/Models/RawOre02.fbx` está disponível para avaliação. O piloto continua usando o 01. Para exportar apenas o 02, definir `KR_ORE_VARIANT=2 KR_ORE_ONLY=1` ao executar `goods.py`. Para verificar o 02, definir `KR_ORE_VARIANT=2` ao executar `check_silver.py`. Com a variável ausente, permanece o 01. Ainda não há sorteio de modelos.
+| Modelo | Forma | Inclusões | Triângulos |
+| --- | --- | --- | --- |
+| 01 | Cunha | Prata | 972 |
+| 02 | Lasca | Prata e vidro | 1.218 |
+| 03 | Duas pontas | Prata, vidro e veios dourados | 1.304 |
+| 04 | Bloco fraturado | Prata, vidro, veios dourados e pontos verdes | 1.448 |
 
-### Minério bruto 03 · duas pontas
-
-O 02 foi aprovado. O 03 tem duas pontas de alturas diferentes, fenda central e base comum. Mantém os quatro materiais do 02 e o mesmo limite de raio. A revisão b53eea3 acrescenta veios finos de ouro decorativo nas duas faces com o material KR_OreGold. Na revisão 7ffb2bb o ouro acompanha a fratura entre os depósitos de prata. O vidro ocupa a fenda e as esmeraldas decorativas marcam ramificações. Preservar faces roxas livres. O FBX reimportado tem 1.444 triângulos. Conferido em oito ângulos e a 26 px ao lado dos anteriores. Usar KR_ORE_VARIANT=3 com os mesmos comandos do 02. Aprovado como referência para o 04. O piloto segue com o 01.
-
-### Minério bruto 04 · bloco fraturado
-
-Base larga e topo inclinado com depósito de prata no canto quebrado. Vidro junto aos degraus da fratura e pontos verdes nas bifurcações do ouro. Os cinco materiais são os mesmos do 03. O ajuste acrescenta três ramificações finas de ouro, duas na frente e uma no verso. O FBX reimportado tem 1.448 triângulos. Conferido em oito ângulos e junto dos anteriores a 26 px. Usar KR_ORE_VARIANT=4 nos comandos de geração isolada e verificação. Aguarda avaliação visual.
+O vidro tem opacidade frontal de 42% com bordas mais fortes na Unity. O GLB usa transmissão de 78%. Pontos verdes e ouro são visuais. A economia permanece intacta. Usar KR_ORE_VARIANT de 1 a 4 com os comandos de verificação e geração isolada acima. Os quatro FBX foram reimportados no Blender. O piloto ainda usa o 01. Validar a transparência na Unity ao integrar os demais.
