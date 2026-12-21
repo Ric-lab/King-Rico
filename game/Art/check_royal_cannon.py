@@ -14,6 +14,15 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   assert len([o for o in objects if o.name.startswith('Tread')])==7
   assert len([o for o in objects if o.name.startswith('Drum')])==2
   assert len([o for o in objects if o.name.startswith('Ember')])==22
+  def points(name):
+   return [o.matrix_world@v.co for o in objects if o.name.startswith(name) for v in o.data.vertices]
+  for side in (-1,1):
+   assert abs(max(side*p.x for p in points('Guide'))-1.066)<.001
+  for i in range(7):
+   rib=points('Tread%02d'%i)
+   tip=min(p.y for p in rib if abs(p.x)<.02)
+   ends=min(p.y for p in rib if abs(p.x)>.86)
+   assert ends-tip>.27
   top=max((o.matrix_world@v.co).z for o in objects if o.name.startswith('Tread') for v in o.data.vertices)
   assert abs(top+1.467)<.001
   assert abs(min(o.location.y for o in objects if o.name.startswith('Drum'))+2.32)<.001

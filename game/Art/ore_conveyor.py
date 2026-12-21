@@ -48,17 +48,37 @@ for x,w in [(0,2.12),(1.58,.96)]:
     box('Foot',x,1.26,-5.91,w+.05,2.28,.25,'Base',.07)
     box('Column',x,1.26,-3.71,w,2.24,4.28,'Tower',.085)
     box('Inset',x,1.26,-1.68,w+.012,2.25,.19,'Lip',.065)
-box('Loop',0,1.34,-1.595,1.82,1.96,.23,'Belt')
+# Flush with both edges of the 2.132 wide top. Keep the discharge fixed.
+box('Loop',0,1.275,-1.595,1.96,2.09,.23,'Belt')
+def chevron(i):
+    # One closed mesh per tread, with the point towards the front roller (-Y).
+    outline=[(-.89,.176),(0,-.124),(.89,.176),(.89,.124),(0,-.176),(-.89,.124)]
+    verts=[(x,y,z) for z in (-.009,.009) for x,y in outline]
+    faces=[tuple(range(6)),tuple(reversed(range(6,12)))]
+    for j in range(6):
+        k=(j+1)%6
+        faces.append((k,j,j+6,k+6))
+    name='Tread%02d'%i
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata(verts,[],faces)
+    bpy.ops.object.select_all(action='DESELECT')
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active=obj
+    obj.location=(0,-(.465+i*.27),-1.476)
+    finish(name,'Ridge',.007)
+
 for i in range(7):
-    box('Tread%02d'%i,0,.36+i*.28,-1.476,1.64,.032,.018,'Ridge',.008)
-for d in [.36,2.32]:
-    axle('Drum',0,d,1.85,.115,'GunSteel')
+    chevron(i)
+for d in [.23,2.32]:
+    axle('Drum',0,d,1.96,.115,'GunSteel')
     for s in [-1,1]:
-        axle('Bearing',s*.951,d,.094,.122,'GunRim')
-        axle('Hub',s*1.008,d,.03,.074,'GunShadow')
-        axle('Cap',s*1.028,d,.022,.049,'GunSteel')
+        axle('Bearing',s*1.019,d,.094,.122,'GunRim')
+        axle('Hub',s*1.073,d,.018,.074,'GunShadow')
+        axle('Cap',s*1.088,d,.014,.049,'GunSteel')
 for s in [-1,1]:
-    box('Guide',s*.95,1.34,-1.544,.096,1.99,.206,'GunRim',.03)
+    box('Guide',s*1.018,1.275,-1.544,.096,2.12,.206,'GunRim',.03)
 # A separate narrow lava trough. Keep the transport surface unobstructed.
 box('Lava',1.58,1.26,-1.56,.78,2.04,.064,'Lava',.03)
 rng=random.Random(52)

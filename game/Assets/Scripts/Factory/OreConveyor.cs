@@ -5,7 +5,7 @@ namespace KingRico.Factory {
     // One carrier per ore variant. The next shot may start while the previous ore is still on the belt.
     public sealed class OreConveyor {
         const float Top=-1.467f, RollerZ=2.32f, AxisY=-1.595f;
-        const float Speed=.51f, Pitch=.28f, Loop=7*Pitch, Gravity=10f;
+        const float Speed=.51f, Pitch=.27f, Loop=7*Pitch, Gravity=10f;
         readonly Vector3 origin, side, forward;
         readonly FactorySound sound;
         readonly List<Transform> treads=new(), drums=new(), bubbles=new();
@@ -51,8 +51,12 @@ namespace KingRico.Factory {
         public void Tick(float dt){
             offset=Mathf.Repeat(offset+Speed*dt,Loop);
             clock=Mathf.Repeat(clock+4*dt,Mathf.PI*2);
-            for(int i=0;i<treads.Count;i++)
-                treads[i].position=origin+Vector3.up*(-1.476f)+forward*(.36f+Mathf.Repeat(i*Pitch+offset,Loop));
+            for(int i=0;i<treads.Count;i++){
+                float d=Mathf.Repeat(i*Pitch+offset+.135f,Loop);
+                // Sink each chevron into the belt as it passes the drums.
+                float lift=Mathf.SmoothStep(0,1,Mathf.Min(d,Loop-d)/.08f);
+                treads[i].position=origin+Vector3.up*(-1.496f+.020f*lift)+forward*(.33f+d);
+            }
             foreach(var drum in drums)drum.Rotate(-side,Speed*dt/.115f*Mathf.Rad2Deg,Space.World);
             for(int i=0;i<bubbles.Count;i++)
                 bubbles[i].localScale=Vector3.one*(.72f+.45f*Mathf.Sin(clock+i));
