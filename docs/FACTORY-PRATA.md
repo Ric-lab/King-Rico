@@ -9,7 +9,7 @@ O jogador escolhe a hora de soltar uma pedra, acompanha a transformação da pra
 ### O percurso da prata
 
 - O braço da escavadeira solta um minério bruto por toque válido. A reserva se recompõe com o tempo. O botão mostra o estoque, o intervalo em segundos e o avanço da próxima carga.
-- O triturador retira a rocha escura. Cada bruto que entra rende um minério limpo. Os limpos se acumulam à vista em uma bandeja com 12 lugares, como no piloto.
+- O triturador retira a rocha escura. Cada bruto que entra rende um minério limpo. A prata limpa alterna entre pepita, lasca e cunha, com o mesmo rendimento. Os limpos se acumulam à vista em uma bandeja com 12 lugares, como no piloto.
 - A garra desce, recolhe dois limpos, sobe, corre pelo trilho e desce sobre a fundição. O deslocamento horizontal só começa com a carga suspensa. Com apenas um minério, ela espera.
 - A fundição transforma dois limpos em uma barra. O molde despeja o metal quente e o resfriamento revela a prata polida. A prensa cunha um lote de moedas com a coroa do King. A quantidade por barra será calibrada no teste.
 - O vagão recebe as moedas, parte cheio e dá lugar ao próximo. Uma calha segura a produção durante a troca. Ao encher um depósito, a máquina anterior espera. A fila mostra ao jogador o que melhorar.
