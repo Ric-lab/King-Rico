@@ -16,6 +16,10 @@ Shader "KR/Toy" {
         _Spec ("Specular", Range(0,3)) = 0.25
         _Gloss ("Gloss", Range(2,512)) = 48
         _Reflect ("Reflection", Range(0,2)) = 0
+        [HideInInspector] _SrcBlend ("Source blend", Float) = 1
+        [HideInInspector] _DstBlend ("Destination blend", Float) = 0
+        [HideInInspector] _WriteDepth ("Depth write", Float) = 1
+        _GlassOpacity ("Glass opacity", Range(0,1)) = 1
         _SilverFilm ("Silver iridescence", Range(0,1)) = 0
         _EmissionColor ("Emission", Color) = (0,0,0,1)
         _UseVC ("Use vertex color", Float) = 1
@@ -27,13 +31,15 @@ Shader "KR/Toy" {
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor, _ShadeColor, _AOColor, _GradBottom, _RimColor, _EmissionColor;
-            half _AOStrength, _GradAmount, _Wrap, _Ambient, _RimPower, _Spec, _Gloss, _Reflect, _UseVC, _SilverFilm;
+            half _AOStrength, _GradAmount, _Wrap, _Ambient, _RimPower, _Spec, _Gloss, _Reflect, _UseVC, _SilverFilm, _GlassOpacity;
         CBUFFER_END
         struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
         ENDHLSL
 
         Pass {
             Name "ForwardLit"
+            Blend [_SrcBlend] [_DstBlend]
+            ZWrite [_WriteDepth]
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
             #pragma vertex vert
@@ -83,7 +89,7 @@ Shader "KR/Toy" {
                     col *= sheen * lerp(half3(1,1,1), film, _SilverFilm * smoothstep(0,.135,angle));
                 }
                 col += _EmissionColor.rgb;
-                return half4(col, 1);
+                return half4(col, lerp(_GlassOpacity, 1, fr));
             }
             ENDHLSL
         }

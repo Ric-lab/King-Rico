@@ -62,7 +62,7 @@ namespace KingRico.Factory {
             ["KR_Basalt"]=L("381c56","624498",.055f,32,.025f,.075f,.1f,default,false),
             ["KR_SilverOre"]=L("ccddf6","666590",1.45f,88,.38f,.31f,0,default,false),
             ["KR_OreGold"]=L("efb854","ae6033",1.2f,66,.42f,.17f,0,Hex("e89321",.14f),false),
-            ["KR_OreGlass"]=L("74dafe","3852ab",2.1f,110,.66f,.7f,0,default,false),
+            ["KR_OreGlass"]=L("96e2ff","3852ab",2.1f,110,.66f,.7f,0,default,false),
             ["KR_OreFleck"]=L("31ef8c","178063",1.1f,60,.14f,.12f,0,Hex("09bd52",.28f),false),
             ["KR_OreRaw"]=L("6f7f99","5a5a8a",.15f,20,0,.2f,.2f),
             ["KR_OreDirt"]=L("7a5236","5a3a4a",.05f,12,0,.1f,0),
@@ -81,6 +81,16 @@ namespace KingRico.Factory {
             m.SetColor("_BaseColor",Hex(l.c));m.SetColor("_ShadeColor",Hex(l.shade));
             m.SetFloat("_Spec",l.spec);m.SetFloat("_Gloss",l.gloss);m.SetFloat("_Reflect",l.reflect);
             m.SetColor("_RimColor",new Color(1,.9f,.8f,l.rim));m.SetFloat("_GradAmount",l.grad);
+            if(name=="KR_OreGlass"){
+                m.SetFloat("_GlassOpacity",.42f);
+                m.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetFloat("_WriteDepth",0);
+                m.SetOverrideTag("RenderType","Transparent");
+                m.renderQueue=(int)UnityEngine.Rendering.RenderQueue.Transparent;
+                m.SetShaderPassEnabled("ShadowCaster",false);
+                m.SetShaderPassEnabled("DepthOnly",false);
+            }
             if(name=="KR_Basalt")m.SetColor("_RimColor",new Color(.75f,.66f,1,l.rim));
             if(name=="KR_SilverOre")m.SetFloat("_SilverFilm",.74f);
             m.SetColor("_EmissionColor",l.emit);m.SetFloat("_UseVC",l.vc?1:0);

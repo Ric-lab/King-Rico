@@ -18,10 +18,15 @@ assert .22 < max((ore.matrix_world @ v.co).length for v in ore.data.vertices) <=
 assert len(ore.data.loop_triangles) <= 1500
 expected = {'KR_Basalt','KR_SilverOre'}
 if name in ('RawOre02','RawOre03','RawOre04'):
-    expected.update(('KR_OreGlass','KR_OreFleck'))
+    expected.add('KR_OreGlass')
 if name in ("RawOre03","RawOre04"):
     expected.add("KR_OreGold")
+if name == "RawOre04":
+    expected.add("KR_OreFleck")
 assert {m.name for m in ore.data.materials} == expected
+if 'KR_OreGlass' in expected:
+    glass = ore.data.materials['KR_OreGlass'].node_tree.nodes['Principled BSDF']
+    assert abs(glass.inputs['Alpha'].default_value - .42) < .01
 assert {p.material_index for p in ore.data.polygons} == set(range(len(expected)))
 palette = (assets/'Scripts/Factory/FactoryPalette.cs').read_text()
 assert all(f'["{m.name}"]=L(' in palette for m in ore.data.materials)

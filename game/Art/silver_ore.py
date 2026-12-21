@@ -45,9 +45,11 @@ def build(variant=1):
     data.update()
     materials = [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]
     if variant in (2, 3, 4):
-        materials += [('KR_OreGlass','74dafe',.18,.07), ('KR_OreFleck','31ef8c',.24,.16)]
+        materials.append(('KR_OreGlass','96e2ff',.02,.09))
     if variant in (3, 4):
         materials.append(("KR_OreGold","efb854",.88,.25))
+    if variant == 4:
+        materials.append(("KR_OreFleck","31ef8c",.24,.16))
     for material_name, color, metal, rough in materials:
         m = bpy.data.materials.new(material_name)
         m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
@@ -57,6 +59,10 @@ def build(variant=1):
         p.inputs['Base Color'].default_value = m.diffuse_color
         p.inputs['Metallic'].default_value = metal
         p.inputs['Roughness'].default_value = rough
+        if material_name == 'KR_OreGlass':
+            p.inputs['Transmission Weight'].default_value = .78
+            p.inputs['IOR'].default_value = 1.48
+            p.inputs['Alpha'].default_value = .42
         data.materials.append(m)
     obj = bpy.data.objects.new(name, data)
     bpy.context.scene.collection.objects.link(obj)
@@ -154,13 +160,6 @@ def _slab(mesh, hull):
                        (front,(.61,0,.13),.092),(back,(-.50,0,.14),.115),
                        (bottom,(.08,-.21,0),.12),(bottom,(.54,.05,0),.08)]:
         inset(p, side, r, .62, 2)
-    for side, points in [
-        (top,[(-.64,.11,.042),(-.53,.12,.029),(-.09,.13,.053),(.35,-.24,.038),(.69,.10,.044)]),
-        (front,[(-.87,.01,.041),(-.05,-.14,.05),(.05,-.18,.028),(.43,.14,.045)]),
-        (back,[(-.73,-.12,.035),(.12,.03,.05),(.59,-.17,.041)]),
-        (bottom,[(-.54,-.16,.04),(-.14,.19,.045),(.46,-.24,.05),(.65,.09,.034)])]:
-        for x,y,r in points:
-            inset((x,y,0) if side[2] else (x,0,y), side, r, .35, 3)
 
 
 def _surface_insetter(mesh, hull):
@@ -178,7 +177,7 @@ def _surface_insetter(mesh, hull):
         a = tangent*math.cos(tilt) + n.cross(tangent)*math.sin(tilt)
         b = n.cross(a)
         profile = [(-1,-.23),(-.45,-.90),(.84,-.52),(1,.26),(-.19,.88)]
-        if material == 3:
+        if material == 4:
             # Tiny emerald flecks with a single sharp highlight.
             hull([pos + radius*(a*x+b*y) for x,y in profile] +
                  [pos-n*radius, pos+n*.78*radius], material, 0)
@@ -226,17 +225,6 @@ def _peaks(mesh, hull):
     for side,y,z,r in [(-1,.07,.69,.101),(1,-.12,.15,.085)]:
         inset((0,y,z),(side,0,0),r,.6,2)
     inset((.29,-.05,0),(0,0,-1),.115,.35,2)
-    # Small green pockets by the branch tips, placed separately on the two sides.
-    for side, flecks in [
-        (-1,[(.41,.35,.063),(.51,.42,.036),(.36,.26,.025),
-             (-.37,-.26,.048),(-.29,-.31,.027)]),
-        (1,[(-.39,.23,.055),(-.48,.16,.035),(-.35,.14,.021),
-            (.31,-.39,.045),(.41,-.34,.029)])]:
-        for x,z,r in flecks:
-            inset((x,0,z),(0,side,0),r,.45,3)
-    for side,y,z in [(-1,.12,-.24),(1,.19,-.06)]:
-        inset((0,y,z),(side,0,0),.043,.1,3)
-        inset((0,y+.068,z+.039),(side,0,0),.023,.6,3)
 
 
 def _gold_seams(mesh, paths):
@@ -257,20 +245,20 @@ def _gold_seams(mesh, paths):
             ring = [mesh.verts.new(center+offset) for offset in
                     (normal*.012, across-normal*.004, -across-normal*.004)]
             if last is None:
-                mesh.faces.new(ring).material_index = 4
+                mesh.faces.new(ring).material_index = 3
             else:
                 for j in range(3):
                     k = (j+1)%3
-                    mesh.faces.new((last[j],last[k],ring[k],ring[j])).material_index = 4
+                    mesh.faces.new((last[j],last[k],ring[k],ring[j])).material_index = 3
             last = ring
-        mesh.faces.new(last).material_index = 4
+        mesh.faces.new(last).material_index = 3
     paths(trace)
     mesh.normal_update()
-    bmesh.ops.recalc_face_normals(mesh, faces=[f for f in mesh.faces if f.material_index==4])
+    bmesh.ops.recalc_face_normals(mesh, faces=[f for f in mesh.faces if f.material_index==3])
 
 
 def _peak_faults(trace):
-    # One main fault per face, branching towards the emerald pockets.
+    # One main fault per face, branching along the cut edges.
     trace(-1, [(-.46,.84,.003),(-.32,.68,.011),(-.36,.54,.018),(-.22,.36,.015),
                (-.26,.24,.012),(-.12,.11,.018),(-.09,.02,.012),(-.02,-.12,.016),
                (.11,-.19,.012),(.09,-.32,.014),(.23,-.42,.010),(.28,-.56,.003)])
@@ -320,11 +308,11 @@ def _block(mesh, hull):
                               (.34,-.27,.031),(-.59,-.36,.034)]),
                          (1,[(-.05,-.07,.05),(.04,-.12,.028),(.40,.09,.044)])]:
         for x,z,r in flecks:
-            inset((x,0,z),(0,side,0),r,.27,3)
+            inset((x,0,z),(0,side,0),r,.27,4)
     for side in (-1,1):
-        inset((0,.08,-.06),(side,0,0),.043,.7,3)
-        inset((0,.16,-.03),(side,0,0),.026,.3,3)
-        inset((-.08,-.21,0),(0,0,side),.043,.7,3)
+        inset((0,.08,-.06),(side,0,0),.043,.7,4)
+        inset((0,.16,-.03),(side,0,0),.026,.3,4)
+        inset((-.08,-.21,0),(0,0,side),.043,.7,4)
 
 
 def _block_faults(trace):
