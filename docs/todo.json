@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "f60787f",
+      "commit": "d78f901",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Empurrador triplo girado 90° em ?esteira=1. Saída pela direita. FBX e tempos verificados. Validar 15 disparos no Unity antes de conectar o próximo andar."
+      "notes": "Triplo lateral com placas lisas recolhidas na parede. FBX verificado em repouso, meio curso e avanço total. Conferir 15 disparos em ?esteira=1&close=1 no Unity."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",

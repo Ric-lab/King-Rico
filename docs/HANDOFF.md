@@ -21,6 +21,7 @@ WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, 
 - Empurrador (74f9386) · Segundo andar em ?esteira=1, detalhe com &close=1. A queda aciona a placa. FBX e tempos validados. Testar no Unity após FactoryBuild.
 - Triplo (c17ffb5) · Terceiro andar em ?esteira=1. Detalhe das placas com &close=1. Conferir as três pistas no Unity após FactoryBuild. Sem build publicado.
 - Triplo lateral (f60787f) · Placas telescópicas saem da parede esquerda. Saída à direita, perpendicular à mesa clássica. Geometria verificada no Blender. Validar no Unity após FactoryBuild.
+- Triplo lateral (d78f901) · Cada pista agora usa uma placa lisa contínua que recolhe na parede. FBX validado em três posições. Conferir no Unity com ?esteira=1&close=1 após FactoryBuild.
 
 - [Jogar a V2](https://ric-lab.github.io/King-Rico/Unity/) · [Guia de build e testes](../lab/README.md) · [Referência web congelada](https://github.com/Ric-lab/King-Rico/tree/bdad647/docs/unity).
 - Branch de integração `lab/unity-preflight-01`. A entrega publicada corresponde a `aab172d`, com WebGL de `b5e3137` ([execução 50347877683](https://github.com/Ric-lab/King-Rico/actions/runs/50347877683)). Atualize a branch preservando o trabalho posterior. A prévia clássica e a produção seguem separadas.
