@@ -135,3 +135,9 @@ O commit `917f562` organiza as quatro silhuetas. Cada uma preserva os materiais 
 | 05 | Especial | Rocha roxa com esmeraldas grandes e pequenas, pouca prata, vidro e ouro | 1.054 |
 
 O vidro voltou ao azul #74DAFE e à opacidade total nos modelos 02 a 05 (1a0464a). Pontos verdes e ouro são visuais. A economia permanece intacta. O 05 conserva a base roxa e os cinco materiais do 04. As esmeraldas são incrustações faceteadas de tamanhos variados, com veios de ouro curtos e poucas lascas de prata e vidro. Usar KR_ORE_VARIANT de 1 a 5 com os comandos de verificação e geração isolada acima. Os cinco FBX foram reimportados no Blender. O piloto ainda usa o 01. Validar o brilho na Unity ao integrar os demais.
+
+### Teste isolado do Canhão Real 02
+
+O canhão redondo substitui a caçamba proposta para a entrada. Na primeira prova, só a parede, o trilho e o canhão ficam visíveis. Um toque com carga dispara uma rocha. A boca libera o minério em 100 ms, com recuo de 0,085 unidade e retorno em 220 ms. A rocha avança 0,26 unidade até sair e cai com aceleração de 10 unidades/s². Não há mesa ou recompensa nesse teste. As cinco rochas se alternam para inspeção. A quinta usa luz verde. A recarga de 2,45 s é provisória.
+
+Gerar com `blender -b --python-exit-code 1 -P game/Art/royal_cannon.py` e conferir com `blender -b --python-exit-code 1 -P game/Art/check_royal_cannon.py`. Depois de reconstruir a cena pelo FactoryBuild, usar `?spawner=1` para a fase limpa ou acrescentar `&close=1` para detalhe. No editor, marcar inspectCannon antes de Play. Conferir toques durante a recarga, saída sem tocar o aro e preservação dos saves. A próxima etapa é posicionar a mesa sob a trajetória antes de ativar o deslocamento lateral.

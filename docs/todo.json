@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "9673cb1",
+      "commit": "26dcff9",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Moeda de prata validada no Blender. Falta integrar à prensa e testar no Unity. Moeda dourada preservada."
+      "notes": "Canhão Real 02 isolado na parede. FBX e cinco rochas verificados. Testar ?spawner=1 no próximo build antes de montar a mesa."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
