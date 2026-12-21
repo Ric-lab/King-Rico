@@ -82,7 +82,7 @@ def build():
     mesh.to_mesh(data)
     mesh.free()
     data.update()
-    for name, color, metal, rough in [('KR_Basalt','50273f',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]:
+    for name, color, metal, rough in [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]:
         m = bpy.data.materials.new(name)
         m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
         m.metallic, m.roughness = metal, rough

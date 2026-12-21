@@ -59,7 +59,7 @@ namespace KingRico.Factory {
             ["KR_CoinStarDeep"]=L("d6a84a","8a5018",.8f,70,.4f,.2f,0,Hex("3a2000",.3f),false),
             // Pilot piece line (?linha=1): lava, ores, steel bars and the four painted toy pieces.
             ["KR_Lava"]=L("ff4a12","c0200a",.3f,30,0,.2f,0,Hex("ff3000",.9f),false),
-            ["KR_Basalt"]=L("50273f","572e88",.09f,32,.025f,.095f,.1f,default,false),
+            ["KR_Basalt"]=L("381c56","624498",.055f,32,.025f,.075f,.1f,default,false),
             ["KR_SilverOre"]=L("ccddf6","666590",1.45f,88,.38f,.31f,0,default,false),
             ["KR_OreRaw"]=L("6f7f99","5a5a8a",.15f,20,0,.2f,.2f),
             ["KR_OreDirt"]=L("7a5236","5a3a4a",.05f,12,0,.1f,0),
@@ -78,6 +78,7 @@ namespace KingRico.Factory {
             m.SetColor("_BaseColor",Hex(l.c));m.SetColor("_ShadeColor",Hex(l.shade));
             m.SetFloat("_Spec",l.spec);m.SetFloat("_Gloss",l.gloss);m.SetFloat("_Reflect",l.reflect);
             m.SetColor("_RimColor",new Color(1,.9f,.8f,l.rim));m.SetFloat("_GradAmount",l.grad);
+            if(name=="KR_Basalt")m.SetColor("_RimColor",new Color(.75f,.66f,1,l.rim));
             if(name=="KR_SilverOre")m.SetFloat("_SilverFilm",.74f);
             m.SetColor("_EmissionColor",l.emit);m.SetFloat("_UseVC",l.vc?1:0);
             return m;
