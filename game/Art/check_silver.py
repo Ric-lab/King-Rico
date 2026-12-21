@@ -26,7 +26,8 @@ if name in ("RawOre04","RawOre05"):
 assert {m.name for m in ore.data.materials} == expected
 if 'KR_OreGlass' in expected:
     glass = ore.data.materials['KR_OreGlass'].node_tree.nodes['Principled BSDF']
-    assert abs(glass.inputs['Alpha'].default_value - .42) < .01
+    assert glass.inputs['Alpha'].default_value == 1
+    assert glass.inputs['Transmission Weight'].default_value == 0
 assert {p.material_index for p in ore.data.polygons} == set(range(len(expected)))
 palette = (assets/'Scripts/Factory/FactoryPalette.cs').read_text()
 assert all(f'["{m.name}"]=L(' in palette for m in ore.data.materials)

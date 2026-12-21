@@ -45,7 +45,7 @@ def build(variant=1):
     data.update()
     materials = [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]
     if variant >= 2:
-        materials.append(('KR_OreGlass','96e2ff',.02,.09))
+        materials.append(('KR_OreGlass','74dafe',.18,.07))
     if variant >= 3:
         materials.append(("KR_OreGold","efb854",.88,.25))
     if variant >= 4:
@@ -59,10 +59,6 @@ def build(variant=1):
         p.inputs['Base Color'].default_value = m.diffuse_color
         p.inputs['Metallic'].default_value = metal
         p.inputs['Roughness'].default_value = rough
-        if material_name == 'KR_OreGlass':
-            p.inputs['Transmission Weight'].default_value = .78
-            p.inputs['IOR'].default_value = 1.48
-            p.inputs['Alpha'].default_value = .42
         data.materials.append(m)
     obj = bpy.data.objects.new(name, data)
     bpy.context.scene.collection.objects.link(obj)
