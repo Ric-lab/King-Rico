@@ -58,6 +58,23 @@ def build_clean(variant):
     return _finish(mesh, name, .172, [SILVER])
 
 
+EMERALD = ("KR_OreFleck","31ef8c",.24,.16)
+
+
+def build_emerald():
+    # One fractured prism, with a short broken shoulder and an off-centre ridge.
+    mesh, hull = _mesh_builder()
+    hull([(-.68,-.22,-.39),(-.27,-.54,-.57),(.42,-.43,-.49),(.67,.07,-.42),
+          (.23,.52,-.46),(-.47,.39,-.58),(-.09,.06,-.78),
+          (-.49,-.26,.38),(-.16,-.58,.13),(.58,-.27,.24),(.76,.12,.07),
+          (.36,.55,.42),(-.33,.44,.23),(-.11,.04,.85),(.24,.16,.88),
+          (.44,-.17,.77)],0,.035)
+    hull([(-.81,-.21,-.31),(-.44,-.63,-.43),(.25,-.55,-.28),(-.16,.16,-.37),
+          (-.69,.16,-.28),(-.72,-.23,.19),(-.45,-.52,.06),(-.15,-.48,.21),
+          (-.43,.04,.28)],0,.028)
+    return _finish(mesh, 'EmeraldShard', .172, [EMERALD])
+
+
 SILVER = ('KR_SilverOre','ccddf6',.91,.17)
 
 
@@ -80,7 +97,7 @@ def build(variant=1):
     if variant >= 3:
         materials.append(("KR_OreGold","efb854",.88,.25))
     if variant >= 4:
-        materials.append(("KR_OreFleck","31ef8c",.24,.16))
+        materials.append(EMERALD)
     return _finish(mesh, name, .239, materials)
 
 

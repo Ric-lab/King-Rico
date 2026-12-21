@@ -103,13 +103,16 @@ def export(path, ob):
 
 # KR_ORE_ONLY=1 KR_ORE_VARIANT=2 blender -b -P game/Art/goods.py
 # KR_CLEAN_ONLY=1 blender -b -P game/Art/goods.py
+# KR_EMERALD_ONLY=1 blender -b -P game/Art/goods.py
 items = []
-if not os.getenv("KR_CLEAN_ONLY"):
+if os.getenv("KR_EMERALD_ONLY"):
+    items.append(ore["build_emerald"]())
+elif not os.getenv("KR_CLEAN_ONLY"):
     items.append(ore["build"](int(os.getenv("KR_ORE_VARIANT", "1"))))
-if not os.getenv("KR_ORE_ONLY"):
+if not os.getenv("KR_ORE_ONLY") and not os.getenv("KR_EMERALD_ONLY"):
     items.extend(ore["build_clean"](i) for i in range(1, 4))
     if not os.getenv("KR_CLEAN_ONLY"):
-        items += [bar()] + [piece(k) for k in range(4)]
+        items += [ore["build_emerald"](), bar()] + [piece(k) for k in range(4)]
 
 if os.environ.get("KR_PREVIEW"):
     look = {"KR_OreRaw": (.33, .40, .50, .75, 0), "KR_OreDirt": (.24, .17, .13, .9, 0), "KR_OreClean": (.55, .70, .88, .35, .3),
