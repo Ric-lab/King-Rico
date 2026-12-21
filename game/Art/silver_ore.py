@@ -26,8 +26,8 @@ def build(variant=1):
     if variant == 1:
         _wedge(mesh, hull)
         name = 'RawOre'
-    elif variant in (2, 3):
-        shape = _slab if variant == 2 else _peaks
+    elif variant in (2, 3, 4):
+        shape = {2: _slab, 3: _peaks, 4: _block}[variant]
         shape(mesh, hull)
         bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=.0005)
         bmesh.ops.dissolve_degenerate(mesh, edges=list(mesh.edges), dist=.0005)
@@ -44,9 +44,9 @@ def build(variant=1):
     mesh.free()
     data.update()
     materials = [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]
-    if variant in (2, 3):
+    if variant in (2, 3, 4):
         materials += [('KR_OreGlass','74dafe',.18,.07), ('KR_OreFleck','31ef8c',.24,.16)]
-    if variant == 3:
+    if variant in (3, 4):
         materials.append(("KR_OreGold","efb854",.88,.25))
     for material_name, color, metal, rough in materials:
         m = bpy.data.materials.new(material_name)
@@ -206,7 +206,7 @@ def _peaks(mesh, hull):
     hull([(-.63,.18,-.36),(-.34,.55,-.29),(.20,.48,-.25),(.25,.39,.04),
           (-.22,.57,.23),(-.43,.43,.36),(-.62,.17,.22)],0,.025)
     inset = _surface_insetter(mesh, hull)
-    _gold_seams(mesh)
+    _gold_seams(mesh, _peak_faults)
     # Unequal pairs define the silver deposits. Keep the ridge faces open.
     for side, deposits in [
         (-1, [(-.36,.54,.194,.6),(-.49,.35,.089,.37),(.21,-.40,.153,.52),
@@ -239,7 +239,7 @@ def _peaks(mesh, hull):
         inset((0,y+.068,z+.039),(side,0,0),.023,.6,3)
 
 
-def _gold_seams(mesh):
+def _gold_seams(mesh, paths):
     # Project tapered triangular inlays onto the stone before adding inclusions.
     from mathutils.bvhtree import BVHTree
     mesh.normal_update()
@@ -264,6 +264,12 @@ def _gold_seams(mesh):
                     mesh.faces.new((last[j],last[k],ring[k],ring[j])).material_index = 4
             last = ring
         mesh.faces.new(last).material_index = 4
+    paths(trace)
+    mesh.normal_update()
+    bmesh.ops.recalc_face_normals(mesh, faces=[f for f in mesh.faces if f.material_index==4])
+
+
+def _peak_faults(trace):
     # One main fault per face, branching towards the emerald pockets.
     trace(-1, [(-.46,.84,.003),(-.32,.68,.011),(-.36,.54,.018),(-.22,.36,.015),
                (-.26,.24,.012),(-.12,.11,.018),(-.09,.02,.012),(-.02,-.12,.016),
@@ -275,5 +281,58 @@ def _gold_seams(mesh):
               (-.30,-.46,.010),(-.44,-.55,.003)])
     trace(1, [(.12,-.09,.010),(.27,-.20,.012),(.25,-.29,.007),(.31,-.39,.003)])
     trace(1, [(-.35,.64,.005),(-.26,.49,.012),(-.32,.38,.009),(-.39,.23,.004)])
-    mesh.normal_update()
-    bmesh.ops.recalc_face_normals(mesh, faces=[f for f in mesh.faces if f.material_index==4])
+
+
+def _block(mesh, hull):
+    # Broad foot, a high tilted cap and a missing front-right corner.
+    hull([(-.83,-.45,-.36),(-.61,-.65,-.44),(.52,-.68,-.46),(.85,-.38,-.35),
+          (.76,.44,-.36),(.41,.61,-.42),(-.62,.54,-.38),(-.87,.18,-.32),
+          (-.55,-.37,-.69),(.34,-.49,-.68),(.64,.28,-.57),(-.47,.41,-.63),
+          (-.72,-.36,.14),(.21,-.53,.04),(.66,-.34,-.02),(.59,.4,.21),
+          (-.42,.49,.15)],0,.04)
+    hull([(-.73,-.36,-.14),(-.50,-.57,-.08),(.15,-.61,-.16),(.6,-.12,-.11),
+          (.65,.38,-.05),(.32,.56,-.04),(-.67,.42,-.17),(-.83,.08,.04),
+          (-.68,-.24,.48),(-.37,-.48,.56),(.05,-.53,.62),(.49,-.12,.67),
+          (.51,.28,.57),(.14,.46,.73),(-.46,.33,.55),(-.59,.05,.60)],0,.04)
+    hull([(-.84,-.25,-.18),(-.75,-.53,-.12),(-.45,-.60,-.16),(-.31,-.34,-.1),
+          (-.54,-.12,.29),(-.75,-.19,.31),(-.63,-.48,.25),(-.46,-.51,.15)],0,.024)
+    hull([(.45,-.03,-.11),(.52,-.17,.29),(.68,.02,.39),(.78,.24,.36),
+          (.7,.49,.31),(.45,.42,.23),(.81,.39,-.25),(.80,-.10,-.32)],0,.03)
+    inset = _surface_insetter(mesh,hull)
+    _gold_seams(mesh, _block_faults)
+    # Follow the exposed diagonal with a large deposit and two tapering chips.
+    for x,z,r,t in [(.31,.27,.225,.68),(.15,.44,.105,.58),(.49,.14,.096,.44),
+                    (-.56,-.12,.144,.3),(-.39,-.19,.076,.43),(.04,-.49,.095,.96)]:
+        inset((x,0,z),(0,-1,0),r,t,1)
+    for x,z,r in [(-.31,.25,.19),(-.16,.36,.096),(.39,-.26,.16),(.22,-.34,.073)]:
+        inset((x,0,z),(0,1,0),r,.48,1)
+    for side,y,z,r in [(-1,.19,.30,.152),(-1,-.1,-.38,.117),
+                       (1,.24,.19,.152),(1,-.32,-.28,.115)]:
+        inset((0,y,z),(side,0,0),r,.7,1)
+    for sign,x,y,r in [(1,-.33,.06,.135),(1,-.17,.15,.071),
+                       (-1,.18,.08,.16),(-1,-.35,-.20,.1)]:
+        inset((x,y,0),(0,0,sign),r,.3,1)
+    for x,z,side,r in [(-.33,.29,-1,.105),(-.43,.24,-1,.058),
+                       (.58,-.31,-1,.098),(.25,.29,1,.131),(-.56,-.24,1,.08)]:
+        inset((x,0,z),(0,side,0),r,.74,2)
+    inset((.23,.03,0),(0,0,1),.091,.55,2)
+    for side, flecks in [(-1,[(-.1,.07,.05),(-.04,.14,.029),(.24,-.25,.049),
+                              (.34,-.27,.031),(-.59,-.36,.034)]),
+                         (1,[(-.05,-.07,.05),(.04,-.12,.028),(.40,.09,.044)])]:
+        for x,z,r in flecks:
+            inset((x,0,z),(0,side,0),r,.27,3)
+    for side in (-1,1):
+        inset((0,.08,-.06),(side,0,0),.043,.7,3)
+        inset((0,.16,-.03),(side,0,0),.026,.3,3)
+        inset((-.08,-.21,0),(0,0,side),.043,.7,3)
+
+
+def _block_faults(trace):
+    trace(-1,[(-.52,.42,.004),(-.34,.29,.015),(-.24,.16,.012),(-.10,.07,.015),
+              (.05,.11,.01),(.12,.21,.015),(.31,.27,.004)])
+    trace(-1,[(-.24,.16,.009),(-.36,.04,.014),(-.34,-.05,.009),(-.56,-.12,.003)])
+    trace(-1,[(.43,.17,.003),(.34,.04,.014),(.37,-.09,.011),(.24,-.25,.013),
+              (.08,-.33,.01),(.04,-.49,.004)])
+    trace(1,[(-.36,.46,.004),(-.31,.25,.013),(-.16,.05,.017),(-.05,-.07,.01),
+             (.13,-.05,.015),(.24,-.19,.013),(.39,-.26,.004)])
+    trace(1,[(.13,-.05,.01),(.19,.11,.012),(.26,.17,.008),(.25,.29,.003)])

@@ -8,7 +8,7 @@ from mathutils import Matrix
 
 assets = Path(__file__).resolve().parents[1] / 'Assets'
 bpy.ops.wm.read_factory_settings(use_empty=True)
-name = {1:'RawOre', 2:'RawOre02', 3:'RawOre03'}[int(os.getenv('KR_ORE_VARIANT','1'))]
+name = {1:'RawOre', 2:'RawOre02', 3:'RawOre03', 4:'RawOre04'}[int(os.getenv('KR_ORE_VARIANT','1'))]
 bpy.ops.import_scene.fbx(filepath=str(assets/'Models'/f'{name}.fbx'))
 scene = bpy.context.scene
 ore, = scene.objects
@@ -17,9 +17,9 @@ assert ore.location.length < .001 and max(abs(x-1) for x in ore.scale) < .001
 assert .22 < max((ore.matrix_world @ v.co).length for v in ore.data.vertices) <= .241
 assert len(ore.data.loop_triangles) <= 1500
 expected = {'KR_Basalt','KR_SilverOre'}
-if name in ('RawOre02','RawOre03'):
+if name in ('RawOre02','RawOre03','RawOre04'):
     expected.update(('KR_OreGlass','KR_OreFleck'))
-if name == "RawOre03":
+if name in ("RawOre03","RawOre04"):
     expected.add("KR_OreGold")
 assert {m.name for m in ore.data.materials} == expected
 assert {p.material_index for p in ore.data.polygons} == set(range(len(expected)))
