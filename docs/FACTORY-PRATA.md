@@ -130,4 +130,8 @@ O arquivo `game/Assets/Models/RawOre02.fbx` está disponível para avaliação. 
 
 ### Minério bruto 03 · duas pontas
 
-O 02 foi aprovado. O 03 tem duas pontas de alturas diferentes, fenda central e base comum. Mantém os quatro materiais do 02 e o mesmo limite de raio. A revisão b53eea3 acrescenta veios finos de ouro decorativo nas duas faces com o material KR_OreGold. Na revisão 7ffb2bb o ouro acompanha a fratura entre os depósitos de prata. O vidro ocupa a fenda e as esmeraldas decorativas marcam ramificações. Preservar faces roxas livres. O FBX reimportado tem 1.444 triângulos. Conferido em oito ângulos e a 26 px ao lado dos anteriores. Usar KR_ORE_VARIANT=3 com os mesmos comandos do 02. Aguarda avaliação visual. O piloto segue com o 01.
+O 02 foi aprovado. O 03 tem duas pontas de alturas diferentes, fenda central e base comum. Mantém os quatro materiais do 02 e o mesmo limite de raio. A revisão b53eea3 acrescenta veios finos de ouro decorativo nas duas faces com o material KR_OreGold. Na revisão 7ffb2bb o ouro acompanha a fratura entre os depósitos de prata. O vidro ocupa a fenda e as esmeraldas decorativas marcam ramificações. Preservar faces roxas livres. O FBX reimportado tem 1.444 triângulos. Conferido em oito ângulos e a 26 px ao lado dos anteriores. Usar KR_ORE_VARIANT=3 com os mesmos comandos do 02. Aprovado como referência para o 04. O piloto segue com o 01.
+
+### Minério bruto 04 · bloco fraturado
+
+Base larga e topo inclinado com depósito de prata no canto quebrado. Vidro junto aos degraus da fratura e pontos verdes nas bifurcações do ouro. Os cinco materiais são os mesmos do 03. O FBX reimportado tem 1.388 triângulos. Conferido em oito ângulos e junto dos anteriores a 26 px. Usar KR_ORE_VARIANT=4 nos comandos de geração isolada e verificação. Aguarda avaliação visual.
