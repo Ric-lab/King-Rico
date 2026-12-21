@@ -27,7 +27,7 @@ def build(variant=1):
         _wedge(mesh, hull)
         name = 'RawOre'
     elif variant == 2:
-        _slab(hull)
+        _slab(mesh, hull)
         bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=.0005)
         bmesh.ops.dissolve_degenerate(mesh, edges=list(mesh.edges), dist=.0005)
         name = 'RawOre02'
@@ -42,7 +42,10 @@ def build(variant=1):
     mesh.to_mesh(data)
     mesh.free()
     data.update()
-    for material_name, color, metal, rough in [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]:
+    materials = [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]
+    if variant == 2:
+        materials += [('KR_OreGlass','74dafe',.18,.07), ('KR_OreFleck','31ef8c',.24,.16)]
+    for material_name, color, metal, rough in materials:
         m = bpy.data.materials.new(material_name)
         m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
         m.metallic, m.roughness = metal, rough
@@ -110,7 +113,7 @@ def _wedge(mesh, hull):
         silver(d, r, t)
 
 
-def _slab(hull):
+def _slab(mesh, hull):
     # Split slab: two shelves with a sloping fault and a sheared end.
     hull([(-1.22,-.11,-.08),(-.98,-.41,-.14),(-.36,-.56,-.18),(.36,-.62,-.13),
           (1.12,-.28,.08),(1.02,.31,.05),(.39,.53,-.04),(-.65,.41,-.16),
@@ -128,24 +131,52 @@ def _slab(hull):
     # A purple spur breaks through the seam at the tapered end.
     hull([(-1.18,-.14,-.03),(-.88,-.49,-.14),(-.65,-.55,-.22),(-.51,-.42,-.06),
           (-.63,-.49,.08),(-.96,-.27,.21),(-.68,-.17,.17),(-.93,-.12,-.16)], 0, .025)
-    # Silver connects both halves. Individual facets break up the exposed seam.
+    # Keep the core dark between the shelves.
     hull([(-1.13,-.14,-.09),(-.76,-.44,-.09),(-.32,-.51,-.21),(.30,-.56,-.15),
           (1.05,-.26,.02),(1.07,.14,.02),(.36,.48,-.08),(-.62,.41,-.14),
           (-.91,-.21,.03),(-.26,-.46,.06),(.35,-.51,.10),(.86,-.26,.21),
-          (.55,.49,.12),(-.43,.46,.04)], 1, .022)
-    def chip(center, axis, across, depth):
-        c, a, b, n = map(Vector, (center, axis, across, depth))
-        outline = [(-1,-.27),(-.54,-.98),(.85,-.48),(1,.31),(-.25,.97)]
-        hull([c+(a*x+b*y)*r+n*(z+.18*x-.2*y) for x,y in outline
-              for r,z in [(.82,-1.6),(1,0),(.69,.68)]], 1, 0)
-    for x,y,z,w,h in [(-.53,-.50,-.06,.115,.065),
-                      (-.19,-.55,-.06,.22,.14),(.17,-.56,-.04,.25,.09),
-                      (.47,-.52,.02,.19,.15),(.78,-.42,.10,.20,.085),
-                      (-.42,.46,-.03,.20,.10),(.08,.50,.01,.32,.13),(.54,.46,.06,.19,.09)]:
-        chip((x,y,z),(w,0,.21*w),(-.04,0,h),(0,math.copysign(.085,y),.012))
-    chip((-.20,-.44,.19),(.14,.12,.16),(.11,-.05,-.045),(-.03,-.085,.05))
-    chip((-.05,-.28,.35),(.15,.19,.04),(.13,-.09,.02),(0,0,.1))
-    for x,y,z,r in [(-.40,-.22,.32,.135),(-.28,-.04,.36,.09),(.53,.22,.41,.105),
-                    (.18,-.23,-.394,.15),(.36,-.06,-.37,.105),(-.39,.24,-.37,.115)]:
-        chip((x,y,z),(.56*r,r,.01),(r,-.45*r,0),(0,0,math.copysign(.085,z)))
-    chip((1.09,-.06,.085),(0,.14,.04),(0,-.03,.12),(.07,0,0))
+          (.55,.49,.12),(-.43,.46,.04)], 0, .022)
+    # Seat the inclusions on the fractured rock, leaving gaps along the fault.
+    from mathutils.bvhtree import BVHTree
+    mesh.normal_update()
+    rock = BVHTree.FromBMesh(mesh)
+    def inset(point, axis, radius, tilt, material):
+        d = Vector(axis)
+        pos, n, _, _ = rock.ray_cast(Vector(point)+d*2, -d)
+        if pos is None:
+            raise ValueError(point)
+        n = (n+d).normalized()
+        tangent = n.orthogonal().normalized()
+        a = tangent*math.cos(tilt) + n.cross(tangent)*math.sin(tilt)
+        b = n.cross(a)
+        profile = [(-1,-.23),(-.45,-.90),(.84,-.52),(1,.26),(-.19,.88)]
+        if material == 3:
+            # Tiny emerald flecks with a single sharp highlight.
+            hull([pos + radius*(a*x+b*y) for x,y in profile] +
+                 [pos-n*radius, pos+n*.78*radius], material, 0)
+            return
+        crown = .94 if material == 2 else .46
+        hull([pos+radius*(r*(a*x+b*y*.81)+n*(z+.16*x-.11*y))
+              for x,y in profile for r,z in [(.72,-.87),(1,.09),(.56,crown)]], material, 0)
+
+    # Local coordinates on each exposed side, radius and cut angle.
+    top, bottom = (0,0,1), (0,0,-1)
+    front, back = (0,-1,0), (0,1,0)
+    for side, cuts in [
+        (top, [(-.78,-.08,.14,.3),(-.36,.26,.11,.5),(.08,-.16,.18,.7),(.53,.17,.09,.1),(.90,-.15,.11,.4)]),
+        (bottom, [(-.72,.08,.13,.2),(-.24,-.23,.17,.5),(.28,.22,.14,1),(.75,-.14,.14,-.4)]),
+        (front, [(-.66,-.11,.10,-.4),(-.26,.04,.16,.4),(.35,-.12,.13,1),(.80,.13,.12,.3)]),
+        (back, [(-.73,.11,.11,.3),(-.23,-.11,.17,.6),(.32,.14,.13,.3),(.79,-.03,.09,.5)])]:
+        for x, y, size, angle in cuts:
+            inset((x,y,0) if side[2] else (x,0,y), side, size, angle, 1)
+    for side, p, r in [(top,(-.42,-.20,0),.128),(top,(.40,.03,0),.105),
+                       (front,(.61,0,.13),.092),(back,(-.50,0,.14),.115),
+                       (bottom,(.08,-.21,0),.12),(bottom,(.54,.05,0),.08)]:
+        inset(p, side, r, .62, 2)
+    for side, points in [
+        (top,[(-.64,.11,.042),(-.53,.12,.029),(-.09,.13,.053),(.35,-.24,.038),(.69,.10,.044)]),
+        (front,[(-.87,.01,.041),(-.05,-.14,.05),(.05,-.18,.028),(.43,.14,.045)]),
+        (back,[(-.73,-.12,.035),(.12,.03,.05),(.59,-.17,.041)]),
+        (bottom,[(-.54,-.16,.04),(-.14,.19,.045),(.46,-.24,.05),(.65,.09,.034)])]:
+        for x,y,r in points:
+            inset((x,y,0) if side[2] else (x,0,y), side, r, .35, 3)

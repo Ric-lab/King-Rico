@@ -16,8 +16,11 @@ assert ore.name == name and ore.type == 'MESH'
 assert ore.location.length < .001 and max(abs(x-1) for x in ore.scale) < .001
 assert .22 < max((ore.matrix_world @ v.co).length for v in ore.data.vertices) <= .241
 assert len(ore.data.loop_triangles) <= 1500
-assert {m.name for m in ore.data.materials} == {'KR_Basalt','KR_SilverOre'}
-assert {p.material_index for p in ore.data.polygons} == {0,1}
+expected = {'KR_Basalt','KR_SilverOre'}
+if name == 'RawOre02':
+    expected.update(('KR_OreGlass','KR_OreFleck'))
+assert {m.name for m in ore.data.materials} == expected
+assert {p.material_index for p in ore.data.polygons} == set(range(len(expected)))
 palette = (assets/'Scripts/Factory/FactoryPalette.cs').read_text()
 assert all(f'["{m.name}"]=L(' in palette for m in ore.data.materials)
 mesh = bmesh.new()
