@@ -148,4 +148,6 @@ Em `?esteira=1`, a câmera reserva a parte inferior para os andares seguintes. P
 
 Gerar com `blender -b --python-exit-code 1 -P game/Art/ore_conveyor.py` e verificar com `blender -b --python-exit-code 1 -P game/Art/check_royal_cannon.py`. A origem dos dois modelos é a boca. A esteira tem sete frisos móveis em V apontando para a saída, guias alinhadas às bordas e rolo frontal a 2,32 unidades da origem. A velocidade de 0,51 unidade por segundo dá cerca de 3 s de percurso. O apoio usa a altura de cada malha na posição de repouso. A trajetória programada inclui dois pequenos saltos, transporte e saída tangente ao rolo. A carga anterior continua avançando durante a recarga.
 
+O segundo andar recebe o minério após meia volta. A mesa fica 2,85 unidades abaixo da boca. A placa aguarda 0,30 s, avança em 1,02 s, pausa por 0,10 s e volta em 0,82 s. O minério desliza por inércia até a borda a 4,30 unidades. Manter a recarga de 2,45 s enquanto a placa acompanhar cada carga individualmente. Para disparos mais rápidos será necessário controlar a placa independentemente e resolver acúmulos.
+
 A lava à direita é visual enquanto o canhão estiver fixo. Sem colisões entre rochas ou recompensa. O teste encerra a queda abaixo da base. Integrar o triturador nessa saída antes de ajustar a economia. Conferir câmera, áudio e material das cinco variantes no Unity.

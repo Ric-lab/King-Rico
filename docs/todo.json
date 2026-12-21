@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "b290a16",
+      "commit": "74f9386",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Esteira ajustada à largura da plataforma com sete setas móveis. FBX validado. Conferir no Unity antes do triturador."
+      "notes": "Esteira e empurrador no segundo andar em ?esteira=1. FBX e tempos verificados. Conferir as cinco rochas no Unity antes de ligar o triturador."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
