@@ -132,6 +132,6 @@ O commit `917f562` organiza as quatro silhuetas. Cada uma preserva os materiais 
 | 02 | Lasca | Prata e vidro | 1.218 |
 | 03 | Duas pontas | Prata, vidro e veios dourados | 1.304 |
 | 04 | Bloco fraturado | Prata, vidro, veios dourados e pontos verdes | 1.448 |
-| 05 | Especial | Esmeralda predominante, base roxa pequena e traços de prata | 1.344 |
+| 05 | Especial | Rocha roxa com esmeraldas grandes e pequenas, pouca prata, vidro e ouro | 1.054 |
 
-O vidro tem opacidade frontal de 42% com bordas mais fortes na Unity. O GLB usa transmissão de 78%. Pontos verdes e ouro são visuais. A economia permanece intacta. O 05 é uma exceção à sequência cumulativa. Seus cristais cobrem também a parte inferior. Sem vidro, ouro ou mudança na economia. Usar KR_ORE_VARIANT de 1 a 5 com os comandos de verificação e geração isolada acima. Os cinco FBX foram reimportados no Blender. O piloto ainda usa o 01. Validar a transparência na Unity ao integrar os demais.
+O vidro tem opacidade frontal de 42% com bordas mais fortes na Unity. O GLB usa transmissão de 78%. Pontos verdes e ouro são visuais. A economia permanece intacta. O 05 conserva a base roxa e os cinco materiais do 04. As esmeraldas são incrustações faceteadas de tamanhos variados, com veios de ouro curtos e poucas lascas de prata e vidro. Usar KR_ORE_VARIANT de 1 a 5 com os comandos de verificação e geração isolada acima. Os cinco FBX foram reimportados no Blender. O piloto ainda usa o 01. Validar a transparência na Unity ao integrar os demais.
