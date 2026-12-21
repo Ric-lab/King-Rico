@@ -75,7 +75,8 @@ def engrave(ob, material, scale, depth, lip):
         ext = bmesh.ops.extrude_face_region(bm, geom=[f])
         bmesh.ops.translate(bm, vec=(0,0,.02), verts=[v for v in ext["geom"] if isinstance(v,bmesh.types.BMVert)])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    if material == "KR_GemDepth":
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
     cutter = obj("Die", bm, [material])
     cut = ob.modifiers.new("Recess", "BOOLEAN")
     cut.object = cutter
