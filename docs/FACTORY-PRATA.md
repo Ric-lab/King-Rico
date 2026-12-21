@@ -144,10 +144,12 @@ Gerar com `blender -b --python-exit-code 1 -P game/Art/royal_cannon.py` e confer
 
 ### Primeira plataforma · esteira
 
-Em `?esteira=1`, a câmera reserva a parte inferior para os andares seguintes. Para detalhe, usar `?esteira=1&close=1`. No editor, marcar inspectConveyor após gerar a cena. O teste separado do canhão continua em `?spawner=1`.
+Em `?esteira=1`, a câmera enquadra os três andares. Para detalhe, usar `?esteira=1&close=1`. No editor, marcar inspectConveyor após gerar a cena. O teste separado do canhão continua em `?spawner=1`.
 
 Gerar com `blender -b --python-exit-code 1 -P game/Art/ore_conveyor.py` e verificar com `blender -b --python-exit-code 1 -P game/Art/check_royal_cannon.py`. A origem dos dois modelos é a boca. A esteira tem sete frisos móveis em V apontando para a saída, guias alinhadas às bordas e rolo frontal a 2,32 unidades da origem. A velocidade de 0,51 unidade por segundo dá cerca de 3 s de percurso. O apoio usa a altura de cada malha na posição de repouso. A trajetória programada inclui dois pequenos saltos, transporte e saída tangente ao rolo. A carga anterior continua avançando durante a recarga.
 
 O segundo andar recebe o minério após meia volta. A mesa fica 2,85 unidades abaixo da boca. A placa aguarda 0,30 s, avança em 1,02 s, pausa por 0,10 s e volta em 0,82 s. O minério desliza por inércia até a borda a 4,30 unidades. Manter a recarga de 2,45 s enquanto a placa acompanhar cada carga individualmente. Para disparos mais rápidos será necessário controlar a placa independentemente e resolver acúmulos.
+
+No terceiro andar, a mesa fica 4,13 unidades abaixo da boca. A trajetória lateral é programada e distribui as cargas em três pistas por ordem de disparo, independentemente da variante de minério. As placas começam após 0,20 s, 0,38 s e 0,56 s. Cada uma avança por 0,96 s, pausa por 0,06 s e retorna em 0,72 s. O ciclo completo dura 2,30 s. O teste das cinco malhas estima intervalo mínimo de 2,329 s na recarga atual. Rever antes de acelerar. A borda de saída fica a 6,38 unidades.
 
 A lava à direita é visual enquanto o canhão estiver fixo. Sem colisões entre rochas ou recompensa. O teste encerra a queda abaixo da base. Integrar o triturador nessa saída antes de ajustar a economia. Conferir câmera, áudio e material das cinco variantes no Unity.

@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "74f9386",
+      "commit": "c17ffb5",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Esteira e empurrador no segundo andar em ?esteira=1. FBX e tempos verificados. Conferir as cinco rochas no Unity antes de ligar o triturador."
+      "notes": "Esteira, mesa clássica e empurrador triplo em ?esteira=1. FBX e tempos verificados. Validar 15 disparos no Unity para cobrir as cinco variantes nas três pistas."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
