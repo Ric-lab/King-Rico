@@ -8,16 +8,20 @@ from mathutils import Matrix
 
 assets = Path(__file__).resolve().parents[1] / 'Assets'
 bpy.ops.wm.read_factory_settings(use_empty=True)
-name = {1:'RawOre', 2:'RawOre02', 3:'RawOre03', 4:'RawOre04', 5:'RawOre05'}[int(os.getenv('KR_ORE_VARIANT','1'))]
+clean = int(os.getenv('KR_CLEAN_VARIANT','0'))
+name = {1:'CleanOre', 2:'CleanOre02', 3:'CleanOre03'}[clean] if clean else {1:'RawOre', 2:'RawOre02', 3:'RawOre03', 4:'RawOre04', 5:'RawOre05'}[int(os.getenv('KR_ORE_VARIANT','1'))]
 bpy.ops.import_scene.fbx(filepath=str(assets/'Models'/f'{name}.fbx'))
 scene = bpy.context.scene
 ore, = scene.objects
 assert ore.name == name and ore.type == 'MESH'
 assert ore.location.length < .001 and max(abs(x-1) for x in ore.scale) < .001
-assert .22 < max((ore.matrix_world @ v.co).length for v in ore.data.vertices) <= .241
+radius = max((ore.matrix_world @ v.co).length for v in ore.data.vertices)
+assert abs(radius-.172)<.001 if clean else .22 < radius <= .241
 assert len(ore.data.loop_triangles) <= 1500
 expected = {'KR_Basalt','KR_SilverOre'}
-if name != 'RawOre':
+if clean:
+    expected = {'KR_SilverOre'}
+elif name != 'RawOre':
     expected.add('KR_OreGlass')
 if name in ("RawOre03","RawOre04","RawOre05"):
     expected.add("KR_OreGold")

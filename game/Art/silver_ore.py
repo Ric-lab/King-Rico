@@ -4,7 +4,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-def build(variant=1):
+def _mesh_builder():
     mesh = bmesh.new()
 
     def hull(points, material, bevel):
@@ -23,6 +23,46 @@ def build(variant=1):
             mesh.faces.new([verts[v] for v in f.verts]).material_index = material
         part.free()
 
+    return mesh, hull
+
+
+def build_clean(variant):
+    # Three cuts of the same metal: split nugget, stepped flake, rising wedge.
+    # Each shoulder sinks into the core so the lump reads as one at tray scale.
+    mesh, hull = _mesh_builder()
+    def cut(points):
+        hull(points, 0, .038)
+
+    if variant == 1:
+        cut([(-.92,-.1,-.1),(-.61,-.64,-.22),(.08,-.72,-.33),(.62,-.46,-.19),
+             (.75,.13,-.26),(.2,.68,-.1),(-.67,.5,-.22),(-.38,.12,-.73),(.29,-.19,-.65),
+             (-.8,-.17,.34),(-.35,-.51,.52),(.1,-.39,.59),(.48,.29,.35),
+             (-.53,.27,.75),(-.15,.13,.83)])
+        cut([(-.12,-.48,-.29),(.38,-.76,-.12),(.86,-.4,-.2),(.95,.22,.2),
+             (.44,.56,.26),(.13,.19,.46),(.31,-.43,.58),(.67,-.29,.51),(.39,.2,-.5)])
+    elif variant == 2:
+        cut([(-1,-.25,-.16),(-.68,-.55,-.15),(.13,-.61,-.27),(.96,-.23,-.15),
+             (.86,.28,.03),(.23,.66,-.08),(-.81,.4,-.08),(-.31,-.05,-.52),(.54,.18,-.39),
+             (-.85,-.19,.16),(-.24,-.43,.24),(.77,-.26,.17),(.58,.29,.32),(-.48,.36,.2)])
+        cut([(-.57,-.38,.12),(.04,-.49,.08),(.64,-.21,.07),(.44,.47,.13),
+             (-.49,.39,.09),(-.39,-.22,.32),(.14,-.3,.52),(.56,.06,.39),(.21,.26,.58)])
+    elif variant == 3:
+        cut([(-.83,-.19,-.41),(-.35,-.57,-.51),(.54,-.52,-.39),(.78,.11,-.32),
+             (.31,.54,-.51),(-.59,.48,-.25),(-.12,.17,-.75),(-.62,-.24,.07),
+             (.07,-.51,.31),(.59,-.18,.65),(.47,.27,.87),(.02,.16,.81),(-.29,.39,.57)])
+        cut([(-.88,.13,-.23),(-.65,-.49,-.34),(-.08,-.64,-.17),(.06,-.12,.15),
+             (-.42,.24,.33),(-.64,-.18,.46),(-.41,-.32,.39),(-.29,.27,-.39)])
+    else:
+        raise ValueError(variant)
+    name = 'CleanOre' if variant == 1 else f'CleanOre{variant:02d}'
+    return _finish(mesh, name, .172, [SILVER])
+
+
+SILVER = ('KR_SilverOre','ccddf6',.91,.17)
+
+
+def build(variant=1):
+    mesh, hull = _mesh_builder()
     if variant == 1:
         _wedge(mesh, hull)
         name = 'RawOre'
@@ -34,8 +74,19 @@ def build(variant=1):
         name = f'RawOre{variant:02d}'
     else:
         raise ValueError(variant)
+    materials = [('KR_Basalt','381c56',.12,.49), SILVER]
+    if variant >= 2:
+        materials.append(('KR_OreGlass','74dafe',.18,.07))
+    if variant >= 3:
+        materials.append(("KR_OreGold","efb854",.88,.25))
+    if variant >= 4:
+        materials.append(("KR_OreFleck","31ef8c",.24,.16))
+    return _finish(mesh, name, .239, materials)
+
+
+def _finish(mesh, name, radius, materials):
     # Match the radius of the old asset while rotating about the chute axis.
-    scale = .239 / max(v.co.length for v in mesh.verts)
+    scale = radius / max(v.co.length for v in mesh.verts)
     for v in mesh.verts:
         v.co *= scale
     mesh.normal_update()
@@ -43,15 +94,8 @@ def build(variant=1):
     mesh.to_mesh(data)
     mesh.free()
     data.update()
-    materials = [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]
-    if variant >= 2:
-        materials.append(('KR_OreGlass','74dafe',.18,.07))
-    if variant >= 3:
-        materials.append(("KR_OreGold","efb854",.88,.25))
-    if variant >= 4:
-        materials.append(("KR_OreFleck","31ef8c",.24,.16))
     for material_name, color, metal, rough in materials:
-        m = bpy.data.materials.new(material_name)
+        m = bpy.data.materials.get(material_name) or bpy.data.materials.new(material_name)
         m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
         m.metallic, m.roughness = metal, rough
         m.use_nodes = True

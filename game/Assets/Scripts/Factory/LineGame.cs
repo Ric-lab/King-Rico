@@ -26,6 +26,8 @@ namespace KingRico.Factory {
         static void Vibrate(string p){try{FabricaVibrate(p);}catch{}}
 
         readonly LineSim sim=new();
+        GameObject[] cleanSilver;
+        int nextSilver;
         Camera cam;Shader toy,glow;FactorySound snd;FactoryHud hud;GameObject[] goods;Transform root;
         readonly Dictionary<string,Material> mats=new();
         MaterialPropertyBlock mpb;
@@ -63,6 +65,8 @@ namespace KingRico.Factory {
         Material[] sprayMat;Material sparkMat,lavaSpark;
 
         public void Begin(FactoryGame host,Transform line){
+            cleanSilver=host.cleanSilver;
+            nextSilver=0;
             cam=host.cam;toy=host.toy;glow=host.glow;goods=host.goods;root=line;
             mpb=new MaterialPropertyBlock();
             line.localPosition=Vector3.zero;line.gameObject.SetActive(true);
@@ -153,7 +157,12 @@ namespace KingRico.Factory {
 
         Material Mat(string n){if(!mats.TryGetValue(n,out var m))mats[n]=m=Make(n,toy);return m;}
         Transform Spawn(int k){
-            var go=Instantiate(goods[k],transform);go.transform.localScale=Vector3.one;
+            var model=goods[k];
+            if(k==1 && cleanSilver!=null && cleanSilver.Length>0){
+                model=cleanSilver[nextSilver] ?? model;
+                nextSilver=(nextSilver+1)%cleanSilver.Length;
+            }
+            var go=Instantiate(model,transform);go.transform.localScale=Vector3.one;
             foreach(var r in go.GetComponentsInChildren<MeshRenderer>()){
                 var ms=r.sharedMaterials;for(int i=0;i<ms.Length;i++)ms[i]=Mat(Clean(ms[i]?ms[i].name:"KR_OreRaw"));r.sharedMaterials=ms;
                 r.shadowCastingMode=ShadowCastingMode.On;

@@ -18,6 +18,7 @@ namespace KingRico.Factory {
         public Transform factory;
         public Camera cam;
         public GameObject coinModel;
+        public GameObject[] cleanSilver;
         public GameObject[] goods;   // RawOre, CleanOre, Bar, Piece0-3 for the piece line (?linha=1)
         public Shader toy,glow;
         public TMP_FontAsset font;

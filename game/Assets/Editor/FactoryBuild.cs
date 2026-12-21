@@ -208,6 +208,8 @@ public static class FactoryBuild {
 
         var es=new GameObject("EventSystem");es.AddComponent<EventSystem>();es.AddComponent<StandaloneInputModule>();
         var game=new GameObject("Game").AddComponent<FactoryGame>();
+        game.cleanSilver=new[]{goods[1],FactoryLook.Import("Assets/Models/CleanOre02.fbx",false),
+            FactoryLook.Import("Assets/Models/CleanOre03.fbx",false)};
         game.factory=factory.transform;game.cam=cam;game.coinModel=coinModel;game.goods=goods.ToArray();
         game.toy=Shader.Find("KR/Toy");game.glow=Shader.Find("KR/Glow");
         game.font=font;game.textHud=textHud;game.textLabel=textLabel;game.textPop=textPop;game.textPlain=textPlain;

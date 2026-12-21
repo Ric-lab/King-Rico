@@ -5,8 +5,8 @@
 #   Piece0-3  the four painted toy pieces for the Park (4 bars -> 1 piece)
 # Run: python goods.py   (Blender as a Python module). Writes Assets/Models/<Name>.fbx for each item.
 # KR_PREVIEW=1 renders the three side by side with Cycles to KR_PREVIEW_OUT (default /tmp/goods.png) and exits.
-import bpy, bmesh, math, os, random, runpy
-from mathutils import Vector, Matrix, noise
+import bpy, bmesh, math, os, runpy
+from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "Assets", "Models")
@@ -31,28 +31,7 @@ def apply_mods(ob):
     bpy.context.view_layer.objects.active = ob
     for m in list(ob.modifiers): bpy.ops.object.modifier_apply(modifier=m.name)
 
-def lump(radius, seed, squash=(1, 1, 1), rough=.28, subdiv=3, scale=1.6):
-    # A noisy blob: an icosphere pushed in and out by low-frequency noise, so it reads chunky, not spiky.
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=radius)
-    off = Vector((seed * 3.1, seed * 1.7, seed * 2.3))
-    for v in bm.verts:
-        n = v.co.normalized()
-        d = noise.noise(n * scale + off) * rough + noise.noise(n * scale * 2.3 + off) * rough * .35
-        v.co = Vector((n.x * squash[0], n.y * squash[1], n.z * squash[2])) * radius * (1 + d)
-    return bm
-
-# ---------------------------------------------------------------- raw and clean ore
-def raw():
-    return runpy.run_path(os.path.join(HERE, "silver_ore.py"))["build"](int(os.getenv("KR_ORE_VARIANT", "1")))
-
-def clean():
-    # Clean ore after the crusher: smaller, smoother and lighter, with soft facets that catch the light.
-    bm = lump(.15, 3, squash=(1.05, 1, .85), rough=.16, subdiv=2, scale=1.1)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    ob = obj("CleanOre", bm, ["KR_OreClean"])
-    smooth(ob, 22)
-    return ob
+ore = runpy.run_path(os.path.join(HERE, "silver_ore.py"))
 
 # ---------------------------------------------------------------- bar
 def bar():
@@ -123,9 +102,14 @@ def export(path, ob):
                              use_mesh_modifiers=True, add_leaf_bones=False, bake_anim=False)
 
 # KR_ORE_ONLY=1 KR_ORE_VARIANT=2 blender -b -P game/Art/goods.py
-items = [raw()]
-if not os.environ.get("KR_ORE_ONLY"):
-    items += [clean(), bar()] + [piece(k) for k in range(4)]
+# KR_CLEAN_ONLY=1 blender -b -P game/Art/goods.py
+items = []
+if not os.getenv("KR_CLEAN_ONLY"):
+    items.append(ore["build"](int(os.getenv("KR_ORE_VARIANT", "1"))))
+if not os.getenv("KR_ORE_ONLY"):
+    items.extend(ore["build_clean"](i) for i in range(1, 4))
+    if not os.getenv("KR_CLEAN_ONLY"):
+        items += [bar()] + [piece(k) for k in range(4)]
 
 if os.environ.get("KR_PREVIEW"):
     look = {"KR_OreRaw": (.33, .40, .50, .75, 0), "KR_OreDirt": (.24, .17, .13, .9, 0), "KR_OreClean": (.55, .70, .88, .35, .3),
