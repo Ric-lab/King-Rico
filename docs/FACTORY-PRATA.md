@@ -88,7 +88,7 @@ A câmera vertical em três quartos acompanha um percurso descendente. A origem,
 
 ### Ler o material em movimento
 
-Minério bruto tem contorno irregular, basalto escuro e prata incrustada em várias faces. Depois do triturador, predomina a prata. A barra tem faces polidas e formato trapezoidal. A moeda é redonda, com borda marcada e coroa em relevo. O verde identifica esmeraldas. A lava usa luz quente localizada. Luz, sombra de contato e escala devem dar peso à queda sem encobrir o objeto.
+O minério bruto tem fraturas angulosas, rocha em roxo escuro e um veio de prata com brilho iridescente discreto. A prata muda de tom ao girar. Depois do triturador, predomina a prata. A barra tem faces polidas e formato trapezoidal. A moeda é redonda, com borda marcada e coroa em relevo. O verde identifica esmeraldas. A lava usa luz quente localizada. Luz, sombra de contato e escala devem dar peso à queda sem encobrir o objeto.
 
 ### Ouvir a linha funcionar
 
@@ -106,7 +106,7 @@ O piloto deve continuar jogável até a troca de regras e a migração dos dados
 
 ## Continuidade técnica
 
-A etapa 01 está em `codex/factory-prata-01`, commit `c676717`. O modelo `game/Assets/Models/RawOre.fbx` mantém o GUID do piloto `?linha=1`. A geração em lote e a isolada usam a mesma receita em `game/Art/silver_ore.py`. A rotação e o trajeto existentes continuam em `LineGame`. O estudo de pirita em `game/Art/studies/ore01` é histórico.
+A etapa 01 está em `codex/factory-prata-01`. O commit `943b769` substitui o primeiro formato arredondado de `c676717` por uma cunha fraturada. O modelo `game/Assets/Models/RawOre.fbx` mantém o GUID do piloto `?linha=1`. A geração em lote e a isolada usam a mesma receita em `game/Art/silver_ore.py`. A rotação e o trajeto existentes continuam em `LineGame`. O estudo de pirita em `game/Art/studies/ore01` é histórico.
 
 A partir da raiz, o primeiro comando abaixo verifica o FBX sem regenerá-lo. O segundo também renderiza seis orientações, cada uma com uma prova de 26 px. Usar o terceiro apenas para substituir o FBX a partir da receita.
 
@@ -116,4 +116,10 @@ KR_PROOF_DIR=/tmp/kr-silver blender -b --python-exit-code 1 -P game/Art/check_si
 KR_ORE_ONLY=1 blender -b --python-exit-code 1 -P game/Art/goods.py
 ```
 
-O arquivo reimportado tem uma malha com 1.482 triângulos, dois materiais e raio máximo de 0,239 m. O teste local cobre escala, pivô, faces, arestas e os nomes de materiais da paleta. `FactoryBuild.CheckSilverOre` confere no editor os dois materiais e o teto de 1.500 triângulos. A [compilação da Factory](https://github.com/Ric-lab/King-Rico/actions/runs/50726182732) concluiu a exportação com zero erros em 21/12/2026. O teste de 26 px é uma aproximação para uma tela de 390 × 844. Falta validar o contraste sobre o piso e no impacto em Android.
+O arquivo reimportado tem uma malha com 972 triângulos, dois materiais e raio máximo de 0,239 m. O teste local cobre escala, pivô, faces, arestas e os nomes de materiais da paleta. `FactoryBuild.CheckSilverOre` confere no editor os dois materiais e o teto de 1.500 triângulos. O teste de 26 px é uma aproximação para uma tela de 390 × 844. Falta validar o contraste sobre o piso e no impacto em Android.
+
+### Minério bruto 01 · cunha
+
+O perfil foi desenhado com cinco volumes de rocha quebrada e um veio inclinado. O material `KR_Basalt` tem base roxo-escuro `#381C56`, sombra `#624498` e reflexo frio nas bordas. Evitar tons de terra marrons sob a luz quente. A prata `KR_SilverOre` é o único material com `_SilverFilm` ativo em `KR/Toy`. O efeito depende do ângulo entre a câmera e a face. As faces frontais preservam a leitura de metal claro. As inclinadas refletem azul, lilás e rosado. O FBX carrega a geometria e os materiais de base. A prova em Blender aproxima o reflexo do shader do jogo.
+
+O pedido prevê cinco silhuetas ao todo. Esta etapa entrega uma para avaliação. Manter os próximos quatro formatos em espera. Variar a massa e a direção das fraturas ao criar os demais, preservando o alcance da queda, o pivô e a receita. Ainda não há sorteio de modelos.

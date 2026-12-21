@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "c676717",
+      "commit": "ac13684",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Direção em docs/FACTORY-PRATA.md. Etapa 01 em codex/factory-prata-01, minério bruto de prata. A demo anterior ainda usa peças e fichas. Validar o bruto em movimento no Android antes de avançar para minério limpo e barra. Lançador móvel, lava exposta, rota ×2, cunhagem e esmeraldas são propostas pendentes."
+      "notes": "Etapa 01 em codex/factory-prata-01. Primeiro minério em cunha, terra roxo-escura e prata iridescente. Conferir queda no Android e aguardar avaliação antes das quatro variações. A demo publicada ainda é a anterior. Ver docs/FACTORY-PRATA.md para a direção da Factory e etapas pendentes."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
