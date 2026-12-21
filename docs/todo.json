@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "c17ffb5",
+      "commit": "f60787f",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Esteira, mesa clássica e empurrador triplo em ?esteira=1. FBX e tempos verificados. Validar 15 disparos no Unity para cobrir as cinco variantes nas três pistas."
+      "notes": "Empurrador triplo girado 90° em ?esteira=1. Saída pela direita. FBX e tempos verificados. Validar 15 disparos no Unity antes de conectar o próximo andar."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
