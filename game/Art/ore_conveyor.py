@@ -105,6 +105,26 @@ for i in range(3):
 for i in range(8):
     box('RamStripe%02d'%i,-.778+i*.222,2.521,-2.723,.101,.009,.18,'GunShadow',.004)
     bpy.context.object.rotation_euler.y=-.42
+# Third deck. Three independent sliding shoes, 0.62 pitch.
+box('TripleFoot',0,5.34,-5.91,2.17,2.12,.25,'Base',.07)
+box('TripleColumn',0,5.34,-5.035,2.12,2.07,1.58,'Tower',.075)
+box('TripleLip',0,5.34,-4.27,2.132,2.07,.165,'Lip',.05)
+box('TripleTable',0,5.34,-4.18,1.968,2.08,.10,'Porcelain',.025)
+for s in (-1,1):
+    box('TripleGuide',s*1.009,5.34,-4.125,.112,2.07,.14,'GunRim',.032)
+    box('LaneMark',s*.31,5.34,-4.13,.022,2.0,.006,'Belt',.002)
+box('TripleSlot',0,4.30,-3.983,1.96,.05,.342,'GunShadow',.023)
+box('TripleLintel',0,4.32,-3.803,2.02,.085,.084,'GunRim',.018)
+for i in range(3):
+    x=(i-1)*.62
+    prefix='Shoe%d'%i
+    box(prefix+'Plate',x,3.463,-3.999,.593,1.91,.246,'Belt',.033)
+    box(prefix+'Blade',x,4.417,-4.003,.598,.086,.233,'GunRim',.024)
+    for j in range(2):
+        box(prefix+'Stripe%d'%j,x+(j-.5)*.224,4.461,-4.003,.102,.009,.176,'GunShadow',.004)
+        bpy.context.object.rotation_euler.y=-.42
+    for j in range(3):
+        box(prefix+'Line%d'%j,x,4.215-.235*j,-3.874,.41,.041,.009,'Lip',.004)
 out=Path(__file__).resolve().parents[1]/'Assets/Models/OreConveyor.fbx'
 bpy.ops.export_scene.fbx(filepath=str(out),apply_scale_options='FBX_SCALE_ALL',
     bake_space_transform=True,axis_forward='-Z',axis_up='Y',bake_anim=False)

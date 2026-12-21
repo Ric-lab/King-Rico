@@ -1,5 +1,6 @@
 """blender -b --python-exit-code 1 -P game/Art/check_royal_cannon.py"""
-import bpy,bmesh
+import bpy,bmesh,math
+arrivals=[]
 from pathlib import Path
 p=Path(__file__).resolve().parents[1]/'Assets'
 palette=(p/'Scripts/Factory/FactoryPalette.cs').read_text()
@@ -20,6 +21,14 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   assert abs(max(v.z for v in points('Landing'))+2.85)<.001
   assert abs(max(-v.y for v in points('Landing'))-4.30)<.001
   assert abs(max(-v.y for v in points('RamBlade'))-2.52)<.001
+  assert abs(max(v.z for v in points('TripleTable'))+4.13)<.001
+  assert abs(max(-v.y for v in points('TripleTable'))-6.38)<.001
+  for lane in range(3):
+   prefix='Shoe%d'%lane
+   assert len([o for o in objects if o.name.startswith(prefix)])==7
+   assert abs(objects[prefix+'Plate'].location.x-(lane-1)*.62)<.001
+   assert abs(max(-v.y for v in points(prefix+'Blade'))-4.46)<.001
+   assert max(-v.y for v in points(prefix+'Blade'))+1.701<6.38
   for side in (-1,1):
    assert abs(max(side*p.x for p in points('Guide'))-1.066)<.001
   for i in range(7):
@@ -33,6 +42,21 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
  else:
   assert max(v.co.length for v in objects[0].data.vertices)*.735 < .18
   assert -min((o.matrix_world@v.co).z for o in objects if o.type=="MESH" for v in o.data.vertices)*.735 > .08
+  # Bound arrival jitter from actual ore heights and both extremes of rear support.
+  verts=[(o.matrix_world@v.co)*.735 for o in objects if o.type=='MESH' for v in o.data.vertices]
+  h=-min(v.z for v in verts)
+  back=max(v.z for v in verts)
+  r=.128+h
+  a=.51*.27/r+6*.27**2
+  vy=(.51+12*r*.27)*math.sin(a)
+  air=(math.sqrt(vy**2+20*(1.255+r*math.cos(a)-back))-vy)/10
+  t=math.sqrt((1.467-h)/5)
+  classic=.1+t+(2.32-.24-1.04*t-.53*.08)/.51+.27+air
+  for rear in (0,.18):
+   speed=math.sqrt(1.85**2-4.4*(4.3-4.0185-rear))
+   flight=math.sqrt((1.28+back-h)/5)
+   assert 4.46+.18<4.30+speed*flight<4.30+speed*(flight+.1)<6.035
+   arrivals.append(classic+1.2+(1.85-speed)/2.2+flight)
  for o in objects:
   if o.type!='MESH':continue
   for m in o.data.materials:assert '["'+m.name+'"]' in palette,m.name
@@ -41,3 +65,7 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   assert all(f.calc_area()>1e-11 for f in bm.faces),o.name
   bm.free()
  print('PASS',name,sum(len(o.data.loop_triangles) for o in objects if o.type=='MESH'))
+
+gap=2.45+min(arrivals)-max(arrivals)
+print('Triple arrival interval >=',gap)
+assert gap>2.30
