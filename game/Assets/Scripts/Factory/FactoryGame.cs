@@ -83,7 +83,6 @@ namespace KingRico.Factory {
             Application.targetFrameRate=60;
             // Page options: ?novo=1 starts a fresh factory; ?ritmo=N runs the clock N times faster (for tests).
             var url=Application.absoluteURL??"";
-            if(url.Contains("novo=1")){PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.DeleteKey(OldKey);}
             var rm=System.Text.RegularExpressions.Regex.Match(url,@"ritmo=(\d+)");
             if(rm.Success)Time.timeScale=Mathf.Clamp(int.Parse(rm.Groups[1].Value),1,20);
             // ?linha=1 opens the pilot piece line instead (LineGame); the coin factory and its save stay untouched.
@@ -94,6 +93,7 @@ namespace KingRico.Factory {
                 gameObject.AddComponent<LineGame>().Begin(this,line);
                 enabled=false;FabricaReady();return;
             }
+            if(url.Contains("novo=1")){PlayerPrefs.DeleteKey(SaveKey);PlayerPrefs.DeleteKey(OldKey);}
             if(line!=null)line.gameObject.SetActive(false);
             Load();
             // ?fora=N pretends the player left N minutes ago (for tests).

@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-unity-linha-minerio",
+      "title": "Unity — Linha de minério e roda-gigante",
+      "status": "todo",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "26c0a34",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
+      "notes": "Ciclo de produção, fila, quatro cores sorteadas por grupo, recarga e construção. Pendem braço da escavadeira, acabamento dos pedestais, áudio e toque em Android e aprovação visual."
+    },
+    {
       "id": "t-unity-aaa-prova-de-visua",
       "title": "Unity AAA: fábrica de moedas jogável (projeto game/, URP)",
       "status": "todo",

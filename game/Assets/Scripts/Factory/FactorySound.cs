@@ -27,7 +27,12 @@ namespace KingRico.Factory {
             rock=Make("Rock",.119f,Rock);
             latch=Make("Latch",.083f,t=>Bell(t,new[]{1900f,3300f},new[]{.7f,.4f},70)+Noise()*.2f*Env(t,.001f,.008f));
             blub=Make("Blub",.3f,t=>Sin(140*t+60*t*t)*.5f*Env(t,.01f,.12f)+Sin(220*t+30*t*t)*.3f*Env(t,.05f,.08f));
-            hiss=Make("Hiss",.259f,t=>Noise()*.45f*Env(t,.01f,.14f)*(.6f+.4f*Sin(37*t)));
+            float steam=0;
+            hiss=Make("Hiss",.14f,t=>{
+                float hz=Mathf.Lerp(4500,1800,t/.14f);
+                steam+=(Noise()-steam)*(1-Mathf.Exp(-2*Mathf.PI*hz/Rate));
+                return steam*Env(t,.004f,.14f);
+            });
             thump=Make("Thump",.22f,t=>Sin(70*t)*.95f*Env(t,.002f,.08f)+Bell(t,new[]{780f,1240f},new[]{.25f,.12f},30));
             spray=Make("Spray",.267f,t=>Noise()*.3f*Mathf.Clamp01(t*30)*Mathf.Clamp01((.267f-t)*25));
             note=Make("Note",.29f,t=>Arp(t,new[]{783.99f,1174.66f},.06f,.2f));

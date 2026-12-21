@@ -1,0 +1,35 @@
+name: King Rico Unity Factory
+on:
+  push:
+    branches: ['codex/linha-impacto', 'codex/factory-**', 'claude/factory-**']
+    paths: ["game/**", ".github/workflows/unity-factory.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: game
+      - name: Pull Unity
+        run: docker pull unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec --quiet
+      - name: Test Unity scene and export WebGL
+        run: |
+          mkdir output
+          image=unityci/editor@sha256:432daf3e52ae17f34f4fe49f2064a924cd2c18f3b3ae6d4d264bf840af5a32ec
+          docker run --rm --network none -v "$PWD/game:/project" -v "$PWD/output:/output" --entrypoint bash "$image" -ec '
+            status=0
+            timeout 960 xvfb-run -a /opt/unity/Editor/Unity -force-glcore -batchmode -quit -buildTarget WebGL -projectPath /project -executeMethod FactoryBuild.Run -logFile /tmp/probe.log || status=$?
+            grep -v 'Licensing::' /tmp/probe.log | grep -Ei "KR_|no valid|error CS|licensing failed|fatal error|exception|license is|license has|shader error|build failed|error:" | tail -30 || true
+            tail -6 /tmp/probe.log
+            exit "$status"
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: king-rico-factory
+          path: output/
+          retention-days: 5
