@@ -5,7 +5,7 @@ from pathlib import Path
 import os, math, random
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
-colors = dict(Belt='9278de', Ridge='c4b6ff', Tower='ffdfc3', Lip='fff2d8', Base='494584',
+colors = dict(Porcelain='ded8ff', Belt='9278de', Ridge='c4b6ff', Tower='ffdfc3', Lip='fff2d8', Base='494584',
               GunSteel='ced5fa', GunRim='ffae16', GunShadow='271558', Lava='ff4a12', Melt='ffbd24')
 mats={}
 for key,color in colors.items():
@@ -88,6 +88,23 @@ for i in range(22):
     r=rng.uniform(.035,.088)
     bpy.context.object.scale=(r,r,.026)
     finish('Ember%02d'%i,'Melt',0)
+# Second deck. The plate slides out of a slot in the first tower.
+box('LowerFoot',0,3.345,-5.91,2.17,1.95,.25,'Base',.07)
+box('LowerColumn',0,3.345,-4.43,2.12,1.90,2.84,'Tower',.075)
+box('LowerLip',0,3.345,-2.99,2.132,1.90,.165,'Lip',.05)
+box('Landing',0,3.345,-2.90,1.968,1.91,.10,'Porcelain',.025)
+for s in (-1,1):
+    box('LowerGuide',s*1.009,3.345,-2.845,.112,1.90,.14,'GunRim',.032)
+    box('LowerLine',s*.826,3.36,-2.849,.026,1.77,.005,'Ridge',.002)
+box('Slot',0,2.392,-2.703,1.96,.05,.342,'GunShadow',.023)
+box('Lintel',0,2.416,-2.523,2.02,.085,.084,'GunRim',.018)
+box('RamPlate',0,1.633,-2.719,1.86,1.70,.246,'Belt',.042)
+box('RamBlade',0,2.477,-2.723,1.864,.086,.233,'GunRim',.026)
+for i in range(3):
+    box('RamLine%02d'%i,0,2.263-.235*i,-2.594,1.43,.041,.009,'Lip',.004)
+for i in range(8):
+    box('RamStripe%02d'%i,-.778+i*.222,2.521,-2.723,.101,.009,.18,'GunShadow',.004)
+    bpy.context.object.rotation_euler.y=-.42
 out=Path(__file__).resolve().parents[1]/'Assets/Models/OreConveyor.fbx'
 bpy.ops.export_scene.fbx(filepath=str(out),apply_scale_options='FBX_SCALE_ALL',
     bake_space_transform=True,axis_forward='-Z',axis_up='Y',bake_anim=False)

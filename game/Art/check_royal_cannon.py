@@ -16,6 +16,10 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   assert len([o for o in objects if o.name.startswith('Ember')])==22
   def points(name):
    return [o.matrix_world@v.co for o in objects if o.name.startswith(name) for v in o.data.vertices]
+  assert len([o for o in objects if o.name.startswith('Ram')])==13
+  assert abs(max(v.z for v in points('Landing'))+2.85)<.001
+  assert abs(max(-v.y for v in points('Landing'))-4.30)<.001
+  assert abs(max(-v.y for v in points('RamBlade'))-2.52)<.001
   for side in (-1,1):
    assert abs(max(side*p.x for p in points('Guide'))-1.066)<.001
   for i in range(7):
@@ -28,6 +32,7 @@ for name in ['RoyalCannon','OreConveyor','RawOre','RawOre02','RawOre03','RawOre0
   assert abs(min(o.location.y for o in objects if o.name.startswith('Drum'))+2.32)<.001
  else:
   assert max(v.co.length for v in objects[0].data.vertices)*.735 < .18
+  assert -min((o.matrix_world@v.co).z for o in objects if o.type=="MESH" for v in o.data.vertices)*.735 > .08
  for o in objects:
   if o.type!='MESH':continue
   for m in o.data.materials:assert '["'+m.name+'"]' in palette,m.name

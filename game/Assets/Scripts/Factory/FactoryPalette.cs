@@ -10,6 +10,7 @@ namespace KingRico.Factory {
         static Look L(string c,string shade="9e8cdb",float spec=.2f,float gloss=40,float reflect=0,float rim=.25f,float grad=.35f,Color emit=default,bool vc=true)
             =>new Look{c=c,shade=shade,spec=spec,gloss=gloss,reflect=reflect,rim=rim,grad=grad,emit=emit,vc=vc};
         public static readonly Dictionary<string,Look> Looks=new(){
+            ["KR_Porcelain"]=L("ded8ff","aca4e2",.18f,42,.04f,.12f,0,default,false),
             ["KR_Belt"]=L("9278de","aca4e2",.18f,42,.04f,.12f,0,default,false),
             ["KR_Ridge"]=L("c4b6ff","aca4e2",.18f,42,.04f,.12f,0,default,false),
             ["KR_Tower"]=L("ffdfc3","aca4e2",.18f,42,.04f,.12f,0,default,false),
