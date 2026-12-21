@@ -127,3 +127,7 @@ O perfil foi desenhado com cinco volumes de rocha quebrada e um veio inclinado. 
 O 01 foi aprovado como padrão visual. A segunda das cinco silhuetas é uma lasca alongada com duas camadas e uma extremidade quebrada. Na revisão 6723499 a fissura é escura. A prata aparece separada nas laterais, no topo e na base. O 02 preserva a rocha e a prata do 01 e acrescenta lascas vítreas azul-claras e pequenos pontos verdes decorativos sem valor de esmeralda. O GLB usa transmissão parcial. Na Unity o efeito usa brilho e reflexo opaco. O FBX reimportado tem 1.378 triângulos e quatro materiais. Conferido em oito ângulos.
 
 O arquivo `game/Assets/Models/RawOre02.fbx` está disponível para avaliação. O piloto continua usando o 01. Para exportar apenas o 02, definir `KR_ORE_VARIANT=2 KR_ORE_ONLY=1` ao executar `goods.py`. Para verificar o 02, definir `KR_ORE_VARIANT=2` ao executar `check_silver.py`. Com a variável ausente, permanece o 01. Ainda não há sorteio de modelos.
+
+### Minério bruto 03 · duas pontas
+
+O 02 foi aprovado. O 03 tem duas pontas de alturas diferentes, fenda central e base comum. Mantém os quatro materiais do 02 e o mesmo limite de raio. O FBX reimportado tem 1.266 triângulos. Conferido em oito ângulos e a 26 px ao lado dos anteriores. Usar KR_ORE_VARIANT=3 com os mesmos comandos do 02. Aguarda avaliação visual. O piloto segue com o 01.
