@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "d78f901",
+      "commit": "bbb18a0",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Triplo lateral com placas lisas recolhidas na parede. FBX verificado em repouso, meio curso e avanço total. Conferir 15 disparos em ?esteira=1&close=1 no Unity."
+      "notes": "Carrossel após o triplo em ?esteira=1. Oito berços e duas saídas. Geometria e seleção das rotas verificadas. Falta validar no Unity."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
