@@ -8,6 +8,7 @@ namespace KingRico.Factory {
         RectTransform shopPanel,clockFill;
         TextMeshProUGUI balance,blastText,buyText,title,priceText;
         readonly TextMeshProUGUI[] offers=new TextMeshProUGUI[5];
+        readonly Image[,] steps=new Image[5,5];
         readonly Image[] cards=new Image[5];
         static readonly string[] labels={"Ritmo da fase","Motor","Dinamite","Recarga","Valor da ficha"};
         LineSim.Workshop W=>sim.shop;
@@ -43,7 +44,11 @@ namespace KingRico.Factory {
                 int id=i;
                 float y=i==0?394:142-(i-1)*178;
                 var row=hud.Panel(labels[i],panel,Middle,new Vector2(0,y),new Vector2(902,155),Hex(i==0?"20518c":"34175f"));
-                var txt=hud.Text(row,39,Color.white,new Vector2(42,0),true);
+                var txt=hud.Text(row,38,Color.white,new Vector2(47,15),true);
+                for(int j=0;j<5;j++){
+                    var pip=hud.Panel("Nível",row,Middle,new Vector2(-365+j*85,-50),new Vector2(75,15),Hex("78569f"));
+                    steps[i,j]=pip.GetComponent<Image>();
+                }
                 txt.alignment=TextAlignmentOptions.MidlineLeft;
                 offers[i]=txt;
                 var b=Button(row,"Comprar",Middle,new Vector2(298,4),new Vector2(253,106),"18865a",()=>Buy(id));
@@ -70,13 +75,14 @@ namespace KingRico.Factory {
             lastSeconds=Mathf.CeilToInt(W.cooldown);
             blastText.text=lastSeconds>0?$"RECARGA\n{lastSeconds} s":$"DINAMITE\n+{W.Batch}";
             if(!shopPanel.gameObject.activeSelf)return;
-            title.text=$"OFICINA    {W.tokens} fichas";
+            title.text=W.tokens==1?"OFICINA    1 ficha":$"OFICINA    {W.tokens} fichas";
             for(int i=0;i<5;i++){
                 int level=W.Level(i);
+                for(int j=0;j<5;j++)steps[i,j].color=Hex(j<level?"ffd450":"73599c");
                 string detail=i==0?$"{W.Interval:0.00} s  (-0,12 s)":i==1?"-0,07 s por nível":i==2?$"+{W.Batch} minérios":i==3?$"{W.Fuse} s  (-3 s)":$"{1+W.bonus} por coleta";
                 offers[i].text=$"{labels[i]}   {level}/5\n<size=32><color=#96EBFF>{detail}</color></size>";
                 cards[i].color=Hex(level<5&&W.tokens>=W.Cost(i)?"159663":"575278");
-                cards[i].GetComponentInChildren<TextMeshProUGUI>().text=level==5?"MAX":$"{W.Cost(i)} fichas";
+                cards[i].GetComponentInChildren<TextMeshProUGUI>().text=level==5?"MAX":W.Cost(i)==1?"1 ficha":$"{W.Cost(i)} fichas";
             }
         }
         void Blast(){
@@ -121,13 +127,17 @@ namespace KingRico.Factory {
             // A short overhead guide leaves the front of the furnaces unobstructed.
             var gantry=Find("L_M3_claw");
             foreach(Transform part in gantry)if(part.name.StartsWith("KR_"))part.gameObject.SetActive(false);
-            var a=carRest-rail.normalized*.45f+Vector3.up*.19f;
-            var b=carRest+rail+rail.normalized*.45f+Vector3.up*.19f;
+            var a=carRest-rail.normalized*.73f+Vector3.up*.19f;
+            var b=carRest+rail+rail.normalized*1.07f+Vector3.up*.19f;
             Rod("Guia",a,b,.075f,"KR_Dark");
             Rod("Faixa",a+Vector3.up*.05f,b+Vector3.up*.05f,.049f,"KR_Gold");
             foreach(var end in new[]{a,b}){
-                var foot=end;foot.y=0;
-                Rod("Suporte",foot,end,.064f,"KR_Violet");
+                // Posts sit behind the machines. A short return joins each post to the travel rail.
+                var back=Vector3.ProjectOnPlane(cam.transform.forward,Vector3.up).normalized;
+                var post=end+back*.72f;
+                Rod("Retorno",end,post,.064f,"KR_Gold");
+                var foot=post;foot.y=0;
+                Rod("Suporte",foot,post,.064f,"KR_Violet");
                 Rod("Sapata",foot,foot+Vector3.up*.26f,.14f,"KR_Gold");
                 Rod("Batente",end-Vector3.up*.12f,end+Vector3.up*.12f,.12f,"KR_Gold");
             }
