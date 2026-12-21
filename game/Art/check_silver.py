@@ -19,6 +19,8 @@ assert len(ore.data.loop_triangles) <= 1500
 expected = {'KR_Basalt','KR_SilverOre'}
 if name in ('RawOre02','RawOre03'):
     expected.update(('KR_OreGlass','KR_OreFleck'))
+if name == "RawOre03":
+    expected.add("KR_OreGold")
 assert {m.name for m in ore.data.materials} == expected
 assert {p.material_index for p in ore.data.polygons} == set(range(len(expected)))
 palette = (assets/'Scripts/Factory/FactoryPalette.cs').read_text()

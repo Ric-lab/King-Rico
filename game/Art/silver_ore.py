@@ -46,6 +46,8 @@ def build(variant=1):
     materials = [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]
     if variant in (2, 3):
         materials += [('KR_OreGlass','74dafe',.18,.07), ('KR_OreFleck','31ef8c',.24,.16)]
+    if variant == 3:
+        materials.append(("KR_OreGold","efb854",.88,.25))
     for material_name, color, metal, rough in materials:
         m = bpy.data.materials.new(material_name)
         m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
@@ -204,6 +206,7 @@ def _peaks(mesh, hull):
     hull([(-.63,.18,-.36),(-.34,.55,-.29),(.20,.48,-.25),(.25,.39,.04),
           (-.22,.57,.23),(-.43,.43,.36),(-.62,.17,.22)],0,.025)
     inset = _surface_insetter(mesh, hull)
+    _gold_seams(mesh)
     for sign, cuts in [
         (-1,[(-.42,.68,.146),(-.23,.22,.18),(-.52,-.15,.115),(.14,-.34,.17),
              (.52,.21,.13),(-.14,-.68,.10)]),
@@ -223,3 +226,42 @@ def _peaks(mesh, hull):
                   ((-.22,0,.03),(0,1,0),.13),((0,.04,.65),(-1,0,0),.105),
                   ((0,-.07,.03),(1,0,0),.10),((.55,.05,0),(0,0,1),.085)]:
         inset(p,d,r,.53,2)
+
+
+def _gold_seams(mesh):
+    # Project tapered triangular inlays onto the stone before adding inclusions.
+    from mathutils.bvhtree import BVHTree
+    mesh.normal_update()
+    rock = BVHTree.FromBMesh(mesh)
+    def trace(side, path):
+        normal = Vector((0, side, 0))
+        last = None
+        for i, (x, z, w) in enumerate(path):
+            center, _, _, _ = rock.ray_cast(Vector((x, 2*side, z)), -normal)
+            if center is None:
+                raise ValueError((side,x,z))
+            a, b, _ = path[max(0, i-1)]
+            c, d, _ = path[min(len(path)-1, i+1)]
+            across = Vector((d-b,0,a-c)).normalized()*w
+            ring = [mesh.verts.new(center+offset) for offset in
+                    (normal*.012, across-normal*.004, -across-normal*.004)]
+            if last is None:
+                mesh.faces.new(ring).material_index = 4
+            else:
+                for j in range(3):
+                    k = (j+1)%3
+                    mesh.faces.new((last[j],last[k],ring[k],ring[j])).material_index = 4
+            last = ring
+        mesh.faces.new(last).material_index = 4
+    trace(-1, [(-.47,.89,.004),(-.29,.64,.014),(-.32,.51,.019),(-.18,.39,.012),
+               (-.13,.24,.016),(-.07,.18,.007),(-.01,.02,.003)])
+    trace(-1, [(-.32,.51,.010),(-.45,.44,.011),(-.46,.37,.008),(-.57,.31,.003)])
+    trace(-1, [(.61,.49,.004),(.46,.31,.014),(.44,.18,.019),(.32,.08,.012),
+               (.33,-.04,.017),(.19,-.13,.013),(.07,-.29,.003)])
+    trace(-1, [(-.50,-.37,.004),(-.31,-.46,.014),(-.24,-.60,.013),(-.01,-.73,.003)])
+    trace(1, [(-.41,.75,.004),(-.27,.48,.017),(-.35,.31,.014),(-.27,.18,.02),
+              (-.32,.05,.013),(-.14,-.13,.01),(-.09,-.26,.003)])
+    trace(1, [(.54,.44,.004),(.44,.29,.018),(.47,.12,.012),(.37,.06,.013),
+              (.31,-.10,.017),(.17,-.19,.01),(.13,-.34,.003)])
+    mesh.normal_update()
+    bmesh.ops.recalc_face_normals(mesh, faces=[f for f in mesh.faces if f.material_index==4])
