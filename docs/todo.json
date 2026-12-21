@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "7d83ebc",
+      "commit": "87aa614",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Barra de prata com coroa em baixo-relevo e esmeralda lapidada validadas no Blender. Falta conferir a linha no Unity. Esmeraldas isoladas."
+      "notes": "Rosto do King Rico na barra e coroa na esmeralda lapidada. FBXs validados no Blender. Conferir leitura no Unity."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",
