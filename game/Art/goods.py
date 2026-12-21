@@ -61,14 +61,16 @@ def cut_emerald():
     return engrave(ob, "KR_GemDepth", .00072, .005, .001)
 
 
+CROWN = [
+    [(-54,-22),(54,-22),(72,36),(32,9),(0,51),(-32,9),(-72,36)],
+    [(-52,-44),(52,-44),(54,-30),(-54,-30)]
+]
+
+
 def engrave(ob, material, scale, depth, lip):
-    outlines = [
-        [(-54,-22),(54,-22),(72,36),(32,9),(0,51),(-32,9),(-72,36)],
-        [(-52,-44),(52,-44),(54,-30),(-54,-30)]
-    ]
     top = max(v.co.z for v in ob.data.vertices)
     bm = bmesh.new()
-    for outline in outlines:
+    for outline in CROWN:
         if sum(x*v-y*u for (x,y),(u,v) in zip(outline,outline[1:]+outline[:1])) < 0:
             outline = outline[::-1]
         f = bm.faces.new([bm.verts.new((x*scale,y*scale,top-depth)) for x,y in outline])
@@ -122,6 +124,69 @@ def piece(k):
     bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.002); bm.to_mesh(ob.data); bm.free()
     return ob
 
+def silver_coin():
+    # The rim carries the load when stacked. Both dies sit below its contact plane.
+    bm = bmesh.new()
+    previous = None
+    def ring(radius, z, tone, reeded=False):
+        nonlocal previous
+        points = []
+        for i in range(96 if reeded else 48):
+            angle = math.tau * i / (96 if reeded else 48)
+            r = radius - (.006 if reeded and i%2 else 0)
+            points.append(bm.verts.new((r*math.cos(angle),r*math.sin(angle),z)))
+        if previous is None:
+            bm.faces.new(points[::-1]).material_index = 1
+        else:
+            for i in range(48):
+                j = (i+1)%48
+                a = previous[i*len(previous)//48:(i+1)*len(previous)//48]+[previous[j*len(previous)//48]]
+                b = points[i*len(points)//48:(i+1)*len(points)//48]+[points[j*len(points)//48]]
+                if len(a)==len(b)==3:
+                    for k in (0,1):
+                        bm.faces.new((a[k],a[k+1],b[k+1],b[k])).material_index = k
+                else:
+                    bm.faces.new(a+b[::-1]).material_index = tone
+        previous = points
+
+    profile = [(.154,.021,1),(.163,.029,0),(.171,.029,0),(.178,.023,1),
+               (.186,.023,1),(.196,.0375,0),(.211,.0375,0)]
+    for r,z,tone in profile:
+        ring(r,-z,tone)
+    ring(.22,-.025,0,True)
+    ring(.22,.025,0,True)
+    for i in reversed(range(len(profile))):
+        r,z,_ = profile[i]
+        ring(r,z,profile[i+1][2] if i+1<len(profile) else 0)
+    bm.faces.new(previous).material_index = 1
+
+    def relief(shape, side, scale, xoff=0):
+        die = bmesh.new()
+        face = die.faces.new([die.verts.new((x*scale+xoff,y*scale*side,.019*side)) for x,y in shape])
+        ext = bmesh.ops.extrude_face_region(die,geom=[face])
+        verts = [v for v in ext["geom"] if isinstance(v,bmesh.types.BMVert)]
+        bmesh.ops.translate(die,verts=verts,vec=(0,0,.016*side))
+        bmesh.ops.recalc_face_normals(die,faces=die.faces[:])
+        top = [e for e in die.edges if all(v.co.z*side>.034 for v in e.verts)]
+        bmesh.ops.bevel(die,geom=top,offset=.0035,segments=1,affect='EDGES',clamp_overlap=True)
+        mapping = {v:bm.verts.new(v.co) for v in die.verts}
+        for f in die.faces:
+            bm.faces.new([mapping[v] for v in f.verts])
+        die.free()
+
+    for part in CROWN:
+        relief(part,1,.00162)
+    relief([(-43,-54),(-16,-54),(-16,-16),(-7,-7),(23,-54),(55,-54),
+            (11,12),(51,54),(18,54),(-16,16),(-16,54),(-43,54)],-1,.00185)
+    for x in (-.123,.123):
+        relief([(0,18),(-6,6),(-16,0),(-6,-6),(0,-18),(6,-6),(16,0),(6,6)],-1,.001,x)
+    bm.normal_update()
+    ob = obj("SilverCoin",bm,["KR_SilverOre","KR_CoinRecess"])
+    ore["set_material"](mat("KR_SilverOre"), *ore["SILVER"][1:])
+    ore["set_material"](mat("KR_CoinRecess"), "65789e", .86, .28)
+    return ob
+
+
 def join(base, others):
     for o in bpy.context.selected_objects: o.select_set(False)
     for o in [base] + others: o.select_set(True)
@@ -141,7 +206,10 @@ def export(path, ob):
 # KR_CLEAN_ONLY=1 blender -b -P game/Art/goods.py
 # KR_EMERALD_ONLY=1 blender -b -P game/Art/goods.py
 # KR_FINISHED_ONLY=1 blender -b -P game/Art/goods.py
-if os.getenv("KR_FINISHED_ONLY"):
+# KR_COIN_ONLY=1 blender -b -P game/Art/goods.py
+if os.getenv("KR_COIN_ONLY"):
+    items = [silver_coin()]
+elif os.getenv("KR_FINISHED_ONLY"):
     items = [bar(), cut_emerald()]
 elif os.getenv("KR_EMERALD_ONLY"):
     items = [ore["build_emerald"]()]
@@ -151,7 +219,7 @@ else:
     items = [ore["build"](int(os.getenv("KR_ORE_VARIANT", "1")))]
     if not os.getenv("KR_ORE_ONLY"):
         items.extend(ore["build_clean"](i) for i in range(1, 4))
-        items += [ore["build_emerald"](), bar(), cut_emerald()] + [piece(k) for k in range(4)]
+        items += [ore["build_emerald"](), bar(), cut_emerald(), silver_coin()] + [piece(k) for k in range(4)]
 
 if os.environ.get("KR_PREVIEW"):
     look = {"KR_OreRaw": (.33, .40, .50, .75, 0), "KR_OreDirt": (.24, .17, .13, .9, 0), "KR_OreClean": (.55, .70, .88, .35, .3),
