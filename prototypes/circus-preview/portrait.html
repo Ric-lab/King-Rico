@@ -13,7 +13,10 @@ iframe{display:block;height:min(94vh,844px,207vw);height:min(94dvh,844px,207vw);
 const game=new URL('../Fortune%20Circus.dc.html',location.href);
 game.search=location.search;
 game.hash=location.hash;
-if(location.pathname.endsWith('/Preview/'))game.searchParams.set('fresh',Date.now());
+if(location.pathname.endsWith('/Preview/')){
+  if(!game.searchParams.has('cascata'))game.searchParams.set('cascata','1');
+  game.searchParams.set('fresh',Date.now());
+}
 // Give the scene, overlays and input system the same portrait viewport.
 if(window===window.top && matchMedia('(pointer:fine) and (min-width:900px)').matches){
   const frame=document.createElement('iframe');

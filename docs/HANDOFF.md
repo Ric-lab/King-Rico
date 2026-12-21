@@ -1,6 +1,6 @@
 ## Web · prévia experimental de cascatas · 21/12/2026 · Codex
 
-[Teste com 8 linhas](https://ric-lab.github.io/King-Rico/Preview/?cascata=1) · [quinto cartucho no próximo giro](https://ric-lab.github.io/King-Rico/Preview/?cascata=1&demo=wheel). Carteira local kingRico.cascata.v1, isolada da prévia anterior. Regras em docs/skills/rolos-slot.md. Protótipo em prototypes/circus-preview/{cascade,royal-ui,royal-art}.mjs. O seletor de testes continua usando os IDs wheel e wheel-one. A barra de raios continua separada.
+[Prévia padrão com 8 linhas](https://ric-lab.github.io/King-Rico/Preview/) · [quinto cartucho no próximo giro](https://ric-lab.github.io/King-Rico/Preview/?cascata=1&demo=wheel). O lançador portrait.html ativa cascatas automaticamente em /Preview/. Para comparar, use ?cascata=0. Carteira local kingRico.cascata.v1, isolada da prévia anterior. Regras em docs/skills/rolos-slot.md. Protótipo em prototypes/circus-preview/{cascade,royal-ui,royal-art}.mjs. O seletor de testes continua usando os IDs wheel e wheel-one. A barra de raios continua separada.
 
 Simulação determinística de 300 giros, 8 linhas, interseção, recarga e idempotência. Chromium móvel com 5 tiros, cobrança 5× e saldo após o bônus. Rever ritmo e arte com Ricardo. Economia experimental sem calibração do retorno. Não promover para main. Só o Circus normal usa a cascata, eventos especiais preservam o fluxo anterior.
 
