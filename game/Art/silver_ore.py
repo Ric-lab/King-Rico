@@ -75,6 +75,37 @@ def build_emerald():
     return _finish(mesh, 'EmeraldShard', .172, [EMERALD])
 
 
+def build_cut_emerald():
+    # Emerald cut. Parallel steps around a broad table, clipped corners and a short keel.
+    mesh = bmesh.new()
+    previous = None
+    for x,y,clip,z,tones in [
+        (.09,.21,.05,-.59,None),
+        (.54,.68,.19,-.36,(1,0,0,1)),
+        (.78,.94,.29,-.12,(0,1,1,0)),
+        (.84,1.,.32,-.045,(1,1,1,1)),
+        (.84,1.,.32,.025,(0,2,0,2)),
+        (.79,.95,.30,.105,(2,0,2,0)),
+        (.68,.84,.27,.215,(0,1,1,2)),
+        (.53,.69,.22,.31,(1,2,0,1)),
+        (.47,.63,.20,.331,(2,0,2,0))
+    ]:
+        ring = [mesh.verts.new((u,v,z)) for u,v in [
+            (-x+clip,-y),(x-clip,-y),(x,-y+clip),(x,y-clip),
+            (x-clip,y),(-x+clip,y),(-x,y-clip),(-x,-y+clip)]]
+        if previous is None:
+            mesh.faces.new(ring[::-1]).material_index = 1
+        else:
+            for i in range(8):
+                j = (i+1)%8
+                face = mesh.faces.new((previous[i],previous[j],ring[j],ring[i]))
+                face.material_index = tones[i%4]
+        previous = ring
+    mesh.faces.new(ring)
+    return _finish(mesh, "CutEmerald", .18, [
+        EMERALD, ("KR_GemDepth","008562",.26,.14), ("KR_GemLight","83ffcc",.21,.1)])
+
+
 SILVER = ('KR_SilverOre','ccddf6',.91,.17)
 
 
@@ -101,6 +132,16 @@ def build(variant=1):
     return _finish(mesh, name, .239, materials)
 
 
+def set_material(m, color, metal, rough):
+    m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
+    m.metallic, m.roughness = metal, rough
+    m.use_nodes = True
+    p = m.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = m.diffuse_color
+    p.inputs['Metallic'].default_value = metal
+    p.inputs['Roughness'].default_value = rough
+
+
 def _finish(mesh, name, radius, materials):
     # Match the radius of the old asset while rotating about the chute axis.
     scale = radius / max(v.co.length for v in mesh.verts)
@@ -113,13 +154,7 @@ def _finish(mesh, name, radius, materials):
     data.update()
     for material_name, color, metal, rough in materials:
         m = bpy.data.materials.get(material_name) or bpy.data.materials.new(material_name)
-        m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
-        m.metallic, m.roughness = metal, rough
-        m.use_nodes = True
-        p = m.node_tree.nodes['Principled BSDF']
-        p.inputs['Base Color'].default_value = m.diffuse_color
-        p.inputs['Metallic'].default_value = metal
-        p.inputs['Roughness'].default_value = rough
+        set_material(m, color, metal, rough)
         data.materials.append(m)
     obj = bpy.data.objects.new(name, data)
     bpy.context.scene.collection.objects.link(obj)

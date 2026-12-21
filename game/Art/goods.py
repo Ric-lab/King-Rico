@@ -1,7 +1,7 @@
 # King Rico factory goods: what travels the line before it becomes a coin.
 #   RawOre    silver-bearing basalt (what the excavator drops)
 #   CleanOre  smaller and lighter, after the crusher (1 raw -> 1 clean)
-#   Bar       a steel bar with the crown stamped on top (2 clean -> 1 bar, in the lava)
+#   Bar       a silver bar with the crown stamped on top (2 clean -> 1 bar, in the lava)
 #   Piece0-3  the four painted toy pieces for the Park (4 bars -> 1 piece)
 # Run: python goods.py   (Blender as a Python module). Writes Assets/Models/<Name>.fbx for each item.
 # KR_PREVIEW=1 renders the three side by side with Cycles to KR_PREVIEW_OUT (default /tmp/goods.png) and exits.
@@ -35,7 +35,7 @@ ore = runpy.run_path(os.path.join(HERE, "silver_ore.py"))
 
 # ---------------------------------------------------------------- bar
 def bar():
-    # A steel bar: wide base, narrower top, bevelled, with the King's crown stamped on top.
+    # A silver bar: wide base, narrower top, bevelled, with the King's crown stamped on top.
     L0, W0, L1, W1, H = .44, .22, .36, .15, .12
     bm = bmesh.new()
     b = [bm.verts.new((x * L0 / 2, y * W0 / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -45,18 +45,37 @@ def bar():
         j = (i + 1) % 4
         bm.faces.new((b[i], b[j], t[j], t[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    ob = obj("Bar", bm, ["KR_Bar", "KR_BarStamp"])
-    bv = ob.modifiers.new("bv", "BEVEL"); bv.width = .018; bv.segments = 3; bv.limit_method = "ANGLE"
+    # Cut a three-point crown and its band into the metal, retaining the base pivot.
+    ob = obj("Bar", bm, ["KR_SilverOre", "KR_BarStamp"])
+    bevel = ob.modifiers.new("Cast edges", "BEVEL")
+    bevel.width = .016
+    bevel.segments = 4
     apply_mods(ob)
-    crown = [(-.52, -.32), (.52, -.32), (.6, .3), (.3, .02), (0, .42), (-.3, .02), (-.6, .3)]
-    bm = bmesh.new(); s = .085
-    f = bm.faces.new([bm.verts.new((x * s * 1.2, y * s, H + .002)) for x, y in crown])
-    ext = bmesh.ops.extrude_face_region(bm, geom=[f])
-    bmesh.ops.translate(bm, vec=(0, 0, .01), verts=[g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    st = obj("BarStamp", bm, ["KR_BarStamp"])
-    smooth(ob, 35); smooth(st, 35)
-    return join(ob, [st])
+    bm = bmesh.new()
+    for outline in [
+        [(-54,-22),(54,-22),(72,36),(32,9),(0,51),(-32,9),(-72,36)],
+        [(-52,-44),(52,-44),(54,-30),(-54,-30)]
+    ]:
+        f = bm.faces.new([bm.verts.new((x*.001,y*.001,H-.007)) for x,y in outline])
+        ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+        bmesh.ops.translate(bm, vec=(0,0,.02), verts=[v for v in ext["geom"] if isinstance(v,bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    cutter = obj("CrownDie", bm, ["KR_BarStamp"])
+    cut = ob.modifiers.new("Recess", "BOOLEAN")
+    cut.object = cutter
+    cut.operation = "DIFFERENCE"
+    cut.solver = "EXACT"
+    cut.material_mode = "TRANSFER"
+    apply_mods(ob)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+    bevel = ob.modifiers.new("Stamp lip", "BEVEL")
+    bevel.width = .0018
+    bevel.segments = 1
+    bevel.angle_limit = math.radians(42)
+    apply_mods(ob)
+    ore["set_material"](mat("KR_SilverOre"), *ore["SILVER"][1:])
+    ore["set_material"](mat("KR_BarStamp"), "536387", .85, .26)
+    return ob
 
 # ---------------------------------------------------------------- pieces
 # The four toy pieces, built from rounded cells on a 3x2 grid (same cells as the Web line):
@@ -104,19 +123,22 @@ def export(path, ob):
 # KR_ORE_ONLY=1 KR_ORE_VARIANT=2 blender -b -P game/Art/goods.py
 # KR_CLEAN_ONLY=1 blender -b -P game/Art/goods.py
 # KR_EMERALD_ONLY=1 blender -b -P game/Art/goods.py
-items = []
-if os.getenv("KR_EMERALD_ONLY"):
-    items.append(ore["build_emerald"]())
-elif not os.getenv("KR_CLEAN_ONLY"):
-    items.append(ore["build"](int(os.getenv("KR_ORE_VARIANT", "1"))))
-if not os.getenv("KR_ORE_ONLY") and not os.getenv("KR_EMERALD_ONLY"):
-    items.extend(ore["build_clean"](i) for i in range(1, 4))
-    if not os.getenv("KR_CLEAN_ONLY"):
-        items += [ore["build_emerald"](), bar()] + [piece(k) for k in range(4)]
+# KR_FINISHED_ONLY=1 blender -b -P game/Art/goods.py
+if os.getenv("KR_FINISHED_ONLY"):
+    items = [bar(), ore["build_cut_emerald"]()]
+elif os.getenv("KR_EMERALD_ONLY"):
+    items = [ore["build_emerald"]()]
+elif os.getenv("KR_CLEAN_ONLY"):
+    items = [ore["build_clean"](i) for i in range(1, 4)]
+else:
+    items = [ore["build"](int(os.getenv("KR_ORE_VARIANT", "1")))]
+    if not os.getenv("KR_ORE_ONLY"):
+        items.extend(ore["build_clean"](i) for i in range(1, 4))
+        items += [ore["build_emerald"](), bar(), ore["build_cut_emerald"]()] + [piece(k) for k in range(4)]
 
 if os.environ.get("KR_PREVIEW"):
     look = {"KR_OreRaw": (.33, .40, .50, .75, 0), "KR_OreDirt": (.24, .17, .13, .9, 0), "KR_OreClean": (.55, .70, .88, .35, .3),
-            "KR_Bar": (.72, .78, .86, .25, 1), "KR_BarStamp": (1, .78, .25, .2, 1),
+            "KR_Bar": (.72, .78, .86, .25, 1), "KR_BarStamp": (.09, .13, .25, .26, .85),
             "KR_PieceRed": (1, .07, .2, .35, 0), "KR_PieceYellow": (1, .78, 0, .35, 0), "KR_PieceBlue": (.07, .48, 1, .35, 0),
             "KR_PieceGreen": (.07, .86, .28, .35, 0), "KR_PieceDot": (1, 1, 1, .4, 0)}
     for name, (r, g, b, rough, metal) in look.items():
