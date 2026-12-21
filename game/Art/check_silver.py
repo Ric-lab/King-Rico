@@ -17,14 +17,12 @@ assert ore.location.length < .001 and max(abs(x-1) for x in ore.scale) < .001
 assert .22 < max((ore.matrix_world @ v.co).length for v in ore.data.vertices) <= .241
 assert len(ore.data.loop_triangles) <= 1500
 expected = {'KR_Basalt','KR_SilverOre'}
-if name in ('RawOre02','RawOre03','RawOre04'):
+if name != 'RawOre':
     expected.add('KR_OreGlass')
-if name in ("RawOre03","RawOre04"):
+if name in ("RawOre03","RawOre04","RawOre05"):
     expected.add("KR_OreGold")
-if name == "RawOre04":
+if name in ("RawOre04","RawOre05"):
     expected.add("KR_OreFleck")
-if name == "RawOre05":
-    expected.update(("KR_Emerald","KR_EmeraldCrown","KR_EmeraldDeep"))
 assert {m.name for m in ore.data.materials} == expected
 if 'KR_OreGlass' in expected:
     glass = ore.data.materials['KR_OreGlass'].node_tree.nodes['Principled BSDF']

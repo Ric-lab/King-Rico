@@ -44,15 +44,12 @@ def build(variant=1):
     mesh.free()
     data.update()
     materials = [('KR_Basalt','381c56',.12,.49), ('KR_SilverOre','ccddf6',.91,.17)]
-    if variant in (2, 3, 4):
+    if variant >= 2:
         materials.append(('KR_OreGlass','96e2ff',.02,.09))
-    if variant in (3, 4):
+    if variant >= 3:
         materials.append(("KR_OreGold","efb854",.88,.25))
-    if variant == 4:
+    if variant >= 4:
         materials.append(("KR_OreFleck","31ef8c",.24,.16))
-    if variant == 5:
-        materials += [('KR_Emerald','06c477',.27,.16), ('KR_EmeraldCrown','6bffbb',.25,.13),
-                      ('KR_EmeraldDeep','047754',.28,.21)]
     for material_name, color, metal, rough in materials:
         m = bpy.data.materials.new(material_name)
         m.diffuse_color = tuple((int(color[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
@@ -180,7 +177,7 @@ def _surface_insetter(mesh, hull):
         a = tangent*math.cos(tilt) + n.cross(tangent)*math.sin(tilt)
         b = n.cross(a)
         profile = [(-1,-.23),(-.45,-.90),(.84,-.52),(1,.26),(-.19,.88)]
-        if material == 4:
+        if material == 4 and radius < .075:
             # Tiny emerald flecks with a single sharp highlight.
             hull([pos + radius*(a*x+b*y) for x,y in profile] +
                  [pos-n*radius, pos+n*.78*radius], material, 0)
@@ -334,47 +331,37 @@ def _block_faults(trace):
 
 
 def _emerald(mesh, hull):
-    # Small rock heel under a fan of beryl prisms.
-    hull([(-.59,-.32,-.42),(-.28,-.55,-.43),(.42,-.46,-.41),(.62,.07,-.40),
-          (.19,.54,-.37),(-.49,.34,-.42),(-.32,-.28,-.72),(.15,-.38,-.78),
-          (.49,.14,-.65),(-.19,.38,-.71),(-.32,-.11,-.23),(.26,.19,-.19)],0,.04)
-    for v in mesh.verts:
-        v.co.z = -.34 + (v.co.z+.34)*.74
-    seat = _surface_insetter(mesh,hull)
-    for x,y in [(-.32,-.26),(.23,.26)]:
-        seat((x,y,0),(0,0,-1),.065,.6,1)
+    # Keep a continuous, fractured basalt silhouette around shallow deposits.
+    hull([(-.98,-.16,-.12),(-.64,-.53,-.25),(-.08,-.71,-.18),(.63,-.49,-.29),
+          (.91,-.08,-.12),(.68,.48,-.09),(-.03,.68,-.12),(-.75,.37,-.21),
+          (-.51,-.22,-.57),(.10,-.34,-.66),(.62,.12,-.48),(-.26,.43,-.53),
+          (-.70,-.16,.29),(-.22,-.52,.48),(.48,-.38,.37),(.76,.05,.29),
+          (.33,.38,.58),(-.42,.44,.36),(-.16,.02,.73),(.22,-.13,.66)],0,.038)
+    hull([(-.92,-.20,-.22),(-.74,-.42,-.26),(-.33,-.47,-.11),(-.14,-.05,.40),
+          (-.53,-.28,.59),(-.82,-.12,.31),(-.73,.28,.24),(-.53,.11,.51)],0,.028)
+    hull([(.15,-.57,-.32),(.59,-.53,-.37),(.92,-.25,-.19),(.80,.21,-.23),
+          (.54,-.31,.22),(.40,-.52,.11),(.82,-.18,.16)],0,.024)
+    inset = _surface_insetter(mesh,hull)
+    _gold_seams(mesh, _emerald_faults)
+    # Large patches break into smaller chips at the edge of each fracture.
+    for side, cuts in [
+        (-1,[(-.50,.16,.23,.52),(-.26,.32,.115,.4),(.03,-.12,.29,-.4),
+             (.28,-.26,.125,-.5),(.56,.14,.17,.61),(-.47,-.31,.09,.2)]),
+        (1,[(-.42,-.12,.256,.35),(-.14,-.24,.108,.26),(.28,.27,.23,.68),
+            (.51,.11,.112,.35),(.34,-.29,.14,.25)])]:
+        for x,z,r,t in cuts:
+            inset((x,0,z),(0,side,0),r,t,4)
+        for x,z,r in [(-.15,.18,.05),(.46,-.17,.056),(-.34,-.31,.041),(.09,.38,.038)]:
+            inset((x,0,z),(0,side,0),r,.31,4)
+    for side in (-1,1):
+        inset((0,.04,-.04),(side,0,0),.193,.94,4)
+        inset((0,.27,-.11),(side,0,0),.085,.21,4)
+        inset((.13,.02,0),(0,0,side),.22,.16,4)
+        inset((-.32,.19,0),(0,0,side),.145,.45,4)
+        inset((-.29,0,-.12),(0,side,0),.063,.53,1)
+        inset((.32,0,.11),(0,side,0),.065,.12,2)
 
-    def prism(start, end, radius, angle):
-        root,tip = Vector(start),Vector(end)
-        axis = (tip-root).normalized()
-        u = axis.orthogonal().normalized()
-        v = axis.cross(u)
-        points = []
-        for height, width, twist in [(0,.60,0),(.32,1,0),(.83,.90,.08),(1,.59,.22)]:
-            for k in range(6):
-                t = angle + math.tau*k/6 + twist
-                ray = math.cos(t)*u + math.sin(t)*v
-                points.append(root.lerp(tip,height)+radius*width*ray)
-        before = len(mesh.faces)
-        hull(points,2,.014 if radius >= .34 else 0)
-        mesh.normal_update()
-        for face in list(mesh.faces)[before:]:
-            facing = face.normal.dot(axis)
-            if facing > .45:
-                face.material_index = 3
-            elif facing < -.10 or face.normal.dot(u) < -.74:
-                face.material_index = 4
 
-    prism((0,.04,-.60),(-.16,.12,1.02),.44,.26)
-    prism((-.05,.05,-.47),(-.82,-.12,.46),.32,.63)
-    prism((.09,.06,-.48),(.73,.13,.62),.34,.10)
-    prism((-.04,.04,-.57),(.24,-.64,.32),.35,.5)
-    prism((-.08,.0,-.55),(-.43,-.55,.13),.27,.14)
-    prism((.10,.04,-.53),(.79,-.29,-.06),.24,.56)
-    prism((0,.02,-.56),(-.31,.67,.26),.32,.28)
-    prism((.05,.08,-.55),(.46,.61,.01),.25,.18)
-    prism((-.19,0,-.48),(-.70,.26,-.14),.20,.35)
-    # Keep green visible even when the cluster tumbles heel-first.
-    prism((0,0,-.35),(-.25,.03,-.72),.29,.23)
-    prism((0,0,-.37),(.20,-.16,-.73),.225,.42)
-    prism((0,.02,-.35),(.16,.24,-.66),.185,.67)
+def _emerald_faults(trace):
+    trace(-1,[(-.46,.12,.003),(-.34,.06,.011),(-.23,.08,.009),(-.13,-.05,.004)])
+    trace(1,[(.34,.26,.004),(.15,.12,.009),(.09,.13,.008),(-.04,-.02,.003)])
