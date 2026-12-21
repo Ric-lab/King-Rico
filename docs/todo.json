@@ -9,9 +9,9 @@
       "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
-      "commit": "287b6b7",
+      "commit": "9673cb1",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Unity/Build/Fabrica/?linha=1",
-      "notes": "Coroa nas duas peças. Barra original restaurada e esmeralda aprovada preservada. FBXs verificados no Blender."
+      "notes": "Moeda de prata validada no Blender. Falta integrar à prensa e testar no Unity. Moeda dourada preservada."
     },
     {
       "id": "t-unity-aaa-prova-de-visua",

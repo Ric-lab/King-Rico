@@ -14,6 +14,7 @@ WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, 
 - Esmeralda (672517f) · EmeraldShard.fbx isolado, mesmo material verde do bruto 05. Gerar com KR_EMERALD_ONLY=1 no goods.py. Validado no Blender. Sem ligação com a economia.
 - Barra e esmeralda lapidada (7d83ebc) · KR_FINISHED_ONLY=1 blender -b -P game/Art/goods.py. Bar.fbx substitui a barra no próximo build, com pivô na base. CutEmerald.fbx é isolada. FBXs reimportados no Blender. Conferir no Unity.
 - Gravações (287b6b7) · Coroa original restaurada na barra de prata. Esmeralda lapidada aprovada com a coroa verde. Ambas verificadas no Blender, sem teste no Unity.
+- Moeda de prata (9673cb1) · SilverCoin.fbx isolada, coroa e K em relevo, aro duplo e 48 ranhuras. Gerar com KR_COIN_ONLY=1 blender -b -P game/Art/goods.py. FBX verificado no Blender. Integrar na prensa, preservando Coin.fbx do piloto.
 
 - [Jogar a V2](https://ric-lab.github.io/King-Rico/Unity/) · [Guia de build e testes](../lab/README.md) · [Referência web congelada](https://github.com/Ric-lab/King-Rico/tree/bdad647/docs/unity).
 - Branch de integração `lab/unity-preflight-01`. A entrega publicada corresponde a `aab172d`, com WebGL de `b5e3137` ([execução 50347877683](https://github.com/Ric-lab/King-Rico/actions/runs/50347877683)). Atualize a branch preservando o trabalho posterior. A prévia clássica e a produção seguem separadas.
