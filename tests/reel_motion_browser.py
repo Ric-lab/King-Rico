@@ -23,14 +23,16 @@ with sync_playwright() as p:
    assert abs(delay*moving['speed']-128*2.42*col)<.01 and abs(end-((1190 if turbo else 1810)+305*col))<.01,timings
    assert abs(bounce-10)<.01,timings
   # Em velocidade cheia as fileiras ficam inclinadas: cada fita 42% de casa acima da anterior.
-  phases=page.evaluate('''()=>{const n=[...document.querySelectorAll('.park-physical-reel')];return Object.values(__fc._rs.cells).every(c=>performance.now()-__fc._rs.t0<c.delay+c.s)?n.map(x=>+x.dataset.phase):null}''')
-  if phases:
-   assert all(abs((phases[c]-phases[c+1])%128-128*.42)<1 for c in range(2)),phases
+  # Só compara depois que a última fita terminou de acelerar e antes de a primeira frear.
+  page.evaluate('''()=>{const f=__fc,draw=f.reelsFrame.bind(f);window.reelPhases=[];f.reelsFrame=()=>{const R=f._rs;draw();const c=Object.values(R?.cells||{}),n=[...document.querySelectorAll('.park-physical-reel')].map(x=>+x.dataset.phase);
+   const t=f.now()-(R?.t0||0);if(c.length===3&&n.length===3&&c.every(x=>x&&t>x.delay+R.A+40&&t<x.delay+x.s-40))reelPhases.push(n);}}''')
   assert moving['speed']>3 and min(moving['stops'])>=128*12,moving
   assert all(v['filter'].startswith('url(') and v['height']==512 and v['width']==126 for v in moving['views']),moving
   assert moving['cabinetFilter']=='none' and moving['frameFilter']=='none',moving
   page.screenshot(path=f'work/preview-reel-streak-{int(turbo)}.png')
   page.wait_for_function('!__fc._rs&&!__fc.state.spinning',timeout=20000)
+  phases=page.evaluate('()=>{delete __fc.reelsFrame;return reelPhases}')
+  assert phases and all(abs((n[c]-n[c+1])%128-128*.42)<1 for n in phases for c in range(2)),phases[:3]
   assert page.evaluate('__fc.state.grid')==grid
   assert page.locator('.park-physical-reel').count()==0
   assert page.locator('[id^="park-reel-motion-"]').count()==0
