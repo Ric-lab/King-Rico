@@ -1,7 +1,7 @@
 ## Web local · acabamento da slot após V-50
 
-Ainda sem publicar. Laterais finas, teclas mais baixas, saldo e menu +5 px. Contadores espelhados com ícones maiores. Em reel-tape.js, a cena com .kr-wheel projeta as células conforme a velocidade, com profundidade máxima de 64 px no centro e zero em repouso. Respeita movimento reduzido. Sem alteração de resultados ou tempos.
-Para o Claude — o relevo dos símbolos ainda é experimental. Ricardo quer cada item projetado para fora da tela, com volume próprio e sombra sobre a fita, independente da curvatura do rolo. A última tentativa ainda vincula a inclinação à fita. Revisar esse ponto antes de publicar.
+Ainda sem publicar. Laterais finas, teclas mais baixas, saldo e menu +5 px. Contadores espelhados com ícones maiores. Em reel-tape.js, a cena com .kr-wheel projeta as células conforme a velocidade, com avanço frontal extra de 28 px no giro. Respeita movimento reduzido. Sem alteração de resultados ou tempos.
+Símbolos frontais com relevo simulado em CSS, sombra de contorno e sombra projetada. Sem inclinação por linha. A luz da fita continua reagindo à velocidade.
 
 
 ## Web preview · Sure Win na base do Spin, fases e altura do Rico · Codex

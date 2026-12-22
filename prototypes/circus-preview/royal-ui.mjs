@@ -69,11 +69,12 @@ export function installRoyal(fc,cloud){
  .park-circus-stage .park-reels [data-reel-symbol="11"],.park-pay-wheel{
  --reel-art:url("${ball}")!important;--pay-resource:url("${ball}")!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
  .park-circus-stage .park-reels [data-reel-symbol="11"]{scale:.91 .91!important}
- /* Keep the silhouette shadow outside the sprite mask and inside the reel. */
- .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){
-  filter:drop-shadow(0 2px 1px #59173052) drop-shadow(0 5px 4px #4b182d47)}
- .kr-bowed .park-tape-cell{
-  filter:drop-shadow(0 calc(4px + 6px * var(--lift,0)) 4px #47102d70)}
+ /* Front-facing badges with a raised rim and a separate cast shadow. */
+ .park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell:not([data-physical-moving=true]),.park-tape-cell){
+  filter:drop-shadow(0 2px .5px #64182a93) drop-shadow(0 3px 1px #59204452) drop-shadow(0 calc(6px + 5px * var(--bow,0)) 5px #36133763)}
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){scale:1.06}
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell{
+  transform:perspective(530px) translateZ(calc(30px + 28px * var(--bow,0)))!important}
  .park-key-count-wheel img,.park-ticket-wallet-art{content:url("${ball}")}
  .kr-royal{position:absolute;z-index:62;text-align:center;font:900 22px/1 'Baloo 2',sans-serif;left:50%;transform:translateX(-50%);border-radius:28px;border:3px solid #ffdb68;box-shadow:inset 0 2px 1px #ffffff73,0 3px 0 #672740,0 4px 7px #37202b66;background:linear-gradient(#8537c4,#321669);text-shadow:0 2px #4c1449;color:#fff6ad}
  .kr-factor{top:calc(629px - var(--park-game-lift));width:362px;height:39px;display:grid;grid-template-columns:1fr;align-items:center;pointer-events:none;white-space:nowrap;
