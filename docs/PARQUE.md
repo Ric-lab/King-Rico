@@ -1,3 +1,5 @@
+> **Guardado em 22/12/2026, a pedido do Ricardo.** O Park inteiro (Factory, Linha de peças, roda-gigante e o botão Park) saiu da prévia. A versão completa que estava no ar, a V-40 (`f21894e`), está na branch `arquivo/parque-web-v40`. Os arquivos continuam em `prototypes/circus-preview/`, porque a versão oficial ainda os usa em `cloud/client-src.js`. Os estoques salvos no navegador não foram apagados. Para devolver à prévia, reverter o commit "Web · guarda o Park fora da prévia". O texto abaixo descreve a versão guardada.
+
 ## Linha de peças · decisões compartilhadas da Web
 
 A V-29 (7fbc977) está na prévia. Abrir Park → Factory → Linha de peças. O dono pediu amadurecer a ideia na Web antes de migrá-la ao Unity, como na slot. A V-29 ainda está em avaliação. Manter a Factory clássica e seu saldo independentes. A aba Bolinhas foi descartada.

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-22",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
@@ -45,33 +45,33 @@
     },
     {
       "id": "t-factory-mina-real",
-      "title": "Factory • Mina Real na primeira fase",
-      "status": "preview",
+      "title": "Guardado · Factory • Mina Real na primeira fase",
+      "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Linha de peças com garra, esteira, queda no vagão e indicadores de barras. Pendente avaliação em celular físico."
+      "notes": "22/12: guardado pelo dono, fora da prévia. Código completo na branch arquivo/parque-web-v40. Linha de peças com garra, esteira, queda no vagão e indicadores de barras. Pendente avaliação em celular físico."
     },
     {
       "id": "t-factory-bolinhas",
-      "title": "Factory • Linha de peças e garra",
-      "status": "preview",
+      "title": "Guardado · Factory • Linha de peças e garra",
+      "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "7fbc977",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Park → Factory → Linha de peças. Testar nove percursos, garra, forno, coleta e retorno à Factory."
+      "notes": "22/12: guardado pelo dono, fora da prévia. Código completo na branch arquivo/parque-web-v40. Park → Factory → Linha de peças. Testar nove percursos, garra, forno, coleta e retorno à Factory."
     },
     {
       "id": "t-factory-fundicao",
-      "title": "Factory • Fundição e resfriamento",
-      "status": "preview",
+      "title": "Guardado · Factory • Fundição e resfriamento",
+      "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "61cd48d",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Selecionar fase 6, tocar em Sacudir e acompanhar o metal até o vagão."
+      "notes": "22/12: guardado pelo dono, fora da prévia. Código completo na branch arquivo/parque-web-v40. Selecionar fase 6, tocar em Sacudir e acompanhar o metal até o vagão."
     },
     {
       "id": "t-limpar-a-previa-web-e-re",
@@ -105,13 +105,13 @@
     },
     {
       "id": "t-nav-factory-park",
-      "title": "Factory, Parque e Jogar nas abas superiores",
-      "status": "preview",
+      "title": "Guardado · Factory, Parque e Jogar nas abas superiores",
+      "status": "todo",
       "category": "Visual & Ritmo",
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Minério vira ferro. Produção e velocidade usam moedas de teste. Trampolim com 30 barras e portais com 90. Roda-gigante por 30 barras."
+      "notes": "22/12: guardado pelo dono, fora da prévia. Código completo na branch arquivo/parque-web-v40. Minério vira ferro. Produção e velocidade usam moedas de teste. Trampolim com 30 barras e portais com 90. Roda-gigante por 30 barras."
     },
     {
       "id": "t-revisao-geral-1512",

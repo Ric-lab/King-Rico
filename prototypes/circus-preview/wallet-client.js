@@ -1,5 +1,4 @@
 import {installRoyal,openPig} from '../prototypes/circus-preview/royal-ui.mjs';
-import {installDestinations} from '../prototypes/circus-preview/destinations.mjs';
 const watchers=new Set();let pending=Promise.resolve(),state,readyResolve;
 // Testes de grade forçada usam ?slot=8 (sorteio por casa); a prévia joga a v9.
 const Cloud=window.KingRicoCloud={enabled:true,slotVersion:new URLSearchParams(location.search).get('slot')==='8'?8:9,uid:'park-preview',player:null,ready:new Promise(r=>readyResolve=r),
@@ -54,8 +53,3 @@ Cloud.royalComplete=(roundId,quit=false)=>{
  sessionStorage.setItem(key,JSON.stringify(data));return call(data);
 };
 
-Cloud.previewRide=command=>call({action:'previewRide',command,requestId:id()});
-
-Cloud.installDestinations=installDestinations;
-
-Cloud.factory=(command,mask)=>call({action:'previewFactory',command,mask,requestId:id()});

@@ -1,4 +1,4 @@
-"""Preview-only attraction and interruptible scenery."""
+"""Park stays archived; interruptible scenery still works."""
 import os
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
@@ -24,28 +24,10 @@ with sync_playwright() as pw:
     snapshot='[KingRicoCloud.player.balance,__fc.state.grid,document.querySelector(".park-spin-label").textContent]'
     saved=page.evaluate(snapshot)
     assert not page.locator('.rico-nav').is_visible()
-    entry=page.locator('.rico-park-entry').bounding_box()
-    ad=page.locator('.kr-hud-ad').bounding_box()
-    assert abs(entry['y']-ad['y'])<1
-    assert abs(entry['x']+ad['x']+ad['width']-page.viewport_size['width'])<1
-    page.locator('.rico-park-entry').click()
-    assert page.locator('[data-area=factory]').get_attribute('aria-current')=='page'
-    assert page.locator('[data-area=park]').is_disabled()
-    assert not page.locator('[data-area=play]').count()
-    forge=page.locator('.kr-forge')
-    current=forge.get_attribute('data-phase')
-    picker=forge.locator('select')
-    picker.select_option('1')
-    page.get_by_label('Fase anterior').click()
-    assert forge.get_attribute('data-phase')==str(picker.locator('option').count()-1)
-    page.get_by_label('Próxima fase').click()
-    assert forge.get_attribute('data-phase')=='1'
-    picker.select_option('0')
-    assert forge.get_attribute('data-phase')==current
-    page.get_by_role('button',name='Soltar minério').click()
-    page.wait_for_function('KingRicoCloud.park.forge?.turn>0',timeout=30000)
-    assert page.evaluate('KingRicoCloud.park.forge.rows[0]') > 0
-    page.get_by_label('Voltar ao King Rico').click()
+    # Park guardado em arquivo/parque-web-v40: nenhuma entrada pode aparecer na prévia.
+    assert page.locator('.kr-hud-ad').is_visible()
+    assert not page.locator('.rico-park-entry,.rico-destination').count()
+    assert page.evaluate("Promise.all(['workshop.html','factory-three.js','forge-kit.glb'].map(f=>fetch('/ui/park/'+f).then(r=>r.status)))")==[404]*3
     assert page.evaluate(snapshot)==saved
     page.locator('.kr-menu-button').first.click()
     version=page.locator('.kr-preview-version').inner_text()
@@ -60,12 +42,6 @@ with sync_playwright() as pw:
         page.emulate_media(reduced_motion='no-preference')
         page.wait_for_timeout(120)
     page.evaluate('KingRicoPreviewPicker()')
-    page.get_by_text('Abrir parque',exact=False).click()
-    before=page.evaluate('KingRicoCloud.player.balance')
-    page.get_by_text('Comprar por',exact=False).click()
-    page.get_by_text('A roda-gigante é sua!',exact=True).wait_for(timeout=4000)
-    assert page.evaluate('KingRicoCloud.player.balance')==before-1000
-    page.screenshot(path='work/review-ride.png')
-    page.get_by_text('Voltar',exact=True).last.click()
+    assert not page.get_by_text('Abrir parque',exact=False).count()
     assert not errors,errors
     browser.close()

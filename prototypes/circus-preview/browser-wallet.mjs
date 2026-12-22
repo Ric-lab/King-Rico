@@ -1,4 +1,3 @@
-import {openRide} from './ride.mjs';
 import {createPreview} from './model.mjs';
 import engine from '../../cloud/engine.cjs';
 const cascades=new URLSearchParams(location.search).get('cascata')==='1';
@@ -36,11 +35,6 @@ function openPicker(){document.getElementById('kr-preview-picker')?.remove();con
   if(fc?.cloudBusy?.()||fc?._parkCollecting){status.textContent='Conclua a jogada antes de trocar o saldo.';return;}
   apply.disabled=true;try{await globalThis.KingRicoCloud.previewBalance(units);status.textContent='Saldo aplicado. Feche e teste o jogo.';}catch(error){status.textContent=error.message;}finally{apply.disabled=false;}
  };card.append(form);
- const ride=document.createElement('button');
- ride.textContent='🎡 Abrir parque';
- ride.style.cssText='width:100%;padding:10px;border:2px solid #ffdc75;border-radius:18px;background:#fff1bd;color:#542664;font-family:inherit;font-size:18px;font-weight:800';
- ride.onclick=()=>openRide(globalThis.KingRicoCloud);
- card.append(ride);
  const cameoGroup=document.createElement('section');cameoGroup.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
  const cameoTitle=document.createElement('div');cameoTitle.textContent='APARIÇÕES NO CENÁRIO';cameoTitle.style.cssText='grid-column:1/-1;text-align:center;color:#ffd257;font-size:14px;font-weight:800';cameoGroup.append(cameoTitle);
  for(const [kind,label,src]of [['tony','Tony','/assets/tony/head.webp'],['ray','Ray','/assets/ray/head-v1.webp'],['tucker','Tucker','/assets/tucker/head.webp']]){
