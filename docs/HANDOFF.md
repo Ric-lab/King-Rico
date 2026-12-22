@@ -1,7 +1,7 @@
 ## Web preview · acabamento da slot após V-50
 
 Publicado na prévia a pedido do Ricardo. Laterais finas, teclas mais baixas, saldo e menu +5 px. Contadores espelhados com ícones maiores. Em reel-tape.js, a cena com .kr-wheel projeta as células conforme a velocidade, com avanço frontal extra de 28 px no giro. Respeita movimento reduzido. Sem alteração de resultados ou tempos.
-Símbolos frontais com relevo simulado em CSS, sombra de contorno e sombra projetada. Sem inclinação por linha. A luz da fita continua reagindo à velocidade.
+Símbolos frontais com relevo simulado em CSS, sombra de contorno e sombra projetada. Sem inclinação por linha. Sem camada de luz ou sombra sobre a fita durante o giro: o Ricardo não pediu e mandou tirar o escurecimento em cima e embaixo.
 Em movimento, cada símbolo usa uma única sombra sem desfoque: a sombra tripla derrubava o giro de 59 para 28 quadros por segundo no Chromium de teste. Parado, o relevo é completo. Ao mexer nessas sombras, medir os quadros por segundo do giro.
 
 

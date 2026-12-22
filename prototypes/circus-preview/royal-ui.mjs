@@ -142,10 +142,6 @@ export function installRoyal(fc,cloud){
 .park-circus-stage:has(.kr-wheel) .park-key-count b{font-size:17px!important;font-variant-numeric:tabular-nums}
 .park-circus-stage:has(.kr-wheel) .park-key-count img{width:32px!important;height:32px!important;filter:drop-shadow(0 1px 1px #631737aa)}
 .park-circus-stage:has(.kr-wheel) .park-key-count-wheel{flex-direction:row-reverse}
-.park-physical-reel.kr-bowed::after{
- content:'';position:absolute;inset:64px 0;pointer-events:none;opacity:var(--bow,0);
- background:linear-gradient(#32134277,transparent 24%,#fff8c945 46%,#fff9e215 57%,transparent 73%,#37123688);
- box-shadow:inset 3px 0 7px #4911372b,inset -3px 0 7px #4911372b}
 /* Replace the outdoor layers only in this skin. */
 .park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-cameo-canvas,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
 .park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
