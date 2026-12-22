@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-premio-central",
+      "title": "Slot · prêmio central e Garantido compacto",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Giro mais alto, valor abaixo. Preço do Garantido no giro ao ativar."
+    },
+    {
       "id": "slot-proporcoes",
       "title": "Slot · proporção da grade e perspectiva dos controles",
       "status": "preview",

@@ -128,3 +128,5 @@ Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e 
 ## Proporções com roleta na prévia
 
 Em royal-ui.mjs, reduzir o gabinete em ambos os eixos pelo mesmo fator relativo à base de spin-v7.css. Limitar --park-reel-x em telas baixas para preservar as casas. Mover o botão inteiro para manter toque e arte juntos. Conferir o ×10 com a coroa na comemoração.
+
+O prêmio numérico fica abaixo do giro. Na chave do Garantido, preservar aria-label dinâmico e preço de 5× no giro ativo. Reservar altura para a coroa nas cascatas.

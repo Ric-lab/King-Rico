@@ -1,3 +1,7 @@
+## Web · prêmio e Garantido · Codex
+
+Prévia em royal-ui.mjs. Roleta desceu e Rico subiu. Giro acima do prêmio numérico. Garantido compacto sem texto, com preço no giro ao ativar e nome acessível. Mesmas regras. Testado em Chromium com três telas móveis.
+
 ## Web · proporções da slot · Codex
 
 Prévia com roleta em royal-ui.mjs. Moldura com margem, multiplicador livre acima da coroa e teclas reposicionadas com área de toque solidária. Sem alteração de arte ou regras. Chromium em 390×844, 360×740 e 393×700. Conferir sensação do toque no aparelho.
