@@ -58,6 +58,7 @@ Desde 22/12/2026 o completo divide a bateria de navegador em 4 máquinas paralel
 espera todas. Ao criar um teste, incluir na lista `TESTS`; se for longo, pôr a duração
 em `SECONDS`. Se só uma parte falhar, dá para repetir só ela no Actions. O tempo total é
 limitado pelo teste mais longo (`villain_dice`, cerca de 3 min).
+O teste que compara milissegundos entre animações (`SOLO` em `scripts/test-preview-browsers.py`) roda sozinho na máquina. Junto com outro navegador ele atrasava e barrava publicação boa. Não afrouxar o limite dele.
 
 Rápido: npm ci, build de prévia, `node --check` em todos JS/MJS/CJS gerados,
 parse do HTML principal e scripts inline, ajuste Pages e deploy. Completo:

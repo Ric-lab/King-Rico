@@ -28,9 +28,12 @@ SECONDS = {
     'preview_balance': 11, 'wheel_trio': 11, 'reel_motion': 10, 'scratch_first_touch': 10, 'mobile_fullscreen': 4,
 }
 
+# These compare milliseconds between animations. A second browser on the same machine delays them.
+SOLO = {'preview_motion_browser.py'}
+
 def shard(index, count):
     """Every test lands in exactly one shard; longest first, always into the lightest shard."""
-    weight = lambda name: SECONDS.get(name.removesuffix('_browser.py'), 30)
+    weight = lambda name: SECONDS.get(name.removesuffix('_browser.py'), 30) * (2 if name in SOLO else 1)
     groups = [[] for _ in range(count)]
     for name in sorted(TESTS, key=lambda n: (-weight(n), n)):
         min(groups, key=lambda g: sum(map(weight, g))).append(name)
@@ -66,17 +69,18 @@ if not os.environ.get('KING_RICO_TEST_URL'):
     os.environ['KING_RICO_TEST_URL'] = f'http://127.0.0.1:{server.server_port}'
     threading.Thread(target=server.serve_forever, daemon=True).start()
 failed = False
-with ThreadPoolExecutor(max_workers=2) as pool:
-    for future in as_completed([pool.submit(run, name) for name in selected]):
-        try:
-            name, result = future.result()
-            print(f'{name}: ' + ('PASS' if result.returncode == 0 else 'FAIL'), flush=True)
-            if result.returncode:
+for workers, group in ((1, [n for n in selected if n in SOLO]), (2, [n for n in selected if n not in SOLO])):
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for future in as_completed([pool.submit(run, name) for name in group]):
+            try:
+                name, result = future.result()
+                print(f'{name}: ' + ('PASS' if result.returncode == 0 else 'FAIL'), flush=True)
+                if result.returncode:
+                    failed = True
+                    print(result.stdout + result.stderr, flush=True)
+            except Exception as error:
                 failed = True
-                print(result.stdout + result.stderr, flush=True)
-        except Exception as error:
-            failed = True
-            print(str(error), flush=True)
+                print(str(error), flush=True)
 if server:
     server.shutdown()
 sys.exit(1 if failed else 0)
