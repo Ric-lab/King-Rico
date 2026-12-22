@@ -396,3 +396,6 @@ Herói neutro, simpático, sem sorriso de prêmio no repouso; poses desenhadas e
 `assets/king-rico/violet-v3/`. Reações seguem revelação real do resultado, sem
 antecipar vilões. Registro externo mantém escala 1,50; camada interna anima sem
 sobrescrever a composição. Main não alterada por esta integração.
+
+### Circus Web com cascatas · prévia
+O símbolo de munição é uma bola de circo com coroa marfim no botão azul, corpo vermelho e borda amarela em zigue-zague. A arte original foi gerada com referência do dono e exportada a 320 px em WebP. O visor violeta e dourado separa etapa, fator e valor. A chave marfim de giro garantido mostra o preço completo e indica ativação em verde com marca de seleção.

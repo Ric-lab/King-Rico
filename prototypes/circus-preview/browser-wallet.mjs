@@ -57,7 +57,7 @@ function openPicker(){document.getElementById('kr-preview-picker')?.remove();con
  const ok=document.createElement('button');ok.type='button';ok.textContent='FECHAR';ok.style.cssText='align-self:center;padding:10px 40px;border:0;border-radius:999px;font-weight:800;font-size:18px;font-family:inherit;color:#4a1a00;background:linear-gradient(180deg,#ffe27a,#f0a018);box-shadow:0 4px 0 #8a4a05;cursor:pointer';ok.onclick=()=>o.remove();card.append(ok);
  o.onclick=e=>{if(e.target===o)o.remove();};o.append(card);document.body.append(o);}
 if(cascades)for(const item of PICKS){
- if(item[0].startsWith('wheel')){item[1]=item[0]==='wheel'?'Completar 5 balas':'Trinca de balas';item[2]='';}
+ if(item[0].startsWith('wheel')){item[1]=item[0]==='wheel'?'Completar 5 balas':'Trinca de balas';item[2]='/assets/symbols/royal-shot.webp|contain|50% 50%';}
 }
 globalThis.KingRicoPreviewPicker=openPicker;
 // Prévia: ?saldo=999999999.99 ou ?saldo=999.999.999,99 define o saldo local uma vez por carregamento.

@@ -10,6 +10,10 @@ Limite: a chance depende do saldo do jogador. Só com moedas de teste. Nunca lig
 
 A pedido do Ricardo, o Park saiu de /Preview/ e ficou só a slot. Cópia completa em `arquivo/parque-web-v40` (`f21894e`). Como devolver em docs/PARQUE.md. Oficial e Unity não mudaram.
 
+## Prévia Web · bola de circo e leitura das cascatas · Codex
+
+Substituída a esfera escura por arte original inspirada na imagem enviada. Novo visor e chave Garantido em royal-ui.mjs. Ritmo e asset documentados em docs/skills/rolos-slot.md. Sem mudanças no cálculo. Conferidos no Chromium a 390×844 os rolos, o painel e a trinca de munição.
+
 ## Web · prévia experimental de cascatas · 21/12/2026 · Codex
 
 [Prévia padrão com 8 linhas](https://ric-lab.github.io/King-Rico/Preview/) · [quinto cartucho no próximo giro](https://ric-lab.github.io/King-Rico/Preview/?cascata=1&demo=wheel). O lançador portrait.html ativa cascatas automaticamente em /Preview/. Para comparar, use ?cascata=0. Carteira local kingRico.cascata.v1, isolada da prévia anterior. Regras em docs/skills/rolos-slot.md. Protótipo em prototypes/circus-preview/{cascade,royal-ui,royal-art}.mjs. O seletor de testes continua usando os IDs wheel e wheel-one. A barra de raios continua separada.
