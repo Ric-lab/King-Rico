@@ -66,7 +66,10 @@ mantêm as requisições HEAD após publicar. O resumo Actions identifica o cami
 o motivo e todos os arquivos. Produção continua com suas verificações intactas.
 
 Para aproveitar o rápido, faça tamanho, posição e outros ajustes visuais em CSS
-sempre que possível. Atributos/estilos alterados dentro de JS continuam no
+sempre que possível. O estilo da slot da prévia (moldura, teclas, contadores,
+visor, roleta, sombras) fica em `prototypes/circus-preview/royal.css`: ajuste visual
+vai nele, em commit sem `.mjs` nem teste junto. A montagem falha se o CSS tiver erro de
+sintaxe, mas nada confere a aparência: ver um print antes de enviar. Atributos/estilos alterados dentro de JS continuam no
 completo: não tentar adivinhar se código é “só visual”. Meta de duração do rápido:
 menos de3 minutos; filas e indisponibilidade do GitHub podem excedê-la.
 

@@ -3,7 +3,7 @@ import {readFile,writeFile,mkdir,readdir,cp} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
-import {build} from 'esbuild';
+import {build,transform} from 'esbuild';
 import {relocatePreview} from './preview-base.mjs';
 const root=path.resolve(import.meta.dirname,'..');process.chdir(root);
 execFileSync(process.execPath,['scripts/build.mjs','--emulator','--preview'],{stdio:'inherit'});
@@ -20,7 +20,10 @@ const prefix='window.KingRicoPreviewVersion='+JSON.stringify(version)+';\n'+awai
 let body=native.slice(native.indexOf('function toast('));
 body=body.replace('function boot(){',`call({action:'state'}).then(r=>readyResolve(r.player)).catch(e=>{Cloud.error(e);readyResolve(null);});\nfunction boot(){const badge=document.createElement('span');badge.textContent='PRÉVIA · MOEDAS DE TESTE';badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999';document.body.append(badge);`);
 await writeFile('work/preview-entry.mjs',`import '../prototypes/circus-preview/browser-wallet.mjs';\n${imports.join('\n')}\n${prefix}\nObject.defineProperty(Cloud,'park',{get:()=>state});\nconst game=document.querySelector('meta[name="king-rico-game"]')?.content;Cloud.parkMode=['clown','penalty','flying','fingo','bounce'].includes(game);\n${body}`);
-await build({entryPoints:['work/preview-entry.mjs'],outfile:'dist/cloud/client.js',bundle:true,format:'iife',minify:true,alias:{'node:crypto':path.join(root,'prototypes/circus-preview/crypto-browser.mjs')}});
+// CSS-only pushes skip the browser suite, so a syntax slip must stop the build here.
+const royalCss=await transform(await readFile('prototypes/circus-preview/royal.css','utf8'),{loader:'css',sourcefile:'royal.css'});
+if(royalCss.warnings.length)throw Error('royal.css: '+royalCss.warnings.map(w=>`linha ${w.location?.line}: ${w.text}`).join(' · '));
+await build({entryPoints:['work/preview-entry.mjs'],outfile:'dist/cloud/client.js',bundle:true,format:'iife',minify:true,loader:{'.css':'text'},alias:{'node:crypto':path.join(root,'prototypes/circus-preview/crypto-browser.mjs')}});
 await writeFile('dist/cloud/firebase-config.js','window.KING_RICO_FIREBASE={enabled:false};\n');
 // Share fullscreen behavior; preview still never installs/registers a worker.
 const appShell='window.KING_RICO_PREVIEW_APP=true;\n'+await readFile('ui/app-shell.js','utf8');

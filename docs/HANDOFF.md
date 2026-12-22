@@ -1,6 +1,6 @@
 ## Publicação da prévia mais rápida · 22/12/2026 · Claude
 
-O Ricardo reclamou dos 12 minutos. Dez eram os testes de navegador em fila numa máquina só. Agora rodam em 4 máquinas paralelas, sem retirar nenhum; regras em docs/skills/publicar.md. Um push novo na `preview` continua cancelando a publicação em andamento.
+O Ricardo reclamou dos 12 minutos. Dez eram os testes de navegador em fila numa máquina só. Agora rodam em 4 máquinas paralelas, sem retirar nenhum; regras em docs/skills/publicar.md. O estilo da slot saiu de royal-ui.mjs e royal-wheel.mjs para royal.css, sem mudar regra nem aparência: ajuste só visual nesse arquivo publica pelo caminho rápido. Um push novo na `preview` continua cancelando a publicação em andamento.
 
 ## Web preview · acabamento da slot após V-50
 
