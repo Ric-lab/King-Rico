@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-diretor",
+      "title": "Circus • diretor escolhe o próximo giro (sem RTP)",
+      "status": "preview",
+      "category": "Economia & Regras",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 22/12. Máximo de 5 giros seguidos sem prêmio, vilão a cada 18 a 30 giros, saldo em onda. Jogar uns 50 giros e dizer se está generoso demais ou de menos. Só moedas de teste."
+    },
+    {
       "id": "slot-cascatas",
       "title": "Circus • testar cascatas 3×3, garantido e quebra-cofre",
       "status": "preview",

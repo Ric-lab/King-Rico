@@ -1,3 +1,11 @@
+## Web · diretor no lugar do RTP · 22/12/2026 · Claude
+
+Pedido do Ricardo: "O algoritmo escolhe o que vai acontecer na próxima rodada". Só na prévia. `prototypes/circus-preview/director.mjs` escolhe a cena do giro (nada, pequeno, médio, grande, festa, super, bala, escudo, Tony, Tucker, Ray) pela história do jogador e sorteia rodadas pelas regras da slot até achar uma que sirva. Regras e ajustes em docs/skills/rolos-slot.md. Para comparar com o sorteio anterior: `?diretor=0`.
+
+Simulado em Node, com jogadores separados (200 giros, saldo 5.000, aposta 10): saldo final entre 5.114 e 5.597 em 80% dos jogadores, no máximo 5 giros seguidos sem prêmio (antes 23), quase nenhum prêmio menor que a aposta (antes 28%). Com aposta 1.000 o saldo de 5.000 acaba quase sempre, de propósito. Garantido devolve em média o que custa. Falta o Ricardo sentir o ritmo no aparelho.
+
+Limite: a chance depende do saldo do jogador. Só com moedas de teste. Nunca ligar a dinheiro real nem levar ao oficial ou ao Unity sem decisão do dono.
+
 ## Web · Park guardado fora da prévia · 22/12/2026 · Claude
 
 A pedido do Ricardo, o Park saiu de /Preview/ e ficou só a slot. Cópia completa em `arquivo/parque-web-v40` (`f21894e`). Como devolver em docs/PARQUE.md. Oficial e Unity não mudaram.

@@ -1,4 +1,5 @@
 import {drawRound} from './cascade.mjs';
+import {directRound,recordBonus} from './director.mjs';
 import {runForge,IRON_PRICE} from './forge.mjs';
 import {RIDE,rideIncome} from './ride.mjs';
 import {randomUUID} from 'node:crypto';
@@ -95,7 +96,7 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    if(data.previewTony)park.economyV6={...controllerV6.freshEconomy(),paidUnits:cost*100};
    if(data.previewGoodLuck){park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;Object.defineProperty(park,'_barSpins',{value:25,writable:true,configurable:true});}
    if(data.previewWheel&&!park.wheel){if((data.slotVersion||8)>=6){p.peaches=4;p.peachBank={count:4,units:cost*4};}else{park.spins=9;park.cycleWagerUnits=(park.cycleWagerUnits||0)+cost*9;}}
-   const outcome=data.previewRay?rayDemo(p,park,data.bet,data.slotVersion||8):data.previewTucker?tuckerDemo(p,park,data.bet,data.slotVersion||8):data.cascade?drawRound(p,park,data,rng,guaranteed,cost):parkRules.spin(p,park,data.bet,data.requestId,rng,data.slotVersion||8);
+   const outcome=data.previewRay?rayDemo(p,park,data.bet,data.slotVersion||8):data.previewTucker?tuckerDemo(p,park,data.bet,data.slotVersion||8):data.cascade?(data.director&&!data.previewForced?directRound:drawRound)(p,park,data,rng,guaranteed,cost):parkRules.spin(p,park,data.bet,data.requestId,rng,data.slotVersion||8);
    if(data.previewForced){if(savedEconomy)park.economyV6=savedEconomy;else delete park.economyV6;}
    p.balanceUnits=before-cost+outcome.winUnits-(outcome.tony?.stolenUnits||0);p.peaches=outcome.peaches;p.peachBank=outcome.peachBank;
    p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);p.revision++;
@@ -108,7 +109,7 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    result={shots:w.shots};
    if(w.shots===5){
     const extra=parkRules.bonus(park,w.id,rng);
-    p.balanceUnits+=extra;p.revision++;
+    p.balanceUnits+=extra;p.revision++;recordBonus(park,extra);
     result.prizeUnits=extra;
    }
   }else if(data.action==='wheel'){

@@ -93,3 +93,17 @@ Para comparar o Web com o porte, abra /Preview/?demo=tony e /Preview/?demo=bigwi
 Padrão em /Preview/ no computador e celular. Use /Preview/?cascata=0 para comparar com a versão anterior. Mantém as OITO linhas do Circus. Horizontais ×2, verticais ×1 e diagonais ×3. Cada linha paga separadamente e a união das casas desaparece uma vez. Uma casa repetida vale ×2, ×4, ×8 (teto). Usar a maior marca da linha. Marcas duram um giro. No fim aplicar uma vez o fator inferior ×1/2/5/10. Só entram símbolos de dinheiro na reposição. Oito linhas e IDs vêm do engine. Não inferir prêmios pelo DOM.
 
 Garantido custa cinco apostas de teste e garante combinação monetária, sem garantir lucro. Ataques, abertura Good Luck e defesa têm apresentação própria. Demonstrações forçadas ignoram o garantido. Uma trinca de balas soma uma munição. A quinta abre o cofre. O campo interno wheel guarda os disparos. Cada um dos quatro primeiros revela parte do prêmio, creditado inteiro no quinto. Não reabrir a roleta nessa variante. Usar node --test tests/cascade.test.mjs. Sem alteração no Firestore, no perfil oficial ou no Unity.
+
+## Diretor da prévia · 22/12/2026
+
+Decisão do dono: na prévia não há meta de RTP. O diretor (`prototypes/circus-preview/director.mjs`) escolhe a cena e depois procura uma rodada verdadeira que a cumpra. Nunca trocar grade, prêmio ou saldo por fora das regras. O número da tela é sempre o creditado.
+
+- Onda: o saldo sobe até o topo (35% do ponto de partida ou 40 apostas, o menor), desce até perto do começo e recomeça.
+- Seca máxima de 3 giros na subida, 5 na descida e 6 sem rede. Se o saldo cair na subida, ajuda.
+- Vilão a cada 18 a 30 giros, nunca colado em outro. Na subida o Tony só vem se houver escudo.
+- Bala, escudo e festa têm intervalo próprio (`EVERY`). Os prêmios de cada cena estão em `PRIZE` e os pesos em `MOOD`.
+- Aposta maior que 1/12 do ponto de partida joga sem rede (`livre`). Sem isso, apostar alto virava ganho certo.
+- Garantido não muda a seca e não chama vilão. O seletor 🎯 não passa pelo diretor.
+- Memória em `park.director`. Recarga e saldo editado mudam o ponto de partida.
+
+Testar com `node --test tests/director.test.mjs`. Ao mexer nos números, simular jogadores separados (saldo final, seca, vilões, quem zera), não uma média de milhões de giros. Somente moedas de teste.

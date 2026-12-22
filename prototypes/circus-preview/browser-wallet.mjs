@@ -68,7 +68,7 @@ function parseBalance(raw){
 }
 let saldoUnits=parseBalance(new URLSearchParams(location.search).get('saldo')||'');
 async function execute(data){
- if(cascades&&data.action==='spin'&&data.game==='circus')data.cascade=true;
+ if(cascades&&data.action==='spin'&&data.game==='circus'){data.cascade=true;data.director=new URLSearchParams(location.search).get('diretor')!=='0';}
  let saved;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
  if(saldoUnits!=null){saved=saved||{};const rec=(saved.records||[]).find(r=>r[0]==='players/preview');if(rec)rec[1].balanceUnits=saldoUnits;else saved.initialBalanceUnits=saldoUnits;saldoUnits=null;}
  if(demoMode==='tucker'&&data.action==='state')data.previewTuckerSetup=true;
