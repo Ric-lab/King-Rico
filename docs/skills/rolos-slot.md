@@ -108,7 +108,7 @@ Decisão do dono: na prévia não há meta de RTP. O diretor (`prototypes/circus
 
 Testar com `node --test tests/director.test.mjs`. Ao mexer nos números, simular jogadores separados (saldo final, seca, vilões, quem zera), não uma média de milhões de giros. Somente moedas de teste.
 
-Na prévia com cascata, a bala 11 é uma bola de circo vermelha e amarela com coroa em campo azul. Usar assets/symbols/royal-shot.webp na grade, fita, contador, seletor e canhão. O visor fica entre os rolos e a tecla principal. O valor à direita é parcial até TOTAL. A chave Garantido fica entre os contadores, com custo total em moedas. Em royal-ui.mjs o destaque normal dura 1350 ms (1700 ms com mais de uma linha monetária), quebra 345 ms, queda 520 ms e pausa 320 ms. Preservar a leitura das trincas mesmo com movimento reduzido.
+Na prévia com cascata, a bala 11 é uma bola de circo vermelha e amarela com coroa em campo azul. Usar assets/symbols/royal-shot.webp na grade, fita, contador, seletor e canhão. O visor fica entre os rolos e a tecla principal. O valor à direita é parcial até TOTAL. A chave Garantido fica entre os contadores, com custo total em moedas. Em royal-ui.mjs o destaque sem turbo dura cerca de 1215 ms (1485 ms com mais de uma linha), quebra 345 ms, queda 520 ms e pausa 320 ms. Preservar a leitura das trincas mesmo com movimento reduzido.
 
 ## Fileiras inclinadas no giro · 22/12/2026
 
@@ -136,7 +136,7 @@ Na prévia de cascata, chargeLuck em cascade.mjs conta as linhas da rodada aceit
 
 ## Trinca, moeda e salvamento da prévia · 22/12/2026
 
-- Trinca: nunca pintar a casa de dourado. Os três símbolos saltam em sequência com contorno de luz, raios giram atrás e um fio de luz liga a linha. São três notas subindo, uma por símbolo. Tudo em `celebrate` (`royal-ui.mjs`), entre o papel e os símbolos.
+- Trinca (`royal-trio.mjs`, estudo em `docs/ESTUDO-VFX-TRINCA.md`): as três peças acendem no mesmo instante, com clarão, anel que abre, contorno de fogo e um pulso correndo na linha. O contraste vem do medalhão roxo atrás de cada peça premiada; as outras casas nunca escurecem. A ignição corre em tempo real, sem o fator do turbo. Som em `trio()` de `royal-coins.mjs`: sinos e pancada grave 120 ms depois. Destaque de 900 ms no turbo (1100 ms com mais de uma linha). Não voltar aos raios girando nem ao salto em sequência: o dono não gostou.
 - Prêmio, em um só instante: o multiplicador bate no visor e, junto, aparecem o total, uma única batida de todas as luzes com clarão atrás da máquina, o impacto grave e as moedas saindo do visor. Pedido do dono: rápido e sobreposto, sem espera entre um efeito e outro. Tudo parte de `strike` em `royal-ui.mjs`. Medido: moeda 16 a 29 ms depois da luz, última moeda em 0,8 s, giro livre em 0,95 s. O Good Luck mantém as piscadas antigas.
 - Moeda: arte 3D em `art-source/king-rico-coin`, voo e som em `royal-coins.mjs`. O som é metal sintetizado em escala pentatônica subindo, no máximo uma batida a cada 42 ms, com acorde e impacto na última. Não voltar com o contador antigo por cima.
 - Salvamento: a carteira local guarda só os 40 recibos mais recentes (`KEEP` em `model.mjs`). Guardar todos custava 0,8 KB por giro e travava o jogo ao encher o celular. Qualquer lista nova no salvamento precisa de limite.

@@ -1,8 +1,10 @@
+## Web preview · trinca refeita com base no Fortune Dragon · 22/12/2026 · Claude
+
+O Ricardo não gostou dos raios e do fio de luz e liberou os vídeos. Estudo quadro a quadro em docs/ESTUDO-VFX-TRINCA.md. A trinca agora acende de uma vez: clarão, anel, medalhão roxo com aro de ouro, contorno de fogo e pulso na linha, com sinos e pancada grave. As outras casas continuam sem escurecer. No Chromium sem placa de vídeo mede 55 quadros por segundo, contra 43 da versão anterior. Falta ele aprovar o visual e o som no celular.
+
 ## Web preview · prêmio no mesmo instante e moeda do Blender · 22/12/2026 · Claude
 
 Pedido do Ricardo: multiplicou, bate a última luz e a moeda já sobe, mais rápida e com os efeitos sobrepostos. Entre o multiplicador bater no visor e a moeda subir havia cerca de 2 segundos; agora é imediato. Moeda nova modelada no Blender, som de metal novo. Regras em docs/skills/rolos-slot.md. No Chromium sem placa de vídeo o voo mede 34 quadros por segundo, contra 39 antes. Falta ele ouvir e sentir no aparelho.
-
-O Ricardo não gostou do brilho novo da trinca (raios e fio de luz). Refazer só depois de analisar os vídeos Fortune Dragon e Fortune Tiger da pasta Slots do Drive. O conector do Drive do Claude só baixa até 10 MB.
 
 ## Web preview · erro de espaço, moeda e brilho da trinca · 22/12/2026 · Claude
 

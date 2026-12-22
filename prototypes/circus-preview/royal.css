@@ -56,23 +56,27 @@
  /* Owner request: the reels never go dark, neither at rest nor around a winning trio. */
  .park-circus-stage:has(.kr-wheel) .park-grid-shade{visibility:hidden}
  .park-circus-stage:has(.kr-wheel) .park-reel-cell[data-dimmed=true]>[data-sym]{filter:none}
- @media(prefers-reduced-motion:reduce){.kr-knob{transition:none}.kr-burst{animation:none!important}}
- /* Trinca: contorno de luz no símbolo; raios e fio ficam atrás dele, sem fundo chapado. */
+ @media(prefers-reduced-motion:reduce){.kr-knob{transition:none}}
  .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell.kr-hot:not([data-physical-moving=true]){filter:none}
- .park-circus-stage:has(.kr-wheel) .park-reel-cell.kr-hot>[data-sym]{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px #ff9200)}
  .kr-strike{position:absolute;left:-55%;right:-55%;top:-6%;height:98%;pointer-events:none;opacity:0;will-change:transform,opacity;
   background:radial-gradient(closest-side,#fff6c9 0,#ffd566 46%,#ff9a2a99 68%,transparent)}
  /* O contorno da máquina e o visor acendem junto com as lâmpadas. */
  .kr-factor.kr-struck output{animation:krStruck .45s ease-out}
  @keyframes krStruck{14%{filter:brightness(1.9)}}
+ /* Trinca: medalhão roxo atrás da peça, luz dentro dele. Ver royal-trio.mjs. */
  .kr-trio{position:absolute;inset:0;z-index:1;pointer-events:none}
- .kr-trio>i{position:absolute;display:block}
- .kr-burst{width:176px;height:176px;margin:-88px;border-radius:50%;animation:krBurst 7s linear infinite;
-  background:radial-gradient(circle,#fff 12%,#ffe88a 34%,#ffc93c00 62%),repeating-conic-gradient(#ffb62100 0 9deg,#ffae12 15deg,#ffb62100 21deg 30deg);
-  -webkit-mask:radial-gradient(circle,#000 34%,transparent 69%);mask:radial-gradient(circle,#000 34%,transparent 69%)}
- @keyframes krBurst{to{rotate:1turn}}
- .kr-beam{height:16px;margin-top:-8px;transform-origin:0 50%;border-radius:8px;
-  background:linear-gradient(#ffb00000,#ffa800 34%,#fffbe0 46% 54%,#ffa800 66%,#ffb00000)}
+ .kr-trio>*{position:absolute;display:block}
+ .kr-orb,.kr-ring,.kr-flash{width:124px;height:124px;margin:-62px;border-radius:50%}
+ .kr-orb{box-shadow:0 0 14px 2px #ff9a1fb0,0 3px 6px #5a1a0070;background:
+  radial-gradient(circle at 21% 30%,#fff3b8 0 1.5px,#fff0 2.5px),radial-gradient(circle at 80% 26%,#ffd98a 0 2px,#fff0 3px),radial-gradient(circle at 14% 62%,#ffd98a 0 1.5px,#fff0 2.5px),
+  radial-gradient(circle at 86% 60%,#fff3b8 0 1.5px,#fff0 2.5px),radial-gradient(circle at 34% 90%,#ffd98a 0 1.5px,#fff0 2.5px),radial-gradient(circle at 67% 91%,#fff3b8 0 1.5px,#fff0 2.5px),
+  radial-gradient(closest-side,#c23aa6 0,#7f1f9c 50%,#3d0c74 85%,#23054a 88%,#7a2f0000 90%),
+  conic-gradient(from 300deg,#fff8d6,#ffc62e 12%,#d97a0b 30%,#ffd24a 46%,#c9640a 62%,#ffbe28 80%,#fff8d6)}
+ .kr-flash{opacity:0;width:136px;height:136px;margin:-68px;background:radial-gradient(closest-side,#fffde8 0 46%,#fff09a 62%,#ffc21a 82%,#ff8a00 92%,#ff8a0000)}
+ .kr-ring{opacity:0;background:radial-gradient(closest-side,#ff7a0000 76%,#ff9a1fcc 86%,#fff2a8 92%,#ff6a00 96%,#ff6a0000)}
+ .kr-beam{height:18px;margin-top:-9px;overflow:hidden;border-radius:9px;
+  background:linear-gradient(#ff2f8a00,#ff2f8a 26%,#ffb31c 38%,#fff3b0 50%,#ffb31c 62%,#ff2f8a 74%,#ff2f8a00)}
+ .kr-beam b{position:absolute;inset:2px auto 2px 0;width:78px;border-radius:9px;background:linear-gradient(90deg,#fff0,#fff 65%,#fff0);transform:translateX(-90px)}
  .kr-paid .park-spin-label{visibility:hidden}
  .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae}
  .kr-sure:disabled{filter:saturate(.74);opacity:.88}

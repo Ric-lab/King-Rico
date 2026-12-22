@@ -26,11 +26,11 @@ export function installCoins(fc,from,reduced){
   if(!buffers.has(key)){const data=make(ac.sampleRate),b=ac.createBuffer(1,data.length,ac.sampleRate);b.copyToChannel(data,0);buffers.set(key,b);}
   return buffers.get(key);
  }
- function play(key,make,volume,delay=0){
+ function play(key,make,volume,delay=0,rate=1){
   try{
    const ac=fc.ac(),out=fc.out();if(!ac||!fc.gate())return;
    const source=ac.createBufferSource(),gain=ac.createGain();
-   source.buffer=buffer(ac,key,make);gain.gain.value=volume;
+   source.buffer=buffer(ac,key,make);gain.gain.value=volume;source.playbackRate.value=rate;
    source.connect(gain);gain.connect(out);source.start(ac.currentTime+delay);
   }catch{}
  }
@@ -44,6 +44,11 @@ export function installCoins(fc,from,reduced){
  };
  // Impacto curto e grave, com corpo no alto-falante do celular (queda de 330 para 150 Hz).
  const thump=r=>{const n=Math.floor(r*.2),o=new Float32Array(n);let a=0;for(let i=0;i<n;i++){const t=i/r;a+=2*Math.PI*(150+180*Math.exp(-t*38))/r;o[i]=(Math.sin(a)+.3*Math.sin(2*a))*Math.exp(-t*21)*Math.min(1,i/40)*Math.min(1,(n-i)/400);}return o;};
+
+ // Trinca: corrida de sinos agudos e, logo depois, a pancada grave que dá o peso.
+ const BELLS=[784,1047,1319,1568],STEPS=[1,9/8,5/4,3/2,5/3,2];
+ const bell=i=>r=>ping(r,BELLS[i],{seconds:.7,ring:2.6});
+ const boom=r=>{const n=Math.floor(r*.42),o=new Float32Array(n);let a=0;for(let i=0;i<n;i++){const t=i/r;a+=2*Math.PI*(74+170*Math.exp(-t*26))/r;o[i]=(Math.sin(a)+.45*Math.sin(2*a)+.22*Math.sin(3*a))*.7*Math.exp(-t*9)*Math.min(1,i/60)*Math.min(1,(n-i)/900);}return o;};
 
  fc._coinFrom=from;
  fc._coinPace={
@@ -85,11 +90,16 @@ export function installCoins(fc,from,reduced){
  // O jogo pode ter preparado a moeda antiga antes desta tela.
  if(fc._cf){fc.fxRef.current?.querySelector('canvas[data-coin-flight]')?.remove();fc._cf=null;}
  // Prepara um som por vez durante os giros, para o primeiro prêmio não engasgar.
- const parts=[['w',whoosh],['t',thump],...NOTES.map((hz,i)=>['p'+i,r=>ping(r,hz)]),...[0,2,4].map(i=>['c'+i,r=>ping(r,NOTES[i],{seconds:.95,ring:3.4})])];
+ const parts=[['g',boom],...BELLS.map((hz,i)=>['b'+i,bell(i)]),['w',whoosh],['t',thump],...NOTES.map((hz,i)=>['p'+i,r=>ping(r,hz)]),...[0,2,4].map(i=>['c'+i,r=>ping(r,NOTES[i],{seconds:.95,ring:3.4})])];
  let warming=false;
  function warm(){
   warming=false;const ac=parts.length&&fc.gate()&&fc.ac();if(!ac)return;
   buffer(ac,...parts.shift());warming=true;setTimeout(warm,60);
  }
- return {warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
+ function trio(depth){
+  const rate=STEPS[Math.min(STEPS.length,depth)-1];
+  BELLS.forEach((hz,i)=>play('b'+i,bell(i),.07+.012*i,i*.034,rate));
+  play('g',boom,.24,.12);setTimeout(()=>fc.hap?.('tap'),120);
+ }
+ return {trio,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
 }

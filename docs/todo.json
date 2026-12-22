@@ -16,12 +16,12 @@
     {
       "id": "slot-trinca-vfx",
       "title": "Circus • refazer o efeito da trinca com base no Fortune Dragon",
-      "status": "todo",
+      "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
-      "demoUrl": "",
-      "notes": "O dono não gostou dos raios e do fio de luz. Analisar antes os vídeos da pasta Slots do Drive."
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Vídeos analisados quadro a quadro (docs/ESTUDO-VFX-TRINCA.md). Clarão, anel, medalhão roxo, contorno de fogo e pulso na linha. As outras casas não escurecem. Conferir no celular o visual e o som."
     },
     {
       "id": "i-golpe-esmeralda",
