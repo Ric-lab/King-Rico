@@ -13,6 +13,11 @@
   return windows;
  }
  function motionBlur(velocity){return Math.min(9,Math.max(0,(Math.abs(velocity)-.25)*2.55));}
+ // Project the moving strip around its middle. Pitch and landing indices stay fixed.
+ function bowAmount(velocity){
+  const v=Math.min(1,Math.abs(velocity)/4);
+  return v*v*(3-2*v);
+ }
  function neighbor(symbol,direction){if(symbol<0)return -1;const i=Math.max(0,ORDER.indexOf(symbol));return ORDER[(i+direction+ORDER.length)%ORDER.length];}
  function plan({column,from,target,stop,seed=0,ticket=false,wasTicket=false}){
   const anchor=-Math.round(stop/PITCH),items=[];
@@ -47,7 +52,10 @@
   const filterId='park-reel-motion-'+(++filterSerial);filter.id=filterId;
   filter.setAttribute('x','-10%');filter.setAttribute('y','-15%');filter.setAttribute('width','120%');filter.setAttribute('height','130%');filter.setAttribute('color-interpolation-filters','sRGB');
   blur.setAttribute('stdDeviation','0 0');filter.append(blur);svg.append(filter);svg.setAttribute('aria-hidden','true');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute';host.append(svg);container.append(host);
-  let lastBlur=-1;
+  const bowed=!!container.closest('.park-circus-stage')?.querySelector('.kr-wheel')&&!root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(bowed)host.classList.add('kr-bowed');
+  const tiles=[];
+  let lastBlur=-1,lastBow=0;
   const windows=cells.map(i=>container.querySelector('[data-sym="'+i+'"]')?.parentElement).filter(Boolean);
   let items,disposed=false;
   return {
@@ -64,6 +72,7 @@
      else if(item.symbol===12)art.classList.add('is-tony');
      else if(item.ticket)art.classList.add('is-ticket');
      else art.style.backgroundPositionX=(item.symbol/11*100)+'%';
+     if(bowed)tiles.push(tile);
      tile.append(art);(item.symbol===FOCUS[0] ? detail : item.symbol===FOCUS[1] ? tiger : film).append(tile);
     }
     windows.forEach(n=>n.dataset.physicalMoving='true');
@@ -71,6 +80,23 @@
    draw(position,velocity=0){
     if(disposed||!items)return;
     host.dataset.phase=position.toFixed(3);tiger.style.transform=detail.style.transform=film.style.transform='translate3d(0,'+(position+64).toFixed(3)+'px,0)';
+    if(bowed){
+     const bow=bowAmount(velocity);
+     if(bow!==lastBow)host.style.setProperty('--bow',bow.toFixed(3));
+     if(bow||lastBow){
+      const first=items[0].index;
+      const middle=1-position/PITCH-first;
+      for(let i=Math.max(0,Math.floor(middle)-2);i<=Math.min(tiles.length-1,Math.ceil(middle)+2);i++){
+       const y=Math.max(-1,Math.min(1,(i-middle)/2));
+       // The outer ends tip away, while the crown moves toward the viewer.
+       const lift=bow*(1-y*y);
+       const z=lift*64,angle=bow*y*48;
+       tiles[i].style.setProperty('--lift',lift.toFixed(2));
+       tiles[i].style.setProperty('transform',bow?'perspective(530px) translateZ('+z.toFixed(2)+'px) rotateX('+(-angle).toFixed(2)+'deg)':'none','important');
+      }
+     }
+     lastBow=bow;
+    }
     const amount=Math.round(motionBlur(velocity)*2)/2;
     if(amount!==lastBlur){lastBlur=amount;
      // Keep blue facets legible. The face reads easily even with more motion blur.
@@ -82,5 +108,5 @@
    dispose(){if(disposed)return;disposed=true;host.remove();windows.forEach(n=>delete n.dataset.physicalMoving);}
   };
  }
- root.KingRicoReelTape={PITCH,HEIGHT,FOCUS,movingWindows,motionBlur,neighbor,plan,create};
+ root.KingRicoReelTape={PITCH,HEIGHT,FOCUS,movingWindows,motionBlur,bowAmount,neighbor,plan,create};
 })(typeof window!=='undefined'?window:globalThis);

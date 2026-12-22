@@ -1,3 +1,9 @@
+## Web local · acabamento da slot após V-50
+
+Ainda sem publicar. Laterais finas, teclas mais baixas, saldo e menu +5 px. Contadores espelhados com ícones maiores. Em reel-tape.js, a cena com .kr-wheel projeta as células conforme a velocidade, com profundidade máxima de 64 px no centro e zero em repouso. Respeita movimento reduzido. Sem alteração de resultados ou tempos.
+Para o Claude — o relevo dos símbolos ainda é experimental. Ricardo quer cada item projetado para fora da tela, com volume próprio e sombra sobre a fita, independente da curvatura do rolo. A última tentativa ainda vincula a inclinação à fita. Revisar esse ponto antes de publicar.
+
+
 ## Web preview · Sure Win na base do Spin, fases e altura do Rico · Codex
 
 Sure Win na rampa dourada com seletor curvo, toque e arraste. A barra de Good Luck fica oculta, mantendo a contagem. O Rico mantém a altura durante a vitória. A prévia usa o saldo confirmado em moedas de teste para liberar níveis, sem débito ou regressão. Meta provisória de 6.000 para o Egito, +1.000 por nível em model.mjs. Fases ímpares usam Circo Real e pares usam Egito. O mostrador único integra saldo, meta, barra e nível. O seletor permite experimentar fundos sem alterar o nível. Good Luck continua a cada 50 trincas e não avança fases por si só. O diretor do Claude segue independente.

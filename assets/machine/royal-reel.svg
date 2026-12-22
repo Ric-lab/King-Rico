@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 428" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="metal" x2=".84" y2="1">
+   <stop stop-color="#ffda63"/><stop offset=".09" stop-color="#fffbd3"/><stop offset=".21" stop-color="#ffaf17"/><stop offset=".34" stop-color="#cb6608"/><stop offset=".47" stop-color="#ffe780"/><stop offset=".52" stop-color="#fffac9"/><stop offset=".64" stop-color="#eda21e"/><stop offset=".77" stop-color="#bf5506"/><stop offset=".91" stop-color="#ffe46a"/><stop offset="1" stop-color="#ffb727"/>
+  </linearGradient>
+  <linearGradient id="bevel" x2="0" y2="1">
+   <stop stop-color="#fffbd5"/><stop offset=".035" stop-color="#ffa724"/><stop offset=".37" stop-color="#8e3807"/><stop offset=".67" stop-color="#df8120"/><stop offset="1" stop-color="#76320a"/>
+  </linearGradient>
+ </defs>
+ <g fill="none">
+  <path d="M12 14V414M388 14V414" stroke="#773007" stroke-width="5"/>
+  <path d="M12 14V414M388 14V414" stroke="url(#metal)" stroke-width="3"/>
+ </g>
+ <g id="rail">
+  <rect x="9.5" y="1" width="381" height="17" rx="7" fill="url(#bevel)" stroke="#773007" stroke-width="1.5"/>
+  <rect x="11" y="3" width="378" height="11" rx="5" fill="url(#metal)"/>
+  <path d="M17 4H383" stroke="#fff9bd" stroke-opacity=".8" stroke-width="1.6"/>
+ </g>
+ <use href="#rail" transform="translate(0 428) scale(1 -1)"/>
+</svg>

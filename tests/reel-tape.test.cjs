@@ -83,3 +83,11 @@ test('blue landmarks are separated during decorative travel',()=>{
   for(let i=1;i<gems.length;i++)assert.ok([5,6].includes(gems[i].index-gems[i-1].index));
  }
 });
+
+test('reel projection grows with speed and returns to zero on landing',()=>{
+ const {bowAmount}=context.window.KingRicoReelTape;
+ assert.equal(bowAmount(0),0);
+ assert.ok(bowAmount(1)<bowAmount(2)&&bowAmount(2)<bowAmount(3));
+ assert.equal(bowAmount(-2),bowAmount(2));
+ assert.equal(bowAmount(9),1);
+});

@@ -47,7 +47,7 @@ export function installRoyal(fc,cloud){
  const css=document.createElement('style');
  css.textContent=`
  /* The original wallet remains the coin-flight target and animated balance. */
- .park-circus-scene .kr-hud-row:has(.kr-level){--kr-hud-drop:calc(5px / var(--kr-hud-px-scale,1))}
+ .park-circus-scene .kr-hud-row:has(.kr-level){--kr-hud-drop:calc(10px / var(--kr-hud-px-scale,1))}
  .park-circus-scene .kr-hud-row:has(.kr-level) .kr-menu-button{translate:0 calc(18px + var(--kr-hud-drop))}
  .park-circus-scene .kr-hud-row .kr-hud-balance:has(.kr-level){
   translate:0 calc(15px + var(--kr-hud-drop));scale:.90;height:39px!important;min-width:168px;max-width:260px;
@@ -69,6 +69,11 @@ export function installRoyal(fc,cloud){
  .park-circus-stage .park-reels [data-reel-symbol="11"],.park-pay-wheel{
  --reel-art:url("${ball}")!important;--pay-resource:url("${ball}")!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
  .park-circus-stage .park-reels [data-reel-symbol="11"]{scale:.91 .91!important}
+ /* Keep the silhouette shadow outside the sprite mask and inside the reel. */
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){
+  filter:drop-shadow(0 2px 1px #59173052) drop-shadow(0 5px 4px #4b182d47)}
+ .kr-bowed .park-tape-cell{
+  filter:drop-shadow(0 calc(4px + 6px * var(--lift,0)) 4px #47102d70)}
  .park-key-count-wheel img,.park-ticket-wallet-art{content:url("${ball}")}
  .kr-royal{position:absolute;z-index:62;text-align:center;font:900 22px/1 'Baloo 2',sans-serif;left:50%;transform:translateX(-50%);border-radius:28px;border:3px solid #ffdb68;box-shadow:inset 0 2px 1px #ffffff73,0 3px 0 #672740,0 4px 7px #37202b66;background:linear-gradient(#8537c4,#321669);text-shadow:0 2px #4c1449;color:#fff6ad}
  .kr-factor{top:calc(629px - var(--park-game-lift));width:362px;height:39px;display:grid;grid-template-columns:1fr;align-items:center;pointer-events:none;white-space:nowrap;
@@ -123,7 +128,7 @@ export function installRoyal(fc,cloud){
 .park-circus-stage:has(.kr-wheel) .park-mascot{translate:0 calc(90px + var(--kr-machine-offset))}
 .park-circus-stage .kr-factor{top:calc(661px + var(--kr-machine-offset));width:calc(382px * var(--park-reel-x));height:49px}
 .park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:734px!important;scale:.76;rotate:x 7deg}
-.park-circus-stage:has(.kr-wheel) .park-bet-step{top:763px!important;scale:.81;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) .park-bet-step{top:778px!important;scale:.81;rotate:x 7deg}
 .park-circus-stage:has(.kr-wheel) .park-bet-minus{left:43px!important;transform:skewX(1deg)!important}
 .park-circus-stage:has(.kr-wheel) .park-bet-plus{left:320px!important;transform:skewX(-1deg)!important}
 .park-circus-stage:has(.kr-wheel) .park-key-count{
@@ -131,7 +136,13 @@ export function installRoyal(fc,cloud){
  background:none!important;box-shadow:none!important;border:none!important;padding:0!important}
 .park-circus-stage:has(.kr-wheel) .park-key-count-shield{left:calc(50% - 148px * var(--park-reel-x) - 34px)!important}
 .park-circus-stage:has(.kr-wheel) .park-key-count-wheel{left:calc(50% + 148px * var(--park-reel-x) - 34px)!important}
-.park-circus-stage:has(.kr-wheel) .park-key-count b{font-size:17px!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count b{font-size:17px!important;font-variant-numeric:tabular-nums}
+.park-circus-stage:has(.kr-wheel) .park-key-count img{width:32px!important;height:32px!important;filter:drop-shadow(0 1px 1px #631737aa)}
+.park-circus-stage:has(.kr-wheel) .park-key-count-wheel{flex-direction:row-reverse}
+.park-physical-reel.kr-bowed::after{
+ content:'';position:absolute;inset:64px 0;pointer-events:none;opacity:var(--bow,0);
+ background:linear-gradient(#32134277,transparent 24%,#fff8c945 46%,#fff9e215 57%,transparent 73%,#37123688);
+ box-shadow:inset 3px 0 7px #4911372b,inset -3px 0 7px #4911372b}
 /* Replace the outdoor layers only in this skin. */
 .park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-cameo-canvas,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
 .park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
@@ -142,10 +153,11 @@ export function installRoyal(fc,cloud){
  opacity:0;transition:opacity .65s ease-in-out;pointer-events:none}
 .park-circus-scene[data-egypt=true] .park-circus-ambient::before{opacity:1}
 @media(prefers-reduced-motion:reduce){.park-circus-scene .park-circus-ambient::before{transition:none}}
-.park-circus-stage:has(.kr-wheel) .park-reel-frame{
- box-shadow:0 0 0 3px #8d4411,0 0 0 5px #fff1a4,0 0 0 9px #e39820,0 0 0 11px #7d3310,0 8px 20px 9px #48143666}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame::before{
- height:15px;top:-14px;border-radius:8px 8px 2px 2px;background:linear-gradient(#7b3408,#ffe084 15%,#fff8c6 30%,#ffbf35 46%,#be6507 74%,#ffdb63 80%,#813706)}
+ inset:-23px;height:auto;border-radius:0;box-shadow:none;
+ background:url('/assets/machine/royal-reel.svg') center / 100% 100% no-repeat;
+ filter:drop-shadow(0 4px 4px #36102485)}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame::after{display:none}
 .park-circus-stage .kr-factor{
  border-radius:0 0 20px 20px;border:3px solid #9b4810;
  background:linear-gradient(100deg,#964100,#ffcf45 10%,#fff2a3 22%,#d37c0b 50%,#fff2a3 78%,#ffcf45 90%,#964100);
