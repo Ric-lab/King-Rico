@@ -734,8 +734,9 @@ class Component extends DCLogic {
 
   reelStop(i, T, o) {
     const R = this._rs, v0 = R.v0, A = R.A, K = 4.2, P0 = -v0 * A / 2, Dmin = 900 * R.spT;
-    // Start the main tapes in a wave. T remains an absolute deadline.
-    const delay = this.state.feature ? 0 : (i % 3) * 85;
+    // Fitas nunca alinhadas: cada uma roda 42% de casa acima da anterior, como na referência
+    // do dono. O atraso sai da distância, para valer também no turbo. T continua absoluto.
+    const delay = (i % 3) * 128 * (this.state.feature ? .42 : 2.42) / v0;
     T -= delay;
     const pAt = t => t < A ? v0 * t * t / (2 * A) : P0 + v0 * t;
     let s0 = Math.max(A, T - Dmin), pe = Math.floor((pAt(s0) + v0 * (T - s0) / K) / 128) * 128;

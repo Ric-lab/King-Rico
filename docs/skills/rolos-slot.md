@@ -109,3 +109,7 @@ Decisão do dono: na prévia não há meta de RTP. O diretor (`prototypes/circus
 Testar com `node --test tests/director.test.mjs`. Ao mexer nos números, simular jogadores separados (saldo final, seca, vilões, quem zera), não uma média de milhões de giros. Somente moedas de teste.
 
 Na prévia com cascata, a bala 11 é uma bola de circo vermelha e amarela com coroa em campo azul. Usar assets/symbols/royal-shot.webp na grade, fita, contador, seletor e canhão. O visor fica entre os rolos e a tecla principal. O valor à direita é parcial até TOTAL. A chave Garantido fica entre os contadores, com custo total em moedas. Em royal-ui.mjs o destaque normal dura 1350 ms (1700 ms com mais de uma linha monetária), quebra 345 ms, queda 520 ms e pausa 320 ms. Preservar a leitura das trincas mesmo com movimento reduzido.
+
+## Fileiras inclinadas no giro · 22/12/2026
+
+Pedido do dono com print da referência: durante o giro as artes das três fitas não podem ficar na mesma altura. Cada fita roda 42% de casa acima da anterior (inclinação de uns 22°), no giro normal, no turbo e no Good Luck. O atraso de largada sai da distância (`128 × 2,42 / velocidade`), nunca de um tempo fixo: os 85 ms antigos davam 0,2 casa no normal e 3 casas exatas no turbo, ou seja, tudo alinhado. A parada continua reta e nos mesmos horários. `reel_motion_browser.py` mede a diferença.

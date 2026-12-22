@@ -20,8 +20,12 @@ with sync_playwright() as p:
   moving=page.evaluate('''()=>({speed:__fc._rs.v0,stops:Object.values(__fc._rs.cells).map(c=>c.pf),views:[...document.querySelectorAll('.park-physical-window')].map(n=>({filter:n.style.filter,height:n.offsetHeight,width:n.offsetWidth})),cabinetFilter:getComputedStyle(document.querySelector('.park-cabinet-body')).filter,frameFilter:getComputedStyle(document.querySelector('.park-reel-frame')).filter})''')
   timings=page.evaluate('''()=>Object.values(__fc._rs.cells).map(c=>[c.delay,c.delay+c.s+c.D+c.settle,c.ps+__fc._rs.v0*c.D/2-c.pf])''')
   for col,(delay,end,bounce) in enumerate(timings):
-   assert delay==85*col and abs(end-((1190 if turbo else 1810)+305*col))<.01,timings
+   assert abs(delay*moving['speed']-128*2.42*col)<.01 and abs(end-((1190 if turbo else 1810)+305*col))<.01,timings
    assert abs(bounce-10)<.01,timings
+  # Em velocidade cheia as fileiras ficam inclinadas: cada fita 42% de casa acima da anterior.
+  phases=page.evaluate('''()=>{const n=[...document.querySelectorAll('.park-physical-reel')];return Object.values(__fc._rs.cells).every(c=>performance.now()-__fc._rs.t0<c.delay+c.s)?n.map(x=>+x.dataset.phase):null}''')
+  if phases:
+   assert all(abs((phases[c]-phases[c+1])%128-128*.42)<1 for c in range(2)),phases
   assert moving['speed']>3 and min(moving['stops'])>=128*12,moving
   assert all(v['filter'].startswith('url(') and v['height']==512 and v['width']==126 for v in moving['views']),moving
   assert moving['cabinetFilter']=='none' and moving['frameFilter']=='none',moving
