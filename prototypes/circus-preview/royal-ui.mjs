@@ -98,11 +98,12 @@ export function installRoyal(fc,cloud){
  .kr-sure[aria-pressed=true] text{stroke:#004747;fill:white}
 
  .kr-sure[data-drag] .kr-knob{transition:none}
- .kr-quiet [data-sym]{filter:brightness(.63) saturate(.7)}
+ /* Owner request: the reels never go dark, neither at rest nor around a winning trio. */
+ .park-circus-stage:has(.kr-wheel) .park-grid-shade{visibility:hidden}
+ .park-circus-stage:has(.kr-wheel) .park-reel-cell[data-dimmed=true]>[data-sym]{filter:none}
  .kr-hot [data-sym]{filter:drop-shadow(0 0 6px #ffe77c)}
- .kr-quiet,.kr-hot{transition:background .18s}
- .kr-quiet{background:#260b4566}
- @media(prefers-reduced-motion:reduce){.kr-knob,.kr-quiet,.kr-hot{transition:none}}
+ .kr-hot{transition:background .18s}
+ @media(prefers-reduced-motion:reduce){.kr-knob,.kr-hot{transition:none}}
  .kr-paid .park-spin-label{visibility:hidden}
  .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae}
  .kr-sure:disabled{filter:saturate(.74);opacity:.88}
@@ -242,7 +243,7 @@ export function installRoyal(fc,cloud){
  refresh();const timer=setInterval(refresh,160);
  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
  const cells=Array.from({length:9},(_,i)=>stage.querySelector('[data-sym="'+i+'"]').parentElement);
- const clear=()=>cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot','kr-quiet');delete c.dataset.boost;});
+ const clear=()=>cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot');delete c.dataset.boost;});
  const start=fc.reelsStart.bind(fc);
  fc.reelsStart=(...args)=>{
   clear();delete factor.dataset.paid;display('Prêmio','0');
@@ -259,7 +260,7 @@ export function installRoyal(fc,cloud){
    const pitch=440*2**(Math.min(8,depth)/12);
    sound(fc,pitch);setTimeout(()=>sound(fc,pitch*1.5),100);
    display(depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/100));
-   cells.forEach((c,i)=>c.classList.add(s.cells.includes(i)?'kr-hot':'kr-quiet'));
+   cells.forEach((c,i)=>c.classList.toggle('kr-hot',s.cells.includes(i)));
    animate(right,[{scale:.7},{scale:1.13},{scale:1}],420);
    if(s.ammo.length){
     display('+1 BALA',s.units?'+'+money(s.units/100):'0');
@@ -288,7 +289,7 @@ export function installRoyal(fc,cloud){
    }
    sound(fc,170,.08);
    await wait(reduced()?80:345*pace);
-   cells.forEach(c=>c.classList.remove('kr-hot','kr-quiet'));
+   cells.forEach(c=>c.classList.remove('kr-hot'));
    fc.setState({grid:s.next.slice()});
    await new Promise(resolve=>requestAnimationFrame(resolve));
    s.from.forEach((src,i)=>{
