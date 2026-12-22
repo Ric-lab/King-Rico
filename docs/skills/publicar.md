@@ -53,6 +53,12 @@ Qualquer outro arquivo também exige o completo. Uma mensagem `[full ci]` em
 qualquer commit do push força o completo. Execução manual, branch nova, base
 indisponível ou comparação inconclusiva usam o completo.
 
+Desde 22/12/2026 o completo divide a bateria de navegador em 4 máquinas paralelas
+(`python3 scripts/test-preview-browsers.py --shard=N/4`); nenhum teste saiu e o deploy
+espera todas. Ao criar um teste, incluir na lista `TESTS`; se for longo, pôr a duração
+em `SECONDS`. Se só uma parte falhar, dá para repetir só ela no Actions. O tempo total é
+limitado pelo teste mais longo (`villain_dice`, cerca de 3 min).
+
 Rápido: npm ci, build de prévia, `node --check` em todos JS/MJS/CJS gerados,
 parse do HTML principal e scripts inline, ajuste Pages e deploy. Completo:
 mesmas verificações mais TODA a bateria de navegadores existente. Os dois

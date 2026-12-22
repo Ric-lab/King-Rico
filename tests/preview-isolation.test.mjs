@@ -48,3 +48,13 @@ test('Pages preview uses fictitious build and local regressions, with Firebase k
  assert.ok(!pages.includes('KING_RICO_TEST_URL:'));
  assert.ok(!firebase.includes('  push:'));
 });
+
+test('parallel browser shards cover every regression exactly once and gate the deploy',async()=>{
+ const pages=await readFile('.github/workflows/preview-pages.yml','utf8');
+ const list=(...args)=>{const r=spawnSync('python3',['scripts/test-preview-browsers.py',...args],{encoding:'utf8',env:{...process.env,KING_RICO_LIST_TESTS:'1'}});assert.equal(r.status,0,r.stderr);return r.stdout.trim().split('\n');};
+ const count=Number(pages.match(/--shard=\$\{\{ matrix\.shard \}\}\/(\d+)/)[1]);
+ assert.deepEqual(JSON.parse(pages.match(/shard: (\[.*\])/)[1]),Array.from({length:count},(_,i)=>i+1));
+ const all=list(),split=Array.from({length:count},(_,i)=>list(`--shard=${i+1}/${count}`)).flat();
+ assert.equal(split.length,all.length);assert.deepEqual([...split].sort(),[...all].sort());
+ assert.match(pages,/deploy:\n    needs: \[build, browsers\]/);
+});

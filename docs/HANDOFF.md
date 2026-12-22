@@ -1,3 +1,7 @@
+## Publicação da prévia mais rápida · 22/12/2026 · Claude
+
+O Ricardo reclamou dos 12 minutos. Dez eram os testes de navegador em fila numa máquina só. Agora rodam em 4 máquinas paralelas, sem retirar nenhum; regras em docs/skills/publicar.md. Um push novo na `preview` continua cancelando a publicação em andamento.
+
 ## Web preview · acabamento da slot após V-50
 
 Publicado na prévia a pedido do Ricardo. Laterais finas, teclas mais baixas, saldo e menu +5 px. Contadores espelhados com ícones maiores. Em reel-tape.js, a cena com .kr-wheel projeta as células conforme a velocidade, com avanço frontal extra de 28 px no giro. Respeita movimento reduzido. Sem alteração de resultados ou tempos.

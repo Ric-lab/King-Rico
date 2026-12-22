@@ -19,13 +19,40 @@ TESTS = [
     'circus_v6_browser.py', 'shield_wallet_browser.py', 'circus_layout_browser.py', 'spin_press_browser.py', 'circus_recharge_browser.py', 'villain_dice_browser.py', 'tony_browser.py', 'wheel_color_browser.py', 'circus_payout_browser.py', 'wheel_sound_browser.py',
 ]
 
+# Rough seconds on the GitHub runner, only to balance the shards. Unknown tests count as 30.
+SECONDS = {
+    'villain_dice': 175, 'special_feedback': 141, 'circus_v6': 108, 'tony': 83, 'bigwin_flight': 69,
+    'preview_motion': 68, 'circus_payout': 54, 'wheel_scene': 42, 'daily_reward': 42, 'shield_wallet': 41,
+    'circus_recharge': 39, 'royal_rewards': 36, 'circus_layout': 34, 'wheel_sound': 34, 'circus_columns': 22,
+    'circus_feedback': 20, 'spin_press': 20, 'bubble_rico': 17, 'circus_symbols': 15, 'park_ride': 12,
+    'preview_balance': 11, 'wheel_trio': 11, 'reel_motion': 10, 'scratch_first_touch': 10, 'mobile_fullscreen': 4,
+}
+
+def shard(index, count):
+    """Every test lands in exactly one shard; longest first, always into the lightest shard."""
+    weight = lambda name: SECONDS.get(name.removesuffix('_browser.py'), 30)
+    groups = [[] for _ in range(count)]
+    for name in sorted(TESTS, key=lambda n: (-weight(n), n)):
+        min(groups, key=lambda g: sum(map(weight, g))).append(name)
+    return groups[index - 1]
+
 def run(name):
     result = subprocess.run([sys.executable, 'tests/' + name], capture_output=True, text=True, timeout=480)
     Path('work').mkdir(exist_ok=True)
     Path('work/' + name + '.log').write_text(result.stdout + result.stderr)
     return name, result
 
-selected = sys.argv[1:] or TESTS
+args = sys.argv[1:]
+if args and args[0].startswith('--shard='):
+    index, count = map(int, args[0].split('=')[1].split('/'))
+    if len(args) != 1 or not 1 <= index <= count:
+        raise SystemExit('Use --shard=1/4 sozinho')
+    selected = shard(index, count)
+else:
+    selected = args or TESTS
+if os.environ.get('KING_RICO_LIST_TESTS'):
+    print('\n'.join(selected))
+    raise SystemExit
 if set(selected) - set(TESTS):
     raise SystemExit('Unknown preview test')
 server = None
