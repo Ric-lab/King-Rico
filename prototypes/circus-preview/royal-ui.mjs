@@ -70,8 +70,10 @@ export function installRoyal(fc,cloud){
  --reel-art:url("${ball}")!important;--pay-resource:url("${ball}")!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
  .park-circus-stage .park-reels [data-reel-symbol="11"]{scale:.91 .91!important}
  /* Front-facing badges with a raised rim and a separate cast shadow. */
- .park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell:not([data-physical-moving=true]),.park-tape-cell){
-  filter:drop-shadow(0 2px .5px #64182a93) drop-shadow(0 3px 1px #59204452) drop-shadow(0 calc(6px + 5px * var(--bow,0)) 5px #36133763)}
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){
+  filter:drop-shadow(0 2px .5px #64182a93) drop-shadow(0 3px 1px #59204452) drop-shadow(0 6px 5px #36133763)}
+ /* One flat shadow while moving: the full stack halves the frame rate and the motion blur hides it. */
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell{filter:drop-shadow(0 4px 0 #59204470)}
  .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){scale:1.06}
  .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell{
   transform:perspective(530px) translateZ(calc(30px + 28px * var(--bow,0)))!important}

@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-relevo",
+      "title": "Circus • moldura fina e símbolos com relevo",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "GPT + Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Moldura, teclas e contadores do GPT (00664c4). Claude deixou a sombra leve durante o giro. Conferir no celular a fluidez e o relevo."
+    },
+    {
       "id": "slot-goodluck-50",
       "title": "Circo Real · Sure Win curvo e Good Luck com 50 trincas",
       "status": "preview",
