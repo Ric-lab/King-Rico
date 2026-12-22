@@ -90,3 +90,24 @@ for(let i=1;i<=50;i++){
  assert.equal(exact.spins,i/5);
  assert.equal(!!x.feature,i===50);
 }
+
+// Good Luck alone does not unlock a scene.
+const phaseSave=createPreview({initialBalanceUnits:500000},rng).exportState();
+phaseSave.park.spins=9.8;
+phaseSave.park.cycleWagerUnits=9800;
+const tour=createPreview(phaseSave,rng);
+const finalSpin=action('spin',{game:'circus',bet:10,slotVersion:9,cascade:true,director:true,sure:true});
+const receipt=await tour.run(finalSpin);
+assert(receipt.outcome.feature);
+assert.equal(receipt.park.coinLevel,1);
+assert((await tour.run(finalSpin)).replayed);
+const levels=createPreview({initialBalanceUnits:599999},rng);
+const setBalance=balanceUnits=>levels.run(action('previewBalance',{balanceUnits}));
+assert.equal((await levels.run({action:'state'})).park.coinLevel,1);
+const unlock=await setBalance(600000);
+assert.equal(unlock.park.coinLevel,2);
+assert.equal(unlock.player.balance,6000);
+assert.equal(unlock.park.nextLevelCoins,7000);
+assert.equal((await setBalance(400000)).park.coinLevel,2);
+assert.equal(createPreview(structuredClone(levels.exportState()),rng).state().coinLevel,2);
+assert.equal((await setBalance(800000)).park.coinLevel,4);

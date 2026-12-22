@@ -17,6 +17,14 @@ export const PRICE=25, METER_SPINS=10;
 export const WHEEL_POCKETS=[10,2,4,2,6,4,2,8,4,2,6,4,2];
 export const ATTRACTIONS=['clown','penalty','flying','fingo','bounce'];
 const fail=message=>{throw new Error(message);};
+// Preview thresholds in cents. The director's moving anchor is independent.
+const FIRST_UNLOCK=600000,LEVEL_STEP=100000;
+function updateLevel(park,balance){
+ const reached=balance<FIRST_UNLOCK?1:2+Math.floor((balance-FIRST_UNLOCK)/LEVEL_STEP);
+ park.coinLevel=Math.max(park.coinLevel||1,reached);
+ park.nextLevelCoins=(FIRST_UNLOCK+(park.coinLevel-1)*LEVEL_STEP)/100;
+ delete park.slotPhase;
+}
 const fresh=()=>({tickets:3,spins:0,bankUnits:0,wheel:null,passes:{},fingo:null});
 export function createPreview(saved={},rng=Math.random,clock=Date.now){
  const records=new Map(saved.records||[]),park=saved.park||fresh();
@@ -29,7 +37,7 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
  const call=createGameStore(null,'preview',deps);
  function player(){return publicPlayer(records.get(ref));}
  function state(){return {...structuredClone(park),price:PRICE,meterSpins:METER_SPINS};}
- function envelope(extra={}){return {...extra,player:player(),park:state()};}
+ function envelope(extra={}){updateLevel(park,records.get(ref).balanceUnits);return {...extra,player:player(),park:state()};}
  function exportState(){return {records:[...records],park,barSpins:park._barSpins||0,tuckerSeeded};}
  const once=new Map(saved.once||[]);
  async function run(data){

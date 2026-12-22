@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 277 195">
+  <defs>
+    <linearGradient id="shell">
+      <stop stop-color="#87420a"/><stop offset=".035" stop-color="#e89216"/>
+      <stop offset=".1" stop-color="#ffce46"/><stop offset=".48" stop-color="#fff3a3"/>
+      <stop offset=".9" stop-color="#ffcb37"/><stop offset=".97" stop-color="#dc8011"/><stop offset="1" stop-color="#783507"/>
+    </linearGradient>
+    <linearGradient id="slope" x2="0" y2="1">
+      <stop stop-color="#fff7b9"/><stop offset=".14" stop-color="#ffcc45"/>
+      <stop offset=".65" stop-color="#eb8e0f"/><stop offset=".94" stop-color="#ffbf2e"/><stop offset="1" stop-color="#ffe389"/>
+    </linearGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop stop-color="#ae5607"/><stop offset=".85" stop-color="#ffca39"/><stop offset="1" stop-color="#fffbd0"/>
+    </linearGradient>
+  </defs>
+  <!-- One continuous shell. The top ends at the tangent of the front slope. -->
+  <path fill="url(#shell)" stroke="#853e09" stroke-width="2" d="M35 78Q138 60 242 78L260 121Q262 130 269 152L275 171Q278 183 265 185Q139 201 12 185Q0 183 2 171L8 152Q15 130 17 121Z"/>
+  <path fill="url(#lip)" d="M35 78Q138 60 242 78L260 129Q261 134 255 135Q138 153 22 135Q16 134 17 129Z"/>
+  <path fill="url(#slope)" d="M18 133Q138 152 259 133L274 169Q277 178 265 180Q138 196 12 180Q1 178 3 169Z"/>
+  <path fill="none" stroke="#fffac8" stroke-width="2.5" stroke-linecap="round" d="M6 169L18 137Q19 133 24 134Q138 151 253 134Q258 133 259 137L271 169"/>
+  <path fill="none" stroke="#fff3ae" stroke-width="2" d="M9 177Q138 194 268 177"/>
+</svg>

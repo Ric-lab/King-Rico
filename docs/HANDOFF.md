@@ -1,3 +1,7 @@
+## Web preview · Sure Win na base do Spin, fases e altura do Rico · Codex
+
+Sure Win na rampa dourada com seletor curvo, toque e arraste. A barra de Good Luck fica oculta, mantendo a contagem. O Rico mantém a altura durante a vitória. A prévia usa o saldo confirmado em moedas de teste para liberar níveis, sem débito ou regressão. Meta provisória de 6.000 para o Egito, +1.000 por nível em model.mjs. Fases ímpares usam Circo Real e pares usam Egito. O mostrador único integra saldo, meta, barra e nível. O seletor permite experimentar fundos sem alterar o nível. Good Luck continua a cada 50 trincas e não avança fases por si só. O diretor do Claude segue independente.
+
 ## Web · Circo Real e 50 trincas · Codex
 
 Prévia de cascata. Tenda royal-ring, roleta com aro único, contadores junto ao prêmio, Sure Win curvo sob o giro. Roxo e rosa desligado, verde e turquesa ligado. Toque ou deslize. O custo de 5× aparece no giro.

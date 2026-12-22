@@ -26,6 +26,20 @@ function openPicker(){document.getElementById('kr-preview-picker')?.remove();con
  o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(12,2,24,.88);font-family:Baloo\\ 2,system-ui,sans-serif';
  const card=document.createElement('div');card.style.cssText='width:min(92vw,420px);padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;border-radius:22px;background:linear-gradient(180deg,#5a1a86,#2a0846);box-shadow:0 0 0 3px #f0b41f,0 16px 40px #000a;display:flex;flex-direction:column;gap:12px';
  card.innerHTML='<div style="text-align:center;font-weight:800;font-size:18px;letter-spacing:1px;color:#ffd257">PRÓXIMOS GIROS (PRÉVIA)</div>';
+ const scene=document.querySelector('.park-circus-scene');
+ if(cascades&&scene){
+  const choices=document.createElement('div');
+  choices.style.cssText='display:flex;gap:6px;margin:10px 0';
+  for(const [key,label] of [['','Fase '+(scene.dataset.phase||1)],['circus','Circo Real'],['egypt','Egito']]){
+   const btn=document.createElement('button');
+   btn.type='button';btn.textContent=label;
+   btn.setAttribute('aria-pressed',String((scene.dataset.testScene||'')===key));
+   btn.style.cssText='flex:1;padding:10px 2px;border:1px solid #ffd16a;color:white;font-weight:800;border-radius:12px;background:'+(btn.getAttribute('aria-pressed')==='true'?'#007663':'#391461');
+   btn.onclick=()=>{scene.dataset.testScene=key;scene.dispatchEvent(new Event('kr-scenery'));o.remove()};
+   choices.append(btn);
+  }
+  card.append(choices);
+ }
  const form=document.createElement('form');form.style.cssText='display:grid;grid-template-columns:1fr auto;gap:8px;color:#fff3c4';
  form.innerHTML='<label for="kr-preview-balance" style="grid-column:1/-1;font-weight:800">Saldo de teste</label><input id="kr-preview-balance" name="balance" inputmode="decimal" aria-label="Saldo de teste" style="min-width:0;padding:10px;border-radius:10px;border:2px solid #d9a630;font:inherit;font-weight:700;font-size:18px;color:#4a1a00;background:#fff9e8"><button type="submit" style="border:0;border-radius:10px;padding:8px;color:#4a1a00;background:#ffd257;font-weight:800">APLICAR SALDO</button><output aria-live="polite" style="grid-column:1/-1;font-size:13px"></output>';
  const input=form.elements.balance,status=form.querySelector('output'),apply=form.querySelector('button');
