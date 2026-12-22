@@ -5,13 +5,23 @@
   "items": [
     {
       "id": "slot-trinca-moeda",
-      "title": "Circus • novo brilho da trinca e moeda na última piscada",
+      "title": "Circus • prêmio no mesmo instante, moeda 3D e som novo",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 22/12. Símbolos saltam em sequência com raios, fio de luz e três notas. A moeda sobe junto com a última piscada. Conferir no celular o som e o ritmo. Também corrigido o erro de espaço cheio que travava o giro."
+      "notes": "Pedido do dono em 22/12. Multiplicou: total, luz, som e moedas juntos. Moeda feita no Blender. Conferir no celular o som e a velocidade."
+    },
+    {
+      "id": "slot-trinca-vfx",
+      "title": "Circus • refazer o efeito da trinca com base no Fortune Dragon",
+      "status": "todo",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "O dono não gostou dos raios e do fio de luz. Analisar antes os vídeos da pasta Slots do Drive."
     },
     {
       "id": "i-golpe-esmeralda",

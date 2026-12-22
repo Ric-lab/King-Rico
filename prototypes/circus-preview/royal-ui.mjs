@@ -1,5 +1,6 @@
 import {ball,pig} from './royal-art.mjs';
 import {installWheel} from './royal-wheel.mjs';
+import {installCoins} from './royal-coins.mjs';
 import styles from './royal.css';
 import engine from '../../cloud/engine.cjs';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -50,7 +51,7 @@ export function installRoyal(fc,cloud){
  css.textContent=styles;document.documentElement.style.setProperty('--kr-ball','url("'+ball+'")');document.head.append(css);
  const factor=document.createElement('div'),sure=document.createElement('button');
  factor.className='kr-royal kr-factor';factor.innerHTML='<output aria-label="Prêmio">0</output>';
- const [right]=factor.children,wheel=installWheel(fc,stage,reduced);
+ const [right]=factor.children,wheel=installWheel(fc,stage,reduced),coins=installCoins(fc,right,reduced);
  function display(title,amount){
   right.setAttribute("aria-label",title);right.textContent=amount;
   right.style.fontSize=amount.length>10?'14px':amount.length>7?'17px':'20px';
@@ -128,7 +129,7 @@ export function installRoyal(fc,cloud){
  const clear=()=>cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot');delete c.dataset.boost;});
  const start=fc.reelsStart.bind(fc);
  fc.reelsStart=(...args)=>{
-  clear();delete factor.dataset.paid;display('Prêmio','0');
+  coins.warm();clear();delete factor.dataset.paid;display('Prêmio','0');
   // Gira em todo giro comum, também com vilão: parada, ela entregaria a surpresa.
   if(!fc.state.feature)wheel.start();
   return start(...args);
@@ -202,26 +203,47 @@ export function installRoyal(fc,cloud){
     if(i!==src)animate(cells[i].firstElementChild,[{translate:'0 '+((src-i)/3*128)+'px',opacity:src<0?0:1},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0'}],520*pace);
    });
    await wait(reduced()?160:520*pace);
-   sound(fc,300+depth*40,.07);await wait(320*pace);
+   sound(fc,300+depth*40,.07);await wait((depth<round.steps.length?320:90)*pace);
   }
   if(!sum)display('Prêmio','0');
   if(sum){
-   if(round.spinX>1){wheel.win();sound(fc,784,.24);await wheel.fly(right,820*pace);}
+   if(round.spinX>1){wheel.win();sound(fc,784,.24);await wheel.fly(right,560*pace);}
+   // O número bateu no visor: total, última luz, som e moedas no mesmo instante.
    display('TOTAL',money(round.units/100));
    factor.dataset.paid='';
-   animate(right,[{scale:.8},{scale:1.18},{scale:1}],450);
-   if(round.spinX>1){sound(fc,1046,.32);fc.kingSet('cheer')}
-   await wait((round.spinX>1?1200:780)*pace);
+   animate(right,[{scale:.7},{scale:1.35},{scale:1}],380);
+   strike(round.spinX>1);
   }
  }
- // A moeda sobe na última piscada das luzes (3 ou 6), em vez de esperar tudo apagar.
- const flash=fc.lightsFlash.bind(fc),bar=fc.barPrize.bind(fc);let lastBlink=0;
- fc.lightsFlash=big=>{lastBlink=performance.now()+(big?5:2)*380;flash(big);};
- fc.barPrize=(...args)=>{fc._coinLead=Math.min(1620,Math.max(630,lastBlink-performance.now()));bar(...args);};
+ // Uma batida só: todas as lâmpadas e um clarão atrás da máquina. Substitui as piscadas nas trincas.
+ let struck=false,cash=false;
+ const glow=document.createElement('div');glow.className='kr-strike';glow.setAttribute('aria-hidden','true');
+ stage.querySelector('.kr-wheel').before(glow);
+ function strike(multiplied){
+  struck=cash=true;coins.hit(multiplied);
+  factor.classList.remove('kr-struck');void factor.offsetWidth;if(!reduced())factor.classList.add('kr-struck');
+  if(!reduced())glow.animate([{opacity:0,scale:.7},{opacity:1,scale:1,offset:.16},{opacity:0,scale:1.12}],{duration:620,easing:'ease-out'});
+  const lights=fc.buildLights();if(!lights)return;
+  for(const b of lights){
+   fc.lightStop(b);
+   b.dA=b.dim.animate([{opacity:0},{opacity:0}],{duration:1,fill:'forwards'});
+   b.gA=b.glow.animate([{opacity:.2},{opacity:1,offset:.12},{opacity:1,offset:.4},{opacity:.35}],{duration:700,easing:'ease-out',fill:'forwards'});
+  }
+  fc._lightsHeld=true;clearTimeout(fc._flashT);fc._flashT=setTimeout(()=>fc.lightsRest(),900);
+ }
+ const flash=fc.lightsFlash.bind(fc),bar=fc.barPrize.bind(fc),count=fc.countUp.bind(fc);
+ fc.lightsFlash=big=>{if(struck)struck=false;else flash(big);};
+ // As moedas contam o prêmio. O contador antigo não aparece aqui, apitava por cima e pesava no voo.
+ fc.countUp=(total,title,modal)=>{
+  if(!cash||modal)return count(total,title,modal);
+  clearInterval(fc.counter);fc.setState({displayWin:total,showWin:false,winTitle:title,winBigText:null});
+ };
+ fc.barPrize=(...args)=>{fc._coinLead=cash?0:630;bar(...args);cash=false;};
  const payout=fc.payout.bind(fc);
  fc.payout=(res,...args)=>{
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
   const stopped=wheel.stop(r?.spinX||1);
+  struck=cash=false;fc._payLead=r?.steps.length?0:undefined;
   if(!r)return payout(res,...args);
   if(!r.steps.length){display('Prêmio','0');return payout(res,...args)}
   stopped.then(()=>show(r)).catch(console.error).finally(()=>{

@@ -60,6 +60,11 @@
  /* Trinca: contorno de luz no símbolo; raios e fio ficam atrás dele, sem fundo chapado. */
  .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell.kr-hot:not([data-physical-moving=true]){filter:none}
  .park-circus-stage:has(.kr-wheel) .park-reel-cell.kr-hot>[data-sym]{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px #ff9200)}
+ .kr-strike{position:absolute;left:-55%;right:-55%;top:-6%;height:98%;pointer-events:none;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(closest-side,#fff6c9 0,#ffd566 46%,#ff9a2a99 68%,transparent)}
+ /* O contorno da máquina e o visor acendem junto com as lâmpadas. */
+ .kr-factor.kr-struck output{animation:krStruck .45s ease-out}
+ @keyframes krStruck{14%{filter:brightness(1.9)}}
  .kr-trio{position:absolute;inset:0;z-index:1;pointer-events:none}
  .kr-trio>i{position:absolute;display:block}
  .kr-burst{width:176px;height:176px;margin:-88px;border-radius:50%;animation:krBurst 7s linear infinite;

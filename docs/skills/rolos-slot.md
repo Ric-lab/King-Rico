@@ -137,5 +137,6 @@ Na prévia de cascata, chargeLuck em cascade.mjs conta as linhas da rodada aceit
 ## Trinca, moeda e salvamento da prévia · 22/12/2026
 
 - Trinca: nunca pintar a casa de dourado. Os três símbolos saltam em sequência com contorno de luz, raios giram atrás e um fio de luz liga a linha. São três notas subindo, uma por símbolo. Tudo em `celebrate` (`royal-ui.mjs`), entre o papel e os símbolos.
-- Moeda: sobe na última piscada das luzes, junto com o som. O tempo sai de `lightsFlash` (3 ou 6 piscadas), com mínimo de 630 ms e máximo de 1.620 ms. Ao mudar as piscadas, medir de novo.
+- Prêmio, em um só instante: o multiplicador bate no visor e, junto, aparecem o total, uma única batida de todas as luzes com clarão atrás da máquina, o impacto grave e as moedas saindo do visor. Pedido do dono: rápido e sobreposto, sem espera entre um efeito e outro. Tudo parte de `strike` em `royal-ui.mjs`. Medido: moeda 16 a 29 ms depois da luz, última moeda em 0,8 s, giro livre em 0,95 s. O Good Luck mantém as piscadas antigas.
+- Moeda: arte 3D em `art-source/king-rico-coin`, voo e som em `royal-coins.mjs`. O som é metal sintetizado em escala pentatônica subindo, no máximo uma batida a cada 42 ms, com acorde e impacto na última. Não voltar com o contador antigo por cima.
 - Salvamento: a carteira local guarda só os 40 recibos mais recentes (`KEEP` em `model.mjs`). Guardar todos custava 0,8 KB por giro e travava o jogo ao encher o celular. Qualquer lista nova no salvamento precisa de limite.

@@ -1,3 +1,9 @@
+## Web preview · prêmio no mesmo instante e moeda do Blender · 22/12/2026 · Claude
+
+Pedido do Ricardo: multiplicou, bate a última luz e a moeda já sobe, mais rápida e com os efeitos sobrepostos. Entre o multiplicador bater no visor e a moeda subir havia cerca de 2 segundos; agora é imediato. Moeda nova modelada no Blender, som de metal novo. Regras em docs/skills/rolos-slot.md. No Chromium sem placa de vídeo o voo mede 34 quadros por segundo, contra 39 antes. Falta ele ouvir e sentir no aparelho.
+
+O Ricardo não gostou do brilho novo da trinca (raios e fio de luz). Refazer só depois de analisar os vídeos Fortune Dragon e Fortune Tiger da pasta Slots do Drive. O conector do Drive do Claude só baixa até 10 MB.
+
 ## Web preview · erro de espaço, moeda e brilho da trinca · 22/12/2026 · Claude
 
 O Ricardo recebeu "exceeded the quota" ao girar. O salvamento local guardava o recibo de todos os giros. Agora guarda os 40 mais recentes, e um salvamento antigo cheio encolhe sozinho no primeiro giro, sem perder saldo, nível, escudos ou bolas. A pedido dele, a moeda sobe na última piscada das luzes e a trinca trocou o retângulo dourado por salto, raios e fio de luz, com três notas. Regras em docs/skills/rolos-slot.md. Falta ele ouvir e avaliar no aparelho.
