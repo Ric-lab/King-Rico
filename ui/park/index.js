@@ -128,8 +128,12 @@ function bootCircus(){
 }
 function renderRails(){const el=document.querySelector('.park-circus-rails');if(!el||!displayState)return;
  const fc=window.__fc;if(fc?._parkFeatureFill!=null){el.style.setProperty('--park-fill',fc._parkFeatureFill*10+'%');el.querySelectorAll('.park-meter').forEach(t=>t.classList.toggle('is-empty',fc._parkFeatureFill===0));}else if(!fc?._parkMeterBusy){const real=fc?._parkMeterLevel??displayState.spins,level=(fc?._parkShown!=null&&fc._parkShown>=real&&fc._parkShown<real+1)?fc._parkShown:real;el.style.setProperty('--park-fill',Math.min(100,level/displayState.meterSpins*100)+'%');el.querySelectorAll('.park-meter').forEach(t=>t.classList.toggle('is-empty',level===0));}
- el.querySelector('[role=progressbar]').setAttribute('aria-valuenow',fc?._parkFeatureFill??displayState.spins);
- el.querySelector('[role=progressbar]').setAttribute('aria-valuetext',`${fc?._parkFeatureFill??displayState.spins} de ${displayState.meterSpins} no Good Luck`);
+ const meter=el.querySelector('[role=progressbar]'),goal=displayState.luckGoal||displayState.meterSpins;
+ const level=fc?._parkFeatureFill??displayState.spins;
+ const progress=displayState.luckGoal?Math.round(level*goal/10):level;
+ meter.setAttribute('aria-valuemax',goal);
+ meter.setAttribute('aria-valuenow',progress);
+ meter.setAttribute('aria-valuetext',`${progress} de ${goal}${displayState.luckGoal?' trincas':''} no Good Luck`);
  const tickets=fc?._parkVillainHold?.shields??fc?._parkVisibleTickets??displayState.cedros??0;const count=tickets+'/5';paintShields(document.querySelector('.kr-hud-row .park-shield-wallet'),tickets);
  {const st=document.querySelector('.park-circus-stage');if(st){const mk=(cls,src)=>{let n=st.querySelector('.'+cls);if(!n){n=document.createElement('div');n.className='park-key-count '+cls;n.setAttribute('aria-hidden','true');n.innerHTML='<img alt="" src="'+src+'"><b></b>';if(cls==='park-key-count-shield'||cls==='park-key-count-wheel'){n.setAttribute('role','button');n.removeAttribute('aria-hidden');n.tabIndex=0;n.setAttribute('aria-label',cls==='park-key-count-shield'?'Escudos de defesa':'Suas roletas');n.onclick=()=>{if(cls==='park-key-count-shield')document.querySelector('.park-shield-wallet')?.click();else{const m=modal('<img class="park-defense-art" src="/assets/wheel/wheel-symbol-v1.webp" alt=""><h2>Suas roletas</h2><p>Guarde até 5 roletas.</p><p>Ao completar 5, você abre a roleta bônus.</p><button class="park-action park-action-blue">ENTENDI</button>','Suas roletas');m.querySelector('button').onclick=m.close;}};n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click();}};}st.appendChild(n);}return n.querySelector('b');};
   mk('park-key-count-shield','/assets/symbols/shield-defense-rainbow-gold-v1.webp').textContent=tickets+'/5';

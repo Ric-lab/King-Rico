@@ -1,3 +1,9 @@
+## Web · Circo Real e 50 trincas · Codex
+
+Prévia de cascata. Tenda royal-ring, roleta com aro único, contadores junto ao prêmio, Sure Win curvo sob o giro. Roxo e rosa desligado, verde e turquesa ligado. Toque ou deslize. O custo de 5× aparece no giro.
+
+Good Luck usa a rodada aceita e a meta de 50 trincas. A animação mantém a escala interna 0–10. Preservar progresso proporcional e aposta média. Excedentes e disputa com o cofre em docs/skills/rolos-slot.md. Validar frequência de bônus em sessões longas antes da oficial.
+
 ## Web · prêmio e Garantido · Codex
 
 Prévia em royal-ui.mjs. Roleta desceu e Rico subiu. Giro acima do prêmio numérico. Garantido compacto sem texto, com preço no giro ao ativar e nome acessível. Mesmas regras. Testado em Chromium com três telas móveis.

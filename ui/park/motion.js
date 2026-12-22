@@ -68,7 +68,7 @@ if(fc._cloudSpin?.outcome?.controllerLines?.length)setTimeout(()=>openController
   if(!actual&&fc._parkAfterGoodLuck){fc._parkVisibleTickets=response.park.cedros;refresh();return;}
   if(!actual){fc._parkMeterLevel=response.park.spins;fc._parkShown=response.park.spins;rails.style.setProperty('--park-fill',response.park.spins*10+'%');fc._parkVisibleTickets=response.park.cedros;syncColor(response.park.spins);if(!fc._parkMeterBusy)commitSpinColor(response.park.spins);refresh();return;}
   if(response.outcome.cedarAward){const count=response.outcome.cedarAward;fc._parkTicketAward={before:response.park.cedros-count,after:response.park.cedros,count,cells:response.outcome.cedarLines.map(li=>[0,1,2,3,4,5,6,7][li]).flatMap(li=>[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][li].slice(1,2)).slice(0,count)};fc._parkVisibleTickets=response.park.cedros-count;}
-  {const target=response.park.spins,visual=nextPourLevel(before,target,fc._parkShown);
+  {const target=response.park.spins,visual=response.outcome.triples!=null?{from:before>=10?0:before,show:target}:nextPourLevel(before,target,fc._parkShown);
    queuedCharge={before,target,...visual};}fc._parkMeterBusy=true;fc._parkPreparePulseColor(response.park.spins);
   // Keep the circular cover until the confirmed color becomes the new base.
   spinButton?.setAttribute('data-color-pending','1');

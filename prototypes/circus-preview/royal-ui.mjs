@@ -18,17 +18,22 @@ export function installRoyal(fc,cloud){
  background:linear-gradient(180deg,#401455,#67187e 54%,#350940);border:3px solid #ffcb56;box-shadow:inset 0 3px 6px #260632,0 2px 0 #9e4f0c,0 4px 5px #33182770}
  .kr-factor output{font:900 20px/1 'Baloo 2',sans-serif;letter-spacing:.35px;color:white}
  .kr-factor[data-paid]{background:linear-gradient(#ffbd28,#ce4810)}
- .kr-sure{top:calc(831px - var(--park-game-lift));width:87px;height:50px;display:flex;align-items:center;justify-content:space-evenly;color:#5e2741;text-shadow:0 1px white;background:linear-gradient(#fffde8,#ffebbb 68%,#ffd283);border:3px solid #ffd669;box-shadow:inset 0 2px white,0 4px #aa5419,0 6px 7px #562a2355;cursor:pointer}
- .kr-sure i{width:62px;height:32px;border-radius:20px;background:#67466e;box-shadow:inset 0 3px 6px #220c46aa;display:flex;align-items:center;padding:0 3px}
- .kr-sure i:before{content:'';width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff,#fff4cb 46%,#ffb534 75%);box-shadow:0 2px 3px #42163988;transition:translate .2s}
- .kr-sure[aria-pressed=true] i{background:#16b971}
- .kr-sure[aria-pressed=true] i:before{translate:28px;content:'✓';color:#147441;font:900 21px/28px sans-serif}
- .kr-sure:active{translate:0 3px}
+ .kr-sure{top:867px;width:var(--sure-width);--sure-width:198px;height:45px;touch-action:none;cursor:pointer;user-select:none;
+ border:none;background:none;box-shadow:none;padding:0;--travel:calc(var(--sure-width) - 42px)}
+ .kr-sure svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transform:perspective(190px) rotateX(36deg);filter:drop-shadow(0 3px 1px #582343)}
+ .kr-sure text{font:900 15px 'Baloo 2',sans-serif;letter-spacing:2px;fill:#fff1ba;paint-order:stroke;stroke:#58104b;stroke-width:2px}
+ .kr-sure i{position:absolute;left:12px;top:13px;transform:scaleY(.81);width:18px;height:18px;border-radius:50%;background:linear-gradient(#fffbd0,#ffb717);box-shadow:inset 0 2px white,0 2px 4px #370d47;translate:var(--slide,0px) 0;transition:translate .18s}
+ .kr-sure i:before{content:'»';display:block;font:900 15px/16px sans-serif;color:#842152;text-shadow:0 1px white}
+ .kr-sure[aria-pressed=true]{--slide:var(--travel)}
+ .kr-sure[aria-pressed=true] .kr-track{fill:url(#krSlideOn)}
+ .kr-sure[aria-pressed=true] text{stroke:#004747;fill:white}
+ .kr-sure[aria-pressed=true] i:before{content:'✓';color:#147441;font-size:13px}
+ .kr-sure[data-drag] i{transition:none}
  .kr-quiet [data-sym]{filter:brightness(.63) saturate(.7)}
  .kr-hot [data-sym]{filter:drop-shadow(0 0 6px #ffe77c)}
  .kr-quiet,.kr-hot{transition:background .18s}
  .kr-quiet{background:#260b4566}
- @media(prefers-reduced-motion:reduce){.kr-sure i:before,.kr-quiet,.kr-hot{transition:none}}
+ @media(prefers-reduced-motion:reduce){.kr-sure i,.kr-quiet,.kr-hot{transition:none}}
  .kr-paid .park-spin-label{visibility:hidden}
  .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae}
  .kr-sure:disabled{filter:saturate(.74);opacity:.88}
@@ -50,19 +55,38 @@ export function installRoyal(fc,cloud){
 @media(max-width:600px) and (orientation:portrait){
  .park-circus-stage:has(.kr-wheel){--park-reel-x:min(1.04,calc((var(--park-view-width,453) + 4) / var(--park-view-scale,1) / 468.604))}
 }
-.park-circus-stage:has(.kr-wheel) .park-cabinet-body{transform:translateY(-33px) scale(1.047,.9573)}
-.park-circus-stage .kr-wheel{top:-2px;height:285px}
-.park-circus-stage .kr-wheel .park-wheel-machine{top:224px;transform:translate(-50%,-50%) scale(.97)}
-.park-circus-stage:has(.kr-wheel) .park-mascot{translate:0 59px}
-.park-circus-stage.kr-celebrating:has(.kr-wheel) .park-mascot{translate:0 79px}
-.park-circus-stage .kr-factor{top:797px;width:194px;height:45px}
-.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:644px!important;scale:.76;rotate:x 7deg}
-.park-circus-stage:has(.kr-wheel) .park-bet-step{top:673px!important;scale:.81;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body{transform:translateY(14px) scale(.99,.9052)}
+.park-circus-stage .kr-wheel{top:-2px;height:300px}
+.park-circus-stage .kr-wheel .park-wheel-machine{top:251px;transform:translate(-50%,-50%) scale(.94)}
+.park-circus-stage:has(.kr-wheel) .park-mascot{translate:0 90px}
+.park-circus-stage.kr-celebrating:has(.kr-wheel) .park-mascot{translate:0 116px}
+.park-circus-stage .kr-factor{top:661px;width:calc(382px * var(--park-reel-x));height:49px}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:734px!important;scale:.76;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) .park-bet-step{top:763px!important;scale:.81;rotate:x 7deg}
 .park-circus-stage:has(.kr-wheel) .park-bet-minus{left:43px!important;transform:skewX(1deg)!important}
 .park-circus-stage:has(.kr-wheel) .park-bet-plus{left:320px!important;transform:skewX(-1deg)!important}
-.park-circus-stage .kr-sure{top:862px}
-.park-circus-stage:has(.kr-wheel) .park-key-count{top:865px!important}
-.park-circus-stage:has(.kr-wheel) .park-reel-frame{box-shadow:0 0 0 4px #ffdb73,0 0 0 6px #a25921,0 7px 14px #42162e66}
+.park-circus-stage:has(.kr-wheel) .park-key-count{
+ top:662px!important;z-index:64!important;width:68px!important;height:48px!important;display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:3px;
+ background:none!important;box-shadow:none!important;border:none!important;padding:0!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count-shield{left:calc(50% - 148px * var(--park-reel-x) - 34px)!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count-wheel{left:calc(50% + 148px * var(--park-reel-x) - 34px)!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count b{font-size:17px!important}
+/* Replace the outdoor layers only in this skin. */
+.park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-cameo-canvas,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
+.park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient::after{display:none}
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#131240 url('/assets/scenes/royal-ring.webp') center / 100% 100% no-repeat!important}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame{
+ box-shadow:0 0 0 3px #8d4411,0 0 0 5px #fff1a4,0 0 0 9px #e39820,0 0 0 11px #7d3310,0 8px 20px 9px #48143666}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame::before{
+ height:15px;top:-14px;border-radius:8px 8px 2px 2px;background:linear-gradient(#7b3408,#ffe084 15%,#fff8c6 30%,#ffbf35 46%,#be6507 74%,#ffdb63 80%,#813706)}
+.park-circus-stage .kr-factor{
+ border-radius:0 0 20px 20px;border:3px solid #9b4810;
+ background:linear-gradient(100deg,#964100,#ffcf45 10%,#fff2a3 22%,#d37c0b 50%,#fff2a3 78%,#ffcf45 90%,#964100);
+ box-shadow:inset 0 3px #fff7b0,inset 0 -4px #c5790f,0 6px 8px #48173077}
+.kr-factor output{display:grid;place-items:center;width:55%;height:41px;justify-self:center;border-radius:0 0 19px 19px;
+ background:linear-gradient(#220f39,#67228a);border:3px solid #ffdf69;box-shadow:0 2px 0 #884019,inset 0 3px 6px #210923}
+.kr-factor[data-paid] output{background:linear-gradient(#9b3010,#ed8510);color:#fffad4}
  `;document.head.append(css);
  const factor=document.createElement('div'),sure=document.createElement('button');
  factor.className='kr-royal kr-factor';factor.innerHTML='<output aria-label="Prêmio">0</output>';
@@ -71,7 +95,15 @@ export function installRoyal(fc,cloud){
   right.setAttribute("aria-label",title);right.textContent=amount;
   right.style.fontSize=amount.length>10?'14px':amount.length>7?'17px':'20px';
  }
- sure.innerHTML='<i aria-hidden="true"></i>';
+ sure.innerHTML=`<svg aria-hidden="true" viewBox="0 0 198 45">
+  <defs>
+   <linearGradient id="krSlide"><stop stop-color="#511394"/><stop offset=".35" stop-color="#9c31d6"/><stop offset=".68" stop-color="#d6319d"/><stop offset="1" stop-color="#7622ae"/></linearGradient>
+   <linearGradient id="krSlideOn"><stop stop-color="#008982"/><stop offset="1" stop-color="#00bc62"/></linearGradient>
+  </defs>
+  <path class="kr-track" d="M5 3 Q99 15 193 3 Q197 4 197 9 L197 24 Q197 32 187 34 Q99 46 11 34 Q1 32 1 24 L1 9 Q1 4 5 3Z" fill="url(#krSlide)" stroke="#ffce65" stroke-width="3"/>
+  <path id="krSlideCurve" d="M5 23 Q99 36 193 23" fill="none"/>
+  <text text-anchor="middle"><textPath href="#krSlideCurve" startOffset="50%">SURE WIN</textPath></text>
+ </svg><i aria-hidden="true"></i>`;
 
  sure.className='kr-royal kr-sure';sure.type='button';
  stage.append(factor,sure);
@@ -95,7 +127,32 @@ export function installRoyal(fc,cloud){
   const m=window.KingRicoPark.modal('<img class="park-defense-art" src="'+ball+'" alt=""><h2>Quebra-cofre</h2><p>Cada trinca vale uma bala. Junte 5 e dispare no cofrinho para ganhar moedas.</p><p>Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.</p><button class="park-action park-action-blue">ENTENDI</button>','Quebra-cofre');
   m.querySelector('button').onclick=m.close;
  },true);
- sure.onclick=()=>{cloud.sure=!cloud.sure;refresh();sound(fc,cloud.sure?880:440)};
+ let drag=null;
+ function setSure(on){
+  if(sure.disabled||!!cloud.sure===on)return;
+  cloud.sure=on;refresh();sound(fc,on?880:440);
+ }
+ sure.onpointerdown=e=>{
+  if(sure.disabled||drag||e.button!==0)return;
+  sure.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,start:cloud.sure?1:0};
+ };
+ sure.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x;
+  if(Math.abs(dx)<5&&!sure.hasAttribute('data-drag'))return;
+  sure.dataset.drag='';
+  drag.value=Math.max(0,Math.min(1,drag.start+dx/(sure.getBoundingClientRect().width*.75)));
+  sure.style.setProperty('--slide','calc('+drag.value+' * var(--travel))');
+ };
+ function finishSlide(e){
+  if(drag?.id!==e.pointerId)return;
+  const value=drag.value;
+  drag=null;delete sure.dataset.drag;sure.style.removeProperty('--slide');
+  if(e.type==='pointerup')setSure(value==null?!cloud.sure:value>=.5);
+ }
+ sure.onpointerup=sure.onpointercancel=sure.onlostpointercapture=finishSlide;
+ sure.onclick=e=>{if(!e.detail)setSure(!cloud.sure)};
  refresh();const timer=setInterval(refresh,160);
  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
  const cells=Array.from({length:9},(_,i)=>stage.querySelector('[data-sym="'+i+'"]').parentElement);

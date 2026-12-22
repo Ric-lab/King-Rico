@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
-import {cascade} from '../prototypes/circus-preview/cascade.mjs';
+import {cascade,chargeLuck} from '../prototypes/circus-preview/cascade.mjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 let seed=123;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -55,3 +55,38 @@ assert.equal(ammo.steps[0].units,0);
 assert(!ammo.grid.includes(11));
 const poor=createPreview({initialBalanceUnits:4999},rng);
 await assert.rejects(poor.run(action('spin',{game:'circus',bet:10,slotVersion:9,cascade:true,sure:true})),/insuficientes/);
+
+// Crossing lines, cascades and special lines count once each, regardless of payout.
+const meter={spins:0,cycleWagerUnits:0,economyV6:{paidUnits:0}};
+function charge(steps,extra={}){
+ const x={cascade:{steps},slotVersion:9,winUnits:0,...extra};
+ chargeLuck(meter,x,10,rng);
+ return x;
+}
+assert.equal(charge([]).triples,0);
+assert.equal(meter.spins,0);
+assert.equal(charge([cross.steps[0],{lines:[0]}]).triples,3);
+assert.equal(meter.spins,.6);
+assert.equal(charge([],{cedarLines:[0],wheelLines:[2]}).triples,2);
+assert.equal(meter.spins,1);
+for(let i=0;i<40;i++)charge([{lines:[0]}]);
+assert.equal(meter.spins,9);
+assert.equal(meter.luckGoal,50);
+meter.wheel={};
+charge([{lines:[0,1,2,3,4]}]);
+assert.equal(meter.spins,9.8);
+delete meter.wheel;
+assert(!charge([]).feature);
+const full=charge([{lines:[0,1]}]);
+assert.equal(full.feature.bet,10);
+assert.equal(meter.spins,10);
+assert.deepEqual(meter.luckCarry,[1000,1000]);
+assert.equal(meter.economyV6.paidUnits,full.winUnits);
+
+const exact={spins:0,cycleWagerUnits:0,economyV6:{paidUnits:0}};
+for(let i=1;i<=50;i++){
+ const x={cascade:{steps:[{lines:[0]}]},slotVersion:9,winUnits:0};
+ chargeLuck(exact,x,10,rng);
+ assert.equal(exact.spins,i/5);
+ assert.equal(!!x.feature,i===50);
+}

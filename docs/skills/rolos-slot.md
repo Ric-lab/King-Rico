@@ -130,3 +130,6 @@ Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e 
 Em royal-ui.mjs, reduzir o gabinete em ambos os eixos pelo mesmo fator relativo à base de spin-v7.css. Limitar --park-reel-x em telas baixas para preservar as casas. Mover o botão inteiro para manter toque e arte juntos. Conferir o ×10 com a coroa na comemoração.
 
 O prêmio numérico fica abaixo do giro. Na chave do Garantido, preservar aria-label dinâmico e preço de 5× no giro ativo. Reservar altura para a coroa nas cascatas.
+
+### Web · Good Luck por trincas
+Na prévia de cascata, chargeLuck em cascade.mjs conta as linhas da rodada aceita, inclusive cruzamentos, cascatas e linhas especiais de escudo, controle e bala. Meta 50. A interface usa 0 a 10 internamente, com 0,2 por trinca. O excedente mantém o valor da aposta em luckCarry. Se houver cofre simultâneo, reservar a última carga até a próxima trinca disponível. O seletor de demonstrações forçadas mantém sua simulação. Não aplicar a mudança à Web oficial sem autorização. Testar com node --test tests/cascade.test.mjs tests/director.test.mjs tests/circus-trigger-prize.test.cjs.

@@ -75,7 +75,7 @@ function candidate(p,park,data,rng,scene,stake){
  state.economyV6={...controllerV6.freshEconomy(),paidUnits:scene==='tony'?stake*100:0};
  const first={tony:0,tucker:profile.RES_P_V9*.5,ray:profile.RES_P_V9*1.5}[scene]??.999;
  let started=false;
- const x=parkRules.spin(p,state,data.bet,data.requestId,()=>started?rng():(started=true,first),data.slotVersion);
+ const x=parkRules.spin(p,state,data.bet,data.requestId,()=>started?rng():(started=true,first),data.slotVersion,!data.previewForced);
  state.economyV6=memory;
  return {x,state};
 }

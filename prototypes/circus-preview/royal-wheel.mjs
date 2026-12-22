@@ -1,6 +1,6 @@
 // A roleta do jogo atrás do King: metade à vista, metade escondida pela slot.
 // Ela mostra o multiplicador que a carteira já confirmou. Aqui nada é sorteado para o prêmio.
-import {pocketColors} from '../../ui/park/wheel-palette.js';
+
 export const POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1];
 const SEG=360/POCKETS.length,SPEED=.62,LEAD=170;
 // Ângulo em que o vão escolhido para no ponteiro, sempre girando para a frente.
@@ -15,12 +15,13 @@ export function nearest(angle,x,lead=LEAD){
 const CSS=`
  .kr-wheel{position:absolute;z-index:0;left:0;width:453px;top:-20px;height:calc(203px - var(--park-game-lift));overflow:hidden;pointer-events:none}
  .kr-wheel .park-wheel-machine{left:226.5px;top:calc(217px - var(--park-game-lift));transform:translate(-50%,-50%) scale(1.09)}
- .kr-wheel .park-wheel{will-change:transform;overflow:visible}
- .kr-wheel .park-wheel-bulb.park-wheel-bulb{animation:none;box-shadow:0 0 6px #ffbd39}
- .kr-wheel .park-wheel-rim{box-shadow:0 4px 12px #0005}
- .kr-wheel .park-wheel>span:before{height:160px}
- .kr-wheel .park-wheel>span>b{left:-40px;top:-156px;width:80px;text-align:center;font-size:31px;-webkit-text-stroke:5px #3b0d4d;paint-order:stroke;color:#fff6cf;text-shadow:0 2px #3b0d4d}
- .kr-wheel .park-wheel-pointer{top:-25px;transform:scale(.72);transform-origin:50% 0}
+ .kr-wheel .park-wheel{will-change:transform;scale:1.059;overflow:visible;box-shadow:inset 0 0 9px #26052480}
+ .kr-wheel .park-wheel-rim{inset:-8px;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288,inset 0 2px 2px #fffbd4;
+ background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}
+ .kr-wheel .park-wheel>span:before{height:160px;background:linear-gradient(#ffeda5,#ffbf5699)}
+ .kr-wheel .park-wheel>span>b{z-index:2;left:-40px;top:-146px;width:80px;text-align:center;font-size:26px;-webkit-text-stroke:4px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
+ .kr-wheel .park-wheel-pointer{top:-32px;transform:scale(.85);transform-origin:50% 0}
+ .kr-wheel .park-wheel:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#24034955,transparent 72%,#fff2 94%,transparent)}
  .kr-wheel .is-winning>b{animation:krWheelWin .5s ease-out 2;transform-origin:50% 60%}
  @keyframes krWheelWin{40%{transform:scale(1.32)}}
  .park-circus-stage .park-mascot{translate:0 26px}
@@ -29,9 +30,9 @@ const CSS=`
  @media(prefers-reduced-motion:reduce){.kr-wheel .is-winning>b{animation:none}}`;
 export function installWheel(fc,stage,reduced){
  const style=document.createElement('style');style.textContent=CSS;document.head.append(style);
- const colors=pocketColors(POCKETS.length,POCKETS),el=document.createElement('div');
+ const colors=POCKETS.map(x=>({1:'#223599',2:'#8622bb',5:'#d00850',10:'#f6810b'})[x]),el=document.createElement('div');
  el.className='kr-wheel';el.setAttribute('role','img');
- el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div>${Array.from({length:24},(_,i)=>`<i class="park-wheel-bulb" style="--bulb-angle:${i*15}deg;--bulb-delay:${-i*.08}s"></i>`).join('')}<div class="park-wheel" style="background:conic-gradient(from ${-SEG/2}deg,${colors.map((c,i)=>`${c} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',')})">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg;--half:${SEG/2}deg"><b>×${v}</b></span>`).join('')}</div><div class="park-wheel-pointer"></div></div>`;
+ el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel" style="background:conic-gradient(from ${-SEG/2}deg,${colors.map((c,i)=>`${c} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',')})">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg;--half:${SEG/2}deg"><b>×${v}</b></span>`).join('')}</div><div class="park-wheel-pointer"></div></div>`;
  const mascot=stage.querySelector('.park-mascot');mascot.before(el);
  const machine=el.firstElementChild,rotor=el.querySelector('.park-wheel'),pockets=[...rotor.children];
  let angle=landing(0,1,0),at=0,raf=0,speed=0,brake=null,index=1,wake=[],done=Promise.resolve();
