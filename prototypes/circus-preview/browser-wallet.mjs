@@ -1,4 +1,4 @@
-import {createPreview} from './model.mjs';
+import {createPreview,compact} from './model.mjs';
 import engine from '../../cloud/engine.cjs';
 const cascades=new URLSearchParams(location.search).get('cascata')==='1';
 const KEY=cascades?'kingRico.cascata.v1':'kingRico.parque.mobile-preview.v1',networkFetch=globalThis.fetch.bind(globalThis);
@@ -80,6 +80,16 @@ function parseBalance(raw){
  const normalized=value.includes(',')?value.replace(/\./g,'').replace(',','.'): /^\d{1,3}(\.\d{3})+$/.test(value)?value.replace(/\./g,''):value;
  const units=Math.round(Number(normalized)*100);return Number.isSafeInteger(units)&&units>=0&&units<=1e12?units:null;
 }
+// The other preview save shares the same quota. Drop its old receipts, never its balance.
+function persist(state){
+ const text=JSON.stringify(state);
+ try{localStorage.setItem(KEY,text);return;}catch{}
+ for(const key of ['kingRico.parque.mobile-preview.v1','kingRico.cascata.v1']){
+  if(key===KEY)continue;
+  try{const other=localStorage.getItem(key);if(other)localStorage.setItem(key,JSON.stringify(compact(JSON.parse(other))));}catch{}
+ }
+ try{localStorage.setItem(KEY,text);}catch{throw Error('O celular está sem espaço para salvar o jogo. Nenhuma moeda foi gasta.');}
+}
 let saldoUnits=parseBalance(new URLSearchParams(location.search).get('saldo')||'');
 async function execute(data){
  if(cascades&&data.action==='spin'&&data.game==='circus'){data.cascade=true;data.director=new URLSearchParams(location.search).get('diretor')!=='0';}
@@ -106,7 +116,7 @@ async function execute(data){
  if(demo&&(mode==='villain-one'||mode==='villain-pair'))draws.push(.5,0,0,mode==='villain-pair'?0:.9,.2,.8);
  if(demo&&!forced&&(mode==='bigwin'||mode==='spacewin'))draws.push(.99);
  const model=createPreview(saved||{},demo?()=>draws.shift()??Math.random():Math.random);
- try{const result=await model.run(data);if(demo&&!forced)demoSpin=false;if(demo&&mode==='full-clover'){forced=null;demoSpin=false;badge();}localStorage.setItem(KEY,JSON.stringify(model.exportState()));return new Response(JSON.stringify(result),{status:200,headers:{'Content-Type':'application/json'}});}
+ try{const result=await model.run(data);if(demo&&!forced)demoSpin=false;if(demo&&mode==='full-clover'){forced=null;demoSpin=false;badge();}persist(model.exportState());return new Response(JSON.stringify(result),{status:200,headers:{'Content-Type':'application/json'}});}
  catch(e){return new Response(JSON.stringify({error:e.message}),{status:400,headers:{'Content-Type':'application/json'}});}
 }
 globalThis.fetch=(url,options={})=>{

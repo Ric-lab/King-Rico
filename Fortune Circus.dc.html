@@ -1350,7 +1350,7 @@ class Component extends DCLogic {
     this.later(() => {
       const finish = () => { this._celebHold = false; this._holdWin = false; this.syncCeleb(); this.setState({ barWin: 0, lineLbl: null, winDim: false }); if (then) then(); };
       const calm = () => { if (this.state.winCells.length) this.setState({ winCalm: true }); }; const pend = this.state.balPending || 0; if (pend > 0) { this.setState({ lineGone: true }); this.coinFly(pend, () => { calm(); finish(); }); } else { calm(); finish(); }
-    }, 1620);
+    }, this._coinLead ?? 1620);
   }
   layoutMetric(name) {
     const node = this.lightsRef.current;

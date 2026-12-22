@@ -133,3 +133,9 @@ O prêmio numérico fica abaixo do giro. Na chave do Garantido, preservar aria-l
 
 ### Web · Good Luck por trincas
 Na prévia de cascata, chargeLuck em cascade.mjs conta as linhas da rodada aceita, inclusive cruzamentos, cascatas e linhas especiais de escudo, controle e bala. Meta 50. A interface usa 0 a 10 internamente, com 0,2 por trinca. O excedente mantém o valor da aposta em luckCarry. Se houver cofre simultâneo, reservar a última carga até a próxima trinca disponível. O seletor de demonstrações forçadas mantém sua simulação. Não aplicar a mudança à Web oficial sem autorização. Testar com node --test tests/cascade.test.mjs tests/director.test.mjs tests/circus-trigger-prize.test.cjs.
+
+## Trinca, moeda e salvamento da prévia · 22/12/2026
+
+- Trinca: nunca pintar a casa de dourado. Os três símbolos saltam em sequência com contorno de luz, raios giram atrás e um fio de luz liga a linha. São três notas subindo, uma por símbolo. Tudo em `celebrate` (`royal-ui.mjs`), entre o papel e os símbolos.
+- Moeda: sobe na última piscada das luzes, junto com o som. O tempo sai de `lightsFlash` (3 ou 6 piscadas), com mínimo de 630 ms e máximo de 1.620 ms. Ao mudar as piscadas, medir de novo.
+- Salvamento: a carteira local guarda só os 40 recibos mais recentes (`KEEP` em `model.mjs`). Guardar todos custava 0,8 KB por giro e travava o jogo ao encher o celular. Qualquer lista nova no salvamento precisa de limite.

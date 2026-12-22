@@ -1,3 +1,9 @@
+## Web preview · erro de espaço, moeda e brilho da trinca · 22/12/2026 · Claude
+
+O Ricardo recebeu "exceeded the quota" ao girar. O salvamento local guardava o recibo de todos os giros. Agora guarda os 40 mais recentes, e um salvamento antigo cheio encolhe sozinho no primeiro giro, sem perder saldo, nível, escudos ou bolas. A pedido dele, a moeda sobe na última piscada das luzes e a trinca trocou o retângulo dourado por salto, raios e fio de luz, com três notas. Regras em docs/skills/rolos-slot.md. Falta ele ouvir e avaliar no aparelho.
+
+Ideia dele ainda não autorizada: trocar a bolinha e o cofrinho por uma pedra verde que carrega um golpe do King para completar uma trinca.
+
 ## Publicação da prévia mais rápida · 22/12/2026 · Claude
 
 O Ricardo reclamou dos 12 minutos. Dez eram os testes de navegador em fila numa máquina só. Agora rodam em 4 máquinas paralelas, sem retirar nenhum; regras em docs/skills/publicar.md. O estilo da slot saiu de royal-ui.mjs e royal-wheel.mjs para royal.css, sem mudar regra nem aparência: ajuste só visual nesse arquivo publica pelo caminho rápido. Um push novo na `preview` continua cancelando a publicação em andamento.

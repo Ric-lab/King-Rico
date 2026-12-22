@@ -56,15 +56,23 @@
  /* Owner request: the reels never go dark, neither at rest nor around a winning trio. */
  .park-circus-stage:has(.kr-wheel) .park-grid-shade{visibility:hidden}
  .park-circus-stage:has(.kr-wheel) .park-reel-cell[data-dimmed=true]>[data-sym]{filter:none}
- .kr-hot [data-sym]{filter:drop-shadow(0 0 6px #ffe77c)}
- .kr-hot{transition:background .18s}
- @media(prefers-reduced-motion:reduce){.kr-knob,.kr-hot{transition:none}}
+ @media(prefers-reduced-motion:reduce){.kr-knob{transition:none}.kr-burst{animation:none!important}}
+ /* Trinca: contorno de luz no símbolo; raios e fio ficam atrás dele, sem fundo chapado. */
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell.kr-hot:not([data-physical-moving=true]){filter:none}
+ .park-circus-stage:has(.kr-wheel) .park-reel-cell.kr-hot>[data-sym]{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px #ff9200)}
+ .kr-trio{position:absolute;inset:0;z-index:1;pointer-events:none}
+ .kr-trio>i{position:absolute;display:block}
+ .kr-burst{width:176px;height:176px;margin:-88px;border-radius:50%;animation:krBurst 7s linear infinite;
+  background:radial-gradient(circle,#fff 12%,#ffe88a 34%,#ffc93c00 62%),repeating-conic-gradient(#ffb62100 0 9deg,#ffae12 15deg,#ffb62100 21deg 30deg);
+  -webkit-mask:radial-gradient(circle,#000 34%,transparent 69%);mask:radial-gradient(circle,#000 34%,transparent 69%)}
+ @keyframes krBurst{to{rotate:1turn}}
+ .kr-beam{height:16px;margin-top:-8px;transform-origin:0 50%;border-radius:8px;
+  background:linear-gradient(#ffb00000,#ffa800 34%,#fffbe0 46% 54%,#ffa800 66%,#ffb00000)}
  .kr-paid .park-spin-label{visibility:hidden}
  .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae}
  .kr-sure:disabled{filter:saturate(.74);opacity:.88}
  .park-circus-stage:has([data-overlay="pays"]) .kr-royal{display:none}
  .kr-mark:after{content:attr(data-boost);position:absolute;right:5px;top:6px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
- .kr-hot{box-shadow:inset 0 0 0 4px #fff39d,inset 0 0 28px #ffb200;background:#ffbc2899}
  .kr-cofre{position:fixed;inset:0;z-index:99997;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 39%,#9d47d4,#28064dfc 62%,#100623);font:900 25px/1.1 'Baloo 2',sans-serif;text-align:center;color:#fff2a2;text-shadow:0 3px #862350}
  .kr-cofre section{width:min(94vw,51vh,430px);display:grid;justify-items:center;gap:1vh}
  .kr-cofre svg{width:93%;filter:drop-shadow(0 0 20px #ffb3dc70)}

@@ -25,8 +25,16 @@ function updateLevel(park,balance){
  park.nextLevelCoins=(FIRST_UNLOCK+(park.coinLevel-1)*LEVEL_STEP)/100;
  delete park.slotPhase;
 }
+// Receipts only answer a retry of a recent request. Keeping every spin filled the phone's storage.
+export const KEEP=40;
+export function compact(saved){
+ const all=saved.records||[],op=r=>r[0].startsWith('players/preview/operations/');
+ const old=new Set(all.filter(op).slice(0,-KEEP));
+ return {...saved,records:all.filter(r=>!old.has(r)),once:(saved.once||[]).slice(-KEEP)};
+}
 const fresh=()=>({tickets:3,spins:0,bankUnits:0,wheel:null,passes:{},fingo:null});
 export function createPreview(saved={},rng=Math.random,clock=Date.now){
+ saved=compact(saved);
  const records=new Map(saved.records||[]),park=saved.park||fresh();
  if(park._barSpins==null)Object.defineProperty(park,'_barSpins',{value:saved.barSpins??(park.spins>=9?25:park.spins*3),writable:true,configurable:true});
  let tuckerSeeded=!!saved.tuckerSeeded;
@@ -182,7 +190,9 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    ids.push(data.requestId);
    if(ids.length>32)once.delete(ids.shift());
   }
-  const out=envelope(result);once.set(data.requestId,{fingerprint,result:structuredClone(result)});return out;
+  const out=envelope(result);once.set(data.requestId,{fingerprint,result:structuredClone(result)});
+  while(once.size>KEEP)once.delete(once.keys().next().value);
+  return out;
  }
  function charge(game){const pass=park.passes[game],p=records.get(ref);if(pass.started)return;
   if(pass.method==='ticket'){if(park.tickets<1)fail('Você não tem ingressos.');park.tickets--;}
@@ -196,5 +206,5 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    for(const k of Object.keys(park))delete park[k];Object.assign(park,backup.park);throw e;
   }
  }
- return {run:atomic,state,exportState:()=>({...exportState(),once:[...once]})};
+ return {run:atomic,state,exportState:()=>compact({...exportState(),once:[...once]})};
 }

@@ -4,6 +4,26 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-trinca-moeda",
+      "title": "Circus • novo brilho da trinca e moeda na última piscada",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 22/12. Símbolos saltam em sequência com raios, fio de luz e três notas. A moeda sobe junto com a última piscada. Conferir no celular o som e o ritmo. Também corrigido o erro de espaço cheio que travava o giro."
+    },
+    {
+      "id": "i-golpe-esmeralda",
+      "title": "Ideia · pedra verde e golpe do King no lugar da bolinha e do cofrinho",
+      "status": "todo",
+      "category": "Ideias",
+      "agent": "Equipe",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Ideia do dono em 22/12, ainda não autorizada. Juntar até 5 pedras. O King completa uma trinca com um golpe na tela, no máximo 1 por giro."
+    },
+    {
       "id": "slot-relevo",
       "title": "Circus • moldura fina e símbolos com relevo",
       "status": "preview",

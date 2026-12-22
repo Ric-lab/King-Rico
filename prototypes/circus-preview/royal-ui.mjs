@@ -1,6 +1,7 @@
 import {ball,pig} from './royal-art.mjs';
 import {installWheel} from './royal-wheel.mjs';
 import styles from './royal.css';
+import engine from '../../cloud/engine.cjs';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const money=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -132,6 +133,30 @@ export function installRoyal(fc,cloud){
   if(!fc.state.feature)wheel.start();
   return start(...args);
  };
+ // Trinca: cada símbolo salta na sua vez, com uma nota, sobre raios e um fio de luz.
+ const BEAT=140;
+ function celebrate(s,pitch,hold,pace){
+  const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...s.ammo],still=reduced();
+  const layer=document.createElement('div');layer.className='kr-trio';layer.setAttribute('aria-hidden','true');
+  const at=i=>[cells[i].offsetLeft+cells[i].offsetWidth/2,cells[i].offsetTop+cells[i].offsetHeight/2];
+  for(const line of lines){
+   const [a,b]=[at(line[0]),at(line[2])],beam=document.createElement('i'),length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   beam.className='kr-beam';
+   beam.style.cssText='left:'+a[0]+'px;top:'+a[1]+'px;width:'+length+'px;rotate:'+Math.atan2(b[1]-a[1],b[0]-a[0])+'rad';
+   layer.append(beam);animate(beam,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],BEAT*2*pace);
+  }
+  for(const i of s.cells){
+   const beat=Math.min(...lines.filter(l=>l.includes(i)).map(l=>l.indexOf(i))),delay=still?0:beat*BEAT*pace;
+   const [x,y]=at(i),burst=document.createElement('i');
+   burst.className='kr-burst';burst.style.cssText='left:'+x+'px;top:'+y+'px';layer.append(burst);
+   if(still)continue;
+   burst.animate([{opacity:0,scale:.3},{opacity:1,scale:1.15,offset:.6},{opacity:1,scale:1}],{duration:320*pace,delay,fill:'backwards',easing:'ease-out'});
+   cells[i].firstElementChild.animate([{transform:'none'},{transform:'translateY(-13px) scale(1.2)',offset:.11,easing:'ease-in'},{transform:'scale(1.02,.96)',offset:.22,easing:'ease-out'},{transform:'scale(1.08)',offset:.32},{transform:'scale(1.08)'}],{duration:hold-delay,delay,easing:'ease-out'});
+  }
+  cells[0].parentElement.append(layer);
+  [1,1.26,1.5].forEach((step,k)=>setTimeout(()=>sound(fc,pitch*step,k===2?.3:.14),still?k*100:k*BEAT*pace));
+  return ()=>{animate(layer,[{opacity:1},{opacity:0}],180);setTimeout(()=>layer.remove(),still?0:170);};
+ }
  async function show(round){
   const pace=fc.state.turbo ? .58 : 1;
   let sum=0,depth=0;
@@ -139,7 +164,6 @@ export function installRoyal(fc,cloud){
    depth++;sum+=s.units;
    fc.kingSet(depth>1?'cheer':'happy');
    const pitch=440*2**(Math.min(8,depth)/12);
-   sound(fc,pitch);setTimeout(()=>sound(fc,pitch*1.5),100);
    display(depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/100));
    cells.forEach((c,i)=>c.classList.toggle('kr-hot',s.cells.includes(i)));
    animate(right,[{scale:.7},{scale:1.13},{scale:1}],420);
@@ -152,10 +176,11 @@ export function installRoyal(fc,cloud){
     animate(img,[{scale:1.3},{translate:(end.x+end.width/2-center.x-center.width/2)+'px '+(end.y+end.height/2-center.y-center.height/2)+'px',scale:.35}],540);
     setTimeout(()=>img.remove(),reduced()?0:530);
    }
-   await wait((s.lines.length>1?1700:1350)*pace);
+   const hold=(s.lines.length>1?1700:1350)*pace,end=celebrate(s,pitch,hold,pace);
+   await wait(hold);end();
    for(const i of s.cells){
     const c=cells[i];
-    animate(c.firstElementChild,[{transform:'scale(1)'},{transform:'scale(1.14)',filter:'brightness(1.6)',offset:.4},{transform:'scale(.1)',opacity:0}],360*pace);
+    animate(c.firstElementChild,[{transform:'scale(1.08)'},{transform:'scale(1.18)',filter:'brightness(1.6)',offset:.4},{transform:'scale(.1)',opacity:0}],360*pace);
     if(s.ammo.flat().includes(i))continue;
     c.classList.add('kr-mark');c.dataset.boost='×'+Math.min(8,s.marks[i]*2);
    }
@@ -189,6 +214,10 @@ export function installRoyal(fc,cloud){
    await wait((round.spinX>1?1200:780)*pace);
   }
  }
+ // A moeda sobe na última piscada das luzes (3 ou 6), em vez de esperar tudo apagar.
+ const flash=fc.lightsFlash.bind(fc),bar=fc.barPrize.bind(fc);let lastBlink=0;
+ fc.lightsFlash=big=>{lastBlink=performance.now()+(big?5:2)*380;flash(big);};
+ fc.barPrize=(...args)=>{fc._coinLead=Math.min(1620,Math.max(630,lastBlink-performance.now()));bar(...args);};
  const payout=fc.payout.bind(fc);
  fc.payout=(res,...args)=>{
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
