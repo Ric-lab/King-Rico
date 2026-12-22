@@ -611,3 +611,16 @@ Mestres preservados em art-source/tony/forest-body-v2 e art-source/circus/cameo-
 Exportações com alfa normalizado;512px para Tony e256px para a folhagem. V1
 não aprovada. Corpos Ray/Tucker só exportados em256px para o canvas de cameo;
 arquivos usados nos ataques intactos. Custos monetários não informados.
+
+22/12/2026 — Escudo azul com cruz e rebites (v3 aprovada pelo dono): gerações
+via `generate_image` (Gemini) em fundo verde `#00FF00`, com recorte RGBA e
+descontaminação de borda. Vista frontal simétrica, borda dourada grossa com
+rebites, cruz dourada dividindo 4 quadrantes em dois tons de azul (barra em
+45,3%, haste superior 184 px / inferior 256 px) e medalhão dourado com coroa
+de 3 pontas, sem reflexos brancos ou listras. Salvo em
+`assets/symbols/shield-defense-blue-cross-v1.png` (1026×1026 RGBA) e
+`assets/symbols/shield-defense-blue-cross-v1.webp` (512×512 RGBA, 41 KB).
+Sem Meshy; custo da ferramenta não informado. Checkpoint `[skip ci]` na
+`preview`, sem trocar o asset ativo ainda (troca combinada com Claude no
+próximo commit levado à prévia).
+

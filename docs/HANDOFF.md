@@ -1,3 +1,11 @@
+## Web preview · novo escudo azul com cruz (checkpoint [skip ci]) · Antigravity/Gemini · 22/12/2026
+
+- **Feito:** novo asset do escudo aprovado pelo dono (`v3`: vista frontal simétrica, borda dourada grossa com rebites, cruz dourada em dois tons de azul — barra horizontal em 45,3%, haste superior 184 px vs inferior 256 px — e medalhão dourado central com a coroa de 3 pontas).
+- **Arquivos salvos na `preview` (sem alterar o jogo ainda):**
+  - `assets/symbols/shield-defense-blue-cross-v1.png` (1026×1026 RGBA, mestre)
+  - `assets/symbols/shield-defense-blue-cross-v1.webp` (512×512 RGBA, 41 KB, runtime)
+- **Próximo passo (Claude):** a pedido do dono, fazer a troca do escudo ativo (`shield-defense-rainbow-gold-v1.webp` → `shield-defense-blue-cross-v1.webp`, arquivando o antigo em `archive/` se substituir no mesmo caminho, ou atualizando referências em `Fortune Circus.dc.html`, `prototypes/circus-preview/browser-wallet.mjs`, `ui/park/{index,defense,motion,clover-free-spin}.js` e recálculo de fita se aplicável) no **próximo commit que for levado à prévia**. Este commit usa `[skip ci]` para não disparar deploy nem aparecer ainda.
+
 ## Web preview · trinca refeita com base no Fortune Dragon · 22/12/2026 · Claude
 
 O Ricardo não gostou dos raios e do fio de luz e liberou os vídeos. Estudo quadro a quadro em docs/ESTUDO-VFX-TRINCA.md. A trinca agora acende de uma vez: clarão, anel, medalhão roxo com aro de ouro, contorno de fogo e pulso na linha, com sinos e pancada grave. As outras casas continuam sem escurecer. No Chromium sem placa de vídeo mede 55 quadros por segundo, contra 43 da versão anterior. Falta ele aprovar o visual e o som no celular.
