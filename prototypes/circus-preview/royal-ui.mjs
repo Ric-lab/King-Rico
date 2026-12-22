@@ -48,6 +48,23 @@ export function installRoyal(fc,cloud){
  .kr-cannon i:before{content:'♛';position:absolute;inset:15% 0;color:#ffe06d;font-size:5vh}
  .kr-cannon i:after{content:'';position:absolute;inset:-2.5vh -12% auto;height:2vh;background:#210831;border:5px solid #ffdc64;border-radius:50%}
  .kr-cannon img{position:absolute;height:7vh;bottom:75%;opacity:0}
+ /* Preview only. Same relative reduction on both cabinet axes (1.214 × 1.11).
+    Keep the spin face and its hit area together, with mirrored side keys. */
+@media(max-width:600px) and (orientation:portrait){
+ .park-circus-stage:has(.kr-wheel){--park-reel-x:min(1.04,calc((var(--park-view-width,453) + 4) / var(--park-view-scale,1) / 468.604))}
+}
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body{transform:translateY(-33px) scale(1.047,.9573)}
+.park-circus-stage .kr-wheel{top:-12px;height:285px}
+.park-circus-stage .kr-wheel .park-wheel-machine{top:224px;transform:translate(-50%,-50%) scale(.97)}
+.park-circus-stage:has(.kr-wheel) .park-mascot{translate:0 71px}
+.park-circus-stage .kr-factor{top:648px;width:369px;height:44px}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:700px!important;scale:.76;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) .park-bet-step{top:729px!important;scale:.81;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) .park-bet-minus{left:43px!important;transform:skewX(1deg)!important}
+.park-circus-stage:has(.kr-wheel) .park-bet-plus{left:320px!important;transform:skewX(-1deg)!important}
+.park-circus-stage .kr-sure{top:865px}
+.park-circus-stage:has(.kr-wheel) .park-key-count{top:865px!important}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame{box-shadow:0 0 0 4px #ffdb73,0 0 0 6px #a25921,0 7px 14px #42162e66}
  `;document.head.append(css);
  const factor=document.createElement('div'),sure=document.createElement('button');
  factor.className='kr-royal kr-factor';factor.innerHTML='<small>GIRO</small><output>PRÊMIO</output>';

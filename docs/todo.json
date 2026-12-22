@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-proporcoes",
+      "title": "Slot · proporção da grade e perspectiva dos controles",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Ajuste no jogo real com roleta, moldura e teclas. Conferir em celular."
+    },
+    {
       "id": "slot-roleta-multiplicador",
       "title": "Circus • roleta do multiplicador atrás do King",
       "status": "preview",

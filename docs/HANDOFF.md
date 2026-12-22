@@ -1,3 +1,7 @@
+## Web · proporções da slot · Codex
+
+Prévia com roleta em royal-ui.mjs. Moldura com margem, multiplicador livre acima da coroa e teclas reposicionadas com área de toque solidária. Sem alteração de arte ou regras. Chromium em 390×844, 360×740 e 393×700. Conferir sensação do toque no aparelho.
+
 ## Web · roleta do multiplicador atrás do King · 22/12/2026 · Claude
 
 A pedido do Ricardo, a roleta antiga voltou como multiplicador da slot, meio escondida atrás da máquina. Regras em docs/skills/rolos-slot.md. O prêmio e as chances não mudaram. Falta avaliar no aparelho o tamanho e o tempo de parada.

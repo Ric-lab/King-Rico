@@ -124,3 +124,7 @@ Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e 
 - Acima de ×1, o vão pulsa e o número salta para o visor antes do total. O visor não repete mais o fator.
 - O King desce 26 unidades para a coroa não cobrir o número. Ao mexer nele, conferir o número sob o ponteiro.
 - As luzes do aro ficam acesas sem animação, para não pesar no celular.
+
+## Proporções com roleta na prévia
+
+Em royal-ui.mjs, reduzir o gabinete em ambos os eixos pelo mesmo fator relativo à base de spin-v7.css. Limitar --park-reel-x em telas baixas para preservar as casas. Mover o botão inteiro para manter toque e arte juntos. Conferir o ×10 com a coroa na comemoração.
