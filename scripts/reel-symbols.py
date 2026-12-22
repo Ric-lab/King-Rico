@@ -13,7 +13,7 @@ SOURCES = [
     (2, 'Moeda', ATLAS, 6), (0, 'Diamante', ATLAS, 8),
     (6, 'Coroa', ATLAS, 7),
     (8, 'Tesouro', 'assets/symbols/treasure-chest-v2.webp', None),
-    (5, 'Escudo', 'assets/symbols/shield-defense-rainbow-gold-v1.webp', None),
+    (5, 'Escudo', 'assets/symbols/shield-defense-blue-cross-v1.webp', None),
     (11, 'Roleta', ATLAS, 11),
     (12, 'Tony', 'assets/tony/head.webp', None),
     (13, 'Tucker', 'assets/tucker/head.webp', None),

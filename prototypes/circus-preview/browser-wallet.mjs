@@ -17,7 +17,7 @@ const PICKS=[
  ['diamond','Diamante',"/assets/symbols-v7.webp|1200% 100%|72.727% 50%"],['crown','Coroa',"/assets/symbols-v7.webp|1200% 100%|63.636% 50%"],
  ['chest','Tesouro','/assets/symbols/treasure-chest-v2.webp|contain|50% 50%'],['tony','Tony Tiger','/assets/tony/head.webp|contain|50% 50%'],
  ['tucker','Tucker Toucan','/assets/tucker/head.webp|contain|50% 50%'],['ray','Ray Raccoon','/assets/ray/head-v1.webp|contain|50% 50%'],
- ['cedar','Escudo','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],['full-clover','Escudos cheios','/assets/symbols/shield-defense-rainbow-gold-v1.webp|contain|50% 50%'],
+ ['cedar','Escudo','/assets/symbols/shield-defense-blue-cross-v1.webp|contain|50% 50%'],['full-clover','Escudos cheios','/assets/symbols/shield-defense-blue-cross-v1.webp|contain|50% 50%'],
  ['wheel-one','Trinca de roletas','/assets/wheel/wheel-symbol-v1.webp|contain|50% 50%'],['wheel','Completar 5 roletas',"/assets/symbols-v7.webp|1200% 100%|100.000% 50%"],
  ['goodluck','Good Luck (barra cheia)','/assets/machine/meter-bolt-rainbow-v1.webp|contain|50% 50%'],['bigwin','Big win',''],
  ['spacewin','Super win',''],['lose','Sem trinca','']];

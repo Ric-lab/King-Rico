@@ -1,3 +1,7 @@
+## Web preview · visor de marquise, escudo azul no jogo e trinca sem corte · 22/12/2026 · Claude
+
+Três pedidos do Ricardo. O visor do prêmio virou uma placa de marquise com algarismos no dobro do tamanho. O escudo azul com cruz, feito pelo Antigravity, entrou nos rolos, contador, voos, defesa, janela, seletor e tabela. A luz da trinca saiu de dentro dos rolos e agora passa na frente da moldura, então as casas de canto não são mais cortadas. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.
+
 ## Web preview · trinca festiva e multiplicador visível · 22/12/2026 · Claude
 
 O Ricardo gostou da trinca nova, mas achou o medalhão roxo escuro e o voo do multiplicador rápido demais para ver. O medalhão virou lona de circo rosa com lâmpadas no aro e confete. O multiplicador agora para grande no meio dos rolos antes de mergulhar no visor, com mais tempo para valores maiores. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.

@@ -131,7 +131,7 @@
 .park-circus-stage:has([data-overlay="pays"]) :is(.park-bet-step,.park-key-count){visibility:hidden!important;pointer-events:none!important}
 .park-pay-silhouette{display:inline-block;width:22px;height:22px;vertical-align:middle;background:#ff7a7a;mask:var(--pay-resource) center/contain no-repeat}
 .park-pay-wheel{--pay-resource:url('/assets/wheel/wheel-symbol-v1.webp')}
-.park-pay-shield{--pay-resource:url('/assets/symbols/shield-defense-rainbow-gold-v1.webp')}
+.park-pay-shield{--pay-resource:url('/assets/symbols/shield-defense-blue-cross-v1.webp')}
 
 /* Upper-right prize plaque supports the sideways King's resting forearm. */
 .park-circus-stage .park-prize-block{left:245px;top:182px;width:202px;height:38px;visibility:visible;pointer-events:none;z-index:0}

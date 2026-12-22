@@ -320,9 +320,9 @@ a célula5, tanto na fita móvel como nas casas fixas; atlas antigo preservado.
 
 ### Prévia v7 — escudos nos rolos e voos aos contadores ovais (21/11/2026)
 A célula5 da slot machine (fitas giratórias, casas fixas e tabela POWER-UPS) e
-a defesa usam `assets/symbols/shield-defense-rainbow-gold-v1.webp`, topo pontudo,
-borda dourada lisa, preenchimento arco-íris contínuo no padrão da roleta e coroa
-dourada central com joia hexagonal azul-safira (`sym-crown.png`). Estoque até5
+a defesa usam `assets/symbols/shield-defense-blue-cross-v1.webp` (desde 22/12/2026):
+borda dourada grossa com rebites, quatro campos em dois azuis, cruz dourada e medalhão
+central com coroa. O escudo arco-íris anterior ficou só como arquivo. Estoque até5
 aparece no contador oval sob a tecla `−` (`.park-key-count-shield`, que abre o
 modal dos escudos). Os voos de coleta/defesa/giro grátis do escudo partem e
 pousam diretamente no contador oval sob `−`, e o voo da roleta (`dance`) pousa

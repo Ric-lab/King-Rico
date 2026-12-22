@@ -14,6 +14,16 @@
       "notes": "Pedido do dono em 22/12. Multiplicou: total, luz, som e moedas juntos. Moeda feita no Blender. Conferir no celular o som e a velocidade."
     },
     {
+      "id": "slot-visor-escudo-borda",
+      "title": "Circus • visor do prêmio grande, escudo azul no jogo e trinca sem corte na borda",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Visor virou placa de marquise com algarismos no dobro do tamanho. Escudo azul com cruz em rolos, contador, voos, defesa, janela e tabela. Luz da trinca passa na frente da moldura. Conferir no celular."
+    },
+    {
       "id": "slot-trinca-vfx",
       "title": "Circus • refazer o efeito da trinca com base no Fortune Dragon",
       "status": "preview",

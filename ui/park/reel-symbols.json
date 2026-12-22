@@ -107,20 +107,20 @@
     {
       "id": 5,
       "name": "Escudo",
-      "source": "assets/symbols/shield-defense-rainbow-gold-v1.webp",
+      "source": "assets/symbols/shield-defense-blue-cross-v1.webp",
       "tile": null,
       "size": [
         512,
         512
       ],
       "bounds": [
-        44,
-        8,
-        463,
-        505
+        58,
+        19,
+        454,
+        493
       ],
       "visible": [
-        0.6913078470824949,
+        0.6850632911392405,
         0.82
       ]
     },

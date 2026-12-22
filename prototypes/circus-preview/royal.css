@@ -41,7 +41,7 @@
  .park-circus-stage:has(.kr-sure) [data-spin-btn] :is(.park-spin-luck,.park-spin-rim>img){display:none}
  .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim{height:195px;pointer-events:none}
  .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::after{background-image:url("/assets/machine/spin-base-sure.svg")}
- .kr-sure{top:855px;width:var(--sure-width);--sure-width:178px;height:45px;touch-action:none;cursor:pointer;user-select:none;
+ .kr-sure{top:871px;width:var(--sure-width);--sure-width:178px;height:45px;touch-action:none;cursor:pointer;user-select:none;
  border:none;background:none;box-shadow:none;padding:0;--travel:100%}
  .kr-sure svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transform:perspective(150px) rotateX(25deg) scaleY(.85)}
  .kr-sure text{font:900 22px 'Baloo 2',sans-serif;letter-spacing:.65px;fill:#fffbea;paint-order:stroke;stroke:#561361;stroke-width:2.6px;stroke-linejoin:round}
@@ -64,6 +64,10 @@
  .kr-factor.kr-struck output{animation:krStruck .45s ease-out}
  @keyframes krStruck{14%{filter:brightness(1.9)}}
  /* Trinca: medalhão roxo atrás da peça, luz dentro dele. Ver royal-trio.mjs. */
+ .kr-front{position:absolute;pointer-events:none}
+ .park-reel-cell.kr-out>[data-sym]{visibility:hidden}
+ .kr-tag{width:max-content;transform:translate(-100%,6px);margin-left:-5px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
+ .kr-spark{width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(#fff,#ffe04a 55%,#ff9a1f00 72%)}
  .kr-trio{position:absolute;inset:0;z-index:1;pointer-events:none}
  .kr-trio>*{position:absolute;display:block}
  .kr-orb,.kr-ring,.kr-flash{width:124px;height:124px;margin:-62px;border-radius:50%}
@@ -108,8 +112,8 @@
 .park-circus-stage .kr-wheel .park-wheel-machine{top:251px;transform:translate(-50%,-50%) scale(.94)}
 .park-circus-stage:has(.kr-wheel) .park-mascot{translate:0 calc(90px + var(--kr-machine-offset))}
 .park-circus-stage .kr-factor{top:calc(661px + var(--kr-machine-offset));width:calc(382px * var(--park-reel-x));height:49px}
-.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:734px!important;scale:.76;rotate:x 7deg}
-.park-circus-stage:has(.kr-wheel) .park-bet-step{top:778px!important;scale:.81;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:750px!important;scale:.76;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) .park-bet-step{top:794px!important;scale:.81;rotate:x 7deg}
 .park-circus-stage:has(.kr-wheel) .park-bet-minus{left:43px!important;transform:skewX(1deg)!important}
 .park-circus-stage:has(.kr-wheel) .park-bet-plus{left:320px!important;transform:skewX(-1deg)!important}
 .park-circus-stage:has(.kr-wheel) .park-key-count{
@@ -139,9 +143,20 @@
  border-radius:0 0 20px 20px;border:3px solid #9b4810;
  background:linear-gradient(100deg,#964100,#ffcf45 10%,#fff2a3 22%,#d37c0b 50%,#fff2a3 78%,#ffcf45 90%,#964100);
  box-shadow:inset 0 3px #fff7b0,inset 0 -4px #c5790f,0 6px 8px #48173077}
-.kr-factor output{display:grid;place-items:center;width:55%;height:41px;justify-self:center;border-radius:0 0 19px 19px;
- background:linear-gradient(#220f39,#67228a);border:3px solid #ffdf69;box-shadow:0 2px 0 #884019,inset 0 3px 6px #210923}
-.kr-factor[data-paid] output{background:linear-gradient(#9b3010,#ed8510);color:#fffad4}
+/* Visor do prêmio: placa de marquise maior que a barra, com lâmpadas no aro.
+   Sem prêmio fica calma; com prêmio as lâmpadas correm; no TOTAL ela acende inteira. */
+.kr-factor output{position:relative;isolation:isolate;display:grid;place-items:center;width:57%;height:74px;margin:-16px 0;justify-self:center;
+ box-sizing:border-box;border:13px solid transparent;border-radius:26px;letter-spacing:0;color:#fff4b8;-webkit-text-stroke:6px #2a0b45;paint-order:stroke;text-shadow:0 3px #2a0b45;
+ background:radial-gradient(ellipse at 50% 40%,#8a35c4,#4a1580 62%,#2c0b57) padding-box,linear-gradient(#fff0a0,#ffc42e 30%,#e0840f 72%,#ffd75a) border-box;
+ box-shadow:0 0 0 2.5px #8f430b,0 5px 0 1px #7a3508,0 9px 12px #2a0f5a90}
+.kr-factor output:before,.kr-factor output:after{content:'';position:absolute;inset:-13px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 74' preserveAspectRatio='none'><rect x='7' y='7' width='206' height='60' rx='20' fill='none' stroke='%23fffbe0' stroke-width='6.4' stroke-linecap='round' pathLength='280' stroke-dasharray='0 20' stroke-dashoffset='0'/><rect x='7' y='7' width='206' height='60' rx='20' fill='none' stroke='%23ff9a2e' stroke-width='6.4' stroke-linecap='round' pathLength='280' stroke-dasharray='0 20' stroke-dashoffset='10'/></svg>") 50%/100% 100% no-repeat}
+.kr-factor output:after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 74' preserveAspectRatio='none'><rect x='7' y='7' width='206' height='60' rx='20' fill='none' stroke='%23ff9a2e' stroke-width='6.4' stroke-linecap='round' pathLength='280' stroke-dasharray='0 20' stroke-dashoffset='0'/><rect x='7' y='7' width='206' height='60' rx='20' fill='none' stroke='%23fffbe0' stroke-width='6.4' stroke-linecap='round' pathLength='280' stroke-dasharray='0 20' stroke-dashoffset='10'/></svg>");opacity:0}
+.kr-factor[data-win] output:after{animation:krMarquee .5s steps(1) infinite}
+@keyframes krMarquee{50%{opacity:1}}
+.kr-factor[data-paid] output{color:#fff;-webkit-text-stroke-color:#8c1250;text-shadow:0 3px #8c1250;
+ background:radial-gradient(ellipse at 50% 45%,#ffe14d,#ff9d1c 48%,#ff3f86) padding-box,linear-gradient(#fffbd6,#ffd23e 30%,#f09a14 72%,#ffe88a) border-box;
+ box-shadow:0 0 0 2.5px #8f430b,0 5px 0 1px #7a3508,0 0 26px 8px #ffc83ccc}
+@media(prefers-reduced-motion:reduce){.kr-factor[data-win] output:after{animation:none}}
 
 /* Roleta do multiplicador (royal-wheel.mjs) */
  .kr-wheel{position:absolute;z-index:0;left:0;width:453px;top:-20px;height:calc(203px - var(--park-game-lift));overflow:hidden;pointer-events:none}

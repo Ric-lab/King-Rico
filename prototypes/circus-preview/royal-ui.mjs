@@ -55,7 +55,8 @@ export function installRoyal(fc,cloud){
  const [right]=factor.children,wheel=installWheel(fc,stage,reduced),coins=installCoins(fc,right,reduced);
  function display(title,amount){
   right.setAttribute("aria-label",title);right.textContent=amount;
-  right.style.fontSize=amount.length>10?'14px':amount.length>7?'17px':'20px';
+  right.style.fontSize=amount.length>10?'24px':amount.length>7?'31px':'42px';
+  factor.toggleAttribute('data-win',amount!=='0');
  }
  sure.innerHTML=`<svg aria-hidden="true" viewBox="0 0 198 45">
   <defs>
@@ -127,7 +128,7 @@ export function installRoyal(fc,cloud){
  refresh();const timer=setInterval(refresh,160);
  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
  const cells=Array.from({length:9},(_,i)=>stage.querySelector('[data-sym="'+i+'"]').parentElement);
- const clear=()=>cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot');delete c.dataset.boost;});
+ const clear=()=>cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot','kr-out');delete c.dataset.boost;});
  const start=fc.reelsStart.bind(fc);
  fc.reelsStart=(...args)=>{
   coins.warm();clear();delete factor.dataset.paid;display('Prêmio','0');
@@ -144,7 +145,7 @@ export function installRoyal(fc,cloud){
    fc.kingSet(depth>1?'cheer':'happy');
    display(depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/100));
    cells.forEach((c,i)=>c.classList.toggle('kr-hot',s.cells.includes(i)));
-   animate(right,[{scale:.7},{scale:1.13},{scale:1}],420);
+   animate(right,[{scale:.9},{scale:1.1},{scale:1}],420);
    if(s.ammo.length){
     display('+1 BALA',s.units?'+'+money(s.units/100):'0');
     const center=cells[s.ammo[0][1]].getBoundingClientRect(),end=stage.querySelector('.park-key-count-wheel').getBoundingClientRect();
@@ -159,24 +160,15 @@ export function installRoyal(fc,cloud){
    await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace);
    for(const i of s.cells){
     const c=cells[i];
-    animate(c.firstElementChild,[{transform:'scale(1.06)'},{transform:'scale(1.2)',offset:.3},{transform:'scale(.1)',opacity:0}],360*pace);
     if(s.ammo.flat().includes(i))continue;
     c.classList.add('kr-mark');c.dataset.boost='×'+Math.min(8,s.marks[i]*2);
-   }
-   if(!reduced())for(const i of s.cells){
-    for(let k=0;k<7;k++){
-     const spark=document.createElement('i'),a=k*Math.PI*2/7;
-     spark.style.cssText='position:absolute;left:47%;top:47%;width:9px;height:9px;border-radius:50%;background:#fff9c6;box-shadow:0 0 7px 3px #ffbd27';
-     cells[i].append(spark);
-     animate(spark,[{scale:1},{translate:Math.cos(a)*58+'px '+Math.sin(a)*58+'px',scale:0,opacity:0}],250);
-     setTimeout(()=>spark.remove(),240);
-    }
    }
    sound(fc,170,.08);
    await wait(reduced()?80:345*pace);
    cells.forEach(c=>c.classList.remove('kr-hot'));
    fc.setState({grid:s.next.slice()});
    await new Promise(resolve=>requestAnimationFrame(resolve));
+   cells.forEach(c=>c.classList.remove('kr-out'));
    s.from.forEach((src,i)=>{
     if(i!==src)animate(cells[i].firstElementChild,[{translate:'0 '+((src-i)/3*128)+'px',opacity:src<0?0:1},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0'}],520*pace);
    });
@@ -189,7 +181,7 @@ export function installRoyal(fc,cloud){
    // O número bateu no visor: total, última luz, som e moedas no mesmo instante.
    display('TOTAL',money(round.units/100));
    factor.dataset.paid='';
-   animate(right,[{scale:.7},{scale:1.35},{scale:1}],380);
+   animate(right,[{scale:.85},{scale:1.24},{scale:1}],460);
    strike(round.spinX>1);
   }
  }
