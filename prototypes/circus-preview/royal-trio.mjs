@@ -1,6 +1,6 @@
 // Trinca premiada. Estudo quadro a quadro em docs/ESTUDO-VFX-TRINCA.md.
 // O papel dos rolos é claro e as outras casas não escurecem (pedido do dono):
-// o contraste vem de um medalhão roxo atrás de cada peça premiada, e a luz acende dentro dele.
+// o contraste vem de um medalhão rosa de circo atrás de cada peça premiada. Festivo, nunca escuro.
 const PAD=34,SCALE=1.5;
 
 export function installTrio({cells,reduced}){
@@ -9,7 +9,7 @@ export function installTrio({cells,reduced}){
   if(!images.has(url)){const i=new Image();i.src=url;images.set(url,i);}
   return images.get(url);
  }
- // Contorno de fogo: a silhueta da própria peça, borrada em camadas. Desenhado uma vez por símbolo.
+ // Contorno de luz: a silhueta da própria peça, borrada em camadas. Desenhado uma vez por símbolo.
  function halo(symbol){
   const w=symbol.offsetWidth,h=symbol.offsetHeight,canvas=document.createElement('canvas');
   canvas.width=(w+PAD*2)*SCALE;canvas.height=(h+PAD*2)*SCALE;canvas.className='kr-halo';
@@ -29,7 +29,7 @@ export function installTrio({cells,reduced}){
     fire.width=canvas.width;fire.height=canvas.height;
     // Só a sombra cai dentro da tela: sobra a luz, sem a peça.
     const away=canvas.width*2;f.shadowOffsetX=away;
-    for(const [color,blur,times] of [['#ff2f6e',30,1],['#ff6a00',19,2],['#ffb400',10,2],['#ffe04a',5,3],['#fff3b8',2,2]]){
+    for(const [color,blur,times] of [['#ffd21f',10,1],['#ffe75c',5,2],['#fffbe0',2.5,4]]){
      f.shadowColor=color;f.shadowBlur=blur*SCALE;
      for(let k=0;k<times;k++)f.drawImage(shape,-away,0);
     }
@@ -43,6 +43,21 @@ export function installTrio({cells,reduced}){
  const middle=i=>[cells[i].offsetLeft+cells[i].offsetWidth/2,cells[i].offsetTop+cells[i].offsetHeight/2];
  function piece(name,[x,y],parent){
   const node=document.createElement('i');node.className=name;node.style.left=x+'px';node.style.top=y+'px';parent.append(node);return node;
+ }
+
+ const PAPER=['#ff3f9e','#ffd21f','#27c4ff','#8b45ff','#3ddc84','#ff7a1a'];
+ function confetti(winners){
+  const box=document.createElement('div'),each=Math.max(4,Math.floor(36/winners.length));let k=0;
+  box.className='kr-confete';box.setAttribute('aria-hidden','true');
+  for(const i of winners)for(let n=0;n<each;n++,k++){
+   const paper=piece('',middle(i),box),angle=-Math.PI/2+(n/(each-1)-.5)*2.6+(Math.random()-.5)*.4,force=70+Math.random()*80;
+   const x=Math.cos(angle)*force,y=Math.sin(angle)*force,turn=(Math.random()<.5?-1:1)*(300+Math.random()*400);
+   paper.style.background=PAPER[k%PAPER.length];
+   paper.animate([{transform:'translate(0,0) scale(.4)',opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},
+    {transform:`translate(${x}px,${y}px) rotate(${turn*.4}deg) scale(1)`,opacity:1,offset:.32,easing:'cubic-bezier(.5,0,.9,.6)'},
+    {transform:`translate(${x*1.35}px,${y+190}px) rotate(${turn}deg) scaleX(.4)`,opacity:0}],{duration:950+Math.random()*250,fill:'both'});
+  }
+  cells[0].parentElement.append(box);setTimeout(()=>box.remove(),1220);
  }
 
  // Acende tudo no mesmo instante, em tempo real: o turbo (ligado de fábrica) só encurta a espera.
@@ -78,6 +93,7 @@ export function installTrio({cells,reduced}){
    part.pop=run(symbol,[{transform:'scale(1)'},{transform:'scale(1.16)',offset:.4},{transform:'scale(1.06)'}],230,{fill:'both'});
   }
   cells[0].parentElement.append(layer);
+  if(!still)confetti(winners);
   return pace=>{
    if(still){layer.remove();return;}
    for(const {orb,light,ring,flash,pop} of parts){

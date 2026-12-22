@@ -185,7 +185,7 @@ export function installRoyal(fc,cloud){
   }
   if(!sum)display('Prêmio','0');
   if(sum){
-   if(round.spinX>1){wheel.win();sound(fc,784,.24);await wheel.fly(right,560*pace);}
+   if(round.spinX>1){wheel.win();await wheel.fly(cells[4],right,coins.multiplier(round.spinX));}
    // O número bateu no visor: total, última luz, som e moedas no mesmo instante.
    display('TOTAL',money(round.units/100));
    factor.dataset.paid='';

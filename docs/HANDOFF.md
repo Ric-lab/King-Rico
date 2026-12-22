@@ -1,3 +1,7 @@
+## Web preview · trinca festiva e multiplicador visível · 22/12/2026 · Claude
+
+O Ricardo gostou da trinca nova, mas achou o medalhão roxo escuro e o voo do multiplicador rápido demais para ver. O medalhão virou lona de circo rosa com lâmpadas no aro e confete. O multiplicador agora para grande no meio dos rolos antes de mergulhar no visor, com mais tempo para valores maiores. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.
+
 ## Web preview · novo escudo azul com cruz (checkpoint [skip ci]) · Antigravity/Gemini · 22/12/2026
 
 - **Feito:** novo asset do escudo aprovado pelo dono (`v3`: vista frontal simétrica, borda dourada grossa com rebites, cruz dourada em dois tons de azul — barra horizontal em 45,3%, haste superior 184 px vs inferior 256 px — e medalhão dourado central com a coroa de 3 pontas).

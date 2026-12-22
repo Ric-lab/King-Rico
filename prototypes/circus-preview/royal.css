@@ -56,7 +56,7 @@
  /* Owner request: the reels never go dark, neither at rest nor around a winning trio. */
  .park-circus-stage:has(.kr-wheel) .park-grid-shade{visibility:hidden}
  .park-circus-stage:has(.kr-wheel) .park-reel-cell[data-dimmed=true]>[data-sym]{filter:none}
- @media(prefers-reduced-motion:reduce){.kr-knob{transition:none}}
+ @media(prefers-reduced-motion:reduce){.kr-knob{transition:none}.kr-orb:after{animation:none}}
  .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell.kr-hot:not([data-physical-moving=true]){filter:none}
  .kr-strike{position:absolute;left:-55%;right:-55%;top:-6%;height:98%;pointer-events:none;opacity:0;will-change:transform,opacity;
   background:radial-gradient(closest-side,#fff6c9 0,#ffd566 46%,#ff9a2a99 68%,transparent)}
@@ -67,11 +67,16 @@
  .kr-trio{position:absolute;inset:0;z-index:1;pointer-events:none}
  .kr-trio>*{position:absolute;display:block}
  .kr-orb,.kr-ring,.kr-flash{width:124px;height:124px;margin:-62px;border-radius:50%}
- .kr-orb{box-shadow:0 0 14px 2px #ff9a1fb0,0 3px 6px #5a1a0070;background:
-  radial-gradient(circle at 21% 30%,#fff3b8 0 1.5px,#fff0 2.5px),radial-gradient(circle at 80% 26%,#ffd98a 0 2px,#fff0 3px),radial-gradient(circle at 14% 62%,#ffd98a 0 1.5px,#fff0 2.5px),
-  radial-gradient(circle at 86% 60%,#fff3b8 0 1.5px,#fff0 2.5px),radial-gradient(circle at 34% 90%,#ffd98a 0 1.5px,#fff0 2.5px),radial-gradient(circle at 67% 91%,#fff3b8 0 1.5px,#fff0 2.5px),
-  radial-gradient(closest-side,#c23aa6 0,#7f1f9c 50%,#3d0c74 85%,#23054a 88%,#7a2f0000 90%),
-  conic-gradient(from 300deg,#fff8d6,#ffc62e 12%,#d97a0b 30%,#ffd24a 46%,#c9640a 62%,#ffbe28 80%,#fff8d6)}
+ .kr-orb{box-shadow:0 0 16px 3px #ffb52ec0,0 3px 5px #a2400050;background:
+  radial-gradient(closest-side,#fffbd8 0 22%,#ffee9ec0 42%,#ffd95a00 68%),
+  radial-gradient(closest-side,#0000 83%,#c2186b 84% 86%,#0000 87%),
+  radial-gradient(closest-side,#0000 86%,#ffc52e 87% 93%,#ff9a14 98%),
+  repeating-conic-gradient(from 11.25deg,#ff2f98 0 22.5deg,#ff86c8 22.5deg 45deg)}
+ /* Lâmpadas de marquise correndo no aro. */
+ .kr-orb:after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 124'><circle cx='119.2' cy='62.0' r='2.2' fill='%23ff8a1c'/><circle cx='114.8' cy='83.9' r='3.3' fill='%23fffbe0'/><circle cx='102.4' cy='102.4' r='2.2' fill='%23ff8a1c'/><circle cx='83.9' cy='114.8' r='3.3' fill='%23fffbe0'/><circle cx='62.0' cy='119.2' r='2.2' fill='%23ff8a1c'/><circle cx='40.1' cy='114.8' r='3.3' fill='%23fffbe0'/><circle cx='21.6' cy='102.4' r='2.2' fill='%23ff8a1c'/><circle cx='9.2' cy='83.9' r='3.3' fill='%23fffbe0'/><circle cx='4.8' cy='62.0' r='2.2' fill='%23ff8a1c'/><circle cx='9.2' cy='40.1' r='3.3' fill='%23fffbe0'/><circle cx='21.6' cy='21.6' r='2.2' fill='%23ff8a1c'/><circle cx='40.1' cy='9.2' r='3.3' fill='%23fffbe0'/><circle cx='62.0' cy='4.8' r='2.2' fill='%23ff8a1c'/><circle cx='83.9' cy='9.2' r='3.3' fill='%23fffbe0'/><circle cx='102.4' cy='21.6' r='2.2' fill='%23ff8a1c'/><circle cx='114.8' cy='40.1' r='3.3' fill='%23fffbe0'/></svg>");animation:krBulbs .36s steps(1) infinite}
+ @keyframes krBulbs{50%{rotate:22.5deg}}
+ .kr-confete{position:absolute;inset:0;z-index:3;pointer-events:none}
+ .kr-confete i{position:absolute;width:9px;height:14px;margin:-7px -4px;border-radius:2px}
  .kr-flash{opacity:0;width:136px;height:136px;margin:-68px;background:radial-gradient(closest-side,#fffde8 0 46%,#fff09a 62%,#ffc21a 82%,#ff8a00 92%,#ff8a0000)}
  .kr-ring{opacity:0;background:radial-gradient(closest-side,#ff7a0000 76%,#ff9a1fcc 86%,#fff2a8 92%,#ff6a00 96%,#ff6a0000)}
  .kr-beam{height:18px;margin-top:-9px;overflow:hidden;border-radius:9px;
@@ -152,5 +157,8 @@
  @keyframes krWheelWin{40%{transform:scale(1.32)}}
  .park-circus-stage .park-mascot{translate:0 26px}
  .park-circus-stage:has([data-overlay="pays"]) .kr-wheel{visibility:hidden}
- .kr-wheel-fly{position:fixed;z-index:9998;left:0;top:0;pointer-events:none;font:900 46px/1 'Baloo 2',sans-serif;color:#fff7ab;-webkit-text-stroke:7px #7a2b06;paint-order:stroke;text-shadow:0 0 14px #ffb51f}
+ .kr-wheel-fly{position:fixed;z-index:9998;left:0;top:0;pointer-events:none;will-change:transform;font:900 118px/1 'Baloo 2',sans-serif;color:#fff3a0;-webkit-text-stroke:18px var(--tone);paint-order:stroke;text-shadow:0 7px #7a2b06,0 0 26px #fff}
+ .kr-wheel-fly:before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:420px;height:420px;margin:-210px;border-radius:50%;
+  background:radial-gradient(closest-side,#fffdf0 22%,#ffe27ae0 48%,#ffc62e00 82%),repeating-conic-gradient(#ffd63a 0 11.25deg,#ffd63a00 11.25deg 22.5deg);
+  -webkit-mask:radial-gradient(closest-side,#000 45%,#0000);mask:radial-gradient(closest-side,#000 45%,#0000)}
  @media(prefers-reduced-motion:reduce){.kr-wheel .is-winning>b{animation:none}}

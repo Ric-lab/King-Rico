@@ -101,5 +101,12 @@ export function installCoins(fc,from,reduced){
   BELLS.forEach((hz,i)=>play('b'+i,bell(i),.07+.012*i,i*.034,rate));
   play('g',boom,.24,.12);setTimeout(()=>fc.hap?.('tap'),120);
  }
- return {trio,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
+ // Multiplicador: sobe tocando, bate no palco e assobia no mergulho.
+ function multiplier(x){
+  const rate={2:1,5:9/8,10:5/4}[x]||1;
+  BELLS.forEach((hz,i)=>play('b'+i,bell(i),.07,i*.06,rate));
+  play('g',boom,x===10?.26:.2,.21);if(x===10)[0,2,4].forEach((i,j)=>chime(i,.06,.3+j*.05));
+  return ()=>play('w',whoosh,.13);
+ }
+ return {trio,multiplier,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
 }

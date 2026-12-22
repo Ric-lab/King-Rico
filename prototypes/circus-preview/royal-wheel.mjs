@@ -2,6 +2,8 @@
 // Ela mostra o multiplicador que a carteira já confirmou. Aqui nada é sorteado para o prêmio.
 
 export const POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1];
+// Milissegundos que o número fica parado e grande, à vista.
+export const HOLD={2:420,5:560,10:850};
 const SEG=360/POCKETS.length,SPEED=.62,LEAD=170;
 // Ângulo em que o vão escolhido para no ponteiro, sempre girando para a frente.
 export function landing(angle,index,lead=LEAD){
@@ -60,12 +62,22 @@ export function installWheel(fc,stage,reduced){
   },
   stop,
   win(){clear();void rotor.offsetWidth;pockets[index].classList.add('is-winning');},
-  // O número salta da roleta para o prêmio.
-  async fly(target,ms){
-   const x=POCKETS[index],a=pockets[index].firstElementChild.getBoundingClientRect(),b=target.getBoundingClientRect();
-   const n=document.createElement('div');n.className='kr-wheel-fly';n.textContent='×'+x;document.body.append(n);
-   const w=n.offsetWidth/2,h=n.offsetHeight/2,p=(r,s)=>`translate(${r.x+r.width/2-w}px,${r.y+r.height/2-h}px) scale(${s})`;
-   try{await n.animate([{transform:p(a,.7)},{transform:p(a,1.5),offset:.35},{transform:p(b,.75)}],{duration:reduced()?1:ms,easing:'ease-in-out'}).finished;}catch{}
+  // O número salta da roleta, para grande no meio dos rolos e mergulha no visor.
+  // Tempo real, sem o fator do turbo: o dono precisa ver. Quanto maior o valor, mais tempo no palco.
+  async fly(stand,target,dive){
+   const x=POCKETS[index],a=pockets[index].firstElementChild.getBoundingClientRect(),m=stand.getBoundingClientRect(),b=target.getBoundingClientRect();
+   const n=document.createElement('div');n.className='kr-wheel-fly';n.textContent='×'+x;n.style.setProperty('--tone',colors[index]);document.body.append(n);
+   const w=n.offsetWidth/2,h=n.offsetHeight/2,big=m.width/95,p=(r,s)=>`translate(${r.x+r.width/2-w}px,${r.y+r.height/2-h}px) scale(${s})`;
+   const step=(frames,duration,easing)=>n.animate(frames,{duration,easing,fill:'forwards'}).finished;
+   try{
+    if(reduced())await step([{transform:p(m,big)},{transform:p(m,big)}],HOLD[x]+300,'linear');
+    else{
+     await step([{transform:p(a,.25)},{transform:p(m,big*1.18),offset:.72},{transform:p(m,big)}],300,'ease-out');
+     await step([{transform:p(m,big)},{transform:p(m,big*1.07)},{transform:p(m,big)}],HOLD[x],'ease-in-out');
+     dive?.();
+     await step([{transform:p(m,big)},{transform:p(m,big*1.12),offset:.28},{transform:p(b,.3)}],300,'ease-in');
+    }
+   }catch{}
    n.remove();
   }
  };

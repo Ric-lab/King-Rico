@@ -28,11 +28,11 @@ No Tiger a ordem é a mesma, mais lenta: linha, escurecimento em 250 ms e um hal
 
 ## Como ficou no King Rico
 
-- Papel dos rolos claro e proibição de escurecer as outras casas: luz dourada sumia. O contraste agora vem de um **medalhão roxo com aro de ouro** só atrás das peças premiadas.
+- Papel dos rolos claro e proibição de escurecer as outras casas: luz dourada sumia. O contraste agora vem de um **medalhão** só atrás das peças premiadas. A primeira versão era roxa e o dono achou escura; ficou lona de circo rosa, com lâmpadas no aro e confete.
 - Ignição em tempo real. O turbo vem ligado de fábrica e encurtava os efeitos para 58%.
 - Na saída, o clarão volta e a peça estoura dentro dele.
 - Código: `royal-trio.mjs` (luz), `royal.css` (`.kr-orb`, `.kr-flash`, `.kr-ring`, `.kr-beam`), `trio()` em `royal-coins.mjs` (som).
 
 ## Não copiado de propósito
 
-Escurecimento das outras casas, número da linha na borda e o multiplicador parado mais de 1 segundo no alto (o dono quer o prêmio rápido).
+Escurecimento das outras casas, número da linha na borda e os 1,5 segundo de multiplicador em todo prêmio: aqui só o ×10 leva isso.
