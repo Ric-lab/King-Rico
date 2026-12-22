@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-roleta-multiplicador",
+      "title": "Circus • roleta do multiplicador atrás do King",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 22/12. Gira junto com as fitas e para em ×1, ×2, ×5 ou ×10. Conferir no celular o tamanho, a leitura do número e o tempo até parar."
+    },
+    {
       "id": "slot-diretor",
       "title": "Circus • diretor escolhe o próximo giro (sem RTP)",
       "status": "preview",

@@ -1,4 +1,5 @@
 import {ball,pig} from './royal-art.mjs';
+import {installWheel} from './royal-wheel.mjs';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const money=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -13,13 +14,11 @@ export function installRoyal(fc,cloud){
  .park-circus-stage .park-reels [data-reel-symbol="11"]{scale:.91 .91!important}
  .park-key-count-wheel img,.park-ticket-wallet-art{content:url("${ball}")}
  .kr-royal{position:absolute;z-index:62;text-align:center;font:900 22px/1 'Baloo 2',sans-serif;left:50%;transform:translateX(-50%);border-radius:28px;border:3px solid #ffdb68;box-shadow:inset 0 2px 1px #ffffff73,0 3px 0 #672740,0 4px 7px #37202b66;background:linear-gradient(#8537c4,#321669);text-shadow:0 2px #4c1449;color:#fff6ad}
- .kr-factor{top:calc(629px - var(--park-game-lift));width:362px;height:39px;display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;pointer-events:none;white-space:nowrap;
+ .kr-factor{top:calc(629px - var(--park-game-lift));width:362px;height:39px;display:grid;grid-template-columns:1fr 1fr;align-items:center;pointer-events:none;white-space:nowrap;
  background:linear-gradient(180deg,#401455,#67187e 54%,#350940);border:3px solid #ffcb56;box-shadow:inset 0 3px 6px #260632,0 2px 0 #9e4f0c,0 4px 5px #33182770}
  .kr-factor small,.kr-factor output{font:900 17px/1 'Baloo 2',sans-serif;letter-spacing:.35px}
  .kr-factor output{color:white;font-size:20px}
- .kr-factor b{height:46px;align-self:center;margin:-7px 0;overflow:hidden;display:grid;place-items:center;border-radius:16px;border:3px solid #fff09b;background:linear-gradient(#180f4f,#5434ac 52%,#201460);box-shadow:0 3px 0 #a65300,0 0 0 3px #ffae18,inset 0 3px 6px #070423}
- .kr-factor span{font-size:32px;color:#fff7ab;text-shadow:0 3px #ad4a08,0 0 9px #ffb51f}
- .kr-factor[data-paid] b{background:radial-gradient(#ffbd28,#ce4810)}
+ .kr-factor[data-paid]{background:linear-gradient(#ffbd28,#ce4810)}
  .kr-sure{top:calc(831px - var(--park-game-lift));width:246px;height:59px;display:flex;align-items:center;justify-content:space-evenly;color:#5e2741;text-shadow:0 1px white;background:linear-gradient(#fffde8,#ffebbb 68%,#ffd283);border:3px solid #ffd669;box-shadow:inset 0 2px white,0 4px #aa5419,0 6px 7px #562a2355;cursor:pointer}
  .kr-sure strong{display:grid;justify-items:center;font-size:18px;line-height:1}
  .kr-sure small{font-size:15px;color:#8f4323}
@@ -51,10 +50,10 @@ export function installRoyal(fc,cloud){
  .kr-cannon img{position:absolute;height:7vh;bottom:75%;opacity:0}
  `;document.head.append(css);
  const factor=document.createElement('div'),sure=document.createElement('button');
- factor.className='kr-royal kr-factor';factor.innerHTML='<small>GIRO</small><b><span>×1</span></b><output>PRÊMIO</output>';
- const [left,dial,right]=factor.children,number=dial.firstElementChild;
- function display(title,x,amount){
-  left.textContent=title;number.textContent='×'+x;right.textContent=amount;
+ factor.className='kr-royal kr-factor';factor.innerHTML='<small>GIRO</small><output>PRÊMIO</output>';
+ const [left,right]=factor.children,wheel=installWheel(fc,stage,reduced);
+ function display(title,amount){
+  left.textContent=title;right.textContent=amount;
   right.style.fontSize=amount.length>10?'14px':amount.length>7?'17px':'20px';
  }
  sure.innerHTML='<strong>GARANTIDO<small></small></strong><i aria-hidden="true"></i>';
@@ -86,33 +85,25 @@ export function installRoyal(fc,cloud){
  const cells=Array.from({length:9},(_,i)=>stage.querySelector('[data-sym="'+i+'"]').parentElement);
  const clear=()=>cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot','kr-quiet');delete c.dataset.boost;});
  const start=fc.reelsStart.bind(fc);
- let roll;
  fc.reelsStart=(...args)=>{
-  clear();clearInterval(roll);
-  let i=0;const xs=['×2','×5','×1','×10'];
-  delete factor.dataset.paid;display('GIRO',1,'PRÊMIO');
-  if(fc._cloudSpin?.outcome?.cascade&&!reduced())roll=setInterval(()=>{
-   number.textContent=xs[i++%4];
-   animate(number,[{translate:'0 -35px',opacity:.4},{translate:'0 0',opacity:1}],145);
-  },165);
+  clear();delete factor.dataset.paid;display('GIRO','PRÊMIO');
+  // Gira em todo giro comum, também com vilão: parada, ela entregaria a surpresa.
+  if(!fc.state.feature)wheel.start();
   return start(...args);
  };
  async function show(round){
-  display('GIRO',round.spinX,'PRÊMIO');
-  animate(dial,[{scale:1.16},{scale:1}],360);
   const pace=fc.state.turbo ? .58 : 1;
-  if(round.steps.length)await wait(310*pace);
   let sum=0,depth=0;
   for(const s of round.steps){
    depth++;sum+=s.units;
    fc.kingSet(depth>1?'cheer':'happy');
    const pitch=440*2**(Math.min(8,depth)/12);
    sound(fc,pitch);setTimeout(()=>sound(fc,pitch*1.5),100);
-   display(depth===1?'TRINCA':'CASCATA '+depth,round.spinX,'+'+money(s.units/100));
+   display(depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/100));
    cells.forEach((c,i)=>c.classList.add(s.cells.includes(i)?'kr-hot':'kr-quiet'));
    animate(right,[{scale:.7},{scale:1.13},{scale:1}],420);
    if(s.ammo.length){
-    display('+1 BALA',round.spinX,s.units?'+'+money(s.units/100):'✦');
+    display('+1 BALA',s.units?'+'+money(s.units/100):'✦');
     const center=cells[s.ammo[0][1]].getBoundingClientRect(),end=stage.querySelector('.park-key-count-wheel').getBoundingClientRect();
     const img=document.createElement('img');img.src=ball;
     img.style.cssText='position:fixed;pointer-events:none;z-index:9998;width:64px;left:'+(center.x+center.width/2-32)+'px;top:'+(center.y+center.height/2-32)+'px';
@@ -147,9 +138,10 @@ export function installRoyal(fc,cloud){
    await wait(reduced()?160:520*pace);
    sound(fc,300+depth*40,.07);await wait(320*pace);
   }
-  if(!sum)display('GIRO',round.spinX,'PRÊMIO');
+  if(!sum)display('GIRO','PRÊMIO');
   if(sum){
-   display('TOTAL',round.spinX,money(round.units/100));
+   if(round.spinX>1){wheel.win();sound(fc,784,.24);await wheel.fly(right,820*pace);}
+   display('TOTAL',money(round.units/100));
    factor.dataset.paid='';
    animate(right,[{scale:.8},{scale:1.18},{scale:1}],450);
    if(round.spinX>1){sound(fc,1046,.32);fc.kingSet('cheer')}
@@ -158,11 +150,11 @@ export function installRoyal(fc,cloud){
  }
  const payout=fc.payout.bind(fc);
  fc.payout=(res,...args)=>{
-  clearInterval(roll);
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
+  const stopped=wheel.stop(r?.spinX||1);
   if(!r)return payout(res,...args);
-  if(!r.steps.length){display('GIRO',r.spinX,'—');return payout(res,...args)}
-  show(r).catch(console.error).finally(()=>{
+  if(!r.steps.length){display('GIRO','—');return payout(res,...args)}
+  stopped.then(()=>show(r)).catch(console.error).finally(()=>{
    clear();fc.setState({grid:r.grid.slice(),peaches:cloud.park?.wheel?5:x.peaches,...(cloud.park?.wheel?{auto:false}:{})});
    payout({...res,peach:[],lines:[],cells:[]},...args);
   });

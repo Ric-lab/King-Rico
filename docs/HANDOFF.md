@@ -1,3 +1,7 @@
+## Web · roleta do multiplicador atrás do King · 22/12/2026 · Claude
+
+A pedido do Ricardo, a roleta antiga voltou como multiplicador da slot, meio escondida atrás da máquina. Regras em docs/skills/rolos-slot.md. O prêmio e as chances não mudaram. Falta avaliar no aparelho o tamanho e o tempo de parada.
+
 ## Web · diretor no lugar do RTP · 22/12/2026 · Claude
 
 Pedido do Ricardo: "O algoritmo escolhe o que vai acontecer na próxima rodada". Só na prévia. `prototypes/circus-preview/director.mjs` escolhe a cena do giro (nada, pequeno, médio, grande, festa, super, bala, escudo, Tony, Tucker, Ray) pela história do jogador e sorteia rodadas pelas regras da slot até achar uma que sirva. Regras e ajustes em docs/skills/rolos-slot.md. Para comparar com o sorteio anterior: `?diretor=0`.
