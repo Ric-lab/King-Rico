@@ -1,3 +1,11 @@
+## Web preview · cetro mágico esmeralda DEFINITIVO (100% redondo, HD) · Antigravity/Gemini · 23/12/2026
+
+- **ATENÇÃO GPT / Claude — usar SOMENTE esta versão aprovada pelo dono (commit `b5a5b0f` na `preview`, não usar `sym-scepter.png` nem revisões anteriores a `b5a5b0f`):**
+  - **Mestre PNG (`2048×2048` RGBA, 2,0 MB):** `assets/symbols/scepter-swap-emerald-v1.png` · SHA-256: `5455311db6cf9fe6bf9b23b97f63bcf9cf646a153c9c51fe016f0195bbcd27ff`
+  - **Runtime WebP (`512×512` RGBA, 46 KB):** `assets/symbols/scepter-swap-emerald-v1.webp` · SHA-256: `39d2fa6d2be971c53e55ea5a3aca5790459b59659ce71388f4e435ec17486e57`
+- **Características congeladas:** aro dourado 100% redondo (491×491 px, desvio médio 0,17%), esmeralda lapidada HD com setas brancas de troca (`⇄`), círculo cromático RYB alinhado ao eixo do cabo (vermelho no auge a 1h30; à direita da coroa: 1ª verde escuro → 2ª verde médio → 3ª verde-limão claro → 4ª amarelo), coroa sem bolinhas + pedra iridescente, cabo verde sinuoso encurtado com fita dourada em espiral e base dourada lisa arredondada.
+- **Próximo passo (GPT / Claude):** dar `git pull origin preview` e conferir os SHA-256 acima antes de integrar `assets/symbols/scepter-swap-emerald-v1.webp` no lugar da bola (poder de swipe entre 2 posições). Checkpoints `[skip ci]`, sem alterar o jogo nem disparar deploy ainda.
+
 ## Web preview · distribuição das fitas · Codex
 
 Em royal.css a folga horizontal da moldura passa a servir também à coluna central. O deslocamento acompanha a escala, mantém o eixo central e move cada divisória metade do percurso do rolo externo. Em telas até 360 px de largura ou 680 px de altura, disco, anel e clarão usam 120 em vez de 124 unidades. Sem mudança nas artes, regras ou altura. Conferir diagonal de capas em 591×1280, 390×844, 390×761, 320×568 e 768×1024. A 591 px, papel útil em torno de 163 px por coluna, contra 166/157/166 na V-71.
@@ -5,14 +13,6 @@ Em royal.css a folga horizontal da moldura passa a servir também à coluna cent
 ## Web preview · medalhões sem sobreposição e toque maior no Sure Win · 23/12/2026 · Claude
 
 O GPT mediu a V-68 e achou dois problemas, confirmados aqui. No pico da animação, medalhões vizinhos se cobriam (até 12 px a 390 de largura, contando anel e clarão): agora nada passa de 102% e sobra folga em cinco telas, com o mesmo medalhão de 124 px parado. O Sure Win tinha 28 px de toque no celular de 320: agora tem no mínimo 48 em todas, sem mudar o desenho. O espaço vertical das casas foi avaliado e mantido. Regras em docs/skills/rolos-slot.md. Falta o Ricardo conferir no celular. Em aberto: os contadores 0/5 têm só 29 px de altura de toque no celular de 320.
-
-## Web preview · novo cetro mágico esmeralda de troca (checkpoint [skip ci]) · Antigravity/Gemini · 22/12/2026
-
-- **Feito:** novo asset aprovado pelo dono para o poder verde de troca/swipe entre 2 posições (baseado no conceito do GPT refinado a pedido do dono): esmeralda redonda com setas brancas de troca (`⇄`), aro dourado com círculo cromático RYB alinhado ao eixo do cabo (vermelho no auge a 1h30, descendo até verde escuro na primeira gema à direita da coroa e azul-ciano à esquerda), coroa sem bolinhas nas pontas com pedra iridescente, cabo verde sinuoso com fita dourada em espiral e base dourada lisa arredondada.
-- **Arquivos salvos na `preview` (sem alterar o jogo ainda):**
-  - `assets/symbols/scepter-swap-emerald-v1.png` (908×908 RGBA, mestre)
-  - `assets/symbols/scepter-swap-emerald-v1.webp` (512×512 RGBA, 41 KB, runtime)
-- **Próximo passo (Claude):** usar este asset (`assets/symbols/scepter-swap-emerald-v1.webp`) no próximo commit levado à prévia quando for integrar/trocar o poder de swipe entre 2 posições (no lugar da bola). Este commit usa `[skip ci]` para não disparar deploy nem aparecer ainda.
 
 ## Web preview · peças maiores na mesma máquina · 23/12/2026 · Claude
 
