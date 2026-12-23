@@ -1,3 +1,11 @@
+## Web preview · novo cetro mágico esmeralda de troca (checkpoint [skip ci]) · Antigravity/Gemini · 22/12/2026
+
+- **Feito:** novo asset aprovado pelo dono para o poder verde de troca/swipe entre 2 posições (baseado no conceito do GPT refinado a pedido do dono): esmeralda redonda com setas brancas de troca (`⇄`), aro dourado com círculo cromático RYB alinhado ao eixo do cabo (vermelho no auge a 1h30, descendo até verde escuro na primeira gema à direita da coroa e azul-ciano à esquerda), coroa sem bolinhas nas pontas com pedra iridescente, cabo verde sinuoso com fita dourada em espiral e base dourada lisa arredondada.
+- **Arquivos salvos na `preview` (sem alterar o jogo ainda):**
+  - `assets/symbols/scepter-swap-emerald-v1.png` (908×908 RGBA, mestre)
+  - `assets/symbols/scepter-swap-emerald-v1.webp` (512×512 RGBA, 41 KB, runtime)
+- **Próximo passo (Claude):** usar este asset (`assets/symbols/scepter-swap-emerald-v1.webp`) no próximo commit levado à prévia quando for integrar/trocar o poder de swipe entre 2 posições (no lugar da bola). Este commit usa `[skip ci]` para não disparar deploy nem aparecer ainda.
+
 ## Web preview · peças maiores na mesma máquina · 23/12/2026 · Claude
 
 Proposta do GPT, pedida pelo Ricardo: com a janela maior da V-67 sobrou branco em volta das peças. Só as artes cresceram, de 5% a 8% conforme o peso visual (`--kr-big` em `royal.css`). Máquina, moldura, casas, medalhão de 124 px, `--kr-room`, física, tempos e probabilidades não mudaram: a geometria foi comparada com a V-67 em cinco telas e deu idêntica. Teste novo das oito linhas em `tests/royal_lines_browser.py`. Antes e depois em `docs/capturas/simbolos-v67-v68.webp`. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.

@@ -624,3 +624,15 @@ Sem Meshy; custo da ferramenta não informado. Checkpoint `[skip ci]` na
 `preview`, sem trocar o asset ativo ainda (troca combinada com Claude no
 próximo commit levado à prévia).
 
+22/12/2026 — Cetro mágico esmeralda de troca (aprovado pelo dono): edição fiel
+via `generate_image` (Gemini) a partir da proposta do GPT enviada pelo dono, em
+fundo magenta `#FF00FF` com recorte RGBA por flood-fill de borda (preservando as
+pedras internas) e ajuste fino em HSV das 15 gemas do aro para formar o círculo
+cromático RYB alinhado ao eixo diagonal do cabo (vermelho no auge a 1h30,
+primeira gema à direita da coroa em verde escuro). Cabo verde sinuoso com fita
+dourada em espiral, base dourada lisa arredondada, coroa sem bolinhas e pedra
+iridescente preservada. Salvo em `assets/symbols/scepter-swap-emerald-v1.png`
+(908×908 RGBA) e `assets/symbols/scepter-swap-emerald-v1.webp` (512×512 RGBA,
+41 KB). Sem Meshy; custo não informado. Checkpoint `[skip ci]` na `preview`.
+
+
