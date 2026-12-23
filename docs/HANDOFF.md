@@ -1,3 +1,12 @@
+## Web preview · app instalado sempre atualizado + opção de baixar ativa · Antigravity/Gemini · 23/12/2026
+
+- **Feito (junto com `a673209` / `3e60234` / `707ebd6` do Codex nesta publicação):**
+  - `prototypes/circus-preview/portrait.html`: quando aberto pelo atalho instalado (`?source=app`), também aplica `cascata=1` (se não for `?cascata=0`) e `fresh=Date.now()`, evitando que o app já baixado no celular abra a versão antiga em cache.
+  - `scripts/build-preview.mjs`: o `manifest.webmanifest` gerado na prévia agora aponta `start_url` para `/Preview/?source=app` (com prefixo `/King-Rico` no Pages), sem alterar o manifesto oficial (`manifest.webmanifest`).
+  - `ui/app-shell.js`: mantém `canInstall: true`, `install()` e o registro do `sw.js` (network-only, sem cache) também na prévia, conforme pedido do dono para sempre ter a opção de baixar/reinstalar.
+  - Testes atualizados: `tests/fullscreen.test.cjs` (5/5 PASS) e `tests/mobile_fullscreen_browser.py`.
+- **Próximo passo:** acompanhar o workflow "Prévia no GitHub Pages" até concluir com sucesso e o dono testar no celular (inclusive pelo app baixado) em https://ric-lab.github.io/King-Rico/Preview.
+
 ## Web preview · contadores dourados · Codex
 
 Nos dois lados, ícone antes de X/Y e texto escuro sobre ouro. Centro rosa preservado. Spin, +, − e Sure Win sobem juntos 2 px de tela. A máquina inteira sobe mais em telas pequenas para manter cerca de 10 px livres. Em 390×844, a barra termina em y=644 e a face do Spin começa perto de y=654. Testado em seis telas. Sem deploy.

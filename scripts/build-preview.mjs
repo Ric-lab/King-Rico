@@ -62,5 +62,14 @@ await cp('site/chat','dist/chat',{recursive:true});
 execFileSync('python3',['scripts/characters/package-king-rico-2d.py','--output','dist/king-rico-2d/index.html'],{stdio:'inherit'});
 execFileSync('python3',['scripts/characters/package-king-rico-face.py','--output','dist/king-rico-2d/rosto/index.html'],{stdio:'inherit'});
 await cp('antigravity-edition','dist/Axo-Treasure',{recursive:true});
-await relocatePreview('dist',process.argv.find(a=>a.startsWith('--base='))?.slice(7)||'');
+const previewBase=process.argv.find(a=>a.startsWith('--base='))?.slice(7)||'';
+await relocatePreview('dist',previewBase);
+// Preview app installs always launch /Preview/ (latest cascade mode + cache-busting).
+const manifestFile='dist/manifest.webmanifest';
+const manifest=JSON.parse(await readFile(manifestFile,'utf8'));
+const basePrefix=previewBase.replace(/\/$/,'');
+manifest.start_url=`${basePrefix}/Preview/?source=app`;
+manifest.id=`${basePrefix}/Preview/`;
+manifest.scope=`${basePrefix}/`;
+await writeFile(manifestFile,JSON.stringify(manifest,null,2)+'\n');
 console.log('Local preview ready in dist/; use a static server on port 4178.');

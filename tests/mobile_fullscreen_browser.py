@@ -10,7 +10,7 @@ with sync_playwright() as p:
  c.add_init_script('''(()=>{const native=Element.prototype.requestFullscreen;window.fullscreenRequests=[];Element.prototype.requestFullscreen=function(options){fullscreenRequests.push({hide:options?.navigationUI,trusted:navigator.userActivation.isActive});return native.call(this,options)}})()''')
  page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")');collect_daily(page)
- assert page.evaluate('!document.fullscreenElement&&KingRicoApp.snapshot().canInstall===false')
+ assert page.evaluate('!document.fullscreenElement&&KingRicoApp.snapshot().canInstall===true')
  # Menu click doesn't use activation or enter full screen automatically.
  page.get_by_role('button',name='Abrir menu',exact=True).click()
  assert page.evaluate('fullscreenRequests.length')==0

@@ -13,7 +13,7 @@
     installed: isInstalled(),
     fullscreen: !!fullscreenElement(),
     displayFullscreen: fullscreenDisplay.matches,
-    canInstall: !preview,
+    canInstall: true,
     canFullscreen: !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
   });
   const emit = () => listeners.forEach(listener => listener(snapshot()));
@@ -62,7 +62,6 @@
       } catch { return 'Não foi possível abrir em tela cheia. ' + instructions(); }
     },
     async install() {
-      if (preview) return 'Abra o jogo oficial para instalar no celular.';
       if (isInstalled()) return 'Fortune Circus já está aberto como aplicativo.';
       if (!installPrompt) return instructions();
       const prompt = installPrompt; installPrompt = null;
@@ -74,7 +73,7 @@
     }
   };
   // Network-only worker: never cache balances, game pages or Google login.
-  if (!preview && 'serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).catch(() => {}), {once:true});
   }
 })();

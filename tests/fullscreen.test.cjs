@@ -29,6 +29,6 @@ test('rejection does not loop, throw, or remove the explicit retry control',asyn
  assert.match(await s.app.toggleFullscreen(),/Não foi possível/);assert.equal(s.requests.length,2);
 });
 
-test('preview keeps fullscreen but disables installation',async()=>{
- const s=shell({preview:true});assert.equal(s.app.snapshot().canInstall,false);assert.equal(s.globalEvents.has('load'),false);s.click();assert.equal(s.requests.length,1);assert.match(await s.app.install(),/jogo oficial/);
+test('preview keeps fullscreen and installation available',async()=>{
+ const s=shell({preview:true});assert.equal(s.app.snapshot().canInstall,true);assert.equal(s.globalEvents.has('load'),true);s.click();assert.equal(s.requests.length,1);assert.match(await s.app.install(),/Instalar app/);
 });
