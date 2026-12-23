@@ -1,3 +1,7 @@
+## Web preview · distribuição das fitas · Codex
+
+Em royal.css a folga horizontal da moldura passa a servir também à coluna central. O deslocamento acompanha a escala, mantém o eixo central e move cada divisória metade do percurso do rolo externo. Em telas até 360 px de largura ou 680 px de altura, disco, anel e clarão usam 120 em vez de 124 unidades. Sem mudança nas artes, regras ou altura. Conferir diagonal de capas em 591×1280, 390×844, 390×761, 320×568 e 768×1024. A 591 px, papel útil em torno de 163 px por coluna, contra 166/157/166 na V-71.
+
 ## Web preview · medalhões sem sobreposição e toque maior no Sure Win · 23/12/2026 · Claude
 
 O GPT mediu a V-68 e achou dois problemas, confirmados aqui. No pico da animação, medalhões vizinhos se cobriam (até 12 px a 390 de largura, contando anel e clarão): agora nada passa de 102% e sobra folga em cinco telas, com o mesmo medalhão de 124 px parado. O Sure Win tinha 28 px de toque no celular de 320: agora tem no mínimo 48 em todas, sem mudar o desenho. O espaço vertical das casas foi avaliado e mantido. Regras em docs/skills/rolos-slot.md. Falta o Ricardo conferir no celular. Em aberto: os contadores 0/5 têm só 29 px de altura de toque no celular de 320.

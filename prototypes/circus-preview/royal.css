@@ -193,3 +193,15 @@
   background:radial-gradient(closest-side,#fffdf0 22%,#ffe27ae0 48%,#ffc62e00 82%),repeating-conic-gradient(#ffd63a 0 11.25deg,#ffd63a00 11.25deg 22.5deg);
   -webkit-mask:radial-gradient(closest-side,#000 45%,#0000);mask:radial-gradient(closest-side,#000 45%,#0000)}
  @media(prefers-reduced-motion:reduce){.kr-wheel .is-winning>b{animation:none}}
+
+/* Distribui a folga da moldura entre as três fitas. A margem altera offsetLeft
+   (usado pela trinca). Cada divisória acompanha metade do deslocamento. */
+.park-circus-stage:has(.kr-wheel){--kr-spread:4px;--kr-spread:clamp(2px, round(nearest, 6px - 2.5px / var(--park-view-scale,1), 1px), 4px)}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){margin-left:calc(-1 * var(--kr-spread))}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){margin-left:var(--kr-spread)}
+.park-circus-stage:has(.kr-wheel) .park-reel-effects::before{margin-left:calc(-.5 * var(--kr-spread))}
+.park-circus-stage:has(.kr-wheel) .park-reel-effects::after{margin-left:calc(.5 * var(--kr-spread))}
+/* Em telas curtas a moldura ocupa proporção maior do papel. */
+@media(max-width:360px),(max-height:680px){
+ .kr-front :is(.kr-orb,.kr-ring,.kr-flash){width:120px;height:120px;margin:-60px}
+}
