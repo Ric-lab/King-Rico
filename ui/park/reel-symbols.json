@@ -203,26 +203,6 @@
         0.9,
         0.7907470288624788
       ]
-    },
-    {
-      "id": 15,
-      "name": "Controle",
-      "source": "assets/machine/controller-symbol-v1.webp",
-      "tile": null,
-      "size": [
-        560,
-        560
-      ],
-      "bounds": [
-        11,
-        56,
-        551,
-        513
-      ],
-      "visible": [
-        0.9,
-        0.7616666666666667
-      ]
     }
   ]
 }

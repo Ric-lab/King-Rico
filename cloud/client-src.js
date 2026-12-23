@@ -5,15 +5,16 @@ import { getFirestore, doc, getDoc, runTransaction, onSnapshot, connectFirestore
 import { createGameStore, publicPlayer } from './store.mjs';
 import { createTelemetry } from './telemetry.mjs';
 import { createSettingsBuffer } from './settings-buffer.mjs';
+import engine from './engine.cjs';
 import parkEngine from './park.cjs';
+import lottery from './rtp-oficial.cjs';
 
 const config = window.KING_RICO_FIREBASE || { enabled: false };
 const watchers = new Set(), SKEY = 'fortuneCircus.slot.v3';
 let resolveReady, selectedConsent, lastInteraction = Date.now();
 let confirmedPlayer=null,settingsBuffer;
 const Cloud = window.KingRicoCloud = {
-  slotVersion:9,
-  enabled: config.enabled === true, player: null, uid: null,park:parkEngine.publicState(),parkMode:false,
+  enabled: config.enabled === true, player: null, uid: null,park:parkEngine.publicState(),
   ready: new Promise(resolve => { resolveReady = resolve; }),
   watch(handler) { watchers.add(handler); if (Cloud.player) handler({...Cloud.player,settings:settingsBuffer?.overlay(Cloud.player.settings)||Cloud.player.settings}); return () => watchers.delete(handler); },
   dayKey() {
@@ -39,8 +40,6 @@ function accept(player,park) {
   storage.set(SKEY, { balance: player.balance, peaches: player.peaches, betIdx: player.settings.slotBetIdx,
     sfxLvl: player.settings.sfxLvl, vibLvl: player.settings.vibLvl,
     sound: player.settings.sfxLvl > 0, vibrate: player.settings.vibLvl > 0 });
-  storage.set('fortuneCircus.wheel.v2', { betIdx: player.settings.wheelBetIdx });
-  storage.set('fortuneCircus.neck.v1', { betIdx: player.settings.neckBetIdx ?? 3 });
   storage.set('fortuneCircus.home.bonus', { d: player.bonus.day ? Number(player.bonus.day.replaceAll('-','')) : 0, s: player.bonus.streak });
   const visible={...player,settings:settingsBuffer?.overlay(player.settings)||player.settings};
   watchers.forEach(handler => handler(visible));
@@ -75,27 +74,13 @@ else {
   async function call(data) {
     const uid = auth.currentUser?.uid;
     if (!uid || uid !== Cloud.uid) throw Object.assign(new Error('Disconnected'),{code:'auth/disconnected'});
-    const response = await createGameStore(db,uid)(data);
+    const response = await createGameStore(db,uid,{lottery})(data);
     if (auth.currentUser?.uid !== uid) throw Object.assign(new Error('Account changed'),{code:'auth/changed'});
     accept(response.player,response.park);
     if (!response.replayed) {
       if (response.isNew) Cloud.track?.('account_created');
       if (data.action==='spin') Cloud.track?.('spin_settled',{game:data.game,bet:data.bet,payout:response.outcome.winUnits/100,
         specialRound:!!response.outcome.feature,operationId:data.requestId});
-      if(data.action==='neck') {
-        Cloud.track?.('neck_step',{game:'neck',floor:response.outcome.floor,move:data.move,success:response.outcome.ok,operationId:data.requestId});
-        if(response.outcome.ended) Cloud.track?.('spin_settled',{game:'neck',bet:data.bet,payout:response.outcome.winUnits/100,
-          specialRound:response.outcome.savedUnits>0,operationId:data.roundId});
-      }
-      if(data.action==='fingo') {
-        Cloud.track?.('fingo_step',{game:'fingo',move:data.move,ballsUsed:response.outcome.used,
-          success:response.outcome.cardVersion>=1 ? response.outcome.mark>=0 : response.outcome.bin>=0 && response.outcome.slots[response.outcome.bin]===response.outcome.targets[response.outcome.bin],operationId:data.requestId});
-        if(response.outcome.ended) Cloud.track?.('spin_settled',{game:'fingo',bet:data.bet,payout:response.outcome.winUnits/100,
-          specialRound:false,operationId:data.roundId});
-      }
-      if(['bridge','penalty','clown','flying','twentyOne','claw','race'].includes(data.action) && response.outcome.ended)
-        Cloud.track?.('spin_settled',{game:data.game,bet:data.bet,payout:response.outcome.winUnits/100,
-          specialRound:false,operationId:data.roundId});
       if (data.action==='bonus' && response.amount) Cloud.track?.('daily_bonus_claimed',{amount:response.amount,operationId:data.requestId});
     }
     return response;
@@ -103,14 +88,12 @@ else {
   async function mutate(payload) {
     await Cloud.ready;
     const key = `kingRico.pending.${Cloud.uid}`, pending = storage.get(key);
-    const same = pending && pending.action === payload.action && pending.game === payload.game && pending.bet === payload.bet && pending.selected === payload.selected
-      && pending.quit===payload.quit && pending.move===payload.move && pending.roundId===payload.roundId && pending.floor===payload.floor && pending.used===payload.used
-      && pending.n===payload.n && pending.gold===payload.gold && pending.step===payload.step && pending.quality===payload.quality && pending.turn===payload.turn && pending.target===payload.target && pending.aimX===payload.aimX && pending.aimZ===payload.aimZ && pending.seed===payload.seed && pending.version===payload.version && pending.selected2===payload.selected2 && pending.source===payload.source && pending.park===payload.park && pending.method===payload.method && pending.wheelId===payload.wheelId;
+    const same = pending && Object.keys({...pending,...payload}).every(k => k==='requestId' || pending[k]===payload[k]);
     if (pending && !same) {
       await call(pending); localStorage.removeItem(key);
       throw Object.assign(new Error('Recovered previous operation'), {code:'king-rico/recovered'});
     }
-    const data = pending || { ...payload, requestId: (payload.action==='bridge' && payload.move==='start' || payload.action==='penalty' && payload.step===0 || payload.action==='clown' && payload.used===0 || payload.action==='bounce' && payload.move==='start' || payload.action==='flying' && payload.step===0 || payload.action==='twentyOne' && payload.move==='start' || payload.action==='claw' || payload.action==='race') ? payload.roundId : id() };
+    const data = pending || {...payload, requestId:id()};
     // Save before sending. A lost response/reload must retry the same transaction.
     storage.set(key, data);
     try { const result = await call(data); localStorage.removeItem(key); return result; }
@@ -119,35 +102,20 @@ else {
       throw error;
     }
   }
-  Cloud.spin = (game, bet, selected) => mutate({ action:'spin', game, bet, ...(game === 'wheel' ? {selected} : {park:true,slotVersion:9,...(Cloud.park?.cloverFreeSpinId?{freeSpinId:Cloud.park.cloverFreeSpinId}:{})}) });
-  Cloud.parkEntry=(game,method)=>mutate({action:'parkEntry',game,method});
-  Cloud.parkBonus=wheelId=>mutate({action:'parkBonus',wheelId});
-  Cloud.royalComplete=(roundId,quit=false)=>mutate({action:'royalComplete',roundId,quit});
-  Cloud.parkBonusClose=wheelId=>mutate({action:'parkBonusClose',wheelId});
-  const parkFlags=game=>Cloud.parkMode&&(!Cloud.player?.[game+'Round']||Cloud.park?.passes[game]?.started)?{park:true}:{};
-  Cloud.bridge = (move,bet,roundId,step,selected=-1) => mutate({action:'bridge',game:'bridge',move,bet,roundId,step,selected});
-  Cloud.neck = (move,bet,roundId,floor) => mutate({action:'neck',game:'neck',move,bet,roundId,floor});
-  Cloud.fingo = (move,bet,roundId,used,selected) => mutate({action:'fingo',game:'fingo',move,bet,roundId,used,...(move==='drop'?{selected}:{}),...parkFlags('fingo')});
-  Cloud.bounce = (move,bet,roundId,n,gold=false) => mutate({action:'bounce',game:'bounce',move,bet,roundId,n,gold,...parkFlags('bounce')});
-  Cloud.clown = (bet,roundId,used,selected) => mutate({action:'clown',game:'clown',bet,roundId,used,selected,...parkFlags('clown')});
-  Cloud.penalty = (move,bet,roundId,step,quality=0) => mutate({action:'penalty',game:'penalty',move,bet,roundId,step,quality,...parkFlags('penalty')});
-  Cloud.flying = (move,bet,roundId,step,selected=-1) => mutate({action:'flying',game:'flying',move,bet,roundId,step,selected,...parkFlags('flying')});
-  Cloud.race = (bet,selected,seed,roundId,version=1,selected2=-1) => mutate({action:'race',game:'race',bet,selected,seed,roundId,...(version>=2?{version}:{}),...(version===4?{selected2}:{})});
-  Cloud.raceResult = async roundId => {await Cloud.ready;return runTransaction(db,async transaction=>{const saved=await transaction.get(doc(db,'players',Cloud.uid,'operations',roundId));return saved.exists()&&saved.data().action==='race'?saved.data().result:null;});};
-  Cloud.claw = (bet,selected,aimX,aimZ,seed,roundId) => mutate({action:'claw',game:'claw',bet,selected,aimX,aimZ,seed,roundId});
-  Cloud.clawResult = async roundId => {await Cloud.ready;const saved=await getDoc(doc(db,'players',Cloud.uid,'operations',roundId));return saved.exists()&&saved.data().action==='claw'?saved.data().result:null;};
-  Cloud.twentyOne = (move,bet,roundId,turn,target) => mutate({action:'twentyOne',game:'twentyOne',move,bet,roundId,turn,...(target===undefined?{}:{target})});
+  Cloud.spin = (game, bet) => mutate({action:'spin',game,bet,park:true,slotVersion:engine.SLOT_VERSION,...(Cloud.park?.cloverFreeSpinId?{freeSpinId:Cloud.park.cloverFreeSpinId}:{})});
+  Cloud.parkBonus = wheelId => mutate({action:'parkBonus',wheelId});
+  Cloud.parkBonusClose = wheelId => mutate({action:'parkBonusClose',wheelId});
+  Cloud.royalComplete = roundId => mutate({action:'royalComplete',roundId,quit:false});
   Cloud.bonus = () => mutate({ action:'bonus' });
   Cloud.recharge = source => mutate({ action:'recharge',...(source==='home'?{source:'home'}:{}) });
   settingsBuffer=createSettingsBuffer({owner:()=>Cloud.uid,confirmed:()=>confirmedPlayer?.settings,
     send:async(settings,owner)=>{await Cloud.ready;if(Cloud.uid===owner)await call({action:'settings',requestId:id(),settings});},
     changed:()=>{if(confirmedPlayer)accept(confirmedPlayer);},error:error=>Cloud.error(error)});
   Cloud.settings=settingsBuffer.set;
-  const game = document.querySelector('meta[name="king-rico-game"]')?.content || (/Fortune(?:%20| )Race/.test(location.pathname) ? 'race' : /Fortune(?:%20| )Claw/.test(location.pathname) ? 'claw' : /Fortune(?:%20| )(?:21|33)/.test(location.pathname) ? 'twentyOne' : /Fortune(?:%20| )Flying/.test(location.pathname) ? 'flying' : /Fortune(?:%20| )Bounce/.test(location.pathname) ? 'bounce' : /Fortune(?:%20| )Clown/.test(location.pathname) ? 'clown' : /Fortune(?:%20| )Penalty/.test(location.pathname) ? 'penalty' : /Fortune(?:%20| )Fingo/.test(location.pathname) ? 'fingo' : /Fortune(?:%20| )Neck/.test(location.pathname) ? 'neck' : /Fortune(?:%20| )Wheel/.test(location.pathname) ? 'wheel' : /Home/.test(location.pathname) ? 'home' : 'circus');
   let sessionId = sessionStorage.getItem('kingRico.session');
   if (!sessionId) { sessionId=id(); sessionStorage.setItem('kingRico.session',sessionId); }
   Cloud.track = (name, extra={}) => {
-    const screen = window.__fc?.state.homeOpen ? 'home' : game;
+    const screen = window.__fc?.state.homeOpen ? 'home' : 'circus';
     telemetry.track(name,{sessionId,game:screen,...extra});
   };
   ['pointerdown','keydown'].forEach(name=>document.addEventListener(name,()=>lastInteraction=Date.now(),{passive:true}));
@@ -289,7 +257,7 @@ else {
         if(current!==generation || !snapshot.exists() || snapshot.metadata.hasPendingWrites) return;
         accept(publicPlayer(snapshot.data()));
       },()=>notify('Não foi possível atualizar o progresso. Verifique a conexão.'));
-      unsubscribePark=onSnapshot(doc(db,'players',user.uid,'park','state'),snapshot=>{if(current!==generation||snapshot.metadata.hasPendingWrites)return;acceptPark(snapshot.exists()?snapshot.data():parkEngine.fresh());if(Cloud.player)accept(Cloud.player);},()=>notify('Não foi possível atualizar seus ingressos. Verifique a conexão.'));
+      unsubscribePark=onSnapshot(doc(db,'players',user.uid,'park','state'),snapshot=>{if(current!==generation||snapshot.metadata.hasPendingWrites)return;acceptPark(snapshot.exists()?snapshot.data():parkEngine.fresh());if(Cloud.player)accept(Cloud.player);},()=>notify('Não foi possível atualizar seus escudos. Verifique a conexão.'));
       selectedConsent=undefined;
       stopLoading();gateGameplay(false);
       dialog && (dialog.style.display='none'); resolveReady(Cloud.player);
@@ -299,8 +267,8 @@ else {
   }
   document.addEventListener('click', async event=>{
     if(event.target.closest('[data-cloud-signout]')) {
-      const g=window.__fc, w=window.__fw, n=window.__fn, f=window.__fg, p=window.__pen;
-      if(g && (g.state.spinning || g.state.queued || g.state.feature || g.isCeleb()) || w?.state.spinning || n?.state.busy || n?._cloudRequest || f?._cloudRequest || f?.state.phase==='falling' || f?.state.phase==='rolling' || p?.cloudLocked() || window.__flying?._request || window.__flying?.state.busy || window.KingRico21?.isBusy() || window.KingRicoClaw?.isBusy() || window.KingRicoRace?.isBusy() || window.__bridge?.state.busy) { notify('Espere a jogada terminar para sair.'); return; }
+      const g=window.__fc;
+      if(g && (g.state.spinning || g.state.queued || g.state.feature || g.isCeleb())) { notify('Espere a jogada terminar para sair.'); return; }
       unsubscribe?.(); selectedConsent=undefined;settingsBuffer.reset();confirmedPlayer=null; telemetry.sync(null,null); Cloud.uid=null; Cloud.player=null;
       if(dialog) {
         dialog.querySelector('[data-cloud-consent]').checked=false;

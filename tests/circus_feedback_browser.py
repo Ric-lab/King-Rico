@@ -1,6 +1,7 @@
 """First blocked haptic, coalesced scratch samples and successive cosmetic pours."""
 import json,os
 from playwright.sync_api import sync_playwright
+from helpers.circus import force,settled
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
 os.makedirs('work',exist_ok=True)
 with sync_playwright() as p:
@@ -21,19 +22,19 @@ with sync_playwright() as p:
  page.wait_for_timeout(70);assert page.evaluate('reads<=2'),page.evaluate('reads')
  print(json.dumps({'firstHapticRecovered':page.evaluate('hapticQA'),'canvasReadsFor30Samples':page.evaluate('reads')}),flush=True)
  page.get_by_role('button',name='REVELAR',exact=True).click();page.get_by_role('button',name='PEGAR MOEDAS',exact=True).click();page.locator('.park-daily').wait_for(state='detached')
- page.evaluate('''()=>{Math.random=()=>.5;KingRicoPreviewPicker();[...document.querySelectorAll('#kr-preview-picker button')].find(b=>b.textContent.includes('Sem trinca')).click();}''')
  levels=[]
  for i in range(6):
-  page.locator('[data-spin-btn]').click();page.wait_for_function(f'(__fc._parkMotionLog||[]).filter(x=>x.type==="charge:done").length>={i+1}',timeout=15000)
-  page.wait_for_function('!__fc.state.spinning&&!__fc.cloudBusy()&&!__fc.state.showWin',timeout=15000)
+  force(page,grid=[10,10,10,0,2,6,8,0,2]);page.locator('[data-spin-btn]').click();page.wait_for_function(f'(__fc._parkMotionLog||[]).filter(x=>x.type==="charge:done").length>={i+1}',timeout=15000)
+  settled(page)
   levels.append(page.evaluate('__fc._parkShown'))
   if i==0:
    page.wait_for_timeout(1200) # Must survive the background refresh, after the pour ends.
-   assert page.evaluate('__fc._parkShown>=.65')
-   pass  # barras laterais saíram no layout v7 (dono, 20/11)
+   assert page.evaluate('__fc._parkShown')==.2
   if i in [0,2,5]:page.screenshot(path=f'work/refined-bar-{i+1}.png')
  assert all(a<b for a,b in zip(levels,levels[1:])),levels
- assert page.evaluate('KingRicoPark.state.spins')==0
+ # One fiftieth per trio: what the bar shows is what the wallet saved.
+ assert [round(v,6) for v in levels]==[.2,.4,.6,.8,1,1.2],levels
+ assert page.evaluate('KingRicoPark.state.spins')==levels[-1]
  assert not errors and not missing,(errors,missing)
  print(json.dumps({'consecutiveDeposits':levels,'errors':errors,'missing':missing}),flush=True)
  b.close()

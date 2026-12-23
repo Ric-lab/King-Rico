@@ -11,7 +11,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 23/12. O jogo tem de estar igual, só abrindo com menos arquivos. Falta desligar o código antigo que ainda está dentro do motor (lista em docs/JOGO-ATUAL.md)."
+      "notes": "Pedido do dono em 23/12. Parte 1: tudo que é antigo foi para a pasta de histórico. Parte 2: jogos antigos, RTP e roleta grande saíram do motor da prévia, King violeta na raspadinha, esmeralda na tabela de pagamentos. O jogo tem de estar igual e abrindo mais leve. Conferir: seletor 🎯, raspadinha e tabela."
     },
     {
       "id": "slot-trinca-moeda",

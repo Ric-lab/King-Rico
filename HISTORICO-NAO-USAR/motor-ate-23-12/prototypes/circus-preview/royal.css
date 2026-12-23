@@ -1,0 +1,237 @@
+/* Slot da prévia: tamanho, posição, cor e sombra ficam aqui.
+   Mudança só neste arquivo publica pelo caminho rápido; em .mjs roda a bateria inteira.
+   --kr-gem é a arte da joia de troca, definida em royal-ui.mjs. */
+ /* The original wallet remains the coin-flight target and animated balance. */
+ .park-circus-scene .kr-hud-row:has(.kr-level){--kr-hud-drop:calc(10px / var(--kr-hud-px-scale,1))}
+ .park-circus-scene .kr-hud-row:has(.kr-level) .kr-menu-button{translate:0 calc(18px + var(--kr-hud-drop))}
+ .park-circus-scene .kr-hud-row .kr-hud-balance:has(.kr-level){
+  translate:0 calc(15px + var(--kr-hud-drop));scale:.90;height:39px!important;min-width:168px;max-width:260px;
+  padding:0 34px 9px 35px;border:2px solid transparent;border-radius:24px!important;
+  background:linear-gradient(#37216d,#170f40) padding-box,linear-gradient(#fff8ad,#f4a123 66%,#ffda68) border-box!important;
+  box-shadow:0 2px #9b4514,0 4px 7px #190b4266,inset 0 2px 3px #0d032b}
+ .park-circus-scene .kr-hud-row .kr-hud-balance:has(.kr-level)::before{
+  width:35px;height:35px;left:-1px;filter:drop-shadow(0 2px 2px #130c42)}
+ .kr-hud-row .kr-hud-balance:has(.kr-level)>div>span{font-size:var(--digits,18px)!important;color:white!important;text-shadow:0 2px #160733}
+ .kr-hud-balance:has(.kr-level) [data-kr-wallet-value]{color:white!important;-webkit-text-fill-color:white!important}
+ .kr-level{display:flex;align-items:center;white-space:nowrap;font:800 14px/1 'Baloo 2',sans-serif;color:#ffdf89;pointer-events:none}
+ .kr-level>span{margin:2px 4px 0 3px;font-size:calc(var(--digits,18px) - 3px)}
+ .kr-level b{position:absolute;right:-3px;top:-2px;min-width:35px;height:39px;box-sizing:border-box;padding:0 3px;display:grid;place-content:center;justify-items:center;line-height:.92;
+  border-radius:18px;border:2px solid #ffdf6d;background:linear-gradient(#b556ed,#6826b8 58%,#401681);
+  color:white;box-shadow:inset 0 2px #f9baff99,0 2px #9c4714;text-shadow:0 1px 2px #30094d}
+ .kr-level b:before{content:'NV';font-size:10px;letter-spacing:.5px;color:#fff0a2}
+ .kr-level i{position:absolute;left:35px;right:36px;bottom:4px;height:7px;background:#0d092c;border-radius:6px;overflow:hidden;box-shadow:0 1px #9970bd77}
+ .kr-level i:before{content:'';display:block;width:var(--progress,0%);height:100%;border-radius:inherit;background:linear-gradient(#b9ffea,#23e8bc 44%,#06a7a2)}
+ .park-circus-stage .park-reels [data-reel-symbol="11"],.park-pay-wheel{
+ --reel-art:var(--kr-gem)!important;--pay-resource:var(--kr-gem)!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
+ /* Tamanho das artes: --kr-big por peso visual (peça leve cresce mais). Vale na casa parada, na fita e na
+    cascata; o medalhão lê a mesma escala. Casas, fitas e --kr-room não mudam. */
+ .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol]{--kr-big:1.07}
+ .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="0"],[data-reel-symbol="5"],[data-reel-symbol="6"],[data-reel-symbol="7"],[data-reel-symbol="13"],[data-reel-symbol="14"]){--kr-big:1.08}
+ .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="2"],[data-reel-symbol="10"],[data-reel-symbol="12"],[data-reel-symbol="15"]){--kr-big:1.06}
+ .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"]{--kr-big:1.05}
+ .park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol]{scale:calc(var(--park-art-x) * var(--kr-big)) calc(.8 * var(--kr-big))!important}
+ .park-circus-stage .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol="11"][data-reel-symbol]{scale:calc(.91 * var(--kr-big,1))!important}
+ /* Front-facing badges with a raised rim and a separate cast shadow. */
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){
+  filter:drop-shadow(0 2px .5px #64182a93) drop-shadow(0 3px 1px #59204452) drop-shadow(0 6px 5px #36133763)}
+ /* One flat shadow while moving: the full stack halves the frame rate and the motion blur hides it. */
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell{filter:drop-shadow(0 4px 0 #59204470)}
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){scale:1.06}
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell{
+  transform:perspective(530px) translateZ(calc(30px + 28px * var(--bow,0)))!important}
+ .park-key-count-wheel img,.park-ticket-wallet-art{content:var(--kr-gem)}
+ .kr-royal{position:absolute;z-index:62;text-align:center;font:900 22px/1 'Baloo 2',sans-serif;left:50%;transform:translateX(-50%);border-radius:28px;border:3px solid #ffdb68;box-shadow:inset 0 2px 1px #ffffff73,0 3px 0 #672740,0 4px 7px #37202b66;background:linear-gradient(#8537c4,#321669);text-shadow:0 2px #4c1449;color:#fff6ad}
+
+  .park-circus-stage:has(.kr-sure) [data-spin-btn] :is(.park-spin-luck,.park-spin-rim>img){display:none}
+ .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim{height:195px;pointer-events:none}
+ .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::after{background-image:url("/assets/machine/spin-base-sure.svg")}
+ .kr-sure{top:calc(var(--kr-spin-top) + 121px);width:var(--sure-width);--sure-width:178px;height:45px;touch-action:none;cursor:pointer;user-select:none;
+ border:none;background:none;box-shadow:none;padding:0;--travel:100%}
+ /* Toque de pelo menos 48 px reais em qualquer tela. Cresce só para baixo e para os lados: em cima é o SPIN. */
+ .kr-sure:before{content:'';position:absolute;inset:0 -10px calc(-1 * max(0px,48px / var(--park-view-scale,1) - 45px))}
+ .kr-sure svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transform:perspective(150px) rotateX(25deg) scaleY(.85)}
+ .kr-sure text{font:900 22px 'Baloo 2',sans-serif;letter-spacing:.65px;fill:#fffbea;paint-order:stroke;stroke:#561361;stroke-width:2.6px;stroke-linejoin:round}
+ .kr-knob{offset-path:path('M18 19 Q99 30 180 19');offset-distance:var(--slide,0%);offset-rotate:0deg;offset-anchor:0 0;transition:offset-distance .18s}
+ .kr-knob .tick,.kr-sure[aria-pressed=true] .arrow{display:none}
+ .kr-sure[aria-pressed=true] .tick{display:block}
+ .kr-sure[aria-pressed=true]{--slide:var(--travel)}
+ .kr-sure[aria-pressed=true] .kr-track{fill:url(#krSlideOn)}
+ .kr-sure[aria-pressed=true] text{stroke:#004747;fill:white}
+
+ .kr-sure[data-drag] .kr-knob{transition:none}
+ /* Owner request: the reels never go dark, neither at rest nor around a winning trio. */
+ .park-circus-stage:has(.kr-wheel) .park-grid-shade{visibility:hidden}
+ .park-circus-stage:has(.kr-wheel) .park-reel-cell[data-dimmed=true]>[data-sym]{filter:none}
+ @media(prefers-reduced-motion:reduce){.kr-knob{transition:none}.kr-orb:after{animation:none}}
+ .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell.kr-hot:not([data-physical-moving=true]){filter:none}
+ .kr-strike{position:absolute;left:-55%;right:-55%;top:-6%;height:98%;pointer-events:none;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(closest-side,#fff6c9 0,#ffd566 46%,#ff9a2a99 68%,transparent)}
+ /* O contorno da máquina e o visor acendem junto com as lâmpadas. */
+ .kr-factor.kr-struck output{animation:krStruck .45s ease-out}
+ @keyframes krStruck{14%{filter:brightness(1.9)}}
+ /* Trinca: medalhão rosa atrás da peça, luz dentro dele. Ver royal-trio.mjs. */
+ .kr-front{position:absolute;pointer-events:none}
+ .park-reel-cell.kr-out>[data-sym]{visibility:hidden}
+ .kr-tag{width:max-content;transform:translate(-100%,6px);margin-left:-5px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
+ .kr-spark{width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(#fff,#ffe04a 55%,#ff9a1f00 72%)}
+ .kr-trio{position:absolute;inset:0;z-index:1;pointer-events:none}
+ .kr-trio>*{position:absolute;display:block}
+ /* Medalhão grande: quem abre espaço para a borda dourada é a janela da máquina (--kr-room). */
+ .kr-orb,.kr-ring,.kr-flash{width:124px;height:124px;margin:-62px;border-radius:50%}
+ .kr-orb{box-shadow:0 0 16px 3px #ffb52ec0,0 3px 5px #a2400050;background:
+  radial-gradient(closest-side,#fffbd8 0 22%,#ffee9ec0 42%,#ffd95a00 68%),
+  radial-gradient(closest-side,#0000 83%,#c2186b 84% 86%,#0000 87%),
+  radial-gradient(closest-side,#0000 86%,#ffc52e 87% 93%,#ff9a14 98%),
+  repeating-conic-gradient(from 11.25deg,#ff2f98 0 22.5deg,#ff86c8 22.5deg 45deg)}
+ /* Lâmpadas de marquise correndo no aro. */
+ .kr-orb:after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 124'><circle cx='119.2' cy='62.0' r='2.2' fill='%23ff8a1c'/><circle cx='114.8' cy='83.9' r='3.3' fill='%23fffbe0'/><circle cx='102.4' cy='102.4' r='2.2' fill='%23ff8a1c'/><circle cx='83.9' cy='114.8' r='3.3' fill='%23fffbe0'/><circle cx='62.0' cy='119.2' r='2.2' fill='%23ff8a1c'/><circle cx='40.1' cy='114.8' r='3.3' fill='%23fffbe0'/><circle cx='21.6' cy='102.4' r='2.2' fill='%23ff8a1c'/><circle cx='9.2' cy='83.9' r='3.3' fill='%23fffbe0'/><circle cx='4.8' cy='62.0' r='2.2' fill='%23ff8a1c'/><circle cx='9.2' cy='40.1' r='3.3' fill='%23fffbe0'/><circle cx='21.6' cy='21.6' r='2.2' fill='%23ff8a1c'/><circle cx='40.1' cy='9.2' r='3.3' fill='%23fffbe0'/><circle cx='62.0' cy='4.8' r='2.2' fill='%23ff8a1c'/><circle cx='83.9' cy='9.2' r='3.3' fill='%23fffbe0'/><circle cx='102.4' cy='21.6' r='2.2' fill='%23ff8a1c'/><circle cx='114.8' cy='40.1' r='3.3' fill='%23fffbe0'/></svg>");animation:krBulbs .36s steps(1) infinite}
+ @keyframes krBulbs{50%{rotate:22.5deg}}
+ .kr-confete{position:absolute;inset:0;z-index:3;pointer-events:none}
+ .kr-confete i{position:absolute;width:9px;height:14px;margin:-7px -4px;border-radius:2px}
+ .kr-flash{opacity:0;background:radial-gradient(closest-side,#fffde8 0 46%,#fff09a 62%,#ffc21a 82%,#ff8a00 92%,#ff8a0000)}
+ .kr-ring{opacity:0;background:radial-gradient(closest-side,#ff7a0000 76%,#ff9a1fcc 86%,#fff2a8 92%,#ff6a00 96%,#ff6a0000)}
+ .kr-beam{height:18px;margin-top:-9px;overflow:hidden;border-radius:9px;
+  background:linear-gradient(#ff2f8a00,#ff2f8a 26%,#ffb31c 38%,#fff3b0 50%,#ffb31c 62%,#ff2f8a 74%,#ff2f8a00)}
+ .kr-beam b{position:absolute;inset:2px auto 2px 0;width:78px;border-radius:9px;background:linear-gradient(90deg,#fff0,#fff 65%,#fff0);transform:translateX(-90px)}
+ .kr-paid .park-spin-label{visibility:hidden}
+ .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae}
+ .kr-sure:disabled{filter:saturate(.74);opacity:.88}
+ .park-circus-stage:has([data-overlay="pays"]) .kr-royal{display:none}
+ .kr-mark:after{content:attr(data-boost);position:absolute;right:5px;top:6px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
+ .kr-cofre{position:fixed;inset:0;z-index:99997;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 39%,#9d47d4,#28064dfc 62%,#100623);font:900 25px/1.1 'Baloo 2',sans-serif;text-align:center;color:#fff2a2;text-shadow:0 3px #862350}
+ .kr-cofre section{width:min(94vw,51vh,430px);display:grid;justify-items:center;gap:1vh}
+ .kr-cofre svg{width:93%;filter:drop-shadow(0 0 20px #ffb3dc70)}
+ .kr-cofre button{min-width:75%;font:inherit;color:#591041;border:3px solid #fff2b6;padding:14px;border-radius:40px;background:linear-gradient(#ffed78,#ff9b13);box-shadow:0 6px #b84309}
+ .kr-cofre button:disabled{filter:saturate(.6)}
+ .kr-cannon{width:100%;height:16vh;position:relative;display:grid;justify-items:center;align-items:end}
+ .kr-cannon i{position:relative;width:25%;height:76%;background:linear-gradient(90deg,#18073f,#a085ff 32%,#5623a9 60%,#1f063d);border-radius:12% 12% 35% 35%;border-block:1.5vh solid #ffbe28;box-shadow:0 6px #85274c}
+ .kr-cannon i:before{content:'♛';position:absolute;inset:15% 0;color:#ffe06d;font-size:5vh}
+ .kr-cannon i:after{content:'';position:absolute;inset:-2.5vh -12% auto;height:2vh;background:#210831;border:5px solid #ffdc64;border-radius:50%}
+ .kr-cannon img{position:absolute;height:7vh;bottom:75%;opacity:0}
+ /* Preview only. Same relative reduction on both cabinet axes (1.214 × 1.11).
+    Keep the spin face and its hit area together, with mirrored side keys. */
+@media(max-width:600px) and (orientation:portrait){
+ .park-circus-stage:has(.kr-wheel){--park-reel-x:min(1.04,calc((var(--park-view-width,453) + 4) / var(--park-view-scale,1) / 468.604))}
+}
+.park-circus-stage:has(.kr-wheel){
+ /* Compensa a escala do palco para subir todos os comandos 2 px na tela.
+    O topo visível do Spin começa 20 unidades abaixo de seu top no palco. */
+ --kr-controls-offset:calc(min(42px,40px / var(--park-view-scale,1)) - 17px / var(--park-view-scale,1));
+ --kr-gap-extra:max(0px,11px / var(--park-view-scale,1) - 11px);
+ --kr-machine-offset:calc(var(--kr-controls-offset) - var(--kr-gap-extra))}
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body{transform:translateY(calc(14px + var(--kr-machine-offset))) scale(.99,.9052)}
+.park-circus-stage .kr-wheel{top:calc(var(--kr-machine-offset) - 2px);height:300px}
+.park-circus-stage .kr-wheel .park-wheel-machine{top:251px;transform:translate(-50%,-50%) scale(.94)}
+.park-circus-stage:has(.kr-wheel) .park-mascot{translate:0 calc(90px + var(--kr-machine-offset))}
+/* O visor, os dois contadores e os comandos usam a mesma referência da máquina. */
+.park-circus-stage:has(.kr-wheel){
+ --kr-bar-top:calc(667px + var(--kr-machine-offset));
+ --kr-bar-h:52px;
+ --kr-wing:calc(100px * var(--park-reel-x));
+ --kr-bar-mid:calc(var(--kr-bar-top) + var(--kr-bar-h) / 2);
+ --kr-spin-top:calc(var(--kr-bar-top) + var(--kr-bar-h) - 9px + var(--kr-gap-extra))}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:var(--kr-spin-top)!important;scale:.76;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) .park-bet-step{top:calc(var(--kr-spin-top) + 44px)!important;scale:.81;rotate:x 7deg}
+.park-circus-stage:has(.kr-wheel) .park-bet-minus{left:43px!important;transform:skewX(1deg)!important}
+.park-circus-stage:has(.kr-wheel) .park-bet-plus{left:320px!important;transform:skewX(-1deg)!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count{
+ --hit:max(48px / var(--park-view-scale,1),var(--kr-bar-h));
+ top:calc(var(--kr-bar-mid) - var(--hit) / 2)!important;z-index:64!important;
+ width:var(--kr-wing)!important;height:var(--hit)!important;
+ display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:5px;
+ background:none!important;box-shadow:none!important;border:none!important;padding:0!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count-shield{left:calc(50% - 2 * var(--kr-wing))!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count-wheel{left:calc(50% + var(--kr-wing))!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count b{
+ color:#54200c!important;text-shadow:0 1px 1px #fff1a8!important;font-size:22px!important;font-variant-numeric:tabular-nums}
+.park-circus-stage:has(.kr-wheel) .park-key-count img{
+ width:32px!important;height:32px!important;filter:drop-shadow(0 2px 1px #210434aa)}
+/* Replace the outdoor layers only in this skin. */
+.park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-cameo-canvas,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
+.park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient::after{display:none}
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#131240 url('/assets/scenes/royal-ring.webp') center / 100% 100% no-repeat!important}
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient::before{
+ content:'';position:absolute;inset:0;background:url('/assets/scenes/royal-egypt.webp') center / 100% 100% no-repeat;
+ opacity:0;transition:opacity .65s ease-in-out;pointer-events:none}
+.park-circus-scene[data-egypt=true] .park-circus-ambient::before{opacity:1}
+@media(prefers-reduced-motion:reduce){.park-circus-scene .park-circus-ambient::before{transition:none}}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame::after{display:none}
+/* Folga da janela em volta dos rolos, na medida dos rolos: moldura e papel crescem, peças e casas não.
+   A origem da escala acompanha o novo canto, senão machine-scale.js guardaria a do tamanho antigo. */
+.park-circus-stage:has(.kr-wheel){--kr-room:10px;--kr-room-x:calc(var(--kr-room) * var(--park-reel-x));--kr-room-y:calc(var(--kr-room) * 1.047)}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame{
+ left:calc(226.5px - (386px * var(--park-reel-x) - 4.5px / var(--park-view-scale,1) / 1.214) / 2 - var(--kr-room-x));
+ width:calc(386px * var(--park-reel-x) - 4.5px / var(--park-view-scale,1) / 1.214 + 2 * var(--kr-room-x))}
+.park-circus-stage:has(.kr-wheel) .park-reel-window-back{
+ left:calc(226.5px - 193px * var(--park-reel-x) - var(--kr-room-x));width:calc(386px * var(--park-reel-x) + 2 * var(--kr-room-x))}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-frame,.park-reel-window-back){
+ top:calc(219.5px + var(--park-machine-drop,0px) - var(--kr-room-y));height:calc(402.09424084px + 2 * var(--kr-room-y));
+ transform-origin:50% calc(190.5px - var(--park-machine-drop,0px) + var(--kr-room-y))!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reels,.park-reel-effects){
+ clip-path:polygon(0 calc(283.5px - var(--kr-room)),453px calc(283.5px - var(--kr-room)),453px calc(667.5px + var(--kr-room)),0 calc(667.5px + var(--kr-room)))}
+/* Sem sombra em cima e embaixo dos rolos (pedido do dono). */
+.park-circus-stage:has(.kr-wheel) .park-reel-effects{background:none}
+/* Uma única moldura. A janela rosa ocupa metade da largura útil. */
+.park-circus-stage .kr-factor{
+ --metal:linear-gradient(#fff2a1,#d17a13 14%,#ffdb62 46%,#ffed93 71%,#c7660d 96%);
+ top:var(--kr-bar-top);width:calc(4 * var(--kr-wing));height:var(--kr-bar-h);
+ box-sizing:border-box;pointer-events:none;white-space:nowrap;
+ border:3px solid transparent;border-radius:3px 3px 17px 17px;
+ background:linear-gradient(#e99620,#ffde70 21%,#ffcb45 50%,#f7a91d 83%,#df7710) padding-box,var(--metal) border-box;
+ box-shadow:0 1px 0 1px #73300a,0 4px 6px #20073380,inset 0 2px 3px #a9480077,inset 0 -2px 2px #ffed87}
+.kr-factor:before{
+ content:'';position:absolute;width:calc(2 * var(--kr-wing));left:50%;transform:translateX(-50%);
+ top:-3px;bottom:-3px;box-sizing:border-box;border:3px solid transparent;border-radius:13px;
+ background:linear-gradient(#8a003c77,transparent 30%,transparent 75%,#8a003c70) padding-box,
+ repeating-conic-gradient(from -9deg,#ffdeed1c 0deg 13deg,transparent 13deg 26deg) padding-box,
+ radial-gradient(ellipse,#ff609c,#f71b74 64%,#bb034d) padding-box,var(--metal) border-box;
+ box-shadow:inset 0 2px 3px #6504309c,0 0 0 1px #832754,0 0 6px #230537}
+.kr-factor output{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%) scale(min(.90,var(--park-reel-x)));display:flex;align-items:center;justify-content:center;width:200px;height:52px;font-size:46px}
+.kr-factor output>span{position:absolute;opacity:0;font-size:12px}
+.kr-factor output>i{position:relative;flex:none;width:calc(var(--w)*1em);height:.98em}
+.kr-factor output>i:before{content:'';position:absolute;top:0;left:50%;width:.86em;height:.98em;margin-left:-.43em;background:url('/assets/machine/royal-digits.webp') calc(var(--d)*100%/12) 0 / 1300% 100% no-repeat}
+
+/* Roleta do multiplicador (royal-wheel.mjs) */
+ .kr-wheel{position:absolute;z-index:0;left:0;width:453px;top:-20px;height:calc(203px - var(--park-game-lift));overflow:hidden;pointer-events:none}
+ .kr-wheel .park-wheel-machine{left:226.5px;top:calc(217px - var(--park-game-lift));transform:translate(-50%,-50%) scale(1.09)}
+ .kr-wheel .park-wheel{will-change:transform;scale:1.059;overflow:visible;box-shadow:inset 0 0 9px #26052480}
+ .kr-wheel .park-wheel-rim{inset:-8px;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288,inset 0 2px 2px #fffbd4;
+ background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}
+ .kr-wheel .park-wheel>span:before{height:160px;background:linear-gradient(#ffeda5,#ffbf5699)}
+ .kr-wheel .park-wheel>span>b{z-index:2;left:-40px;top:-146px;width:80px;text-align:center;font-size:26px;-webkit-text-stroke:4px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
+ .kr-wheel .park-wheel-pointer{top:-32px;transform:scale(.85);transform-origin:50% 0}
+ .kr-wheel .park-wheel:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#24034955,transparent 72%,#fff2 94%,transparent)}
+ .kr-wheel .is-winning>b{animation:krWheelWin .5s ease-out 2;transform-origin:50% 60%}
+ @keyframes krWheelWin{40%{transform:scale(1.32)}}
+ .park-circus-stage .park-mascot{translate:0 26px}
+ .park-circus-stage:has([data-overlay="pays"]) .kr-wheel{visibility:hidden}
+ .kr-wheel-fly{position:fixed;z-index:9998;left:0;top:0;pointer-events:none;will-change:transform;font:900 118px/1 'Baloo 2',sans-serif;color:#fff3a0;-webkit-text-stroke:18px var(--tone);paint-order:stroke;text-shadow:0 7px #7a2b06,0 0 26px #fff}
+ .kr-wheel-fly:before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:420px;height:420px;margin:-210px;border-radius:50%;
+  background:radial-gradient(closest-side,#fffdf0 22%,#ffe27ae0 48%,#ffc62e00 82%),repeating-conic-gradient(#ffd63a 0 11.25deg,#ffd63a00 11.25deg 22.5deg);
+  -webkit-mask:radial-gradient(closest-side,#000 45%,#0000);mask:radial-gradient(closest-side,#000 45%,#0000)}
+ @media(prefers-reduced-motion:reduce){.kr-wheel .is-winning>b{animation:none}}
+
+/* Grade em pixels físicos (royal-grid.mjs): três áreas iguais, duas divisórias iguais, sobra na moldura.
+   left inteiro + translate: left fracionário é arredondado antes da escala e desiguala as colunas. */
+.park-circus-stage:has(.kr-wheel) .kr-grid{position:absolute;left:0;top:0;overflow:visible;transform-origin:0 0;pointer-events:none}
+.park-circus-stage:has(.kr-wheel) .kr-grid-back{filter:drop-shadow(0 calc(4px * var(--kr-px,1)) calc(4px * var(--kr-px,1)) #36102485)}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame::before,
+.park-circus-stage:has(.kr-wheel) .park-reel-effects::before,.park-circus-stage:has(.kr-wheel) .park-reel-effects::after{display:none}
+.park-circus-stage:has(.kr-wheel) .park-reel-window-back{left:var(--kr-paper-x);width:var(--kr-paper-w)}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:34px!important;translate:var(--kr-x0,0)}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-1,.park-reel-cell[data-park-column="1"],.park-physical-reel[data-column="1"]){left:164px!important;translate:var(--kr-x1,0)}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:294px!important;translate:var(--kr-x2,0)}
+/* No prêmio a moldura acende; o brilho sai só para fora, pela cópia de trás. */
+@media(prefers-reduced-motion:no-preference){
+ .park-circus-stage[data-camera="prize"] .kr-rim{animation:krRimLight .58s ease-in-out 2}
+ .park-circus-stage[data-camera="prize"] .kr-grid-back{animation:krRimGlow .58s ease-in-out 2}
+ .park-circus-stage.kr-trio-zoom{--kr-push:1.035;--kr-lift:-6px}
+ .park-circus-stage.kr-trio-zoom .park-cabinet-body{scale:var(--kr-push,1);translate:0 var(--kr-lift,0px)}
+}
+@keyframes krRimLight{50%{filter:brightness(1.22)}}
+@keyframes krRimGlow{50%{filter:drop-shadow(0 0 calc(6px * var(--kr-px,1)) #ffc338)}}
+/* Em telas curtas a moldura ocupa proporção maior do papel. */
+@media(max-width:360px),(max-height:680px){
+ .kr-front :is(.kr-orb,.kr-ring,.kr-flash){width:120px;height:120px;margin:-60px}
+}

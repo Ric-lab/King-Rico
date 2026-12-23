@@ -1,10 +1,4 @@
 import {shieldTarget} from './shield-wallet.js';
-// Royal Rico reserves the opening stake and result in the shared round.
-function openControllerGame(fc){
- if(fc._royalPlaying||document.getElementById('kr-controller-game')||!window.KingRicoPark.state.royal||fc.cloudBusy()||fc.isCeleb()||fc.state.showWin||window.KingRicoCloud.dailyRewardActive)return;
- fc._royalPlaying=true;fc.setState({auto:false});
- import('./game-pick.js').then(m=>m.pickGame(fc)).then(id=>!id?{won:false,skipped:true}:id==='bubble'?import('./bubble.js').then(m=>m.openBubble(fc,{round:window.KingRicoPark.state.royal})):import('./trinca.js').then(m=>m.openTrinca(fc,{round:window.KingRicoPark.state.royal}))).catch(e=>window.KingRicoCloud.error(e)).finally(()=>{fc._royalPlaying=false;if(!fc.cloudBusy())fc.applyCloudPlayer?.();});
-}
 const STOPS=[[0,[142,36,255]],[.13,[104,48,255]],[.27,[23,79,255]],[.40,[0,207,255]],[.54,[0,242,123]],[.70,[255,218,36]],[.86,[255,148,0]],[1,[255,21,94]]];
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -20,7 +14,6 @@ export function nextPourLevel(before,target,shown=before){
  return {from:start,show};
 }
 export function installMotion(fc,rails,{refresh,showWheel}){
- const busy=fc.cloudBusy.bind(fc);fc.cloudBusy=(...a)=>!!fc._royalPlaying||busy(...a);fc._parkOpenRoyal=()=>openControllerGame(fc);
  fc._parkMeterLevel=window.KingRicoPark.state.spins;fc._parkVisibleTickets=window.KingRicoPark.state.cedros;
  if(fc._parkMeterLevel>=10){fc._parkMeterLevel=0;fc._parkShown=0;fc._parkFeatureFill=0;fc._parkAfterGoodLuck=true;}
  const spinButton=document.querySelector('[data-spin-btn]');
@@ -62,9 +55,8 @@ export function installMotion(fc,rails,{refresh,showWheel}){
   if(wheelLines.length){const cells=wheelLines.flatMap(i=>[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][i]);res={...res,cells:[...new Set([...res.cells,...cells])],lines:[...new Set([...res.lines,...wheelLines])]};}
   nativePayout(res,...args);
   if(cloverLines.length){fc.setState({winDim:true,winCalm:false});celebrateClover(fc,cloverLines);}
-if(fc._cloudSpin?.outcome?.controllerLines?.length)setTimeout(()=>openControllerGame(fc),900);if(fc._parkTicketAward&&res.win<=0&&!fc._cloudSpin?.outcome?.feature)flyTickets(fc,refresh);};
+ if(fc._parkTicketAward&&res.win<=0&&!fc._cloudSpin?.outcome?.feature)flyTickets(fc,refresh);};
  fc._parkChargeConfirmed=(before,response,actual)=>{
-  if(response.park.royal)fc.setState({auto:false});
   if(actual&&fc._parkAfterGoodLuck){fc._parkFeatureFill=null;fc._parkAfterGoodLuck=false;fc._parkMeterLevel=0;fc._parkShown=0;before=10;}
   if(!actual&&fc._parkAfterGoodLuck){fc._parkVisibleTickets=response.park.cedros;refresh();return;}
   if(!actual){fc._parkMeterLevel=response.park.spins;fc._parkShown=response.park.spins;rails.style.setProperty('--park-fill',response.park.spins*10+'%');fc._parkVisibleTickets=response.park.cedros;syncColor(response.park.spins);if(!fc._parkMeterBusy)commitSpinColor(response.park.spins);refresh();return;}

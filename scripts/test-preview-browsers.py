@@ -7,25 +7,21 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import sys
 
-TESTS = [
-    'park_ride_browser.py', 'preview_balance_browser.py', 'wheel_trio_browser.py',
-    'reel_fit_browser.py',
-    'reel_motion_browser.py',
-    'wheel_scene_browser.py',
-    'mobile_fullscreen_browser.py',
-    'king_reactions_browser.py',
-    'circus_symbols_browser.py', 'royal_rewards_browser.py', 'royal_lines_browser.py', 'royal_grid_browser.py', 'bubble_rico_browser.py', 'daily_reward_browser.py', 'bigwin_flight_browser.py', 'circus_feedback_browser.py', 'scratch_first_touch_browser.py', 'special_feedback_browser.py',
-    'preview_motion_browser.py', 'circus_columns_browser.py',
-    'circus_v6_browser.py', 'shield_wallet_browser.py', 'circus_layout_browser.py', 'spin_press_browser.py', 'circus_recharge_browser.py', 'villain_dice_browser.py', 'tony_browser.py', 'wheel_color_browser.py', 'circus_payout_browser.py', 'wheel_sound_browser.py',
-]
+TESTS = [name + '_browser.py' for name in (
+    'preview_balance', 'mobile_fullscreen', 'scenery', 'king_reactions',
+    'reel_fit', 'reel_motion', 'reel_cue', 'circus_symbols', 'spin_press', 'circus_layout',
+    'royal_lines', 'royal_grid', 'circus_payout', 'bigwin_flight', 'circus_feedback', 'preview_motion', 'special_feedback',
+    'powerups', 'coffer', 'shield_wallet', 'villain_dice', 'tony',
+    'daily_reward', 'scratch_first_touch', 'circus_recharge',
+)]
 
 # Rough seconds on the GitHub runner, only to balance the shards. Unknown tests count as 30.
 SECONDS = {
-    'villain_dice': 175, 'special_feedback': 141, 'circus_v6': 108, 'tony': 83, 'bigwin_flight': 69,
-    'preview_motion': 68, 'circus_payout': 54, 'wheel_scene': 42, 'daily_reward': 42, 'shield_wallet': 41,
-    'circus_recharge': 39, 'royal_rewards': 36, 'royal_lines': 25, 'royal_grid': 45, 'circus_layout': 34, 'wheel_sound': 34, 'circus_columns': 22,
-    'circus_feedback': 20, 'spin_press': 20, 'bubble_rico': 17, 'circus_symbols': 15, 'park_ride': 12,
-    'preview_balance': 11, 'wheel_trio': 11, 'reel_motion': 10, 'scratch_first_touch': 10, 'mobile_fullscreen': 4,
+    'villain_dice': 175, 'special_feedback': 141, 'powerups': 108, 'tony': 83, 'bigwin_flight': 69,
+    'preview_motion': 68, 'circus_payout': 54, 'daily_reward': 42, 'shield_wallet': 41, 'coffer': 45,
+    'circus_recharge': 39, 'royal_lines': 25, 'royal_grid': 45, 'circus_layout': 34,
+    'circus_feedback': 40, 'spin_press': 20, 'circus_symbols': 15, 'scenery': 12,
+    'preview_balance': 11, 'reel_motion': 10, 'scratch_first_touch': 10, 'mobile_fullscreen': 4,
 }
 
 # These compare milliseconds between animations. A second browser on the same machine delays them.

@@ -31,7 +31,7 @@ function component(file,cloud,random=Math.random){
 test('Circus uses the committed grid and debit even when local balance differs',async()=>{
  const outcome={grid:[1,2,3,4,5,6,7,8,0],res:{win:0,cells:[],lines:[],full:false,peach:[]},feature:null};
  let request,payout;
- const cloud={enabled:true,spin:async(...args)=>(request=args,{balanceBefore:500,outcome}),settings:()=>{},error:()=>{throw Error('Unexpected error');}};
+ const cloud={enabled:true,spin:async(...args)=>(request=args,{balanceBefore:500,balanceDebited:490,outcome}),settings:()=>{},error:()=>{throw Error('Unexpected error');}};
  const {instance:g}=component('Fortune Circus.dc.html',cloud,()=>{throw Error('Client randomness must not choose the grid');});
  g.state.balance=1000;g.spinFx=()=>{};g.danceClear=()=>{};g.startWhirr=()=>{};g.sfxWhoosh=()=>{};
  g.reelsStart=()=>{};g.later=fn=>{payout=fn;};
@@ -101,7 +101,7 @@ test('Circus coin arrivals keep whole prizes whole and preserve real fractional 
 });
 test('Circus reveals and stops whole columns, then settles the committed result once',async()=>{
  const outcome={grid:[1,2,3,4,5,6,7,8,0],res:{win:0,cells:[],lines:[],full:false,peach:[]},feature:null};
- const {instance:g}=component('Fortune Circus.dc.html',{enabled:true,spin:async()=>({balanceBefore:500,outcome})},()=>{throw Error('Animation must not draw another grid');});
+ const {instance:g}=component('Fortune Circus.dc.html',{enabled:true,spin:async()=>({balanceBefore:500,balanceDebited:490,outcome})},()=>{throw Error('Animation must not draw another grid');});
  const scheduled=[],settlements=[],notes=[];
  for(const method of ['spinFx','danceClear','startWhirr','sfxWhoosh','stopWhirr','burst','hap'])g[method]=()=>{};
  g.reelLatch=note=>notes.push(note);g.reelsStart=()=>{};
@@ -188,7 +188,7 @@ test('Circus column stops have a distinct settling echo and respect haptic prefe
  const n=calls.length;g.state.vibLvl=0;g.hap('lastStop');
  g.state.vibLvl=2;g.state.vibrate=false;g.hap('reelStop');
  g.state.vibrate=true;
- for(const mode of ['auto','free','feature']){g.state[mode]=true;g.hap('reelStop');g.hap('lastStop');g.state[mode]=false;}
+ for(const mode of ['auto','feature']){g.state[mode]=true;g.hap('reelStop');g.hap('lastStop');g.state[mode]=false;}
  assert.equal(calls.length,n);
 });
 

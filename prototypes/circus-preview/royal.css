@@ -23,6 +23,7 @@
  .kr-level i:before{content:'';display:block;width:var(--progress,0%);height:100%;border-radius:inherit;background:linear-gradient(#b9ffea,#23e8bc 44%,#06a7a2)}
  .park-circus-stage .park-reels [data-reel-symbol="11"],.park-pay-wheel{
  --reel-art:var(--kr-gem)!important;--pay-resource:var(--kr-gem)!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
+ .park-pay-bonus{background:var(--kr-gem) center/contain no-repeat!important}
  /* Tamanho das artes: --kr-big por peso visual (peça leve cresce mais). Vale na casa parada, na fita e na
     cascata; o medalhão lê a mesma escala. Casas, fitas e --kr-room não mudam. */
  .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol]{--kr-big:1.07}

@@ -1,23 +1,18 @@
-import {installRoyal,openPig} from '../prototypes/circus-preview/royal-ui.mjs';
+import {installRoyal,openPig,bonusInfo} from '../prototypes/circus-preview/royal-ui.mjs';
 const watchers=new Set();let pending=Promise.resolve(),state,readyResolve;
-// Testes de grade forçada usam ?slot=8 (sorteio por casa); a prévia joga a v9.
-const Cloud=window.KingRicoCloud={enabled:true,slotVersion:new URLSearchParams(location.search).get('slot')==='8'?8:9,uid:'park-preview',player:null,ready:new Promise(r=>readyResolve=r),
+const Cloud=window.KingRicoCloud={enabled:true,uid:'park-preview',player:null,ready:new Promise(r=>readyResolve=r),
  watch(fn){watchers.add(fn);if(this.player)fn(this.player);return()=>watchers.delete(fn);},
  track(){},dayKey(){return Number(new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date()).replaceAll('-',''));},
  error(error){toast(error?.message||'Não foi possível confirmar. Tente novamente.');}};
 function accept(r){Cloud.player=r.player;state=r.park;window.KingRicoPark.state=state;watchers.forEach(fn=>fn(r.player));window.dispatchEvent(new CustomEvent('park-update',{detail:r}));return r;}
-if(new URLSearchParams(location.search).get('cascata')==='1'){
- Cloud.installRoyal=installRoyal;
- Cloud.openPig=(fc,w,finish)=>openPig(fc,w,(wheelId,shot)=>call({action:'fire',wheelId,shot,requestId:id()}),()=>call({action:'wheel-close',wheelId:w.id,requestId:id()}),finish);
-}
-const pendingKey=Cloud.installRoyal?'kingRico.cascata.pending':'kingRico.parkPreview.pending';
+Cloud.installRoyal=installRoyal;Cloud.bonusInfo=bonusInfo;
+Cloud.openBonus=(fc,w,finish)=>openPig(fc,w,(wheelId,shot)=>call({action:'fire',wheelId,shot,requestId:id()}),()=>call({action:'wheel-close',wheelId:w.id,requestId:id()}),finish);
+const pendingKey='kingRico.cascata.pending';
 async function raw(data){
  if(data.action!=='state')sessionStorage.setItem(pendingKey,JSON.stringify(data));
  const r=await fetch('/api/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await r.json();
  if(data.action!=='state')sessionStorage.removeItem(pendingKey);
  if(!r.ok)throw Error(result.error);
- // Persisted credit is independent of presentation. Hold its visual update until collection.
- if(data.action==='wheel'){Cloud.player=result.player;state=result.park;return result;}
  return accept(result);
 }
 async function request(data){
@@ -27,10 +22,10 @@ async function request(data){
 }
 function call(data){const op=pending.then(()=>request(data));pending=op.catch(()=>{});return op;}
 const id=()=>crypto.randomUUID();
-Cloud.spin=async(game,bet,selected)=>{
+Cloud.spin=async(game,bet)=>{
  const before=state?.spins||0,fc=window.__fc,actual=!!fc?._cloudRequest;
  if(game==='circus'&&actual)beginVillainHold(fc,state?.cedros,Cloud.player?.peaches);
- try{const response=await call({action:'spin',requestId:id(),game,bet,...(game==='circus'?{slotVersion:Cloud.slotVersion,...(Cloud.sure?{sure:true}:{}),...(state?.cloverFreeSpinId?{freeSpinId:state.cloverFreeSpinId}:{})}:{}),...(selected===undefined?{}:{selected})});
+ try{const response=await call({action:'spin',requestId:id(),game,bet,...(Cloud.sure?{sure:true}:{}),...(state?.cloverFreeSpinId?{freeSpinId:state.cloverFreeSpinId}:{})});
   if(game==='circus'){confirmVillainHold(fc,response.outcome);fc?._parkChargeConfirmed?.(before,response,actual);}return response;
  }catch(e){if(fc)delete fc._parkVillainHold;throw e;}
 };
@@ -38,11 +33,3 @@ Cloud.previewBalance=balanceUnits=>call({action:'previewBalance',balanceUnits,re
 Cloud.settings=settings=>call({action:'settings',requestId:id(),settings});
 Cloud.recharge=source=>call({action:'recharge',requestId:id(),...(source==='home'?{source:'home'}:{})});
 Cloud.bonus=()=>call({action:'bonus',requestId:id()});
-
-Cloud.royalComplete=(roundId,quit=false)=>{
- const key='kingRico.preview.royalRequest';let saved;try{saved=JSON.parse(sessionStorage.getItem(key)||'null');}catch{}
- const data=saved?.roundId===roundId?saved:{action:'royalComplete',roundId,quit,requestId:id()};
- if(data.quit!==quit)return Promise.reject(Error('A conclusão anterior está sendo confirmada.'));
- sessionStorage.setItem(key,JSON.stringify(data));return call(data);
-};
-

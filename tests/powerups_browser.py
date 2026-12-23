@@ -1,0 +1,67 @@
+"""Shields and the coffer counter: help, picker, collection, Tony/Tucker blocked, Ray stealing and Good Luck."""
+from helpers.daily_reward import collect_daily
+from helpers.circus import force,pick,settled
+from playwright.sync_api import sync_playwright
+import os,json
+BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
+os.makedirs('work',exist_ok=True)
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
+ page=b.new_page(viewport={'width':390,'height':844});errors=[];missing=[]
+ page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
+ page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
+ page.locator('.park-key-count-shield').click();page.get_by_role('dialog',name='Escudos de defesa').wait_for();page.get_by_role('button',name='ENTENDI').click()
+ page.get_by_role('button',name='Balas do quebra-cofre',exact=True).click()
+ help=page.get_by_role('dialog',name='Quebra-cofre',exact=True)
+ assert 'Junte 5' in help.inner_text(),help.inner_text()
+ page.screenshot(path='work/preview-coffer-counter-help.png');help.get_by_role('button',name='ENTENDI').click()
+ assert page.locator('.park-key-count-wheel b').text_content()=='0/5'
+ page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');picker.wait_for();text=picker.inner_text()
+ for label in ['Escudo','Good Luck (barra cheia)','Completar 5 balas']:assert label in text,text
+ for old in ['Cedro','Happeach','roleta','Controle','Abrir parque']:assert old not in text,text
+ picker.get_by_role('button',name='FECHAR').click()
+ force(page,grid=[5,5,5,0,2,6,8,10,2]);page.locator('[data-spin-btn]').click()
+ page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="clover:celebrate")&&document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000)
+ page.wait_for_timeout(300);page.screenshot(path='work/preview-shield-party.png')
+ page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="tickets:done")',timeout=20000)
+ assert page.evaluate('KingRicoPark.state.cedros')==1
+ assert page.locator('[data-tickets]').text_content()=='1/5'
+ for kind in ['tony','tucker']:  # escudo NÃO defende o Ray (dono, 13/11)
+  settled(page);before=page.evaluate('KingRicoCloud.player.balance')
+  force(page,villain=kind,shields=2,shots=3);page.locator('[data-spin-btn]').click()
+  page.locator('.park-defense-scene').wait_for(timeout=15000)
+  assert page.locator('.park-defense-caption').count()==0
+  assert page.evaluate('__fc._cloudSpin.outcome.defense.against')==kind
+  assert abs(page.evaluate('KingRicoCloud.player.balance')-(before-10+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100))<.001
+  assert page.evaluate('KingRicoCloud.player.peaches')==3
+  page.screenshot(path='work/preview-shield-defense-'+kind+'.png')
+  page.locator('.park-defense-scene').wait_for(state='detached')
+  assert page.locator('[data-tickets]').text_content()=='1/5'
+ # Tucker sem bala para levar: não gasta escudo nem joga dado.
+ settled(page);force(page,villain='tucker',shields=1,shots=0);page.locator('[data-spin-btn]').click()
+ empty=page.get_by_role('dialog',name='Tucker levou bônus',exact=True);empty.wait_for(timeout=15000)
+ assert page.evaluate('__fc._cloudSpin.outcome.defense===undefined')
+ assert page.locator('.park-villain-dice').count()==0
+ empty.get_by_role('button',name='CONTINUAR').click()
+ assert page.locator('[data-tickets]').text_content()=='1/5'
+ # Ray: sem defesa; leva o que o dado mostrar dos 2 escudos guardados.
+ settled(page);force(page,villain='ray',shields=2);page.locator('[data-spin-btn]').click()
+ page.wait_for_function('__fc._cloudSpin?.outcome?.ray',timeout=15000)
+ ray=page.evaluate('__fc._cloudSpin.outcome')
+ assert not ray.get('defense') and ray['ray']['before']==2 and ray['ray']['stolen']==ray['ray']['dice']['value'],ray
+ assert page.evaluate('KingRicoPark.state.cedros')==2-ray['ray']['stolen']
+ page.get_by_role('button',name='JOGAR DADO',exact=True).click()
+ page.locator('.park-tony-result').wait_for(timeout=15000)
+ page.screenshot(path='work/preview-ray-steals-shields.png')
+ page.locator('.park-tony-result').get_by_role('button',name='CONTINUAR').click();settled(page)
+ # Good Luck (barra cheia): trava símbolos na máquina e o giro de abertura também paga.
+ pick(page,'Good Luck (barra cheia)');page.locator('[data-spin-btn]').click()
+ page.wait_for_function('Boolean(__fc.state.feature)',timeout=20000)
+ assert page.evaluate('__fc._cloudSpin.outcome.res.win')>0,'Full bar must also have a cash prize in its opening spin'
+ feat=page.evaluate('__fc._cloudSpin.outcome.feature')
+ assert feat['sym'] in [0,2,6,8,10] and feat['grid'].count(feat['sym'])>=3,feat
+ page.wait_for_function('document.querySelectorAll(\'.park-reel-cell[data-held="true"]\').length>=1',timeout=15000)
+ page.screenshot(path='work/preview-goodluck-held.png')
+ assert not errors and not missing,(errors,missing)
+ print(json.dumps({'shieldCollection':True,'defense':['tony','tucker'],'tuckerEmpty':True,'raySteals':True,'goodLuck':True}))
+ b.close()

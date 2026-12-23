@@ -1,4 +1,5 @@
 from helpers.daily_reward import collect_daily
+from helpers.circus import force
 import os,json
 from playwright.sync_api import sync_playwright
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
@@ -11,9 +12,7 @@ with sync_playwright() as p:
   def force_attack():
    # This scenario tests interruption between impacts, so require a nonzero
    # attack with several impacts explicitly. A random next spin may legitimately be zero or no Tony.
-   page.evaluate('KingRicoPreviewPicker()')
-   page.get_by_role('button',name='Tony Tiger',exact=True).click()
-   page.evaluate('''()=>{const fetch=window.fetch;window.fetch=async(u,o)=>{if(!o?.body||JSON.parse(o.body).action!=='spin')return fetch(u,o);const random=Math.random;Math.random=()=>.2;try{return await fetch(u,o)}finally{Math.random=random}}}''')
+   page.evaluate('()=>{Math.random=()=>.2}');force(page,villain='tony')
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
   page.goto(BASE+'/circus?demo=tony');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
@@ -40,7 +39,7 @@ with sync_playwright() as p:
   page.screenshot(path=f'work/preview-tony-hit-{mode}.png')
   page.get_by_role('dialog',name='Tony roubou moedas',exact=True).wait_for(timeout=10000)
   receipt=page.evaluate('__fc._cloudSpin');event=receipt['outcome']['tony'];end=receipt['balanceDebited']-event['stolenUnits']/100
-  assert receipt['outcome']['winUnits']==0 and receipt['outcome']['ticketAward']==0
+  assert receipt['outcome']['winUnits']==0
   assert page.evaluate('KingRicoCloud.player.balance')==end
   hits=page.evaluate('tonyQA');assert len(hits)==len(strikes),(hits,strikes)  # número do dado = número de patadas
   for i,h in enumerate(hits):
@@ -52,7 +51,7 @@ with sync_playwright() as p:
   assert page.locator('.park-prize-value.is-tony-loss').count()==0
   assert page.evaluate('__fc.balance()')==end
   # Replay the committed request via the same local endpoint; no second charge.
-  replay=page.evaluate('''async()=>{const saved=JSON.parse(localStorage.getItem('kingRico.parque.mobile-preview.v1'));const [id,op]=saved.once.find(([id,o])=>o.result.outcome?.tony);const r=await fetch('/api/play',{method:'POST',body:JSON.stringify({...JSON.parse(op.fingerprint),requestId:id})});return r.json()}''')
+  replay=page.evaluate('''async()=>{const saved=JSON.parse(localStorage.getItem('kingRico.cascata.v1'));const [id,op]=saved.once.find(([id,o])=>o.result.outcome?.tony);const r=await fetch('/api/play',{method:'POST',body:JSON.stringify({...JSON.parse(op.fingerprint),requestId:id})});return r.json()}''')
   assert replay['replayed'] and replay['player']['balance']==end
   # New view observes the committed balance, not a partially presented balance.
   page.reload();page.wait_for_function('window.__fc?._parkHook');collect_daily(page)

@@ -1,11 +1,10 @@
-// Diretor: escolhe a cena do próximo giro em vez de sortear por RTP.
+// Diretor: escolhe a cena do próximo giro. Não existe sorteio por meta de retorno (RTP) aqui.
 // Ele nunca inventa resultado. Sorteia rodadas pelas regras da slot até achar uma da cena pedida.
 // Só moedas de teste. Não usar com carteira paga: aqui a chance depende do saldo do jogador.
 import engine from '../../cloud/engine.cjs';
 import parkRules from '../../cloud/park.cjs';
-import controllerV6 from '../../cloud/circus-control-v6.cjs';
-import profile from '../../cloud/circus-profile.cjs';
-import {cascade} from './cascade.mjs';
+import villains from '../../cloud/villains.cjs';
+import {cascade,settle} from './cascade.mjs';
 
 // Prêmio de cada cena, em apostas. Todo prêmio devolve pelo menos a aposta.
 export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[50,90]};
@@ -67,45 +66,30 @@ export function chooseScene(d,p,park,{now,free,guaranteed},rng){
  return weighted(MOOD[now],rng);
 }
 const VILLAINS=['tony','tucker','ray'];
-function candidate(p,park,data,rng,scene,stake){
+function candidate(p,park,data,rng,scene){
  const state=structuredClone(park);
- Object.defineProperty(state,'_barSpins',{value:park._barSpins,writable:true,configurable:true});
- const memory=state.economyV6;
- // O primeiro número do sorteio decide se há vilão. O histórico de RTP não opina mais.
- state.economyV6={...controllerV6.freshEconomy(),paidUnits:scene==='tony'?stake*100:0};
- const first={tony:0,tucker:profile.RES_P_V9*.5,ray:profile.RES_P_V9*1.5}[scene]??.999;
- let started=false;
- const x=parkRules.spin(p,state,data.bet,data.requestId,()=>started?rng():(started=true,first),data.slotVersion,!data.previewForced);
- state.economyV6=memory;
- return {x,state};
+ const villain=VILLAINS.includes(scene)?()=>({kind:scene}):null;
+ return {x:parkRules.spin(p,state,data.bet,data.requestId,rng,{villain}),state};
 }
-function fits({x},scene,stake,rng,bet,version){
- if(VILLAINS.includes(scene))return !!x[scene]&&finish(x,1,rng,bet,version);
- if(x.tony||x.tucker||x.ray)return false;
+function fits({x},scene,stake,rng,bet){
+ if(VILLAINS.includes(scene))return true;
  const ammo=x.res.peach.length>0,shield=x.cedarLines?.length>0;
  if(scene==='bala'||scene==='escudo'){
-  if(x.feature||(scene==='bala'?!ammo||shield:!shield||ammo))return false;
-  return finish(x,1,rng,bet,version)&&(x.winUnits===0||x.winUnits>=stake);
+  if(scene==='bala'?!ammo||shield:!shield||ammo)return false;
+  settle(x,cascade(x.grid,bet,rng,1),1);
+  return x.winUnits===0||x.winUnits>=stake;
  }
  if(ammo||shield)return false;
- if(scene==='nada')return !x.feature&&!x.res.win&&finish(x,1,rng,bet,version);
- const [low,high]=PRIZE[scene];
- // Barra cheia: o Good Luck entra no lugar de um prêmio médio ou maior.
- if(x.feature)return scene!=='pequeno'&&x.winUnits>=stake*2&&x.winUnits<=stake*high;
+ if(scene==='nada'){
+  if(x.res.win)return false;
+  settle(x,cascade(x.grid,bet,rng,1),1);
+  return true;
+ }
  if(!x.res.win)return false;
- const round=cascade(x.grid,bet,version,rng,1);
+ const [low,high]=PRIZE[scene],round=cascade(x.grid,bet,rng,1);
  const factors=[1,2,5,10].filter(n=>round.baseUnits*n>=stake*low&&round.baseUnits*n<stake*high);
  if(!factors.length)return false;
  settle(x,round,factors[Math.floor(rng()*factors.length)]);
- return true;
-}
-function settle(x,round,spinX){
- round.spinX=spinX;round.units=round.baseUnits*spinX;
- x.cascade=round;x.winUnits=round.units;x.res.win=round.units/100;
-}
-function finish(x,spinX,rng,bet,version){
- // Defesas e roubos usam a apresentação própria, sem cascata.
- if(!x.tony&&!x.tucker&&!x.ray)settle(x,cascade(x.grid,bet,version,rng,1),spinX);
  return true;
 }
 export function directRound(p,park,data,rng,guaranteed,cost){
@@ -117,9 +101,10 @@ export function directRound(p,park,data,rng,guaranteed,cost){
  const scene=chooseScene(d,p,park,{now,free,guaranteed},rng);
  let found=null,played=scene;
  for(const goal of [scene,'pequeno']){
+  if(goal==='tony'&&villains.tonyLimit(p,park,data.bet)<stake)continue; // sem saldo não há o que levar
   for(let i=0;i<TRIES&&!found;i++){
-   const c=candidate(p,park,data,rng,goal,stake);
-   if(fits(c,goal,stake,rng,data.bet,data.slotVersion))found=c;
+   const c=candidate(p,park,data,rng,goal);
+   if(fits(c,goal,stake,rng,data.bet))found=c;
   }
   played=goal;
   if(found)break;
@@ -131,13 +116,21 @@ export function directRound(p,park,data,rng,guaranteed,cost){
  if(visit==='festa')d.next.vilao=Math.max(d.next.vilao,6);
  if(!free&&!guaranteed)d.dry=x.winUnits>=stake?0:d.dry+1;
  d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);
- controllerV6.recordSpin(state,x,data.bet);
- if(guaranteed)state.economyV6.wageredUnits+=cost-stake;
  if(state.wheel)state.wheel.shots=0;
  state.director=d;
  x.scene=played;
  for(const key of Object.keys(park))if(!(key in state))delete park[key];
- Object.assign(park,state);park._barSpins=state._barSpins;
+ Object.assign(park,state);
+ return x;
+}
+// Giro montado, para o seletor 🎯 e os testes: a grade ou o vilão já vêm escolhidos e o resto segue a regra normal.
+// `refill` são os símbolos que caem na cascata, na ordem. Acabando, o sorteio volta ao normal.
+export function forcedRound(p,park,data,rng){
+ const {villain,grid,spinX=1,refill=[]}=data.force,queue=refill.map(s=>(engine.CASH.indexOf(s)+.5)/engine.CASH.length);
+ const x=parkRules.spin(p,park,data.bet,data.requestId,rng,{ready:grid,villain:villain?()=>({kind:villain}):null});
+ if(!villain)settle(x,cascade(x.grid,data.bet,()=>queue.shift()??rng(),1),spinX);
+ if(park.wheel)park.wheel.shots=0;
+ x.scene='montado';
  return x;
 }
 // O cofrinho faz parte da onda: o prêmio conta como ganho.

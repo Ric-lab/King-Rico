@@ -99,18 +99,10 @@ export function installRoyal(fc,cloud){
   sure.setAttribute('aria-pressed',String(!!cloud.sure&&!free));
   stage.classList.toggle('kr-paid',!!cloud.sure&&!free);
   for(const n of stage.querySelectorAll('.park-spin-label'))if(n.dataset.price!==money(fc.bet()*5))n.dataset.price=money(fc.bet()*5);
-  const key=stage.querySelector('.park-key-count-wheel');
-  if(key?.getAttribute('aria-label')==='Suas roletas')key.setAttribute('aria-label','Balas do quebra-cofre');
   const label=free?'GIRO GRÁTIS':money(fc.bet()*5)+' MOEDAS';
   const hint='Garantido · '+label;
   if(sure.title!==hint){sure.title=hint;sure.setAttribute('aria-label',hint)}
  }
- stage.addEventListener('click',e=>{
-  if(!e.target.closest('.park-key-count-wheel'))return;
-  e.stopImmediatePropagation();
-  const m=window.KingRicoPark.modal('<img class="park-defense-art" src="'+ball+'" alt=""><h2>Quebra-cofre</h2><p>Cada trinca vale uma bala. Junte 5 e dispare no cofrinho para ganhar moedas.</p><p>Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.</p><button class="park-action park-action-blue">ENTENDI</button>','Quebra-cofre');
-  m.querySelector('button').onclick=m.close;
- },true);
  let drag=null;
  function setSure(on){
   if(sure.disabled||!!cloud.sure===on)return;
@@ -250,6 +242,8 @@ export function installRoyal(fc,cloud){
  };
 }
 
+export const bonusInfo={label:'Balas do quebra-cofre',title:'Quebra-cofre',icon:gem,image:ball,
+ text:['Cada trinca vale uma bala. Junte 5 e dispare no cofrinho para ganhar moedas.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};
 export function openPig(fc,w,request,close,finish){
  const el=document.createElement('div');
  el.className='kr-cofre';el.setAttribute('role','dialog');el.setAttribute('aria-label','Quebra-cofre');

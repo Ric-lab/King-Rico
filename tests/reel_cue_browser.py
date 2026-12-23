@@ -2,20 +2,22 @@
 import os
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
+from helpers.circus import force
 
 base = os.environ.get('KING_RICO_TEST_URL', 'http://127.0.0.1:4178').rstrip('/')
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM', '/usr/bin/chromium'),
                                  args=['--no-sandbox', '--enable-unsafe-swiftshader'])
     for desktop in (False, True):
-        for mode, mark in [('tony', '✕'), ('bigwin', '✦')]:
+        for grid, mark in [([12,12,2,0,6,8,6,0,10], '✕'), ([8,8,8,0,2,6,10,0,2], '✦')]:
             page = browser.new_page(viewport={'width':1366,'height':768} if desktop else {'width':390,'height':844},
                                     is_mobile=not desktop,has_touch=not desktop,
                                     reduced_motion='no-preference' if desktop else 'reduce')
-            page.goto(base+'/Preview/?demo='+mode)
+            page.goto(base+'/Preview/?demo=off')
             frame = page.locator('iframe').element_handle().content_frame() if desktop else page.main_frame
             collect_daily(frame)
             frame.wait_for_function('window.__fc?._parkHook && !__fc.state.introLit')
+            force(frame,grid=grid)
             frame.locator('[data-spin-btn]').first.click()
             frame.wait_for_function('''mark=>{
               const el=document.querySelector('.park-antic-fx canvas');
@@ -28,9 +30,9 @@ with sync_playwright() as pw:
               return count>100
             }''',arg=mark,timeout=10000)
             cue = frame.locator('.park-antic-fx')
-            a,b = frame.evaluate("""()=>['.park-antic-fx','.park-reel-frame'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON())""")
-            assert abs(a['height']-b['height'])<1 and abs(a['y']-b['y'])<1,(a,b)
-            assert abs(a['width']-b['width']/3)<4 and abs(a['x']+a['width']-b['x']-b['width'])<4,(a,b)
+            a,b = frame.evaluate("""()=>['.park-antic-fx','.park-reel-shell-2'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON())""")
+            # Only the third reel, edge to edge.
+            assert all(abs(a[k]-b[k])<4 for k in ['x','y','width','height']),(a,b)
             cue.wait_for(state='detached',timeout=6000)
             print(desktop,mark,'OK',flush=True)
             page.close()

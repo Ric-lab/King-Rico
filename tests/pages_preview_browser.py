@@ -39,7 +39,7 @@ with sync_playwright() as p:
  page.wait_for_function('__fc._cloudSpin?.outcome?.slotVersion===9')
  receipt=page.evaluate('__fc._cloudSpin');expected=round(before-10+receipt['outcome']['winUnits']/100-(receipt['outcome'].get('tony',{}).get('stolenUnits',0))/100,2)
  assert abs(page.evaluate('KingRicoCloud.player.balance')-expected)<.001
- replay=page.evaluate('''async()=>{const saved=JSON.parse(localStorage.getItem('kingRico.parque.mobile-preview.v1'));const [id,o]=saved.once.filter(([id,o])=>o.result.outcome?.slotVersion).at(-1);return (await fetch('/api/play',{method:'POST',body:JSON.stringify({...JSON.parse(o.fingerprint),requestId:id})})).json()}''')
+ replay=page.evaluate('''async()=>{const saved=JSON.parse(localStorage.getItem('kingRico.cascata.v1'));const [id,o]=saved.once.filter(([id,o])=>o.result.outcome?.slotVersion).at(-1);return (await fetch('/api/play',{method:'POST',body:JSON.stringify({...JSON.parse(o.fingerprint),requestId:id})})).json()}''')
  assert replay['replayed'] and abs(replay['player']['balance']-expected)<.001
  page.reload();page.wait_for_function('KingRicoCloud.player');assert abs(page.evaluate('KingRicoCloud.player.balance')-expected)<.001
  collect_daily(page)

@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import engine from '../cloud/engine.cjs';
+import {cascade,chargeLuck} from '../prototypes/circus-preview/cascade.mjs';
+import {createPreview} from '../prototypes/circus-preview/model.mjs';
+let seed=123;
+const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+for(const [li,line] of engine.ALL_LINES.entries()){
+ const grid=[0,2,6,8,0,2,6,8,0];
+ line.forEach(c=>grid[c]=10);
+ const round=cascade(grid,10,9,rng,2);
+ assert(round.steps[0].lines.includes(li));
+ assert.equal(round.steps[0].units,engine.units(engine.evaluate(grid,10,9).win));
+ assert.equal(round.units,round.steps.reduce((n,s)=>n+s.units,0)*2);
+ for(const s of round.steps){
+  s.from.forEach((src,i)=>{assert.equal((i-src)%3,0);assert(src<=i);if(src>=0)assert(!s.cells.includes(src));});
+ }
+ assert.equal(engine.evaluate(round.grid,10,9).win,0);
+}
+const cross=cascade([0,2,0,2,2,2,6,2,8],10,9,()=>0,1);
+assert.deepEqual(cross.steps[0].lines,[1,6]);
+assert.equal(cross.steps[0].cells.length,5);
+assert.equal(cross.steps[1].marks[4],2);
+assert.equal(engine.evaluate(cross.grid,10,9).win,0);
+let model=createPreview({initialBalanceUnits:10000000},rng);
+const action=(action,extra)=>({action,requestId:randomUUID(),...extra});
+let pigs=0,chains=0;
+for(let i=0;i<300;i++){
+ const d=action('spin',{game:'circus',bet:10,slotVersion:9,cascade:true,sure:i%2===0,freeSpinId:model.state().cloverFreeSpinId});
+ const r=await model.run(d),x=r.outcome;
+ if(d.sure&&!x.freeSpin)assert(x.res.win>0);
+ assert.equal(Math.round((r.balanceBefore-r.balanceDebited)*100),x.freeSpin?0:d.sure?5000:1000);
+ assert.equal(Math.round((r.baseBalance-r.balanceDebited)*100),x.winUnits-(x.tony?.stolenUnits||0));
+ if(x.cascade?.steps.length>1)chains++;
+ assert((await model.run(d)).replayed);
+ if(r.park.wheel){
+  pigs++;
+  const wheelId=r.park.wheel.id;
+  for(let shot=1;shot<=5;shot++){
+   const f=action('fire',{shot,wheelId}),hit=await model.run(f);
+   assert.equal(hit.shots,shot);
+   assert.equal(!!hit.prizeUnits,shot===5);
+   if(shot===3)model=createPreview(model.exportState(),rng);
+   assert((await model.run(f)).replayed);
+   await assert.rejects(model.run(action('fire',{shot,wheelId})));
+  }
+  await model.run(action('wheel-close',{wheelId}));
+ }
+}
+assert(pigs&&chains);
+console.log({pigs,chains});
+const ammo=cascade([11,11,11,0,6,8,6,2,10],10,9,rng,1);
+assert.equal(ammo.steps[0].ammo.length,1);
+assert.equal(ammo.steps[0].units,0);
+assert(!ammo.grid.includes(11));
+const poor=createPreview({initialBalanceUnits:4999},rng);
+await assert.rejects(poor.run(action('spin',{game:'circus',bet:10,slotVersion:9,cascade:true,sure:true})),/insuficientes/);
+
+// Crossing lines, cascades and special lines count once each, regardless of payout.
+const meter={spins:0,cycleWagerUnits:0,economyV6:{paidUnits:0}};
+function charge(steps,extra={}){
+ const x={cascade:{steps},slotVersion:9,winUnits:0,...extra};
+ chargeLuck(meter,x,10,rng);
+ return x;
+}
+assert.equal(charge([]).triples,0);
+assert.equal(meter.spins,0);
+assert.equal(charge([cross.steps[0],{lines:[0]}]).triples,3);
+assert.equal(meter.spins,.6);
+assert.equal(charge([],{cedarLines:[0],wheelLines:[2]}).triples,2);
+assert.equal(meter.spins,1);
+for(let i=0;i<40;i++)charge([{lines:[0]}]);
+assert.equal(meter.spins,9);
+assert.equal(meter.luckGoal,50);
+meter.wheel={};
+charge([{lines:[0,1,2,3,4]}]);
+assert.equal(meter.spins,9.8);
+delete meter.wheel;
+assert(!charge([]).feature);
+const full=charge([{lines:[0,1]}]);
+assert.equal(full.feature.bet,10);
+assert.equal(meter.spins,10);
+assert.deepEqual(meter.luckCarry,[1000,1000]);
+assert.equal(meter.economyV6.paidUnits,full.winUnits);
+
+const exact={spins:0,cycleWagerUnits:0,economyV6:{paidUnits:0}};
+for(let i=1;i<=50;i++){
+ const x={cascade:{steps:[{lines:[0]}]},slotVersion:9,winUnits:0};
+ chargeLuck(exact,x,10,rng);
+ assert.equal(exact.spins,i/5);
+ assert.equal(!!x.feature,i===50);
+}
+
+// Good Luck alone does not unlock a scene.
+const phaseSave=createPreview({initialBalanceUnits:500000},rng).exportState();
+phaseSave.park.spins=9.8;
+phaseSave.park.cycleWagerUnits=9800;
+const tour=createPreview(phaseSave,rng);
+const finalSpin=action('spin',{game:'circus',bet:10,slotVersion:9,cascade:true,director:true,sure:true});
+const receipt=await tour.run(finalSpin);
+assert(receipt.outcome.feature);
+assert.equal(receipt.park.coinLevel,1);
+assert((await tour.run(finalSpin)).replayed);
+const levels=createPreview({initialBalanceUnits:599999},rng);
+const setBalance=balanceUnits=>levels.run(action('previewBalance',{balanceUnits}));
+assert.equal((await levels.run({action:'state'})).park.coinLevel,1);
+const unlock=await setBalance(600000);
+assert.equal(unlock.park.coinLevel,2);
+assert.equal(unlock.player.balance,6000);
+assert.equal(unlock.park.nextLevelCoins,7000);
+assert.equal((await setBalance(400000)).park.coinLevel,2);
+assert.equal(createPreview(structuredClone(levels.exportState()),rng).state().coinLevel,2);
+assert.equal((await setBalance(800000)).park.coinLevel,4);

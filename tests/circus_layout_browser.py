@@ -2,6 +2,7 @@
 import os,json,base64
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
+from helpers.circus import br_money,settled
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
 os.makedirs('work',exist_ok=True)
 with sync_playwright() as p:
@@ -10,27 +11,31 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':w,'height':h});errors=[];missing=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
-  page.goto(BASE+'/circus?demo=ticket');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
+  page.goto(BASE+'/circus?demo=cape');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
   def rect(s):return page.locator(s).first.evaluate('n=>{const {x,y,width,height}=n.getBoundingClientRect();return {x,y,width,height};}')
   prize=rect('.park-prize-value');cloud=rect('.park-part-prize')
   assert abs(cloud['width']-prize['width'])<1 and abs(cloud['height']-prize['height'])<1,(cloud,prize)
   frame=rect('.park-reel-frame');spin=rect('[data-spin-btn]')
   assert page.locator('#kr-ad-banner').count()==0
-  assert frame['width']>.95*rect('.park-circus-stage')['width'],frame
+  stage=rect('.park-circus-stage');scale=stage['width']/453
+  inside=lambda r:0<=r['x'] and r['x']+r['width']<=w and 0<=r['y'] and r['y']+r['height']<=h
+  middle=lambda r:abs(r['x']+r['width']/2-stage['x']-stage['width']/2)<4*scale
+  bottom=lambda r:r['y']+r['height']
+  king=rect('.park-mascot');wheel=rect('.kr-wheel');win=rect('.kr-factor');sure=rect('.kr-sure')
+  # From top to bottom: half wheel behind the King, slot, WIN display, SPIN and SURE WIN, all centred.
+  for name,box in dict(king=king,slot=frame,win=win,spin=spin,sure=sure).items():assert inside(box) and middle(box),(w,name,box)
+  assert .84<frame['width']/stage['width']<.88 or h/w<1.8,(frame,stage)
+  assert wheel['y']<king['y'] and frame['y']<bottom(wheel)<bottom(king)<frame['y']+.15*frame['height'],(wheel,king,frame)
+  assert 3<(win['y']-bottom(frame))/scale<9,(win,frame)
+  assert bottom(win)<spin['y'] and spin['y']<sure['y'] and h*.03<h-bottom(sure)<h*.16,(win,spin,sure)
+  for kind,step in [('shield','minus'),('wheel','plus')]:
+   counter=rect('.park-key-count-'+kind);bet=rect('.park-bet-'+step)
+   assert inside(counter) and inside(bet) and bottom(frame)<=counter['y']+1 and bottom(counter)<bet['y']+1,(counter,bet)
   assert page.locator('.park-reel-edge:visible').count()==0
   assert page.locator('[data-sym]').count()==9
   assert page.evaluate('KingRicoViewport.height===innerHeight')
   assert page.evaluate('KingRicoReelTape.HEIGHT===512')
-  scale=rect('.park-circus-stage')['width']/453
-  prize_gap=(frame['y']-prize['y']-prize['height'])/scale
-  button_gap=(spin['y']-frame['y']-frame['height'])/scale
-  assert page.locator('.park-prize-block').is_visible(),'Cloud win must remain visible'
-  assert abs(prize['x']+prize['width']/2-w/2)<4,(w,prize)
-  assert abs(prize['y']+prize['height']-frame['y'])<6*scale,(prize,frame)
   assert page.locator('.park-mascot').is_visible(),'Permanent reactive King'
-  assert 40<button_gap<85,button_gap  # owner red-line reference: breathing room; controls keep their positions
-  assert .65*h<spin['y']<.80*h,(h,spin)
-  assert spin['y']+spin['height']<.96*h,(h,spin)
   geometry=page.evaluate("""()=>{
    const f=__fc,stage=document.querySelector('.park-circus-stage'),hud=document.querySelector('.kr-hud-row'),ad=document.querySelector('.kr-hud-ad');
    const sc=parseFloat(getComputedStyle(hud).getPropertyValue('--kr-hud-px-scale'))||1;
@@ -63,22 +68,16 @@ with sync_playwright() as p:
   widths=[n.bounding_box()['width'] for n in shells]
   assert all(n.evaluate('e=>getComputedStyle(e).boxShadow')=='none' for n in shells),'All paper faces need identical lighting'
   assert max(widths)-min(widths)<.1,('Unequal tapes',widths)
-  stage=rect('.park-circus-stage')
-  rim=page.locator('.park-reel-frame').evaluate('n=>getComputedStyle(n).borderImageWidth').split()
-  assert [float(v.removesuffix('px')) for v in (rim*2 if len(rim)==2 else rim)]==[10,0,10,0],rim
-  for i,shell in enumerate(shells):
+  for shell in shells:
    r=shell.bounding_box()
-   if i==0:assert abs(r['x']+2)<.25,(stage,r)
-   elif i==2:assert abs(r['x']+r['width']-(w+2))<.25,(stage,r)
-   else:assert r['x']>=frame['x']+2 and r['x']+r['width']<=frame['x']+frame['width']-2,(frame,r)
-   assert r['y']>=frame['y'] and r['y']+r['height']<=frame['y']+frame['height']+1,(frame,r)
-  # Shade/gold cover the whole white panel, including the former border padding.
+   assert r['x']>=frame['x']-1 and r['x']+r['width']<=frame['x']+frame['width']+1,(frame,r)
+   assert r['y']>=frame['y']-1 and r['y']+r['height']<=frame['y']+frame['height']+1,(frame,r)
+  # The Good Luck gold covers each paper; the dark veil stays off (owner: no darkening).
+  assert page.locator('.park-grid-shade').evaluate_all('ns=>ns.every(n=>getComputedStyle(n).visibility==="hidden")')
   page.evaluate('__fc.setState({goldGrid:true})')
   for i,shell in enumerate(shells):
    paper=shell.bounding_box();fx=rect('.park-reel-fx-column.park-reel-shell-'+str(i))
-   backing=rect('.park-reel-window-back')
-   for key in ['x','width']:assert abs(paper[key]-fx[key])<1,(paper,fx)
-   for key in ['y','height']:assert abs(backing[key]-fx[key])<1,(backing,fx)
+   for key in ['x','y','width','height']:assert abs(paper[key]-fx[key])<1,(paper,fx)
    for overlay in ['.park-grid-shade','.park-grid-gold']:
     mask=rect('.park-reel-fx-column.park-reel-shell-'+str(i)+' '+overlay)
     for key in ['y','height']:assert abs(mask[key]-fx[key])<1,(fx,mask)
@@ -93,8 +92,10 @@ with sync_playwright() as p:
   page.get_by_role('button',name='Tabela de pagamentos',exact=True).click()
   sheet=page.locator('[data-overlay="pays"]');sheet.wait_for();page.wait_for_timeout(250)
   assert sheet.locator('[data-pay-specials]').inner_text().strip()=='','Specials must have no captions'
-  assert sheet.locator('.park-pay-wheel').get_attribute('aria-label')=='Roletas'
-  assert 'wheel-symbol-v1.webp' in sheet.locator('.park-pay-wheel').evaluate('e=>getComputedStyle(e).maskImage')
+  assert sheet.locator('.park-pay-wheel').get_attribute('aria-label')=='Bônus guardados'
+  # Both bonus pictures are the emerald of the current game, never the retired wheel.
+  assert sheet.locator('.park-pay-wheel').evaluate('e=>getComputedStyle(e).maskImage.includes("gem-swap-emerald-v1.webp")')
+  assert sheet.locator('.park-pay-bonus').evaluate('e=>getComputedStyle(e).backgroundImage.includes("gem-swap-emerald-v1.webp")')
   assert page.locator('.park-bet-step,.park-key-count').evaluate_all('ns=>ns.length===4&&ns.every(n=>getComputedStyle(n).visibility==="hidden")'),'Game controls must stay behind the payment sheet'
   page.screenshot(path=f'work/preview-paytable-clean-{w}.png')
   sheet.get_by_text('OK',exact=True).click()
@@ -102,44 +103,25 @@ with sync_playwright() as p:
   assert page.locator('.park-bet-step,.park-key-count').evaluate_all('ns=>ns.every(n=>getComputedStyle(n).visibility==="visible")')
   if w==390:
    page.locator('[data-spin-btn]').click()
-   page.wait_for_function('__fc.state.displayWin>0&&!__fc.state.spinning',timeout=15000)
-   page.wait_for_function('document.querySelector(".park-prize-value>span").getAnimations().every(a=>a.playState!=="running")')
-   prize=rect('.park-prize-value');text=rect('.park-prize-value>span')
+   page.wait_for_function('document.querySelector(".kr-factor").hasAttribute("data-paid")',timeout=15000);page.wait_for_timeout(500)
+   prize=rect('.kr-factor');digits=page.locator('.kr-factor output i')
    assert page.locator('.park-mascot').is_visible()
-   assert prize['x']<text['x'] and text['x']+text['width']<prize['x']+prize['width'],(prize,text)
-   assert prize['y']<text['y'] and text['y']+text['height']<prize['y']+prize['height'],(prize,text)
-   assert page.locator('[data-payline]').count()>0
+   assert digits.count()>0 and page.locator('.kr-factor output>span').text_content()==br_money(page.evaluate('__fc._cloudSpin.outcome.winUnits')/100).removesuffix(',00')
+   for n in digits.all():
+    text=n.bounding_box();assert prize['x']<text['x'] and text['x']+text['width']<prize['x']+prize['width'] and prize['y']<text['y']+1 and text['y']+text['height']<prize['y']+prize['height']+1,(prize,text)
    page.screenshot(path='work/preview-layout-win.png')
-   page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending',timeout=20000)
+   settled(page)
   if w==390:
    page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');text=picker.inner_text()
-   assert 'Trevo' not in text and 'Escudo' in text and 'Completar 5 roletas' in text,text
+   assert 'Trevo' not in text and 'Escudo' in text and 'Completar 5 balas' in text,text
    page.screenshot(path='work/preview-picker-updated.png')
    stock=page.evaluate('KingRicoCloud.player.peaches');assert stock<4,stock
-   picker.get_by_role('button',name='Trinca de roletas',exact=True).click();page.locator('[data-spin-btn]').click()
-   assert page.locator('.park-prize-value>span').is_hidden(),'Old prize must not jump back onto the cloud when King leaves'
-   page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending',timeout=25000)
-   assert page.evaluate('KingRicoCloud.player.peaches')==stock+1
+   picker.get_by_role('button',name='Trinca de balas',exact=True).click();page.locator('[data-spin-btn]').click()
+   page.wait_for_function('document.querySelector(".kr-factor output>span").textContent==="0"',timeout=5000)
+   page.wait_for_function('n=>KingRicoCloud.player.peaches===n',arg=stock+1);settled(page)
+   page.wait_for_function('t=>document.querySelector(".park-key-count-wheel b").textContent===t',arg=f'{stock+1}/5',timeout=3000)
    assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1
    assert page.evaluate('KingRicoPark.state.wheel===null')
-  if w==393:
-   page.evaluate('clearTimeout(__fc._il1);clearTimeout(__fc._il2)')
-   for height in [700,851]:
-    page.set_viewport_size({'width':w,'height':height});page.wait_for_function('(h)=>__fc.state.vh===h',arg=height)
-    for lit in [True,False]:
-     page.evaluate('(v)=>new Promise(r=>__fc.setState({introLit:v,introFade:false,goldGrid:false},r))',lit)
-     page.wait_for_function('(exp)=>{const n=document.querySelector(".park-grid-shade");return n&&getComputedStyle(n).maskPosition===exp;}',arg=('0px 100%' if lit else '0px 0%'),timeout=5000);paper=rect('.park-reel-shell-0')
-     wallet=page.locator('.kr-hud-balance').first
-     assert wallet.evaluate('n=>getComputedStyle(n,"::after").content') in ['none','normal'],'Balance must remain normally lit'
-     shade=page.locator('.park-prize-block').evaluate('n=>{const s=getComputedStyle(n,"::after");return {position:s.maskPosition,transition:s.transition,pointer:s.pointerEvents};}')
-     assert page.locator('.park-prize-block').evaluate('n=>getComputedStyle(n,"::after").display')=='none','Scenery cloud stays naturally lit'
-     assert shade['pointer']=='none',shade
-     assert page.locator('.park-grid-shade').first.evaluate('n=>getComputedStyle(n).maskPosition')==('0px 100%' if lit else '0px 0%')
-     pixels=page.evaluate("""async ({png,y})=>{const im=new Image;im.src='data:image/png;base64,'+png;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return [0,2,c.width-3,c.width-1].map(x=>[...ctx.getImageData(x,y,1,1).data].slice(0,3));}""",{'png':base64.b64encode(page.screenshot()).decode(),'y':round(paper['y']+paper['height']/2)})
-     assert max(abs(a-b) for color in pixels for a,b in zip(color,pixels[1]))<=2,(height,lit,pixels)
-     if lit:assert pixels[0]==[255,249,236],pixels
-     else:assert max(pixels[0])<220,pixels
-     page.screenshot(path=f'work/preview-edge-paint-{height}-{lit}.png')
   assert not errors and not missing,(errors,missing)
   print(json.dumps({'phone':[w,h],'joinedPrize':True,'alignedDrums':True,'spinTop':round(spin['y']),'errors':errors}),flush=True)
   page.close()

@@ -1,4 +1,4 @@
-from helpers.circus import PAYS,br_money
+from helpers.circus import LINE_MULTS,PAYS,br_money
 """A committed tiered spin boards the pilot and reveals its existing win, exactly once."""
 import os,json,math
 from playwright.sync_api import sync_playwright
@@ -15,11 +15,16 @@ with sync_playwright() as p:
   page.add_init_script('''window.boardingPoses=[];new MutationObserver(records=>{for(const r of records){const e=r.target;if(e.classList?.contains('park-bigwin-jumper')&&e.dataset.pose&&boardingPoses.at(-1)!==e.dataset.pose)boardingPoses.push(e.dataset.pose);}}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-pose']});''')
   page.goto(BASE+('/circus?demo=spacewin' if space else '/circus?demo=bigwin'));page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")');collect_daily(page)
   assert page.evaluate('KingRicoCloud.uid')=='park-preview'
-  initial=page.evaluate('KingRicoCloud.player.balance');prize=round(10*150*PAYS[8] if space else 10*4*PAYS[8],2);suffix=str(width)+('-space' if space else '')
+  initial=page.evaluate('KingRicoCloud.player.balance');
+  # Today's prizes: two rows of chests with x5 on the wheel, or the whole screen of chests (pays ten times its lines) and whatever falls next.
+  first_step=round(10*(10*sum(LINE_MULTS) if space else sum(LINE_MULTS[:2]))*PAYS[8],2);suffix=str(width)+('-space' if space else '')
   page.evaluate('''()=>{const fetch=window.fetch;window.flightRequests=[];window.fetch=(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d)flightRequests.push(d.action);return fetch(u,o);};}''')
   page.get_by_role('button',name='Girar',exact=True).click()
   flight=page.get_by_role('region',name='Voo do grande prêmio',exact=True);flight.wait_for()
   assert page.locator('[data-bigwin-modal]').evaluate('e=>getComputedStyle(e).visibility')=='hidden'
+  round_=page.evaluate('__fc._cloudSpin.outcome');prize=round_['winUnits']/100
+  assert round_['cascade']['steps'][0]['units']==round(first_step*100) and prize==round_['cascade']['baseUnits']*round_['cascade']['spinX']/100,round_['cascade']
+  assert prize>=first_step*(1 if space else 5),prize  # What falls after the first trio may add more.
   assert flight.get_by_role('button').count()==0
   assert flight.locator('[data-flight-multiple]').count()==0
   assert page.evaluate('KingRicoCloud.player.balance')==initial-10+prize
@@ -91,12 +96,12 @@ with sync_playwright() as p:
   page.wait_for_function('!__fc._cfRun&&!__fc.cloudBusy()',timeout=15000)
   page.wait_for_function('document.querySelector("[data-kr-wallet-value]").textContent===KingRicoCloud.player.balance.toLocaleString("pt-BR",{maximumFractionDigits:2})')
   assert page.evaluate('KingRicoCloud.player.balance')==initial-10+prize
-  assert page.evaluate('KingRicoCloud.park.spins')==1
+  assert abs(page.evaluate('KingRicoCloud.park.spins')-.2*round_['triples'])<1e-9,'Each trio charges one fiftieth of Good Luck'
   assert page.evaluate('flightRequests.filter(a=>a!=="settings")')==['spin']
   assert not page.locator('.park-circus-stage').evaluate('e=>!!e.closest("[inert]")')
   assert page.locator('.park-mascot').is_visible(),'Reactive King returns after flight'
   assert page.locator('.park-mascot [data-k=body]').count()==1,'Keep actor available to celebration API'
   assert not errors and not missing,{'errors':errors,'missing':missing}
-  print(json.dumps({'width':width,'motion':mode,'imageFailure':fail,'pilotBoards':not fail,'multiple':200 if space else 20,'altitude':'space' if space else 'stratosphere','largerPilot':True,'oneSpinOnly':True,'wallet':True,'errors':errors,'missing':missing}),flush=True)
+  print(json.dumps({'width':width,'motion':mode,'imageFailure':fail,'pilotBoards':not fail,'multiple':prize/10,'altitude':'space' if space else 'stratosphere','largerPilot':True,'oneSpinOnly':True,'wallet':True,'errors':errors,'missing':missing}),flush=True)
   context.close()
  b.close()

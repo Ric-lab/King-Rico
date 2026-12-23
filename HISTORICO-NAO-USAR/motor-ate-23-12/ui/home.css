@@ -1,0 +1,37 @@
+
+.kr-home-gift{box-sizing:border-box;width:100%;max-width:400px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 18px;border-radius:26px;background:linear-gradient(180deg,#8a35c4,#3d105f);box-shadow:0 0 0 3px #f0b41f,0 18px 40px #0009;color:#fff3c4;text-align:center}
+.kr-home-gift h2{margin:0;font-size:27px;line-height:1.1;color:#ffd257}
+.kr-home-gift p{margin:0;font-size:17px;line-height:1.3;font-weight:700}
+.kr-home-gift .kr-button{width:100%;min-height:58px;padding:12px;font-size:22px;flex-shrink:0}
+.kr-reward-receipt{position:fixed;inset:0;z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(20,4,40,.82);font-family:'Baloo 2',system-ui,sans-serif;overscroll-behavior:none}
+.kr-reward-receipt-panel{max-width:350px;gap:18px;padding:28px 24px}
+.kr-reward-receipt-coin{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 8px 10px #21033d66)}
+.kr-reward-receipt-amount{font-size:48px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff3c4}
+.kr-reward-receipt-amount span{display:block;margin-top:6px;font-size:25px}
+.kr-reward-receipt .kr-button:focus-visible{outline:3px solid #fff3c4;outline-offset:5px}
+.kr-reward-receipt--flying{background:transparent}
+.kr-reward-flying-coin{position:absolute;left:0;top:0;width:48px;height:48px;object-fit:contain;pointer-events:none;will-change:transform,opacity}
+@media(max-height:500px){.kr-reward-receipt-panel{display:grid;grid-template-columns:86px 1fr;column-gap:20px;row-gap:12px;max-width:450px;padding:20px}.kr-reward-receipt-panel h2{grid-column:1/-1;font-size:25px}.kr-reward-receipt-coin{width:86px;height:86px}.kr-reward-receipt-amount{font-size:42px}.kr-reward-receipt-panel .kr-button{grid-column:1/-1;min-height:52px}}
+@media(max-width:340px){.kr-home-gift{padding:18px 12px}}
+.kr-reward-ad{position:fixed;inset:0;z-index:2147483645;box-sizing:border-box;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:none;background:#000;color:#fff3c4;font-family:'Baloo 2',system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent}
+.kr-reward-ad-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex-shrink:0;color:#c5bca9;font-size:12px;font-weight:800;letter-spacing:1.3px}
+.kr-reward-ad-close{width:44px;height:44px;flex-shrink:0;border:1px solid #ffffff55;border-radius:50%;background:#151515;color:#fff3c4;font:700 20px system-ui;cursor:pointer}
+.kr-reward-ad-close:disabled{opacity:.35;cursor:default}
+.kr-reward-ad-close:focus-visible,.kr-reward-ad .kr-button:focus-visible{outline:3px solid #ffd257;outline-offset:4px}
+.kr-reward-ad-content{width:min(400px,100%);margin:auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:28px 0}
+.kr-reward-ad-clock{position:relative;width:200px;height:200px;flex-shrink:0;filter:drop-shadow(0 0 12px #ffd25718)}
+.kr-reward-ad-clock svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.kr-reward-ad-clock circle{fill:none;stroke-width:5}
+.kr-reward-ad-track{stroke:#292319}
+.kr-reward-ad-progress{stroke:#ffd257;stroke-linecap:round}
+.kr-reward-ad-clock>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.kr-reward-ad-clock strong{font-size:76px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff3c4}
+.kr-reward-ad-clock span{font-size:12px;font-weight:800;letter-spacing:2px;color:#b9a982}
+.kr-reward-ad h2{margin:0;font-size:25px;font-weight:800;line-height:1.2}
+.kr-reward-ad-prize{display:flex;align-items:center;gap:8px;color:#ffd257;line-height:1;font-size:25px;font-weight:800}
+.kr-reward-ad-prize img{width:36px;height:36px;object-fit:contain}
+.kr-reward-ad-content p{margin:0;max-width:290px;color:#c5bca9;font-size:17px;font-weight:600;line-height:1.4}
+.kr-reward-ad-content .kr-button{width:100%;min-height:56px;padding:12px;font-size:20px}
+.kr-reward-ad-footer{margin:0;text-align:center;color:#8e887e;font-size:12px;line-height:1.4;flex-shrink:0}
+@media(max-height:500px){.kr-reward-ad-content{display:grid;grid-template-columns:140px minmax(0,1fr);column-gap:24px;row-gap:10px;width:min(550px,100%);padding:16px 0;text-align:left}.kr-reward-ad-clock{grid-row:1/4;width:140px;height:140px}.kr-reward-ad-clock strong{font-size:55px}.kr-reward-ad h2{font-size:22px}.kr-reward-ad-prize{font-size:22px}.kr-reward-ad-content p{font-size:15px}}
+@keyframes krCoverShine{0%{transform:translateX(0) skewX(-18deg)}30%,100%{transform:translateX(420%) skewX(-18deg)}}

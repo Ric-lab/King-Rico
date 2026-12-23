@@ -10,7 +10,6 @@ test('a reel tape lands three arbitrary committed symbols without changing ident
   assert.deepEqual(Array.from(final,x=>x.index*PITCH+stop),[0,128,256]);
   for(const symbol of tape){assert.ok(Object.isFrozen(symbol));const first=symbol.symbol;
    for(const phase of [0,128,1024,stop]){const screen=symbol.index*PITCH+phase;assert.equal(symbol.symbol,first);assert.equal((screen-phase)/PITCH,symbol.index);}
-   if(symbol.symbol===10)assert.equal(symbol.ticket,true);
   }
  }
 });

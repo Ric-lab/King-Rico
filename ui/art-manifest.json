@@ -1,10 +1,7 @@
 {
   "common": [
     "assets/stage-lit.webp",
-    "assets/symbols/sym-coin.webp",
-    "ui/park/park-gamepad-v2.svg",
-    "assets/machine/controller-symbol-v1.webp",
-    "assets/machine/ticket-symbol-v3.webp"
+    "assets/symbols/sym-coin.webp"
   ],
   "circus": [
     "assets/machine/base-controls-v4.svg",
@@ -17,11 +14,8 @@
     "assets/symbols-v7.webp",
     "assets/reel-strip.webp",
     "assets/reel-strip-blur.webp",
-    "assets/spin/spin-base.webp",
     "assets/fx/machine-front5.webp",
     "assets/fx/machine-front6-off.webp",
-    "assets/fx/basket.webp",
-    "assets/fx/basket-front.webp",
     "assets/symbols/sym-candy.webp",
     "assets/king-rico/violet-v3/blink.webp",
     "assets/king-rico/violet-v3/cheer.webp",
@@ -36,7 +30,6 @@
     "assets/king-rico/violet-v3/sad.webp",
     "assets/king-rico/violet-v3/surprised.webp",
     "assets/king-rico/violet-v3/wink.webp",
-    "assets/machine/ticket-symbol-v3.webp",
     "assets/machine/turbo-socket-mask-v2.svg",
     "assets/machine/auto-socket-mask-v2.svg",
     "assets/circus/bonus-plane.webp",

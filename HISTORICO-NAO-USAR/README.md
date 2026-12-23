@@ -24,6 +24,8 @@ Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park
 | Ideias que não entraram no jogo | `docs/IDEIAS-DE-JOGOS.md`, `docs/PLANO-PARQUE.md` | Antecipadas. Só voltam se o dono pedir |
 | Interface de design do editor | `components/`, `tokens/`, `ui_kits/`, `styles.css`, `SKILL-antigo.md` | O jogo nunca usou em execução |
 | Testes das telas antigas | `tests/` | Acompanham as telas |
+| Motor e tela de antes de 23/12: jogos antigos, versões 5 a 8 da slot, RTP da prévia, giro sem cascata, roleta de tela cheia na prévia, minijogos, roda-gigante, fundição e Happeach, com os testes | `motor-ate-23-12/` (cópia inteira de como era) | A prévia só carrega o jogo de hoje |
+| Peças que saíram da slot com esse motor: ingresso, controle, trevo, cesta, pêssego e palco | `assets/` | Nada mais as usa |
 | O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
 
 ## Regras

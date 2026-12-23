@@ -12,7 +12,7 @@ Circo real, claro, festivo e brilhante, com cara de jogo de estúdio. Público d
 - Rosa vivo é prêmio: medalhão da trinca e fundo do visor.
 - Roxo é o King e o botão principal, sobre base dourada. Teclas − e + azuis.
 - Verde e turquesa: Sure Win ligado. Roxo e rosa: desligado.
-- Cada multiplicador tem sempre a mesma cor (`ui/park/wheel-palette.js`).
+- Cada multiplicador tem sempre a mesma cor (prévia: `prototypes/circus-preview/royal-wheel.mjs`; oficial: `ui/park/oficial/wheel-palette.js`).
 - Creme no papel das fitas. Texto escuro sobre ouro, creme sobre roxo, contraste mínimo de 4,5:1.
 - Arte com volume e uma luz só. Peça importante é imagem, não caixa em CSS.
 

@@ -35,7 +35,7 @@ Oito linhas: colunas ×1, horizontais ×2, diagonais ×3. Apostas de 1 a 10.000.
 | 13 | Tucker | rouba joias | `assets/tucker/head.webp` |
 | 14 | Ray | rouba escudos | `assets/ray/head-v1.webp` |
 
-Os nomes dentro do motor são de artes antigas (`curtain`, `tent`, `gem`, `ticket`, `happeach`, `cedros`, `peaches`, `clover`). Valem os IDs: `cedros` são os escudos e `peaches` são as joias.
+Valem os IDs. No saldo e nos recibos, `cedros` são os escudos e `peaches` são as joias.
 
 ## O diretor, no lugar do RTP
 
@@ -50,7 +50,7 @@ Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` esc
 - **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Nível ímpar é Circo Real, par é Egito.
 - **Presente do dia:** raspadinha. **+1.000:** botão redondo embaixo da engrenagem, com anúncio simulado de 30 s.
 - **Grande prêmio:** voo de avião e, no maior, foguete.
-- **Seletor 🎯** (menu ⚙): força eventos, cenário, saldo e aparições. Só existe na prévia.
+- **Seletor 🎯** (menu ⚙): força eventos, cenário, saldo e aparições. Só existe na prévia. Monta rodadas com as regras e os valores de hoje.
 
 ## King Rico
 
@@ -72,23 +72,27 @@ Violeta v3, com o cajado longo de esmeralda. Fica atrás da máquina e reage ao 
 | Seletor 🎯 e carteira local | `browser-wallet.mjs` |
 | Fitas, giro e parada | `Fortune Circus.dc.html`, `ui/park/reel-tape.js` |
 | Botões, câmera e teclas | `ui/park/spin-v7.css`, `ui/park/cabinet.css` |
-| Vilões e dado | `ui/park/{tony,tucker,ray,villain-dice}.js`, `games/villain-dice/` |
-| Música e sons | `ui/park/{circus-music,circus-sfx,wheel-sound}.js` |
+| Vilões e dado | `cloud/villains.cjs`, `cloud/villain-dice.cjs`, `ui/park/{tony,tucker,ray,villain-dice}.js`, `games/villain-dice/` |
+| Valores das peças e linhas | `cloud/circus-profile.cjs` |
+| Música e sons | `ui/park/{circus-music,circus-sfx}.js` |
 
 `Fortune Circus.dc.html` + `ui/park/` são a base; `royal-*` é a camada da versão atual por cima dela.
 
-## Antigo, mas ainda ligado
+## Prévia e versão oficial
 
-Estes trechos continuam no lugar só porque o jogo ou a proteção das contas ainda os carrega. **Não são referência e não devem crescer.** Sair daqui exige cirurgia e teste, um de cada vez.
+Prévia e oficial usam o mesmo motor de slot (`cloud/engine.cjs`, `cloud/villains.cjs`, `cloud/park.cjs`) e a mesma tela. O que muda:
 
-- Motor: jogos antigos em `cloud/engine.cjs`, `cloud/{claw,race,ladder,fingo-card,thirty-three,twenty-one,truncated-normal,factory}.*`, `games/fingo/`. As regras do Firestore ainda protegem rodadas antigas de contas reais.
-- RTP: `drawRound` em `cascade.mjs`, `cloud/circus-control-v5.cjs`, `cloud/circus-control-v6.cjs`, metas em `cloud/circus-profile.cjs`. Só rodam com `?diretor=0`, com o seletor 🎯 ou na versão oficial. Do `circus-control-v6` o diretor usa apenas a montagem dos vilões.
-- Versão sem cascata (`?cascata=0`) e a roleta bônus de tela cheia (`ui/park/wheel-transition.js`, `wheel-award.js`).
-- Minijogos da trinca de controle, que não sai mais: `ui/park/{game-pick,trinca,bubble}.js`.
-- Roda-gigante e fundição na carteira local: `forge.mjs`, `ride.mjs` e as ações de atração em `model.mjs`.
-- Happeach: `HP_FRAMES` em `Fortune Circus.dc.html`, `assets/happeach/`, `assets/fx/{basket,peach}*`.
-- King antigo na raspadinha do Presente do dia: `assets/symbols/sym-wild-s.webp`, em `ui/park/daily-reward.js`. Falta trocar pelo violeta v3.
-- `.park-*`, `_parkHook` e `KingRicoPark` são só nomes: hoje significam a slot.
+| | Prévia | Oficial (conta Google) |
+|---|---|---|
+| Quem escolhe o giro | `prototypes/circus-preview/director.mjs` | `cloud/rtp-oficial.cjs`, com meta de retorno |
+| Quinta joia abre | Quebra-cofre | a roleta de tela cheia de `ui/park/oficial/` |
+| Saldo | moedas de teste no aparelho | Firestore, protegido por `firestore.rules` |
+
+**`cloud/rtp-oficial.cjs` e `ui/park/oficial/` não são referência para a prévia e não entram no pacote dela.** Ficam porque a oficial guarda saldo de contas reais e o diretor só pode mexer com moedas de teste. Saem quando o dono decidir a regra da oficial.
+
+`firestore.rules` ainda aceita e protege rodadas de jogos aposentados: existem contas com esse histórico. Não apagar. A `preview` só cria rodadas da versão atual; mudança nas partes antigas das regras precisa ser testada na `main`, que ainda joga com elas.
+
+Nomes herdados que hoje significam a slot: `.park-*`, `_parkHook`, `KingRicoPark`, `peaches` (joias), `cedros` (escudos).
 
 ## Em aberto
 

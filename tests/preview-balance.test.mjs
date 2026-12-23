@@ -1,6 +1,8 @@
+// Saldo de teste e seletor 🎯 da prévia.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import engine from '../cloud/engine.cjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 test('preview balance is exact, persists and replays without resetting other game progress',async()=>{
  let model=createPreview();await model.run({action:'state'});
@@ -16,88 +18,48 @@ test('preview balance is exact, persists and replays without resetting other gam
  for(const balanceUnits of [-1,1.5,1e12+1,NaN])await assert.rejects(model.run({action:'previewBalance',balanceUnits,requestId:randomUUID()}),/inválido/);
 });
 test('preview balance cannot replace the wallet of an unfinished bonus',async()=>{
- const model=createPreview({park:{tickets:3,spins:0,bankUnits:0,wheel:{id:'pending'},passes:{}}});
+ const model=createPreview({park:{spins:0,wheel:{id:'pending'}}});
  await assert.rejects(model.run({action:'previewBalance',balanceUnits:100000,requestId:randomUUID()}),/Conclua/);
  assert.equal((await model.run({action:'state'})).player.balance,5000);
 });
 
-test('Preview ride survives offline, caps income and pays once',async()=>{
- let now=Date.now();
- const open=saved=>createPreview(saved,Math.random,()=>now);
- let m=open(),start=await m.run({action:'state'});
- const req=command=>({action:'previewRide',command,requestId:randomUUID()});
- const buy=req('buy'),bought=await m.run(buy);
- assert.equal(bought.player.balance,start.player.balance-1000);
- assert.equal((await m.run(buy)).player.balance,bought.player.balance);
- await assert.rejects(m.run(req('buy')));
- now+=86400000;m=open(JSON.parse(JSON.stringify(m.exportState())));
- const claim=req('collect'),r=await m.run(claim);
- assert.equal(r.collected,120);
- assert.equal(r.player.balance,bought.player.balance+120);
- assert.equal((await m.run(claim)).player.balance,r.player.balance);
- await assert.rejects(m.run(req('collect')));
- now+=90000;assert.equal((await m.run(req('collect'))).collected,1);
- now+=30000;assert.equal((await m.run(req('collect'))).collected,1);
+const spin=(force,bet=10)=>({action:'spin',game:'circus',bet,requestId:randomUUID(),force});
+const restore=model=>createPreview(JSON.parse(JSON.stringify(model.exportState())));
+for(const [kind,face,stock] of [['tony',12,{}],['tucker',13,{shots:3}],['ray',14,{shields:4}]])test('seletor traz '+kind+': leva o que o dado mostra, uma vez só, mesmo depois de recarregar',async()=>{
+ let model=createPreview();const before=(await model.run({action:'state'})).player.balance;
+ const request=spin({villain:kind,shields:0,shots:0,...stock}),r=await model.run(request),x=r.outcome,event=x[kind];
+ assert.equal(x.grid.filter(v=>v===face).length,3);assert.equal(x.winUnits,0);assert.equal(event.dice.value,event.dice.faces[event.dice.index]);
+ assert.equal(r.player.balance,before-10-(event.stolenUnits||0)/100);
+ if(kind==='tony')assert.equal(event.stolenUnits,event.dice.value*1000);
+ else assert.equal(event.stolen,event.dice.value);
+ if(kind==='tucker')assert.deepEqual(r.player.peachBank,{count:3-event.stolen,units:(3-event.stolen)*1000});
+ if(kind==='ray')assert.equal(r.park.cedros,4-event.stolen);
+ model=restore(model);const again=await model.run(request);
+ assert.ok(again.replayed);assert.deepEqual(again.outcome,x);assert.deepEqual(again.player,r.player);assert.deepEqual(again.park,r.park);
 });
-
-test('Factory pushes rows, persists upgrades and spends iron once',async()=>{
- let m=createPreview({initialBalanceUnits:150000});
- const request=(command,mask)=>({action:'previewFactory',command,mask,requestId:randomUUID()});
- const build=()=>({action:'previewRide',command:'build',requestId:randomUUID()});
- await assert.rejects(m.run(build()));
- await assert.rejects(m.run(request('press',32)));
- const upgrade=request('power');
- assert.equal((await m.run(upgrade)).player.balance,0);
- assert.equal((await m.run(upgrade)).park.forge.power,1);
- await assert.rejects(m.run(request('speed')));
- for(let i=0;i<3;i++)assert.equal((await m.run(request('press',31))).produced,0);
- const press=request('press',0);
- assert.equal((await m.run(press)).produced,10);
- assert.equal((await m.run(press)).park.forge.iron,10);
- m=createPreview(JSON.parse(JSON.stringify(m.exportState())));
- await m.run(request('press',0));
- await m.run(request('press',0));
- assert.equal((await m.run(request('press',31))).produced,0);
- const result=await m.run(build());
- assert.equal(result.player.balance,0);
- assert.equal(result.park.forge.iron,0);
- await assert.rejects(m.run(build()));
+test('seletor traz Tony contra escudo: gasta um, salva as moedas',async()=>{
+ const model=createPreview(),r=await model.run(spin({villain:'tony',shields:2}));
+ assert.equal(r.outcome.defense.against,'tony');assert.equal(r.park.cedros,1);assert.equal(r.player.balance,4990+r.outcome.winUnits/100);
 });
-
-test('Factory stages follow lifetime production even after iron is spent',async()=>{
- const {stageOf,stages}=await import('../prototypes/circus-preview/forge.mjs');
- assert.equal(stages.length,36);
- for(const [index,{start,goal}] of stages.entries()){
-  assert.equal(stageOf({total:start,iron:0}),index+1);
-  assert.equal(stageOf({total:start+goal-1,iron:500}),index+1);
-  if(index)assert.equal(stageOf({total:start-1,iron:500}),index);
- }
- assert.equal(stageOf({iron:0}),1);
- assert.equal(stageOf({total:1e9}),36);
+test('seletor traz a grade pedida, com o multiplicador do King e as peças novas da cascata',async()=>{
+ const grid=[0,2,6,10,10,10,8,6,2],refill=[8,6,2],model=createPreview();
+ const {outcome:x}=await model.run(spin({grid,spinX:3,refill}));
+ assert.deepEqual(x.grid,grid);assert.equal(x.cascade.spinX,3);assert.deepEqual(x.cascade.steps[0].lines,[1]);
+ assert.equal(x.cascade.steps[0].units,engine.units(engine.evaluate(grid,10).win));assert.equal(x.winUnits,x.cascade.baseUnits*3);
 });
-
-test('Factory needs taps and ignores preview phase overrides for purchases',async()=>{
- const {runForge,freshForge,stages}=await import('../prototypes/circus-preview/forge.mjs');
- const park={forge:freshForge()},player={balanceUnits:2500000};
- for(let i=0;i<30;i++)runForge(park,player,'press',0);
- assert.equal(park.forge.iron,0);
- park.forge.phase=36;
- assert.throws(()=>runForge(park,player,'auto'),/fase 6/);
- assert.equal(player.balanceUnits,2500000);
- park.forge.total=stages[5].start;
- runForge(park,player,'auto');
- assert.equal(player.balanceUnits,0);
- for(let i=0;i<23;i++)runForge(park,player,'press',0);
- assert.equal(park.forge.iron,2);
- assert.throws(()=>runForge(park,player,'auto'),/fase 14/);
+test('escudos cheios dão um giro grátis na mesma aposta, sem cobrar de novo',async()=>{
+ let model=createPreview();const paid=await model.run(spin({grid:[5,5,5,0,2,6,2,8,10],shields:5}));
+ assert.ok(paid.outcome.freeSpinAward);assert.equal(paid.park.cloverFreeSpinId.length,36);
+ await assert.rejects(model.run({action:'previewBalance',balanceUnits:100000,requestId:randomUUID()}),/Conclua/);
+ model=restore(model);const token=paid.park.cloverFreeSpinId,free={action:'spin',game:'circus',bet:10,requestId:randomUUID(),freeSpinId:token};
+ await assert.rejects(model.run({...free,requestId:randomUUID(),freeSpinId:undefined}),/outro aparelho/);
+ await assert.rejects(model.run({...free,requestId:randomUUID(),bet:25}),/aposta/);
+ const r=await model.run(free);assert.ok(r.outcome.freeSpin);assert.equal(r.balanceDebited,paid.player.balance);assert.ok(r.outcome.winUnits>=1000);
+ assert.ok((await model.run(free)).replayed);
 });
-
-test('forced selector spins (Tony demo included) leave the Tony history untouched',async()=>{
- const queue=[];const model=createPreview({},()=>queue.length?queue.shift():.5);await model.run({action:'state'});
- await model.run({action:'spin',requestId:randomUUID(),game:'circus',bet:10,slotVersion:9});
- queue.push(0,.5);
- const before=structuredClone(model.exportState().park.economyV6);
- const r=await model.run({action:'spin',requestId:randomUUID(),game:'circus',bet:10,slotVersion:8,previewForced:true,previewTony:true});
- assert.ok(r.outcome.tony);
- assert.deepEqual(model.exportState().park.economyV6,before);
+test('pedidos que a prévia não conhece são recusados sem mexer no saldo',async()=>{
+ const model=createPreview();await model.run({action:'state'});
+ for(const action of ['royalComplete','parkBonus','fingo','previewFactory'])await assert.rejects(model.run({action,requestId:randomUUID()}),/indisponível/);
+ await assert.rejects(model.run(spin(undefined,7)),/Aposta/);
+ assert.equal((await model.run({action:'state'})).player.balance,5000);
 });

@@ -8,7 +8,7 @@ import {MOOD,PRIZE,mood} from '../prototypes/circus-preview/director.mjs';
 let seed=77;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const act=(action,extra)=>({action,requestId:randomUUID(),...extra});
-const spin=(m,extra)=>m.run(act('spin',{game:'circus',bet:10,slotVersion:9,cascade:true,director:true,freeSpinId:m.state().cloverFreeSpinId,...extra}));
+const spin=(m,extra)=>m.run(act('spin',{game:'circus',bet:10,freeSpinId:m.state().cloverFreeSpinId,...extra}));
 async function pig(m){
  const w=m.state().wheel;if(!w)return;
  const before=m.state().director.last;let prize;
@@ -34,7 +34,7 @@ test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
    else{assert(!villain);sinceVillain++;}
    if(scene==='bala')assert(x.res.peach.length);
    if(scene==='escudo')assert(x.cedarLines.length);
-   if(x.cascade)assert.equal(engine.evaluate(x.cascade.grid,10,9).win,0);
+   if(x.cascade)assert.equal(engine.evaluate(x.cascade.grid,10).win,0);
    dry=x.winUnits>=stake||x.freeSpin?0:dry+1;
    assert(dry<=MOOD.livre.seca,'seca longa demais');
    if(i%60===0)m=createPreview(structuredClone(m.exportState()),rng);
@@ -65,10 +65,10 @@ test('a onda sobe, desce e recomeça; aposta alta joga sem rede',()=>{
  assert.equal(mood(d,503000,100000),'livre');
 });
 
-test('seletor e versão antiga não passam pelo diretor; repetir o pedido não sorteia de novo',async()=>{
+test('a cena do seletor não passa pelo diretor; repetir o pedido não sorteia de novo',async()=>{
  const m=createPreview({initialBalanceUnits:500000},rng);
- await spin(m,{director:false});assert.equal(m.state().director,undefined);
- const pedido=act('spin',{game:'circus',bet:10,slotVersion:9,cascade:true,director:true});
+ await spin(m,{force:{villain:'tony'}});assert.equal(m.state().director,undefined);
+ const pedido=act('spin',{game:'circus',bet:10});
  const a=await m.run(pedido),b=await m.run(pedido);
  assert(b.replayed);assert.deepEqual(a.outcome,b.outcome);
 });

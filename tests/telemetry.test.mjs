@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTelemetry,eventParams} from '../cloud/telemetry.mjs';
-const data={sessionId:'12345678-1234-4234-8234-123456789012',game:'wheel'};
+const data={sessionId:'12345678-1234-4234-8234-123456789012',game:'circus'};
 const nextTurn=()=>new Promise(resolve=>setImmediate(resolve));
 function fake() {
   const logs=[];let initialized=0;
@@ -30,9 +30,4 @@ test('demo emulators never send analytics and free-text personal fields are reje
   assert.equal(eventParams('client_error',{...data,errorCode:'a free-text stack trace'}),null);
   assert.equal(eventParams('engagement',{...data,seconds:1000}),null);
   assert.ok(eventParams('spin_settled',{...data,bet:2.5,payout:83.25,specialRound:false}));
-  assert.ok(eventParams('neck_step',{...data,game:'neck',move:'climb',floor:6,success:true}));
-  assert.equal(eventParams('neck_step',{...data,game:'neck',move:'climb',floor:34,success:true}),null);
-  assert.ok(eventParams('fingo_step',{...data,game:'fingo',move:'drop',ballsUsed:30,success:true}));
-  assert.equal(eventParams('fingo_step',{...data,game:'fingo',move:'drop',ballsUsed:31}),null);
-  assert.equal(eventParams('fingo_step',{...data,game:'fingo',move:'collect',ballsUsed:1}),null);
 });

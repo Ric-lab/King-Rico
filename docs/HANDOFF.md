@@ -2,6 +2,23 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Limpeza, parte 2 · só o jogo de hoje no motor · 23/12/2026 · Claude
+
+O Ricardo pediu para terminar o que faltava da limpeza. O código antigo que ainda rodava dentro do motor saiu.
+
+- **Motor:** `cloud/engine.cjs` agora é só a slot. Saíram Neck, Race, Claw, Bridge, Fingo, Pênalti, 21, 33, roda-gigante, fundição, minijogos da trinca de controle, Happeach e as versões 5 a 8 da slot. Vilões em `cloud/villains.cjs`, valores em `cloud/circus-profile.cjs`.
+- **RTP fora da prévia:** o pacote da prévia não carrega mais meta de retorno, giro sem cascata nem a roleta de tela cheia, e o arquivo do jogo caiu de 1,48 MB para 0,71 MB. `?diretor=0`, `?cascata=0` e `?slot=` não existem mais.
+- **Versão oficial:** a meta de retorno e a roleta grande ficaram isoladas em `cloud/rtp-oficial.cjs` e `ui/park/oficial/`, porque contas Google reais dependem delas e o diretor só pode mexer com moedas de teste. `firestore.rules` não mudou.
+- **Seletor 🎯:** antes forçava rodadas com a tabela de prêmios antiga. Agora monta a cena com as regras de hoje, e por isso o Big win do seletor paga outro valor.
+- **Presente do dia:** o King da raspadinha é o violeta v3. A tabela de pagamentos mostra a esmeralda no lugar da roleta antiga.
+- **Guardado:** o motor, as telas e os testes de como eram estão inteiros em `HISTORICO-NAO-USAR/motor-ate-23-12/`; ingresso, controle, trevo, cesta e palco foram para `HISTORICO-NAO-USAR/assets/`.
+- **Testes:** vários testes de tela abriam `/circus`, que ainda mostrava a versão velha. Agora todos conferem a tela de hoje. `tests/helpers/circus.py` monta um giro com `force(page, grid=..., villain=..., shots=...)`. Novos: `coffer`, `powerups` e `scenery`.
+- **Prova:** 10.567 jogadas da prévia e 3.114 giros da carteira oficial, com os mesmos sorteios, deram resultado idêntico antes e depois; medidas da tela iguais em seis tamanhos.
+
+**Para Codex e Gemini:** quem tiver trabalho local em cima do motor antigo deve atualizar a `preview` antes de continuar.
+
+**Próximo passo:** a troca de peças pela esmeralda, quando o dono fechar a regra.
+
 ## Web preview · roleta sem ponteiro · Antigravity/Gemini · 23/12/2026
 
 - **Feito:** retirado o ponteiro da roleta do multiplicador (`.kr-wheel .park-wheel-pointer{display:none}` em `prototypes/circus-preview/royal.css`), a pedido do dono. Guia `docs/skills/rolos-slot.md` atualizado.
@@ -21,7 +38,7 @@ O Ricardo pediu que tudo o que não é da versão atual fosse guardado numa past
 
 **Para Codex e Gemini:** ao trocar uma peça, levar a antiga para lá no mesmo commit, no mesmo caminho. Não usar mais `archive/`.
 
-**Próximo passo:** desligar, um de cada vez e com teste, o código antigo que ainda roda dentro do motor. A lista está em "Antigo, mas ainda ligado", em JOGO-ATUAL.md. `antigravity-edition/` (Axo Treasure) é outro jogo e ficou como estava.
+`antigravity-edition/` (Axo Treasure) é outro jogo e ficou como estava.
 
 ## Web preview · cajado sinuoso HD · Codex
 

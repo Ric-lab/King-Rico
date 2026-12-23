@@ -1,6 +1,6 @@
-"""Special-symbol presentation: gold clovers and sequential full-length wheel dances."""
+"""Special symbols: shield party, emerald plus shield in turn, defence, villain visits, Good Luck and the free spin."""
 from helpers.daily_reward import collect_daily
-from helpers.circus import draws_for_grid
+from helpers.circus import LINES,LINE_MULTS,PAYS,edit_save,force,paid,pick,settled
 from playwright.sync_api import sync_playwright
 import os,json
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
@@ -13,38 +13,27 @@ with sync_playwright() as p:
  def ready(demo='off',reset=True):
   if reset:
    page.goto(BASE+'/circus?demo=off');page.evaluate('localStorage.clear()')
-  page.goto(BASE+'/circus?slot=8&demo='+demo);page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
+  page.goto(BASE+'/circus?demo='+demo);page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  if stage in ['all','clover']:
   ready('cedar');page.locator('[data-spin-btn]').click()
-  page.wait_for_function('__fc._parkCloverCelebrating&&__fc.state.winLines.length>0&&__fc.state.winDim',timeout=15000)
-  page.wait_for_timeout(300);assert page.locator('[data-payline]').count()>0
+  page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="clover:celebrate")',timeout=15000)
+  page.wait_for_timeout(300);assert page.locator('.kr-trio>.kr-orb').count()==3
   page.screenshot(path='work/special-clover-gold.png')
   page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="tickets:done")',timeout=15000)
   assert page.locator('[data-tickets]').text_content()=='1/5'
   print('clover gold/celebration/count PASS',flush=True)
  if stage in ['all','wheel']:
-  ready()
-  page.evaluate('''values=>{const fc=__fc,win=fc.sfxWin.bind(fc);window.cashJingles=0;fc.sfxWin=(...a)=>{cashJingles++;return win(...a)};const fetch=window.fetch;let pending=true;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(!pending||d?.action!=='spin')return fetch(u,o);pending=false;const random=Math.random;let i=0;Math.random=()=>values[i++]??.99;try{return await fetch(u,o)}finally{Math.random=random}};}''',draws_for_grid([11,11,0,10,10,10,6,2,8]))
-  page.locator('[data-spin-btn]').click()
-  page.wait_for_function('__fc._wheelDanceLog?.length===1',timeout=20000)
-  starts=page.evaluate('__fc._wheelDanceLog');assert len(starts)==1,starts
-  assert page.evaluate('__fc._cloudSpin.outcome.grid.filter(s=>s===11).length')==3
-  assert page.evaluate('cashJingles')==0
-  page.wait_for_function('document.querySelector("[data-wheels]").textContent==="1/5"',timeout=10000)
-  print(json.dumps({'wheelTrios':1,'credits':1,'cashJingles':0}),flush=True)
-  ready()
-  page.evaluate("""values=>{const fetch=window.fetch;window.fetch=async(u,o)=>{if(o?.body&&JSON.parse(o.body).action==='spin'){const r=Math.random;let i=0;Math.random=()=>values[i++]??.99;try{return await fetch(u,o)}finally{Math.random=r}}return fetch(u,o)}}""",draws_for_grid([5,5,5,11,0,11,10,10,10]))
-  page.locator('[data-spin-btn]').click()
-  page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="clover:celebrate")',timeout=20000)
-  assert page.evaluate('performance.now()>=__fc._wheelAudioUntil')
+  # Shields and emeralds in the same spin: the shield party ends before the emerald flies; one credit each.
+  ready();force(page,grid=[5,5,5,11,11,11,10,0,2]);page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="tickets:done")',timeout=20000)
-  assert page.locator('[data-tickets]').text_content()=='1/5'
-  print('combined wheel/clover celebrations serialized PASS',flush=True)
+  assert page.evaluate('__fc.state.grid.filter(s=>s===11).length')==3
+  settled(page)
+  page.wait_for_function('["[data-tickets]",".park-key-count-wheel b"].every(s=>document.querySelector(s).textContent==="1/5")',timeout=3000)
+  assert page.evaluate('__fc._cloudSpin.outcome.winUnits')==0
+  print('combined emerald/shield celebrations serialized PASS',flush=True)
 
  if stage in ['all','defense']:
-  ready();page.evaluate("""()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=1;s.park.economyV6={version:1,rounds:0,wageredUnits:0,paidUnits:1000000,tigerUnits:0};localStorage.setItem(k,JSON.stringify(s));}""")
-  ready(reset=False)
-  page.evaluate("""()=>{const fetch=window.fetch;window.fetch=async(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin')return fetch(u,o);const random=Math.random;Math.random=()=>0;try{return await fetch(u,o)}finally{Math.random=random}};}""")
+  ready();page.evaluate('()=>{Math.random=()=>0}');force(page,villain='tony',shields=1)
   before=page.evaluate('KingRicoCloud.player.balance');page.locator('[data-spin-btn]').click()
   page.locator('.park-defense-scene[data-phase=warning]').wait_for(timeout=15000)
   assert page.locator('.park-defense-caption').count()==0
@@ -53,27 +42,27 @@ with sync_playwright() as p:
   page.wait_for_function('__fc.state.grid.filter(s=>s===12).length===2',timeout=10000)
   page.wait_for_timeout(140)
   assert page.evaluate('__fc.state.grid.filter(s=>s===12).length')==2
-  assert page.evaluate('KingRicoCloud.player.balance')==before-10+page.evaluate('__fc._cloudSpin.outcome.res.win')
+  assert page.evaluate('KingRicoCloud.player.balance')==before-10+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100
   assert page.evaluate('__fc._cloudSpin.outcome.res.win')>0
   page.screenshot(path='work/special-clover-defense-replacement.png')
   page.locator('.park-defense-scene').wait_for(state='detached')
-  assert page.evaluate('KingRicoPark.state.economyV6.rounds')==1
   assert page.locator('[data-tickets]').text_content()=='0/5'
   assert page.locator('.park-tony-scene').count()==0
   print('clover defense: center replacement, real prize, one paid spin PASS',flush=True)
  if stage in ['all','scatter']:
-  for demo,count in [('villain-one',1),('villain-pair',2)]:
-   ready(demo);page.locator('[data-spin-btn]').click()
+  for grid,count in [([12,2,6,8,10,0,2,6,8],1),([12,2,6,8,13,0,2,6,8],2)]:
+   ready();before=page.evaluate('KingRicoCloud.player.balance');force(page,grid=grid);page.locator('[data-spin-btn]').click()
    page.wait_for_function('__fc._cloudSpin&&!__fc.state.spinning',timeout=15000)
    x=page.evaluate('__fc._cloudSpin.outcome')
-   assert sum(12<=n<=14 for n in x['grid'])==count,x['grid']
-   assert not x.get('tony') and not x.get('tucker') and not x.get('ray')
-   page.screenshot(path='work/special-'+demo+'.png')
+   assert x['grid']==grid and not x.get('tony') and not x.get('tucker') and not x.get('ray'),x
+   settled(page);assert page.evaluate('KingRicoCloud.player.balance')==before-10
+   page.screenshot(path=f'work/special-villains-{count}.png')
   print('villain singles/pairs without unbacked attacks PASS',flush=True)
  if stage in ['all','goodluck']:
   ready()
-  page.evaluate("""()=>{window.baseSpinCalls=0;window.reelStarts=[];const r=__fc.reelsStart.bind(__fc);__fc.reelsStart=(...a)=>{reelStarts.push({feature:!!__fc.state.feature});return r(...a)};const fetch=window.fetch;window.fetch=(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action==='spin')baseSpinCalls++;return fetch(u,o)};Math.random=()=>.99;KingRicoPreviewPicker();}""")
-  page.locator('#kr-preview-picker').get_by_role('button',name='Good Luck (barra cheia)').click()
+  page.evaluate("""()=>{window.baseSpinCalls=0;window.reelStarts=[];const r=__fc.reelsStart.bind(__fc);__fc.reelsStart=(...a)=>{reelStarts.push({feature:!!__fc.state.feature});return r(...a)};const fetch=window.fetch;window.fetch=(u,o)=>{const d=o?.body&&JSON.parse(o.body);if(d?.action!=='spin')return fetch(u,o);baseSpinCalls++;const real=Math.random;Math.random=()=>.99;return fetch(u,o).finally(()=>Math.random=real)};}""")
+  # No free spin locks a symbol by luck, so all five of them play.
+  force(page,grid=[10,10,10,0,2,6,8,2,5],luck=True)
   page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="goodluck:entry")',timeout=15000)
   assert page.evaluate('reelStarts.length')==0
@@ -90,7 +79,8 @@ with sync_playwright() as p:
   assert page.evaluate('reelStarts.every(r=>r.feature)&&baseSpinCalls===1')
   page.wait_for_function('!__fc.state.feature',timeout=20000)
   assert abs(page.evaluate('__fc.state.winAmount')-page.evaluate('__fc._cloudSpin.outcome.winUnits/100'))<.005
-  assert page.evaluate('__fc._cloudSpin.outcome.feature.res.win')==4
+  bonus=page.evaluate('__fc._cloudSpin.outcome.feature')
+  assert abs(bonus['res']['win']-bonus['bet']*sum(LINE_MULTS[i]*PAYS[bonus['grid'][LINES[i][0]]] for i in paid(bonus['grid'])))<.005,bonus
   assert page.locator('.park-bigwin-flight').count()==0
   page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending&&!__fc._cfRun',timeout=25000)
   assert abs(page.evaluate('__fc.shownBalance()-KingRicoCloud.player.balance'))<.005
@@ -98,23 +88,20 @@ with sync_playwright() as p:
   page.evaluate('KingRicoPark.state.spins=10;__fc.setState({})')
   for _ in range(4):
    page.wait_for_timeout(300)
-   pass  # barras laterais saíram no layout v7 (dono, 20/11)
-  assert page.locator('[role=progressbar]').get_attribute('aria-valuenow')=='0'
+  assert page.locator('.park-meter[role=progressbar]').first.get_attribute('aria-valuenow')=='0'
   page.screenshot(path='work/special-goodluck-spent-empty.png')
   page.reload();page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
-  pass  # barras laterais saíram no layout v7 (dono, 20/11)
-  page.evaluate('KingRicoPreviewPicker()');page.locator('#kr-preview-picker').get_by_role('button',name='Sem trinca',exact=False).click()
+  pick(page,'Sem trinca')
   page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="charge:done")',timeout=15000)
-  assert page.evaluate('__fc._parkFeatureFill==null&&__fc._parkShown<2')
-  pass  # barras laterais saíram no layout v7 (dono, 20/11)
+  bar=page.evaluate('({fill:__fc._parkFeatureFill??null,shown:__fc._parkShown,saved:KingRicoPark.state.spins,trios:__fc._cloudSpin.outcome.triples})')
+  assert bar['fill'] is None and bar['shown']==bar['saved']<2 and bar['trios']==0,bar  # Only trios beyond the goal carry over.
 
   print(json.dumps({'directGoodLuck':True,'charges':energy,'paidSpinCalls':1}),flush=True)
  if stage in ['all','free']:
   ready()
-  page.evaluate("""()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=5;localStorage.setItem(k,JSON.stringify(s));}""")
-  ready(reset=False)
-  page.evaluate("""queues=>{window.freeCalls=[];const fetch=window.fetch;window.fetch=async(u,o)=>{if(o?.body&&JSON.parse(o.body).action==='spin'){const old=Math.random;let values=queues.shift()||[],i=0;Math.random=()=>values[i++]??.99;try{const r=await fetch(u,o);freeCalls.push(await r.clone().json());return r;}finally{Math.random=old}}return fetch(u,o)}}""",[draws_for_grid([5,5,5,0,2,6,8,10,2]),draws_for_grid([10,10,10,0,2,6,8,0,2])])
+  page.evaluate("""()=>{window.freeCalls=[];const fetch=window.fetch;window.fetch=async(u,o)=>{const r=await fetch(u,o);if(o?.body&&JSON.parse(o.body).action==='spin')freeCalls.push(await r.clone().json());return r;}}""")
+  force(page,grid=[5,5,5,0,2,6,8,10,2],shields=5)
   before=page.evaluate('KingRicoCloud.player.balance');page.locator('[data-spin-btn]').click()
   page.locator('.park-free-clover-flight').wait_for(timeout=15000)
   assert page.evaluate('freeCalls.length')==1,'Free request must wait for the clover to land'
@@ -126,35 +113,30 @@ with sync_playwright() as p:
   assert page.locator('.park-free-spin-caption').count()==0
   calls=page.evaluate('freeCalls');assert calls[0]['outcome']['freeSpinAward'] and calls[1].get('outcome',{}).get('freeSpin'),calls
   assert calls[1]['balanceBefore']==calls[1]['balanceDebited']
-  assert page.evaluate('KingRicoCloud.player.balance')==before-10+4
-  assert page.evaluate('KingRicoPark.state.economyV6.wageredUnits')==1000
+  assert page.evaluate('KingRicoCloud.player.balance')==before-10+calls[1]['outcome']['winUnits']/100
   page.wait_for_timeout(3500);assert page.evaluate('freeCalls.length')==2
   print('full clovers: automatic bet-locked spin without second debit PASS',flush=True)
  if stage in ['all','auto-flight']:
   page.add_init_script("""if(new URLSearchParams(location.search).has('directFreeTest')){const si=window.setInterval;window.setInterval=(f,t,...a)=>t===250?0:si(f,t,...a);}""")
   ready('off&directFreeTest=1')
-  page.evaluate("""()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cloverFreeBetUnits=1000;s.park.cloverFreeSpinId=crypto.randomUUID();localStorage.setItem(k,JSON.stringify(s));}""")
+  edit_save(page,'park.cloverFreeBetUnits=1000;park.cloverFreeSpinId=crypto.randomUUID()')
   ready('off&directFreeTest=1',reset=False)
-  page.evaluate('Math.random=()=>.99;__fc.doSpin()')
+  page.evaluate('__fc.doSpin()')
   page.wait_for_function('__fc._parkFreeCloverFlying||__fc._parkMotionLog?.some(x=>x.type==="free-clover:impact")',timeout=10000)
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpin',timeout=15000)
   events=page.evaluate('__fc._parkMotionLog.filter(x=>x.type.startsWith("free-clover:"))')
   assert [e['type'] for e in events]==['free-clover:start','free-clover:impact'],events
-  assert page.evaluate('KingRicoPark.state.economyV6.wageredUnits')==0
+  assert page.evaluate('__fc._cloudSpin.balanceBefore===__fc._cloudSpin.balanceDebited')
   print('automatic doSpin entry waits for the clover contact PASS',flush=True)
  if stage in ['all','preset']:
   ready('full-clover');page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpinAward',timeout=15000)
-  page.evaluate('Math.random=()=>.99')
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpin',timeout=15000)
-  # O giro forçado pelo seletor não entra no histórico do Tiger; o grátis seguinte não aposta.
-  assert page.evaluate('KingRicoPark.state.economyV6.wageredUnits')==0
+  assert page.evaluate('__fc._cloudSpin.balanceBefore===__fc._cloudSpin.balanceDebited')
   print('full-clover preview picker preset PASS',flush=True)
  if stage in ['all','highlights']:
-  ready('ticket');page.locator('[data-spin-btn]').click()
-  page.wait_for_function('!__fc.state.spinning&&__fc.state.winLines.includes(0)',timeout=15000)
-  assert page.locator('[data-payline="0"]').count()==1
-  page.wait_for_function('!__fc.cloudBusy()',timeout=20000)
+  ready('cape');page.locator('[data-spin-btn]').click()
+  page.wait_for_function('document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000);settled(page)
   # Reproduce retained previous-win fields with a different, losing visible grid.
   page.evaluate('__fc.setState({grid:[0,2,6,8,2,10,2,6,0],winCells:[0,1,2],winLines:[0],winCalm:false,lineGone:false})')
   for n in range(3):
@@ -169,12 +151,10 @@ with sync_playwright() as p:
   print('first-row highlight requires a matching paid/special line and stops on next spin PASS',flush=True)
  if stage in ['all','counters']:
   ready()
-  # V7: shield stock by balance; the old wheel counter is no longer shown.
   shield=page.locator('.kr-hud-row .park-shield-wallet')
   slots=[n.bounding_box() for n in shield.locator('[data-shield-slot]').all()]
   assert len(slots)==5 and all(a['y']+a['height']<b['y'] for a,b in zip(slots,slots[1:]))
-  assert not page.locator('.park-basket').is_visible()
   page.screenshot(path='work/special-stacked-powerups.png')
-  print('v7 shield dock and removed wheel counter PASS',flush=True)
+  print('shield dock PASS',flush=True)
  assert not errors and not missing,(errors,missing)
  b.close()

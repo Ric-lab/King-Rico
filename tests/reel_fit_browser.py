@@ -1,5 +1,5 @@
 """Three complete positions, stable tape and isolated held cells across viewports."""
-import os,json,base64
+import os,json,base64,math
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
@@ -22,10 +22,12 @@ with sync_playwright() as p:
   page.wait_for_function('!__fc.state.balPending&&__fc.state.introLit===false&&!document.querySelector(".kr-wallet-coin")')
   page.evaluate('''()=>new Promise(resolve=>__fc.setState({grid:Array(9).fill(8),spinning:false,spinCells:[],stopped:[],locked:[],feature:null,winDim:false,winCells:[],winLines:[],winCalm:true,goldGrid:false,introLit:true,introFade:false},resolve))''')
   assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/king-rico/fw6/'))")
+  # The cast shadow is lighter while moving on purpose; compare the art itself.
+  page.add_style_tag(content='.park-circus-stage .park-reels.park-reels.park-reels.park-reels :is(.park-reel-cell,.park-tape-cell):is(.park-reel-cell,.park-tape-cell){filter:none!important}')
   frame=page.locator('.park-reel-frame');r=frame.bounding_box()
   assert r['x']>=0 and r['x']+r['width']<=w and r['y']>=0 and r['y']+r['height']<=h,(w,h,r)
   for button in ['[data-spin-btn]','.park-key-count-shield','.park-key-count-wheel']:
-   q=page.locator(button).bounding_box();assert q['y']>=r['y']+r['height'] and q['y']+q['height']<=h,(w,h,button,q)
+   q=page.locator(button).bounding_box();assert (w>h or q['y']>=r['y']+r['height']-1) and q['y']+q['height']<=h,(w,h,button,q)
   page.wait_for_function('[...document.querySelectorAll("[data-sym]")].every(n=>n.dataset.reelSymbol==="8")')
   before=frame.screenshot()
   open(f"work/fit-before-{w}.png","wb").write(before)
@@ -44,8 +46,10 @@ with sync_playwright() as p:
   # avoiding locator.screenshot's scroll-into-view for partly offscreen cells.
   clips=[]
   for i in [0,2]:
-   r=held.nth(i).bounding_box();x=max(0,r['x']);y=max(0,r['y'])
-   clips.append({'x':x,'y':y,'width':min(w,r['x']+r['width'])-x,'height':min(h,r['y']+r['height'])-y})
+   # A still cell is drawn 6% larger, over its neighbour's border: compare its own square, in whole pixels.
+   r=held.nth(i).bounding_box();grow=.03/1.06;r={'x':r['x']+r['width']*grow,'y':r['y']+r['height']*grow,'width':r['width']/1.06,'height':r['height']/1.06}
+   x=max(0,math.ceil(r['x']));y=max(0,math.ceil(r['y']))
+   clips.append({'x':x,'y':y,'width':min(w,math.floor(r['x']+r['width']))-x,'height':min(h,math.floor(r['y']+r['height']))-y})
   locked=[page.screenshot(clip=c) for c in clips]
   page.evaluate('''()=>{const g=__fc.state.grid;window.partialTape=KingRicoReelTape.create(document.querySelector('.park-reels'),0,[3],{from:g,target:g});partialTape.configure(128*6);partialTape.draw(64,3.35)}''')
   host=page.locator('.park-physical-reel');assert host.count()==1

@@ -1,5 +1,5 @@
 @font-face{font-family:Baloo;src:url('/assets/fonts/baloo2-latin.woff2')}@font-face{font-family:Rammetto;src:url('/assets/fonts/rammettoone-latin.woff2')}
-:root{--park-gold:#ffd257;--park-cream:#fff3c4;--park-purple:#36114c}*{box-sizing:border-box}body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #fff3c4;outline-offset:5px}a{color:inherit;text-decoration:none}.park-home{background:#81d7f4 url('/assets/scenes/circus-daylight-v1.webp') center center/cover fixed no-repeat;color:#154b68;font-family:Baloo,system-ui,sans-serif}.park-banner{position:fixed;z-index:50;top:0;left:0;width:100%;height:52px;display:grid;place-items:center;background:#090909;color:#777;font:10px/1 system-ui;letter-spacing:2px;border-bottom:1px solid #ac772c}.park-home-content{max-width:453px;margin:auto;padding:68px 20px 35px}.park-home-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px}.park-wallet{height:38px;min-width:175px;display:flex;align-items:center;gap:9px;padding:0 16px 0 2px;color:#5e2c20;background:linear-gradient(#fff5d4,#f7dba0);border:2px solid #d69d37;box-shadow:0 3px 0 #7c471f,inset 0 1px #fff;border-radius:30px;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.park-wallet img{width:43px;height:43px;object-fit:contain;margin-left:-5px;filter:drop-shadow(0 3px 2px #60300d66)}.park-home-menu{width:38px;height:38px;border-radius:50%;border:2px solid #efb841;color:#6f3612;background:linear-gradient(#fff2b4,#e8b643);font-size:21px;box-shadow:0 3px #6f3e17}.park-wordmark{text-align:center;position:relative;margin:14px 0 26px;filter:drop-shadow(0 3px 0 #175d97)}.park-wordmark>span{font-family:Rammetto,sans-serif;letter-spacing:6px;color:#ffdb6d;font-size:18px}.park-wordmark h1{font:clamp(42px,12vw,61px)/1.15 Rammetto,sans-serif;letter-spacing:1px;margin:2px 0 5px;color:#ffe18a;text-shadow:0 3px #ad4722,0 6px #6d2325}.park-wordmark p{margin:12px 0 0;font-size:16px;color:#12486c;font-weight:800;filter:none;text-shadow:0 1px 0 #ffffffb0}.park-hero{display:block;position:relative;isolation:isolate;border:2px solid #f5c55b;border-radius:25px;box-shadow:0 5px 0 #945119,0 15px 30px #0b001d88;overflow:hidden;background:#371445}.park-hero-scene{height:265px;position:relative;overflow:hidden;background:url('/assets/scenes/circus-daylight-v1.webp') center 66%/cover}.park-hero-scene:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 78%,#144e2b38);pointer-events:none}.park-hero-king{position:absolute;right:-30px;top:9px;width:205px;height:210px;object-fit:contain;filter:drop-shadow(0 8px 5px #15001d88);transform:rotate(6deg)}.park-hero-machine{position:absolute;width:238px;height:258px;left:9px;top:17px;transform:rotate(-4deg);filter:drop-shadow(0 12px 8px #15001dbb);z-index:1}.park-hero-machine>img{width:100%;height:100%;object-fit:contain}.park-hero-symbols{position:absolute;left:16%;top:28%;width:68%;height:48%;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.park-hero-symbols img{width:100%;height:100%;min-height:0;object-fit:contain}.park-hero-caption{position:relative;z-index:2;background:linear-gradient(#217943,#12452e);border-top:1px solid #e5b645;text-align:center;padding:14px 16px 17px}.park-hero-caption>span{font-size:14px;color:#d7ebbc}.park-hero-caption strong{display:block;font:23px/1.3 Rammetto,sans-serif;color:#fff1c9;margin-top:5px;text-shadow:0 2px #0b3322}.park-hero-caption b{margin-left:12px;color:#ffe07b}.park-hero:active{transform:translateY(3px);box-shadow:0 2px 0 #945119}.park-section{margin-top:38px;scroll-margin-top:72px}.park-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.park-eyebrow{font:800 10px/1.4 Baloo,sans-serif;letter-spacing:1.6px;color:#e0b67b;margin:0 0 7px}.park-section h2{font:27px/1.3 Rammetto,sans-serif;margin:0;color:#134d79;text-shadow:0 2px 0 #fff3bb}.park-ticket-wallet{display:flex;align-items:center;gap:7px;background:linear-gradient(#fff9df,#ffe7a0);border:2px solid #e5a72b;border-radius:14px;padding:7px 13px 7px 6px;flex-shrink:0;min-width:85px;box-shadow:0 3px 0 #a35d1e}.park-ticket{display:inline-block;width:46px;height:35px;flex-shrink:0;background:url('/ui/park/ticket.svg') center/145% no-repeat;vertical-align:middle}.park-ticket>span{visibility:hidden}.park-ticket-wallet strong{font-size:24px;line-height:1;color:#854518;font-variant-numeric:tabular-nums}.park-section-description{margin:10px 0 22px;font-size:17px;color:#184b64;line-height:1.4;font-weight:700;text-shadow:0 1px #fff9}.park-grid{display:grid;grid-template-columns:1fr 1fr;gap:23px 14px}.park-card{display:block;background:#fff9e4;border-radius:21px;overflow:hidden;border:2px solid #efb93f;box-shadow:0 4px 0 #9f6a25,0 9px 14px #376d7829}.park-card-art{aspect-ratio:1/.91!important;border-radius:0!important;position:relative;overflow:hidden;background-position:center!important}.park-card-art .kr-cover-object{pointer-events:none}.park-card-copy{position:relative;padding:11px 8px 13px;text-align:center;border-top:1px solid #e9bf65;background:linear-gradient(#fffbed,#ffedbf)}.park-card h3{font:800 19px/1.2 Baloo,sans-serif;color:#174f7c;margin:0;white-space:nowrap;letter-spacing:-.5px}.park-card p{font-size:14px;color:#47687a;margin:5px 0 11px;line-height:1.2}.park-card-price{display:block;font-size:13px;color:#80551c;font-weight:800;white-space:nowrap}.park-card-price i{font-style:normal;color:#68705b;font-weight:400;padding:0 3px}.park-fingo-cover{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.park-quiet-note{margin:23px 10px 0;text-align:center;font-size:14px;line-height:1.5;color:#215335;font-weight:700;text-shadow:0 1px #fffb}.park-recharge{width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(#fff9e5,#ffebad);border:2px solid #dca735;border-radius:18px;color:#174f79;text-align:left;margin-top:30px;padding:14px 13px;font-family:Baloo,sans-serif;box-shadow:0 3px 0 #aa712b}.park-recharge>img{width:35px;height:35px}.park-recharge>span{flex:1}.park-recharge strong{font-size:17px;display:block;line-height:1.3}.park-recharge small{display:block;font-size:13px;color:#486b80;margin-top:3px}.park-recharge>b{font-size:29px;font-weight:800;color:#9d681b}.park-home footer{margin:23px 0 0;text-align:center;font-size:12px;color:#235d4d;font-weight:700;text-shadow:0 1px #fffc}.park-preview-label{position:fixed;z-index:2147483646;bottom:0;left:0;right:0;background:#14091fe8;text-align:center;color:#d1b3ce;font:9px/18px system-ui;letter-spacing:1px;pointer-events:none}.park-toast{position:fixed;bottom:35px;left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;z-index:2147483647;padding:12px 18px;border-radius:15px;background:#fff0c6;color:#5b2b24;font:800 17px/1.4 Baloo,sans-serif;box-shadow:0 5px 25px #0008;text-align:center}.park-toast[hidden]{display:none}.park-modal{position:fixed;inset:0;z-index:2147483645;background:#100319da;display:flex;align-items:safe center;justify-content:center;padding:24px 16px;overflow:auto;font-family:Baloo,sans-serif;color:#fff3c4;overscroll-behavior:contain;backdrop-filter:blur(5px)}.park-panel{position:relative;width:100%;max-width:390px;padding:26px 22px 23px;text-align:center;border:3px solid #dfb552;border-radius:28px;background:radial-gradient(ellipse at top,#702970,#351342 70%);box-shadow:0 0 0 5px #683b27,0 24px 70px #000a}.park-panel h2{font:25px/1.35 Rammetto,sans-serif;color:#ffe29c;margin:6px 0 10px;text-shadow:0 3px #4c1a33}.park-panel p{margin:8px 0 20px;font-size:18px;line-height:1.4;color:#e9cfdb}.park-panel p strong{display:block;color:#ffde86;font-size:24px}.park-panel .park-eyebrow{font-size:11px;color:#f4ce83;margin:0 0 8px}.park-action{width:100%;min-height:58px;border:2px solid #edc764;border-radius:16px;background:linear-gradient(#41975c,#17603d);color:#fff5c6;box-shadow:0 4px #0c3b27,inset 0 1px #d2f6aa70;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 9px;font:800 21px/1.2 Baloo,sans-serif;text-shadow:0 2px #214728;margin-top:13px}.park-action:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px #0c3b27}.park-action small{display:block;font-size:14px;color:#d3e8bc;margin-top:4px}.park-action>img{width:35px;height:35px;object-fit:contain}.park-action-blue{background:linear-gradient(#4a8ed3,#225eaa);box-shadow:0 4px #123b74,inset 0 1px #b4d8ff77;text-shadow:0 2px #254572;font-size:18px}.park-footnote{font-size:14px!important;margin:20px 0 0!important;color:#c5a6be!important}.park-close{position:absolute;right:12px;top:9px;width:44px;height:44px;font:36px/44px Baloo,sans-serif;color:#f3d5a1;z-index:2}.park-entry-art{width:160px;height:140px;margin:-3px auto 15px;position:relative;isolation:isolate}.park-entry-art:before{content:'';position:absolute;inset:20px -10px -7px;background:radial-gradient(ellipse,#efc55c44,transparent 68%);z-index:-1}.park-entry-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 5px #11021e77)}
+:root{--park-gold:#ffd257;--park-cream:#fff3c4;--park-purple:#36114c}*{box-sizing:border-box}body{margin:0}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #fff3c4;outline-offset:5px}a{color:inherit;text-decoration:none}.park-banner{position:fixed;z-index:50;top:0;left:0;width:100%;height:52px;display:grid;place-items:center;background:#090909;color:#777;font:10px/1 system-ui;letter-spacing:2px;border-bottom:1px solid #ac772c}.park-toast{position:fixed;bottom:35px;left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;z-index:2147483647;padding:12px 18px;border-radius:15px;background:#fff0c6;color:#5b2b24;font:800 17px/1.4 Baloo,sans-serif;box-shadow:0 5px 25px #0008;text-align:center}.park-toast[hidden]{display:none}.park-modal{position:fixed;inset:0;z-index:2147483645;background:#100319da;display:flex;align-items:safe center;justify-content:center;padding:24px 16px;overflow:auto;font-family:Baloo,sans-serif;color:#fff3c4;overscroll-behavior:contain;backdrop-filter:blur(5px)}.park-panel{position:relative;width:100%;max-width:390px;padding:26px 22px 23px;text-align:center;border:3px solid #dfb552;border-radius:28px;background:radial-gradient(ellipse at top,#702970,#351342 70%);box-shadow:0 0 0 5px #683b27,0 24px 70px #000a}.park-panel h2{font:25px/1.35 Rammetto,sans-serif;color:#ffe29c;margin:6px 0 10px;text-shadow:0 3px #4c1a33}.park-panel p{margin:8px 0 20px;font-size:18px;line-height:1.4;color:#e9cfdb}.park-panel p strong{display:block;color:#ffde86;font-size:24px}.park-action{width:100%;min-height:58px;border:2px solid #edc764;border-radius:16px;background:linear-gradient(#41975c,#17603d);color:#fff5c6;box-shadow:0 4px #0c3b27,inset 0 1px #d2f6aa70;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 9px;font:800 21px/1.2 Baloo,sans-serif;text-shadow:0 2px #214728;margin-top:13px}.park-action:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px #0c3b27}.park-action small{display:block;font-size:14px;color:#d3e8bc;margin-top:4px}.park-action>img{width:35px;height:35px;object-fit:contain}.park-action-blue{background:linear-gradient(#4a8ed3,#225eaa);box-shadow:0 4px #123b74,inset 0 1px #b4d8ff77;text-shadow:0 2px #254572;font-size:18px}
 /* One pair of glass reservoirs, synchronized with the source machine's light mask. */
 .park-circus-rails{position:absolute;inset:0;pointer-events:none;z-index:12;--park-fill:0%;--park-track-height:334px;--park-light-y:0%;--park-light-transition:none;--park-basket-top:84px}
 .park-meter{position:absolute;top:248px;width:24px;height:346px;isolation:isolate;background:none;border:0;border-radius:8px;box-shadow:none}
@@ -11,42 +11,29 @@
 .park-meter-dimmer{position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:path('M5 256 Q5 248 13 248 H21 Q29 248 29 256 V586 Q29 594 21 594 H13 Q5 594 5 586 Z M424 256 Q424 248 432 248 H440 Q448 248 448 256 V586 Q448 594 440 594 H432 Q424 594 424 586 Z M0 231 A17 17 0 1 0 34 231 A17 17 0 1 0 0 231 Z M419 231 A17 17 0 1 0 453 231 A17 17 0 1 0 419 231 Z');background:rgba(10,5,23,.3);-webkit-mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-position:0 var(--park-light-y);mask-position:0 var(--park-light-y);transition:var(--park-light-transition)}
 .park-pocket{position:absolute;left:8px;top:calc(var(--park-basket-top) + 22px);width:132px;height:78px;pointer-events:auto;display:block;border:0;border-radius:0;background:none;box-shadow:none;padding:0;color:#682556;transform:rotate(-6deg) scale(.88);transform-origin:left top;font-family:'Baloo 2',Baloo,sans-serif}
 .park-ticket-wallet-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.park-ticket-wallet-label{position:absolute;left:39px;right:15px;top:17px;text-align:center;color:#81451e;font-size:10px;line-height:13px;font-weight:800;letter-spacing:.8px;pointer-events:none}
+
 .park-pocket [data-tickets]{position:absolute;left:39px;right:15px;top:28px;height:29px;display:flex;align-items:center;justify-content:center;font-size:var(--park-ticket-font,27px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#682556;text-shadow:0 1px #fff7bd;pointer-events:none}
 .park-meter-goal{position:absolute;left:50%;top:-34px;transform:translateX(-50%);width:40px;height:36px;border-radius:50%;background:none;box-shadow:none;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center}
 .park-goal-bolt{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #1b0529bb)}
-.park-goal-disk{position:absolute;inset:3px;border-radius:50%}
-.park-goal-rim{position:absolute;inset:0;border-radius:50%;background:url('/assets/wheel/gold-atlas.webp') -3.214px -1.544px/56.095px 37.641px no-repeat}
+
 .park-meter-goal>b{position:absolute;left:11px;top:11px;width:12px;height:12px;border:1px solid #f7d575;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#238837;color:#fff1bd;font:800 12px/1 'Baloo 2',Baloo,sans-serif;box-shadow:0 1px 2px #0005}
-.park-goal-pointer{position:absolute;left:15.4px;top:-1px;width:3.2px;height:5px;background:url('/assets/wheel/gold-atlas.webp') -12.889px -3.118px/17.067px 11.61px no-repeat}
+
 @media(prefers-reduced-motion:reduce){.park-meter-fill{transition:none}.park-meter-fill:after{animation:none}}
-[data-park-ticket="true"]{background-image:url('/ui/park/ticket.svg')!important;background-size:100% 100%!important;background-position:50% 50%!important}
+
 @media(prefers-reduced-motion:reduce){.park-meter-fill{transition:none}.park-meter-fill:after{animation:none}}
-.park-attraction-tag{position:fixed;bottom:19px;left:50%;transform:translateX(-50%);z-index:20;white-space:nowrap;border-radius:12px 12px 0 0;background:#260c38ed;color:#e6cda7;font:800 11px/25px Baloo,sans-serif;letter-spacing:.7px;padding:0 14px}
-body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-attraction-tag) [aria-label="Aumentar aposta"]{visibility:hidden;pointer-events:none}body:has(.park-attraction-tag) .kr-round-bet{display:none}
-.park-wheel-wrap{position:relative;width:min(290px,100%);aspect-ratio:1;margin:24px auto 20px;isolation:isolate}
+
 .park-wheel-machine{position:absolute;left:50%;top:50%;width:340px;height:340px;transform:translate(-50%,-50%) scale(.8);transform-origin:50% 50%;isolation:isolate}
 .park-wheel{position:absolute;left:10px;top:10px;width:320px;height:320px;border-radius:50%;overflow:hidden;z-index:1;border:0}
 .park-wheel>span{position:absolute;left:160px;top:160px;width:0;height:0;transform:rotate(var(--a))}
 .park-wheel>span:before{content:'';position:absolute;left:-1px;top:-160px;width:2px;height:103px;transform:rotate(var(--half));transform-origin:50% 160px;background:linear-gradient(#fff3c4,#dfa420)}
 .park-wheel>span>b{position:absolute;left:-25px;top:-145px;width:50px;color:var(--pocket-ink);font:21px/1 Rammetto,sans-serif;text-shadow:0 1px #0003}
 .park-wheel-rim{position:absolute;z-index:0;pointer-events:none;inset:-23px;border-radius:50%;background:url('/assets/wheel/gold-atlas.webp') -36.485px -17.526px/636.842px 427.312px no-repeat;box-shadow:0 16px 30px #0007,0 0 25px #ffc94344}
-.park-wheel-hub{position:absolute;z-index:4;left:118.5px;top:118.5px;width:103px;height:103px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:radial-gradient(#67bb42,#218031);box-shadow:0 6px 14px #0007;color:#fff3c4;pointer-events:none}
-.park-wheel-hub span{font:12px/1 Rammetto,sans-serif;letter-spacing:.2px;text-shadow:0 2px #147a36}.park-wheel-hub strong{font:28px/1 Rammetto,sans-serif;text-shadow:0 2px #147a36}
-.park-wheel-hub-ring{position:absolute;z-index:5;left:115px;top:115px;width:110px;height:110px;background:url('/assets/wheel/hub-ring.webp') -5.616px -5.764px/121.426px 122.504px no-repeat;pointer-events:none}
+
 .park-wheel-pointer{position:absolute;z-index:6;left:154px;top:-30px;width:32px;height:50px;background:url('/assets/wheel/gold-atlas.webp') -128.889px -31.179px/170.667px 116.1px no-repeat;filter:drop-shadow(0 3px 3px #0009);pointer-events:none}
-.park-wheel-bulb{position:absolute;z-index:3;left:163px;top:163px;width:14px;height:14px;border-radius:50%;transform:rotate(var(--bulb-angle)) translateY(-175px);background:radial-gradient(circle at 35% 30%,#fffbe8,#ffe269 44%,#c17a14 85%);box-shadow:inset 0 -1px 1px #d49619,0 0 4px #fff3b0,0 0 8px #ffbd39;opacity:.9;pointer-events:none}
-.park-wheel-machine.is-spinning .park-wheel-bulb{animation:parkWheelChase .65s var(--bulb-delay) ease-in-out infinite}
-@keyframes parkWheelChase{0%,100%{opacity:.4;filter:brightness(.8)}45%,60%{opacity:1;filter:brightness(1.6);box-shadow:0 0 5px 3px #fffceb,0 0 15px 6px #ffd257}}
-.park-wheel-result{min-height:64px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d8bacf;gap:3px}.park-wheel-result strong{font-size:31px;line-height:1.3;color:#ffe497}.park-wheel-result small{font-size:15px}.park-wheel-result small:last-child{font-size:11px;letter-spacing:1px}
-@media(max-width:360px){.park-wheel-machine{transform:translate(-50%,-50%) scale(.64)}.park-wheel-wrap{margin:5px auto 15px}}
-@media(prefers-reduced-motion:reduce){.park-wheel-machine .park-wheel-bulb{animation:none!important}}
-@media(max-width:360px){.park-home-content{padding-inline:15px}.park-card h3{font-size:16px}.park-card-price{font-size:12px}.park-hero-scene{height:235px}.park-hero-machine{width:213px;height:235px;left:-1px;top:7px}.park-hero-king{width:174px;height:190px;right:-25px}.park-section h2{font-size:24px}.park-eyebrow{font-size:9px}.park-panel{padding-inline:16px}.park-panel h2{font-size:22px}.park-action{font-size:19px}.park-action-blue{font-size:16px}}
-@media(prefers-reduced-motion:reduce){.park-meter-fill{transition:none}.park-home *{scroll-behavior:auto!important}}
-.park-hero-king{right:-9px;width:190px}
 
-
-
+@media(max-width:360px){.park-wheel-machine{transform:translate(-50%,-50%) scale(.64)}}
+@media(max-width:360px){.park-panel{padding-inline:16px}.park-panel h2{font-size:22px}.park-action{font-size:19px}.park-action-blue{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.park-meter-fill{transition:none}}
 
 .park-liquid-stream{position:absolute;z-index:2;left:calc(50% - 1.5px);top:0;width:3px;border-radius:50% 50% 3px 3px;background:linear-gradient(90deg,#fff9,var(--park-pour-color),#fff4);transform-origin:50% 0;opacity:0;pointer-events:none}
 .park-liquid-drop{position:absolute;z-index:3;left:2px;width:3px;height:4px;border-radius:50%;background:var(--park-pour-color);box-shadow:inset 0 1px #fffc;opacity:0;pointer-events:none}.park-liquid-drop:nth-last-child(2){left:5px}.park-liquid-drop:last-child{left:7px}
@@ -62,40 +49,19 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 .park-liquid-stream:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 15%,#ffffff12 40%,transparent 65%)}
 .park-liquid-bubble{position:absolute;left:2px;bottom:7px;width:2px;height:3px;border:1px solid #fff9;border-radius:50%;opacity:0}.park-liquid-bubble:last-child{left:6px;bottom:13px}
 .is-pouring .park-liquid-bubble{animation:parkBubble .6s .1s ease-out 1}.is-pouring .park-liquid-bubble:last-child{animation-delay:.32s}
-@keyframes parkStream{to{background-position:0 56px}}
 @keyframes parkMeniscus{from{transform:skewY(-9deg) scaleY(.85)}to{transform:skewY(9deg) scaleY(1.05)}}
 @keyframes parkBubble{0%{opacity:0;transform:translateY(0)}25%{opacity:.8}100%{opacity:0;transform:translateY(-24px)}}
 .park-confetti{position:absolute;inset:0;pointer-events:none;z-index:15;overflow:visible}.park-confetti>i{position:absolute;left:0;top:0;box-shadow:inset 1px 1px #fff6;will-change:transform,opacity}
 .is-overflowing .park-meter-goal{animation:parkGoalWin .5s ease-in-out 2;filter:brightness(1.45) drop-shadow(0 0 8px #fff4b6) drop-shadow(0 0 18px #ffc943);box-shadow:none}
 .is-overflowing .park-meter{filter:drop-shadow(0 0 6px #ffd064)}
 @keyframes parkGoalWin{50%{transform:translateX(-50%) scale(1.18)}}
-/* The bonus wheel is a foreground object, without a dialog cabinet around it. */
-.park-wheel-modal{inset:52px 0 18px;background:rgba(16,3,25,.78);padding:12px 12px 16px;overflow-x:hidden;backdrop-filter:blur(4px)}
-.park-wheel-panel{width:100%;max-width:453px;padding:4px 0 8px;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;isolation:isolate}
-.park-wheel-heading{position:relative;width:min(350px,100%);height:70px;margin:0;flex-shrink:0}.park-wheel-heading>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.park-wheel-panel .park-wheel-heading h2{position:absolute;inset:19px 13px auto;margin:0;font:25px/1.3 Rammetto,sans-serif;color:#fff0b1;text-shadow:0 2px #661027,0 3px #3c0820;transform:rotate(-1deg)}
-.park-wheel-base{display:flex;align-items:center;justify-content:center;gap:9px;color:#e4cdd0;margin:0 auto;min-height:49px;font:800 10px/1.25 Baloo,sans-serif;letter-spacing:1px;order:2}.park-wheel-base>img{width:42px;height:42px;filter:drop-shadow(0 3px 2px #0008)}.park-wheel-base strong{display:block;font:800 24px/1.2 Baloo,sans-serif;color:#ffe7a4;letter-spacing:0}
-.park-wheel-wrap{width:min(364px,calc(100vw - 26px),calc(100svh - 355px));height:auto;aspect-ratio:1;margin:29px auto 15px;flex-shrink:0;order:1}
-.park-wheel-modal .park-wheel-machine{transform:translate(-50%,-50%) scale(var(--park-wheel-scale,.8))}
-.park-wheel-rays{position:absolute;inset:-80px;border-radius:50%;z-index:-1;background:repeating-conic-gradient(from 0deg,#ffc73b2b 0 10deg,transparent 10deg 30deg);mask-image:radial-gradient(#000 20%,transparent 70%);animation:parkRays 32s linear infinite}
-@keyframes parkRays{to{transform:rotate(360deg)}}
-.park-wheel-hub{background:radial-gradient(circle at 35% 25%,#ffffff26,transparent 65%,#00000020),var(--park-result-color,#22853a);box-shadow:inset 0 2px 4px #efffc377,0 6px 14px #0007}
-.park-wheel-hub span{font:10px/1 Rammetto,sans-serif}.park-wheel-hub strong{font-size:34px}
+
 .park-wheel:after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 25%,#fff2,transparent 45%,#57132a22)}
-.park-wheel-winner{position:absolute;inset:0;border-radius:50%;z-index:0;pointer-events:none;mix-blend-mode:screen}.park-wheel>span{z-index:1}.park-wheel .is-winning>b{color:#522412;text-shadow:0 1px #ffedb1;filter:drop-shadow(0 0 3px #fff7b3)}
-.park-wheel-machine.is-won .park-wheel-bulb{animation:parkWheelChase 1.2s var(--bulb-delay) ease-in-out 2}
-.park-wheel-panel .park-wheel-result{min-height:64px;font-size:16px;gap:0;color:#eed5cd;order:3}.park-wheel-result strong{font:800 34px/1.15 Baloo,sans-serif;color:#ffe594;text-shadow:0 2px #793621}.park-wheel-result small:last-child{color:#d5b6b0;font-size:10px;letter-spacing:1.3px}
-.park-wheel-panel>.park-action{width:min(310px,calc(100% - 32px));margin-top:13px;border-radius:28px;min-height:57px;border-color:#fff0aa;background:linear-gradient(#67b352,#2e8b3b 48%,#156131);box-shadow:0 4px #0e3e24,0 0 0 3px #956121,inset 0 2px #dfff9a7a;color:#fff3ba;font-size:22px;order:4}
-.park-wheel-traveller{position:fixed!important;left:0!important;top:0!important;transform-origin:50% 50%;z-index:2147483646;pointer-events:none;animation:none!important;box-shadow:0 0 18px #ffe194;will-change:transform,opacity}
-.park-wheel-modal.is-entering .park-wheel-rays{visibility:hidden}
-@media(max-width:360px){.park-wheel-heading{height:60px}.park-wheel-panel .park-wheel-heading h2{top:16px;font-size:22px}.park-wheel-wrap{margin:23px auto 12px}.park-wheel-base strong{font-size:22px}.park-wheel-panel .park-wheel-result{font-size:15px;min-height:61px}}
-@media(prefers-reduced-motion:reduce){.park-liquid-surface,.park-liquid-stream:after,.is-pouring .park-liquid-bubble,.is-overflowing .park-meter-goal,.park-wheel-rays{animation:none!important}}
+.park-wheel>span{z-index:1}.park-wheel .is-winning>b{color:#522412;text-shadow:0 1px #ffedb1;filter:drop-shadow(0 0 3px #fff7b3)}
+
+@media(prefers-reduced-motion:reduce){.park-liquid-surface,.park-liquid-stream:after,.is-pouring .park-liquid-bubble,.is-overflowing .park-meter-goal{animation:none!important}}
 .park-meter.is-empty .park-liquid-surface{visibility:hidden}
 .park-meter-fill[style*="height: 0"] .park-liquid-surface{visibility:hidden}
-
-.park-wheel-result[hidden]{display:none}
-.park-wheel-hub strong{font-size:46px}
-.park-wheel-panel>.park-action{margin-top:28px}
-.park-flying-multiplier{position:fixed;left:0;top:0;width:140px;height:90px;display:flex;align-items:center;justify-content:center;color:#ffbd24;font:64px/1 Rammetto,sans-serif;-webkit-text-stroke:3px #713718;paint-order:stroke fill;text-shadow:0 3px #713718,0 5px 10px #71371866;z-index:2147483646;pointer-events:none;transform-origin:center;will-change:transform,opacity}
 
 /* Circus uses the selected open lawn; the park keeps its existing scene. */
 .park-circus-scene{background:#52c9ef!important}
@@ -109,72 +75,21 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 
 @font-face{font-family:'Baloo 2';font-weight:400 800;src:url('/assets/fonts/baloo2-latin.woff2')}
 
-/* Cover objects remain the existing game assets, now in the open-air park. */
-.park-home .kr-game-cover{background-image:url('/assets/scenes/circus-daylight-v1.webp');background-position:center 65%!important}
-.park-home .park-eyebrow{color:#215574;text-shadow:0 1px #fff9}
-.park-home .park-fingo-cover{position:absolute;inset:4% 10%;width:80%;height:92%;object-fit:contain;filter:drop-shadow(0 3px 3px #5b682b44)}
-
-.park-wheel-modal{backdrop-filter:blur(2px)}
-
 .park-wheel>span>b,.park-wheel .is-winning>b{color:#fff3c4;text-shadow:0 2px #492021,-1px 0 #492021,1px 0 #492021}
 .park-wheel-machine{touch-action:none;user-select:none;cursor:grab}
-.park-wheel-machine.is-dragging{cursor:grabbing}
-.park-wheel-machine.is-spinning,.park-wheel-machine.is-won{cursor:default}
 
-/* Bonus is a scene on the native 453 × 802 stage, never a screen-sized dialog. */
-.park-hoist-deck{isolation:isolate}
-.park-hoist-deck>.kr-hud-row{z-index:50!important}
-.park-hoisted-item{pointer-events:none!important}
-.park-hoisted-item[data-wheel-hidden="true"]{visibility:hidden!important}
-.park-circus-stage:has(.park-hoist-deck:is([data-hoist="wheel"],[data-hoist="revealing-prize"],[data-hoist="prize"]))>.park-key-count.park-hoisted-item{translate:0 -920px!important;visibility:hidden}
-.park-hoist-rig{position:absolute;left:25px;top:-720px;width:403px;height:990px;z-index:18;pointer-events:none}
-.park-hoist-rig>i{position:absolute;top:0;bottom:7px;width:5px;border-radius:3px;background:repeating-linear-gradient(145deg,#bd8c48 0 3px,#f6d899 3px 5px,#805323 5px 7px);box-shadow:1px 0 2px #38200966}
-.park-hoist-rig>i:first-child{left:11px}.park-hoist-rig>i:nth-child(2){right:11px}
-.park-hoist-rig>b{position:absolute;bottom:0;left:6px;right:6px;height:13px;border:2px solid #a56c2b;border-radius:7px;background:linear-gradient(#ffdf8d,#c89138);box-shadow:0 3px 3px #38200944}
-.park-hoist-deck[data-hoist="wheel"]>.park-hoist-rig{translate:0 -920px;visibility:hidden}
+.park-wheel-machine.is-spinning{cursor:default}
+
 .park-wheel-scene{position:absolute;left:0;top:155px;width:453px;z-index:30;color:#fff3c4;font-family:Baloo,system-ui,sans-serif;text-align:center}
-.park-wheel-scene .park-wheel-panel{width:100%;max-width:none;padding:0;background:none;border:0;box-shadow:none}
-.park-wheel-scene .park-wheel-heading{width:340px;height:68px}
-.park-wheel-scene .park-wheel-heading h2{font-size:25px;top:18px}
-.park-wheel-scene .park-wheel-wrap{width:374px;margin:45px auto 22px}
+
 .park-wheel-scene .park-wheel-machine{transform:translate(-50%,-50%) scale(var(--park-wheel-scale,.9))}
-.park-wheel-scene .park-wheel-rays{opacity:.65}
-.park-wheel-scene .park-wheel-panel>.park-action{width:310px;margin-top:32px;min-height:60px;font-size:23px}
-.park-hoist-deck[data-hoist="lifting"]>.park-wheel-scene{pointer-events:none}
-.park-hoist-deck[data-hoist="returning"]>.park-wheel-scene{pointer-events:none}
 
 .park-wheel-scene button[hidden]{display:none}
 
 /* Only the final red charge latches the goal lights until the bonus is lifted. */
 .park-circus-rails.has-lit-goals .park-meter-goal{animation:parkGoalWin .5s ease-in-out infinite;filter:brightness(1.22);box-shadow:none}.park-circus-rails.has-lit-goals .park-goal-bolt{filter:brightness(1.18) drop-shadow(0 0 7px #fff1a8) drop-shadow(0 0 16px #ffc943cc)}
-.park-wheel-scene .park-wheel-machine.is-won .park-wheel-bulb{opacity:1;animation-duration:1.8s;animation-iteration-count:1;box-shadow:0 0 5px #fff3b0,0 0 12px #ffbd39}
-.park-wheel-scene .park-wheel-machine.is-won .park-wheel-hub{box-shadow:inset 0 2px 4px #efffc377,0 0 15px #fff1a899,0 6px 14px #0007}
-
-.park-hoist-deck[data-hoist="rigging"]>.park-wheel-scene{opacity:0;pointer-events:none}
 
 @media(prefers-reduced-motion:reduce){.park-circus-rails.has-lit-goals .park-meter-goal{animation:none!important}}
-
-.park-wheel-scene .is-won .park-wheel-hub strong{animation:parkMultiplierBeat 1.1s ease-in-out 1;color:#ffe9a3;text-shadow:0 2px #713718,0 0 6px #fff6a466;-webkit-text-stroke:1px #713718;paint-order:stroke fill}
-@keyframes parkMultiplierBeat{0%,100%{transform:scale(1)}45%{transform:scale(1.16)}}
-@media(prefers-reduced-motion:reduce){.park-wheel-scene .is-won .park-wheel-hub strong{animation:none}}
-
-/* The selected pocket color fills the hub and follows the travelling result. */
-.park-wheel-scene .park-wheel-hub{isolation:isolate}
-.park-wheel-scene .park-wheel-hub:before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ffffff26,transparent 65%,#00000020),var(--park-result-color,#22853a);z-index:-1;pointer-events:none}
-.park-wheel-scene .is-won .park-wheel-hub:before{animation:parkGreenTakeover 1.1s cubic-bezier(.2,.65,.25,1) forwards}
-.park-wheel-scene .is-won .park-wheel-hub-ring{opacity:0;transition:opacity .5s}
-.park-wheel-scene .is-won .park-wheel-hub strong{font-size:60px}
-@keyframes parkGreenTakeover{to{transform:scale(3.1)}}
-.park-flying-bonus-disc{isolation:isolate}
-.park-flying-bonus-disc:before{content:'';position:absolute;left:50%;top:50%;width:var(--park-multiplier-disc-size);height:var(--park-multiplier-disc-size);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 25%,#ffffff26,transparent 65%,#00000020),var(--park-result-color,#22853a);box-shadow:0 4px 15px #194c2944;z-index:-1}
-.park-hoist-deck:is([data-hoist="revealing-prize"],[data-hoist="prize"])>.park-hoisted-item:not(.park-prize-early){translate:0 -920px!important;visibility:hidden}
-.park-hoist-deck:is([data-hoist="revealing-prize"],[data-hoist="prize"])>.park-hoist-rig{translate:0 -920px;visibility:hidden}
-.park-hoist-deck[data-hoist="prize"]>.park-prize-early{translate:0 0!important;visibility:visible}
-@media(prefers-reduced-motion:reduce){.park-wheel-scene .is-won .park-wheel-hub:before{animation:none;transform:scale(3.1)}}
-.park-wheel-scene .park-wheel-machine.is-won .park-wheel-hub{background:transparent;box-shadow:none}
-
-.park-wheel-scene.is-disc-detached .park-wheel-hub{visibility:hidden}
-.park-hoist-deck:is([data-hoist="panning-game"],[data-hoist="game-ready"])>.park-hoist-rig{visibility:hidden;translate:0 -920px}
 
 /* Tony v4: the approved head replaces only his three cells, never the symbol atlas. */
 [data-park-tony="true"],.park-tape-symbol.is-tony{background-image:url('/assets/tony/head.webp')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
@@ -214,26 +129,13 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 
 [data-park-ray="true"],.park-tape-symbol.is-ray{background:url('/assets/ray/head-v1.webp') center/contain no-repeat!important}
 .park-ray-scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2147483000}
-.park-ray-carrier{position:absolute;will-change:translate}
-.park-ray-hideout{position:absolute;overflow:hidden}
-.park-ray-carried-pocket *{animation:none!important;transition:none!important}
-.park-ray-actor{position:absolute;transform-origin:50% 90%;will-change:translate}
-.park-ray-actor img{width:100%;height:100%;object-fit:contain;display:block}
+
 /* Cedars replace admission tickets, at the same established HUD anchor. */
 .park-pocket .park-ticket-wallet-face,.park-basket .park-ticket-wallet-face,.park-tucker-carried-basket .park-ticket-wallet-face{background:#fff4cd;border:2px solid #eab744;border-radius:18px;box-shadow:0 3px 0 #9d652a;overflow:visible}
 .park-pocket .park-ticket-wallet-art,.park-basket .park-ticket-wallet-art,.park-tucker-carried-basket .park-ticket-wallet-art{width:45%;height:110%;object-fit:contain;left:0;top:-6%;filter:drop-shadow(0 2px 1px #543b3355)}
 .park-pocket [data-tickets],.park-basket [data-wheels],.park-tucker-carried-basket [data-wheels]{position:absolute;left:42%;right:5%;top:9px;height:34px;width:auto;display:flex;align-items:center;justify-content:center;font-size:23px!important;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#663114;text-shadow:none;pointer-events:none}
 .park-defense-art{width:80px;height:95px;object-fit:contain}
 .park-defense-scene{position:fixed;inset:0;z-index:8000;display:grid;place-content:center;background:#072c3655;backdrop-filter:blur(3px);pointer-events:none}
-.park-defense-shield{display:flex;align-items:center;flex-direction:column;text-align:center;padding:25px 32px;border:3px solid #ffe184;border-radius:45% 45% 35% 35%;background:radial-gradient(#fff5be,#43a7ba);box-shadow:0 0 65px #fbeca8;color:#493213;animation:cedarWard .5s ease-out both;z-index:1}
-.park-defense-shield img{height:120px;width:100px;object-fit:contain}
-.park-defense-shield strong{font:bold 30px system-ui;margin:12px 0}.park-defense-shield span{font:bold 17px system-ui}
-.park-defense-villain{position:absolute;width:80px;left:calc(50% - 40px);top:22%;animation:cedarRepel 2.5s ease-in both}
-@keyframes cedarWard{from{opacity:0;scale:.7}to{opacity:1;scale:1}}
-@keyframes cedarRepel{0%,35%{translate:0 0;rotate:0deg}100%{translate:-55vw -60px;rotate:-25deg;opacity:0}}
-@media(prefers-reduced-motion:reduce){.park-defense-villain,.park-defense-shield{animation:none}}
-
-[data-park-controller="true"],.park-tape-symbol.is-controller{background-image:url('/assets/machine/controller-symbol-v1.webp')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
 
 .park-clover-burst{position:fixed;z-index:2147483639;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#ffd85500 24%,#ffe08188 45%,#ffc13200 70%);animation:parkCloverBurst 1.2s ease-out both}
 @keyframes parkCloverBurst{0%{opacity:0;transform:scale(.5) rotate(0)}35%{opacity:1;transform:scale(1.15) rotate(20deg)}100%{opacity:0;transform:scale(1.45) rotate(45deg)}}
@@ -249,11 +151,6 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 @keyframes parkCloverContact{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
 
 .park-free-clover-flight{position:fixed;left:0;top:0;width:56px;height:56px;object-fit:contain;opacity:0;pointer-events:none;z-index:8001;filter:drop-shadow(0 0 9px #ffd85d);will-change:transform,opacity}
-
-.park-goodluck-falling-bolt{position:fixed;left:0;top:0;width:80px;height:200px;object-fit:contain;opacity:0;z-index:8500;pointer-events:none;filter:drop-shadow(0 0 7px #d9caff99);will-change:transform,opacity}
-.park-goodluck-contact{position:fixed;width:190px;height:65px;border:3px solid #fff0ac;border-radius:50%;pointer-events:none;z-index:8499;box-shadow:0 0 15px #8be9ff,0 0 25px #ffb5c766;animation:parkGoodLuckContact .45s ease-out both}
-@keyframes parkGoodLuckContact{from{opacity:1;transform:translate(-50%,-50%) scale(.55)}to{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
-@media(prefers-reduced-motion:reduce){.park-goodluck-contact{animation-duration:.25s}}
 
 .park-meter.is-empty .park-meter-fill{box-shadow:none}
 .park-meter.is-empty .park-liquid-cap,.park-meter.is-empty .park-liquid-bubble{visibility:hidden}
@@ -290,22 +187,13 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
 
 /* Viewport scene: never inherit the scaled453px game canvas. */
 .park-wheel-scene{position:fixed;inset:0;left:0;top:0;width:auto;height:auto;z-index:2147483500;display:grid;place-items:center;box-sizing:border-box;padding:max(24px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));overflow:hidden;isolation:isolate}
-.park-wheel-backdrop{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,#1e063226,#1e063273),#2a0a4a url('/assets/bleed/stage-bleed.webp') center bottom/cover no-repeat}
-.park-wheel-scene .park-wheel-panel{position:relative;z-index:1;opacity:0;width:100%;max-width:540px;max-height:100%;padding:0;gap:24px;justify-content:center}
-.park-wheel-scene .park-wheel-heading{width:min(340px,100%);height:68px;flex-shrink:0}
-.park-wheel-scene .park-wheel-wrap{width:min(calc(100vw - 48px),calc(100dvh - 270px),460px);margin:20px auto 0;flex-shrink:0}
-.park-wheel-scene .park-wheel-panel>.park-action{width:min(310px,100%);margin:0;flex-shrink:0}
-.park-wheel-scene[data-phase="entering"] .park-wheel-panel{pointer-events:none}
-.park-wheel-scene[data-phase="returning"] .park-wheel-panel{pointer-events:none}
-.park-wheel-zoom{z-index:3}
-.park-hoist-rig[hidden]{display:none!important}
+
 @media(max-height:500px) and (orientation:landscape){
  .park-wheel-scene{padding:20px 28px}
- .park-wheel-scene .park-wheel-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.65fr);align-items:center;gap:20px;max-width:900px}
- .park-wheel-scene .park-wheel-wrap{grid-column:1;grid-row:1/3;width:min(100%,calc(100dvh - 70px));margin:0 auto}
- .park-wheel-scene .park-wheel-heading{grid-column:2;grid-row:1;align-self:end;height:60px}
- .park-wheel-scene .park-wheel-panel>.park-action{grid-column:2;grid-row:2;align-self:start}
-}
+ 
+ 
+ 
+ }
 
 /* === AAA Polish Pass (11/12/2026 — Antigravity, reversível em bloco) === */
 .kr-menu-shade{background:radial-gradient(110% 70% at 50% 18%,rgba(46,10,74,.84),rgba(10,2,22,.88))!important}
@@ -356,7 +244,7 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
   border:3px solid #f0b41f;
   box-shadow:0 0 0 2px #8a4a05,0 20px 48px rgba(16,4,28,.72),inset 0 2px 0 rgba(255,255,255,.88);
 }
-.park-tony-result .park-portrait,.park-tony-result .park-tony-portrait{filter:drop-shadow(0 8px 14px rgba(42,10,8,.35))}
+.park-tony-result .park-tony-portrait{filter:drop-shadow(0 8px 14px rgba(42,10,8,.35))}
 .park-tony-result .park-action{
   border-radius:999px;
   box-shadow:0 5px 0 #14488a,0 10px 18px rgba(10,20,48,.38),inset 0 2px 0 rgba(255,255,255,.45);
@@ -370,14 +258,9 @@ body:has(.park-attraction-tag) [aria-label="Diminuir aposta"],body:has(.park-att
   box-shadow:inset 0 2px 0 rgba(255,255,255,.9),0 5px 0 #8a4f12,0 12px 24px rgba(12,4,22,.48)!important;
   text-shadow:0 1px 0 rgba(255,255,255,.65);
 }
-.park-wheel-scene .park-wheel-rays{opacity:.82;background:repeating-conic-gradient(from 0deg,rgba(255,214,82,.26) 0 10deg,transparent 10deg 26deg)}
+
 .park-wheel:after{background:radial-gradient(circle at 36% 22%,rgba(255,255,255,.28),transparent 42%,rgba(44,8,38,.22) 100%)}
-.park-wheel-bulb{box-shadow:inset 0 -1px 1px #d49619,0 0 6px #fff8c8,0 0 13px #ffbe3b}
-.park-wheel-panel>.park-action{
-  border:2.5px solid #fff4ba;
-  background:linear-gradient(180deg,#78d45a 0%,#2fa342 48%,#156b32 100%);
-  box-shadow:inset 0 2px 0 rgba(235,255,190,.75),0 5px 0 #0e4224,0 0 0 3px #9c6218,0 14px 28px rgba(10,2,22,.56);
-}
+
 .park-toast{
   border:2px solid #f0b41f;
   background:linear-gradient(180deg,#fffcf0,#ffecc2);

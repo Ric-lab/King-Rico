@@ -1,24 +1,26 @@
 import {createPreview,compact} from './model.mjs';
-import engine from '../../cloud/engine.cjs';
-const cascades=new URLSearchParams(location.search).get('cascata')==='1';
-const KEY=cascades?'kingRico.cascata.v1':'kingRico.parque.mobile-preview.v1',networkFetch=globalThis.fetch.bind(globalThis);
+const KEY='kingRico.cascata.v1',networkFetch=globalThis.fetch.bind(globalThis);
 let tail=Promise.resolve();
-// Prévia padrão: demo normal (aleatório). Para forçar eventos, o dono usa o seletor no jogo (⚙ → 🎯).
-const DEFAULT_DEMO=null;
-const demoMode=(q=>q==='off'?null:q||DEFAULT_DEMO)(new URLSearchParams(location.search).get('demo'));
-let demoSpin=['bigwin','spacewin','tony','tucker','ray','wheel','wheel-one','cedar','ticket','chest','goodluck','villain-one','villain-pair','full-clover','dice-tony','dice-tucker','dice-ray'].includes(demoMode);
-// Seletor da prévia (menu → 🎯): o modo escolhido vale para TODOS os giros até trocar; recarregar zera (aleatório).
-let forced=null;
-const SYM={ticket:10,circus:2,cape:10,coin:2,diamond:0,crown:6,chest:8,cedar:5};
+// Giros montados. O seletor do menu (🎯) vale até trocar ou recarregar; ?demo=nome vale para o primeiro giro.
+// Símbolos: 0 diamante · 2 moeda · 5 escudo · 6 coroa · 8 baú · 10 capa · 11 bala · 12 Tony · 13 Tucker · 14 Ray.
 const trio=s=>{const f=[0,2,6,8,10].filter(x=>x!==s);return [s,s,s,f[0],f[1],f[2],f[3],f[0],f[1]];};
-const gridFor=m=>m==='full-clover'?trio(5):m in SYM?trio(SYM[m]):(m==='wheel'||m==='wheel-one')?[11,0,2,6,8,10,2,6,0]:m==='goodluck'||m==='lose'||m==='villain-one'||m==='villain-pair'?[0,2,6,8,10,0,2,6,8]:m==='spacewin'?Array(9).fill(8):m==='bigwin'?[8,8,8,8,8,8,0,2,6]:[8,8,8,8,8,8,0,2,6];
+const SCENES={
+ cape:{grid:trio(10)},coin:{grid:trio(2)},diamond:{grid:trio(0)},crown:{grid:trio(6)},chest:{grid:trio(8)},
+ tony:{villain:'tony'},tucker:{villain:'tucker'},ray:{villain:'ray'},
+ cedar:{grid:trio(5)},'full-clover':{grid:trio(5),shields:5},
+ 'wheel-one':{grid:trio(11)},wheel:{grid:trio(11),shots:4},
+ goodluck:{grid:trio(10),luck:true},
+ bigwin:{grid:[8,8,8,8,8,8,0,2,6],spinX:5},spacewin:{grid:Array(9).fill(8)},
+ lose:{grid:[0,2,6,8,10,0,2,6,8]}
+};
+let firstScene=SCENES[new URLSearchParams(location.search).get('demo')]||null,forced=null;
 const PICKS=[
  ['cape','Capa',"/assets/symbols-v7.webp|1200% 100%|0.000% 50%"],['coin','Moeda',"/assets/symbols-v7.webp|1200% 100%|54.545% 50%"],
  ['diamond','Diamante',"/assets/symbols-v7.webp|1200% 100%|72.727% 50%"],['crown','Coroa',"/assets/symbols-v7.webp|1200% 100%|63.636% 50%"],
  ['chest','Tesouro','/assets/symbols/treasure-chest-v2.webp|contain|50% 50%'],['tony','Tony Tiger','/assets/tony/head.webp|contain|50% 50%'],
  ['tucker','Tucker Toucan','/assets/tucker/head.webp|contain|50% 50%'],['ray','Ray Raccoon','/assets/ray/head-v1.webp|contain|50% 50%'],
  ['cedar','Escudo','/assets/symbols/shield-defense-blue-cross-v1.webp|contain|50% 50%'],['full-clover','Escudos cheios','/assets/symbols/shield-defense-blue-cross-v1.webp|contain|50% 50%'],
- ['wheel-one','Trinca de roletas','/assets/wheel/wheel-symbol-v1.webp|contain|50% 50%'],['wheel','Completar 5 roletas',"/assets/symbols-v7.webp|1200% 100%|100.000% 50%"],
+ ['wheel-one','Trinca de balas','/assets/symbols/royal-shot.webp|contain|50% 50%'],['wheel','Completar 5 balas','/assets/symbols/royal-shot.webp|contain|50% 50%'],
  ['goodluck','Good Luck (barra cheia)','/assets/machine/meter-bolt-rainbow-v1.webp|contain|50% 50%'],['bigwin','Big win',''],
  ['spacewin','Super win',''],['lose','Sem trinca','']];
 function badge(){let b=document.getElementById('kr-preview-pick');if(!forced){b?.remove();return;}if(!b){b=document.createElement('button');b.id='kr-preview-pick';b.type='button';b.onclick=openPicker;b.style.cssText='position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99998;padding:8px 16px;border:0;border-radius:999px;font:800 15px/1 Baloo\\ 2,system-ui,sans-serif;color:#4a1a00;background:linear-gradient(180deg,#fff1a8,#f0a018);box-shadow:0 3px 0 #8a4a05,0 6px 14px #0006';document.body.append(b);}b.textContent='🎯 '+(PICKS.find(p=>p[0]===forced)?.[1]||forced)+' · trocar';}
@@ -27,7 +29,7 @@ function openPicker(){document.getElementById('kr-preview-picker')?.remove();con
  const card=document.createElement('div');card.style.cssText='width:min(92vw,420px);padding:16px;max-height:calc(100dvh - 24px);overflow-y:auto;border-radius:22px;background:linear-gradient(180deg,#5a1a86,#2a0846);box-shadow:0 0 0 3px #f0b41f,0 16px 40px #000a;display:flex;flex-direction:column;gap:12px';
  card.innerHTML='<div style="text-align:center;font-weight:800;font-size:18px;letter-spacing:1px;color:#ffd257">PRÓXIMOS GIROS (PRÉVIA)</div>';
  const scene=document.querySelector('.park-circus-scene');
- if(cascades&&scene){
+ if(scene){
   const choices=document.createElement('div');
   choices.style.cssText='display:flex;gap:6px;margin:10px 0';
   for(const [key,label] of [['','Fase '+(scene.dataset.phase||1)],['circus','Circo Real'],['egypt','Egito']]){
@@ -70,9 +72,6 @@ function openPicker(){document.getElementById('kr-preview-picker')?.remove();con
  mk('random','Aleatório','');PICKS.forEach(p=>mk(...p));card.append(g);
  const ok=document.createElement('button');ok.type='button';ok.textContent='FECHAR';ok.style.cssText='align-self:center;padding:10px 40px;border:0;border-radius:999px;font-weight:800;font-size:18px;font-family:inherit;color:#4a1a00;background:linear-gradient(180deg,#ffe27a,#f0a018);box-shadow:0 4px 0 #8a4a05;cursor:pointer';ok.onclick=()=>o.remove();card.append(ok);
  o.onclick=e=>{if(e.target===o)o.remove();};o.append(card);document.body.append(o);}
-if(cascades)for(const item of PICKS){
- if(item[0].startsWith('wheel')){item[1]=item[0]==='wheel'?'Completar 5 balas':'Trinca de balas';item[2]='/assets/symbols/royal-shot.webp|contain|50% 50%';}
-}
 globalThis.KingRicoPreviewPicker=openPicker;
 // Prévia: ?saldo=999999999.99 ou ?saldo=999.999.999,99 define o saldo local uma vez por carregamento.
 function parseBalance(raw){
@@ -80,44 +79,29 @@ function parseBalance(raw){
  const normalized=value.includes(',')?value.replace(/\./g,'').replace(',','.'): /^\d{1,3}(\.\d{3})+$/.test(value)?value.replace(/\./g,''):value;
  const units=Math.round(Number(normalized)*100);return Number.isSafeInteger(units)&&units>=0&&units<=1e12?units:null;
 }
-// The other preview save shares the same quota. Drop its old receipts, never its balance.
+// Um aparelho antigo ainda pode ter o salvo da versão anterior ocupando espaço: solta os recibos dele, nunca o saldo.
 function persist(state){
  const text=JSON.stringify(state);
  try{localStorage.setItem(KEY,text);return;}catch{}
- for(const key of ['kingRico.parque.mobile-preview.v1','kingRico.cascata.v1']){
-  if(key===KEY)continue;
-  try{const other=localStorage.getItem(key);if(other)localStorage.setItem(key,JSON.stringify(compact(JSON.parse(other))));}catch{}
- }
+ try{const old='kingRico.parque.mobile-preview.v1',other=localStorage.getItem(old);if(other)localStorage.setItem(old,JSON.stringify(compact(JSON.parse(other))));}catch{}
  try{localStorage.setItem(KEY,text);}catch{throw Error('O celular está sem espaço para salvar o jogo. Nenhuma moeda foi gasta.');}
 }
 let saldoUnits=parseBalance(new URLSearchParams(location.search).get('saldo')||'');
 async function execute(data){
- if(cascades&&data.action==='spin'&&data.game==='circus'){data.cascade=true;data.director=new URLSearchParams(location.search).get('diretor')!=='0';}
  let saved;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch{}
  if(saldoUnits!=null){saved=saved||{};const rec=(saved.records||[]).find(r=>r[0]==='players/preview');if(rec)rec[1].balanceUnits=saldoUnits;else saved.initialBalanceUnits=saldoUnits;saldoUnits=null;}
- if(demoMode==='tucker'&&data.action==='state')data.previewTuckerSetup=true;
- let mode=forced||demoMode;const demo=(forced||demoSpin)&&data.action==='spin'&&data.game==='circus';
- if(demo&&['dice-tony','dice-tucker','dice-ray'].includes(mode)){data.previewDiceKind=mode.slice(5);mode=data.previewDiceKind;}
- // Cenários forçados do seletor montam a grade pelos sorteios da v8 (5 símbolos por casa).
- // A v9 sorteia um trio por giro; só os giros livres usam a versão pedida.
- if(demo&&data.slotVersion>=9)data.slotVersion=8;
- // Giro forçado é só vitrine: não entra no histórico que regula o Tiger.
- if(demo)data.previewForced=true;
- const symbols=engine.slotSymbols(8);
- const total=symbols.reduce((n,s)=>n+s.w,0),draws=demo?(forced||mode==='villain-one'||mode==='villain-pair'?gridFor(mode):mode==='ticket'?[10,10,10,0,2,6,8,2,5]:(mode==='cedar'||mode==='full-clover')?[5,5,5,0,2,6,8,10,2]:(mode==='wheel'||mode==='wheel-one')?[11,0,2,6,8,10,2,6,0]:mode==='goodluck'?[0,2,6,8,10,0,2,6,8]:mode==='spacewin'?Array(9).fill(8):[8,8,8,8,8,8,0,2,6]).flatMap(symbol=>symbol===5?[.1]:symbol===11?[.001]:[.99,(symbols.slice(0,symbol).reduce((n,s)=>n+s.w,0)+symbols[symbol].w/2)/total]):[];
- if(demo&&mode!=='tony')draws.unshift(.99);
- if(demo&&mode==='tony'){data.previewTony=true;draws.splice(0,draws.length,0,.5);}
- if(demo&&mode==='tucker')data.previewTucker=true;
- if(demo&&mode==='ray')data.previewRay=true;
- if(demo&&['wheel','wheel-one'].includes(mode))draws.push(.5,0);
- if(demo&&mode==='wheel'){data.previewWheel=true;draws.push(.5,.5);}
- if(demo&&mode==='full-clover')data.previewFullClover=true;
- if(demo&&mode==='goodluck'){data.previewGoodLuck=true;draws.push(.99);}
- if(demo&&(mode==='villain-one'||mode==='villain-pair'))draws.push(.5,0,0,mode==='villain-pair'?0:.9,.2,.8);
- if(demo&&!forced&&(mode==='bigwin'||mode==='spacewin'))draws.push(.99);
- const model=createPreview(saved||{},demo?()=>draws.shift()??Math.random():Math.random);
- try{const result=await model.run(data);if(demo&&!forced)demoSpin=false;if(demo&&mode==='full-clover'){forced=null;demoSpin=false;badge();}persist(model.exportState());return new Response(JSON.stringify(result),{status:200,headers:{'Content-Type':'application/json'}});}
- catch(e){return new Response(JSON.stringify({error:e.message}),{status:400,headers:{'Content-Type':'application/json'}});}
+ const spin=data.action==='spin'&&data.game==='circus',mode=forced;
+ // KingRicoForce monta um único giro nos testes: {grid,refill,spinX,villain,shields,shots,luck}.
+ if(spin){const force=globalThis.KingRicoForce||SCENES[mode]||firstScene;if(force)data.force=force;}
+ const model=createPreview(saved||{});
+ try{
+  const result=await model.run(data);
+  if(data.force){globalThis.KingRicoForce=firstScene=null;}
+  // Escudos cheios monta uma vez: o próximo giro é o grátis que ele acabou de abrir.
+  if(spin&&mode==='full-clover'){forced=null;badge();}
+  persist(model.exportState());
+  return new Response(JSON.stringify(result),{status:200,headers:{'Content-Type':'application/json'}});
+ }catch(e){return new Response(JSON.stringify({error:e.message}),{status:400,headers:{'Content-Type':'application/json'}});}
 }
 globalThis.fetch=(url,options={})=>{
  const target=new URL(typeof url==='string'?url:url.url,location.href);

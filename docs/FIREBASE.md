@@ -54,7 +54,7 @@ O primeiro uso baixa o JAR oficial do Firestore de `storage.googleapis.com`; ess
 
 ## Dados e recuperação
 
-- `players/{uid}`: saldo em centésimos inteiros de moeda, cesta Happeach, ajustes/apostas, bônus, consentimento, revisão e datas de servidor.
+- `players/{uid}`: saldo em centésimos inteiros de moeda, joias guardadas (`peaches`), ajustes/apostas, bônus, consentimento, revisão e datas de servidor.
 - Rodadas de jogos aposentados (`neckRound`, `fingoRound` e outras): os jogos saíram do ar, mas os dados das contas reais e as regras que os protegem continuam. Não apagar.
 - `players/{uid}/operations/{requestId}`: parâmetros, versão das regras e resultado do pedido financeiro, incluindo a Rodada Especial inteira. Uma repetição retorna o mesmo registro; parâmetros diferentes com o mesmo ID são recusados. Alteração e exclusão pelo cliente são negadas.
 - GA4: eventos consentidos, sem documentos de eventos no Firestore. Ver [ANALYTICS.md](ANALYTICS.md).

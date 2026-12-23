@@ -19,18 +19,17 @@
   return v*v*(3-2*v);
  }
  function neighbor(symbol,direction){if(symbol<0)return -1;const i=Math.max(0,ORDER.indexOf(symbol));return ORDER[(i+direction+ORDER.length)%ORDER.length];}
- function plan({column,from,target,stop,seed=0,ticket=false,wasTicket=false}){
+ function plan({column,from,target,stop,seed=0}){
   const anchor=-Math.round(stop/PITCH),items=[];
   for(let index=anchor-4;index<=5;index++){
-   let symbol=TRAVEL[((index+column*4+(seed|0))%TRAVEL.length+TRAVEL.length)%TRAVEL.length],isTicket;
-   if(index>=0&&index<3){symbol=from[column+index*3];isTicket=symbol===10;}
-   if(index>=anchor&&index<anchor+3){symbol=target[column+(index-anchor)*3];isTicket=symbol===10;}
+   let symbol=TRAVEL[((index+column*4+(seed|0))%TRAVEL.length+TRAVEL.length)%TRAVEL.length];
+   if(index>=0&&index<3)symbol=from[column+index*3];
+   if(index>=anchor&&index<anchor+3)symbol=target[column+(index-anchor)*3];
    if(index===-1)symbol=neighbor(from[column],-1);
    if(index===3)symbol=neighbor(from[column+6],1);
    if(index===anchor-1)symbol=neighbor(target[column],-1);
    if(index===anchor+3)symbol=neighbor(target[column+6],1);
-   isTicket=symbol===10;
-   items.push(Object.freeze({index,symbol,ticket:isTicket}));
+   items.push(Object.freeze({index,symbol}));
   }
   return Object.freeze(items);
  }
@@ -63,13 +62,12 @@
     items=plan({...options,column,stop});
     for(const item of items){
      const tile=document.createElement('div');tile.className='park-tape-cell';tile.dataset.tapeIndex=item.index;tile.style.top=(item.index*PITCH)+'px';
-     const art=document.createElement('div');art.className='park-tape-symbol';art.dataset.reelSymbol=item.symbol;art.dataset.tapeIndex=item.index;art.dataset.symbol=item.symbol;art.dataset.ticket=item.ticket;
+     const art=document.createElement('div');art.className='park-tape-symbol';art.dataset.reelSymbol=item.symbol;art.dataset.tapeIndex=item.index;art.dataset.symbol=item.symbol;
      art.style.top='2px';
      if(item.symbol<0)art.style.visibility='hidden';
-     else if(item.symbol===15)art.classList.add('is-controller');else if(item.symbol===14)art.classList.add('is-ray');
+     else if(item.symbol===14)art.classList.add('is-ray');
      else if(item.symbol===13)art.classList.add('is-tucker');
      else if(item.symbol===12)art.classList.add('is-tony');
-     else if(item.ticket)art.classList.add('is-ticket');
      else art.style.backgroundPositionX=(item.symbol/11*100)+'%';
      tile.append(art);(item.symbol===FOCUS[0] ? detail : item.symbol===FOCUS[1] ? tiger : film).append(tile);
     }

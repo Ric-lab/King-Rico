@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="./ui/header.css">
+<link rel="stylesheet" href="./ui/home.css">
+<link rel="stylesheet" href="./ui/controls.css">
+<link rel="stylesheet" href="./ui/park/spin-v7.css">
+<link rel="stylesheet" href="./ui/park/reel-symbols.css">
+<!-- reel-art-preload:start -->
+<link rel="preload" as="image" href="./assets/symbols-v7.webp" data-reel-preload>
+<link rel="preload" as="image" href="./assets/symbols/treasure-chest-v2.webp" data-reel-preload>
+<link rel="preload" as="image" href="./assets/symbols/shield-defense-blue-cross-v1.webp" data-reel-preload>
+<link rel="preload" as="image" href="./assets/tony/head.webp" data-reel-preload>
+<link rel="preload" as="image" href="./assets/tucker/head.webp" data-reel-preload>
+<link rel="preload" as="image" href="./assets/ray/head-v1.webp" data-reel-preload>
+<!-- reel-art-preload:end -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./cloud/firebase-config.js"></script>
+<script defer src="./cloud/client.js"></script>
+<script src="./support.js"></script>
+<script defer src="./ui/park/reel-tape.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@font-face { font-family: 'Luckiest Guy'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/luckiestguy-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Rammetto One'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/rammettoone-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('assets/fonts/baloo2-latin.woff2') format('woff2'); }
+html, body { margin: 0; padding: 0; height: 100%; background: #1d0733; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+a { color: #ffd257; }
+a:hover { color: #fff3c4; }
+@keyframes fcFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fcDrop { 0% { transform: translateY(-78%); filter: blur(1.5px); } 50% { transform: translateY(8%); filter: blur(0); } 76% { transform: translateY(-3%); } 100% { transform: translateY(0); } }
+@keyframes fcPop { 0% { transform: scale(.62); opacity: 0; } 55% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes fcBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+@keyframes fcShimmer { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes fcHalo { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes fcWin { 0%, 100% { box-shadow: 0 0 0 3px rgba(255,229,138,.9), 0 0 24px 8px rgba(255,200,60,.6) inset; } 50% { box-shadow: 0 0 0 5px rgba(255,247,200,1), 0 0 38px 15px rgba(255,180,30,.9) inset; } }
+@keyframes fcLock { 0%, 100% { box-shadow: 0 0 0 3px rgba(120,255,170,.85), 0 0 18px 5px rgba(60,220,120,.45) inset; } 50% { box-shadow: 0 0 0 4px rgba(200,255,220,1), 0 0 26px 9px rgba(60,220,120,.7) inset; } }
+@keyframes fcRing { 0%, 100% { box-shadow: 0 0 0 2px rgba(255,246,190,.95), 0 0 16px 4px rgba(255,200,60,.8); } 50% { box-shadow: 0 0 0 3px #fff, 0 0 26px 9px rgba(255,200,60,1); } }
+@keyframes fcAntic { 0%, 100% { box-shadow: 0 0 0 3px rgba(255,90,90,.8), 0 0 26px 10px rgba(255,120,40,.4) inset; } 50% { box-shadow: 0 0 0 5px rgba(255,190,90,1), 0 0 44px 18px rgba(255,120,40,.7) inset; } }
+@keyframes fcShake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3px, 2px); } 40% { transform: translate(3px, -2px); } 60% { transform: translate(-2px, -2px); } 80% { transform: translate(2px, 2px); } }
+@keyframes fcLine { 0% { opacity: 0; transform: scaleX(.2); } 25% { opacity: 1; transform: scaleX(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fcLineIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes fcLineD { 0% { opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fcShine { 0% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(260%) skewX(-18deg); } }
+@keyframes fcPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes fcGlint { 0%, 100% { opacity: .45; transform: scale(.75) rotate(0deg); } 12% { opacity: 1; transform: scale(1.3) rotate(45deg); } 30% { opacity: .45; transform: scale(.75) rotate(90deg); } }
+@keyframes fcInRimFast { 0%, 100% { opacity: .35; } 50% { opacity: .85; } }
+@keyframes fcGlass { 0% { background-position: 100% 0, 0 0; } 100% { background-position: 0% 0, 0 0; } }
+@keyframes fcLed { 0%, 100% { opacity: .12; } 10% { opacity: 1; } 32% { opacity: .12; } }
+@keyframes fcInFlash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes fcGlintOn { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.4); } 100% { opacity: .9; transform: scale(1); } }
+@keyframes fcShineSpin { 0% { transform: translateX(-160%) skewX(-18deg); } 100% { transform: translateX(660%) skewX(-18deg); } }
+@keyframes fcC0 { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-120px,-170px) scale(1); opacity: 0; } }
+@keyframes fcC1 { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(120px,-160px) scale(1); opacity: 0; } }
+@keyframes fcC2 { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-60px,-210px) scale(1.1); opacity: 0; } }
+@keyframes fcC3 { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(70px,-215px) scale(1.1); opacity: 0; } }
+@keyframes fcC4 { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-165px,-70px) scale(.9); opacity: 0; } }
+@keyframes fcC5 { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(170px,-60px) scale(.9); opacity: 0; } }
+@keyframes fcC6 { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-30px,-250px) scale(1); opacity: 0; } }
+@keyframes fcC7 { 0% { transform: translate(0,0) scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(35px,-245px) scale(1); opacity: 0; } }
+</style>
+</helmet>
+<div class="park-circus-scene" style="position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; touch-action: manipulation; background: #1d0733;">
+ <div class="park-circus-ambient" style="position: absolute; inset: -60px; background-image: url('assets/stage-lit.webp'); background-size: cover; background-position: center; filter: blur(34px) saturate(1.25) brightness(.5); transform: scale(1.08); pointer-events: none;"></div>
+ <div style="position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 45%, rgba(29,7,51,0) 0%, rgba(20,4,36,.55) 70%, rgba(12,2,22,.85) 100%); pointer-events: none;"></div>
+ <!-- palco com sangria: mesma escala do quadro, centro alinhado a ele (151 unidades de cada lado, 130 em cima, 200 embaixo) -->
+ <div class="park-circus-backdrop" style="position: absolute; left: {{ bleedL }}; top: {{ bleedT }}; width: {{ bleedW }}; height: {{ bleedH }}; background-image: url('assets/bleed/stage-bleed-v5-lossless.webp'); background-size: 100% 100%; opacity: {{ bleedOn }}; pointer-events: none;"></div>
+ <sc-if value="{{ pageDim }}" hint-placeholder-val="{{ false }}"><div onClick="{{ pageDimClick }}" style="position: absolute; inset: 0; background: {{ pageDimBg }}; cursor: pointer; animation: fcFade .2s ease-out;"></div></sc-if>
+ <div class="park-circus-stage" data-camera="{{ reelCamera }}" data-zoom="{{ reelZoom }}" data-pressed="{{ pressedButton }}" style="--park-view-scale: {{ scale }}; --park-view-width: {{ vw }}; position: relative; flex: 0 0 auto; width: 453px; height: 960px; overflow: visible; font-family: 'Baloo 2', system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; background: {{ stageBg }}; border-radius: {{ radius }}; box-shadow: {{ frameShadow }}; transform-origin: top center; margin-top: {{ stageTop }}; transform: scale({{ scale }}); opacity: {{ stageOpacity }}; transition: opacity .5s ease;">
+ <div style="position: absolute; inset: 0;">
+  <div class="park-part-base" aria-hidden="true"></div>
+  <div class="park-machine-plate" style="position: absolute; inset: 0; background-image: url('assets/stage-lit.webp'); background-size: 453px 802px; background-repeat: no-repeat; -webkit-mask-image: {{ edgeMask }}; mask-image: {{ edgeMask }}; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none;"></div>
+  <!-- palco APAGADO (Meshy: stage-off gerado de stage-lit, mesmo enquadramento). Parado = apagado; o toque acende de baixo para cima -->
+  <div style="position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); -webkit-mask-size: 100% 300%; mask-size: 100% 300%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 {{ frameOff }}; mask-position: 0 {{ frameOff }}; transition: {{ frameOffT }};">
+    <div class="park-part-base park-part-idle" aria-hidden="true"></div>
+    <div class="park-machine-plate" style="position: absolute; inset: 0; background-image: url('assets/stage-off6.webp'); background-size: 453px 802px; background-repeat: no-repeat; -webkit-mask-image: {{ edgeMask }}; mask-image: {{ edgeMask }}; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect;"></div>
+  </div>
+  <div class="park-old-curtains" style="position: absolute; left: 0; top: 0; width: 453px; height: 235px; background-image: url('assets/fx/top-layer3.webp'); background-size: 100% 100%; pointer-events: none; -webkit-mask-image: {{ topMask }}; mask-image: {{ topMask }}; -webkit-mask-size: 453px 802px; mask-size: 453px 802px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect;"></div>
+  <div ref="{{ lightsBleedRef }}" style="position: absolute; left: 0; top: 0; width: 453px; height: 802px; pointer-events: none; overflow: visible; opacity: {{ bleedOn }};"></div>
+  <div class="park-machine-lights" ref="{{ lightsRef }}" style="position: absolute; left: 0; top: 0; width: 453px; height: 802px; pointer-events: none; overflow: visible;"></div>
+  <div class="park-prize-block" data-win-active="{{ winPresenter }}" style="--park-presenter-value-size:{{ winPresenterSize }};">
+    <div class="park-part-prize" aria-hidden="true"></div>
+    <div class="park-prize-value" style="position: absolute; left: 165.333px; top: 180px; width: 125px; height: 32px; display: flex; align-items: center; justify-content: center;">
+    <span style="font-size: 25px; font-weight: 800; color: #c1ff72; text-shadow: 0 0 10px rgba(170,255,110,.55), 0 1px 2px rgba(0,0,0,.55); white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.2px; line-height: 1; animation: {{ winAnim }};">{{ winText }}</span>
+  </div>
+  </div>
+  <div class="park-mascot" style="position: absolute; z-index: 0; left: 60px; top: 0; width: 330px; height: 215px; pointer-events: none; opacity: {{ kingOn }}; transition: opacity .45s ease;">
+    <div style="position: absolute; left: 33px; top: 0px; width: 264px; height: 205px; background-image: url('assets/symbols/sym-candy.webp'); background-size: 100% 100%; opacity: .9;"></div>
+    <div style="position: absolute; left: 80px; top: 24px; width: 170px; height: 210px;">
+      <dc-import name="KingRico" mood="{{ kingMood }}" mood-key="{{ kingKey }}" remaining="{{ movingCells }}" size="{{ 170 }}" demo="{{ false }}" hint-size="170px,210px"></dc-import>
+    </div>
+  </div>
+  <div class="park-legacy-front" style="position: absolute; left: 0; top: 150px; width: 453px; height: 85px; background-image: url('assets/fx/machine-front5.webp'); background-size: 100% 100%; pointer-events: none;"></div>
+  <!-- topo da moldura APAGADO (Meshy, gerado do próprio machine-front3); mesma máscara do palco = apaga/acende junto, sem emenda -->
+  <div style="position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); -webkit-mask-size: 100% 300%; mask-size: 100% 300%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 {{ frameOff }}; mask-position: 0 {{ frameOff }}; transition: {{ frameOffT }};">
+    <div class="park-legacy-front" style="position: absolute; left: 0; top: 150px; width: 453px; height: 85px; background-image: url('assets/fx/machine-front6-off.webp'); background-size: 100% 100%;"></div>
+  </div>
+  <div class="park-machine-lights" ref="{{ lightsTopRef }}" style="position: absolute; left: 0; top: 0; width: 453px; height: 802px; pointer-events: none; overflow: visible;"></div>
+
+  <div class="kr-cabinet-impact" style="position:absolute;inset:0;pointer-events:none;animation: {{ shake }};">
+  <div class="park-cabinet-body">
+  <div class="park-reel-window-back" aria-hidden="true"></div>
+  <div class="park-reels" data-reel-moving="{{ reelMoving }}">
+    <div class="park-reel-shell park-reel-shell-0" aria-hidden="true"></div>
+    <div class="park-reel-shell park-reel-shell-1" aria-hidden="true"></div>
+    <div class="park-reel-shell park-reel-shell-2" aria-hidden="true"></div>
+    <div class="park-reel-separator park-reel-separator-0" aria-hidden="true"></div><div class="park-reel-separator park-reel-separator-1" aria-hidden="true"></div>
+  <div class="park-reel-cell park-part-reel-top" data-park-column="0" data-reel-spinning="{{ c0.spin }}" data-dimmed="{{ c0.dimmed }}" data-held="{{ c0.lock }}" style="position: absolute; left: 34.333px; top: 219.5px; width: 126.5px; height: 127.5px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="0" data-reel-symbol="{{ c0.symbol }}" data-park-ticket="{{ c0.ticket }}" data-park-clover="{{ c0.clover }}" data-park-tony="{{ c0.tony }}" data-park-tucker="{{ c0.tucker }}" data-park-controller="{{ c0.controller }}" data-park-ray="{{ c0.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c0.pos }}; opacity: {{ c0.dim }}; animation: {{ c0.anim }};"></div>
+    <sc-if value="{{ c0.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c0.winFx }};"></div></sc-if>
+    <sc-if value="{{ c0.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c0.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+  <div class="park-reel-cell park-part-reel-top" data-park-column="1" data-reel-spinning="{{ c1.spin }}" data-dimmed="{{ c1.dimmed }}" data-held="{{ c1.lock }}" style="position: absolute; left: 164.333px; top: 219.5px; width: 122.5px; height: 127.5px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="1" data-reel-symbol="{{ c1.symbol }}" data-park-ticket="{{ c1.ticket }}" data-park-clover="{{ c1.clover }}" data-park-tony="{{ c1.tony }}" data-park-tucker="{{ c1.tucker }}" data-park-controller="{{ c1.controller }}" data-park-ray="{{ c1.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c1.pos }}; opacity: {{ c1.dim }}; animation: {{ c1.anim }};"></div>
+    <sc-if value="{{ c1.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c1.winFx }};"></div></sc-if>
+    <sc-if value="{{ c1.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c1.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+  <div class="park-reel-cell park-part-reel-top" data-park-column="2" data-reel-spinning="{{ c2.spin }}" data-dimmed="{{ c2.dimmed }}" data-held="{{ c2.lock }}" style="position: absolute; left: 290.333px; top: 219.5px; width: 130px; height: 127.5px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="2" data-reel-symbol="{{ c2.symbol }}" data-park-ticket="{{ c2.ticket }}" data-park-clover="{{ c2.clover }}" data-park-tony="{{ c2.tony }}" data-park-tucker="{{ c2.tucker }}" data-park-controller="{{ c2.controller }}" data-park-ray="{{ c2.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c2.pos }}; opacity: {{ c2.dim }}; animation: {{ c2.anim }};"></div>
+    <sc-if value="{{ c2.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c2.winFx }};"></div></sc-if>
+    <sc-if value="{{ c2.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c2.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+  <div class="park-reel-cell park-part-reel-middle" data-park-column="0" data-reel-spinning="{{ c3.spin }}" data-dimmed="{{ c3.dimmed }}" data-held="{{ c3.lock }}" style="position: absolute; left: 34.333px; top: 351px; width: 126.5px; height: 126px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="3" data-reel-symbol="{{ c3.symbol }}" data-park-ticket="{{ c3.ticket }}" data-park-clover="{{ c3.clover }}" data-park-tony="{{ c3.tony }}" data-park-tucker="{{ c3.tucker }}" data-park-controller="{{ c3.controller }}" data-park-ray="{{ c3.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c3.pos }}; opacity: {{ c3.dim }}; animation: {{ c3.anim }};"></div>
+    <sc-if value="{{ c3.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c3.winFx }};"></div></sc-if>
+    <sc-if value="{{ c3.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c3.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+  <div class="park-reel-cell park-part-reel-middle" data-park-column="1" data-reel-spinning="{{ c4.spin }}" data-dimmed="{{ c4.dimmed }}" data-held="{{ c4.lock }}" style="position: absolute; left: 164.333px; top: 351px; width: 122.5px; height: 126px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="4" data-reel-symbol="{{ c4.symbol }}" data-park-ticket="{{ c4.ticket }}" data-park-clover="{{ c4.clover }}" data-park-tony="{{ c4.tony }}" data-park-tucker="{{ c4.tucker }}" data-park-controller="{{ c4.controller }}" data-park-ray="{{ c4.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c4.pos }}; opacity: {{ c4.dim }}; animation: {{ c4.anim }};"></div>
+    <sc-if value="{{ c4.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c4.winFx }};"></div></sc-if>
+    <sc-if value="{{ c4.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c4.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+  <div class="park-reel-cell park-part-reel-middle" data-park-column="2" data-reel-spinning="{{ c5.spin }}" data-dimmed="{{ c5.dimmed }}" data-held="{{ c5.lock }}" style="position: absolute; left: 290.333px; top: 351px; width: 130px; height: 126px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="5" data-reel-symbol="{{ c5.symbol }}" data-park-ticket="{{ c5.ticket }}" data-park-clover="{{ c5.clover }}" data-park-tony="{{ c5.tony }}" data-park-tucker="{{ c5.tucker }}" data-park-controller="{{ c5.controller }}" data-park-ray="{{ c5.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c5.pos }}; opacity: {{ c5.dim }}; animation: {{ c5.anim }};"></div>
+    <sc-if value="{{ c5.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c5.winFx }};"></div></sc-if>
+    <sc-if value="{{ c5.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c5.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+  <div class="park-reel-cell park-part-reel-bottom" data-park-column="0" data-reel-spinning="{{ c6.spin }}" data-dimmed="{{ c6.dimmed }}" data-held="{{ c6.lock }}" style="position: absolute; left: 34.333px; top: 481px; width: 126.5px; height: 120px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="6" data-reel-symbol="{{ c6.symbol }}" data-park-ticket="{{ c6.ticket }}" data-park-clover="{{ c6.clover }}" data-park-tony="{{ c6.tony }}" data-park-tucker="{{ c6.tucker }}" data-park-controller="{{ c6.controller }}" data-park-ray="{{ c6.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c6.pos }}; opacity: {{ c6.dim }}; animation: {{ c6.anim }};"></div>
+    <sc-if value="{{ c6.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c6.winFx }};"></div></sc-if>
+    <sc-if value="{{ c6.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c6.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+  <div class="park-reel-cell park-part-reel-bottom" data-park-column="1" data-reel-spinning="{{ c7.spin }}" data-dimmed="{{ c7.dimmed }}" data-held="{{ c7.lock }}" style="position: absolute; left: 164.333px; top: 481px; width: 122.5px; height: 120px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="7" data-reel-symbol="{{ c7.symbol }}" data-park-ticket="{{ c7.ticket }}" data-park-clover="{{ c7.clover }}" data-park-tony="{{ c7.tony }}" data-park-tucker="{{ c7.tucker }}" data-park-controller="{{ c7.controller }}" data-park-ray="{{ c7.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c7.pos }}; opacity: {{ c7.dim }}; animation: {{ c7.anim }};"></div>
+    <sc-if value="{{ c7.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c7.winFx }};"></div></sc-if>
+    <sc-if value="{{ c7.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c7.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+  <div class="park-reel-cell park-part-reel-bottom" data-park-column="2" data-reel-spinning="{{ c8.spin }}" data-dimmed="{{ c8.dimmed }}" data-held="{{ c8.lock }}" style="position: absolute; left: 290.333px; top: 481px; width: 130px; height: 120px; overflow: hidden; border-radius: 6px;">
+    <div data-sym="8" data-reel-symbol="{{ c8.symbol }}" data-park-ticket="{{ c8.ticket }}" data-park-clover="{{ c8.clover }}" data-park-tony="{{ c8.tony }}" data-park-tucker="{{ c8.tucker }}" data-park-controller="{{ c8.controller }}" data-park-ray="{{ c8.ray }}" style="position: absolute; left: 50%; top: 50%; width: 124px; height: 124px; margin: -62px 0 0 -62px; transform-origin: 50% 86%; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: {{ c8.pos }}; opacity: {{ c8.dim }}; animation: {{ c8.anim }};"></div>
+    <sc-if value="{{ c8.win }}" hint-placeholder-val="{{ false }}"><div class="park-win-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: {{ c8.winFx }};"></div></sc-if>
+    <sc-if value="{{ c8.lock }}" hint-placeholder-val="{{ false }}"><div class="park-lock-fx" style="position: absolute; inset: 0; border-radius: 6px; animation: parkReelLock 1s ease-in-out infinite;"></div></sc-if>
+    <sc-if value="{{ c8.empty }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255,220,140,.38), rgba(255,200,100,0) 66%); animation: fcShimmer 1.8s ease-in-out infinite;"></div></sc-if>
+  </div>
+
+
+
+  <sc-if value="{{ l0 }}" hint-placeholder-val="{{ false }}"><div data-payline="0" style="position: absolute; left: 34.333px; top: 280.75px; width: 386px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,214,90,0), #fff3b0, rgba(255,214,90,0)); box-shadow: 0 0 12px 3px rgba(255,200,60,.9); animation: fcLineIn .4s ease-out both; pointer-events: none;"></div></sc-if>
+  <sc-if value="{{ l1 }}" hint-placeholder-val="{{ false }}"><div data-payline="1" style="position: absolute; left: 34.333px; top: 411.5px; width: 386px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,214,90,0), #fff3b0, rgba(255,214,90,0)); box-shadow: 0 0 12px 3px rgba(255,200,60,.9); animation: fcLineIn .4s ease-out both; pointer-events: none;"></div></sc-if>
+  <sc-if value="{{ l2 }}" hint-placeholder-val="{{ false }}"><div data-payline="2" style="position: absolute; left: 34.333px; top: 538.5px; width: 386px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, rgba(255,214,90,0), #fff3b0, rgba(255,214,90,0)); box-shadow: 0 0 12px 3px rgba(255,200,60,.9); animation: fcLineIn .4s ease-out both; pointer-events: none;"></div></sc-if>
+  <sc-if value="{{ l3 }}" hint-placeholder-val="{{ false }}"><div data-payline="3" style="position: absolute; left: -32.667px; top: 407.75px; width: 520px; height: 5px; border-radius: 3px; transform: rotate(44.66deg); background: linear-gradient(90deg, rgba(255,214,90,0), #fff3b0, rgba(255,214,90,0)); box-shadow: 0 0 12px 3px rgba(255,200,60,.9); animation: fcLineIn .4s ease-out both; pointer-events: none;"></div></sc-if>
+  <sc-if value="{{ l4 }}" hint-placeholder-val="{{ false }}"><div data-payline="4" style="position: absolute; left: -32.667px; top: 407.75px; width: 520px; height: 5px; border-radius: 3px; transform: rotate(-44.66deg); background: linear-gradient(90deg, rgba(255,214,90,0), #fff3b0, rgba(255,214,90,0)); box-shadow: 0 0 12px 3px rgba(255,200,60,.9); animation: fcLineIn .4s ease-out both; pointer-events: none;"></div></sc-if>
+
+  <sc-if value="{{ l5 }}" hint-placeholder-val="{{ false }}"><div data-payline="5" style="position: absolute; left: 94.833px; top: 219.5px; width: 5px; height: 382px; border-radius: 3px; background: linear-gradient(0deg, transparent, #fff3b0, transparent); box-shadow: 0 0 12px 3px rgba(255,200,60,.9); animation: fcLineIn .4s ease-out both; pointer-events: none;"></div></sc-if>
+  <sc-if value="{{ l6 }}" hint-placeholder-val="{{ false }}"><div data-payline="6" style="position: absolute; left: 224.833px; top: 219.5px; width: 5px; height: 382px; border-radius: 3px; background: linear-gradient(0deg, transparent, #fff3b0, transparent); box-shadow: 0 0 12px 3px rgba(255,200,60,.9); animation: fcLineIn .4s ease-out both; pointer-events: none;"></div></sc-if>
+  <sc-if value="{{ l7 }}" hint-placeholder-val="{{ false }}"><div data-payline="7" style="position: absolute; left: 354.833px; top: 219.5px; width: 5px; height: 382px; border-radius: 3px; background: linear-gradient(0deg, transparent, #fff3b0, transparent); box-shadow: 0 0 12px 3px rgba(255,200,60,.9); animation: fcLineIn .4s ease-out both; pointer-events: none;"></div></sc-if>
+  </div>
+  <div class="park-reel-effects" aria-hidden="true">
+    <div class="park-reel-fx-column park-reel-shell-0">
+  <div class="park-grid-shade" style="position: absolute; left: 30px; top: 215px; width: 394px; height: 390px; border-radius: 10px; pointer-events: none; background: rgba(28,8,40,.42); -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); -webkit-mask-size: 100% 300%; mask-size: 100% 300%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 {{ frameOff }}; mask-position: 0 {{ frameOff }}; transition: {{ frameOffT }};"></div>
+  <sc-if value="{{ goldGrid }}" hint-placeholder-val="{{ false }}">
+    <div class="park-grid-gold" style="position: absolute; left: 30px; top: 215px; width: 394px; height: 390px; border-radius: 10px; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(135deg, rgba(255,226,120,.4), rgba(255,180,40,.22)); box-shadow: inset 0 0 30px rgba(255,210,90,.9), 0 0 30px rgba(255,200,80,.7); animation: fcShimmer 1s ease-in-out infinite;"></div>
+  </sc-if>
+    </div>
+    <div class="park-reel-fx-column park-reel-shell-1">
+  <div class="park-grid-shade" style="position: absolute; left: 30px; top: 215px; width: 394px; height: 390px; border-radius: 10px; pointer-events: none; background: rgba(28,8,40,.42); -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); -webkit-mask-size: 100% 300%; mask-size: 100% 300%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 {{ frameOff }}; mask-position: 0 {{ frameOff }}; transition: {{ frameOffT }};"></div>
+  <sc-if value="{{ goldGrid }}" hint-placeholder-val="{{ false }}">
+    <div class="park-grid-gold" style="position: absolute; left: 30px; top: 215px; width: 394px; height: 390px; border-radius: 10px; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(135deg, rgba(255,226,120,.4), rgba(255,180,40,.22)); box-shadow: inset 0 0 30px rgba(255,210,90,.9), 0 0 30px rgba(255,200,80,.7); animation: fcShimmer 1s ease-in-out infinite;"></div>
+  </sc-if>
+    </div>
+    <div class="park-reel-fx-column park-reel-shell-2">
+      <sc-if value="{{ antic }}" hint-placeholder-val="{{ false }}">
+        <div class="park-antic-fx" aria-hidden="true">
+          <canvas width="252" height="768"></canvas>
+        </div>
+      </sc-if>
+  <div class="park-grid-shade" style="position: absolute; left: 30px; top: 215px; width: 394px; height: 390px; border-radius: 10px; pointer-events: none; background: rgba(28,8,40,.42); -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); mask-image: linear-gradient(to top, transparent 0%, transparent 42%, #000 58%, #000 100%); -webkit-mask-size: 100% 300%; mask-size: 100% 300%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 0 {{ frameOff }}; mask-position: 0 {{ frameOff }}; transition: {{ frameOffT }};"></div>
+  <sc-if value="{{ goldGrid }}" hint-placeholder-val="{{ false }}">
+    <div class="park-grid-gold" style="position: absolute; left: 30px; top: 215px; width: 394px; height: 390px; border-radius: 10px; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(135deg, rgba(255,226,120,.4), rgba(255,180,40,.22)); box-shadow: inset 0 0 30px rgba(255,210,90,.9), 0 0 30px rgba(255,200,80,.7); animation: fcShimmer 1s ease-in-out infinite;"></div>
+  </sc-if>
+    </div>
+  </div>
+  <div class="park-reel-frame" aria-hidden="true"></div>
+  </div>
+  </div>
+  <div class="kr-hud-row">
+<div class="kr-hud-balance" data-bal="1" style="position: absolute; left: 19.333px; top: 30px; margin-top: {{ hudLift }}; width: 130px; height: 36px; border-radius: 18px; overflow: hidden; background-image: url('assets/stage-lit.webp'); background-size: 453px 802px; background-position: -19.333px -30px; background-repeat: no-repeat; transform: scale(1.25); transform-origin: 17.5px 18px;">
+  <div style="position: absolute; left: 39px; top: -2px; width: 88px; height: 39px; display: flex; align-items: center; justify-content: center;">
+    <span style="font-size: {{ balanceSize }}; font-weight: 800; color: #662c2c; letter-spacing: -.2px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; transform: translateY(.05em);"><x-import from="./ui/wallet-value.js" component="WalletValue" dc-props="{{ walletProps }}"></x-import></span>
+  </div>
+  </div>
+
+<sc-if value="{{ showAd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ watchAd }}" aria-label="Ver anúncio e ganhar 1000 moedas" class="kr-hud-ad"><span class="kr-ad-disc" aria-hidden="true"></span><span class="kr-ad-art" aria-hidden="true"><svg class="kr-ad-play" viewBox="0 0 40 32"><defs><linearGradient id="krAdPlayBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b78"></stop><stop offset=".52" stop-color="#e52542"></stop><stop offset="1" stop-color="#aa1029"></stop></linearGradient></defs><rect x="2" y="4.5" width="36" height="25.5" rx="8.5" fill="#70091b"></rect><rect x="2" y="2" width="36" height="25.5" rx="8.5" fill="url(#krAdPlayBg)" stroke="#ffe599" stroke-width="2.2"></rect><path d="M8 6.3h24" stroke="#fff" stroke-opacity=".48" stroke-width="2" stroke-linecap="round"></path><path d="M16 9.3c0-1.15 1.25-1.85 2.25-1.25l8.5 5.2c.95.58.95 1.92 0 2.5l-8.5 5.2c-1 .6-2.25-.1-2.25-1.25Z" fill="#70091b" transform="translate(0 1.4)"></path><path d="M16 9.3c0-1.15 1.25-1.85 2.25-1.25l8.5 5.2c.95.58.95 1.92 0 2.5l-8.5 5.2c-1 .6-2.25-.1-2.25-1.25Z" fill="#fffaf0"></path></svg><img class="kr-ad-coin" src="assets/symbols/sym-coin.webp" alt=""></span><span class="kr-ad-pill"><b>+1.000</b></span></button></sc-if>
+<x-import from="./ui/menu.js" component="MenuButton" dc-props="{{ menuButton }}"></x-import>
+</div>
+
+
+  <!-- Spin vinho com aro/letras dourados; face sólida preserva o clique e o pulso. -->
+  <div data-spin-btn="1" data-rim-off="{{ rimOffOp }}" data-spin-active="{{ spinPulseActive }}" onClick="{{ spin }}" onPointerDown="{{ pressSpin }}" onPointerUp="{{ pressUp }}" onPointerLeave="{{ pressUp }}" onPointerCancel="{{ pressUp }}" role="button" tabindex="0" data-auto="{{ auto }}" aria-label="Girar" title="Segure para automático" style="position: absolute; z-index: {{ spinZ }}; left: 40px; top: 667px; width: 373px; height: 88px; cursor: {{ spinCursor }}; pointer-events: {{ spinEvents }};">
+    <div class="park-button-well park-spin-well"></div>
+    <div class="park-button-aperture park-spin-aperture"><i class="park-spin-contact" aria-hidden="true"></i><i class="park-spin-edge" aria-hidden="true"><i class="park-spin-side-wash"></i></i><i class="park-spin-rear" aria-hidden="true"><i class="park-spin-rear-wash"></i></i>
+      <div class="park-spin-face">
+      <i class="park-spin-wash" aria-hidden="true"></i>
+      <span class="park-spin-label" style="font-size: {{ betSize }};">{{ betText }}</span>
+      <span class="park-spin-label park-spin-label-lit" style="font-size: {{ betSize }};" aria-hidden="true">{{ betText }}</span>
+      <svg class="park-spin-outline" viewBox="0 0 277 107" aria-hidden="true"><path class="park-spin-rim-pulse" d="M138 3 Q177 3 205 8 Q223 10 229 27 L248 83 Q251 92 237 95 Q139 111 40 96 Q26 94 28 84 L48 26 Q53 10 72 8 Q107 3 138 3Z"/><path class="park-spin-hold-line" d="M138 3 Q177 3 205 8 Q223 10 229 27 L248 83 Q251 92 237 95 Q139 111 40 96 Q26 94 28 84 L48 26 Q53 10 72 8 Q107 3 138 3Z" pathLength="100"/></svg>
+    </div></div>
+    <span class="park-button-rim park-spin-rim" aria-hidden="true"><img src="assets/machine/spin-king-base-gold-v1.svg" alt="" draggable="false"><i class="park-spin-iridescence"></i></span>
+  </div>
+  <div class="park-bet-step park-bet-minus" onClick="{{ decBet }}" role="button" tabindex="0" data-kr-hit="" aria-label="Diminuir aposta"><i class="park-bet-key-edge" aria-hidden="true"></i><span class="park-bet-key-face"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span></div>
+  <div class="park-bet-step park-bet-plus" onClick="{{ incBet }}" role="button" tabindex="0" data-kr-hit="" aria-label="Aumentar aposta"><i class="park-bet-key-edge" aria-hidden="true"></i><span class="park-bet-key-face"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span></div>
+
+
+
+
+
+
+
+  <sc-if value="{{ peachShow }}" hint-placeholder-val="{{ true }}">
+    <div class="park-basket" data-park-side="{{ peachSide }}" title="Junte 5 roletas para abrir a Roleta Bônus" style="position: absolute; z-index: 6; right: {{ peachRight }}; top: {{ peachTop }}; width: 112px; height: 52px; pointer-events: none;">
+      <div class="park-basket-content" style="position: absolute; inset: 0; animation: {{ peachAnim }}; transform-origin: 50% 50%;">
+        <span class="park-ticket-wallet-face"><img class="park-ticket-wallet-art" src="assets/wheel/wheel-symbol-v1.webp" alt="Roletas de bônus"><b data-wheels>{{ peachText }}</b></span>
+      </div>
+    </div>
+  </sc-if>
+
+
+  <sc-if value="{{ free }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 50%; top: 660px; transform: translateX(-50%); width: max-content; white-space: nowrap; display: flex; align-items: center; gap: 8px; padding: 3px 14px 3px 6px; border-radius: 14px; background: linear-gradient(180deg, rgba(214,70,110,.97), rgba(140,24,70,.97)); border: 2px solid #ffd257; box-shadow: 0 6px 18px rgba(0,0,0,.55); animation: fcPop .3s ease-out; pointer-events: none;">
+      <div style="width: 24px; height: 24px; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position-x: 100%;"></div>
+      <span style="font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #fff3c4;">{{ freeText }}</span>
+    </div>
+  </sc-if>
+
+
+  <div ref="{{ fxRef }}" style="position: absolute; inset: 0; z-index: 25; pointer-events: none; overflow: visible;"></div>
+
+  <sc-if value="{{ showWin }}" hint-placeholder-val="{{ false }}">
+    <div data-bigwin-modal="" onClick="{{ dismissWin }}" role="button" style="position: absolute; left: {{ ovX }}; right: {{ ovX }}; top: {{ ovT }}; bottom: {{ ovB }}; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(18,2,34,.62); cursor: pointer; animation: fcFade .2s ease-out;">
+      <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 34px 18px; margin: 0 22px; border-radius: 22px; background: linear-gradient(180deg, rgba(74,10,106,.98), rgba(30,4,50,.98)); border: 4px solid #f0b41f; box-shadow: 0 0 0 2px rgba(255,236,160,.35), 0 18px 50px rgba(0,0,0,.7), 0 0 60px rgba(255,200,60,.35); text-align: center; overflow: hidden; animation: fcPop .4s cubic-bezier(.2,1.4,.4,1);">
+        <div style="position: absolute; top: 0; bottom: 0; width: 60px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.3), rgba(255,255,255,0)); animation: fcShine 1.8s linear infinite; pointer-events: none;"></div>
+        <div style="font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #ffd257; text-shadow: 0 2px 0 rgba(0,0,0,.4);">{{ winTitle }}</div>
+        <div style="font-size: 54px; font-weight: 800; line-height: 1.05; color: #7af07a; text-shadow: 0 3px 0 #0c4a1e, 0 0 22px rgba(90,240,110,.75); animation: fcBeat .6s ease-in-out infinite; text-wrap: balance;">{{ bigWinText }}</div>
+        <sc-if value="{{ winSub }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; min-width: 120px; padding: 10px 26px; border-radius: 999px; background: #2ec962; box-shadow: 0 4px 0 #147a36; font-size: 20px; font-weight: 800; letter-spacing: .5px; color: #fff;">{{ winSub }}</div></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ coins }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 226.5px; top: 700px; width: 0; height: 0; pointer-events: none;">
+      <div style="position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff5c0, #f0b41f 55%, #9a5d14); animation: fcC0 1.3s ease-out forwards;"></div>
+      <div style="position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff5c0, #f0b41f 55%, #9a5d14); animation: fcC1 1.4s ease-out .06s forwards;"></div>
+      <div style="position: absolute; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff5c0, #f0b41f 55%, #9a5d14); animation: fcC2 1.5s ease-out .12s forwards;"></div>
+      <div style="position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff5c0, #f0b41f 55%, #9a5d14); animation: fcC3 1.35s ease-out .18s forwards;"></div>
+      <div style="position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff5c0, #f0b41f 55%, #9a5d14); animation: fcC4 1.45s ease-out .24s forwards;"></div>
+      <div style="position: absolute; width: 15px; height: 15px; margin: -7.5px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff5c0, #f0b41f 55%, #9a5d14); animation: fcC5 1.5s ease-out .3s forwards;"></div>
+      <div style="position: absolute; width: 19px; height: 19px; margin: -9.5px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff5c0, #f0b41f 55%, #9a5d14); animation: fcC6 1.6s ease-out .36s forwards;"></div>
+      <div style="position: absolute; width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff5c0, #f0b41f 55%, #9a5d14); animation: fcC7 1.55s ease-out .42s forwards;"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ broke }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ recharge }}" role="button" aria-label="Recarregar moedas" style="position: absolute; left: 50%; top: 372px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 16px; background: linear-gradient(180deg, rgba(58,6,84,.96), rgba(26,3,44,.96)); border: 3px solid #f0b41f; box-shadow: 0 10px 30px rgba(0,0,0,.6); cursor: pointer; animation: fcPop .35s ease-out;" style-active="transform: translateX(-50%) scale(.96);">
+      <div style="font-size: 13px; font-weight: 800; letter-spacing: 1.5px; color: #ffd257;">SALDO ESGOTADO</div>
+      <div style="padding: 8px 22px; border-radius: 18px; background: linear-gradient(180deg, #3ddc6d, #0a6b30); border: 2px solid #ffd257; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: #fff8dc;">RECARREGAR</div>
+    </div>
+  </sc-if>
+
+  <x-import from="./ui/menu.js" component="MenuPanel" dc-props="{{ menuProps }}"></x-import>
+
+  <sc-if value="{{ pays }}" hint-placeholder-val="{{ false }}">
+    <div data-overlay="pays" onClick="{{ togglePays }}" role="button" style="position: absolute; left: {{ ovX }}; right: {{ ovX }}; top: {{ ovT }}; bottom: {{ ovB }}; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: radial-gradient(120% 80% at 50% 30%, rgba(70,14,100,.97), rgba(12,2,24,.98)); cursor: pointer; animation: fcFade .2s ease-out;">
+      <div style="width: 352px; display: flex; align-items: center; gap: 10px;"><div style="flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #ffd257);"></div><span style="font-size: 16px; font-weight: 800; letter-spacing: 2px; color: #ffd257;">PRÊMIOS</span><div style="flex: 1; height: 2px; background: linear-gradient(90deg, #ffd257, transparent);"></div></div>
+      <div data-pay-prizes style="display: grid; grid-template-columns: repeat(3, 112px); gap: 8px;">
+        <sc-for list="{{ payList }}" as="row" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);">
+            <div style="width: 54px; height: 54px; background-image: {{ row.image }}; background-size: {{ row.size }}; background-repeat: no-repeat; background-position: {{ row.pos }} 50%;"></div>
+            <span style="font-size: 20px; font-weight: 800; line-height: 1; color: #ffd257;">{{ row.mult }}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{ showDirMults }}" hint-placeholder-val="{{ true }}">
+          <div data-pay-directions aria-label="Coluna ×1, linha ×2, diagonal ×3" style="display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,210,87,.16), rgba(255,255,255,.05)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.5);">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="12" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="12" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="19" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="19" r="2" fill="rgba(255,255,255,.22)"/><line x1="12" y1="5" x2="12" y2="19" stroke="#ffd257" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="5" r="2.7" fill="#fff3c4"/><circle cx="12" cy="12" r="2.7" fill="#fff3c4"/><circle cx="12" cy="19" r="2.7" fill="#fff3c4"/></svg><span style="font-size: 18px; font-weight: 800; line-height: 1; color: #fff3c4;">×1</span></div>
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="12" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="19" r="2" fill="rgba(255,255,255,.22)"/><circle cx="12" cy="19" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="19" r="2" fill="rgba(255,255,255,.22)"/><line x1="5" y1="12" x2="19" y2="12" stroke="#ffd257" stroke-width="2.6" stroke-linecap="round"/><circle cx="5" cy="12" r="2.7" fill="#ffd257"/><circle cx="12" cy="12" r="2.7" fill="#ffd257"/><circle cx="19" cy="12" r="2.7" fill="#ffd257"/></svg><span style="font-size: 18px; font-weight: 800; line-height: 1; color: #ffd257;">×2</span></div>
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="5" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="12" r="2" fill="rgba(255,255,255,.22)"/><circle cx="19" cy="12" r="2" fill="rgba(255,255,255,.22)"/><circle cx="5" cy="19" r="2" fill="rgba(255,255,255,.22)"/><circle cx="12" cy="19" r="2" fill="rgba(255,255,255,.22)"/><line x1="5" y1="5" x2="19" y2="19" stroke="#ffd257" stroke-width="2.6" stroke-linecap="round"/><circle cx="5" cy="5" r="2.7" fill="#ffe27a"/><circle cx="12" cy="12" r="2.7" fill="#ffe27a"/><circle cx="19" cy="19" r="2.7" fill="#ffe27a"/></svg><span style="font-size: 18px; font-weight: 800; line-height: 1; color: #ffe27a;">×3</span></div>
+          </div>
+        </sc-if>
+      </div>
+      <div style="width: 352px; display: flex; align-items: center; gap: 10px;"><div style="flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #7fe3a0);"></div><span style="font-size: 16px; font-weight: 800; letter-spacing: 2px; color: #7fe3a0;">POWER-UPS</span><div style="flex: 1; height: 2px; background: linear-gradient(90deg, #7fe3a0, transparent);"></div></div>
+      <div data-pay-specials style="display: grid; grid-template-columns: repeat(3, 112px); gap: 8px;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);"><div style="width: 54px; height: 54px; background-image: url('assets/symbols-v7.webp'); background-size: 1200% 100%; background-repeat: no-repeat; background-position: 100% 50%;"></div></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);"><div style="width: 54px; height: 54px; background-image: url('assets/symbols/shield-defense-blue-cross-v1.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;"></div></div>
+      </div>
+      <div style="width: 352px; display: flex; align-items: center; gap: 10px;"><div style="flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #ff7a7a);"></div><span style="font-size: 16px; font-weight: 800; letter-spacing: 2px; color: #ff7a7a;">VILÕES</span><div style="flex: 1; height: 2px; background: linear-gradient(90deg, #ff7a7a, transparent);"></div></div>
+      <div style="display: grid; grid-template-columns: repeat(3, 112px); gap: 8px;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);"><div style="width: 54px; height: 54px; background-image: url('assets/tony/head.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;"></div><span style="font-size: 19px; font-weight: 800; line-height: 1; color: #ff7a7a; white-space: nowrap;">− $</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);"><div style="width: 54px; height: 54px; background-image: url('assets/tucker/head.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;"></div><span style="font-size: 19px; font-weight: 800; line-height: 1; color: #ff7a7a; white-space: nowrap;">− <i class="park-pay-silhouette park-pay-wheel" role="img" aria-label="Roletas"></i></span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);"><div style="width: 54px; height: 54px; background-image: url('assets/ray/head-v1.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;"></div><span style="font-size: 19px; font-weight: 800; line-height: 1; color: #ff7a7a; white-space: nowrap;">− <i class="park-pay-silhouette park-pay-shield" role="img" aria-label="Escudos"></i></span></div>
+      </div>
+      <div style="margin-top: 4px; padding: 10px 40px; border-radius: 999px; font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #4a1a00; background: linear-gradient(180deg, #ffe27a, #f0a018); box-shadow: 0 4px 0 #8a4a05;">OK</div>
+    </div>
+  </sc-if>
+ </div>
+ </div>
+</div>
+
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none;">
+    <img data-asset="assets|symbols|sym-coin.webp" src="assets/symbols/sym-coin.webp" alt="">
+    <img data-asset="assets|happeach|f-ready.webp" src="assets/happeach/f-ready.webp" alt="">
+    <img data-asset="assets|happeach|f-crouch.webp" src="assets/happeach/f-crouch.webp" alt="">
+    <img data-asset="assets|happeach|f-launch.webp" src="assets/happeach/f-launch.webp" alt="">
+    <img data-asset="assets|happeach|f-tuck.webp" src="assets/happeach/f-tuck.webp" alt="">
+    <img data-asset="assets|happeach|f-drop.webp" src="assets/happeach/f-drop.webp" alt="">
+    <img data-asset="assets|happeach|f-victory.webp" src="assets/happeach/f-victory.webp" alt="">
+    <img data-asset="assets|happeach|f-danceA.webp" src="assets/happeach/f-danceA.webp" alt="">
+    <img data-asset="assets|happeach|f-danceB.webp" src="assets/happeach/f-danceB.webp" alt="">
+    <img data-asset="assets|fx|peach-plain.webp" src="assets/fx/peach-plain.webp" alt="">
+    <img data-asset="assets|fx|basket.webp" src="assets/fx/basket.webp" alt="">
+    <img data-asset="assets|fx|basket-front.webp" src="assets/fx/basket-front.webp" alt="">
+    <img data-asset="assets|brand|bg-circus-stage.webp" src="assets/brand/bg-circus-stage.webp" alt="">
+    <img data-asset="assets|stage-lit.webp" src="assets/stage-lit.webp" alt="">
+    <img data-asset="assets|brand|cover-machine-reels.webp" src="assets/brand/cover-machine-reels.webp" alt="">
+    <img data-asset="assets|symbols|sym-coin.webp" src="assets/symbols/sym-coin.webp" alt="">
+    <img data-asset="assets|reel-strip.webp" src="assets/reel-strip.webp" alt="">
+    <img data-asset="assets|reel-strip-blur.webp" src="assets/reel-strip-blur.webp" alt="">
+    <img data-asset="assets|symbols-v7.webp" src="assets/symbols-v7.webp" alt="">
+    <img data-asset="assets|spin|spin-base.webp" src="assets/spin/spin-base.webp" alt="">
+    <img data-asset="assets|spin|spin-pressed.webp" src="assets/spin/spin-pressed.webp" alt="">
+    <img data-asset="assets|stage-off6.webp" src="assets/stage-off6.webp" alt="">
+    <img data-asset="assets|bleed|stage-bleed-v5.png" src="assets/bleed/stage-bleed-v5-lossless.webp" alt="">
+    <img data-asset="assets|stage-hd-c.webp" src="assets/stage-hd-c.webp" alt="">
+    <img data-asset="assets|symbols|sym-crown.png" src="assets/symbols/sym-crown-lossless.webp" alt="">
+    <img data-asset="assets|symbols|sym-tent.png" src="assets/symbols/sym-tent-lossless.webp" alt="">
+    <img data-asset="assets|fx|peach-body.webp" src="assets/fx/peach-body.webp" alt="">
+    <img data-asset="assets|fx|peach-leaf.webp" src="assets/fx/peach-leaf.webp" alt="">
+  </div>
+
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="lbg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#6a1fa0"></stop><stop offset=".55" stop-color="#3a0d62"></stop><stop offset="1" stop-color="#1d0733"></stop></radialGradient><linearGradient id="lgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"></stop><stop offset=".5" stop-color="#f0b41f"></stop><stop offset="1" stop-color="#b8650c"></stop></linearGradient><linearGradient id="lbar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd257"></stop><stop offset="1" stop-color="#ff9f1c"></stop></linearGradient></defs><rect x="-600" y="-600" width="1400" height="1600" fill="url(#lbg)"></rect><g><animateTransform attributeName="transform" type="rotate" from="0 100 178" to="360 100 178" dur="1.6s" repeatCount="indefinite"></animateTransform><circle cx="144.0" cy="178.0" r="4.5" fill="#ffd257" opacity="0.25"></circle><circle cx="131.1" cy="209.1" r="4.5" fill="#ffd257" opacity="0.35"></circle><circle cx="100.0" cy="222.0" r="4.5" fill="#ffd257" opacity="0.45"></circle><circle cx="68.9" cy="209.1" r="4.5" fill="#ffd257" opacity="0.55"></circle><circle cx="56.0" cy="178.0" r="4.5" fill="#ffd257" opacity="0.65"></circle><circle cx="68.9" cy="146.9" r="4.5" fill="#ffd257" opacity="0.75"></circle><circle cx="100.0" cy="134.0" r="4.5" fill="#ffd257" opacity="0.85"></circle><circle cx="131.1" cy="146.9" r="4.5" fill="#ffd257" opacity="0.95"></circle></g><circle cx="100" cy="178" r="30" fill="url(#lgd)" stroke="#7a3d06" stroke-width="2.5"></circle><circle cx="100" cy="178" r="22" fill="none" stroke="#fff3c4" stroke-width="2" opacity=".8"></circle><text x="100" y="186" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#7a3d06">$</text><text x="100" y="262" text-anchor="middle" font-family="'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif" font-size="21" font-weight="800" fill="#ffd257" stroke="#5a1a00" stroke-width="3" paint-order="stroke" letter-spacing="1">FORTUNE CIRCUS</text><rect x="45" y="282" width="110" height="10" rx="5" fill="#1d0733" stroke="#ffd257" stroke-width="1.5"></rect><rect x="47" y="284" width="20" height="6" rx="3" fill="url(#lbar)"><animate attributeName="width" values="8;106;106" keyTimes="0;.85;1" dur="2.4s" repeatCount="indefinite"></animate></rect><text x="100" y="314" text-anchor="middle" font-family="'Trebuchet MS', sans-serif" font-size="12" font-weight="700" fill="#f3e2ff">Abrindo o circo…</text></svg></template>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:453,&quot;height&quot;:802},&quot;startingBalance&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:1000,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:50,&quot;max&quot;:100000,&quot;step&quot;:50,&quot;section&quot;:&quot;Jogo&quot;},&quot;defaultBet&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:10,&quot;options&quot;:[1,2.5,5,10,25,50],&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Jogo&quot;},&quot;featureChance&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0,&quot;min&quot;:0,&quot;max&quot;:30,&quot;step&quot;:1,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Jogo&quot;}}">
+const SYMBOLS = [
+  { id: 'curtain', pay: 10, w: 3 },
+  { id: 'drum', pay: 1.2, w: 30 },
+  { id: 'tent', pay: 2.5, w: 20 },
+  { id: 'candy', pay: 7.5, w: 8 },
+  { id: 'clover', pay: 5, w: 12 },
+  { id: 'scepter', pay: 12.5, w: 5 },
+  { id: 'coin', pay: 15, w: 4 },
+  { id: 'crown', pay: 17.5, w: 3 },
+  { id: 'gem', pay: 20, w: 2 },
+  { id: 'wild', pay: 33.3, w: 2.4 }
+];
+const WILD = 9;
+// Haptics: one table for the whole game. Web can't set amplitude, so "intensity" = pulse length (ms).
+// Rule: touch confirms touch (short), outcomes scale with value, nothing buzzes continuously or on passive repeats.
+const HAPTIC = {
+  // Motores de celular quase não giram abaixo de ~20 ms: nenhum pulso fica abaixo disso.
+  tap: 22,                      // menu items, +/-, modal OK — light confirmation
+  spinPress: 40, spinRelease: 16,
+  press: 35,                    // physical art buttons on press-down: spin, turbo, auto, home, menu
+  reelStop: [34, 18, 16], lastStop: [48, 22, 28], // one tactile event per column: impact + short settling echo; last is firmer (skipped in auto/free/feature)
+  tease: [25, 70, 25, 70, 35],  // C1 suspense in auto (rising heartbeat)
+  win: 45, winMid: [45, 60, 45], winBig: [70, 70, 70, 70, 130], jackpot: [90, 50, 90, 50, 90, 50, 220],
+  peachLand: 28, danceLand: 32, basketIn: 38, feature: [70, 70, 70, 70, 130], impact: [55, 40, 35], lock: 25,
+  error: [40, 80, 40], preview: 35
+};
+const HAP_PASSIVE_SKIP = { reelStop: 1, lastStop: 1 };
+const HAP_TOUCH = { tap: 1, press: 1, spinPress: 1, spinRelease: 1, preview: 1 };
+// RTP teórico 98% incluindo a Rodada Especial; cálculo reproduzível em scripts/economy-math.mjs.
+// pay = multiplicador da aposta TOTAL por trinca. Frequência de prêmios e sessões: npm run audit:economy.
+const FEAT_P_SYM = 0.14, FEAT_P_WILD = 0.04, FEAT_MIN = 10;
+// every Happeach frame as a literal path (dynamic 'f-'+name paths were missing from published builds)
+const HP_FRAMES = { ready: 'assets/happeach/f-ready.webp', crouch: 'assets/happeach/f-crouch.webp', launch: 'assets/happeach/f-launch.webp', tuck: 'assets/happeach/f-tuck.webp', drop: 'assets/happeach/f-drop.webp', victory: 'assets/happeach/f-victory.webp', danceA: 'assets/happeach/f-danceA.webp', danceB: 'assets/happeach/f-danceB.webp' };
+const PEACH = 11, PEACH_P = 0.008174081789857218, FREE_SPINS = 10, PEACH_GOAL = 5, PEACH_PAY = 25, FEAT_SPINS = 5;
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]];
+const BETS = [1, 2.5, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+const STOP_ORDER = [6, 3, 0, 7, 4, 1, 8, 5, 2];
+const NOTES = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 784];
+const SKEY = 'fortuneCircus.slot.v3';
+
+// Asset resolver: published/bundled builds only rewrite URLs that appear in the template, so every image the code
+// creates at runtime is looked up in the hidden registry (img[data-asset]) and uses that element's resolved src.
+const FC_ASSET = p => { try { const el = document.querySelector('img[data-asset="' + String(p).split('?')[0].replace(/\//g, '|') + '"]'); return el ? (el.currentSrc || el.src || p) : p; } catch (e) { return p; } };
+if (typeof window !== 'undefined') window.__fcAsset = FC_ASSET;
+// Vibração nativa do app Android (plugin FcHaptics em app/android); no navegador cai no navigator.vibrate.
+// Banner retirado pelo dono: nenhuma faixa reservada na composição atual.
+const FC_AD_BAND = 0;
+// Áreas seguras (barra de status / navegação). No app Android o Capacitor injeta --safe-area-inset-*; no navegador vale env().
+const FC_SAFE_AREA = () => {
+  try {
+    let probe = document.getElementById('fc-safe-probe');
+    if (!probe) {
+      probe = document.createElement('div'); probe.id = 'fc-safe-probe';
+      probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+      document.body.appendChild(probe);
+    }
+    const cs = getComputedStyle(probe), root = getComputedStyle(document.documentElement);
+    const v = (env, name) => Math.max(parseFloat(env) || 0, parseFloat(root.getPropertyValue('--safe-area-inset-' + name)) || 0);
+    return { top: v(cs.paddingTop, 'top'), bottom: v(cs.paddingBottom, 'bottom') };
+  } catch (e) { return { top: 0, bottom: 0 }; }
+};
+// Bordas suaves do quadro sobre o palco com sangria (12 px no espaço do quadro 453×802).
+// Recorte do quadro sobre o palco com sangria (espaço 453×802): fica a máquina (até a barra de aposta) + o botão;
+// o chão roxo ao redor some e a máquina se apoia no palco. Borda suave via desfoque do SVG; topo com transição de 40 px.
+const FC_FRAME_SVG = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 453 802\' preserveAspectRatio=\'none\'%3E%3Cfilter id=\'f\' x=\'-0.1\' y=\'-0.1\' width=\'1.2\' height=\'1.2\'%3E%3CfeGaussianBlur stdDeviation=\'5\'/%3E%3C/filter%3E%3Cg filter=\'url%28%23f%29\' fill=\'%23fff\'%3E%3Crect x=\'5\' y=\'-40\' width=\'443\' height=\'708\'/%3E%3Crect x=\'47\' y=\'681\' width=\'359\' height=\'84\' rx=\'40\'/%3E%3C/g%3E%3C/svg%3E")';
+// Feather out the old HUD baked into the artwork; keep the shared controls separate.
+const FC_HUD_MASK = 'url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20453%20802%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22f%22%3E%3CfeGaussianBlur%20stdDeviation%3D%223%22%2F%3E%3C%2Ffilter%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22453%22%20height%3D%22802%22%3E%3Crect%20width%3D%22453%22%20height%3D%22802%22%20fill%3D%22white%22%2F%3E%3Cg%20fill%3D%22black%22%20filter%3D%22url%28%23f%29%22%3E%3Crect%20x%3D%2210%22%20y%3D%2218%22%20width%3D%22150%22%20height%3D%2265%22%20rx%3D%2223%22%2F%3E%3Ccircle%20cx%3D%22362.3%22%20cy%3D%2250%22%20r%3D%2230%22%2F%3E%3Ccircle%20cx%3D%22412.3%22%20cy%3D%2250%22%20r%3D%2230%22%2F%3E%3C%2Fg%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Crect%20width%3D%22453%22%20height%3D%22802%22%20fill%3D%22white%22%20mask%3D%22url%28%23m%29%22%2F%3E%3C%2Fsvg%3E")';
+const FC_EDGE_MASK = FC_FRAME_SVG + ', linear-gradient(to bottom, transparent 0, #000 40px, #000 100%)';
+const FC_TOP_MASK = 'linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 40px, #000 100%)';
+// Lâmpadas do cenário em unidades do quadro 453×802 [x, y, raio] (gerado por app/scripts/stage_art.py → bulbs.json).
+// Meia luz das lâmpadas em repouso (opacidade do abafador: 0 = acesa, 1 = apagada).
+const FC_LIGHT_IDLE = 0.72;
+// pontos de luz no aro dourado do botão de giro (coords locais 357×78), em ordem pela volta
+const FC_SPIN_GLINTS = [[60, 15, 0], [120, 14, 0], [178, 14, 0], [236, 14, 0], [296, 15, 0], [336, 39, 90], [296, 63, 0], [236, 64, 0], [178, 64, 0], [120, 64, 0], [60, 63, 0], [21, 39, 90]];
+const FC_BULBS = {"stage":[[16.4,235.1,5.95],[435.6,235.7,5.97],[16.0,283.7,6.21],[436.1,284.0,6.29],[15.7,384.6,6.44],[436.9,384.7,6.39],[437.0,440.2,6.31],[15.3,440.2,6.29],[15.1,553.3,6.23],[437.6,553.3,6.22]],"star":[[15.9,334.3,11.3],[15.0,498.1,11.7],[436.3,334.5,11.0],[437.1,498.2,11.7]],"top":[[103.8,50.0,2.3],[91.1,67.4,2.42],[71.8,80.9,2.49],[25.9,87.7,2.61],[48.4,87.5,2.52],[5.6,94.4,2.53]],"bleed":[[13.3,-124.7,3.33],[436.4,-124.5,3.6],[-5.1,-105.1,3.55],[454.9,-105.1,3.81],[476.5,-86.3,3.6],[-26.5,-86.1,3.51],[500.0,-70.3,3.77],[-49.5,-70.2,3.65],[-75.8,-56.6,3.67],[526.1,-56.5,3.77],[-106.8,-47.2,3.7],[557.1,-46.9,3.9],[-140.5,-41.1,3.51],[590.6,-40.9,3.58],[602.3,73.9,2.43],[-35.7,86.3,4.38],[-2.9,86.4,4.2],[575.9,86.5,3.84],[-125.3,86.6,3.43],[453.4,86.7,4.14],[486.6,86.5,3.77],[-62.5,89.3,4.24],[513.1,89.3,3.81],[-94.1,91.6,3.84],[544.2,91.6,3.65],[452.2,203.7,3.97],[-3.3,204.3,4.03],[-28.7,215.4,3.72],[478.8,215.3,3.84],[-99.4,295.8,3.65],[549.6,295.6,3.63],[479.2,303.7,4.05],[-28.3,305.3,4.03],[-62.4,306.6,4.1],[512.8,306.7,3.92],[553.4,873.9,5.42],[-101.0,873.9,5.38],[-30.7,885.7,5.5],[483.7,885.5,5.53],[52.3,895.7,5.67],[400.2,895.8,5.72],[139.0,901.0,5.41],[312.2,901.6,5.82],[224.5,903.1,5.73]]};
+const FC_NATIVE_HAP = () => { try { const C = window.Capacitor; return !!(C && C.nativePromise && (C.PluginHeaders || []).some(h => h.name === 'FcHaptics')); } catch (e) { return false; } };
+class Component extends DCLogic {
+  fxRef = React.createRef();
+  lightsRef = React.createRef();
+  lightsBleedRef = React.createRef(); // lâmpadas fora do quadro: somem quando não há palco com sangria
+  lightsTopRef = React.createRef(); // lâmpadas dos pilares: acima da crista (machine-front3 cobre a de cima)
+  state = {
+    balance: null, betIdx: null,
+    grid: [2, 8, 7, 10, 0, 6, 5, 11, 10],
+    locked: [], spinCells: [], stopped: [], winCells: [], winLines: [],
+    winAmount: 0, displayWin: 0, showWin: false, winTitle: 'VOCÊ GANHOU',
+    coins: false, shake: 'none', antic: false,
+    spinning: false, feature: null, turbo: true, auto: false,
+    sound: true, vibrate: true, sfxLvl: 2, vibLvl: 2, menu: false, pays: false, scale: 1, inset: false, ready: false, hint: 'Boa sorte!'
+  };
+  timers = [];
+
+  componentDidMount() {
+    // Swipe leve (para cima ou para baixo) na área dos rolos = girar.
+    this._reelSwipe = { down: e => { const r = document.querySelector('.park-reels'); if (!r || e.target.closest('button,a,[role=button],[data-spin-btn],[data-overlay],.kr-menu,[role=dialog]')) return; const b = r.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return; this._swipe = { y: e.clientY, fired: false }; },
+      move: e => { const s = this._swipe; if (!s || s.fired || !e.buttons && e.pointerType === 'mouse' || Math.abs(e.clientY - s.y) < 10) return; s.fired = true; if (this.state.menu || this.state.pays) return; this.spin(); },
+      up: () => { this._swipe = null; } };
+    /* swipe-para-girar desligado (dono, 17/11): o toque nos rolos fica para usar o cedro */
+    const cloud = window.KingRicoCloud;
+    if (cloud && cloud.enabled) this._unwatchCloud = cloud.watch(p => {
+      this._cloudDeferred = p;
+      if (!this.cloudBusy()) this.applyCloudPlayer();
+    });
+    this._glintIv = setInterval(() => this.glintSync(), 1000);
+    this.setState({ homeOpen: false });
+    // pre-build the spin pulse bitmaps after load (was built on the 1st spin → lag when the reels started)
+    setTimeout(() => { try { this.spinFx('prebuild'); } catch (e) {} }, 900);
+    Object.values(HP_FRAMES).map(FC_ASSET).concat([FC_ASSET('assets/fx/peach-plain.webp'), FC_ASSET('assets/fx/basket.webp'), FC_ASSET('assets/fx/basket-front.webp'), FC_ASSET('assets/symbols/sym-coin.webp')])
+      .forEach(u => { const i = new Image(); i.src = u; i.decode && i.decode().catch(() => {}); });
+    // All active arts share the preload list generated from the symbol manifest.
+    const reelArts = [...document.querySelectorAll('link[data-reel-preload]')].map(n => n.href);
+    if (!reelArts.length) reelArts.push(FC_ASSET('assets/symbols-v7.webp'));
+    const decodeSources = [FC_ASSET('assets/reel-strip.webp'), FC_ASSET('assets/reel-strip-blur.webp'), ...reelArts];
+    if (!document.getElementById('fc-decode-hold')) {
+      const h = document.createElement('div'); h.id = 'fc-decode-hold';
+      h.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;background-image:' + decodeSources.map(src => 'url(' + src + ')').join(',') + ';background-size:2px 2px;';
+      document.body.appendChild(h);
+      decodeSources.forEach(u => { const i = new Image(); i.src = u; i.decode && i.decode().catch(() => {}); });
+    }
+    if (!navigator.vibrate && !document.getElementById('fc-ios-hap')) {
+      const l = document.createElement('label'); l.id = 'fc-ios-hap'; l.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      l.innerHTML = '<input type="checkbox" switch tabindex="-1" aria-hidden="true">'; document.body.appendChild(l); this._iosHap = l;
+    } else this._iosHap = document.getElementById('fc-ios-hap');
+    const readyArts = [FC_ASSET('assets/stage-lit.webp'), ...reelArts];
+    let n = 0; const done = () => { if (++n >= readyArts.length) this.goReady(); };
+    readyArts.forEach(src => { const im = new Image(); im.onload = () => { if (im.decode) im.decode().then(done, done); else done(); }; im.onerror = done; im.src = src; });
+    this.later(() => this.goReady(), 2500);
+    const sv = this.loadSave();
+    if (sv) this.setState({
+      balance: typeof sv.balance === 'number' ? sv.balance : null,
+      betIdx: typeof sv.betIdx === 'number' ? (sv.betIdx === 1 ? 2 : sv.betIdx) : null,
+      sfxLvl: typeof sv.sfxLvl === 'number' ? sv.sfxLvl : (sv.sound === false ? 0 : 2),
+      vibLvl: typeof sv.vibLvl === 'number' ? sv.vibLvl : (sv.vibrate === false ? 0 : 2),
+      sound: typeof sv.sfxLvl === 'number' ? sv.sfxLvl > 0 : sv.sound !== false,
+      vibrate: typeof sv.vibLvl === 'number' ? sv.vibLvl > 0 : sv.vibrate !== false,
+      peaches: typeof sv.peaches === 'number' ? Math.min(PEACH_GOAL - 1, sv.peaches) : 0
+    });
+    this.fit();
+    requestAnimationFrame(this.fit);
+    [120, 300, 800, 1600].forEach(t => setTimeout(this.fit, t));
+    if (window.ResizeObserver) { this._ro = new ResizeObserver(() => this.fit()); this._ro.observe(document.documentElement); if (document.body) this._ro.observe(document.body); }
+    window.addEventListener('load', this.fit);
+    window.addEventListener('resize', this.fit);
+    window.addEventListener('orientationchange', this.fit);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', this.fit);
+  }
+  fit = () => {
+    const vv = window.visualViewport;
+    const de = document.documentElement;
+    const w = Math.max(window.innerWidth || 0, de.clientWidth || 0, (vv && vv.width) || 0);
+    const h = window.KingRicoViewport?.height ?? Math.max(window.innerHeight || 0, de.clientHeight || 0, (vv && vv.height) || 0);
+    if (w < 50 || h < 50) { requestAnimationFrame(this.fit); return; }
+    // Uma regra só para qualquer tela em pé (celular baixo, alto, tablet):
+    // topo respeita área segura; o quadro453×960 ocupa o maior tamanho que couber;
+    // ao redor, o palco com sangria (assets/bleed/stage-bleed-v5-lossless.webp) continua o cenário. Tela deitada (computador) = moldura centralizada.
+    const inset = w > h;
+    const safe = inset ? { top: 0, bottom: 0 } : FC_SAFE_AREA(), band = inset || !window.__fcAdBanner ? 0 : FC_AD_BAND;
+    const avail = h - safe.top - band - safe.bottom;
+    const sc = Math.max(0.25, Math.floor(Math.min(w / 453, avail / 960) * 1000) / 1000);
+    // Quadro (máquina + botão) centralizado no espaço livre, um pouco acima do meio; o HUD sobe de volta hudD unidades
+    // e fica preso logo abaixo da área segura.
+    const hudD = inset ? 0 : Math.round(Math.max(0, avail / sc - 960) * 0.42);
+    const top = inset ? Math.round((h - 960 * sc) / 2) : safe.top + hudD * sc; // sem arredondar: preserva o registro do HUD com a área segura
+    const st = this.state;
+    if (sc === st.scale && inset === st.inset && top === st.stageTop && w === st.vw && h === st.vh) return; // avoid resize↔render feedback loop
+    window.__fcLayout = { sc, safeTopU: safe.top / sc }; // a Home embutida usa a mesma escala/área segura
+    this.setState({ scale: sc, inset, stageTop: top, vw: w, vh: h, hudD });
+  };
+  // luzes em volta do botão de giro, por Web Animations (as CSS não estavam rodando no repouso)
+  glintSync() {
+    const s = this.state, on = s.pressed === 'spin' || s.queued, busy = !!(s.spinning || s.feature || s.free || s.queued);
+    const mode = on ? 'on' : busy ? 'fast' : 'idle', els = document.querySelectorAll('[data-glint]');
+    if (!els.length || (mode === this._glintMode && els[0] === this._glintEl && els[0].getAnimations().length)) return;
+    this._glintMode = mode; this._glintEl = els[0];
+    const T = mode === 'fast' ? 900 : 2400;
+    els.forEach((el, i) => { el.getAnimations().forEach(a => a.cancel());
+      if (mode === 'idle') { el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1000, fill: 'forwards' }); return; } // parado: apagadas
+      if (mode === 'on') el.animate([{ opacity: .2, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1.08)', offset: .35 }, { opacity: 1, transform: 'scale(1)' }], { duration: 400, easing: 'ease-out', fill: 'forwards' });
+      else el.animate([{ opacity: .14, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1.06)', offset: .1 }, { opacity: .14, transform: 'scale(.92)', offset: .34 }, { opacity: .14, transform: 'scale(.92)' }], { duration: T, delay: -(els.length - i) * T / els.length, iterations: Infinity });
+    });
+  }
+  cloudBusy() { return this._cloudRequest || this.state.spinning || this.state.queued || this.state.feature || this.state.featLock || this.isCeleb(); }
+  applyCloudPlayer() {
+    const p = this._cloudDeferred; if (!p) return; this._cloudDeferred = null;
+    const first = this._cloudUid !== window.KingRicoCloud.uid; this._cloudUid = window.KingRicoCloud.uid;
+    this.setState({ balance: p.balance, peaches: p.peaches, sfxLvl: p.settings.sfxLvl, vibLvl: p.settings.vibLvl, sound: p.settings.sfxLvl > 0, vibrate: p.settings.vibLvl > 0, ...(first ? {betIdx: p.settings.slotBetIdx === 1 ? 2 : p.settings.slotBetIdx} : {}) });
+  }
+  componentDidUpdate() {
+    if (this._cloudDeferred && !this.cloudBusy()) this.applyCloudPlayer();
+    this.glintSync();
+    const open = !!(this.state.menu || this.state.pays);
+    if (open) this.pauseGame(); else this.resumeGame();
+    window.__fcDance = c => this.dance(c); window.__fc = this;
+    if (!this._p3init && this.fxRef.current && !/no3d/.test(location.search + location.hash)) {
+      this._p3init = true;
+      // Heavy 3D setup is deferred off the critical path: wait for first paint + idle time, then load
+      // one module at a time (coins first, peach after). Until ready, the game uses its 2D fallbacks.
+      const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 300));
+      const load3d = () => idle(() => { try { this._cf ||= this.coinCanvas(this.fxRef.current); } catch (e) { console.warn('coin2d', e); } });
+      setTimeout(load3d, 2500);
+    }
+  }
+  // primeira impressão: o relógio só começa quando o palco APARECE (ready); aceso até 2,1s, apaga até 2,6s
+  goReady() { if (this._introGo) return; this._introGo = true; this.setState({ ready: true }); if (!this.state.homeOpen) this.introLights(); }
+  // aceso ao aparecer na tela (abrir direto OU vindo da Home): 3s aceso, apaga suave até 5s
+  // lâmpadas desenhadas em código (topo, ao lado do King Rico): acesas na abertura e apagam junto, suave
+  introBulbs() { const L = this.buildLights(); if (!L) { this._ib = setTimeout(() => this.introBulbs(), 120); return; } const I = this._lightIdle, G = this._glowIdle;
+    L.forEach(b => { this.lightStop(b); b.dA = b.dim.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: I }], { duration: 5000, easing: 'ease-in-out', fill: 'forwards' });
+      b.gA = b.glow.animate([{ opacity: .85 }, { opacity: .85, offset: 0.6 }, { opacity: G }], { duration: 5000, easing: 'ease-in-out', fill: 'forwards' }); });
+    this._lightsHeld = false; }
+  introLights() { clearTimeout(this._il1); clearTimeout(this._il2); clearTimeout(this._ib); this.introBulbs(); this.setState({ introLit: true, introFade: false });
+    this._il1 = setTimeout(() => this.setState({ introLit: false, introFade: true }), 3000); this._il2 = setTimeout(() => this.setState({ introFade: false }), 5100); }
+  componentWillUnmount() {
+    if (this._reelSwipe) { window.removeEventListener('pointerdown', this._reelSwipe.down); window.removeEventListener('pointermove', this._reelSwipe.move); window.removeEventListener('pointerup', this._reelSwipe.up); window.removeEventListener('pointercancel', this._reelSwipe.up); }
+    this._unwatchCloud && this._unwatchCloud();
+    clearTimeout(this._flashT);
+    this.stopAll();
+    if (this._ro) this._ro.disconnect();
+    window.removeEventListener('resize', this.fit);
+    window.removeEventListener('orientationchange', this.fit);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', this.fit);
+  }
+  /* ---------- Happeach celebration (layered 2D + VFX, WAAPI) ---------- */
+  // Celebration lock: from payout until peaches have danced/flown and coins reached the balance, no new spin.
+  isCeleb() { return !!(this._celebHold || (this._dances || []).length || this._cfRun); }
+  syncCeleb() {
+    const on = this.isCeleb();
+    if (!on && !this.state.spinning && !this._parkBigWinFlight && !this._tonyPlaying && !this._tuckerPlaying && !this._rayPlaying && ['happy','cheer'].includes(this.state.kingMood)) this.kingSet('idle');
+    if (on !== !!this.state.celeb) this.setState({ celeb: on });
+    if (!on && this._autoPending) { this._autoPending = false; if (this.state.auto && !this.state.spinning && !this.state.feature && !this.state.showWin) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.isCeleb()) this.doSpin(); }, 600); } }
+  }
+  danceClear() {
+    (this._dances || []).forEach(o => { o.nodes.forEach(n => n.remove()); if (o.sym) (o.symbols||[o.sym]).forEach(n=>n.style.visibility=''); this.cancelJob(o.t); });
+    this._dances = [];
+    if (this.state.celeb && !this.isCeleb()) this.setState({ celeb: false });
+  }
+  // glowing star sprites baked once (cheap <div> backgrounds instead of clip-path + drop-shadow per particle)
+  starUrls() {
+    if (this._stars) return this._stars;
+    this._stars = ['#fff6c8', '#ffd257', '#ff8cc0', '#ffffff', '#ffb347'].map(col => {
+      const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d');
+      const g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,230,140,.55)'); g.addColorStop(1, 'rgba(255,220,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 48, 48);
+      x.fillStyle = col; x.beginPath(); [[24, 4], [29, 19], [44, 24], [29, 29], [24, 44], [19, 29], [4, 24], [19, 19]].forEach(([u, v], k) => k ? x.lineTo(u, v) : x.moveTo(u, v)); x.closePath(); x.fill();
+      return c.toDataURL();
+    });
+    return this._stars;
+  }
+  dance(cell) {
+    (this._wheelDanceLog ||= []).push({cell,start:performance.now()});if(this._wheelDanceLog.length>12)this._wheelDanceLog.shift();
+    const layer = this.fxRef.current, sym = document.querySelector('[data-sym="' + cell + '"]');
+    if (!layer || !sym || !sym.animate) return;
+    const stageEl = document.querySelector('.park-circus-stage'), stage = stageEl.getBoundingClientRect(), r = sym.getBoundingClientRect(), sc = stage.width / 453;
+    const cx = (r.x + r.width / 2 - stage.x) / sc, cy = (r.y + r.height / 2 - stage.y) / sc;
+    const trio=(this._cloudSpin?.outcome?.wheelLines||[]).map(i=>LINES[i]).find(line=>line[1]===cell)||[cell];
+    const symbols=trio.map(i=>document.querySelector('[data-sym="'+i+'"]')).filter(Boolean);
+    const S = 108, nodes = [];
+    const el = (css, html, host = layer) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;' + css; if (html) d.innerHTML = html; host.appendChild(d); nodes.push(d); return d; };
+    const T = 2300;
+    const glow = el('left:' + (cx - 95) + 'px;top:' + (cy - 95) + 'px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,175,.95) 0%,rgba(255,190,60,.5) 42%,rgba(255,190,60,0) 70%);will-change:transform,opacity;');
+    glow.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .28 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: T, easing: 'ease-out', fill: 'forwards' });
+    const w = el('left:' + (cx - S / 2) + 'px;top:' + (cy - S / 2) + 'px;width:' + S + 'px;height:' + S + 'px;transform-origin:50% 50%;will-change:transform;', '<img src="' + FC_ASSET('assets/wheel/wheel-symbol-v1.webp') + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">');
+    symbols.forEach(n=>n.style.visibility='hidden');
+    // Cada roleta da trinca gira na própria casa; só a do centro voa ao contador (1 crédito).
+    const spinKeys=[
+      { offset: 0, transform: 'scale(.85) rotate(0deg)' },
+      { offset: .35, transform: 'scale(1.22) rotate(260deg)' },
+      { offset: .75, transform: 'scale(1.14) rotate(570deg)' },
+      { offset: 1, transform: 'scale(1) rotate(720deg)' }
+    ], spinOpts={ duration: T, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' };
+    for(const other of symbols.filter(n=>n!==sym)){
+      const b=other.getBoundingClientRect(),x=(b.x+b.width/2-stage.x)/sc,y=(b.y+b.height/2-stage.y)/sc;
+      const halo=el('left:'+(x-80)+'px;top:'+(y-80)+'px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,175,.8) 0%,rgba(255,190,60,.4) 42%,rgba(255,190,60,0) 70%);will-change:transform,opacity;');
+      halo.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: .28 }, { transform: 'scale(1.2)', opacity: 0 }], { duration: T, easing: 'ease-out', fill: 'forwards' });
+      const copy=el('left:'+(x-S/2)+'px;top:'+(y-S/2)+'px;width:'+S+'px;height:'+S+'px;transform-origin:50% 50%;will-change:transform;','<img src="'+FC_ASSET('assets/wheel/wheel-symbol-v1.webp')+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">');
+      copy.dataset.wheelSpinCell='';
+      copy.animate(spinKeys,spinOpts);
+    }
+    w.animate([
+      { offset: 0, transform: 'scale(.85) rotate(0deg)' },
+      { offset: .35, transform: 'scale(1.22) rotate(260deg)' },
+      { offset: .75, transform: 'scale(1.14) rotate(570deg)' },
+      { offset: 1, transform: 'scale(1) rotate(720deg)' }
+    ], { duration: T, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' });
+    const stars = this.starUrls();
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + Math.random() * .3, rad = 45 + Math.random() * 35, s = 12 + Math.random() * 6;
+      const st = el('left:' + (cx - s / 2) + 'px;top:' + (cy - s / 2) + 'px;width:' + s + 'px;height:' + s + 'px;background:url(' + stars[i % stars.length] + ') center/100% 100% no-repeat;will-change:transform,opacity;opacity:0;');
+      st.animate([{ transform: 'translate(0,0) scale(.2) rotate(0)', opacity: 0 }, { transform: 'translate(' + Math.cos(a) * rad * .55 + 'px,' + Math.sin(a) * rad * .55 + 'px) scale(1.15) rotate(90deg)', opacity: 1, offset: .35 }, { transform: 'translate(' + Math.cos(a) * rad + 'px,' + (Math.sin(a) * rad + 10) + 'px) scale(0) rotate(180deg)', opacity: 0 }],
+        { duration: 540, delay: 80 + i * 15, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    }
+    const wheelCounter = document.querySelector('.park-key-count-wheel');
+    const basket = (document.querySelector('.park-key-count-wheel img') || wheelCounter || document.querySelector('.park-basket .park-ticket-wallet-art, .park-basket'))?.getBoundingClientRect();
+    const tx = basket ? (basket.x + basket.width * .5 - stage.x) / sc : 400, ty = basket ? (basket.y + basket.height * .5 - stage.y) / sc : 766, dx = tx - cx, dy = ty - cy;
+    const fly = el('left:' + (cx - 32) + 'px;top:' + (cy - 32) + 'px;width:64px;height:64px;z-index:70;opacity:0;will-change:transform,opacity;', '<img src="' + FC_ASSET('assets/wheel/wheel-symbol-v1.webp') + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">', stageEl);
+    const arc = [];
+    for (let i = 0; i <= 10; i++) { const u = i / 10, e = u * u * (3 - 2 * u), lift = -65 * Math.sin(Math.PI * u); arc.push({ offset: u, opacity: u < .05 ? u * 20 : 1, transform: 'translate(' + (dx * e).toFixed(1) + 'px,' + (dy * e + lift).toFixed(1) + 'px) rotate(' + (360 * e).toFixed(0) + 'deg) scale(' + (1.15 - 0.55 * e).toFixed(2) + ')' }); }
+    const FD = 520, FS = T - 50;
+    fly.animate(arc, { duration: FD, delay: FS, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
+    w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, delay: FS, fill: 'forwards' });
+    const pop = el('left:' + (tx - 32) + 'px;top:' + (ty - 32) + 'px;width:64px;height:64px;z-index:70;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,190,60,0) 70%);will-change:transform,opacity;opacity:0;', '', stageEl);
+    pop.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.2)', opacity: 1, offset: .3 }, { transform: 'scale(1.8)', opacity: 0 }], { duration: 420, delay: FS + FD, fill: 'forwards' });
+    this.later(() => { this._peachLand && this._peachLand(cell); try { wheelCounter?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 230, easing: 'ease-out' }); } catch (e) {} try { this.bell(1760, 0.4, 0.07, 0.04); this.pluck(880, 0.06, 0.25); } catch (e) {} this.hap('basketIn'); }, FS + FD);
+    const rec = { nodes, sym, symbols, t: 0 };
+    rec.t = this.later(() => { nodes.forEach(n => n.remove()); symbols.forEach(n=>n.style.visibility=''); this._dances = (this._dances || []).filter(o => o !== rec); if (!this._dances.length && !this._holdWin) { if (this._wheelTriggerV6) { this._wheelTriggerV6 = false; this.setState({ peaches: this._peachCarry || 0, peachShownBase: null, peachShownAdd: 0 }, this.save); } this._celebHold = false; } this.syncCeleb(); }, FS + FD + 360);
+    (this._dances = this._dances || []).push(rec); this.syncCeleb();
+    this.sfxDance();
+  }
+  // TEST: fill the counter one by one, then open the Special Round
+  // Good Luck Special Round: pulse the spin button and launch the next respin without Happeach.
+  peachPress(go) {
+    const layer = this.fxRef.current;
+    this.setState(s => ({ featLeft: Math.max(0, (s.featLeft ?? FEAT_SPINS) - 1) }));
+    this.setState({ featReady: false, pressed: 'spin' });
+    this.click(true); this.hap('impact');
+    if (!layer || !layer.animate) { this.later(() => { this.click(false); this.setState({ pressed: null }); go(); }, 180); return; }
+    const bx = 226.833, by = 712 - this.machineCut(), nodes = [];
+    const el = (css, html) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;' + css; if (html) d.innerHTML = html; layer.appendChild(d); nodes.push(d); return d; };
+    const flash = el('left:' + (bx - 34) + 'px;top:' + (by - 34) + 'px;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,220,1),rgba(255,170,110,0) 70%);mix-blend-mode:screen;');
+    flash.animate([{ transform: 'scale(.6)', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+    const btn = document.querySelector('[data-spin-btn]');
+    if (btn && btn.animate) btn.animate([
+      { transform: 'translateY(0) scale(1)', filter: 'brightness(1.25)' },
+      { transform: 'translateY(4px) scale(.955,.93)', filter: 'brightness(.42) saturate(1.3)', offset: .28 },
+      { transform: 'translateY(1px) scale(1.01,.99)', filter: 'brightness(.62) saturate(1.2)', offset: .7 },
+      { transform: 'translateY(0) scale(1)', filter: 'brightness(.6) saturate(1.2)' }
+    ], { duration: 320, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    try {
+      this.burst(150, 1, 0.08, 0.24);
+      [1047, 1319, 1568].forEach((q, i) => this.bell(q, 0.45, 0.05, 0.03 + i * 0.03));
+    } catch (e) {}
+    this.later(() => { this.click(false); this.setState({ pressed: null }); }, 220);
+    this.later(go, 300);
+    this.later(() => nodes.forEach(n => n.remove()), 600);
+  }
+  stopAll() { this._celebHold = false; this._holdWin = false; this._autoPending = false; this._p3run = false; this._cfRun = false; this.danceClear(); this.timers.forEach(r => clearTimeout(r.id)); this.timers = []; clearInterval(this.ticker); clearInterval(this.counter); this.stopWhirr(); this.reelsHalt(); }
+
+  /* ---------- reel engine: shared start, eased staggered stops ---------- */
+  reelsHalt() {
+    cancelAnimationFrame(this._raf); clearTimeout(this._raf); this._raf = 0;
+    if (this._rs) Object.keys(this._rs.cells).forEach(i => { const t = document.querySelector('[data-sym="' + i + '"]'); if (t) t.style.transform = ''; });
+    if(this._rs?.tapes)Object.values(this._rs.tapes).forEach(t=>t.dispose());
+    if(this._rs)this._lastReelTicket=!this.state.feature&&this._cloudSpin?.outcome?.ticketAward===3;
+    this._rs = null;
+  }
+  reelsStart(cells,target=this.state.grid) {
+    this.reelsHalt();
+    const turbo = !!this.state.turbo, spT = turbo ? 0.6 : 1;
+    this._rs = { t0: this.now(), spT, v0: 3.35 * (turbo ? 1.35 : 1), A: turbo ? 115 : 155, cells: {} };
+    this._rs.groups=this.reelColumns(cells);this._rs.tapes={};this._rs.from=this.state.grid.slice();this._rs.target=target.slice();
+    this._rs.groups.forEach(group=>{this._rs.cells[group[0]]=null;});
+    // rAF freezes in background tabs; fall back to a timer so a spin always resolves
+    const tick = () => { this.reelsFrame(); if (this._rs) { if (document.hidden) this._raf = setTimeout(tick, 60); else this._raf = requestAnimationFrame(tick); } };
+    this._raf = document.hidden ? setTimeout(tick, 60) : requestAnimationFrame(tick);
+  }
+  // A physical reel owns the three symbol windows of its column.
+  reelColumns(cells) {
+    return [0, 1, 2].map(col => cells.filter(i => i % 3 === col).sort((a, b) => a - b)).filter(group => group.length);
+  }
+  reelColumnStop(cells, T, callbacks) {
+    let done=false;
+    this.reelStop(cells[0],T,{...callbacks,onDone:()=>{if(done)return;done=true;callbacks.onDone?.();}});
+  }
+
+  reelStop(i, T, o) {
+    const R = this._rs, v0 = R.v0, A = R.A, K = 4.2, P0 = -v0 * A / 2, Dmin = 900 * R.spT;
+    // Fitas nunca alinhadas: cada uma roda 42% de casa acima da anterior, como na referência
+    // do dono. O atraso sai da distância, para valer também no turbo. T continua absoluto.
+    const delay = (i % 3) * 128 * (this.state.feature ? .42 : 2.42) / v0;
+    T -= delay;
+    const pAt = t => t < A ? v0 * t * t / (2 * A) : P0 + v0 * t;
+    let s0 = Math.max(A, T - Dmin), pe = Math.floor((pAt(s0) + v0 * (T - s0) / K) / 128) * 128;
+    let s = (pe - P0 - v0 * T / K) / (v0 * (1 - 1 / K)), D = T - s;
+    if (s < A) { s = A; pe = Math.max(128, Math.ceil(pAt(A) / 128) * 128 + 128); D = K * (pe - pAt(A)) / v0; }
+    if (o.suspense === 'soft') {
+      // long gentle approach: reaches the teaser still rolling slowly, then creeps one more symbol and settles
+      const r = 0.42, D1 = 1500 * R.spT;
+      pe = Math.floor((pAt(T - D1) + r * v0 * D1) / 128) * 128;
+      s = Math.max(A, (pe - P0 - r * v0 * T) / ((1 - r) * v0)); D = T - s;
+    }
+    const quick = !o.suspense && !this.state.feature;
+    const settle = 135, overshoot = 10;
+    if (quick) {
+      // Match both position and velocity at the brake. Quantize travel, never the bounce.
+      const end = T - settle;
+      pe = Math.floor((pAt(end - 85) - overshoot) / 128) * 128;
+      D = 2 * (pAt(end) - pe - overshoot) / v0;
+      s = end - D;
+    }
+    R.cells[i] = Object.assign({ delay, quick, settle, overshoot, s, D, ps: pAt(s), pe, pf: pe + (o.suspense ? 128 : 0), H: 420 * R.spT, L: 700 * R.spT, S2: 950 * R.spT, vT: 0.25, pAt, tile: false, hit: false }, o);
+    const container=typeof document!=='undefined'&&document.querySelector('.park-circus-stage .park-reels');
+    if(container&&window.KingRicoReelTape){
+      const col=i%3,group=R.groups.find(g=>g[0]===i),ticket=!this.state.feature&&this._cloudSpin?.outcome?.ticketAward===3;
+      R.tapes[col]=window.KingRicoReelTape.create(container,col,group,{from:R.from,target:R.target,seed:Math.floor(R.t0),ticket,wasTicket:!!this._lastReelTicket});
+      R.tapes[col].configure(R.cells[i].pf);
+    }
+  }
+  reelsFrame() {
+    const R = this._rs; if (!R) return;
+    const elapsed = this.now() - R.t0, v0 = R.v0, A = R.A;
+    const eob = u => { const x = u - 1; return 1 + 2.2 * x * x * x + 1.2 * x * x; };
+    const deob = u => { const x = u - 1; return 6.6 * x * x + 2.4 * x; };
+    Object.keys(R.cells).forEach(key => {
+      const i = +key, c = R.cells[key];
+      const t = Math.max(0, elapsed - (c?.delay || 0));
+      let p, v, land = false;
+      if (!c || t < c.s) { p = t < A ? v0 * t * t / (2 * A) : -v0 * A / 2 + v0 * t; v = t < A ? v0 * t / A : v0; }
+      else {
+        if (!c.tile) { c.tile = true; c.onTile && c.onTile(); }
+        const d = c.pe - c.ps, e1 = c.s + c.D;
+        const herm = (u, p0, p1, m0, m1) => { const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1; };
+        const dherm = (u, p0, p1, m0, m1) => { const u2 = u * u; return (6 * u2 - 6 * u) * p0 + (3 * u2 - 4 * u + 1) * m0 + (-6 * u2 + 6 * u) * p1 + (3 * u2 - 2 * u) * m1; };
+        if (c.quick) {
+          if (t < e1) {
+            const u = (t - c.s) / c.D;
+            p = c.ps + v0 * c.D * u * (1 - u / 2);
+            v = v0 * (1 - u);
+          } else {
+            const u = Math.min(1, (t - e1) / c.settle);
+            p = c.pf + c.overshoot * (1 - u * u * (3 - 2 * u));
+            v = 0; land = u >= 1;
+          }
+          if (!c.hit && p >= c.pf) { c.hit = true; c.onImpact?.(); }
+        } else if (c.suspense === 'soft') {
+          const m0 = v0 * c.D, m1 = c.vT * c.D, e2 = e1 + c.S2, B = 240 * R.spT;
+          if (t < e1) { const u = (t - c.s) / c.D; p = herm(u, c.ps, c.pe, m0, m1); v = Math.abs(dherm(u, c.ps, c.pe, m0, m1) / c.D); if (!c.teased && u > 0.9) { c.teased = true; c.onTease && c.onTease(); } }
+          else if (t < e2) { const u = (t - e1) / c.S2, n0 = c.vT * c.S2; p = herm(u, c.pe, c.pf, n0, 0); v = Math.abs(dherm(u, c.pe, c.pf, n0, 0) / c.S2); if (!c.hit && u > 0.985) { c.hit = true; c.onImpact && c.onImpact(); } }
+          else if (t < e2 + B) { const u = (t - e2) / B; p = c.pf + 4 * Math.sin(Math.PI * u) * (1 - u); v = 0; }
+          else { p = c.pf; v = 0; land = true; }
+        } else
+        if (t < e1) { const u = (t - c.s) / c.D; p = c.ps + d * eob(u); v = Math.abs(d * deob(u) / c.D); if (!c.suspense && !c.hit && u >= 0.4545) { c.hit = true; c.onImpact && c.onImpact(); } if (c.suspense && !c.teased && u >= 0.4545) { c.teased = true; c.onTease && c.onTease(); } }
+        else if (c.suspense && t < e1 + c.H) { const u = (t - e1) / c.H; p = c.pe + 10 * u * u; v = 20 * u / c.H; }
+        else if (c.suspense && t < e1 + c.H + c.L) { const u = (t - e1 - c.H) / c.L, w = u * u * (3 - 2 * u); p = c.pe + 10 + 118 * eob(w); v = Math.abs(118 * deob(w) * 6 * u * (1 - u) / c.L); if (!c.hit && eob(w) >= 1) { c.hit = true; c.onImpact && c.onImpact(); } }
+        else { p = c.pf; v = 0; land = true; }
+      }
+      const w = this._whirr;
+      if (w && !this._paused && v > 1 && Math.floor(p / 384) > w.tooth) {
+        w.tooth = Math.floor(p / 384);
+        try { this.burst(w.tooth % 2 ? 1080 : 860, 1.6, .021, .057); } catch {}
+      }
+      const tape=R.tapes?.[i%3];tape?.draw(p,v);
+      if(land){delete R.cells[key];c.onDone?.();tape?.dispose();}
+
+    });
+    if (!Object.keys(R.cells).length) this.reelsHalt();
+  }
+  // pausable game clock: timers, reels, 3D loop and VFX all freeze while the menu/paytable is open
+  now() { return (this._paused ? this._pauseAt : performance.now()) - (this._pausedMs || 0); }
+  later(fn, ms) {
+    const r = { fn, due: this.now() + ms, id: 0 };
+    this.timers.push(r);
+    if (!this._paused) r.id = setTimeout(() => this._runJob(r), ms);
+    return r;
+  }
+  _runJob(r) { this.timers = this.timers.filter(x => x !== r); r.fn(); }
+  cancelJob(r) { if (!r) return; clearTimeout(r.id); this.timers = this.timers.filter(x => x !== r); }
+  pauseGame() {
+    if (this._paused) return;
+    this._paused = true; this._pauseAt = performance.now();
+    if(this._rs)this.reelsFrame(); // freeze the visible tape at the same instant as the game clock
+    this.timers.forEach(r => clearTimeout(r.id));
+    const over = document.querySelectorAll('[data-overlay]');
+    this._pausedAnims = document.getAnimations().filter(a => a.playState === 'running' && !(a.effect && a.effect.target && [...over].some(o => o.contains(a.effect.target))));
+    this._pausedAnims.forEach(a => a.pause());
+    if (this._ac && this._ac.state === 'running') this._ac.suspend();
+  }
+  resumeGame() {
+    if (!this._paused) return;
+    this._pausedMs = (this._pausedMs || 0) + performance.now() - this._pauseAt; this._paused = false;
+    this.timers.forEach(r => { r.id = setTimeout(() => this._runJob(r), Math.max(0, r.due - this.now())); });
+    (this._pausedAnims || []).forEach(a => { try { a.play(); } catch (e) {} }); this._pausedAnims = [];
+    if (this._ac && this._ac.state === 'suspended' && this.state.sound) this._ac.resume();
+  }
+
+  /* ---------- progresso + feedback ---------- */
+  loadSave() { try { return JSON.parse(localStorage.getItem(SKEY)) || null; } catch (e) { return null; } }
+  save = () => {
+    const cloud = window.KingRicoCloud;
+    if (cloud && cloud.enabled) { cloud.settings({ sfxLvl: this.state.sfxLvl ?? 2, vibLvl: this.state.vibLvl ?? 2,
+      slotBetIdx: this.state.betIdx ?? this.startIdx() }); return; }
+    try {
+      localStorage.setItem(SKEY, JSON.stringify({
+        balance: this.balance(), betIdx: this.state.betIdx ?? this.startIdx(),
+        sound: this.state.sound, vibrate: this.state.vibrate, sfxLvl: this.state.sfxLvl, vibLvl: this.state.vibLvl,
+        peaches: this.state.peaches || 0
+      }));
+    } catch (e) {}
+  };
+  vib(p) {
+    const k = this.state.vibLvl === 1 ? 0.5 : 1;
+    if (Array.isArray(p)) return p.map((v, i) => i % 2 === 0 ? Math.max(15, Math.round(v * k)) : Math.round(v * (k < 1 ? 1.4 : 1)));
+    return Math.max(15, Math.round(p * k)); // abaixo de ~15 ms o motor não chega a girar
+  }
+  hap(name) {
+    const s = this.state; if (!s.vibrate || !(s.vibLvl > 0)) return;
+    if (HAP_PASSIVE_SKIP[name] && (s.auto || s.free || s.feature)) return;
+    const p = HAPTIC[name]; if (p == null) return;
+    const now = performance.now(); if (!Array.isArray(p) && now - (this._hapAt || 0) < 35) return; this._hapAt = now;
+    if (navigator.vibrate || FC_NATIVE_HAP()) this.buzz(p);
+    else if (HAP_TOUCH[name] && this._iosHap) { try { this._iosHap.click(); } catch (e) {} } // iOS 18+: switch toggle = system tick (touch only)
+  }
+  buzz(p) {
+    try {
+      if (!this.state.vibrate || !(this.state.vibLvl > 0)) return;
+      // App Android: plugin nativo FcHaptics controla a força (50% = metade da força, não metade da duração)
+      if (FC_NATIVE_HAP()) { window.Capacitor.nativePromise('FcHaptics', 'vibrate', { pattern: [].concat(p), strength: this.state.vibLvl === 1 ? 0.55 : 1 }).catch(() => {}); return; }
+      if (navigator.vibrate) navigator.vibrate(this.vib(p));
+    } catch (e) {}
+  }
+  gate() { return this.state.sound; }
+
+  /* ---------- audio ---------- */
+  ac() {
+    if (!this.state.sound || this._audioBroken) return null;
+    try {
+      if (!this._ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; this._ac = new C(); }
+      if (this._ac.state === 'suspended' && !this._paused) this._ac.resume();
+      return this._ac;
+    } catch (e) { this._audioBroken = true; return null; }
+  }
+  out() {
+    const ac = this.ac(); if (!ac) return null;
+    if (!this._out) {
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 24; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
+      const g = ac.createGain(); g.gain.value = 0.9 * (this.state.sfxLvl === 1 ? 0.35 : 1);
+      comp.connect(g); g.connect(ac.destination);
+      this._out = comp; this._master = g;
+    }
+    return this._out;
+  }
+  noise(ac) {
+    if (!this._noise || this._noise.sampleRate !== ac.sampleRate) {
+      const len = Math.floor(ac.sampleRate * 1.5);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const ch = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.03 * w) / 1.03; ch[i] = last * 3; }
+      this._noise = buf;
+    }
+    return this._noise;
+  }
+  tone(freq, dur, type, vol, when) {
+    const ac = this.ac(), out = this.out(); if (!ac || !this.gate()) return;
+    const t = ac.currentTime + (when || 0);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'triangle'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  bell(freq, dur, vol, when) {
+    const ac = this.ac(), out = this.out(); if (!ac || !this.gate()) return;
+    const t = ac.currentTime + (when || 0);
+    const car = ac.createOscillator(), mod = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain();
+    car.type = 'sine'; car.frequency.value = freq;
+    mod.type = 'sine'; mod.frequency.value = freq * 2.74;
+    mg.gain.setValueAtTime(freq * 1.5, t);
+    mg.gain.exponentialRampToValueAtTime(freq * 0.04, t + dur * 0.55);
+    mod.connect(mg); mg.connect(car.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    car.connect(g); g.connect(out);
+    car.start(t); mod.start(t); car.stop(t + dur + 0.05); mod.stop(t + dur + 0.05);
+  }
+  click(down) {
+    const ac = this.ac(), out = this.out(); if (!ac) return;
+    const t = ac.currentTime + 0.001;
+    if (!this._white || this._white.sampleRate !== ac.sampleRate) {
+      const len = Math.floor(ac.sampleRate * 0.06), b = ac.createBuffer(1, len, ac.sampleRate), ch = b.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+      this._white = b;
+    }
+    const v = (down ? 1 : 0.55) * 0.35, r = 0.96 + Math.random() * 0.08;
+    // transient: sharp plastic snap
+    const n = ac.createBufferSource(); n.buffer = this._white; n.playbackRate.value = (down ? 1 : 1.3) * r;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = down ? 2600 : 3800; bp.Q.value = 0.9;
+    const pk = ac.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = down ? 1500 : 2200; pk.Q.value = 3; pk.gain.value = 9;
+    const ng = ac.createGain(); ng.gain.setValueAtTime(1.1 * v, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + (down ? 0.03 : 0.02));
+    n.connect(bp); bp.connect(pk); pk.connect(ng); ng.connect(out); n.start(t); n.stop(t + 0.06);
+    // body: resonant knock
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime((down ? 420 : 560) * r, t); o.frequency.exponentialRampToValueAtTime(down ? 120 : 180, t + 0.035);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * v, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + (down ? 0.07 : 0.045));
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.09);
+    // low thump (press only)
+    if (down) {
+      const s2 = ac.createOscillator(), g2 = ac.createGain(); s2.type = 'sine';
+      s2.frequency.setValueAtTime(150, t); s2.frequency.exponentialRampToValueAtTime(55, t + 0.06);
+      g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.16, t + 0.003); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      s2.connect(g2); g2.connect(out); s2.start(t); s2.stop(t + 0.12);
+    }
+  }
+  pressDown = (kind) => { this._pressed = true; this._spinTouchHeld = kind === 'spin'; if (this._spinTouchHeld) this._spinTouchAt = performance.now(); this.hap(this._spinTouchHeld ? 'spinPress' : 'press'); this.click(true, kind); };
+  pressUp = () => { this.holdEnd(); if (this._autoStoppedOnDown) setTimeout(() => { this._autoStoppedOnDown = false; }, 0); if (this._pressed) { const spin = this._spinTouchHeld; this._pressed = false; if (spin) { this._spinTouchAt = performance.now(); this._spinTouchUp?.(); this.hap('spinRelease'); } this.click(false, spin ? 'spin' : null); this._spinTouchHeld = false; } if (this.state.pressed) setTimeout(() => this.setState({ pressed: null }), 0); };
+  stopAuto = () => { this.cancelJob(this._autoTimer); this._autoTimer = null; this._autoPending = false; this.setState({ auto: false, hint: 'Automático parado' }); this.click(true, 'spin'); };
+  pressSpin = () => { if (this.state.auto && !this.state.feature && !this.state.featLock) { this._autoStoppedOnDown = true; this.stopAuto(); return; } if (this.state.featReady || this.state.featLock) return; if (this.isCeleb() && !this.state.showWin) return; if (this.state.spinning || this.state.feature || this._spinQueued) return; this.setState({ pressed: 'spin' }); this._spinTouchDown?.(); this.pressDown('spin'); this.holdStart(); };
+  // Segurar o spin ~0,65 s liga o automático; tocar com o automático ligado desliga.
+  holdStart = () => { clearTimeout(this._holdT); this._holdFired = false; const b = typeof document !== 'undefined' && document.querySelector('[data-spin-btn]'); if (b) b.dataset.hold = '1';
+    this._holdT = setTimeout(() => { if (b) delete b.dataset.hold; this._holdFired = true; if (!this.state.auto) { this.hap('winMid'); this.toggleAuto(); } }, this._spinHoldMs || 650); };
+  holdEnd = () => { clearTimeout(this._holdT); const b = typeof document !== 'undefined' && document.querySelector('[data-spin-btn]'); if (b) delete b.dataset.hold; };
+  pressTurbo = () => { this.setState({ pressed: 'turbo' }); this.pressDown(); };
+  pressAuto = () => { this.setState({ pressed: 'auto' }); this.pressDown(); };
+  pressHome = () => { this.setState({ pressed: 'home' }); this.pressDown(); };
+  pressMenu = () => { this.setState({ pressed: 'menu' }); this.pressDown(); };
+  burst(freq, q, vol, dur, when) {
+    const ac = this.ac(), out = this.out(); if (!ac || !this.gate()) return;
+    const t = ac.currentTime + (when || 0);
+    const src = ac.createBufferSource(); src.buffer = this.noise(ac);
+    src.playbackRate.value = 0.8 + Math.random() * 0.4;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(out);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  // happy cartoon fall: slide whistle "whoop… wheeee" gliding down (pure tone, same family as the game's bells/plucks),
+  // then a soft cushion "boing" + puff when the peach sits on the button
+  wheee(when, dur) {
+    const ac = this.ac(), out = this.out(); if (!ac || !this.gate()) return;
+    const t = ac.currentTime + (when || 0), d = Math.max(.5, dur || 1);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.connect(out);
+    const g = ac.createGain(); g.connect(lp);
+    const o = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(); o.type = 'sine'; o2.type = 'triangle'; g2.gain.value = .18;
+    const f0 = o.frequency, f1 = o2.frequency;
+    [[f0, 1], [f1, 2]].forEach(([p, k]) => {
+      p.setValueAtTime(820 * k, t); p.exponentialRampToValueAtTime(1480 * k, t + .14);
+      p.setValueAtTime(1480 * k, t + .2); p.exponentialRampToValueAtTime(430 * k, t + d * .96);
+    });
+    const vib = ac.createOscillator(), vd = ac.createGain(); vib.frequency.value = 6.5; vd.gain.setValueAtTime(8, t); vd.gain.linearRampToValueAtTime(26, t + d);
+    vib.connect(vd); vd.connect(f0); const vd2 = ac.createGain(); vd2.gain.setValueAtTime(16, t); vd2.gain.linearRampToValueAtTime(52, t + d); vib.connect(vd2); vd2.connect(f1);
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.11, t + .05); g.gain.setValueAtTime(.11, t + d * .85); g.gain.linearRampToValueAtTime(0, t + d);
+    [o, o2, vib].forEach(x => { x.start(t); x.stop(t + d + .05); });
+    // cushion boing on impact
+    const ti = t + d + .05, bo = ac.createOscillator(), bg = ac.createGain(), bv = ac.createOscillator(), bvd = ac.createGain();
+    bo.type = 'sine'; bo.frequency.setValueAtTime(300, ti); bo.frequency.exponentialRampToValueAtTime(120, ti + .32);
+    bv.frequency.value = 16; bvd.gain.setValueAtTime(40, ti); bvd.gain.exponentialRampToValueAtTime(1, ti + .35); bv.connect(bvd); bvd.connect(bo.frequency);
+    bg.gain.setValueAtTime(0, ti); bg.gain.linearRampToValueAtTime(.16, ti + .01); bg.gain.exponentialRampToValueAtTime(.001, ti + .4);
+    bo.connect(bg); bg.connect(out); [bo, bv].forEach(x => { x.start(ti); x.stop(ti + .45); });
+    this.burst(220, .8, .05, .12, (when || 0) + d + .05);
+  }
+  pluck(freq, vol, dur, when) {
+    const ac = this.ac(), out = this.out(); if (!ac || !this.gate()) return;
+    const t = ac.currentTime + (when || 0);
+    const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'sine'; o.frequency.value = freq;
+    o2.type = 'sine'; o2.frequency.value = freq * 2; g2.gain.value = 0.28;
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(freq * 6, t); lp.frequency.exponentialRampToValueAtTime(freq * 1.6, t + dur * 0.7);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp); lp.connect(out);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+
+  startWhirr() {
+    const ac = this.ac(), out = this.out(); if (!ac || this._whirr || !this.gate()) return;
+    const t = ac.currentTime;
+    const src = ac.createBufferSource(); src.buffer = this.noise(ac); src.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.9;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
+    const rollGain = .085;
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(rollGain, t + .12);
+    src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(out);
+    src.start(t);
+    // Air starts low, brightens with the spool and falls away at each latch.
+    bp.frequency.setValueAtTime(270, t);
+    bp.frequency.exponentialRampToValueAtTime(810, t + .29);
+    this._whirr = { src, g, bp, rollGain, latches: 0 };
+    this._music?.setRolling(true);
+    this.tone(148, .105, 'triangle', .044);
+    this.burst(1240, 1.3, .048, .06);
+    // A muted ratchet follows tape travel, including braking and pauses.
+    this._whirr.tooth = 0;
+  }
+  reelLatch(note, last) {
+    const gain = last ? 1.12 : 1;
+    const w = this._whirr;
+    if (w) {
+      const t = w.g.context.currentTime;
+      w.bp.frequency.setTargetAtTime(last ? 210 : ++w.latches === 1 ? 610 : 405, t, .044);
+      w.g.gain.setTargetAtTime(last ? .0001 : w.rollGain * (1 - w.latches * .25), t, .036);
+    }
+    // Body, metal contact and a quiet return click at the end of the rebound.
+    this.tone(last ? 132 : 171, .115, 'triangle', .056 * gain);
+    this.burst(2720, 2.1, .026 * gain, .043, .092);
+    this.burst(1850, 1.4, .058 * gain, .042);
+    this.burst(360, 1.1, .095 * gain, .105, .006);
+    this.pluck(note / 2, .074 * gain, .15);
+    this.pluck(note, .035 * gain, .20, .012);
+  }
+  stopWhirr() {
+    if (!this._whirr) return;
+    const w = this._whirr; this._whirr = null;
+    this._music?.setRolling(false);
+    const t = w.g.context.currentTime;
+    try {
+      w.g.gain.cancelScheduledValues(t); w.g.gain.setValueAtTime(Math.max(w.g.gain.value, 0.0002), t);
+      w.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      w.src.stop(t + 0.18);
+    } catch (e) {}
+  }
+
+  sfxWhoosh() {
+    const ac = this.ac(), out = this.out(); if (!ac || !this.gate()) return;
+    const t = ac.currentTime;
+    const src = ac.createBufferSource(); src.buffer = this.noise(ac);
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(1500, t + 0.22);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    src.connect(bp); bp.connect(g); g.connect(out);
+    src.start(t); src.stop(t + 0.3);
+    this.pluck(523.25, 0.05, 0.25);
+  }
+  sfxClick() { this.hap('tap'); this.pluck(1046.5, 0.05, 0.16); this.burst(2600, 6, 0.016, 0.02); }
+  sfxAntic() {
+    const notes = [523.25, 587.33, 659.25, 784, 880, 1046.5, 1174.7, 1318.5];
+    let d = 0, gap = 0.16;
+    notes.forEach((n, i) => { this.pluck(n, 0.05 + i * 0.006, 0.28, d); d += gap; gap *= 0.88; });
+    this.bell(1568, 0.7, 0.05, d);
+  }
+  sfxWin(big) {
+    if (big) {
+      this.tone(84, 0.5, 'sine', 0.1);
+      [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => { this.bell(f, 0.75, 0.13, i * 0.085); this.burst(5200, 3, 0.012, 0.09, i * 0.085); });
+    } else {
+      this.pluck(330, .048, .26);
+      [659, 880, 1319].forEach((f, i) => this.bell(f, .39, .094, i * .085));
+    }
+  }
+  sfxRoll(i) { this.bell(1046 + (i % 6) * 55, 0.1, 0.035); }
+  sfxTicket(index = 0) {
+    const ac = this.ac(), out = this.out(); if (!ac || !this.gate()) return;
+    // One accented voice per arrival: a clearly spaced C–E–G reward phrase.
+    const i = Math.max(0, Math.min(2, index)), t = ac.currentTime;
+    const duration = [0.9, 1.0, 1.15][i];
+    const voice = ac.createOscillator(), filter = ac.createBiquadFilter(), gain = ac.createGain();
+    voice.type = 'triangle'; voice.frequency.setValueAtTime([523.25, 659.25, 783.99][i], t);
+    filter.type = 'lowpass'; filter.frequency.value = 2400; filter.Q.value = 0.4;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.21, t + 0.006);
+    gain.gain.linearRampToValueAtTime(0.13, t + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.024, t + 0.24);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    voice.connect(filter); filter.connect(gain); gain.connect(out);
+    voice.start(t); voice.stop(t + duration + 0.04);
+  }
+  sfxCoins() {
+    for (let i = 0; i < 11; i++) {
+      const d = 0.06 + i * 0.055 + Math.random() * 0.04;
+      this.bell(1500 + Math.random() * 1100, 0.2, 0.045, d);
+      this.burst(4200, 4, 0.012, 0.05, d);
+    }
+  }
+  sfxDance() {
+    try {
+      [523, 659, 784, 1047].forEach((q, i) => this.pluck(q, 0.05, 0.2, 0.1 + i * 0.045));
+      this.burst(2600, 2, 0.02, 0.18, 0.12);
+      [1568, 2093].forEach((q, i) => this.bell(q, 0.3, 0.05, 0.5 + i * 0.07));
+      this.burst(260, 1.2, 0.05, 0.12, 0.89); this.pluck(196, 0.08, 0.3, 0.89);
+      const bass = [196, 0, 262, 196, 0, 262, 196, 294];
+      for (let i = 0; i < 16; i++) { const t = 1.0 + i * 0.066; this.burst(i % 2 ? 7400 : 5600, 4, i % 4 === 0 ? 0.016 : 0.008, 0.035, t); }
+      bass.forEach((q, i) => { if (q) this.pluck(q, 0.06, 0.18, 1.0 + i * 0.132); });
+      [784, 988, 1175, 988].forEach((q, i) => this.pluck(q, 0.045, 0.16, 1.07 + i * 0.264));
+      [1047, 1319, 1568, 2093].forEach((q, i) => this.bell(q, 0.5, 0.07, 2.12 + i * 0.05));
+    } catch (e) {}
+    this.hap('peachLand'); this.later(() => this.hap('danceLand'), 890);
+  }
+  sfxFeature() {
+    this.tone(70, 0.6, 'sine', 0.09);
+    [392, 523, 659, 784, 1047].forEach((f, i) => this.bell(f, 0.55, 0.11, i * 0.1));
+  }
+
+  /* ---------- helpers ---------- */
+  startIdx() { const i = BETS.indexOf(this.props.defaultBet ?? 10); return i < 0 ? 3 : i; }
+  bet() { return BETS[this.state.betIdx ?? this.startIdx()]; }
+  balance() { return this.state.balance ?? (this.props.startingBalance ?? 1000); }
+  money(v) { return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  speed() { return this.state.turbo ? 0.45 : 1; }
+  pick() {
+    if(globalThis.KingRicoCloud?.slotVersion>=6 && globalThis.KingRicoCircusEconomy?.pick)return globalThis.KingRicoCircusEconomy.pick(Math.random,globalThis.KingRicoCloud.slotVersion);
+    if (Math.random() < PEACH_P) return PEACH;
+    const total = SYMBOLS.reduce((a, s) => a + s.w, 0);
+    let r = Math.random() * total;
+    for (let i = 0; i < SYMBOLS.length; i++) { r -= SYMBOLS[i].w; if (r <= 0) return i; }
+    return 0;
+  }
+  lineSymbol(g, line) {
+    const ver = this.slotVersion();
+    if(ver>=6){const s=g[line[0]],ids=ver>=7?[0,2,6,8,10]:[0,2,6,7,8,10];return ids.includes(s)&&line.every(i=>g[i]===s)?s:-1;}
+    const v = line.map(i => g[i]);
+    if (v.some(s => s === undefined || s < 0 || s === 10)) return -1;
+    if (v.some(s => s === PEACH)) return -1; // Happeach não paga linha: só conta para a Rodada Especial
+    const base = v.find(s => s !== WILD);
+    if (base === undefined) return WILD;
+    return v.every(s => s === base || s === WILD) ? base : -1;
+  }
+  slotVersion() { return this._cloudSpin?.outcome?.slotVersion || globalThis.KingRicoCloud?.slotVersion || 1; }
+  payoutSymbols() { return globalThis.KingRicoCircusEconomy?.symbols(this.slotVersion()) || SYMBOLS; }
+  lineMult(li) { const ver = this.slotVersion(); return globalThis.KingRicoCircusEconomy?.lineMultiplier ? globalThis.KingRicoCircusEconomy.lineMultiplier(li, ver) : (ver >= 7 ? [2, 2, 2, 3, 3, 1, 1, 1][li] || 1 : 1); }
+  evaluate(g, bet) {
+    const ver = this.slotVersion();
+    if (ver >= 7) {
+      let sumTenths = 0; const cells = {}, lines = [];
+      LINES.forEach((line, li) => {
+        const s = this.lineSymbol(g, line);
+        if (s >= 0 && this.payoutSymbols()[s].pay > 0) { sumTenths += Math.round(this.payoutSymbols()[s].pay * 10) * this.lineMult(li); lines.push(li); line.forEach(i => { cells[i] = true; }); }
+      });
+      const peach = ver>=8?LINES.filter(line=>line.every(i=>g[i]===PEACH)).map(line=>line[1]):g.map((v, i) => (v === PEACH ? i : -1)).filter(i => i >= 0);
+      const full = [0, 2, 6, 8, 10].includes(g[0]) && g.every(v => v === g[0]) && sumTenths > 0;
+      const win = Math.round(Math.round(bet * 100) * sumTenths * (full ? 10 : 1) / 10) / 100;
+      return { win, cells: Object.keys(cells).map(Number), lines, full, peach };
+    }
+    let win = 0; const cells = {}, lines = [];
+    (ver>=2?LINES:LINES.slice(0,5)).forEach((line, li) => {
+      const s = this.lineSymbol(g, line);
+      if (s >= 0) { win += bet * (s === PEACH ? PEACH_PAY : this.payoutSymbols()[s].pay); lines.push(li); line.forEach(i => { cells[i] = true; }); }
+    });
+    const base = g.find(v => v !== WILD);
+    const peach = g.map((v, i) => (v === PEACH ? i : -1)).filter(i => i >= 0);
+    const full = ver>=6? [0,2,6,7,8,10].includes(g[0])&&g.every(v=>v===g[0]) : g.every(v => v >= 0 && v !== 10 && v !== PEACH) && (base === undefined || g.every(v => v === base || v === WILD));
+    if (full && win > 0) win *= 10;
+    return { win: Math.round(win * 100) / 100, cells: Object.keys(cells).map(Number), lines, full: full && win > 0, peach };
+  }
+  countUp(total, title, modal) {
+    clearInterval(this.counter);
+    const steps = 28; let i = 0;
+    this.setState({ displayWin: 0, showWin: !!modal, winTitle: title, winBigText: null });
+    this.counter = setInterval(() => {
+      if (this._paused) return;
+      i++;
+      if (i % 2) this.sfxRoll(i);
+      this.setState({ displayWin: Math.round(total * (1 - Math.pow(1 - i / steps, 2.2)) * 100) / 100 });
+      if (i >= steps) clearInterval(this.counter);
+    }, 46);
+  }
+
+  /* ---------- base spin ---------- */
+  spin = () => {
+    if (this._autoStoppedOnDown) { this._autoStoppedOnDown = false; return; }
+    if (this._holdFired) { this._holdFired = false; return; }
+    if (this.state.auto) { this.stopAuto(); return; }
+    if (this._featPending || this.state.featLock) { if (this.state.showWin) { this._spinAfterFly = false; this.dismissWin(); } return; }
+    if (this.state.showWin) { const manual = !this.state.auto && !this.state.free && !this._afterWinChains; this._spinAfterFly = manual; this.dismissWin(); return; }
+    if (this.state.spinning || this.state.feature || this.state.free || this._spinQueued || this.isCeleb()) return;
+    if (!this._pressed && !this._autoSpin && performance.now() - (this._spinTouchAt ?? -Infinity) > 300) { this.hap('spinPress'); this.click(true, 'spin'); this._spinTouchDown?.(); setTimeout(() => { this._spinTouchUp?.(); this.click(false, 'spin'); }, 65); }
+    this._spinQueued = true; this.setState({ queued: true, winCells: [], winLines: [], winDim: false, winCalm: true });
+    if (!this.state.free) { this.spinFx(false); this._fxFired = true; }
+    setTimeout(() => { this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, 280);
+  };
+  doSpin = async () => {
+    if (this.state.spinning || this.state.feature || this._featPending) return;
+    if (this.state.showWin) return;
+    // One visual choice before the draw. Never consume the game's random stream.
+    const sample = globalThis.crypto?.getRandomValues?.(new Uint8Array(1))[0] ?? (Date.now() % 256);
+    const spinZoom = sample < 51 ? 'still' : sample < 128 ? 'small' : sample < 205 ? 'medium' : 'large';
+    const fr = this.state.free;
+    const bet = fr ? fr.bet : this.bet(); let bal = this.balance(), cloudResult = null;
+    const cloud = window.KingRicoCloud;
+    if (cloud && cloud.enabled) {
+      if (this._cloudRequest) return;
+      this._cloudRequest = true; this.setState({ spinning: true, winCells: [], winLines: [], winDim: false, winCalm: true, hint: 'Confirmando giro…' });
+      try { cloudResult = await cloud.spin('circus', bet); this._cloudSpin = cloudResult; bal = cloudResult.balanceBefore; }
+      catch (e) { this.setState({ spinning: false, auto: false, hint: 'Não foi possível confirmar o giro' }); cloud.error(e); return; }
+      finally { this._cloudRequest = false; }
+    }
+    if (!fr && bet > bal && !cloudResult?.outcome?.freeSpin) { this.hap('error'); this.setState({ auto: false, hint: 'Saldo insuficiente — recarregue ou diminua a aposta' }); return; }
+
+    if(cloudResult?.outcome?.feature&&this._parkBeginGoodLuck){this._parkBeginGoodLuck(cloudResult,bet);return;}
+
+    const target = cloudResult ? (cloudResult.outcome.defense?.beforeGrid || cloudResult.outcome.grid).slice() : Array.from({ length: 9 }, () => this.pick());
+    if(!cloudResult) { let pc = 0; for (let i = 0; i < 9; i++) if (target[i] === PEACH && ++pc > 2) { let v; do { v = this.pick(); } while (v === PEACH); target[i] = v; } } // no máximo 2 Happeach por giro
+    const sp = this.speed();
+    const near = (a, b) => a === b || a === WILD || b === WILD;
+    const anticipate = LINES.slice(0,5).some(line => { const a = line.find(i => i % 3 === 0), b = line.find(i => i % 3 === 1); return target[a] !== PEACH && target[b] !== PEACH && near(target[a], target[b]); });
+    const trigger = false; // Rodada Especial only opens via 3 Happeach
+
+    this.danceClear();
+    this.setState({
+      balance: cloudResult?.balanceDebited ?? (fr ? bal : Math.round((bal - bet) * 100) / 100), free: fr ? Object.assign({}, fr, { left: fr.left - 1 }) : null, betIdx: this.state.betIdx ?? this.startIdx(),
+      spinning: true, winCalm: false, lineGone: false, featReady: false, spinCells: STOP_ORDER.slice(), stopped: [], locked: [], winCells: [], winLines: [], antic: false,
+      kingMood: 'root', kingKey: Date.now(), spinZoom, cameraBig: false,
+      winAmount: 0, displayWin: 0, showWin: false, coins: false, shake: 'none', hint: fr ? 'Giro grátis ' + (fr.total - fr.left + 1) + ' de ' + fr.total : 'Girando…', barWin: 0, lineLbl: null, winDim: false
+    });
+    if (!fr && !this._fxFired) this.spinFx(true);
+    this._fxFired = false;
+    try { this.startWhirr(); } catch (e) {}
+
+    clearInterval(this.ticker);
+    this.reelsStart(STOP_ORDER,target);
+    const spT = this.state.turbo ? 0.6 : 1, columns = this.reelColumns(STOP_ORDER); let left = columns.length;
+    columns.forEach((cells, k) => {
+      const suspense = k === columns.length - 1 && anticipate ? (this.state.auto ? 'big' : 'soft') : false;
+      const note = NOTES[k * 3 + 2];
+      this.reelColumnStop(cells, (this.state.turbo ? 1190 : 1810) + k * 305, {
+        suspense,
+        onTile: () => this.setState(s => { const grid = s.grid.slice(); cells.forEach(cell => { grid[cell] = target[cell]; }); return { grid }; }),
+        onTease: () => { try { if (suspense === 'big') { this.sfxAntic(); this.hap('tease'); } else this.pluck(note * 0.75, 0.03, 0.3); } catch (e) {} },
+        onImpact: () => { try { window.KingRico?.reelStop?.(k); this.reelLatch(note, k === columns.length - 1); } catch (e) {} this.hap(k === columns.length - 1 ? 'lastStop' : 'reelStop'); },
+        onDone: () => {
+          this.setState(s => ({ spinCells: s.spinCells.filter(cell => !cells.includes(cell)), antic: k === 1 ? anticipate : (k === 2 ? false : s.antic) }));
+          if (k === 1 && anticipate) this.later(() => this.sfxAntic(), 40);
+          if (--left === 0) {
+            this.stopWhirr();
+            this.later(() => this.payout(cloudResult ? cloudResult.outcome.res : this.evaluate(target, bet), bet, trigger), 65);
+          }
+        }
+      });
+    });
+  };
+
+  kingSet(m) { this.setState({ kingMood: m, kingKey: (this.state.kingKey || 0) + 1 }); }
+  payout(res, bet, trigger) {
+    // Reveal the emotion only after the last reel. No stale idle timeout.
+    const hasSpecial = !!(res.peach.length || this._cloudSpin?.outcome?.cedarLines?.length || this._cloudSpin?.outcome?.royal);
+    this.kingSet(res.win >= bet * 20 ? 'cheer' : res.win > 0 || hasSpecial ? 'happy' : 'sad');
+    const big = res.win >= bet * 20, fr = this.state.free, got = res.peach.length;
+    const tot = (this.state.peaches || 0) + got, pc = Math.min(PEACH_GOAL, tot), peach = pc >= PEACH_GOAL;
+    const v6 = (this._cloudSpin?.outcome?.slotVersion || globalThis.KingRicoCloud?.slotVersion) >= 6;
+    const goodLuck = v6 ? !!(this._cloudSpin?.outcome?.feature || trigger) : (peach || trigger);
+    this._wheelTriggerV6 = !!(v6 && peach);
+    this._celebHold = !!(got || res.win > 0); this._holdWin = res.win > 0; this.syncCeleb();
+    this._peachCarry = Math.max(0, tot - PEACH_GOAL);
+    if (got) { const prev = this.state.peaches || 0; let n = 0; this._peachLand = c => { n++; this.setState(s => ({ peachShownAdd: n, peachBump: Date.now(), winCells: this._cloudSpin?.outcome?.wheelLines?.some(li => LINES[li][1] === c) ? s.winCells : s.winCells.filter(x => x !== c) })); }; this.setState({ peachShownBase: prev, peachShownAdd: 0 }); }
+    this.setState({
+      peaches: pc,
+      spinning: false, winCalm: false, lineGone: false, winCells: got ? res.cells.concat(res.peach) : res.cells, winLines: res.lines, winAmount: res.win, winDim: res.win > 0,
+      cameraBig: big, coins: big, shake: big ? 'fcShake .5s ease-in-out 2' : 'none',
+      balance: Math.round((this.balance() + res.win) * 100) / 100, balPending: Math.round(((this.state.balPending || 0) + res.win) * 100) / 100,
+      free: fr ? Object.assign({}, fr, { won: Math.round((fr.won + res.win) * 100) / 100 }) : fr,
+      hint: (v6 && peach) ? 'ROLETA BÔNUS!' : goodLuck ? 'GOOD LUCK!' : peach ? 'HAPPEACH!' : res.win > 0 ? (res.full ? 'TELA CHEIA x10!' : 'Linha premiada!') : (fr ? 'Giro grátis' : 'Tente de novo!')
+    });
+    if (res.win > 0) { if(!got)this.sfxWin(big); if (big&&!got) this.sfxCoins(); this.hap(res.full ? 'jackpot' : big ? 'winBig' : res.win >= bet * 4 ? 'winMid' : 'win'); this.later(() => this.lightsFlash(big || res.win >= bet * 4), 120); }
+    else this.lightsRest(); // sem prêmio: luzes voltam à meia luz quando o último rolo para
+    this.save();
+    // all reels have stopped: each Roleta symbol spins and flies to the counter
+    const dStart = 250, STAG = 3300, LAND = 3210;
+    this._wheelAudioUntil=got?performance.now()+dStart+LAND+STAG*(got-1):0;
+    const cloverHold=this._cloudSpin?.outcome?.cedarLines?.length&&this._parkShieldShown!==this._cloudSpin.outcome?1350:0;
+    res.peach.forEach((c, k) => this.later(() => this.dance(c), dStart + k * STAG));
+    const wait = (got ? dStart + LAND + STAG * (got - 1) + 450 : 570)+cloverHold; // plain win: show the line first, then the modal
+    if (goodLuck) { this._featPending = true; this.setState({ featLock: true, auto: this.state.auto }); } // rodada especial a caminho: trava o giro
+    const next = () => {
+      if (v6 && peach && this._wheelTriggerV6) {
+        this._wheelTriggerV6 = false;
+        this.setState({ peaches: this._peachCarry || 0, peachShownBase: null, peachShownAdd: 0 }, this.save);
+      }
+      if (!v6 && peach) return this.later(() => this.startPeachFeature(bet), 300);
+      if (goodLuck) {
+        const launch = () => {
+          if (this._parkMeterBusy) return this.later(launch, 120);
+          this.later(() => this.startPeachFeature(bet), 450);
+        };
+        return launch();
+      }
+      const f2 = this.state.free;
+      if (f2) return f2.left > 0 ? this.later(() => this.doSpin(), 500) : this.endFree();
+      if (trigger) { this.setState({ featLock: true }); return this.later(() => this.startFeature(bet), 300); }
+      if (this.state.auto) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 600); }
+    };
+    // modal only for big prizes; regular prizes count up inside the message bar
+    const lbls = res.win > 0 ? this.lineLabels(res, bet, this.state.grid) : null, modal = res.win >= bet * 20;
+    if (res.win > 0 && modal) { this.later(() => this.setState({ lineLbl: lbls }), 250); this.later(() => this.showPrize(res.win, res.full ? 'TELA CHEIA x10' : big ? 'GRANDE PRÊMIO' : 'VOCÊ GANHOU', next, goodLuck || !!fr, bet), wait); }
+    else if (res.win > 0) this.later(() => this.barPrize(res.win, bet, next, lbls), got ? wait : (this._payLead ?? 250)+cloverHold);
+    else this.later(next, got ? wait + 200 : 480);
+  }
+  lineLabels(res, bet, grid) {
+    const sum = {};
+    res.lines.forEach(li => { const L = LINES[li], s = this.lineSymbol(grid, L); if (s < 0) return; let a = bet * (s === PEACH ? PEACH_PAY : this.payoutSymbols()[s].pay) * this.lineMult(li); if (res.full) a *= 10; sum[L[1]] = (sum[L[1]] || 0) + a; });
+    const out = {}; Object.keys(sum).forEach(c => { out[c] = '+R$ ' + this.money(Math.round(sum[c] * 100) / 100); }); return out;
+  }
+  barPrize(amount, bet, then, lbls) {
+    this.setState({ barWin: amount, barGreen: amount >= bet });
+    this.countUp(amount, '', false);
+    if (lbls) this.later(() => this.setState({ lineLbl: lbls }), 810);
+    this.later(() => {
+      const finish = () => { this._celebHold = false; this._holdWin = false; this.syncCeleb(); this.setState({ barWin: 0, lineLbl: null, winDim: false }); if (then) then(); };
+      const calm = () => { if (this.state.winCells.length) this.setState({ winCalm: true }); }; const pend = this.state.balPending || 0; if (pend > 0) { this.setState({ lineGone: true }); this.coinFly(pend, () => { calm(); finish(); }); } else { calm(); finish(); }
+    }, this._coinLead ?? 1620);
+  }
+  layoutMetric(name) {
+    const node = this.lightsRef.current;
+    return node && typeof getComputedStyle === 'function' ? (parseFloat(getComputedStyle(node).getPropertyValue(name)) || 0) : 0;
+  }
+  machineCut() { return this.layoutMetric('--park-machine-cut'); }
+  reelY(y) { return this.layoutMetric('--park-machine-drop') + 219.5 + (y - 219.5) * (this.layoutMetric('--park-reel-scale') || 1); }
+  effectBox(node) {
+    const layer = this.fxRef.current;
+    if (!node || !layer) return null;
+    const r = node.getBoundingClientRect(), origin = layer.getBoundingClientRect();
+    if (!r.width || !r.height || !origin.width || !origin.height) return null;
+    const sx = layer.offsetWidth / origin.width, sy = layer.offsetHeight / origin.height;
+    return { x: (r.left-origin.left)*sx, y: (r.top-origin.top)*sy, width: r.width*sx, height: r.height*sy };
+  }
+  reelFrameBox() {
+    // Measure the rendered cabinet, including every parent scale/translation.
+    return this.effectBox(document.querySelector('.park-circus-stage .park-reel-frame')) || { x: 28, y: 212, width: 398, height: 396 };
+  }
+  spinFx(late) {
+    const rim = document.querySelector('.park-circus-stage .park-reel-frame');
+    const layer = this.fxRef.current;
+    if (!rim?.animate || !layer) return;
+    const frame = this.reelFrameBox(), D = late ? 0 : 280;
+    const button = this.effectBox(document.querySelector('.park-circus-stage .park-spin-face'));
+    if (!button) return;
+    const originX = button.x + button.width/2, originY = button.y + button.height/2;
+    const frameKey = frame.width.toFixed(2) + ':' + frame.height.toFixed(2);
+    if (this._pulse && (this._pulse.frameKey !== frameKey || this._pulse.host.parentNode !== rim)) {
+      this._pulse.host.remove();
+      this._pulse.launch.remove();
+      this._pulse = null;
+    }
+    const P = this._pulse || (this._pulse = (() => {
+      const bmp = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c.toDataURL('image/png'); };
+      const wave = bmp(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+        g.addColorStop(0, 'rgba(255,252,216,0)'); g.addColorStop(.24, 'rgba(255,248,196,0)');
+        g.addColorStop(.34, 'rgba(255,255,240,.92)'); g.addColorStop(.43, 'rgba(255,212,64,.55)');
+        g.addColorStop(.52, 'rgba(255,255,240,1)'); g.addColorStop(.64, 'rgba(255,204,48,1)');
+        g.addColorStop(.80, 'rgba(255,164,20,.58)'); g.addColorStop(.94, 'rgba(255,164,20,0)'); g.addColorStop(1, 'rgba(255,164,20,0)');
+        x.fillStyle = g; x.fillRect(0, 0, w, w); });
+      const PAD = 34, glow = bmp(Math.ceil(frame.width + PAD * 2), Math.ceil(frame.height + PAD * 2), (x, w, h) => {
+        // Put the bright core inside the visible paper: the old outer rim was clipped by the viewport.
+        const r = 6, X = PAD + 1, Y = PAD, W = frame.width - 2, H = frame.height;
+        for (const [width,blur,color] of [[11,26,'#ffaa14'],[7,14,'#ffcf40'],[2.5,5,'#fffce1']]) {
+          x.shadowColor=color;x.shadowBlur=blur;x.strokeStyle=color;x.lineWidth=width;
+          x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();x.stroke();
+        }
+      });
+      const comet = bmp(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(.32, '#fff8c4'); g.addColorStop(.58, 'rgba(255,204,54,.95)'); g.addColorStop(.86, 'rgba(255,168,24,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+      // The launch stays with the button. Only the frame follows the reel camera.
+      const host = document.createElement('div');
+      host.style.cssText='position:absolute;inset:-'+rim.clientTop+'px -'+rim.clientLeft+'px;pointer-events:none;z-index:4';
+      rim.append(host);
+      const launch = document.createElement('div');
+      launch.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4';
+      layer.append(launch);
+      const img = (src, css) => { const i = new Image(); i.src = src; i.alt = ''; i.decoding = 'sync';
+        i.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden;transform:translateZ(0);' + css; launch.appendChild(i); return i; };
+      const star = c0 => bmp(24, 24, x => { x.fillStyle = c0; x.beginPath(); x.moveTo(12,0); x.quadraticCurveTo(12,12,24,12); x.quadraticCurveTo(12,12,12,24); x.quadraticCurveTo(12,12,0,12); x.quadraticCurveTo(12,12,12,0); x.closePath(); x.fill(); });
+      const stars = ['#fff6c8', '#ffd257', '#ffb347', '#ffffff'].map(star);
+      const sparks = Array.from({ length: 8 }, (_, k) => { const s = 11 + (k % 3) * 4, d = img(stars[k % 4], 'width:' + s + 'px;height:' + s + 'px;'); d._s = s; return d; });
+      const halo=img(glow,'width:'+(frame.width+PAD*2)+'px;height:'+(frame.height+PAD*2)+'px;max-width:none;transform-origin:0 0;');
+      host.append(halo);
+      halo.style.transform='scale('+rim.offsetWidth/frame.width+','+rim.offsetHeight/frame.height+') translate(-'+PAD+'px,-'+PAD+'px)';
+      return {host,launch,frameKey,sparks,PAD,glow:halo,wave:img(wave,'width:60px;height:60px;'),
+        c1: img(comet, 'width:58px;height:58px;'), c2: img(comet, 'width:58px;height:58px;') };
+    })());
+    if (late === 'prebuild') { this.buildLights(); return; } // built at load so the first spin has no build/decode hitch
+    this.lightsPulse(D);
+    for (const node of [P.host,P.launch]) node.getAnimations({subtree:true}).forEach(a=>a.cancel());
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const peak=reduced ? .36 : 1;
+    P.glow.animate([{opacity:0},{opacity:peak,offset:.1},{opacity:peak*.95,offset:.58},{opacity:0}],
+      {duration:950,delay:D+34,easing:'ease-out'});
+    if (reduced) return;
+    const WX = originX - 30, WY = originY - 30, wt = s => 'translate3d(' + WX + 'px,' + WY + 'px,0) scale(' + s + ')';
+    if (!late) P.wave.animate([{ transform: wt(.4), opacity: 0 }, { transform: wt(2.4), opacity: 1, offset: .18 }, { transform: wt(9.8), opacity: 1, offset: .78 }, { transform: wt(11.8), opacity: 0 }], { duration: D + 220, easing: 'cubic-bezier(.25,.5,.35,1)', fill: 'forwards' });
+    const T = frame.y, R = frame.x + frame.width, B = frame.y + frame.height, CX = frame.x + frame.width / 2, s1 = (R - CX), s2 = (B - T), tot = s1 * 2 + s2, o1 = s1 / tot, o2 = (s1 + s2) / tot;
+    // cometas: saem do meio do botão, correm o aro dele até a ponta, sobem para o canto da moldura e dão a volta nela
+    [[P.c1, 1], [P.c2, -1]].forEach(([el, side]) => {
+      const X = v => CX + (v - CX) * side, K = (x, y, o, op) => ({ offset: o, transform: 'translate3d(' + (X(x) - 29) + 'px,' + (y - 29) + 'px,0)', opacity: op });
+      if (late) { el.animate([K(CX, B, 0, 0), K(CX + 30, B, .04, 1), K(R, B, o1, 1), K(R, T, o2, 1), K(CX + 8, T, .97, 1), K(CX, T, 1, 0)], { duration: 520, delay: 50, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' }); return; }
+      const BY = originY, BR = button.x + button.width*.96, lead = D + 50, tt = lead + 520, f = t => t / tt;
+      el.animate([K(CX, BY, 0, 0), K(CX + 20, BY, f(30), 1), K(BR, BY, f(lead * .7), 1), K(R - 6, B + 6, f(lead), 1),
+        K(R, B, f(lead) + (1 - f(lead)) * o1 * .15, 1), K(R, T, f(lead) + (1 - f(lead)) * o2, 1), K(CX + 8, T, .97, 1), K(CX, T, 1, 0)], { duration: tt, easing: 'linear', fill: 'forwards' });
+    });
+    if (late) return;
+    const bx=originX, by=originY;
+    // sparks reuse the persistent pool (no per-spin DOM churn)
+    P.sparks.forEach((st, i) => {
+      const a = Math.PI + (i / 7) * Math.PI, r = 40 + Math.random() * 50, s = st._s, x0 = bx + (Math.random() - .5) * button.width*.8 - s / 2, y0 = by - s / 2;
+
+      const tr = (dx, dy, sc, rot) => 'translate3d(' + (x0 + dx).toFixed(1) + 'px,' + (y0 + dy).toFixed(1) + 'px,0) scale(' + sc + ') rotate(' + (rot || 0) + 'deg)';
+      st.animate([{ transform: tr(0, 0, .3), opacity: 0 }, { transform: tr(Math.cos(a) * r * .5, Math.sin(a) * r * .5, 1.1), opacity: 1, offset: .3 }, { transform: tr(Math.cos(a) * r, Math.sin(a) * r + 8, 0, 160), opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'forwards' });
+    });
+  }
+  /* ---------- luzes do cenário ----------
+     Em repouso: cada lâmpada tem um "abafador" (disco escuro suave) em meia luz. No giro: os abafadores saem em onda
+     a partir do botão (junto com o pulso) e um brilho acende; depois voltam devagar. Em prêmio: as luzes piscam
+     alternadas. Na Rodada Especial: ficam acesas. Só opacity/transform em bitmaps pré-desenhados (regra anti-piscada). */
+  buildLights() {
+    const host = this.lightsRef.current, hostTop = this.lightsTopRef.current; if (!host || !hostTop || this._lights || !host.animate) return this._lights;
+    const bmp = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c.toDataURL('image/png'); };
+    const dimSrc = bmp([[0, 'rgba(36,10,6,.84)'], [.3, 'rgba(36,10,6,.72)'], [.55, 'rgba(26,6,22,.38)'], [1, 'rgba(26,6,22,0)']]);
+    const glowSrc = bmp([[0, '#fffbe8'], [.16, 'rgba(255,238,175,1)'], [.36, 'rgba(255,204,92,.7)'], [.68, 'rgba(255,150,40,.2)'], [1, 'rgba(255,140,30,0)']]);
+    // estrela dourada do pilar: brilho em forma de estrela de 5 pontas
+    const starSrc = (() => { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
+      const g = x.createRadialGradient(48, 48, 0, 48, 48, 48); g.addColorStop(0, 'rgba(255,236,160,.85)'); g.addColorStop(.35, 'rgba(255,200,80,.45)'); g.addColorStop(1, 'rgba(255,160,40,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 96, 96);
+      x.shadowColor = 'rgba(255,214,90,1)'; x.shadowBlur = 14; x.fillStyle = '#fff6c2'; x.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 11 : 26; x.lineTo(48 + Math.cos(a) * r, 48 + Math.sin(a) * r); }
+      x.closePath(); x.fill(); x.fill(); return c.toDataURL('image/png'); })();
+    const make = (src, x, y, d, op, h) => { const i = new Image(); i.src = src; i.alt = ''; i.decoding = 'sync';
+      i.style.cssText = 'position:absolute;left:' + (x - d / 2).toFixed(1) + 'px;top:' + (y - d / 2).toFixed(1) + 'px;width:' + d.toFixed(1) + 'px;height:' + d.toFixed(1) + 'px;opacity:' + op + ';pointer-events:none;will-change:opacity,transform;backface-visibility:hidden;transform:translateZ(0);';
+      (h || host).appendChild(i); return i; };
+    // tamanho do abafador/brilho por grupo: pilar é estreito (não pode escurecer as casas dos rolos)
+    const K = { stage: [3.2, 4.6], star: [1.25, 2.1], top: [6, 7], bleed: [6.5, 7] }, list = [];
+    const hostBleed = this.lightsBleedRef.current || host;
+    // pilares: a luz vem das imagens acesa/apagada — sem abafador/brilho de código por cima das lâmpadas deles
+    Object.keys(FC_BULBS).filter(g => g !== 'star').forEach(g => FC_BULBS[g].filter(([x, y]) => !(g === 'stage' && (x < 40 || x > 413) && y > 190 && y < 625)).forEach(([x, y, r]) => {
+      const h = g === 'stage' ? hostTop : g === 'bleed' ? hostBleed : host;
+      const dim = make(dimSrc, x, y, r * 2 * K[g][0], FC_LIGHT_IDLE, h), glow = make(glowSrc, x, y, r * 2 * K[g][1], 0, h);
+      list.push({ x, y, dim, glow, i: list.length });
+    }));
+    this._lightIdle = FC_LIGHT_IDLE; this._glowIdle = 0;
+    return (this._lights = list);
+  }
+  lightsPulse(delay) {
+    const L = this.buildLights(); if (!L) return;
+    const I = this._lightIdle, G = this._glowIdle, bx = 223.5, by = 722;
+    this._lightsHeld = true; clearTimeout(this._flashT);
+    L.forEach(b => {
+      const d = (delay || 0) + Math.hypot(b.x - bx, b.y - by) / 2.2; // onda saindo do botão (~0,9 unidade/ms)
+      this.lightStop(b);
+      // acende na onda e fica aceso até os rolos pararem (lightsRest)
+      b.dA = b.dim.animate([{ opacity: I }, { opacity: 0 }], { duration: 180, delay: d, easing: 'ease-out', fill: 'forwards' });
+      b.gA = b.glow.animate(b.rect ? [{ opacity: G }, { opacity: 1, offset: .3 }, { opacity: .85 }] : [{ opacity: G, transform: 'translateZ(0) scale(.6)' }, { opacity: 1, transform: 'translateZ(0) scale(1.15)', offset: .3 },
+        { opacity: .85, transform: 'translateZ(0) scale(1)' }], { duration: 600, delay: d, easing: 'ease-out', fill: 'forwards' });
+    });
+  }
+  // cancela pelas referências guardadas: o Chrome pode não listar em getAnimations() uma animação terminada com fill
+  lightStop(b) { [b.dA, b.gA].forEach(a => a && a.cancel()); b.dA = b.gA = null; b.dim.getAnimations().forEach(a => a.cancel()); b.glow.getAnimations().forEach(a => a.cancel()); }
+  lightsRest() {
+    const L = this._lights; if (!L || !this._lightsHeld) return;
+    this._lightsHeld = false;
+    const I = this._lightIdle, G = this._glowIdle;
+    // apaga tudo no mesmo frame, sem fade
+    L.forEach(b => { this.lightStop(b); b.dim.style.transition = b.glow.style.transition = 'none'; b.dim.style.opacity = I; b.glow.style.opacity = G; });
+  }
+  lightsFlash(big) {
+    const L = this.buildLights(); if (!L) return;
+    const I = this._lightIdle, n = big ? 6 : 3;
+    L.forEach(b => {
+      const off = (b.i % 2) * 190; // metade pisca enquanto a outra metade apaga (corre pela moldura)
+      this.lightStop(b);
+      // parte aceso (o giro deixou tudo aceso), pisca e termina aceso; depois lightsRest leva à meia luz
+      b.dA = b.dim.animate([{ opacity: 0 }, { opacity: I, offset: .5 }, { opacity: 0 }], { duration: 380, delay: off, iterations: n, fill: 'both' });
+      b.gA = b.glow.animate([{ opacity: .85 }, { opacity: .1, offset: .5 }, { opacity: .85 }], { duration: 380, delay: off, iterations: n, fill: 'both' });
+    });
+    this._lightsHeld = true;
+    clearTimeout(this._flashT); this._flashT = setTimeout(() => this.lightsRest(), n * 380 + 190 + 150);
+  }
+  lightsLevel(lit) {
+    const L = this.buildLights(); if (!L) return;
+    const I = lit ? 0.08 : FC_LIGHT_IDLE; if (I === this._lightIdle) return;
+    this._lightIdle = I; this._glowIdle = lit ? 0.55 : 0; this._lightsHeld = false; clearTimeout(this._flashT);
+    L.forEach(b => { this.lightStop(b); b.dim.style.transition = 'none'; b.dim.style.opacity = I; b.glow.style.transition = 'none'; b.glow.style.opacity = lit ? 0.55 : 0; });
+  }
+  featBanner() {
+    const layer = this.fxRef.current; if (!layer || !layer.animate) return;
+    const d = document.createElement('div');
+    d.style.cssText = "position:absolute;left:50%;top:330px;z-index:5;pointer-events:none;padding:14px 28px;border-radius:20px;background:linear-gradient(180deg,#ff6aa2,#c2185b);border:4px solid #ffd257;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 40px rgba(255,200,80,.6);font:800 32px/1.05 'Baloo 2',sans-serif;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 3px 0 rgba(120,0,40,.6);";
+    d.innerHTML = 'GOOD<br>LUCK!'; layer.appendChild(d);
+    d.animate([{ transform: 'translate(-50%,-260%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.12)', opacity: 1, offset: .28 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .4 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-50%) scale(1.4)', opacity: 0 }], { duration: 1600, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' });
+    try { this.sfxWin(false); } catch (e) {}
+    this.later(() => d.remove(), 1700);
+  }
+  showPrize(amount, title, then, chains) {
+    this._afterWin = then; this._afterWinChains = !!chains;
+    this.countUp(amount, title, true);
+    const hands = this.state.auto || this.state.free;
+    this.setState({ winSub: hands ? '' : 'OK' });
+    if (hands) this.later(this.dismissWin, 2000);
+  }
+  dismissTap = () => { this.hap('tap'); this.dismissWin(); };
+  dismissWin = () => {
+    if (!this.state.showWin) return;
+    clearInterval(this.counter);
+    this.setState(s => ({ showWin: false, coins: false, shake: 'none', displayWin: s.winBigText ? s.displayWin : s.winAmount }));
+    const fn = this._afterWin; this._afterWin = null;
+    const finish = () => { this._celebHold = false; this._holdWin = false; this.syncCeleb(); this.setState({ winDim: false, lineLbl: null, barWin: 0, goldGrid: false }); if (fn) fn(); if (this._spinAfterFly) { this._spinAfterFly = false; this.later(() => this.spin(), 60); } };
+    const calm = () => { if (this.state.winCells.length) this.setState({ winCalm: true }); }; const pend = this.state.balPending || 0;
+    if (pend > 0) { this.setState({ lineGone: true }); this.coinFly(pend, () => { calm(); finish(); }); } else { calm(); finish(); }
+  };
+  shownBalance() { return Math.max(0, Math.round((this.balance() - (this.state.balPending || 0)) * 100) / 100); }
+  // after the prize modal: 3D coins burst from the prize and fly into the balance pill; balance ticks up per coin
+  // 2D coin renderer (same draw() interface the old 3D module had): one canvas, pre-baked face/back/edge bitmaps,
+  // spin faked by horizontal squash + edge band. No filters, no WebGL → smooth on low-end phones.
+  coinCanvas(layer) {
+    if (!layer) return null;
+    const W = 453, H = 802, B = 96;
+    const cv = document.createElement('canvas'); cv.dataset.coinFlight = ''; cv.style.cssText = 'position:absolute;left:0;top:0;width:453px;height:802px;pointer-events:none;z-index:6;display:none;';
+    layer.appendChild(cv); const ctx = cv.getContext('2d');
+    const src = new Image(); src.src = FC_ASSET('assets/symbols/sym-coin.webp');
+    const bake = (fn) => { const c = document.createElement('canvas'); c.width = c.height = B; fn(c.getContext('2d')); return c; };
+    let face = null, back = null, edge = null;
+    const ready = () => {
+      if (face) return true; if (!src.complete || !src.naturalWidth) return false;
+      face = bake(x => x.drawImage(src, 0, 0, B, B));
+      back = bake(x => { x.drawImage(src, 0, 0, B, B); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(120,58,0,.38)'; x.fillRect(0, 0, B, B); });
+      edge = bake(x => { x.drawImage(src, 0, 0, B, B); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#a8600a'; x.fillRect(0, 0, B, B); });
+      return true;
+    };
+    const fit = () => { const k = (layer.getBoundingClientRect().width / W) || 1, d = Math.min(2, (window.devicePixelRatio || 1) * k); cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); cv._d = d; };
+    fit();
+    return {
+      ready: true, fit, max: 32,
+      draw(coins) {
+        if (!coins.length) { cv.style.display = 'none'; return; }
+        cv.style.display = 'block';
+        const d = cv._d || 1; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
+        if (!ready()) return;
+        for (const c of coins) {
+          if (c.rad < 1) continue;
+          const s = c.rad * 2.32, cs = Math.cos(c.ry), sx = Math.max(.06, Math.abs(cs)), th = (1 - sx) * c.rad * .32;
+          ctx.setTransform(d, 0, 0, d, c.x * d, c.y * d); ctx.rotate(c.rz);
+          if (th > .4) { ctx.save(); ctx.scale(sx, 1); ctx.drawImage(edge, -s / 2 + th / sx * (cs > 0 ? -1 : 1), -s / 2, s, s); ctx.restore(); }
+          ctx.scale(sx, 1); ctx.drawImage(cs >= 0 ? face : back, -s / 2, -s / 2, s, s);
+        }
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+      }
+    };
+  }
+  coinFly(amount, done) {
+    const layer = this.fxRef.current;
+    let P = this._cf;
+    if (!P && layer) { try { P = this._cf = this.coinCanvas(layer); } catch (e) {} }
+    if (!P || !P.ready || !layer) { this.setState({ balPending: 0 }); done(); return; }
+    P.fit();
+    const bet = this.bet(), sp = this.state.turbo ? 0.7 : 1;
+    const n = Math.min(P.max, amount >= bet * 12 ? 32 : amount >= bet * 4 ? 22 : 14);
+    const wl = (this.state.winLines || [])[0], cell = LINES[wl]?.[1];
+    // Resolve the visible source for all eight lines, including vertical wins.
+    const source = this._parkPrizeOrigin ? this._parkPrizeTarget : document.querySelector('[data-sym="' + cell + '"]') || this._coinFrom;
+    const origin = source?.getBoundingClientRect(), bounds = layer.getBoundingClientRect(), scale = bounds.width / 453 || 1;
+    const sx = origin?.width ? (origin.x + origin.width / 2 - bounds.x) / scale : 227.3;
+    const sy = origin?.height ? (origin.y + origin.height / 2 - bounds.y) / scale : this._parkPrizeOrigin ? 196 : this.reelY(411.5);
+    const pill = document.querySelector('[data-bal]'), wallet = pill?.getBoundingClientRect();
+    const tx = wallet?.width ? (wallet.x + wallet.height / 2 - bounds.x) / scale : 36.8;
+    const ty = wallet?.height ? (wallet.y + wallet.height / 2 - bounds.y) / scale : 48;
+    const pace = this._coinPace, STG = (pace ? pace.gap(n) : 48) * sp, BU = (pace?.burst ?? 340) * sp, FL = (pace?.flight ?? 820) * sp;
+    const coins = Array.from({ length: n }, (_, i) => {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * (pace?.spread ?? 1.6), rr = (45 + Math.random() * 55) * (pace?.reach ?? 1);
+      return { d: i * STG, bx: sx + Math.cos(a) * rr, by: sy + Math.sin(a) * rr * 0.8, cx: 60 + Math.random() * 90, cy: 120 + Math.random() * 120,
+        spin: (2 + Math.random() * 1.5) * Math.PI * 2, tilt: 0.35 + Math.random() * 0.3, z: (Math.random() - 0.5) * 0.6, landed: false };
+    });
+    const precision = Number.isInteger(amount) ? 1 : 100, totalUnits = Math.round(amount * precision);
+    let left = amount, landed = 0;
+    const T0 = this.now(), END = (n - 1) * STG + BU + FL;
+    pace?.start(n, END);
+    this._cfRun = true; this.syncCeleb(); // keep the spin button dark/locked while coins fly
+    const sm = t => t * t * (3 - 2 * t);
+    const loop = () => {
+      if (!this._cfRun) { P.draw([]); return; }
+      const t = this.now() - T0, out = [];
+      coins.forEach((c, i) => {
+        const u = t - c.d; if (u < 0) { out.push({ x: sx, y: sy, rad: 0.01, rx: 0, ry: 0, rz: 0 }); return; }
+        let x, y, rad;
+        if (u < BU) { const e = 1 - Math.pow(1 - u / BU, 3); x = sx + (c.bx - sx) * e; y = sy + (c.by - sy) * e; rad = 6 + 12 * e; }
+        else {
+          const v = Math.min(1, (u - BU) / FL), e = v * v * (1.6 - 0.6 * v);
+          const q = 1 - e; x = q * q * c.bx + 2 * q * e * c.cx + e * e * tx; y = q * q * c.by + 2 * q * e * c.cy + e * e * ty; rad = 18 - 7 * sm(v);
+          if (v >= 1 && !c.landed) {
+            c.landed = true; landed++;
+            left = landed === n ? 0 : Math.max(0, totalUnits - Math.ceil(totalUnits * landed / n)) / precision;
+            this.setState({ balPending: left });
+            try { pace ? pace.land(landed, n) : this.bell(1760 + landed * 70, 0.12, 0.035); } catch (e) {}
+            if (pill && pill.animate) pill.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1.34)', filter: 'brightness(1.25)' }, { transform: 'scale(1.25)' }], { duration: 160, easing: 'ease-out' });
+            const fl = document.createElement('div');
+            fl.style.cssText = 'position:absolute;pointer-events:none;left:' + (tx - 26) + 'px;top:' + (ty - 26) + 'px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,rgba(255,244,190,.95),rgba(255,190,80,0) 70%);z-index:7;will-change:transform,opacity;';
+            layer.appendChild(fl);
+            const an = fl.animate([{ transform: 'scale(.4)', opacity: 1 }, { transform: 'scale(1.4)', opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
+            an.onfinish = () => fl.remove();
+          }
+        }
+        if (!c.landed) out.push({ id: i, x, y, rad, rx: c.tilt, ry: c.spin * Math.min(1, u / (BU + FL)), rz: c.z });
+      });
+      P.draw(out);
+      if (t < END + 40) requestAnimationFrame(loop);
+      else { this.setState({ balPending: 0 }); this.later(() => { this._cfRun = false; P.draw([]); this.syncCeleb(); done(); }, 120); }
+    };
+    requestAnimationFrame(loop);
+  }
+  startPeachFeature(bet) {
+    bet=this._cloudSpin?.outcome.feature?.bet ?? bet;
+    this._featPending = false;
+    if (!this._cloudSpin?.outcome?.feature) {
+      const carry = this._peachCarry || 0; this._peachCarry = 0;
+      this.setState({ peaches: carry, peachShownBase: null, peachShownAdd: 0 }, this.save);
+    }
+    this.setState({
+      featLock: true, auto: false, hint: 'GOOD LUCK! 5 giros especiais', shake: 'fcShake .5s ease-in-out 1'
+    });
+    this._peachWasAuto = this.state.auto;
+    try { this.sfxWin(true); } catch (e) {}
+    this.hap('feature');
+    // single intro: the pink banner only
+    this.later(() => { this.featBanner(); this.later(() => { this.startFeature(bet); if (this._peachWasAuto) this.setState({ auto: true }); }, 1300); }, 300);
+  }
+  startFree(bet) {
+    const fr = this.state.free, add = FREE_SPINS;
+    if (!fr) this._freeWasAuto = this.state.auto;
+    this.setState({
+      free: fr ? Object.assign({}, fr, { left: fr.left + add, total: fr.total + add }) : { left: add, total: add, won: 0, bet },
+      auto: false, hint: 'HAPPEACH! ' + add + ' giros grátis', shake: 'fcShake .5s ease-in-out 1',
+      showWin: true, winTitle: 'HAPPEACH!', winBigText: add + ' GIROS GRÁTIS', winSub: fr || this._freeWasAuto ? '' : 'COMEÇAR', displayWin: 0
+    });
+    try { this.sfxFeature(); this.sfxWin(true); } catch (e) {}
+    this.hap('feature');
+    this._afterWin = () => this.later(() => this.doSpin(), 400);
+    if (fr || this._freeWasAuto) this.later(this.dismissWin, 2000);
+  }
+  endFree() {
+    const fr = this.state.free;
+    this.setState({ free: null, auto: !!this._freeWasAuto, showWin: true, winTitle: 'GIROS GRÁTIS', winBigText: '+' + this.money(fr.won), winSub: this._freeWasAuto ? '' : 'OK', displayWin: fr.won, hint: 'Giros grátis: +' + this.money(fr.won) });
+    if (fr.won > 0) { try { this.sfxWin(true); this.sfxCoins(); } catch (e) {} }
+    this._afterWin = () => { if (this.state.auto) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 600); } };
+    if (this._freeWasAuto) this.later(this.dismissWin, 2000);
+  }
+
+  /* ---------- respin feature ---------- */
+  startFeature(bet) {
+    this._featPending = false;
+    const pool = SYMBOLS.slice(0, WILD);
+    const total = pool.reduce((a, s) => a + s.w, 0);
+    let r = Math.random() * total, sym = 0;
+    for (let i = 0; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) { sym = i; break; } }
+    if (window.KingRicoCloud && window.KingRicoCloud.enabled && this._cloudSpin && this._cloudSpin.outcome.feature) sym = this._cloudSpin.outcome.feature.sym;
+    this._cloudFeatureRound = 0;
+    this.sfxFeature();
+    this.lightsLevel(true); // Rodada Especial: palco todo aceso
+    this.setState({
+      feature: { sym, round: 0 }, featLeft: FEAT_SPINS, bet, grid: [-1,-1,-1,-1,-1,-1,-1,-1,-1], locked: [],
+      winCells: [], winLines: [], showWin: false, displayWin: 0, hint: 'GOOD LUCK!',
+      shake: 'fcShake .5s ease-in-out 1'
+    });
+    this.later(() => this.setState({ shake: 'none' }), 600);
+    this.later(() => this.peachPress(() => this.respin(sym, bet)), 900);
+  }
+
+  respin(sym, bet) {
+    const sp = this.speed();
+    const open = STOP_ORDER.filter(i => this.state.locked.indexOf(i) < 0);
+    this.setState(s => ({ spinning: true, spinCells: open.slice(), feature: { sym, round: s.feature.round + 1 } }));
+    this.startWhirr();
+
+    clearInterval(this.ticker);
+    const plan = window.KingRicoCloud && window.KingRicoCloud.enabled && this._cloudSpin && this._cloudSpin.outcome.feature;
+    const result = plan ? plan.rounds[this._cloudFeatureRound++].result : open.map(i => { const r = Math.random(); return { i, v: r < FEAT_P_SYM ? sym : (r < FEAT_P_SYM + FEAT_P_WILD ? WILD : -1) }; });
+    const spT = this.state.turbo ? 0.6 : 1, columns = this.reelColumns(open); let left = columns.length;
+    const tapeTarget=this.state.grid.slice();result.forEach(o=>{tapeTarget[o.i]=o.v;});
+    this.reelsStart(open,tapeTarget);
+    columns.forEach((cells, k) => {
+      const outcomes = cells.map(i => result.find(o => o.i === i));
+      const note = NOTES[(cells[0] % 3) * 3 + 2];
+      this.reelColumnStop(cells, spT * (1400 + k * 520), {
+        onTile: () => this.setState(s => { const grid = s.grid.slice(); outcomes.forEach(o => { grid[o.i] = o.v; }); return { grid }; }),
+        onImpact: () => { const good = outcomes.some(o => o.v >= 0); try { this.pluck(note, good ? 0.09 : 0.05, 0.45); if (good) this.bell(note * 4, 0.3, 0.05, 0.04); } catch (e) {} },
+        onDone: () => {
+          const matched = outcomes.filter(o => o.v >= 0).map(o => o.i);
+          if (matched.length) this.hap('lock');
+          this.setState(s => ({ locked: s.locked.concat(matched.filter(i => !s.locked.includes(i))), spinCells: s.spinCells.filter(cell => !cells.includes(cell)) }));
+          if (--left === 0) this.later(() => this._respinEnd(), 260);
+        }
+      });
+    });
+    this._respinEnd = () => {
+      this.stopWhirr(); this.lightsRest();
+      const newLocks = result.filter(r => r.v >= 0).length;
+      this.setState({ spinning: false, spinCells: [] });
+      if (this.state.featLeft > 0 && this.state.locked.length < 9) { this.setState({ featReady: true }); this.later(() => this.peachPress(() => this.respin(sym, bet)), 500 * sp); }
+      else this.later(() => this.endFeature(bet), 700);
+    };
+  }
+
+  endFeature(bet) {
+    const grid = this.state.grid;
+    const plan = window.KingRicoCloud && window.KingRicoCloud.enabled && this._cloudSpin && this._cloudSpin.outcome.feature;
+    bet=plan?.bet ?? bet;
+    const raw = plan ? plan.res : this.evaluate(grid, bet);
+    const opening=this._goodLuckOpeningWin||0;this._goodLuckOpeningWin=0;
+    const res=opening?{...raw,win:Math.round((raw.win+opening)*100)/100}:raw;
+    if (!plan && res.win < bet * FEAT_MIN) res.win = Math.round(bet * FEAT_MIN * 100) / 100; // Legacy offline fallback; confirmed receipts keep their exact prize.
+    const big = res.win >= bet * 20;
+    this._celebHold=res.win>0;this._holdWin=res.win>0;this.syncCeleb();
+    this._parkMeterLevel = 0;
+    const rails = typeof document !== 'undefined' && document.querySelector('.park-circus-rails');
+    if (rails) {
+      rails.classList.remove('has-lit-goals', 'is-overflowing');
+      rails.style.setProperty('--park-fill', '0%');
+      rails.querySelectorAll('.park-meter').forEach(t => t.classList.add('is-empty'));
+    }
+    this.setState({
+      feature: null, featLock: false, featReady: false, locked: [], winCells: res.cells, winLines: res.lines, winAmount: res.win, winDim: true, goldGrid: !!res.full,
+      cameraBig: big, coins: big, shake: big ? 'fcShake .5s ease-in-out 2' : 'none',
+      balance: Math.round((this.balance() + res.win) * 100) / 100, balPending: Math.round(((this.state.balPending || 0) + res.win) * 100) / 100,
+      hint: res.win > 0 ? (res.full ? 'TELA CHEIA x10!' : 'Good Luck pagou!') : 'O Good Luck terminou'
+    });
+    if (res.win > 0) {
+      this.sfxWin(big);
+      if (big) this.sfxCoins();
+      this.hap(res.full ? 'jackpot' : big ? 'winBig' : res.win>=bet?'winMid':'win');
+    }
+    this.lightsLevel(false); this.later(() => this.lightsFlash(big), 120);
+    this.kingSet(res.win>=bet*20?'cheer':'happy');
+    const lbls = this.lineLabels(res, bet, grid);
+    const after = () => {
+      this._celebHold = true; this.syncCeleb();
+      this.setState({ lineLbl: lbls, winDim: true });
+      this.later(() => {
+        const g = this.state.grid.map(v => (v < 0 ? this.pick() : v));
+        this.setState({ grid: g, winCells: [], winLines: [], lineLbl: null, winDim: false, goldGrid: false });
+        this._celebHold = false; this.syncCeleb(); this.kingSet('idle');
+        this.save();
+        if (this.state.auto) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 600); }
+      }, 1800);
+    };
+    if (big) this.later(() => this.showPrize(res.win, res.full ? 'TELA CHEIA x10' : 'GOOD LUCK', after, false, bet), 950);
+    else if(res.win>0)this.later(()=>this.barPrize(res.win,bet,after,lbls),650);
+    else this.later(after, 900);
+  }
+
+  /* ---------- controls ---------- */
+  recharge = async () => {
+    const cloud = window.KingRicoCloud;
+    if (cloud && cloud.enabled) {
+      if(this._recharging || this.cloudBusy()) return;
+      this._recharging=true;
+      try { const r = await cloud.recharge(); this.setState({ balance: cloud.player?.balance ?? r.player.balance,auto:false,
+        hint: r.reason==='clown-round' ? 'Termine sua rodada do Fortune Clown antes de recarregar.' : r.reason==='bounce-round' ? 'Termine sua rodada do Fortune Bounce antes de recarregar.' : r.reason==='neck-round' ? 'Termine sua rodada do Fortune Neck antes de recarregar.' : r.reason==='fingo-round' ? 'Termine sua rodada do Fortune Fingo antes de recarregar.' : r.reason==='penalty-round' ? 'Termine sua rodada do Fortune Pênalti antes de recarregar.' : r.replayed ? 'Recarga confirmada. Saldo atualizado.' : r.amount ? '+1.000 moedas — boa sorte!' : 'Seu saldo já está disponível.' }); }
+      catch (e) { cloud.error(e); }
+      finally {this._recharging=false;}
+      return;
+    }
+    this.stopAll();
+    this.setState({
+      balance: this.props.startingBalance ?? 1000, balPending: 0, spinning: false, spinCells: [], feature: null, featLock: false, featReady: false,
+      locked: [], winCells: [], winLines: [], winAmount: 0, displayWin: 0, showWin: false, coins: false,
+      shake: 'none', auto: false, free: null, hint: 'Saldo recarregado — boa sorte!'
+    }, this.save);
+  };
+  incBet = () => { if (!this.state.spinning && !this.state.feature) { this.sfxClick(); this.setState(s => { const cur = s.betIdx ?? this.startIdx(); const next = cur === 0 ? 2 : Math.min(BETS.length - 1, cur + 1); return { betIdx: next, hint: 'Aposta alterada' }; }, this.save); } };
+  decBet = () => { if (!this.state.spinning && !this.state.feature) { this.sfxClick(); this.setState(s => { const cur = s.betIdx ?? this.startIdx(); const next = cur === 2 ? 0 : Math.max(0, cur - 1); return { betIdx: next, hint: 'Aposta alterada' }; }, this.save); } };
+  toggleTurbo = () => { if (!this._pressed) this.click(true); this.setState(s => ({ turbo: !s.turbo, hint: !s.turbo ? 'Turbo ligado' : 'Turbo desligado' })); };
+  toggleAuto = () => {
+    const on = !this.state.auto;
+    if (!this._pressed) this.click(true);
+    this.setState({ auto: on, hint: on ? 'Giro automático' : 'Automático parado' });
+    if (on && this.isCeleb()) { this._autoPending = true; return; }
+    if (on && !this.state.spinning && !this.state.feature) { this._spinQueued = true; this.setState({ queued: true, winCells: [], winLines: [], winDim: false, winCalm: true }); this.later(() => { this._spinQueued = false; this.setState({ queued: false }); if (this.state.auto) this.doSpin(); }, 280); }
+  };
+  setSfx = (lvl) => {
+    const on = lvl > 0;
+    this.setState({ sfxLvl: lvl, sound: on, hint: lvl === 0 ? 'Efeitos sonoros desligados' : 'Efeitos sonoros ' + (lvl === 1 ? '50%' : '100%') }, () => {
+      this.save();
+      if (this._master && this._ac) { const t = this._ac.currentTime; this._master.gain.cancelScheduledValues(t); this._master.gain.setTargetAtTime(0.9 * (lvl === 1 ? 0.35 : 1), t, 0.03); }
+      if (!on) this.stopWhirr(); else this.later(() => this.click(true), 20);
+    });
+  };
+  setVib = (lvl) => {
+    this.setState({ vibLvl: lvl, vibrate: lvl > 0, hint: lvl === 0 ? 'Vibração desligada' : 'Vibração ' + (lvl === 1 ? '50%' : '100%') }, () => {
+      this.save(); if (lvl > 0) this.hap('preview');
+    });
+  };
+  toggleSound = () => {
+    const on = !this.state.sound;
+    this.setState({ sound: on, hint: on ? 'Efeitos sonoros ligados' : 'Efeitos sonoros desligados' }, this.save);
+    if (!on) this.stopWhirr(); else this.later(() => this.sfxClick(), 20);
+  };
+  toggleVibe = () => {
+    const on = !this.state.vibrate;
+    this.setState({ vibrate: on, hint: on ? 'Vibração ligada' : 'Vibração desligada' }, () => {
+      if (on) this.hap('preview');
+      this.save();
+    });
+  };
+  // Anúncio premiado: no app usa o anúncio nativo; na prévia/navegador simula 3 s e credita 1000.
+  // Anúncio premiado: mesmo fluxo que antes ficava no menu (ui/park/recharge.js).
+  watchAd = () => { this.sfxClick(); window.KingRicoCircusRecharge?.(); };
+  togglePays = () => { this.sfxClick(); this.setState(s => ({ pays: !s.pays, menu: !!s.pays })); };
+  toggleMenu = () => { this.sfxClick(); this.setState(s => ({ menu: !s.menu })); };
+  closeMenu = () => { this.sfxClick(); this.setState({ menu: false }); };
+  openPays = () => { this.sfxClick(); this.setState({ menu: false, pays: true }); };
+  soon = () => { this.sfxClick(); this.setState({ menu: false, hint: 'Disponível na versão final' }); };
+
+  renderVals() {
+    const s = this.state;
+    const pv = s.peachShownBase != null ? Math.min(s.peaches || 0, s.peachShownBase + (s.peachShownAdd || 0)) : (s.peaches || 0);
+    const cv = pv;
+    const feat = !!s.feature;
+    const vals = {
+      ...(() => { const sc = s.scale ?? 1, left = ((s.vw || 453 * sc) - 453 * sc) / 2;
+        return { bleedL: (left - 151 * sc) + 'px', bleedT: ((s.stageTop ?? 0) - 130 * sc) + 'px', bleedW: 755 * sc + 'px', bleedH: 1132 * sc + 'px', bleedOn: s.inset ? 0 : 1,
+          edgeMask: s.inset ? FC_HUD_MASK : FC_EDGE_MASK + ', ' + FC_HUD_MASK,
+          // janelas (prêmio, menu, tabela, Home) cobrem a tela inteira, não só o quadro
+          ovX: s.inset ? '0px' : -Math.ceil(((s.vw || 453 * sc) / sc - 453) / 2) + 'px',
+          ovT: s.inset ? '0px' : -Math.ceil((s.stageTop ?? 0) / sc) + 'px',
+          ovB: s.inset ? '0px' : -Math.ceil(((s.vh || 802 * sc) - (s.stageTop ?? 0)) / sc - 802) + 'px',
+          hudLift: -(s.hudD || 0) + 'px', topMask: s.inset ? FC_HUD_MASK : FC_TOP_MASK + ', ' + FC_HUD_MASK }; })(),
+      pressedButton:s.pressed||'',
+      vw: s.vw || 453 * (s.scale ?? 1), scale: s.scale ?? 1, stageTop: (s.stageTop ?? 0) + 'px', stageBg: s.inset ? '#1d0733' : 'transparent' /* o palco com sangria aparece pelas bordas suaves */,
+      radius: s.inset ? '20px' : '0px',
+      frameShadow: s.inset && !(s.showWin || s.menu || s.pays) ? '0 0 0 1px rgba(255,210,120,.18), 0 30px 80px rgba(0,0,0,.6)' : 'none',
+      stageOpacity: s.ready ? 1 : 0,
+      // Follow visible stops only. Begin returning as the second reel locks.
+      reelCamera: s.spinning ? (!feat && s.spinCells.length > 3 ? 'roll' : 'rest')
+        : !s.queued && s.winDim && s.winAmount > 0 && !s.winCalm ? 'prize' : 'rest',
+      reelZoom: !s.spinning && s.cameraBig ? 'max' : (s.spinZoom || 'still'),
+      movingCells: s.spinCells.length,
+      reelMoving: s.spinning || !!this._rs ? 'true' : 'false',
+      balanceSize: (() => { const l = this.shownBalance().toLocaleString('pt-BR', { maximumFractionDigits: 2 }).length; return (l <= 6 ? 19 : l <= 8 ? 16.5 : 14) + 'px'; })(),
+      walletProps:{value: this.shownBalance().toLocaleString('pt-BR',{maximumFractionDigits:2}),hold:s.showWin,external:!!(this._cfRun||s.winDim)}, balanceText: this.shownBalance().toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
+      ...(() => { const b = this.bet(), t = b.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); return { betText: t, betSize: (t.length <= 5 ? 56 : 44) + 'px' }; })(),
+      winText: s.displayWin > 0 ? this.money(s.displayWin) : '',
+      winPresenter: s.displayWin > 0 && !s.spinning && !s.queued && !feat ? 'true' : 'false',
+      winPresenterSize: (this.money(s.displayWin || 0).length <= 8 ? 32 : this.money(s.displayWin || 0).length <= 11 ? 28 : 26) + 'px',
+      winAnim: s.displayWin > 0 ? 'fcBeat .58s ease-in-out infinite' : 'none',
+      bigWinText: s.winBigText || '+' + this.money(s.displayWin),
+      winSub: s.winSub || '', dismissWin: this.dismissTap,
+      free: !!s.free, freeText: s.free ? 'GRÁTIS ' + (s.free.total - s.free.left) + '/' + s.free.total + (s.free.won > 0 ? ' · +' + this.money(s.free.won) : '') : '',
+      winTitle: s.winTitle,
+      showWin: s.showWin, coins: s.coins, shake: s.shake, antic: s.antic,
+      broke: !s.spinning && !feat && this.balance() < BETS[0],
+      progressText: window.KingRicoCloud && window.KingRicoCloud.enabled ? 'Saldo e progresso são salvos na sua conta. Uma jogada confirmada fica registrada mesmo se você fechar o jogo.' : 'Moedas, aposta e ajustes são salvos automaticamente neste aparelho.',
+      cloudText: window.KingRicoCloud && window.KingRicoCloud.enabled ? 'Google conectado · moedas virtuais, sem dinheiro real.' : 'Progresso salvo apenas neste aparelho.',
+      cloudEnabled: !!(window.KingRicoCloud && window.KingRicoCloud.enabled), analyticsLabel: window.KingRicoCloud && window.KingRicoCloud.player && window.KingRicoCloud.player.analyticsConsent ? 'ligados' : 'desligados',
+      showAd: !s.homeOpen,
+      menuButton: {onClick:this.toggleMenu,onPointerDown:this.pressMenu,onPointerUp:this.pressUp,hidden:!!s.homeOpen,style:{marginTop:-(s.hudD || 0)+'px'}},
+      menuProps: {open:!!s.menu,onClose:this.closeMenu,onPaytable:this.openPays,screen:'Fortune Circus',
+        details:'Gire os símbolos e veja os prêmios na tabela. A barra lateral ativa os 5 giros Good Luck e 5 roletas abrem a Roleta Bônus.',
+        sfxLvl:s.sfxLvl ?? 2,vibLvl:s.vibLvl ?? 2,onSfx:this.setSfx,onVib:this.setVib},
+      hint: s.hint, turbo: s.turbo, auto: s.auto, pays: s.pays, menu: s.menu,
+      soundIcon: s.sound ? '♪' : '✕',
+      sound: s.sound, soundOff: !s.sound, vibrate: s.vibrate, vibrateOff: !s.vibrate,
+      sfxLabel: s.sound ? 'MAX' : 'OFF', vibeLabel: s.vibrate ? 'MAX' : 'OFF',
+      ...(() => { const o = {}; [['sfx', s.sfxLvl ?? 2, this.setSfx], ['vib', s.vibLvl ?? 2, this.setVib]].forEach(([k, lv, fn]) => {
+        [0, 1, 2].forEach(i => { const on = lv === i;
+          o[k + i] = () => fn(i);
+          o[k + 'B' + i] = on ? (i === 0 ? 'rgba(255,255,255,.3)' : '#2ec962') : 'transparent';
+          o[k + 'C' + i] = on ? '#fff' : '#b98fd6'; }); }); return o; })(),
+      feature: feat,
+      featurePos: (feat ? s.feature.sym : 10) * 100 / 11 + '%',
+      fxRef: this.fxRef, lightsRef: this.lightsRef, lightsBleedRef: this.lightsBleedRef, lightsTopRef: this.lightsTopRef,
+      spinZ: s.showWin && !s.auto && !s.free && !s.feature && !s.featLock ? 31 : 'auto',
+      pageDim: !!(s.showWin || s.menu || s.pays),
+      msgText: s.barWin ? (s.barGreen ? 'VOCÊ GANHOU R$ ' : 'GANHOU R$ ') + this.money(s.displayWin || 0) : (s.hint || ''),
+      msgBg: s.barWin ? (s.barGreen ? 'linear-gradient(180deg, #34c95f, #13853a)' : 'linear-gradient(180deg, #e2384f, #a3162c)') : 'rgba(30,6,50,.6)',
+      msgSh: s.barWin ? (s.barGreen ? '0 0 16px rgba(70,230,120,.75), 0 2px 0 #0b5a26' : '0 0 12px rgba(255,80,100,.6), 0 2px 0 #6e0d1d') : 'none',
+      msgSize: s.barWin ? '17px' : '14px',
+      goldGrid: !!s.goldGrid,
+      pageDimBg: s.pays ? 'rgba(12,2,24,.93)' : s.menu ? 'rgba(10,2,20,.78)' : 'rgba(18,2,34,.62)',
+      pageDimClick: s.pays ? this.togglePays : s.menu ? this.closeMenu : this.dismissTap,
+      peachShow: !s.free || feat || pv >= PEACH_GOAL,
+      peachSide: true, peachRight: '5px', peachTop: (84 - (s.hudD || 0)) + 'px', peachScale: 1, kingOn: 1, kingMood: s.kingMood || 'idle', kingKey: s.kingKey || 0,
+      peachDots: Array.from({ length: PEACH_GOAL }, (_, i) => ({ bg: i < cv ? '#ff9a5a' : 'rgba(255,255,255,.18)', sh: i < cv ? '0 0 6px rgba(255,150,90,.9)' : 'none' })),
+      peachText: cv + '/' + PEACH_GOAL,
+      basketLow: [[18, 46, -6, 1], [48, 47, 3, 0], [78, 46, 7, 2]].map(([x, y, r, k]) => ({ x: (x - 17) + 'px', y: (y - 17) + 'px', r: r + 'deg', s: k < cv ? 1 : 0.2, o: k < cv ? 1 : 0 })),
+      basketTop: [[33, 27, -8, 3], [63, 27, 8, 4]].map(([x, y, r, k]) => ({ x: (x - 17) + 'px', y: (y - 17) + 'px', r: r + 'deg', s: k < cv ? 1 : 0.2, o: k < cv ? 1 : 0 })),
+      peachAnim: s.peachBump && Date.now() - s.peachBump < 900 ? 'fcPop .45s cubic-bezier(.2,1.4,.4,1)' : 'none',
+      featureText: feat ? 'GIRO ' + Math.min(FEAT_SPINS, FEAT_SPINS - (s.featLeft ?? FEAT_SPINS)) + ' / ' + FEAT_SPINS : '',
+      showDirMults: this.slotVersion() >= 7,
+      payList: this.payoutSymbols().map((sy, i) => ({ i, sy })).filter(o => o.sy.active !== false && o.sy.pay>0).sort((a, b) => a.sy.pay - b.sy.pay).map(o => ({ image:o.i===7?"url('assets/king-rico/head-v1.webp')":o.i===8?"url('assets/symbols/treasure-chest-v2.webp')":"url('assets/symbols-v7.webp')",size:[7,8].includes(o.i)?'contain':'1200% 100%', pos: [7,8].includes(o.i)?'50%':({10:0,2:6,0:8,6:7}[o.i]??o.i) * 100 / 11 + '%', mult: 'x' + o.sy.pay.toFixed(1).replace('.', ',') })),
+      adOp: 1,
+      tonyNote: 'Junte 5 roletas para abrir a Roleta Bônus. A barra lateral cheia ativa 5 giros Good Luck. Três trevos alinhados dão 1 defesa, até 5. O trevo defende do Tony e do Tucker, nunca do Ray. Ray leva de 1 a 4 trevos.',
+      ...(() => { const busy = s.featReady && s.feature ? false : !!(s.spinning || s.queued || s.feature || s.featLock || s.free || s.pressed === 'spin' || (this.isCeleb() && !s.showWin)); const lockC = this.isCeleb() && !s.showWin, intro = s.introLit !== false, iF = s.introFade; return {
+        spinCursor: (s.feature || s.featLock || (!s.auto && (lockC || (busy && s.pressed !== 'spin')))) ? 'default' : 'pointer', spinEvents: (s.feature || s.featLock || (!s.auto && (lockC || (busy && s.pressed !== 'spin')))) ? 'none' : 'auto',
+        spinPressedOp: busy ? 0 : 1, spinTextOp: busy ? 0.6 : 1, spinPulseActive: busy || s.queued ? '1' : '0',
+        spinBgPos: busy ? '-48px -683px' : '-48px -685px',
+        spinShadow: busy ? 'inset 0 14px 16px -6px rgba(0,0,0,.55)' : 'none',
+        // pontos de luz no aro: em repouso correm devagar; no toque acendem juntos; girando correm rápido
+        // moldura: parada = apagada; toque/giro/prêmio/rodada = acesa (acende rápido, apaga devagar)
+        // posição da máscara: 0% = apagada inteira; 100% = acesa inteira; a transição varre de baixo (botão) para cima
+        frameOff: (intro || s.pressed === 'spin' || busy || s.showWin || s.barWin > 0) ? '100%' : '0%',
+        turboDim: (intro || s.turbo || s.pressed === 'turbo' || s.pressed === 'spin' || busy || s.showWin || s.barWin > 0) ? 0 : 1,
+        turboDimT: iF ? 'opacity 2s ease-in-out' : (s.turbo || s.pressed === 'turbo' || s.pressed === 'spin' || busy) ? 'opacity .12s ease-out' : 'none',
+        autoDim: (intro || s.auto || s.pressed === 'auto' || s.pressed === 'spin' || busy || s.showWin || s.barWin > 0) ? 0 : 1,
+        autoDimT: iF ? 'opacity 2s ease-in-out' : (s.auto || s.pressed === 'auto' || s.pressed === 'spin' || busy) ? 'opacity .12s ease-out' : 'none',
+        frameOffT: iF ? '-webkit-mask-position 2s ease-in-out, mask-position 2s ease-in-out' : (s.pressed === 'spin' || busy || s.showWin || s.barWin > 0) ? '-webkit-mask-position .2s cubic-bezier(.2,.7,.3,1), mask-position .2s cubic-bezier(.2,.7,.3,1)' : 'none',
+        // luzes girando em volta do botão: sempre correndo; no toque acendem juntas; girando correm rápido
+        ...(() => { const run = intro || busy || s.pressed === 'spin' || s.queued;
+          return { rimOffOp: run ? 0 : 1, glassOp: run ? 1 : 0, glassTrans: 'none', glassAnim: run ? 'fcGlass .9s linear infinite' : 'none' }; })(),
+        glints: (() => { const on = s.pressed === 'spin' || s.queued, T = busy ? .9 : 2.4;
+          return FC_SPIN_GLINTS.map(([x, y, r], i) => ({ x: x + 'px', y: y + 'px', rot: (r || 0) + 'deg',
+            anim: on ? 'fcGlintOn .5s ease-out both' : 'fcGlint ' + T + 's ease-in-out ' + (i * T / FC_SPIN_GLINTS.length).toFixed(3) + 's infinite' })); })(),
+        spinShine: busy ? 0 : 1,
+        spinTrans: 'none' }; })(),
+      ...(() => { const o = {}; [['turbo', 24.833, 613.2, s.turbo || s.pressed === 'turbo'], ['auto', 392.733, 614.1, s.auto || s.pressed === 'auto'], ['home', 341.833, 29.5, s.pressed === 'home'], ['menu', 391.833, 29.5, s.pressed === 'menu']].forEach(([k, l, t, on]) => {
+        o[k + 'Trans'] = 'none';
+        const glow = k === 'turbo' || k === 'auto';
+        o[k + 'BgPos'] = '-' + l + 'px -' + (on && !glow ? t - 1 : t) + 'px';
+        o[k + 'Filter'] = on ? (glow ? 'brightness(1.22) saturate(1.15)' : 'brightness(.84) saturate(1.08)') : 'none';
+        o[k + 'Shadow'] = on ? (glow ? 'none' : 'inset 0 2px 6px rgba(0,0,0,.32)') : 'none'; }); return o; })(),
+      spin: this.spin, pressDown: this.pressDown, pressUp: this.pressUp, pressSpin: this.pressSpin, pressTurbo: this.pressTurbo, pressAuto: this.pressAuto, pressHome: this.pressHome, pressMenu: this.pressMenu, recharge: this.recharge, watchAd: this.watchAd, incBet: this.incBet, decBet: this.decBet,
+      goHome: () => { location.href="/home"; },
+      homeOpen: !!s.homeOpen, closeHome: () => { this.introLights(); const sv = this.loadSave(); this.setState(sv && typeof sv.balance === 'number' ? { homeOpen: false, balance: sv.balance } : { homeOpen: false }); window.KingRicoCloud && window.KingRicoCloud.track && window.KingRicoCloud.track('screen_viewed', {game:'circus'}); },
+      toggleTurbo: this.toggleTurbo, toggleAuto: this.toggleAuto, toggleSound: this.toggleSound, togglePays: this.togglePays,
+      toggleMenu: this.toggleMenu, closeMenu: this.closeMenu, openPays: this.openPays,
+      toggleVibe: this.toggleVibe, soon: this.soon
+    };
+    // A retained highlight must still describe the visible result, never an old row.
+    const shownLines = (s.winLines || []).filter(i => {
+      const line=LINES[i];if(!line)return false;
+      const symbol=this.lineSymbol(s.grid,line);
+      return symbol>=0&&this.payoutSymbols()[symbol]?.pay>0 ||
+        this._cloudSpin?.outcome?.cedarLines?.includes(i)&&line.every(c=>s.grid[c]===5) ||
+        this._cloudSpin?.outcome?.wheelLines?.includes(i)&&line.every(c=>s.grid[c]===PEACH);
+    });
+    const shownCells=new Set(shownLines.flatMap(i=>LINES[i]));
+    for(const i of this._cloudSpin?.outcome?.res.peach||[])if(s.grid[i]===PEACH)shownCells.add(i);
+    LINES.forEach((l, i) => { vals['l' + i] = !s.spinning && !s.queued && !s.winCalm && !s.lineGone && shownLines.includes(i); });
+    s.grid.forEach((v, i) => {
+      const spinning = s.spinCells.indexOf(i) >= 0;
+      const win = !s.spinning && !s.queued && s.winCells.indexOf(i) >= 0 && shownCells.has(i);
+      const lock = feat && s.locked.indexOf(i) >= 0;
+      vals['c' + i] = {
+        symbol:v,dimmed: s.winDim&&!win?'true':'false',ticket: v === 10 ? 'true' : 'false',clover:v===5?'true':'false',tony:v===12?'true':'false',tucker:v===13?'true':'false',ray:v===14?'true':'false',controller:v===15?'true':'false', pos: (v < 0 ? 10 : v) * 100 / 11 + '%',
+        win, lock,
+        dim: spinning||v<0?0:1,
+        lbl: (s.lineLbl && s.lineLbl[i]) || '', empty: !!(feat && v < 0 && !spinning),
+        spin: spinning,
+        anim: spinning || s.stopped.indexOf(i) >= 0 ? 'none'
+          : win && !s.winCalm ? 'fcBeat .58s ease-in-out infinite' : 'none',
+        winFx: win && !s.winCalm ? 'parkReelWin .58s ease-in-out infinite' : 'none'
+      };
+    });
+    return vals;
+  }
+}
+
+</script>
+</body>
+</html>

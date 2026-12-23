@@ -18,7 +18,6 @@ SOURCES = [
     (12, 'Tony', 'assets/tony/head.webp', None),
     (13, 'Tucker', 'assets/tucker/head.webp', None),
     (14, 'Ray', 'assets/ray/head-v1.webp', None),
-    (15, 'Controle', 'assets/machine/controller-symbol-v1.webp', None),
 ]
 W, H = .90, .82
 data, rules = [], []

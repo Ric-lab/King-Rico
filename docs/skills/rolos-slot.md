@@ -11,7 +11,7 @@ O que o jogo é: [JOGO-ATUAL.md](../JOGO-ATUAL.md). Aqui ficam as regras de como
 - Só o diamante (0) e o Tony (12) têm a camada de detalhe de `ui/park/reel-tape.js`. As duas camadas usam o mesmo índice e o mesmo destino.
 - `TRAVEL` só fornece peças de passagem; `ORDER` define os vizinhos das pontas.
 - A câmera (zoom do giro) está em `spin-v7.css`, com `scale` e `translate` próprios, longe do `transform` de layout. Botões ficam fora dela.
-- Trinca de escudo ou de joia: cada peça anima na própria casa e só a do centro voa ao contador, para mostrar que soma 1 (`tests/wheel_trio_browser.py`).
+- Trinca de escudo ou de joia: cada peça anima na própria casa e só a do centro voa ao contador, para mostrar que soma 1 (`tests/coffer_browser.py`).
 - A cada parada `KingRico.reelStop` toca junto com `reelLatch`, e o olhar do King segue a próxima coluna.
 - `setRolling` abaixa a música no giro. Preservar os controles de música e efeitos separados.
 

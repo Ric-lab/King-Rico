@@ -1,5 +1,6 @@
 """Saved 0–5 dice: face, visual loss, no extra charge, cancellation and animation fallback."""
 from helpers.daily_reward import collect_daily
+from helpers.circus import force
 from playwright.sync_api import sync_playwright
 import os,json
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178');os.makedirs('work',exist_ok=True)
@@ -11,16 +12,11 @@ with sync_playwright() as p:
   for kind in ([os.environ.get('KING_RICO_DICE_KIND','tony')] if smoke else ['tony','tucker','ray']):
    ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion=mode)
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-   page.add_init_script('''window.dicePhases=[];new MutationObserver(rs=>{for(const r of rs){if(r.target.classList?.contains('park-villain-dice'))dicePhases.push(r.target.dataset.phase);for(const n of r.addedNodes||[])if(n.classList?.contains('park-villain-dice'))dicePhases.push(n.dataset.phase);for(const n of r.removedNodes||[])if(n.classList?.contains('park-villain-dice'))dicePhases.push('closed');}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-phase']});''')
-   page.goto(BASE+'/circus?demo='+kind);page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
-   if kind=='ray':
-    page.evaluate('''()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=4;localStorage.setItem(k,JSON.stringify(s));}''')
-    page.reload();page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
-   page.wait_for_function('!__fc.cloudBusy()')
-   if kind=='tucker':
-    page.evaluate('''()=>{const k='kingRico.parque.mobile-preview.v1',s=JSON.parse(localStorage.getItem(k));s.park.cedros=0;const p=s.records.find(([k])=>k==='players/preview')[1];p.peaches=4;p.peachBank={count:4,units:4000};localStorage.setItem(k,JSON.stringify(s));}''')
-    page.reload();page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
-   stock_before=page.evaluate("({shields:KingRicoPark.state.cedros||0,wheels:KingRicoCloud.player.peaches})")
+   page.add_init_script('''window.dicePhases=[];new MutationObserver(rs=>{const now=document.querySelector('.park-villain-dice');if(now&&['result','returning'].includes(now.dataset.phase))window.diceShown={...now.dataset,...now.querySelector('.park-dice-tray')?.dataset};for(const r of rs){if(r.target.classList?.contains('park-villain-dice'))dicePhases.push(r.target.dataset.phase);for(const n of r.addedNodes||[])if(n.classList?.contains('park-villain-dice'))dicePhases.push(n.dataset.phase);for(const n of r.removedNodes||[])if(n.classList?.contains('park-villain-dice'))dicePhases.push('closed');}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-phase']});''')
+   page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
+   page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending')
+   stock_before=4
+   force(page,villain=kind,shields=4 if kind=='ray' else 0,shots=4 if kind=='tucker' else 0)
    page.locator('[data-spin-btn]').click()
    die=page.locator('.park-villain-dice')
    try:die.wait_for(timeout=15000)
@@ -35,7 +31,7 @@ with sync_playwright() as p:
    if kind=='tony':assert abs(page.evaluate('__fc.balance()')-page.evaluate('__fc._cloudSpin.balanceDebited'))<.001
    else:
     counter=page.locator('.park-key-count-'+('shield' if kind=='ray' else 'wheel')+' b')
-    assert counter.inner_text()==str(stock_before['shields' if kind=='ray' else 'wheels'])+'/5'
+    assert counter.inner_text()==str(stock_before)+'/5'
    page.wait_for_timeout(500)
    assert die.get_attribute('data-phase')=='ready','Must wait for the player, never throw automatically'
    tray=die.locator('.park-dice-tray');box=tray.bounding_box()
@@ -46,15 +42,14 @@ with sync_playwright() as p:
    page.wait_for_function('document.querySelector(".park-villain-dice")?.dataset.phase==="rolling"')
    assert tray.get_attribute('data-launch')
    page.wait_for_timeout(650);page.screenshot(path=f'work/preview-die-throw-{kind}-{mode}.png')
-   page.wait_for_function('document.querySelector(".park-villain-dice")?.dataset.phase==="result"')
-   receipt=page.evaluate('__fc._cloudSpin');event=receipt['outcome'][kind];value=event['dice']['value']
-   assert die.get_attribute('data-value')==str(value)
-   assert json.loads(tray.get_attribute('data-face-labels'))==event.get('dice',{}).get('faces',list(range(6)))
-   assert float(die.locator('.park-dice-tray').get_attribute('data-rest-flatness'))>.8
-   assert die.locator('.park-dice-tray').get_attribute('data-face')==str(value), {'saved':value,'shown':die.locator('.park-dice-tray').get_attribute('data-face'),'errors':errors,'renderer':die.get_attribute('data-renderer')}
+   page.wait_for_function('window.diceShown?.face!=null')
+   receipt=page.evaluate('__fc._cloudSpin');event=receipt['outcome'][kind];value=event['dice']['value'];shown_die=page.evaluate('diceShown')
+   assert shown_die['value']==str(value)==shown_die['face'],{'saved':value,'shown':shown_die,'errors':errors}
+   assert json.loads(shown_die['faceLabels'])==event['dice'].get('faces',list(range(6)))
+   assert float(shown_die['restFlatness'])>.8,shown_die
    page.wait_for_timeout(400);page.screenshot(path=f'work/preview-die-{kind}-{mode}.png')
    balance=page.evaluate('KingRicoCloud.player.balance')
-   dialog=page.get_by_role('dialog',name={'tony':'Tony roubou moedas','tucker':'Tucker levou roletas','ray':'Ray e os escudos'}[kind],exact=True)
+   dialog=page.get_by_role('dialog',name={'tony':'Tony roubou moedas','tucker':'Tucker levou bônus','ray':'Ray e os escudos'}[kind],exact=True)
    dialog.wait_for(timeout=16000)
    assert dialog.locator('h2,p').count()==0
    assert dialog.locator('img').count()==1

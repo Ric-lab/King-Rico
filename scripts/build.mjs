@@ -68,7 +68,8 @@ catch(error) {
 }
 await copyFile('cloud/client.js',path.join(destination,'cloud/client.js'));
 await cp('runtime',path.join(destination,'runtime'),{recursive:true});
-await cp('ui',path.join(destination,'ui'),{recursive:true});
+// A roleta de tela cheia é da versão oficial. A prévia sai sem ela.
+await cp('ui',path.join(destination,'ui'),{recursive:true,filter:src=>!process.argv.includes('--preview')||!path.relative(root,src).split(path.sep).join('/').startsWith('ui/park/oficial')});
 if(!process.argv.includes('--preview')) {
   const portrait=(await readFile('prototypes/circus-preview/portrait.html','utf8'))
     .replace(' · Prévia','').replace(/^if.*Preview.*$/m,'');
@@ -81,7 +82,7 @@ if(production) {
   await writeFile(menuFile,menu);
 }
 await build({entryPoints:['games/villain-dice/scene.js'],outfile:path.join(destination,'ui/park/villain-dice-three.js'),bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'dice-shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'../../runtime/three.module.js',external:true}));}}]});
-await build({entryPoints:['ui/park/index.js'],outfile:path.join(destination,'ui/park/client.js'),bundle:true,format:'iife',target:'es2022',minify:true});
+await build({entryPoints:['ui/park/oficial/index.js'],outfile:path.join(destination,'ui/park/client.js'),bundle:true,format:'iife',target:'es2022',minify:true});
 const preview=process.argv.includes('--preview') && emulator;
 await cp('assets',path.join(destination,'assets'),{recursive:true,filter:src=>{
   const file=path.relative(root,src).split(path.sep).join('/');
@@ -124,7 +125,7 @@ for(const {file,game,title,archived} of routes) {
 </style>
 <script defer src="./ui/loading.js"></script>
 <script defer src="/ui/app-shell.js"></script>`;
-  const parkTags=game==='circus'?'<link rel="stylesheet" href="./ui/park/park.css"><link rel="stylesheet" href="./ui/park/daily-reward.css"><link rel="stylesheet" href="./ui/park/bigwin-flight.css"><script defer src="./ui/park/client.js"></script>':'';
+  const parkTags=game==='circus'?`<link rel="stylesheet" href="./ui/park/park.css">${process.argv.includes('--preview')?'':'<link rel="stylesheet" href="./ui/park/oficial/roleta.css">'}<link rel="stylesheet" href="./ui/park/daily-reward.css"><link rel="stylesheet" href="./ui/park/bigwin-flight.css"><script defer src="./ui/park/client.js"></script>`:'';
   const cabinetTag=game==='circus'?'<link rel="stylesheet" href="./ui/park/cabinet.css">':'';
   // support.js only transforms JSX/TSX imports. Plain JS routes need no compiler.
   const routeTags=/\.[jt]sx\b/i.test(source)?tags:tags.filter(tag=>!tag.includes('/runtime/babel.js'));

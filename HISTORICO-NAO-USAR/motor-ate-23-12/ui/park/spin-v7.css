@@ -1,0 +1,432 @@
+/* Circus v7. Layout coordinates stay native453x802. Button silhouette is traced
+   from guidelines/references/coin-master/spin-button.mp4; three separate assets. */
+.park-circus-scene{overflow:clip!important}
+.park-circus-stage{--park-hero-drop:-1px;--park-game-lift:10px;--park-ad-drop:30px;--park-reel-x:.95;--park-art-x:calc(.95 / var(--park-reel-x))}
+.park-cabinet-body{position:absolute;inset:0;transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.08);transform-origin:226.5px 267.5px;pointer-events:none}
+.park-prize-block{position:absolute;left:117.833px;top:calc(158px + var(--park-hero-drop));width:220px;height:56px;z-index:4;pointer-events:none}
+.park-prize-block>.park-part-prize,.park-circus-stage .park-prize-block>.park-prize-value[class]{left:0!important;top:0!important;width:100%!important;height:100%!important;box-sizing:border-box;margin:0!important;transform:none!important}
+.park-circus-stage .park-mascot{top:calc(-14px + var(--park-hero-drop))!important}
+.park-circus-stage .park-part-base,.park-circus-stage .park-bet-well,.park-circus-stage .park-bet-value,.park-circus-stage .park-mode-label,.park-circus-stage .park-panel-control,.park-circus-stage [class*="park-meter"],#kr-cedro-count{display:none!important}
+/* Legacy wheel stock still exists in receipts while its counter stays offscreen. */
+.park-circus-stage .park-basket{visibility:hidden!important;pointer-events:none!important}
+
+.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(601.5px - var(--park-game-lift))!important;left:88px!important;width:277px!important;height:165px!important;--park-spin-paint:rgb(130,67,211)}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim{position:absolute;inset:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 5px 3px #24394d33)!important;z-index:1!important}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim>img{display:block;width:100%;height:100%}
+.park-circus-stage [data-spin-btn][data-spin-btn] :is(.park-spin-well,.park-spin-contact,.park-spin-rear){display:none}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-aperture{z-index:3!important;perspective:900px;perspective-origin:50% 100%}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-edge{inset:0 auto auto 0!important;width:277px;height:137px;border:0;border-radius:0;clip-path:none;background:url('/assets/machine/spin-king-side-purple-v1.svg') center/100% 100% no-repeat;background-color:transparent;filter:none!important;mask:url('/assets/machine/spin-king-side-purple-v1.svg') center/100% 100% no-repeat}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-face{inset:0 auto auto 0!important;width:277px;height:107px;transform:translateY(0) rotateX(0deg)!important;transform-origin:50% 100%;border:0;border-radius:0;overflow:visible;background:url('/assets/machine/spin-king-cap-purple-v1.svg') center/100% 100% no-repeat;background-color:transparent;box-shadow:none;transition:transform 160ms cubic-bezier(.2,.8,.2,1)!important;backface-visibility:hidden}
+.park-circus-stage [data-spin-btn][data-spin-btn] :is(.park-spin-face,.park-spin-edge):before,.park-spin-face:after{display:none}
+.park-circus-stage[data-pressed="spin"] [data-spin-btn][data-spin-btn] .park-spin-face,.park-circus-stage [data-spin-btn][data-spin-btn][data-tactile-held] .park-spin-face,.park-circus-stage [data-spin-btn][data-spin-btn]:active .park-spin-face{transform:translateY(27px) rotateX(24deg)!important;transition-duration:65ms!important;transition-timing-function:cubic-bezier(.2,.65,.25,1)!important}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-wash{background:rgba(255,246,211,.06);mask:url('/assets/machine/spin-king-cap-purple-v1.svg') center/100% 100% no-repeat}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-side-wash{background:rgba(255,233,215,.04);background-image:none}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{inset:0!important;height:100%;font-size:46px;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-style:normal;letter-spacing:.01em!important;padding:0!important;gap:0;color:#fffaf0;text-shadow:0 2px #4a1d75;-webkit-text-stroke:0}
+.park-spin-label:before{content:none}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label-lit{color:#fffef5;text-shadow:0 0 2px #fff6bf88,0 2px #4a1d75}
+
+/* A short flash marks contact. A different path draws one complete650ms circuit. */
+.park-spin-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:5}
+.park-circus-stage [data-spin-btn] .park-spin-rim-pulse{position:static;mask:none;-webkit-mask:none;fill:none;stroke:var(--park-rim-pulse-color,#ffdf70);stroke-width:3.2;stroke-linejoin:round;opacity:0;background:var(--park-rim-pulse-color,#ffdf70);filter:drop-shadow(0 0 3px #fff6bb)}
+.park-spin-hold-line{fill:none;stroke:#fff8a8;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;filter:drop-shadow(0 0 3px #ffe06d)}
+[data-spin-btn][data-hold] .park-spin-hold-line{opacity:1;animation:parkOutlineHold var(--park-hold-duration,650ms) linear forwards}
+[data-spin-btn][data-auto="true"] .park-spin-hold-line{opacity:1;stroke-dashoffset:0;animation:none}
+@keyframes parkOutlineHold{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-face{transition:none!important}}
+
+.park-circus-stage .park-bet-step{position:absolute;z-index:60;top:calc(634px - var(--park-game-lift))!important;width:61px!important;height:100px!important;border-radius:22px!important;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#ffd257;background:linear-gradient(#7a1c3e,#3a0a1e);box-shadow:inset 0 0 0 3px #e9ad39,inset 0 2px #ffffff40,0 6px 0 #22040f,0 8px 12px #0007;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.park-circus-stage .park-bet-step:active{transform:translateY(5px)!important;box-shadow:inset 0 0 0 3px #ffd257,0 1px #22040f!important}
+.park-bet-step svg{width:30px;height:30px;overflow:visible}
+.park-circus-stage [data-spin-btn][data-auto="true"]~.park-bet-step{opacity:.45;pointer-events:none}
+
+/* Lateral circular medallion ("bolinha") below the settings gear, with play+coin icon and bottom +1.000 pill. */
+:is(.kr-hud-ad,.rico-park-entry){position:absolute!important;left:auto!important;right:7.667px!important;top:calc(max(66px,34.5px + 22px / var(--kr-hud-px-scale,1) + 4px) + var(--park-ad-drop))!important;width:66px!important;height:72px!important;box-sizing:border-box;padding:0!important;border:0!important;border-radius:33px!important;font-family:'Baloo 2',system-ui,sans-serif;color:#fff8e2;display:block!important;cursor:pointer;background:none!important;box-shadow:none!important;overflow:visible!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.kr-hud-row.has-wide-wallet :is(.kr-hud-ad,.rico-park-entry){top:calc(max(122px,90px + 22px / var(--kr-hud-px-scale,1) + 4px) + var(--park-ad-drop))!important}
+.kr-hud-ad:active{transform:translateY(2.5px) scale(.96)}
+.kr-ad-disc{position:absolute;left:3px;top:0;width:60px;height:60px;box-sizing:border-box;border-radius:50%;border:3.5px solid transparent;background:repeating-conic-gradient(from -8deg at 50% 44%,rgba(255,255,255,.1) 0 12deg,transparent 12deg 24deg) padding-box,radial-gradient(circle at 50% 34%,#b56dff 0%,#782ec9 56%,#461183 100%) padding-box,linear-gradient(180deg,#fff5c0 0%,#ffd257 46%,#c57b0c 100%) border-box;box-shadow:0 0 0 1.5px #6b2e05,0 3px 0 #6b2e05,0 6px 10px rgba(18,4,36,.32),inset 0 2px 1px rgba(255,255,255,.5),inset 0 -3px 5px rgba(34,4,68,.65);pointer-events:none}
+.kr-ad-art{position:absolute;left:3px;top:0;width:60px;height:56px;pointer-events:none}
+.kr-ad-play{position:absolute;left:6px;top:9px;width:36px;height:29px;transform:rotate(-6deg);filter:drop-shadow(0 2px 2px rgba(28,4,52,.55))}
+.kr-ad-coin{position:absolute;right:4px;top:19px;width:27px;height:27px;object-fit:contain;transform:rotate(8deg);filter:drop-shadow(0 2px 2px rgba(28,4,52,.6))}
+.kr-ad-pill{position:absolute;left:0;bottom:0;width:66px;height:22px;box-sizing:border-box;border-radius:999px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#8f43e8 0%,#581ba1 100%) padding-box,linear-gradient(180deg,#fff5c0 0%,#ffd257 52%,#c57b0c 100%) border-box;box-shadow:0 0 0 1px #6b2e05,0 2.5px 0 #6b2e05,inset 0 1px 0 rgba(255,255,255,.45);pointer-events:none}
+.kr-ad-pill b{font-size:14.5px;font-weight:800;line-height:1;letter-spacing:-.2px;color:#fff9e4;text-shadow:0 1.5px 0 #340a63;font-variant-numeric:tabular-nums}
+.kr-hud-ad:focus-visible{outline:3px solid #fff;outline-offset:4px}
+/* The exposed side is occluded as the cap enters the socket; no red ears. */
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-edge{clip-path:inset(0);transition:clip-path 160ms cubic-bezier(.2,.8,.2,1)}
+.park-circus-stage[data-pressed="spin"] [data-spin-btn][data-spin-btn] .park-spin-edge,.park-circus-stage [data-spin-btn][data-spin-btn][data-tactile-held] .park-spin-edge,.park-circus-stage [data-spin-btn][data-spin-btn]:active .park-spin-edge{clip-path:inset(119px 0 0);transition-duration:65ms}
+@media(prefers-reduced-motion:reduce){.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-edge{transition:none}}
+
+/* King Rico keys: fixed gold plinth and a separate light-blue cap. */
+.park-circus-stage .park-bet-step{border-radius:0!important;background:url('/assets/machine/bet-key-base-gold-v1.svg') center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 3px 2px #49301933);perspective:600px}
+.park-bet-key-edge{position:absolute;inset:0;width:61px;height:93px;background:url('/assets/machine/bet-key-side-blue-v1.svg') center/100% 100% no-repeat;pointer-events:none;clip-path:inset(0);transition:clip-path 130ms ease-out}
+.park-bet-key-face{position:absolute;left:0;top:0;width:61px;height:78px;background:url('/assets/machine/bet-key-cap-blue-v1.svg') center/100% 100% no-repeat;transform-origin:50% 100%;transition:transform 130ms ease-out;pointer-events:none}
+.park-circus-stage .park-bet-step:active{transform:none!important;box-shadow:none!important}
+.park-bet-step:active .park-bet-key-face{transform:translateY(8px);transition-duration:45ms}
+.park-bet-step:active .park-bet-key-edge{clip-path:inset(80px 0 0);transition-duration:45ms}
+.park-bet-key-face>svg{position:absolute;left:15.5px;top:23px;width:30px;height:30px;color:#174f86}
+@media(prefers-reduced-motion:reduce){.park-bet-key-face,.park-bet-key-edge{transition:none}}
+
+
+/* Profiled keys follow the spin contour, with level plinths and upright symbols. */
+.park-circus-stage .park-bet-step,.park-circus-stage .park-bet-step:active{width:90px!important;transform:none!important;background-image:var(--park-key-base)}
+.park-circus-stage .park-bet-minus{left:14px!important;--park-key-base:url('/assets/machine/bet-key-left-base-v4.svg');--park-key-cap:url('/assets/machine/bet-key-left-cap-v4.svg');--park-key-side:url('/assets/machine/bet-key-left-side-v4.svg')}
+.park-circus-stage .park-bet-plus{left:349px!important;--park-key-base:url('/assets/machine/bet-key-right-base-v4.svg');--park-key-cap:url('/assets/machine/bet-key-right-cap-v4.svg');--park-key-side:url('/assets/machine/bet-key-right-side-v4.svg')}
+.park-bet-key-edge{width:90px;background-image:var(--park-key-side)}
+.park-bet-key-face{width:90px;background-image:var(--park-key-cap)}
+.park-bet-minus .park-bet-key-face>svg{left:24px;transform:none}
+.park-bet-plus .park-bet-key-face>svg{left:36px;transform:none}
+
+/* Spin mais alto (+6px de curso) e afundar reto: só desce, sem inclinar — a tampa mantém a largura e o dourado em volta não alarga. */
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-edge{top:-6px!important;height:143px;background-image:url('/assets/machine/spin-king-side-purple-v2.svg');mask:url('/assets/machine/spin-king-side-purple-v2.svg') center/100% 100% no-repeat;-webkit-mask:url('/assets/machine/spin-king-side-purple-v2.svg') center/100% 100% no-repeat}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-face{top:-6px!important}
+.park-circus-stage[data-pressed="spin"] [data-spin-btn][data-spin-btn] .park-spin-face,.park-circus-stage [data-spin-btn][data-spin-btn][data-tactile-held] .park-spin-face,.park-circus-stage [data-spin-btn][data-spin-btn]:active .park-spin-face{transform:translateY(33px)!important}
+.park-circus-stage[data-pressed="spin"] [data-spin-btn][data-spin-btn] .park-spin-edge,.park-circus-stage [data-spin-btn][data-spin-btn][data-tactile-held] .park-spin-edge,.park-circus-stage [data-spin-btn][data-spin-btn]:active .park-spin-edge{clip-path:inset(125px 0 0)}
+
+/* Teclas −/+ no mesmo esquema do spin: tampa e lateral ficam 4px acima da base (para fora do encaixe) e só descem; sem poço escuro, o dourado não alarga. */
+.park-circus-stage .park-bet-step,.park-circus-stage .park-bet-step:active{height:104px!important}
+.park-bet-key-edge{top:-4px!important;height:101px}
+.park-bet-key-face{top:-4px!important}
+.park-bet-step:active .park-bet-key-face{transform:translateY(12px)}
+.park-bet-step:active .park-bet-key-edge{clip-path:inset(88px 0 0)}
+
+/* Contadores discretos sob as teclas: escudos (sob o −) e roleta (sob o +). */
+.park-circus-stage .park-key-count{position:absolute;z-index:61;top:744px;width:90px;height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:15px;background:linear-gradient(#fffdef,#fff0c8 65%,#f7d894);border:2px solid #e8a72f;box-shadow:inset 0 1px #fff,0 2px #ad6e26;pointer-events:none}
+.park-circus-stage .park-key-count img{width:22px;height:22px;object-fit:contain}
+.park-circus-stage .park-key-count b{font:800 18px/1 'Baloo 2',system-ui,sans-serif;color:#662c2c;font-variant-numeric:tabular-nums}
+.park-circus-stage .park-key-count-shield{left:14px}
+.park-circus-stage .park-key-count-wheel{left:349px}
+
+/* Barra do Good Luck na borda dourada inferior do spin (mesmo progresso das antigas barras laterais). */
+.park-circus-stage [data-spin-btn] .park-spin-luck{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
+.park-spin-luck path{fill:none;stroke-width:6;stroke-linecap:round}
+.park-spin-luck-track{stroke:#7a4a12;opacity:.35}
+.park-spin-luck-fill{stroke:url(#park-luck-rainbow);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .45s ease-out,stroke .3s;filter:drop-shadow(0 0 2px #fff8)}
+
+/* Coluna de 5 escudos no header saiu (o contador agora fica sob o −). Contadores redondos, centrados sob as teclas. */
+.park-circus-stage .park-shield-wallet{position:absolute!important;left:32px!important;top:742px!important;right:auto!important;bottom:auto!important;width:54px!important;height:54px!important;opacity:0!important;pointer-events:none!important}
+.park-circus-stage .park-key-count{top:742px;width:54px;height:54px;border-radius:50%;flex-direction:column;gap:0;padding-top:2px}
+.park-circus-stage .park-key-count img{width:22px;height:22px}
+.park-circus-stage .park-key-count b{font-size:15px;line-height:1}
+.park-circus-stage .park-key-count-shield{left:32px}
+.park-circus-stage .park-key-count-wheel{left:367px}
+.park-circus-stage .park-key-count-shield,.park-circus-stage .park-key-count-wheel{pointer-events:auto;cursor:pointer}
+
+/* Contadores como peças assentadas no gramado (mesma perspectiva das teclas): face oval vista de cima,
+   espessura dourada embaixo e sombra no chão. Borda externa alinhada à borda externa das teclas. */
+.park-circus-stage .park-key-count{top:748px!important;width:54px!important;height:44px!important;border-radius:50%!important;padding-top:0!important;
+ background:radial-gradient(120% 90% at 50% 30%,#fffef4,#fff0c8 60%,#f3d08a)!important;border:2px solid #e8a72f!important;
+ box-shadow:inset 0 2px #fff,inset 0 -3px 4px #d9a24a55,0 4px 0 #c98a2e,0 6px 0 #8a5a1c,0 10px 7px #24394d40!important}
+.park-circus-stage .park-key-count img{width:20px!important;height:20px!important;margin-top:-1px}
+.park-circus-stage .park-key-count-shield,.park-circus-stage .park-shield-wallet{left:19px!important}
+/* Contadores um pouco mais altos e maiores (mesmo alinhamento interno às teclas). */
+.park-circus-stage .park-key-count{top:calc(754px - var(--park-game-lift))!important;width:68px!important;height:55px!important}
+.park-circus-stage .park-key-count img{width:24px!important;height:24px!important}
+.park-circus-stage .park-key-count b{font-size:16px!important}
+.park-circus-stage .park-key-count-wheel{left:366px!important}
+.park-circus-stage .park-shield-wallet{top:calc(754px - var(--park-game-lift))!important}
+/* Raio no fim da barra: mostra que ela leva ao Good Luck; acende quando a barra enche. */
+.park-spin-luck-bolt{opacity:.55;filter:saturate(.6) drop-shadow(0 1px 1px #0006);transform-box:fill-box;transform-origin:center;transition:opacity .3s,filter .3s}
+.park-spin-luck.is-full .park-spin-luck-bolt{opacity:1;filter:saturate(1.2) drop-shadow(0 0 4px #fff4b0);animation:parkLuckBolt .9s ease-in-out infinite}
+@keyframes parkLuckBolt{50%{transform:scale(1.18)}}
+/* The payment sheet owns the screen; game controls must not float over it. */
+.park-circus-stage:has([data-overlay="pays"]) :is(.park-bet-step,.park-key-count){visibility:hidden!important;pointer-events:none!important}
+.park-pay-silhouette{display:inline-block;width:22px;height:22px;vertical-align:middle;background:#ff7a7a;mask:var(--pay-resource) center/contain no-repeat}
+.park-pay-wheel{--pay-resource:url('/assets/wheel/wheel-symbol-v1.webp')}
+.park-pay-shield{--pay-resource:url('/assets/symbols/shield-defense-blue-cross-v1.webp')}
+
+/* Upper-right prize plaque supports the sideways King's resting forearm. */
+.park-circus-stage .park-prize-block{left:245px;top:182px;width:202px;height:38px;visibility:visible;pointer-events:none;z-index:0}
+.park-circus-stage .park-prize-block>.park-part-prize{background-size:100% 145.38153%}
+.park-circus-stage .park-prize-value>span{font-size:21px!important}
+.park-circus-stage .park-prize-block>.park-prize-value[class]{padding-left:32px;padding-right:8px}
+.park-circus-stage .park-mascot{left:36px!important;z-index:0}
+.park-circus-stage .park-mascot [data-k="registration"]{transform:translateY(-20px) scale(1.85);transform-origin:50% 0;clip-path:none}
+
+/* Slim Circus wallet: leave the enlarged King's crown clear, full-size digits. */
+.park-circus-scene .kr-hud-row .kr-hud-balance{left:8px!important;height:32.5px!important;padding:0 8px 0 33px;border-radius:17px!important}
+.park-circus-scene .kr-hud-row .kr-hud-balance::before{width:28.5px;height:28.5px}
+/* The upper win plate follows the reel light; balance stays normal. */
+.park-circus-stage .park-prize-block::after{content:'';position:absolute;inset:0;z-index:2;border-radius:17px;pointer-events:none;background:rgba(28,8,40,.42);-webkit-mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);mask-image:linear-gradient(to top,transparent 0%,transparent 42%,#000 58%,#000 100%);-webkit-mask-size:100% 300%;mask-size:100% 300%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 var(--park-light-y,100%);mask-position:0 var(--park-light-y,100%);transition:var(--park-light-transition,none)}
+
+
+/* Owner's isolated preview test: remove only the cloud behind King Rico. */
+.park-circus-stage .park-mascot > div[style*="sym-candy.webp"]{display:none!important}
+
+/* Breathing room above the wallet and gear after Android enters fullscreen. */
+.park-circus-scene .kr-hud-row :is(.kr-hud-balance,.kr-menu-button){translate:0 18px}
+
+/* Three rows inside the original 512px tape coordinate system. */
+.park-circus-stage :is(.park-reel-shell,.park-physical-reel,.park-reel-fx-column){height:512px}
+.park-circus-stage .park-reel-separator{height:511px}
+.park-circus-stage .park-reels>.park-part-reel-top{top:283.5px!important}
+.park-circus-stage .park-reels>.park-part-reel-middle{top:411.5px!important}
+.park-circus-stage .park-reels>.park-part-reel-bottom{top:539.5px!important}
+.park-circus-stage .park-reels [data-payline]{translate:0 64px}
+/* One fixed lip shadow across still/moving/held states, above all symbol layers. */
+.park-reel-fx-column:after{content:'';position:absolute;inset:0;background:linear-gradient(#21150d88,transparent 12.5%,transparent 87.5%,#21150d88);pointer-events:none}
+
+/* Directional shutter: the symbols streak vertically; paper/frame/UI stay sharp. */
+.park-physical-window{position:absolute;inset:0;overflow:hidden;pointer-events:none;will-change:filter}
+
+/* Held symbols share the continuous drum paper; the moving tape is clipped around them. */
+.park-circus-stage .park-reel-cell[data-held="true"]{background-image:none!important}
+
+/* Legacy ID7 exists only in the saved opening board: display the normalized
+   crown6 there too. This does not activate7 in draws or change its receipts. */
+.park-circus-stage .park-reels [data-reel-symbol="7"]{--reel-art:url('/assets/symbols-v7.webp');--reel-size:1196.883117% 99.740260%;--reel-position:63.497514% 312.500000%;--reel-clip:0.811688% 0.000000% 0.000000% 1.688312%;background-image:var(--reel-art)!important;background-size:var(--reel-size)!important;background-position:var(--reel-position)!important;background-repeat:no-repeat!important;clip-path:inset(var(--reel-clip));backface-visibility:hidden;transform-origin:50% 86%;transform:translateZ(0)}
+
+/* Owner's flat-tape direction: no perspective bending of the artwork. */
+.park-circus-stage .park-reels>.park-reel-cell,
+.park-circus-stage .park-reels .park-tape-cell{transform:none!important;perspective:none!important}
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]{perspective:none!important}
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{rotate:none!important;scale:none!important}
+.park-circus-stage .park-reel-shell{background:#fff9ec;background-image:none;border-radius:0;box-shadow:none}
+.park-circus-stage .park-reel-fx-column{-webkit-mask:none;mask:none}
+.park-circus-stage .park-reel-fx-column:after{background:linear-gradient(#211a268c 0%,#211a2666 5%,#211a2633 10%,#211a260d 13%,transparent 16%,transparent 84%,#211a260d 87%,#211a2633 90%,#211a2666 95%,#211a268c 100%)}
+
+/* Three complete scoring rows fill the window; no outer symbol previews. */
+.park-cabinet-body{transform:translateY(calc(-41.75px - var(--park-game-lift))) scale(1.214,1.11)}
+.park-circus-stage .park-reels,.park-circus-stage .park-reel-effects{transform:translate(calc(-.833px * var(--park-reel-x)),calc(var(--park-machine-drop,0px) - 67.015706808px)) scale(var(--park-reel-x),1.047120418875);clip-path:polygon(0 283.5px,453px 283.5px,453px 667.5px,0 667.5px)}
+.park-circus-stage .park-reel-frame{height:415.59424084px}
+.park-circus-stage .park-reel-window-back{height:408.09424084px}
+.park-circus-stage [data-spin-btn][data-spin-btn]{top:calc(675.345px - var(--park-game-lift))!important}
+.park-circus-stage .park-bet-step{top:calc(707.845px - var(--park-game-lift))!important}
+.park-circus-stage .park-key-count{top:calc(827.845px - var(--park-game-lift))!important}
+/* Paper and effect bounds follow the shorter visible window; tape logic stays512. */
+.park-circus-stage :is(.park-reel-shell,.park-reel-fx-column){top:283.5px;height:384px}
+/* Paper, shading and backing share the scoring window; no leftover frame pad. */
+.park-circus-stage .park-reel-fx-column:after{top:0;bottom:0;height:auto;background:linear-gradient(#2118248c 0%,#2118245c 3%,#2118242e 8%,transparent 20%,transparent 80%,#2118242e 92%,#2118245c 97%,#2118248c 100%)}
+
+/* No divider objects: soft ambient shadow lies above continuous paper/FX. */
+.park-circus-stage .park-reel-separator{display:none}
+.park-circus-stage .park-reel-effects::before,.park-circus-stage .park-reel-effects::after{content:'';position:absolute;top:283.5px;width:6px;height:384px;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,#231a2d66 35%,#231a2d66 65%,transparent)}
+.park-circus-stage .park-reel-effects::before{left:159.333px}
+.park-circus-stage .park-reel-effects::after{left:289.333px}
+/* Cover the former4px gutters during dim/gold transitions too. */
+.park-circus-stage .park-reel-fx-column>:is(.park-grid-shade,.park-grid-gold){left:-2px!important;width:calc(100% + 4px)!important}
+
+/* All three tapes keep126 native units; their shared horizontal scale fills mobile. */
+/* Keep the invisible frame as the pulse anchor, with no painted gold border. */
+.park-circus-stage .park-reel-frame{left:calc(226.5px - (386px * var(--park-reel-x) - 4.5px / var(--park-view-scale,1) / 1.214) / 2);top:calc(219.5px + var(--park-machine-drop,0px));width:calc(386px * var(--park-reel-x) - 4.5px / var(--park-view-scale,1) / 1.214);height:402.09424084px;box-sizing:border-box;border-image-source:none;border-image-width:10px 0;border-image-outset:0 3px;clip-path:none}
+.park-circus-stage .park-reel-shell-0{left:34.333px;width:126px}
+.park-circus-stage .park-reel-shell.park-reel-shell-0{box-shadow:none}
+.park-circus-stage .park-reel-shell-2{width:126px}
+.park-circus-stage .park-reel-shell.park-reel-shell-2{box-shadow:none}
+
+/* Backing fills only the paper area, never a larger white frame behind it. */
+.park-circus-stage .park-reel-window-back{left:calc(226.5px - 193px * var(--park-reel-x));top:calc(219.5px + var(--park-machine-drop,0px));width:calc(386px * var(--park-reel-x));height:402.09424084px;border-radius:0;background:#fff9ec;box-shadow:0 5px 9px -2px #25180c73}
+
+/* Fill the viewport with three equal tapes, including height-limited phones.
+   Counter-scale artwork so changing tape width never distorts a symbol. */
+@media(max-width:600px) and (orientation:portrait){
+ .park-circus-stage{--park-reel-x:calc((var(--park-view-width,453) + 4) / var(--park-view-scale,1) / 468.604)}
+}
+
+/* Keep artwork proportions while fitting the three complete rows into the window. */
+/* Permanent reactive King, with scenery independent of the prize display. */
+.park-circus-stage{--park-game-lift:-21px}
+.park-circus-stage .park-cabinet-body{transform:translateY(-70px) scale(1.214,1.11)}
+.park-circus-stage .park-reels :is([data-sym],.park-tape-symbol),
+.park-circus-stage .park-reels .park-reel-cell[data-held="true"]>[data-reel-symbol]{scale:var(--park-art-x) .80!important;transform-origin:50% 50%!important}
+.park-circus-stage .park-mascot{visibility:visible;left:60px!important;top:10px!important;filter:drop-shadow(0 8px 10px rgba(18,28,44,.38)) contrast(1.05) saturate(1.04)}
+.park-circus-stage .park-mascot [data-k="registration"]{transform:translateY(-14px) scale(1.38);transform-origin:50% 0;clip-path:none;animation:krKingBreathe 3.4s ease-in-out infinite}
+@keyframes krKingBreathe{0%,100%{transform:translateY(-14px) scale(1.38,1.38)}50%{transform:translateY(-16.5px) scale(1.392,1.398)}}
+@media(prefers-reduced-motion:reduce){.park-circus-stage .park-mascot [data-k="registration"]{animation:none}}
+.park-circus-stage .park-prize-block{left:106.5px;top:154px;translate:0 2px;width:240px;height:48px;z-index:2;visibility:visible;clip-path:none}
+.park-circus-stage .park-prize-block>.park-part-prize{left:0!important;top:0!important;width:100%!important;height:100%!important;opacity:1;background:url('/assets/machine/prize-v2.webp') 50.60241% 47.34513%/103.97319% 145.38153% no-repeat;mask:none;-webkit-mask:none;clip-path:none}
+.park-circus-stage .park-prize-block>.park-prize-value[class]{padding:0 16px}
+.park-circus-stage .park-prize-value>span{font-size:var(--park-presenter-value-size)!important;color:#9d5e16!important;-webkit-text-fill-color:#9d5e16;-webkit-text-stroke:.65px #fff;paint-order:stroke fill;text-shadow:0 1px #fff!important;animation:none!important}
+.park-circus-stage .park-prize-value.is-tony-loss>span{-webkit-text-fill-color:#b91831}
+.park-circus-stage .park-prize-block:not([data-win-active="true"])>.park-prize-value:not(.is-tony-loss)>span{visibility:hidden}
+.park-circus-stage .park-prize-block::before,.park-circus-stage .park-prize-block::after{display:none}
+/* Clouds are part of the stage; neither reacts to win or disappears with the King. */
+.park-circus-stage::before{content:'';position:absolute;left:-40px;top:48px;width:104px;height:151px;background:url('/assets/circus/cloud-win/left-center.webp') left top/453px 151px no-repeat;mask-image:linear-gradient(90deg,#000 62%,transparent 78%);-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent 78%);pointer-events:none}
+.park-circus-stage::after{content:'';position:absolute;left:0;top:41px;width:453px;height:151px;background:url('/assets/circus/cloud-win/central.webp') center/contain no-repeat;mask-image:linear-gradient(90deg,transparent 21%,#000 27%);-webkit-mask-image:linear-gradient(90deg,transparent 21%,#000 27%);pointer-events:none;z-index:-1}
+.park-circus-ambient::after{content:'';position:absolute;left:0;right:0;top:0;height:36%;background:linear-gradient(180deg,#1a7be3 0%,#3ba0f6 55%,#7fd0ff 100%);mask-image:linear-gradient(#000 0%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(#000 0%,#000 72%,transparent 100%)}
+.park-circus-stage .park-reel-fx-column:after{background:none}
+.park-circus-stage .park-reel-effects{background:linear-gradient(to bottom,#251a3038,transparent 10px,transparent calc(100% - 12px),#251a3045) 34.333px 283.5px/386px 384px no-repeat}
+.park-circus-stage .park-reel-window-back{box-shadow:0 2px 4px -2px #25180c40}
+.park-circus-stage .park-reel-frame:after{display:none}
+
+/* === AAA Polish Pass (11-13/12/2026 — Antigravity, 100% reversível em bloco) === */
+/* 1. Acabamento dourado 3D liso e escovado (estilo cartoon-3D, sem barroco) selando topo e base dos rolos com sombra de apoio real. */
+.park-circus-stage .park-reel-frame::before,
+.park-circus-stage .park-reel-frame::after{
+  content:'';display:block;position:absolute;inset:auto;left:-12.5px;right:-12.5px;border-radius:0;pointer-events:none;z-index:12;
+  background:linear-gradient(180deg,#fffee8 0%,#ffe474 22%,#e6a218 58%,#9e5606 88%,#6b3603 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,248,.98),0 3px 6px rgba(24,10,36,.38);
+}
+.park-circus-stage .park-reel-frame::before{top:-11px;bottom:auto;height:9px;box-shadow:inset 0 2px 0 rgba(255,255,248,.98),0 4px 8px rgba(32,16,8,.34),0 -5px 12px rgba(22,18,44,.26)}
+.park-circus-stage .park-reel-frame::after{top:auto;bottom:-11px;height:8px;box-shadow:inset 0 1.5px 0 rgba(255,255,244,.95),0 6px 12px rgba(16,40,6,.48),0 12px 22px rgba(12,32,4,.32)}
+
+/* Divisórias dos rolos em friso dourado 3D delicado + sombra cilíndrica quente nos tambores. */
+.park-circus-stage .park-reel-effects{background:linear-gradient(to bottom,rgba(62,28,10,.30),rgba(62,28,10,.08) 12px,transparent 24px,transparent calc(100% - 26px),rgba(62,28,10,.10) calc(100% - 12px),rgba(62,28,10,.32)) 34.333px 283.5px/386px 384px no-repeat}
+.park-circus-stage .park-reel-effects::before,
+.park-circus-stage .park-reel-effects::after{width:5px;background:linear-gradient(90deg,rgba(82,42,8,.18),rgba(218,154,36,.65) 36%,rgba(255,250,214,.85) 54%,rgba(164,102,16,.52) 74%,rgba(82,42,8,.14))}
+.park-circus-stage .park-reel-effects::before{left:159.833px}
+.park-circus-stage .park-reel-effects::after{left:289.833px}
+
+/* Repouso em veludo lilás teatral mais luminoso (mantém max RGB < 220 no teste e #fff9ec exato quando aceso). */
+.park-circus-stage .park-grid-shade{background:linear-gradient(180deg,rgba(46,16,88,.25),rgba(34,12,68,.29))!important}
+
+/* 2. Placa WIN limpa original (sem barroco) com profundidade 3D + barra de saldo com aro dourado limpo. */
+.park-circus-stage .park-prize-block{filter:drop-shadow(0 5px 6px rgba(24,8,44,.34));z-index:3}
+.park-circus-scene .kr-hud-row .kr-hud-balance{
+  border:2px solid #f4bc38;
+  box-shadow:0 3px 0 #9c5b0e,0 6px 14px rgba(10,22,48,.42),inset 0 2px 0 rgba(255,255,255,.88);
+}
+
+/* 3. Botão SPIN 3D esculpido (base ouro 24k escovado + tampa ametista vítrea 3D + valor gravado/esculpido na tampa). */
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim{filter:drop-shadow(0 9px 9px rgba(18,34,10,.5))!important}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-rim::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:url('/assets/machine/spin-base-aaa-v1.svg') center/100% 100% no-repeat;
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-face{
+  background:url('/assets/machine/spin-cap-gloss-aaa-v1.svg') center/100% 100% no-repeat,url('/assets/machine/spin-king-cap-purple-v1.svg') center/100% 100% no-repeat;
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-edge{
+  background-image:url('/assets/machine/spin-side-gloss-aaa-v1.svg'),url('/assets/machine/spin-king-side-purple-v2.svg');
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-wash{
+  background:radial-gradient(ellipse at 50% 35%,rgba(255,250,214,.32),rgba(255,232,160,.08) 65%,transparent);
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-side-wash{
+  background:rgba(255,233,215,.12);
+}
+/* Valor maior, esculpido na face superior do SPIN e iluminado por dentro (luz dourada quente). */
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{
+  inset:2px 20px 10px!important;height:auto!important;
+  color:#fffaf0;
+  -webkit-text-fill-color:#fff8dc;
+  -webkit-text-stroke:2.2px #3b0c70;
+  paint-order:stroke fill;
+  transform:perspective(220px) rotateX(33deg) scaleY(.94);
+  transform-origin:50% 50%;
+  text-shadow:
+    0 -1.8px 0 rgba(26,4,54,.92),
+    0 1.6px 0 rgba(235,196,255,.88),
+    0 0 6px rgba(255,245,190,.96),
+    0 0 12px rgba(255,212,96,.78);
+}
+.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label-lit{
+  color:#fffef5;
+  -webkit-text-fill-color:#ffffff;
+  -webkit-text-stroke:2px #4a1288;
+  text-shadow:
+    0 -1.8px 0 rgba(26,4,54,.84),
+    0 1.6px 0 rgba(255,244,210,.96),
+    0 0 8px rgba(255,250,214,1),
+    0 0 14px rgba(255,218,108,.92);
+}
+/* Pulso no contorno do SPIN ainda mais forte e marcante. */
+.park-circus-stage [data-spin-btn] .park-spin-rim-pulse{
+  stroke-width:8;
+  filter:drop-shadow(0 0 8px #ffffff) drop-shadow(0 0 16px #ffd43b) drop-shadow(0 0 24px #ffae14);
+}
+
+/* Barra Good Luck sob o SPIN mais legível e luminosa. */
+.park-spin-luck-track{stroke:#593006;opacity:.58;stroke-width:7.5}
+.park-spin-luck-fill{stroke-width:7.5;filter:drop-shadow(0 0 4px rgba(255,232,120,.95))}
+.park-spin-luck-bolt{opacity:.92;filter:saturate(1.3) drop-shadow(0 1px 2px rgba(74,30,0,.72))}
+
+/* 4. Teclas − / + em safira cristal 3D com símbolos centralizados e deitados no topo da tecla. */
+.park-circus-stage .park-bet-step{filter:drop-shadow(0 7px 7px rgba(18,36,12,.45))}
+.park-bet-key-face::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(88% 48% at 50% 16%,rgba(255,255,255,.55) 0%,rgba(210,242,255,.16) 52%,transparent 62%),
+    linear-gradient(180deg,rgba(255,255,255,.28) 0%,transparent 48%,rgba(10,44,96,.28) 100%);
+  -webkit-mask:var(--park-key-cap) center/100% 100% no-repeat;
+  mask:var(--park-key-cap) center/100% 100% no-repeat;
+}
+.park-bet-key-face>svg{
+  top:23.5px;color:#114278;
+  transform-origin:50% 50%;
+  filter:drop-shadow(0 -1.2px 0 rgba(8,28,58,.65)) drop-shadow(0 1.6px 0 rgba(210,242,255,.88));
+}
+.park-bet-minus .park-bet-key-face>svg{left:26.5px;transform:perspective(140px) rotateX(32deg) scaleY(.92)!important}
+.park-bet-plus .park-bet-key-face>svg{left:33.5px;transform:perspective(140px) rotateX(32deg) scaleY(.92)!important}
+
+/* 5. Contadores 0/5 como medalhões 3D de pérola e ouro. */
+.park-circus-stage .park-key-count{
+  background:radial-gradient(115% 88% at 50% 22%,#ffffff 0%,#fff4d2 56%,#ecc272 100%)!important;
+  border:2.5px solid #f0b02e!important;
+  box-shadow:inset 0 2.5px 1px #fff,inset 0 -3px 5px rgba(178,108,20,.42),0 4px 0 #c7831e,0 6px 0 #7a480d,0 10px 10px rgba(18,32,12,.42)!important;
+}
+.park-circus-stage .park-key-count img{filter:drop-shadow(0 2px 2px rgba(42,16,8,.3))}
+.park-circus-stage .park-key-count b{color:#521c28;text-shadow:0 1px 0 #fff}
+
+/* 6. Nuvens em círculo gigante invisível (canvas estende atrás do topo da máquina para nunca cortar) + remoção do mostrador WIN fixo + balão de prêmio fixo sem pulsar. */
+.park-circus-stage::before,.park-circus-stage::after{content:none!important;animation:none!important}
+
+.park-circus-stage .park-prize-block{filter:none!important;z-index:3}
+.park-circus-stage .park-prize-block>.park-part-prize{opacity:0!important}
+.park-circus-stage .park-prize-block>.park-prize-value>span{opacity:0!important}
+.park-aaa-sky-backdrop{position:absolute;left:-140px;right:-140px;top:-160px;height:366px;pointer-events:none;z-index:-3;background:url('/assets/circus/sky-horizon-aaa-v1.webp') 50% 96%/520px auto no-repeat,linear-gradient(180deg,#1978e0 0%,#3b9ef5 60%,#8ad4ff 100%)}
+.park-aaa-ambient-canvas{position:absolute;left:0;top:0;width:453px;height:260px;pointer-events:none;z-index:-2}
+.park-aaa-park-fg{position:absolute;left:-140px;right:-140px;top:-160px;height:366px;pointer-events:none;z-index:-1;background:url('/assets/circus/park-horizon-fg-v1.webp') 50% 96%/520px auto no-repeat}
+@media(min-width:601px){.park-aaa-sky-backdrop,.park-aaa-park-fg{left:0;right:0;mask-image:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%)}.park-circus-ambient::after{display:none}}
+.park-aaa-vfx-host{position:absolute;left:0;top:0;width:453px;height:960px;pointer-events:none;z-index:24;overflow:visible}
+.park-aaa-vfx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.park-aaa-win-pop{
+  position:absolute;transform:translate(-50%,-50%);
+  padding:6px 18px 5px;border-radius:999px;
+  border:2px solid #ffe074;
+  background:linear-gradient(180deg,rgba(74,16,116,.96),rgba(32,6,56,.98));
+  box-shadow:inset 0 1.5px 0 rgba(255,250,218,.48),0 4px 0 #7a3e06,0 9px 18px rgba(10,2,22,.62);
+  font:900 32px/1.05 'Baloo 2',system-ui,sans-serif;letter-spacing:-.4px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  color:#fff8c8;-webkit-text-stroke:1.4px #6b3404;paint-order:stroke fill;
+  text-shadow:0 2.5px 0 #6b3404,0 0 10px rgba(255,216,74,.62);
+  opacity:0;
+  transition:opacity 160ms ease-out;
+}
+.park-aaa-win-pop.is-shown{opacity:1}
+.park-aaa-win-pop.is-big{font-size:38px;padding:7px 22px 6px;color:#fffbe0;border-width:2.5px}
+.park-aaa-win-pop.is-fading{opacity:0;transition:opacity 340ms ease-in}
+@media(prefers-reduced-motion:reduce){.park-aaa-win-pop{transition:none;opacity:1}}
+
+/* Usa a geometria da própria fita, inclusive durante zoom e redimensionamento. */
+.park-antic-fx{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;
+  background:linear-gradient(#ffec8466,#ffae2614 30% 70%,#ffec8466);
+  box-shadow:inset 0 0 23px 4px #ffcc4099;
+}
+.is-villain-antic .park-antic-fx{
+  background:linear-gradient(#ff405080,#be0e2226 30% 70%,#ff405080);
+  box-shadow:inset 0 0 26px 5px #f21c30aa;
+}
+.park-antic-fx canvas{display:block;width:100%;height:100%}
+/* === Fim AAA Polish Pass === */
+
+@media (max-height:650px), (max-width:350px){
+  .park-circus-stage{--park-ad-drop:20px}
+  .park-circus-stage .park-key-count b{font-size:19px!important}
+}
+
+/* Optical push around the visible reel centre. Keep layout transforms and HUD independent. */
+@media (prefers-reduced-motion:no-preference){
+  .park-circus-stage .park-cabinet-body{
+    transition:scale .29s cubic-bezier(.2,.65,.35,1),translate .29s cubic-bezier(.2,.65,.35,1);
+  }
+  .park-circus-stage[data-zoom="small"]{--kr-push:1.007;--kr-lift:-1.2px}
+  .park-circus-stage[data-zoom="medium"]{--kr-push:1.023;--kr-lift:-4px}
+  .park-circus-stage[data-zoom="large"]{--kr-push:1.035;--kr-lift:-6px}
+  .park-circus-stage[data-zoom="max"][data-camera="prize"]{--kr-push:1.052;--kr-lift:-9px}
+  .park-circus-stage:is([data-camera="roll"],[data-camera="prize"]) .park-cabinet-body{
+    scale:var(--kr-push,1);translate:0 var(--kr-lift,0px);
+  }
+  .park-circus-stage[data-camera="roll"] .park-cabinet-body{
+    transition-duration:.83s;transition-timing-function:ease-in-out;
+  }
+  .park-circus-stage[data-camera="prize"] .park-reel-frame::before,
+  .park-circus-stage[data-camera="prize"] .park-reel-frame::after{
+    animation:krRimCatch .58s ease-in-out 2;
+  }
+  @keyframes krRimCatch{
+    50%{filter:brightness(1.22) drop-shadow(0 0 6px #ffc338)}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .park-circus-stage .kr-cabinet-impact{animation:none!important}
+}
