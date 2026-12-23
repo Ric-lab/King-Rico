@@ -1,3 +1,9 @@
+## Web preview · mostrador de win sem borda embaçada no prêmio · Antigravity/Gemini · 23/12/2026
+
+- **Feito:** removido o efeito `.kr-factor:after` (`box-shadow: inset 0 0 12px #ffe365, 0 0 9px #ffcf3c` em `[data-paid]`) em `prototypes/circus-preview/royal.css`, que deixava as bordas da janela de win embaçadas na hora do prêmio. Borda dourada permanece 100% nítida antes, durante e após o win. Rejeição registrada em `docs/skills/rolos-slot.md`.
+- **Anterior (V-85, `e34617b`):** publicado com sucesso (4/4 lotes de navegadores + deploy Pages verdes) com zoom da máquina no aro rosa da trinca, contadores dourados `a673209` e manifesto/atalho instalado da prévia.
+- **Próximo passo:** confirmar caminho rápido do workflow "Prévia no GitHub Pages" (V-86) e o dono conferir no celular em https://ric-lab.github.io/King-Rico/Preview.
+
 ## Web preview · zoom da máquina no aro rosa da trinca + manifesto Pages · Antigravity/Gemini · 23/12/2026
 
 - **Feito:**
