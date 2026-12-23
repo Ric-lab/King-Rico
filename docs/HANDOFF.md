@@ -1,3 +1,7 @@
+## Web preview · medalhões sem sobreposição e toque maior no Sure Win · 23/12/2026 · Claude
+
+O GPT mediu a V-68 e achou dois problemas, confirmados aqui. No pico da animação, medalhões vizinhos se cobriam (até 12 px a 390 de largura, contando anel e clarão): agora nada passa de 102% e sobra folga em cinco telas, com o mesmo medalhão de 124 px parado. O Sure Win tinha 28 px de toque no celular de 320: agora tem no mínimo 48 em todas, sem mudar o desenho. O espaço vertical das casas foi avaliado e mantido. Regras em docs/skills/rolos-slot.md. Falta o Ricardo conferir no celular. Em aberto: os contadores 0/5 têm só 29 px de altura de toque no celular de 320.
+
 ## Web preview · novo cetro mágico esmeralda de troca (checkpoint [skip ci]) · Antigravity/Gemini · 22/12/2026
 
 - **Feito:** novo asset aprovado pelo dono para o poder verde de troca/swipe entre 2 posições (baseado no conceito do GPT refinado a pedido do dono): esmeralda redonda com setas brancas de troca (`⇄`), aro dourado com círculo cromático RYB alinhado ao eixo do cabo (vermelho no auge a 1h30, descendo até verde escuro na primeira gema à direita da coroa e azul-ciano à esquerda), coroa sem bolinhas nas pontas com pedra iridescente, cabo verde sinuoso com fita dourada em espiral e base dourada lisa arredondada.

@@ -24,13 +24,14 @@ test('a luz da trinca fica na frente da moldura, sem recorte',()=>{
  assert.doesNotMatch(trio,/clipPath/);
  assert.match(css,/\.kr-front\{position:absolute;pointer-events:none\}/);
 });
-test('medalhão grande, com a borda dourada inteira dentro da janela da máquina',()=>{
- const orb=Number(css.match(/\.kr-orb,\.kr-ring,\.kr-flash\{width:(\d+)px/)[1]),flash=Number(css.match(/\.kr-flash\{opacity:0;width:(\d+)px/)[1]);
+test('medalhão grande, inteiro na janela e sem encostar no vizinho nem no pico',()=>{
+ const orb=Number(css.match(/\.kr-orb,\.kr-ring,\.kr-flash\{width:(\d+)px/)[1]);
  const peak=node=>Math.max(...[...trio.matchAll(new RegExp('run\\((?:part\\.)?'+node+',\\[(.*?)\\]','g'))].flatMap(m=>[...m[1].matchAll(/scale:([\d.]+)/g)].map(x=>Number(x[1]))));
- const room=Number(css.match(/--kr-room:(\d+)px/)[1]),window=126+2*room;
+ const room=Number(css.match(/--kr-room:(\d+)px/)[1]);
  assert.ok(orb>=124,'o dono pediu o medalhão grande: quem cresce é a máquina');
- assert.ok(orb+2*8<=window,'borda parada com folga');
- assert.ok(Math.max(orb*peak('orb'),orb*peak('ring'),flash*peak('flash'))<=window,'pico da animação');
+ assert.ok(orb+2*8<=126+2*room,'borda parada com folga da moldura');
+ assert.doesNotMatch(css,/\.kr-flash\{opacity:0;width/,'o clarão usa a medida do medalhão');
+ for(const node of ['orb','ring','flash'])assert.ok(orb*peak(node)<=128,node+' invade a casa de cima ou de baixo');
 });
 test('a arte com altura automática (bola) é desenhada no medalhão',()=>{
  assert.match(trio,/Number\.isNaN\(tall\)\?wide\*image\.naturalHeight\/image\.naturalWidth/);

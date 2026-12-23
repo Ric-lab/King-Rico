@@ -77,6 +77,8 @@ export function installTrio({cells,reduced}){
   }
  }
 
+ // Medalhão, anel e clarão nunca passam de 102%: as casas distam 128 px e, numa linha, os vizinhos acendem juntos.
+ // O impacto vem do clarão e da peça, que ainda salta; não de um medalhão por cima do outro.
  // Acende tudo no mesmo instante, em tempo real: o turbo (ligado de fábrica) só encurta a espera.
  // Devolve a função que estoura as peças.
  return function ignite(winners,lines){
@@ -86,7 +88,7 @@ export function installTrio({cells,reduced}){
   const run=(node,frames,duration,more)=>still?null:node.animate(frames,{duration,easing:'ease-out',fill:'backwards',...more});
   for(const i of winners){
    const orb=piece('kr-orb',middle(i),layer);
-   run(orb,[{scale:.55},{scale:1.08,offset:.55},{scale:1}],230);
+   run(orb,[{scale:.55},{scale:1.02,offset:.55},{scale:1}],230);
    parts.push({i,orb,ring:piece('kr-ring',middle(i),layer),flash:piece('kr-flash',middle(i),layer)});
   }
   for(const cellsOfLine of lines){
@@ -104,8 +106,8 @@ export function installTrio({cells,reduced}){
    const bent=getComputedStyle(symbol),own=numbers(bent.scale),around=numbers(getComputedStyle(cell).scale);
    light.style.scale=own[0]*around[0]+' '+own[1]*around[1];light.style.rotate=bent.rotate;
    layer.append(light);part.light=light;
-   run(part.flash,[{opacity:1,scale:.8},{opacity:1,scale:1,offset:.38},{opacity:0,scale:1.06}],210);
-   run(part.ring,[{opacity:0,scale:.86},{opacity:1,scale:.96,offset:.16},{opacity:.85,scale:1.1,offset:.42},{opacity:0,scale:1.16}],560);
+   run(part.flash,[{opacity:1,scale:.8},{opacity:1,scale:1,offset:.38},{opacity:0,scale:1.02}],210);
+   run(part.ring,[{opacity:0,scale:.86},{opacity:1,scale:.96,offset:.16},{opacity:.85,scale:1,offset:.42},{opacity:0,scale:1.02}],560);
    if(cell.dataset.boost)piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop],layer).textContent=cell.dataset.boost;
    run(light,[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],230,{fill:'both'});
   }
@@ -122,9 +124,9 @@ export function installTrio({cells,reduced}){
    for(const {i,orb,light,ring,flash} of parts){
     sparks(middle(i),layer,pace);
     run(flash,[{opacity:0,scale:.7},{opacity:1,scale:1,offset:.3},{opacity:0,scale:.5}],260*pace);
-    run(ring,[{opacity:1,scale:.8},{opacity:0,scale:1.16}],420*pace);
+    run(ring,[{opacity:1,scale:.8},{opacity:0,scale:1.02}],420*pace);
     run(light,[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.3},stay?{transform:'scale(1)'}:{transform:'scale(.1)',opacity:0}],360*pace,{fill:'both'});
-    run(orb,[{scale:1},{scale:1.1,offset:.3},{scale:0}],280*pace,{fill:'both'});
+    run(orb,[{scale:1},{scale:1.02,offset:.3},{scale:0}],280*pace,{fill:'both'});
    }
    for(const beam of layer.querySelectorAll('.kr-beam'))run(beam,[{opacity:1},{opacity:0}],110,{fill:'both'});
    setTimeout(back,430*pace);

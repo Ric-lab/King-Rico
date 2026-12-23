@@ -58,6 +58,24 @@ with sync_playwright() as p:
     outside=page.evaluate('ms=>qaAt(ms)',ms);assert not outside,(w,line,art,'burst',outside)
    page.wait_for_function('!document.querySelector(".kr-trio,.kr-confete")')
    page.evaluate('qaCells.forEach(c=>c.classList.remove("kr-out"))')
+  # All nine at once: neighbours never overlap, from ignition to burst.
+  page.evaluate('()=>{window.qaBurst=qaIgnite([0,1,2,3,4,5,6,7,8],[[0,1,2]])}')
+  gap='''ms=>{
+   qaAt(ms);let least=99;
+   for(const kind of ['.kr-orb','.kr-ring','.kr-flash']){
+    const nodes=[...document.querySelectorAll('.kr-trio>'+kind)];if(nodes.length!==9)return -99;
+    const r=nodes.map(qaBox);for(let i=0;i<9;i++){if(i%3<2)least=Math.min(least,r[i+1][0]-r[i][2]);if(i<6)least=Math.min(least,r[i+3][1]-r[i][3]);}
+   }
+   return least;
+  }'''
+  for ms in (0,60,92,127,170,205,235,320,420,800):
+   least=page.evaluate(gap,ms);assert least>=0,(w,'medallions overlap',ms,least)
+  page.evaluate('qaBurst(1)')
+  for ms in (40,84,108,200,300,415):
+   least=page.evaluate(gap,ms);assert least>=0,(w,'medallions overlap in the burst',ms,least)
+  # Sure Win: at least 48 real px of touch height, without taking any from SPIN.
+  touch=page.evaluate("""()=>{const e=document.querySelector('.kr-sure'),r=e.getBoundingClientRect(),x=r.x+r.width/2;let n=0,top=1e9;for(let y=0;y<innerHeight;y++)if(document.elementFromPoint(x,y)?.closest('.kr-sure')){n++;top=Math.min(top,y);}return [n,top-r.top];}""")
+  assert touch[0]>=47 and touch[1]>=-1,(w,h,'Sure Win touch area',touch)
   assert not errors,errors
   page.close()
  b.close()
