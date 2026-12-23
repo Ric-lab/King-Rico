@@ -20,7 +20,8 @@ with sync_playwright() as p:
   gift=page.get_by_role('dialog',name='Presente do dia',exact=True);gift.wait_for()
   assert page.evaluate('KingRicoCloud.uid')=='park-preview'
   before=page.evaluate('KingRicoCloud.player.balance')
-  assert gift.locator('canvas:visible').count()==9
+  assert gift.locator('.park-daily-cell canvas:visible').count()==9
+  gift.locator('.park-daily-king canvas[data-rig-pose=happy]').wait_for()  # O mesmo King do alto da slot.
   assert gift.locator('.park-daily-eyebrow').inner_text()=='Dia 1 de 7'
   assert gift.locator('.park-daily-instruction').inner_text()=='Raspe e ganhe!'
   assert gift.get_by_role('status').inner_text()=='0 de 3 prêmios encontrados'
@@ -58,10 +59,10 @@ with sync_playwright() as p:
    page.wait_for_function('window.__audioStarts>=1')
    scratch_cell(first_miss,touch=width==430)
    assert gift.locator('.park-daily-cell.is-revealed').count()==1
-   assert gift.locator('canvas:visible').count()==8
+   assert gift.locator('.park-daily-cell canvas:visible').count()==8
    assert page.evaluate('KingRicoCloud.player.balance')==before
    if width==390:
-    page.reload();gift.wait_for();assert gift.locator('canvas:visible').count()==9
+    page.reload();gift.wait_for();assert gift.locator('.park-daily-cell canvas:visible').count()==9
     unlock=gift.locator('.park-daily-unlock')
     if unlock.count():
      unlock.click();unlock.wait_for(state='detached')
@@ -82,7 +83,7 @@ with sync_playwright() as p:
   assert not gift.locator('.park-daily-instruction').is_visible()
   assert gift.locator('.park-daily-summary').is_visible()
   assert gift.get_by_role('button',name='PEGAR MOEDAS',exact=True).evaluate('e=>e.classList.contains("is-primary")')
-  assert gift.locator('canvas:visible').count()==0
+  assert gift.locator('.park-daily-cell canvas:visible').count()==0
   assert gift.locator('.park-daily-x').count()==6
   assert gift.locator('[data-prize=true] strong').all_text_contents()==['50']*3
   assert gift.locator('.park-daily-x').first.evaluate('e=>getComputedStyle(e).color')=='rgb(207, 48, 57)'
@@ -108,13 +109,13 @@ with sync_playwright() as p:
   assert page.evaluate('KingRicoCloud.__dailyCalls')==2
   assert page.evaluate('async()=>(await KingRicoCloud.bonus()).amount')==0
   page.reload();page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")');page.wait_for_timeout(300)
-  gift.wait_for();assert gift.locator('canvas:visible').count()==9
+  gift.wait_for();assert gift.locator('.park-daily-cell canvas:visible').count()==9
   assert page.evaluate('KingRicoCloud.player.balance')==before+50
   gift.get_by_role('button',name='REVELAR',exact=True).click()
   gift.get_by_role('button',name='PEGAR MOEDAS',exact=True).click();gift.wait_for(state='detached')
   assert page.evaluate('KingRicoCloud.player.balance')==before+100
   page.goto(BASE+'/park');page.wait_for_function('KingRicoCloud.player&&!document.querySelector("#kr-boot-screen")');page.wait_for_timeout(250)
-  gift.wait_for();assert gift.locator('canvas:visible').count()==9
+  gift.wait_for();assert gift.locator('.park-daily-cell canvas:visible').count()==9
   assert page.evaluate('KingRicoCloud.player.balance')==before+100
   assert not errors and not missing,{'errors':errors,'missing':missing}
   print(json.dumps({'width':width,'motion':mode,'nineCells':True,'sixRedXs':True,'threeEqualPrizes':True,'scratch':True,'savedDailyCredit':True,'retry':True,'walletHold':True,'repeatOnEveryPreviewOpening':True,'noDoubleCreditWithinVisit':True,'errors':errors,'missing':missing}),flush=True)

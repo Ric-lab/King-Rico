@@ -19,7 +19,7 @@
 .park-daily-result img{width:32px;height:32px;object-fit:contain}.park-daily-result strong{font-size:clamp(23px,7vw,29px);line-height:1;font-weight:800;color:#2c7e2c}
 .park-daily-x{font:800 64px/1 Baloo,'Baloo 2',sans-serif;color:#cf3039}
 .park-daily-cell.is-revealed[data-prize=true]{border-color:#4b9f3c;background:#f0ffe5;box-shadow:inset 0 0 0 2px #d2ecb7}
-.park-daily canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}.park-daily canvas[hidden]{display:none}
+.park-daily-cell>canvas,.park-daily-king>*{position:absolute;inset:0;width:100%;height:100%}.park-daily-cell canvas{touch-action:none;cursor:crosshair}.park-daily canvas[hidden]{display:none}
 .park-daily-status{min-height:24px;font-size:16px;font-weight:700;line-height:1.25;color:#7c441e;margin:12px 0 10px}
 .park-daily[data-phase=prize] .park-daily-status:not([data-error=true]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;min-height:0}
 .park-daily[data-phase=prize] .park-daily-reveal-space{margin-bottom:14px}
