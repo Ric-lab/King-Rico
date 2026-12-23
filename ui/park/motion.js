@@ -158,13 +158,14 @@ export function counterCue(fc,counter){
  counter?.animate?.([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:230,easing:'ease-out'});
 }
 // O mesmo voo para escudo e bola: arco que sobe 65, gira 360°, encolhe 1.15→0.6 em 520 ms e brilha no destino.
-export function flyToCounter({src,from,to,nodes=[],anims=[],landed=()=>{}}){
+// Com "nodes", quem chamou limpa tudo de uma vez no fim da entrega.
+export function flyToCounter({src,from,to,nodes,anims=[],landed=()=>{}}){
  const end=to.getBoundingClientRect(),source=from?.getBoundingClientRect(),calm=reduced();
  const tx=end.x+end.width/2,ty=end.y+end.height/2,sx=source?source.x+source.width/2:innerWidth/2,sy=source?source.y+source.height/2:innerHeight*.5;
  const stg=document.querySelector('.park-circus-stage')?.getBoundingClientRect(),sc=stg?.width?stg.width/453:1,S=64*sc,H=S/2,dx=tx-sx,dy=ty-sy;
  const node=document.createElement('img');node.src=src;node.alt='';node.className='park-flying-ticket';node.style.cssText='position:fixed;left:0;top:0;width:'+S+'px;height:'+S+'px;object-fit:contain;pointer-events:none;z-index:9999;opacity:0;will-change:transform,opacity';
  const pop=document.createElement('i');pop.style.cssText='position:fixed;left:'+(tx-H)+'px;top:'+(ty-H)+'px;width:'+S+'px;height:'+S+'px;border-radius:50%;pointer-events:none;z-index:9999;opacity:0;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,190,60,0) 70%)';
- document.body.append(node,pop);nodes.push(node,pop);
+ document.body.append(node,pop);nodes?.push(node,pop);
  const frames=Array.from({length:11},(_,k)=>{const u=k/10,e=u*u*(3-2*u),lift=-65*sc*Math.sin(Math.PI*u);return {offset:u,opacity:u<.05?u*20:1,transform:`translate(${(sx-H+dx*e).toFixed(1)}px,${(sy-H+dy*e+lift).toFixed(1)}px) rotate(${(360*e).toFixed(0)}deg) scale(${(1.15-.55*e).toFixed(2)})`};});
  const simple=[{transform:`translate(${sx-H}px,${sy-H}px) scale(.8)`,opacity:0,offset:0},{transform:`translate(${sx-H}px,${sy-H}px) scale(.8)`,opacity:1,offset:.125},{transform:`translate(${tx-H}px,${ty-H}px) scale(.6)`,opacity:1,offset:1}];
  const flight=node.animate(calm?simple:frames,{duration:calm?300:520,easing:calm?'linear':'cubic-bezier(.5,0,.6,1)',fill:'both'});anims.push(flight);
@@ -172,7 +173,7 @@ export function flyToCounter({src,from,to,nodes=[],anims=[],landed=()=>{}}){
  const arrival=flight.finished.then(landed),done=arrival.then(()=>{
   node.animate([{opacity:1},{opacity:0}],{duration:100,fill:'forwards'});
   const fade=pop.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.2)',opacity:1,offset:.3},{transform:'scale(1.8)',opacity:0}],{duration:420,fill:'forwards'});anims.push(fade);return fade.finished;
- }).catch(()=>{}).finally(()=>{node.remove();pop.remove();});
+ }).catch(()=>{}).finally(()=>{if(!nodes){node.remove();pop.remove();}});
  return {arrival,done};
 }
 function flyTickets(fc,refresh,done=()=>{}){
