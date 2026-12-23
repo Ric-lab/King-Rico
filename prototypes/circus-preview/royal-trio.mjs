@@ -25,7 +25,7 @@ export function installTrio({cells,reduced}){
   const key=[url,style.backgroundPosition,style.backgroundSize,w,h].join();
   const percent=(text,k)=>parseFloat(text.split(' ')[k]??text)/100;
   const image=picture(url),paint=()=>{
-   // A bola usa altura "auto": sem calcular pela arte, ela sumia de dentro do medalhão.
+   // A joia usa altura "auto": sem calcular pela arte, ela sumia de dentro do medalhão.
    const wide=w*percent(style.backgroundSize,0),tall=h*percent(style.backgroundSize,1);
    const size=[wide,Number.isNaN(tall)?wide*image.naturalHeight/image.naturalWidth:tall];
    const place=[(w-size[0])*percent(style.backgroundPosition,0),(h-size[1])*percent(style.backgroundPosition,1)];

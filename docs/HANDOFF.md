@@ -1,3 +1,22 @@
+## Web preview · três fitas idênticas em pixels físicos e joia de troca nos rolos · 23/12/2026 · Claude
+
+O Ricardo pediu diferença ZERO entre as três áreas úteis. Causas achadas: posições fracionárias que o Chrome arredonda antes da escala, sombra da moldura só nas colunas de fora e palco meio pixel fora do eixo nas telas pares. Moldura e divisórias agora são desenhadas em `royal-grid.mjs`, num espaço em que 1 unidade é 1 pixel da tela; a sobra fica na lateral da moldura, por igual. Casas, fitas, medalhões, anel, clarão e feixe usam o centro dessa grade. A conta é refeita para o zoom da câmera; durante a passagem do zoom (0,3 a 0,8 s) as bordas andam em fração de pixel, como todo movimento.
+
+Largura útil medida nos pixels da foto (px físicos, esquerda = centro = direita; entre parênteses, cada divisória):
+
+| Tela | DPR 1 | DPR 2 | DPR 3 |
+|---|---|---|---|
+| 320×568 | 78 (3) | 156 (6) | 234 (9) |
+| 390×761 | 106 (4) | 210 (8) | 314 (12) |
+| 390×844 | 108 (4) | 214 (8) | 322 (12) |
+| 412×915 | 114 (4) | 228 (9) | 340 (13) |
+| 591×1280 | 163 (6) | 326 (13) | 489 (19) |
+| 768×1024 | 130 (5) | 260 (10) | 390 (15) |
+
+Medalhão, anel, clarão e peça: desvio do centro de no máximo 0,1 px físico em toda a animação, pico e estouro incluídos. Captura: `docs/capturas/grade-diagonal-capas-390x844.webp`. Teste: `tests/royal_grid_browser.py` (reprova a c33f157 com 74, 76 e 74).
+
+A joia `gem-swap-emerald-v1.webp` (Gemini) entrou no lugar da bola nos rolos, trinca, voo, contador e tabela. A bola ficou só no canhão e na janela do Quebra-cofre. **A troca de peças ainda não existe**: juntar 5 abre o Quebra-cofre de antes. É a próxima etapa, com regra e prêmio a combinar com o Ricardo. Esta publicação leva também o King com o cetro novo (Codex, cc383d7).
+
 ## Web preview · joia redonda esmeralda de troca para a slot (checkpoint [skip ci]) · Antigravity/Gemini · 23/12/2026
 
 - **ATENÇÃO Claude / GPT — asset definitivo para os ROLOS / CONTADOR da slot (somente o círculo da joia, sem o cabo do cetro; o cetro completo `scepter-swap-emerald-v1.webp` fica na mão do King Rico):**

@@ -33,11 +33,11 @@ test('medalhão grande, inteiro na janela e sem encostar no vizinho nem no pico'
  assert.doesNotMatch(css,/\.kr-flash\{opacity:0;width/,'o clarão usa a medida do medalhão');
  for(const node of ['orb','ring','flash'])assert.ok(orb*peak(node)<=128,node+' invade a casa de cima ou de baixo');
 });
-test('a arte com altura automática (bola) é desenhada no medalhão',()=>{
+test('a arte com altura automática (joia) é desenhada no medalhão',()=>{
  assert.match(trio,/Number\.isNaN\(tall\)\?wide\*image\.naturalHeight\/image\.naturalWidth/);
 });
-test('escudo e bola usam o mesmo ritual e o mesmo voo',()=>{
+test('escudo e joia usam o mesmo ritual e o mesmo voo',()=>{
  assert.match(ui,/shields\(x\)/);
- assert.match(ui,/flyToCounter\(\{src:ball/);
+ assert.match(ui,/flyToCounter\(\{src:gem/);
  assert.match(ui,/burst\(pace,true\)/);
 });

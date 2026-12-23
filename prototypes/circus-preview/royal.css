@@ -1,6 +1,6 @@
 /* Slot da prévia: tamanho, posição, cor e sombra ficam aqui.
    Mudança só neste arquivo publica pelo caminho rápido; em .mjs roda a bateria inteira.
-   --kr-ball é a arte da bola, definida em royal-ui.mjs. */
+   --kr-gem é a arte da joia de troca, definida em royal-ui.mjs. */
  /* The original wallet remains the coin-flight target and animated balance. */
  .park-circus-scene .kr-hud-row:has(.kr-level){--kr-hud-drop:calc(10px / var(--kr-hud-px-scale,1))}
  .park-circus-scene .kr-hud-row:has(.kr-level) .kr-menu-button{translate:0 calc(18px + var(--kr-hud-drop))}
@@ -22,13 +22,13 @@
  .kr-level i{position:absolute;left:35px;right:36px;bottom:4px;height:7px;background:#0d092c;border-radius:6px;overflow:hidden;box-shadow:0 1px #9970bd77}
  .kr-level i:before{content:'';display:block;width:var(--progress,0%);height:100%;border-radius:inherit;background:linear-gradient(#b9ffea,#23e8bc 44%,#06a7a2)}
  .park-circus-stage .park-reels [data-reel-symbol="11"],.park-pay-wheel{
- --reel-art:var(--kr-ball)!important;--pay-resource:var(--kr-ball)!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
+ --reel-art:var(--kr-gem)!important;--pay-resource:var(--kr-gem)!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
  /* Tamanho das artes: --kr-big por peso visual (peça leve cresce mais). Vale na casa parada, na fita e na
     cascata; o medalhão lê a mesma escala. Casas, fitas e --kr-room não mudam. */
  .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol]{--kr-big:1.07}
  .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="0"],[data-reel-symbol="5"],[data-reel-symbol="6"],[data-reel-symbol="7"],[data-reel-symbol="13"],[data-reel-symbol="14"]){--kr-big:1.08}
  .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="2"],[data-reel-symbol="10"],[data-reel-symbol="12"],[data-reel-symbol="15"]){--kr-big:1.06}
- .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"]{--kr-big:1.05;--reel-position:56% 50%!important}
+ .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"]{--kr-big:1.05}
  .park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol]{scale:calc(var(--park-art-x) * var(--kr-big)) calc(.8 * var(--kr-big))!important}
  .park-circus-stage .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol="11"][data-reel-symbol]{scale:calc(.91 * var(--kr-big,1))!important}
  /* Front-facing badges with a raised rim and a separate cast shadow. */
@@ -39,7 +39,7 @@
  .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){scale:1.06}
  .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell{
   transform:perspective(530px) translateZ(calc(30px + 28px * var(--bow,0)))!important}
- .park-key-count-wheel img,.park-ticket-wallet-art{content:var(--kr-ball)}
+ .park-key-count-wheel img,.park-ticket-wallet-art{content:var(--kr-gem)}
  .kr-royal{position:absolute;z-index:62;text-align:center;font:900 22px/1 'Baloo 2',sans-serif;left:50%;transform:translateX(-50%);border-radius:28px;border:3px solid #ffdb68;box-shadow:inset 0 2px 1px #ffffff73,0 3px 0 #672740,0 4px 7px #37202b66;background:linear-gradient(#8537c4,#321669);text-shadow:0 2px #4c1449;color:#fff6ad}
  .kr-factor{top:calc(629px - var(--park-game-lift));width:362px;height:39px;pointer-events:none;white-space:nowrap}
   .park-circus-stage:has(.kr-sure) [data-spin-btn] :is(.park-spin-luck,.park-spin-rim>img){display:none}

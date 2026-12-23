@@ -1,4 +1,4 @@
-import {ball,pig} from './royal-art.mjs';
+import {ball,gem,pig} from './royal-art.mjs';
 import {installWheel} from './royal-wheel.mjs';
 import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
@@ -51,7 +51,7 @@ export function installRoyal(fc,cloud){
  }
  scene.addEventListener('kr-scenery',paintPhase);
  const css=document.createElement('style');
- css.textContent=styles;document.documentElement.style.setProperty('--kr-ball','url("'+ball+'")');document.head.append(css);
+ css.textContent=styles;document.documentElement.style.setProperty('--kr-gem','url("'+gem+'")');document.head.append(css);
  const factor=document.createElement('div'),sure=document.createElement('button');
  factor.className='kr-royal kr-factor';factor.innerHTML='<output aria-label="Prêmio"></output>';
  const [right]=factor.children,wheel=installWheel(fc,stage,reduced),coins=installCoins(fc,right,reduced);
@@ -174,9 +174,9 @@ export function installRoyal(fc,cloud){
    const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...s.ammo],burst=ignite(s.cells,lines);
    coins.trio(depth);
    await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace);
-   // A bola parte no estouro, como o escudo: antes ela voava por cima do medalhão e o escondia.
+   // A joia parte no estouro, como o escudo: antes ela voava por cima do medalhão e o escondia.
    const counter=stage.querySelector('.park-key-count-wheel');
-   const landed=s.ammo.length&&flyToCounter({src:ball,from:cells[s.ammo[0][1]],to:counter,landed:()=>counterCue(fc,counter)}).arrival;
+   const landed=s.ammo.length&&flyToCounter({src:gem,from:cells[s.ammo[0][1]],to:counter,landed:()=>counterCue(fc,counter)}).arrival;
    for(const i of s.cells){
     const c=cells[i];
     if(s.ammo.flat().includes(i))continue;

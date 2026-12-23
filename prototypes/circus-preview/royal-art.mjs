@@ -1,6 +1,8 @@
 // Artwork local to the preview. The same jewel and crown appear on the shot and cannon.
 const gold='<linearGradient id="g" x2="0" y2="1"><stop stop-color="#fffbd1"/><stop offset=".28" stop-color="#ffce3c"/><stop offset=".64" stop-color="#ed7505"/><stop offset="1" stop-color="#ffdf59"/></linearGradient>';
 const crown='<path d="M-29 -15L-14 -5 0 -23 14 -5 29 -15 21 14H-21Z" fill="url(#g)" stroke="#a4450a" stroke-width="3"/><path d="M-19 7H19" stroke="#fff0a2" stroke-width="3"/><path d="M0 -12L6 -4 0 3 -6 -4Z" fill="#ff2556"/>';
+// Joia de troca: a peça dos rolos, do contador e do voo. A bola ficou só no canhão do cofrinho.
+export const gem='/assets/symbols/gem-swap-emerald-v1.webp';
 export const ball='/assets/symbols/royal-shot.webp';
 export const pig=`<svg viewBox="0 0 300 240" role="img" aria-label="Cofrinho real"><defs>${gold}
 <radialGradient id="pink" cx=".35" cy=".23" r=".8"><stop stop-color="#fff6ee"/><stop offset=".4" stop-color="#ffb4cf"/><stop offset=".8" stop-color="#fd5589"/><stop offset="1" stop-color="#a61559"/></radialGradient></defs>
