@@ -1,3 +1,7 @@
+## King Rico • rig de autoria sem cetro • Codex
+
+[Kit e instruções](../art-source/king-rico/rig-v1/README.md). Frente.png é a arte aprovada. King-Rico.blend tem boneco 2D funcional com 12 peças, 24 ossos e aceno. A coleção 03 tem guia de 34 ossos para futura malha 3D. A arte por peças aproxima a frente. Faltam expressões e malha volumétrica. Arquivos apenas de autoria, sem alteração do jogo ou deploy.
+
 ## Web preview · três fitas idênticas em pixels físicos e joia de troca nos rolos · 23/12/2026 · Claude
 
 O Ricardo pediu diferença ZERO entre as três áreas úteis. Causas achadas: posições fracionárias que o Chrome arredonda antes da escala, sombra da moldura só nas colunas de fora e palco meio pixel fora do eixo nas telas pares. Moldura e divisórias agora são desenhadas em `royal-grid.mjs`, num espaço em que 1 unidade é 1 pixel da tela; a sobra fica na lateral da moldura, por igual. Casas, fitas, medalhões, anel, clarão e feixe usam o centro dessa grade. A conta é refeita para o zoom da câmera; durante a passagem do zoom (0,3 a 0,8 s) as bordas andam em fração de pixel, como todo movimento.
