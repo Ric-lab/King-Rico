@@ -49,6 +49,16 @@ with sync_playwright() as p:
    if shot:page.screenshot(path=shot)
    png=page.screenshot(clip={'x':0,'y':top,'width':page.viewport_size['width'],'height':bottom-top})
    return reader.evaluate(READER,[base64.b64encode(png).decode(),2,(bottom-top)*dpr-2,list(tolerances),[y-top*dpr for y in rows] if rows else None])
+  def centred(where):
+   # The picture is held still. On a busy machine Chrome can hand over a frame before all of it is painted
+   # (CI 22 and 23/12: one medallion missing, one cut), so a reading counts only when the next one repeats it.
+   last=None
+   for _ in range(6):
+    off=look(page.evaluate('qaRows()'))['off']
+    if off==last:break
+    if last:print('ROYAL_GRID repainted',where,last,off,flush=True)
+    last=off
+   assert off==last and max(map(abs,off))<.5,(*where,off)
   def equal(where):
    # Two rulers: pure paper, and one that forgives soft edges. Both must read the same.
    seen=look(tolerances=(6,60))
@@ -69,9 +79,9 @@ with sync_playwright() as p:
    ruler=page.add_style_tag(content='.kr-trio>*{visibility:hidden!important} .kr-confete,.kr-orb:after{display:none} .kr-trio>.kr-orb{visibility:visible!important;background:#f0f!important;box-shadow:none!important}')
    # 127 ms is the peak on the way in, 84 ms on the way out.
    for ms in (127,800):
-    page.evaluate('ms=>qaAt(ms)',ms);off=look(page.evaluate('qaRows()'))['off'];assert max(map(abs,off))<.5,(name,'medallion off centre',ms,off)
+    page.evaluate('ms=>qaAt(ms)',ms);centred((name,'medallion off centre',ms))
    # The medallion leaves on a timer; hold it, or a slow screenshot misses the peak.
-   page.evaluate('()=>{const t=window.setTimeout;window.setTimeout=(f,ms)=>ms===430?(window.qaBack=f,0):t(f,ms);qaBurst(1);window.setTimeout=t;qaAt(84)}');off=look(page.evaluate('qaRows()'))['off'];assert max(map(abs,off))<.5,(name,'burst off centre',off)
+   page.evaluate('()=>{const t=window.setTimeout;window.setTimeout=(f,ms)=>ms===430?(window.qaBack=f,0):t(f,ms);qaBurst(1);window.setTimeout=t;qaAt(84)}');centred((name,'burst off centre'))
    ruler.evaluate('n=>n.remove()');page.evaluate('qaBack()');page.evaluate('qaCells.forEach(c=>c.classList.remove("kr-out"))')
   assert not errors,errors
   page.context.close()

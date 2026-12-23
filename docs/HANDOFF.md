@@ -11,6 +11,7 @@ O Ricardo pediu que tudo o que não é da versão atual fosse guardado numa past
 - `/penalty` e o editor de poses do King antigo (`/king-rico-2d/`) saíram do site. Os endereços dos jogos antigos levam à slot.
 - A abertura deixou de baixar 25 imagens do Park. Regras, prêmios, tempos e aparência da slot não mudaram.
 - `tests/historico.test.mjs` reprova se o jogo ler algo do histórico.
+- `royal_grid_browser.py` falhou no CI antes (ca6b1a0) e depois da limpeza com um medalhão ausente ou cortado na foto. Não se repetiu em 228 medidas locais; a hipótese é foto tirada antes de o Chrome terminar de pintar. Agora a medida só vale quando duas leituras seguidas são iguais, com o mesmo limite de 0,5 px. Se aparecer `ROYAL_GRID repainted` no log, a hipótese está confirmada.
 - O painel perdeu 22 cartões de versões antigas; a cópia completa está no histórico.
 
 **Para Codex e Gemini:** ao trocar uma peça, levar a antiga para lá no mesmo commit, no mesmo caminho. Não usar mais `archive/`.
