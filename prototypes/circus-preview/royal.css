@@ -113,7 +113,12 @@
 @media(max-width:600px) and (orientation:portrait){
  .park-circus-stage:has(.kr-wheel){--park-reel-x:min(1.04,calc((var(--park-view-width,453) + 4) / var(--park-view-scale,1) / 468.604))}
 }
-.park-circus-stage:has(.kr-wheel){--kr-machine-offset:calc(min(42px,40px / var(--park-view-scale,1)) - 15px / var(--park-view-scale,1))}
+.park-circus-stage:has(.kr-wheel){
+ /* Compensa a escala do palco para subir todos os comandos 2 px na tela.
+    O topo visível do Spin começa 20 unidades abaixo de seu top no palco. */
+ --kr-controls-offset:calc(min(42px,40px / var(--park-view-scale,1)) - 17px / var(--park-view-scale,1));
+ --kr-gap-extra:max(0px,11px / var(--park-view-scale,1) - 11px);
+ --kr-machine-offset:calc(var(--kr-controls-offset) - var(--kr-gap-extra))}
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{transform:translateY(calc(14px + var(--kr-machine-offset))) scale(.99,.9052)}
 .park-circus-stage .kr-wheel{top:calc(var(--kr-machine-offset) - 2px);height:300px}
 .park-circus-stage .kr-wheel .park-wheel-machine{top:251px;transform:translate(-50%,-50%) scale(.94)}
@@ -124,7 +129,7 @@
  --kr-bar-h:52px;
  --kr-wing:calc(100px * var(--park-reel-x));
  --kr-bar-mid:calc(var(--kr-bar-top) + var(--kr-bar-h) / 2);
- --kr-spin-top:calc(var(--kr-bar-top) + var(--kr-bar-h) - 9px)}
+ --kr-spin-top:calc(var(--kr-bar-top) + var(--kr-bar-h) - 9px + var(--kr-gap-extra))}
 .park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:var(--kr-spin-top)!important;scale:.76;rotate:x 7deg}
 .park-circus-stage:has(.kr-wheel) .park-bet-step{top:calc(var(--kr-spin-top) + 44px)!important;scale:.81;rotate:x 7deg}
 .park-circus-stage:has(.kr-wheel) .park-bet-minus{left:43px!important;transform:skewX(1deg)!important}
@@ -136,9 +141,9 @@
  display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:5px;
  background:none!important;box-shadow:none!important;border:none!important;padding:0!important}
 .park-circus-stage:has(.kr-wheel) .park-key-count-shield{left:calc(50% - 2 * var(--kr-wing))!important}
-.park-circus-stage:has(.kr-wheel) .park-key-count-wheel{left:calc(50% + var(--kr-wing))!important;flex-direction:row-reverse}
+.park-circus-stage:has(.kr-wheel) .park-key-count-wheel{left:calc(50% + var(--kr-wing))!important}
 .park-circus-stage:has(.kr-wheel) .park-key-count b{
- color:#fff4d1!important;text-shadow:0 2px #240941!important;font-size:22px!important;font-variant-numeric:tabular-nums}
+ color:#54200c!important;text-shadow:0 1px 1px #fff1a8!important;font-size:22px!important;font-variant-numeric:tabular-nums}
 .park-circus-stage:has(.kr-wheel) .park-key-count img{
  width:32px!important;height:32px!important;filter:drop-shadow(0 2px 1px #210434aa)}
 /* Replace the outdoor layers only in this skin. */
@@ -173,8 +178,8 @@
  top:var(--kr-bar-top);width:calc(4 * var(--kr-wing));height:var(--kr-bar-h);
  box-sizing:border-box;pointer-events:none;white-space:nowrap;
  border:3px solid transparent;border-radius:3px 3px 17px 17px;
- background:linear-gradient(#451061,#772aa1 23%,#57218b 72%,#340b62) padding-box,var(--metal) border-box;
- box-shadow:0 1px 0 1px #73300a,0 4px 6px #20073380,inset 0 2px 4px #25054499}
+ background:linear-gradient(#e99620,#ffde70 21%,#ffcb45 50%,#f7a91d 83%,#df7710) padding-box,var(--metal) border-box;
+ box-shadow:0 1px 0 1px #73300a,0 4px 6px #20073380,inset 0 2px 3px #a9480077,inset 0 -2px 2px #ffed87}
 .kr-factor:before,.kr-factor:after{
  content:'';position:absolute;width:calc(2 * var(--kr-wing));left:50%;transform:translateX(-50%);
  top:-3px;bottom:-3px;box-sizing:border-box;border:3px solid transparent;border-radius:13px}

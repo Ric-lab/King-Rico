@@ -1,3 +1,7 @@
+## Web preview · contadores dourados · Codex
+
+Nos dois lados, ícone antes de X/Y e texto escuro sobre ouro. Centro rosa preservado. Spin, +, − e Sure Win sobem juntos 2 px de tela. A máquina inteira sobe mais em telas pequenas para manter cerca de 10 px livres. Em 390×844, a barra termina em y=644 e a face do Spin começa perto de y=654. Testado em seis telas. Sem deploy.
+
 ## Web preview · barra de prêmio e contadores · Codex
 
 royal.css usa uma moldura única (25% escudo, 50% prêmio rosa, 25% joia). A altura da barra posiciona Spin, +/− e Sure Win juntos. A 390×844, topo do Spin de 670 para 657 px e centros dos contadores a ±126 px do prêmio. Nas seis telas de 320×568 a 768×1024, centros dos textos a menos de 0,02 px do eixo vertical do valor, alvos de cerca de 48 px ou maiores. Conferidos também valores simulados +90 e +1.234.567,89. Sem alterações nas regras, sem deploy.
