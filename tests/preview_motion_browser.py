@@ -84,7 +84,7 @@ with sync_playwright() as p:
   first=page.evaluate('({log:__fc._parkMotionLog,sounds:ticketSounds,anims:motionQA,tickets:__fc._parkVisibleTickets,spins:KingRicoCloud.park.spins})')
   assert sum(x['type']=='charge:done' for x in first['log'])==1,first
   assert sum(x['type']=='tickets:done' for x in first['log'])==1,first
-  assert abs(first['spins']-.6)<1e-9 and first['tickets']==before+3,first
+  assert first['spins']==0 and first['tickets']==before+3,first  # Good Luck desligado: a trinca não enche nada.
   assert page.evaluate('__fc._cloudSpin.outcome.grid.flatMap((v,i)=>v===5?[i]:[])')==ticket_cells
 
   page.screenshot(path='work/preview-tickets-'+mode+'.png')
