@@ -23,10 +23,10 @@ test('idle is still, with two natural blinks then a wink; spin owns gaze for any
  assert.equal(q(.1,'sad').f,'sad');assert.equal(q(.6,'sad').f,'master');
  assert.equal(q(15,'surprise').f,'surprised');
 });
-test('o presente do dia mostra o mesmo King da slot, já com o cajado novo na mão',()=>{
+test('o King é um só, com o cajado novo na mão; no presente do dia fica apenas o nome dele',()=>{
  const poses=new Set([...a.html.matchAll(/king-rico\/([\w-]+)\//g)].map(m=>m[1]));assert.deepEqual([...poses],['violet-v4']);
  assert.equal(fs.readdirSync('assets/king-rico/violet-v4').length,12);
- assert.match(fs.readFileSync('ui/park/daily-reward.js','utf8'),/assets\/king-rico\/violet-v4\/happy\.webp/);
+ const gift=fs.readFileSync('ui/park/daily-reward.js','utf8');assert.match(gift,/assets\/brand\/king-rico-nome-v1\.webp/);assert.doesNotMatch(gift,/assets\/king-rico\//);
 });
 test('King follows each stop, nods on impact and settles after a single salute',()=>{
  const king=actor('KingRico.dc.html').actor;

@@ -4,6 +4,46 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-cajado-baixo",
+      "title": "Slot · cajado mais baixo, com a esmeralda na base dos olhos",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. A ponteira continua no chão. Vale nas 12 poses do King."
+    },
+    {
+      "id": "slot-ponteiro-safira",
+      "title": "Slot · ponteiro da roleta com a safira da coroa",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. O triângulo branco foi recusado. A nova peça é pequena e engastada na borda dourada."
+    },
+    {
+      "id": "slot-teclas-brilho",
+      "title": "Slot · botões − e + com o acabamento do SPIN",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Ouro com rampa, tampa de safira com reflexo e símbolo aceso. Mesmo lugar e mesmo toque."
+    },
+    {
+      "id": "raspadinha-nome",
+      "title": "Raspadinha · letreiro KING RICO no lugar do King",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Só o nome, como arte."
+    },
+    {
       "id": "slot-king-cajado-novo",
       "title": "Slot · King com o cajado novo e baú vermelho",
       "status": "preview",
@@ -45,13 +85,13 @@
     },
     {
       "id": "t-slot-numero-sorteado-dou",
-      "title": "Slot · roleta inteiriça, marcador 2D pequeno e número que para de piscar no fim",
+      "title": "Slot · roleta inteiriça e número que para de piscar no fim",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedidos do dono em 23/12. O ponteiro de ouro com rubi foi recusado; agora é um marcadorzinho 2D em cima da borda. Disco cheio até o centro, 12 casas largas."
+      "notes": "Pedidos do dono em 23/12. Disco cheio até o centro, 12 casas largas. O ponteiro virou item próprio (safira da coroa)."
     },
     {
       "id": "slot-explosao-5",

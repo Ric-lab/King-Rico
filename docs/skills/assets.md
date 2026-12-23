@@ -35,10 +35,11 @@
 ## Rejeitado
 
 - Reconstrução do King por esferas e tubos, conversão automática para 3D e acabamento brilhante com cara de vale da estranheza.
-- Ponteiro da roleta grande, 3D ou com rubi (dono, duas vezes): é um marcadorzinho 2D, `assets/circus/wheel-marker-v1.svg`.
+- Ponteiro da roleta grande ou com rubi, e também o triângulo creme chapado ("vc fez de deboche né?"): é a safira da coroa, pequena, engastada na borda dourada (`assets/circus/wheel-gem-v1.svg`). Peça nova usa os materiais que já estão na tela.
+- Tecla ou botão chapado ao lado do SPIN: os três têm o mesmo ouro, a mesma cúpula e o símbolo aceso.
 - Letreiro ou botão colado por cima de uma peça: o que faz parte da peça é desenhado nela.
 - Mão, capa ou cajado do King compostos à mão a partir de recortes: "ta tudo torto".
-- Esmeralda grande no topo do cajado. Vai até o chão, com a fita dourada em espiral.
+- Esmeralda grande no topo do cajado, ou cajado mais alto que o rosto. A esmeralda fica na altura da base dos olhos, e ele vai até o chão, com a fita dourada em espiral.
 - Escudo com brilho branco nas quinas ou raios metálicos dentro.
 - Líquido feito de bolhas 3D.
 - Lava ou qualquer estética agressiva fora do circo.

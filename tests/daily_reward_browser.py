@@ -21,7 +21,8 @@ with sync_playwright() as p:
   assert page.evaluate('KingRicoCloud.uid')=='park-preview'
   before=page.evaluate('KingRicoCloud.player.balance')
   assert gift.locator('.park-daily-cell canvas:visible').count()==9
-  gift.locator('.park-daily-king img[src*="violet-v4/happy"]').wait_for()  # O mesmo King do alto da slot.
+  assert gift.get_by_role('img',name='King Rico',exact=True).evaluate('async e=>{await e.decode();return e.naturalWidth>0&&e.getBoundingClientRect().height>40}')
+  assert gift.locator('img[src*="king-rico/violet"]').count()==0  # Na raspadinha fica só o nome (dono, 23/12).
   assert gift.locator('.park-daily-eyebrow').inner_text()=='Dia 1 de 7'
   assert gift.locator('.park-daily-instruction').inner_text()=='Raspe e ganhe!'
   assert gift.get_by_role('status').inner_text()=='0 de 3 prêmios encontrados'

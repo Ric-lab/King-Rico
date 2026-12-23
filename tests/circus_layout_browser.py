@@ -30,7 +30,7 @@ with sync_playwright() as p:
   head=max(bottom(rect(s)) for s in ('.kr-hud-balance','.kr-menu-button'));tip=rect('.kr-wheel .park-wheel-pointer')
   assert tip['y']>=head-.6,('wheel under the balance row',head,tip)
   # Roleta inteiriça: o número de cima cabe entre a ponta do ponteiro e a coroa (dono, 23/12).
-  assert tip['width']<=18.5*scale and tip['height']<=14.5*scale,('marcador pequeno',tip)
+  assert tip['width']<=28.5*scale and tip['height']<=23.5*scale,('ponteiro pequeno',tip)
   near=page.evaluate('''()=>{const b=[...document.querySelectorAll('.kr-wheel .park-wheel b')].map(n=>n.getBoundingClientRect()).sort((p,q)=>p.y-q.y)[0];return {y:b.y,height:b.height};}''')
   ink=.18*near['height'];print((w,h),'pointer/number',round(near['y']+ink-bottom(tip),1))
   assert near['y']+ink>=bottom(tip)-1,('pointer over the number',near,tip)

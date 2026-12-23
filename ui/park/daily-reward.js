@@ -154,7 +154,7 @@ export async function openDailyReward(Cloud) {
   const overlay=document.createElement('div');overlay.className='park-daily';overlay.dataset.phase='scratch';
   overlay.innerHTML=`<section class="park-daily-panel" tabindex="-1" role="dialog" aria-modal="true" aria-label="Presente do dia" aria-labelledby="daily-title">
    <p class="park-daily-eyebrow">Dia ${gift.day} de 7</p>
-   <div class="park-daily-king" aria-hidden="true"><img src="/assets/king-rico/violet-v4/happy.webp" alt=""></div>
+   <img class="park-daily-name" src="/assets/brand/king-rico-nome-v1.webp" width="841" height="193" alt="King Rico">
    <h2 id="daily-title">Presente do dia</h2>
    <p class="park-daily-instruction">Raspe e ganhe!</p>
    <div class="park-daily-reveal-space"><div class="park-daily-grid">${scratchGrid().map((win,i)=>`<div class="park-daily-cell" data-prize="${win}"><div class="park-daily-result" aria-hidden="true">${win?`<img src="/assets/symbols/sym-coin.webp" alt=""><strong>${gift.amount.toLocaleString('pt-BR')}</strong>`:'<span class="park-daily-x">×</span>'}</div><canvas width="180" height="180" aria-label="Raspe a casa ${i+1}"></canvas></div>`).join('')}</div>${needsTap?'<button type="button" class="park-daily-unlock" aria-label="TOQUE PARA RASPAR"><span>TOQUE PARA RASPAR</span></button>':''}<div class="park-daily-summary" hidden><img src="/assets/symbols/sym-coin.webp" alt=""><strong>+${gift.amount.toLocaleString('pt-BR')}</strong><span>moedas</span></div></div>

@@ -7,7 +7,7 @@ import {record} from '../../ui/park/motion.js';
 // Milissegundos, sempre em tempo real, também no turbo: é o momento em que o jogador mandou no jogo.
 const FLY=380,SWEEP=430,HIT=130,CROSS=560,REST=150;
 // Ponta do cetro no desenho do King (400 × 400), nas poses em pé.
-const HEAD=[.2348,.2065];
+const HEAD=[.2200,.3312];
 // A joia fica no meio das duas vizinhas, em casas.
 export const spot=(a,b)=>[(a%3+b%3)/2,(Math.floor(a/3)+Math.floor(b/3))/2];
 

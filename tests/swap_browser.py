@@ -41,7 +41,7 @@ with sync_playwright() as p:
   assert all(glass[k]<=tap[k] and tap[k]+tap[s]<=glass[k]+glass[s] and tap[s]>.93*glass[s] for k,s in (('x','width'),('y','height'))),('o botão é o vidro dos rolos, sem cobrir o King',tap,glass)
   page.screenshot(path=f'work/preview-swap-offer-{mode}.png')
   # Só os rolos trocam: cetro, King e contador não gastam a joia.
-  for hit,fx,fy in (('.park-mascot [data-k=body]',.2348,.2065),('.park-mascot',.5,.4),('.park-key-count-wheel',.5,.5)):
+  for hit,fx,fy in (('.park-mascot [data-k=body]',.2200,.3312),('.park-mascot',.5,.4),('.park-key-count-wheel',.5,.5)):
    r=page.locator(hit).bounding_box();page.mouse.click(r['x']+r['width']*fx,r['y']+r['height']*fy);page.wait_for_timeout(200)
    if page.get_by_role('button',name='ENTENDI').count():page.get_by_role('button',name='ENTENDI').click()
   assert page.locator('.kr-scepter,.kr-can-swap').count()==0 and page.evaluate('__fc._parkMotionLog.every(m=>m.type!=="swap:start")') and offer.count()==1

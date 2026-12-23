@@ -31,6 +31,7 @@ Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park
 | Vilões passeando no fundo | `assets/{tony,tucker,ray}/`, `art-source/circus/cameo-shrub/` | Pedido do dono em 23/12 |
 | King montado por peças e o cajado v1, com as poses `violet-v3-ate-23-12` | `ui/park/king-rig.js`, `docs/KING-RIG.md`, `assets/king-rico/`, `scripts/characters/export-king-rico-v3.py` | O cajado novo já vem desenhado em cada pose, em `violet-v4` |
 | Baú com ferragens douradas e ponteiro de ouro com rubi | `assets/symbols/treasure-chest-*`, `assets/circus/wheel-pointer-v1.webp`, `art-source/king-rico-roleta/` | Trocados pelo baú vermelho e pelo marcador 2D em 23/12 |
+| Teclas − e + azuis chapadas (v1 e v4) e o ponteiro creme da roleta | `assets/machine/bet-key-*`, `assets/circus/wheel-marker-v1.svg` | Recusados pelo dono em 23/12. As teclas agora têm o acabamento do SPIN, e o ponteiro é a safira da coroa |
 | Axo Treasure, outro jogo, feito pelo Antigravity/Gemini em 11/12 | `antigravity-edition/` | Guardado a pedido do dono em 23/12. Era publicado em `/Axo-Treasure` |
 | O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
 

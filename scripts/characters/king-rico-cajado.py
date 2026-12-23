@@ -21,7 +21,9 @@ POSES = 'master blink wink look happy sad surprised crouch2 cheerRise cheer chee
 # Tudo em unidades do quadro de 400. Mão, escala do cetro antigo e altura da ponta do cajado em cada desenho.
 HAND = {'surprised': (97, 241, .96, 386), 'cheerFall': (94, 218, .96, 367), 'crouch2': (91, 259, .96, 379)}
 STAND = (88, 241, 1, 386)
-HEIGHT = 320          # altura do cajado
+HEIGHT = 270          # altura do cajado: o centro da esmeralda fica na base dos olhos (dono, 23/12)
+SHAFT = (330, 1700)   # onde o cabo liso começa e acaba no mestre, em pixels
+SQUASH = .84          # só o cabo encurta: esmeralda e ponteira guardam a forma, e a fita dá as mesmas voltas
 GRIP = 1.2            # o cabo passa este tanto à direita do meio dos dedos
 K = 3.2               # pixels de trabalho por unidade (1280 no quadro)
 SIZE = 640            # imagem final
@@ -151,6 +153,9 @@ def king(name, twin):
     ba = np.maximum(ba, soft(hollow, .4) * hollow)
 
     staff = np.array(Image.open(CAJADO).convert('RGBA'))
+    a0, a1 = SHAFT
+    pole = np.array(Image.fromarray(staff[a0:a1]).resize((staff.shape[1], round((a1 - a0) * SQUASH)), Image.LANCZOS))
+    staff = np.concatenate([staff[:a0], pole, staff[a1:]])
     ys, xs = np.where(staff[..., 3] > 40)
     top, end = ys.min(), ys.max()
     k = HEIGHT * s / (end - top)

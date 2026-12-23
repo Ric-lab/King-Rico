@@ -2,6 +2,13 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Cajado mais baixo, ponteiro de safira, teclas como o SPIN e letreiro na raspadinha · 23/12/2026 · Claude
+
+- **Cajado:** o centro da esmeralda fica na altura da base dos olhos e a ponteira segue no chão. Só o cabo encurtou; a esmeralda guarda a forma. Medidas `HEIGHT`, `SHAFT` e `SQUASH` em `scripts/characters/king-rico-cajado.py`. O ponto de onde a joia voa na troca é `HEAD`, em `royal-swap.mjs`: muda junto.
+- **Ponteiro:** a safira da coroa, pequena, engastada na própria borda dourada (`assets/circus/wheel-gem-v1.svg`). O triângulo creme foi recusado.
+- **Teclas − e +:** mesmo acabamento do SPIN: ouro com rampa e fio de luz, tampa de safira em cúpula com reflexo, símbolo creme aceso. Desenho único em `scripts/bet-keys.py` (`bet-key-*-v5.svg`); lugar, alvo e curso de 12 px iguais aos de antes. O estilo delas ficou num bloco só em `spin-v7.css`.
+- **Raspadinha:** saiu o King; entrou o nome KING RICO como arte (`assets/brand/king-rico-nome-v1.webp`), feito com `letreiro.py nome` e a fonte Lilita One, de uso livre.
+
 ## King com o cajado novo, baú vermelho, SURE WIN no botão e troca depois do prêmio · 23/12/2026 · Claude
 
 - **King:** as 12 poses foram refeitas com o `cajado-serpentina-v2.png` já na mão, em `assets/king-rico/violet-v4/` (640 px). Gerador: `scripts/characters/king-rico-cajado.py`. O boneco por peças (`king-rig.js`) saiu: o dono mandou esquecer.

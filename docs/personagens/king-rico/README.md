@@ -4,7 +4,7 @@ Aceite do dono em 29/11/2026: **“E é esse cara msm kk. Anima ele pro jogo”.
 Referência atual: `art-source/king-rico/reference-violet-v3/turnaround-three-views-profile-tusk.png`.
 Qualquer outro King (fw6, mestre v2, rig2d, leaning, apresentador com placa) é antigo e está em `HISTORICO-NAO-USAR/`.
 Coroa segue a prancha aprovada `art-source/king-rico/reference-violet-v3/crown-turnaround-study.png`.
-Na mão, o cajado novo (`art-source/king-rico/cajado-serpentina-v2.png`), já dentro de cada pose. Pedido do dono em 23/12.
+Na mão, o cajado novo (`art-source/king-rico/cajado-serpentina-v2.png`), já dentro de cada pose. Pedido do dono em 23/12, com a esmeralda na altura da base dos olhos.
 O kit de autoria sem cetro para rig futuro está em `art-source/king-rico/rig-v1/`.
 
 ## Animação
@@ -25,7 +25,7 @@ mantido até a cena terminar. Nova reação substitui imediatamente a anterior;
 nenhum timer independente retorna a idle no meio de outra cena. Aba oculta pausa
 apresentação; redução de movimento mantém expressões sem deslocamento corporal.
 
-A raspadinha mostra o mesmo King do alto da slot (`violet-v4/happy.webp`). O voo de avião saiu em 23/12.
+Na raspadinha o King não aparece: fica só o nome dele, `assets/brand/king-rico-nome-v1.webp` (dono, 23/12). O voo de avião saiu em 23/12.
 Escala do herói continua 1,50 no registro externo; movimento usa camada interna.
 
 Verificação: `node --test tests/king-reactions.test.cjs` e

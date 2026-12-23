@@ -81,7 +81,7 @@ Pedido do dono com print da referência: durante o giro as artes das três fitas
 Pedido do dono: a roleta que já existia fica atrás do King, com a parte de baixo escondida pela slot, com um ponteiro preso na borda, e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` desenha o disco. Doze vãos largos: ×1 (6), ×2 (3), ×5 (2) e ×10 (1).
 
 - **Inteiriça (dono, 23/12):** as fatias vão até o centro, atrás do King, e escurecem para dentro para ele se destacar. O miolo vazado foi testado e recusado no mesmo dia.
-- **Ponteiro (dono, 23/12):** marcadorzinho 2D creme de 18 × 14, com contorno escuro (`assets/circus/wheel-marker-v1.svg`), em cima da borda dourada e apontando para o vão. O de ouro com rubi, do Blender, foi recusado: grande e fora do estilo da roleta.
+- **Ponteiro (dono, 23/12):** a safira da coroa, pequena, engastada na própria borda dourada e com a ponta no vão (`assets/circus/wheel-gem-v1.svg`, 28 × 23 com os ombros). Recusados: o de ouro com rubi do Blender, grande, e o triângulo creme chapado, que não tinha nada do resto do jogo.
 - **Cores hipnóticas (dono, 23/12):** azul, violeta, rosa e laranja elétricos em anéis de claro e escuro (`TONES`), com braços em espiral por cima, que puxam o olho quando gira. Cada valor continua com a mesma cor em todo o jogo.
 - O disco é uma imagem SVG só, montada em `disc()`: gira sem máscara.
 - A coroa fica no meio do vão do topo, com folga do número. Quem manda nisso é `--kr-hub` (altura do cubo) e os 1.9px do King em `royal.css`. As divisórias abrem para os dois lados da coroa.
