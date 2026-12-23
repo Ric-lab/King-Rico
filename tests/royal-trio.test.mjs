@@ -16,10 +16,25 @@ test('clarão e anel somem sozinhos e a casa não herda a escala da peça',()=>{
  assert.doesNotMatch(trio,/run\(symbol/);
  assert.match(trio,/if\(!gone\)cell\.classList\.add\('kr-out'\)/);
  assert.match(ui,/cells\.forEach\(c=>c\.classList\.remove\('kr-out'\)\)/);
- assert.match(trio,/if\(still\)\{layer\.remove\(\);return;\}/);
+ assert.match(trio,/if\(still\)\{back\(\);return;\}/);
+ assert.match(trio,/if\(stay\)for\(const \{i\} of parts\)cells\[i\]\.classList\.remove\('kr-out'\);layer\.remove\(\);/);
 });
 test('a luz da trinca fica na frente da moldura, sem recorte',()=>{
  assert.match(trio,/querySelector\('\.park-reel-frame'\)\.after\(front\)/);
  assert.doesNotMatch(trio,/clipPath/);
  assert.match(css,/\.kr-front\{position:absolute;pointer-events:none\}/);
+});
+test('medalhão, anel e clarão cabem na casa de 126 px, sem encostar na moldura',()=>{
+ const orb=Number(css.match(/\.kr-orb,\.kr-ring,\.kr-flash\{width:(\d+)px/)[1]),flash=Number(css.match(/\.kr-flash\{opacity:0;width:(\d+)px/)[1]);
+ const peak=node=>Math.max(...[...trio.matchAll(new RegExp('run\\((?:part\\.)?'+node+',\\[(.*?)\\]','g'))].flatMap(m=>[...m[1].matchAll(/scale:([\d.]+)/g)].map(x=>Number(x[1]))));
+ assert.ok(orb*Math.max(peak('orb'),peak('ring'))<=119,'medalhão');
+ assert.ok(flash*peak('flash')<=119,'clarão');
+});
+test('a arte com altura automática (bola) é desenhada no medalhão',()=>{
+ assert.match(trio,/Number\.isNaN\(tall\)\?wide\*image\.naturalHeight\/image\.naturalWidth/);
+});
+test('escudo e bola usam o mesmo ritual e o mesmo voo',()=>{
+ assert.match(ui,/shields\(x\)/);
+ assert.match(ui,/flyToCounter\(\{src:ball/);
+ assert.match(ui,/burst\(pace,true\)/);
 });

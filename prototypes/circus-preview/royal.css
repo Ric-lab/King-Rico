@@ -34,11 +34,8 @@
   transform:perspective(530px) translateZ(calc(30px + 28px * var(--bow,0)))!important}
  .park-key-count-wheel img,.park-ticket-wallet-art{content:var(--kr-ball)}
  .kr-royal{position:absolute;z-index:62;text-align:center;font:900 22px/1 'Baloo 2',sans-serif;left:50%;transform:translateX(-50%);border-radius:28px;border:3px solid #ffdb68;box-shadow:inset 0 2px 1px #ffffff73,0 3px 0 #672740,0 4px 7px #37202b66;background:linear-gradient(#8537c4,#321669);text-shadow:0 2px #4c1449;color:#fff6ad}
- .kr-factor{top:calc(629px - var(--park-game-lift));width:362px;height:39px;display:grid;grid-template-columns:1fr;align-items:center;pointer-events:none;white-space:nowrap;
- background:linear-gradient(180deg,#401455,#67187e 54%,#350940);border:3px solid #ffcb56;box-shadow:inset 0 3px 6px #260632,0 2px 0 #9e4f0c,0 4px 5px #33182770}
- .kr-factor output{font:900 20px/1 'Baloo 2',sans-serif;letter-spacing:.35px;color:white}
- .kr-factor[data-paid]{background:linear-gradient(#ffbd28,#ce4810)}
- .park-circus-stage:has(.kr-sure) [data-spin-btn] :is(.park-spin-luck,.park-spin-rim>img){display:none}
+ .kr-factor{top:calc(629px - var(--park-game-lift));width:362px;height:39px;pointer-events:none;white-space:nowrap}
+  .park-circus-stage:has(.kr-sure) [data-spin-btn] :is(.park-spin-luck,.park-spin-rim>img){display:none}
  .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim{height:195px;pointer-events:none}
  .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::after{background-image:url("/assets/machine/spin-base-sure.svg")}
  .kr-sure{top:871px;width:var(--sure-width);--sure-width:178px;height:45px;touch-action:none;cursor:pointer;user-select:none;
@@ -63,15 +60,16 @@
  /* O contorno da máquina e o visor acendem junto com as lâmpadas. */
  .kr-factor.kr-struck output{animation:krStruck .45s ease-out}
  @keyframes krStruck{14%{filter:brightness(1.9)}}
- /* Trinca: medalhão roxo atrás da peça, luz dentro dele. Ver royal-trio.mjs. */
+ /* Trinca: medalhão rosa atrás da peça, luz dentro dele. Ver royal-trio.mjs. */
  .kr-front{position:absolute;pointer-events:none}
  .park-reel-cell.kr-out>[data-sym]{visibility:hidden}
  .kr-tag{width:max-content;transform:translate(-100%,6px);margin-left:-5px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
  .kr-spark{width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(#fff,#ffe04a 55%,#ff9a1f00 72%)}
  .kr-trio{position:absolute;inset:0;z-index:1;pointer-events:none}
  .kr-trio>*{position:absolute;display:block}
- .kr-orb,.kr-ring,.kr-flash{width:124px;height:124px;margin:-62px;border-radius:50%}
- .kr-orb{box-shadow:0 0 16px 3px #ffb52ec0,0 3px 5px #a2400050;background:
+ /* Tudo cabe na casa (126 × 128): a borda dourada nunca encosta no dourado da máquina. */
+ .kr-orb,.kr-ring,.kr-flash{width:108px;height:108px;margin:-54px;border-radius:50%}
+ .kr-orb{box-shadow:0 0 7px 1px #ffb52ec0,0 2px 4px #a2400050;background:
   radial-gradient(closest-side,#fffbd8 0 22%,#ffee9ec0 42%,#ffd95a00 68%),
   radial-gradient(closest-side,#0000 83%,#c2186b 84% 86%,#0000 87%),
   radial-gradient(closest-side,#0000 86%,#ffc52e 87% 93%,#ff9a14 98%),
@@ -81,7 +79,7 @@
  @keyframes krBulbs{50%{rotate:22.5deg}}
  .kr-confete{position:absolute;inset:0;z-index:3;pointer-events:none}
  .kr-confete i{position:absolute;width:9px;height:14px;margin:-7px -4px;border-radius:2px}
- .kr-flash{opacity:0;width:136px;height:136px;margin:-68px;background:radial-gradient(closest-side,#fffde8 0 46%,#fff09a 62%,#ffc21a 82%,#ff8a00 92%,#ff8a0000)}
+ .kr-flash{opacity:0;width:112px;height:112px;margin:-56px;background:radial-gradient(closest-side,#fffde8 0 46%,#fff09a 62%,#ffc21a 82%,#ff8a00 92%,#ff8a0000)}
  .kr-ring{opacity:0;background:radial-gradient(closest-side,#ff7a0000 76%,#ff9a1fcc 86%,#fff2a8 92%,#ff6a00 96%,#ff6a0000)}
  .kr-beam{height:18px;margin-top:-9px;overflow:hidden;border-radius:9px;
   background:linear-gradient(#ff2f8a00,#ff2f8a 26%,#ffb31c 38%,#fff3b0 50%,#ffb31c 62%,#ff2f8a 74%,#ff2f8a00)}
@@ -119,10 +117,10 @@
 .park-circus-stage:has(.kr-wheel) .park-key-count{
  top:calc(662px + var(--kr-machine-offset))!important;z-index:64!important;width:68px!important;height:48px!important;display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:3px;
  background:none!important;box-shadow:none!important;border:none!important;padding:0!important}
-.park-circus-stage:has(.kr-wheel) .park-key-count-shield{left:calc(50% - 148px * var(--park-reel-x) - 34px)!important}
-.park-circus-stage:has(.kr-wheel) .park-key-count-wheel{left:calc(50% + 148px * var(--park-reel-x) - 34px)!important}
-.park-circus-stage:has(.kr-wheel) .park-key-count b{font-size:17px!important;font-variant-numeric:tabular-nums}
-.park-circus-stage:has(.kr-wheel) .park-key-count img{width:32px!important;height:32px!important;filter:drop-shadow(0 1px 1px #631737aa)}
+.park-circus-stage:has(.kr-wheel) .park-key-count-shield{left:calc(50% - 152px * var(--park-reel-x) - 34px)!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count-wheel{left:calc(50% + 152px * var(--park-reel-x) - 34px)!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count b{color:#fff3c4!important;text-shadow:0 2px #1f0838!important;font-size:18px!important;font-variant-numeric:tabular-nums}
+.park-circus-stage:has(.kr-wheel) .park-key-count img{width:28px!important;height:28px!important;filter:drop-shadow(0 1px 1px #1f0838aa)}
 .park-circus-stage:has(.kr-wheel) .park-key-count-wheel{flex-direction:row-reverse}
 /* Replace the outdoor layers only in this skin. */
 .park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-cameo-canvas,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
@@ -139,24 +137,16 @@
  background:url('/assets/machine/royal-reel.svg') center / 100% 100% no-repeat;
  filter:drop-shadow(0 4px 4px #36102485)}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame::after{display:none}
-.park-circus-stage .kr-factor{
- border-radius:0 0 20px 20px;border:3px solid #9b4810;
- background:linear-gradient(100deg,#964100,#ffcf45 10%,#fff2a3 22%,#d37c0b 50%,#fff2a3 78%,#ffcf45 90%,#964100);
- box-shadow:inset 0 3px #fff7b0,inset 0 -4px #c5790f,0 6px 8px #48173077}
-/* Visor do prêmio: placa de marquise maior que a barra, com lâmpadas no aro.
-   Sem prêmio fica calma; com prêmio as lâmpadas correm; no TOTAL ela acende inteira. */
-.kr-factor output{position:relative;isolation:isolate;display:grid;place-items:center;width:57%;height:74px;margin:-16px 0;justify-self:center;
- box-sizing:border-box;border:13px solid transparent;border-radius:26px;letter-spacing:0;color:#fff4b8;-webkit-text-stroke:6px #2a0b45;paint-order:stroke;text-shadow:0 3px #2a0b45;
- background:radial-gradient(ellipse at 50% 40%,#8a35c4,#4a1580 62%,#2c0b57) padding-box,linear-gradient(#fff0a0,#ffc42e 30%,#e0840f 72%,#ffd75a) border-box;
- box-shadow:0 0 0 2.5px #8f430b,0 5px 0 1px #7a3508,0 9px 12px #2a0f5a90}
-.kr-factor output:before,.kr-factor output:after{content:'';position:absolute;inset:-13px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 74' preserveAspectRatio='none'><rect x='7' y='7' width='206' height='60' rx='20' fill='none' stroke='%23fffbe0' stroke-width='6.4' stroke-linecap='round' pathLength='280' stroke-dasharray='0 20' stroke-dashoffset='0'/><rect x='7' y='7' width='206' height='60' rx='20' fill='none' stroke='%23ff9a2e' stroke-width='6.4' stroke-linecap='round' pathLength='280' stroke-dasharray='0 20' stroke-dashoffset='10'/></svg>") 50%/100% 100% no-repeat}
-.kr-factor output:after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 74' preserveAspectRatio='none'><rect x='7' y='7' width='206' height='60' rx='20' fill='none' stroke='%23ff9a2e' stroke-width='6.4' stroke-linecap='round' pathLength='280' stroke-dasharray='0 20' stroke-dashoffset='0'/><rect x='7' y='7' width='206' height='60' rx='20' fill='none' stroke='%23fffbe0' stroke-width='6.4' stroke-linecap='round' pathLength='280' stroke-dasharray='0 20' stroke-dashoffset='10'/></svg>");opacity:0}
-.kr-factor[data-win] output:after{animation:krMarquee .5s steps(1) infinite}
-@keyframes krMarquee{50%{opacity:1}}
-.kr-factor[data-paid] output{color:#fff;-webkit-text-stroke-color:#8c1250;text-shadow:0 3px #8c1250;
- background:radial-gradient(ellipse at 50% 45%,#ffe14d,#ff9d1c 48%,#ff3f86) padding-box,linear-gradient(#fffbd6,#ffd23e 30%,#f09a14 72%,#ffe88a) border-box;
- box-shadow:0 0 0 2.5px #8f430b,0 5px 0 1px #7a3508,0 0 26px 8px #ffc83ccc}
-@media(prefers-reduced-motion:reduce){.kr-factor[data-win] output:after{animation:none}}
+/* Visor do prêmio: imagens do Blender (art-source/king-rico-visor). Quadro 420 × 112, barra de 397.
+   :before é a placa calma e :after a acesa, que aparece no TOTAL. Os algarismos também são imagem. */
+.park-circus-stage .kr-factor{display:block;border:none;border-radius:0;background:none;box-shadow:none}
+.kr-factor:before,.kr-factor:after{content:'';position:absolute;left:-2.9%;width:105.8%;top:-27px;height:112px;background:url('/assets/machine/royal-win.webp') center / 100% 100% no-repeat;filter:drop-shadow(0 5px 4px #1a0b4a80)}
+.kr-factor:after{background-image:url('/assets/machine/royal-win-lit.webp');opacity:0;transition:opacity .16s;filter:drop-shadow(0 0 9px #ffcf3c)}
+.kr-factor[data-paid]:after{opacity:1}
+.kr-factor output{position:absolute;z-index:1;left:50%;top:29px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:200px;height:56px;font-size:50px}
+.kr-factor output>span{position:absolute;opacity:0;font-size:12px}
+.kr-factor output>i{position:relative;flex:none;width:calc(var(--w)*1em);height:.98em}
+.kr-factor output>i:before{content:'';position:absolute;top:0;left:50%;width:.86em;height:.98em;margin-left:-.43em;background:url('/assets/machine/royal-digits.webp') calc(var(--d)*100%/12) 0 / 1300% 100% no-repeat}
 
 /* Roleta do multiplicador (royal-wheel.mjs) */
  .kr-wheel{position:absolute;z-index:0;left:0;width:453px;top:-20px;height:calc(203px - var(--park-game-lift));overflow:hidden;pointer-events:none}

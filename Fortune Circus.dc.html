@@ -1310,7 +1310,7 @@ class Component extends DCLogic {
     // all reels have stopped: each Roleta symbol spins and flies to the counter
     const dStart = 250, STAG = 3300, LAND = 3210;
     this._wheelAudioUntil=got?performance.now()+dStart+LAND+STAG*(got-1):0;
-    const cloverHold=this._cloudSpin?.outcome?.cedarLines?.length?1350:0;
+    const cloverHold=this._cloudSpin?.outcome?.cedarLines?.length&&this._parkShieldShown!==this._cloudSpin.outcome?1350:0;
     res.peach.forEach((c, k) => this.later(() => this.dance(c), dStart + k * STAG));
     const wait = (got ? dStart + LAND + STAG * (got - 1) + 450 : 570)+cloverHold; // plain win: show the line first, then the modal
     if (goodLuck) { this._featPending = true; this.setState({ featLock: true, auto: this.state.auto }); } // rodada especial a caminho: trava o giro

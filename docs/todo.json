@@ -15,13 +15,13 @@
     },
     {
       "id": "slot-visor-escudo-borda",
-      "title": "Circus • visor do prêmio grande, escudo azul no jogo e trinca sem corte na borda",
+      "title": "Circus • visor do prêmio em imagem, medalhão que cabe na casa e mesmo efeito em escudo e bola",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Visor virou placa de marquise com algarismos no dobro do tamanho. Escudo azul com cruz em rolos, contador, voos, defesa, janela e tabela. Luz da trinca passa na frente da moldura. Conferir no celular."
+      "notes": "Visor e algarismos renderizados no Blender. Medalhão menor, com a borda dourada inteira nos cantos. Escudo e bola acendem o mesmo medalhão e voam para o contador do mesmo jeito. Escudo azul no jogo. Conferir no celular."
     },
     {
       "id": "slot-trinca-vfx",

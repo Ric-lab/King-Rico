@@ -24,9 +24,11 @@ export function installTrio({cells,reduced}){
   if(!url)return canvas;
   const key=[url,style.backgroundPosition,style.backgroundSize,w,h].join();
   const percent=(text,k)=>parseFloat(text.split(' ')[k]??text)/100;
-  const size=[w*percent(style.backgroundSize,0),h*percent(style.backgroundSize,1)];
-  const place=[(w-size[0])*percent(style.backgroundPosition,0),(h-size[1])*percent(style.backgroundPosition,1)];
   const image=picture(url),paint=()=>{
+   // A bola usa altura "auto": sem calcular pela arte, ela sumia de dentro do medalhão.
+   const wide=w*percent(style.backgroundSize,0),tall=h*percent(style.backgroundSize,1);
+   const size=[wide,Number.isNaN(tall)?wide*image.naturalHeight/image.naturalWidth:tall];
+   const place=[(w-size[0])*percent(style.backgroundPosition,0),(h-size[1])*percent(style.backgroundPosition,1)];
    if(!halos.has(key)){
     const shape=document.createElement('canvas'),s=shape.getContext('2d');
     shape.width=canvas.width;shape.height=canvas.height;s.scale(SCALE,SCALE);s.translate(PAD,PAD);
@@ -71,7 +73,7 @@ export function installTrio({cells,reduced}){
  function sparks(at,layer,pace){
   for(let k=0;k<8;k++){
    const spark=piece('kr-spark',at,layer),a=k*Math.PI/4;
-   spark.animate([{transform:'scale(1)'},{transform:`translate(${Math.cos(a)*84}px,${Math.sin(a)*84}px) scale(.2)`,opacity:0}],{duration:420*pace,easing:'ease-out',fill:'both'});
+   spark.animate([{transform:'scale(1)'},{transform:`translate(${Math.cos(a)*58}px,${Math.sin(a)*58}px) scale(.2)`,opacity:0}],{duration:420*pace,easing:'ease-out',fill:'both'});
   }
  }
 
@@ -84,7 +86,7 @@ export function installTrio({cells,reduced}){
   const run=(node,frames,duration,more)=>still?null:node.animate(frames,{duration,easing:'ease-out',fill:'backwards',...more});
   for(const i of winners){
    const orb=piece('kr-orb',middle(i),layer);
-   run(orb,[{scale:.55},{scale:1.08,offset:.55},{scale:1}],230);
+   run(orb,[{scale:.55},{scale:1.06,offset:.55},{scale:1}],230);
    parts.push({i,orb,ring:piece('kr-ring',middle(i),layer),flash:piece('kr-flash',middle(i),layer)});
   }
   for(const cellsOfLine of lines){
@@ -102,28 +104,30 @@ export function installTrio({cells,reduced}){
    const bent=getComputedStyle(symbol),own=numbers(bent.scale),around=numbers(getComputedStyle(cell).scale);
    light.style.scale=own[0]*around[0]+' '+own[1]*around[1];light.style.rotate=bent.rotate;
    layer.append(light);part.light=light;
-   run(part.flash,[{opacity:1,scale:.8},{opacity:1,scale:1,offset:.38},{opacity:0,scale:1.06}],210);
-   run(part.ring,[{opacity:0,scale:.86},{opacity:1,scale:.96,offset:.16},{opacity:.85,scale:1.16,offset:.42},{opacity:0,scale:1.42}],560);
+   run(part.flash,[{opacity:1,scale:.8},{opacity:1,scale:1,offset:.38},{opacity:0,scale:1.02}],210);
+   run(part.ring,[{opacity:0,scale:.86},{opacity:1,scale:.96,offset:.16},{opacity:.85,scale:1.02,offset:.42},{opacity:0,scale:1.07}],560);
    if(cell.dataset.boost)piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop],layer).textContent=cell.dataset.boost;
-   run(light,[{transform:'scale(1)'},{transform:'scale(1.16)',offset:.4},{transform:'scale(1.06)'}],230,{fill:'both'});
+   run(light,[{transform:'scale(1)'},{transform:'scale(1.02)',offset:.4},{transform:'scale(.86)'}],230,{fill:'both'});
   }
   const box=getComputedStyle(reels);
   for(const k of ['left','top','width','height','transform','transformOrigin'])front.style[k]=box[k];
   front.append(layer);
   if(!still)confetti(winners);
-  return pace=>{
+  // stay: a peça continua na casa (escudo). Nas outras ela some e dá lugar à próxima.
+  return (pace,stay=false)=>{
    // Desenho que chegasse depois daqui esconderia a peça nova da casa.
    gone=true;
-   if(still){layer.remove();return;}
+   const back=()=>{if(stay)for(const {i} of parts)cells[i].classList.remove('kr-out');layer.remove();};
+   if(still){back();return;}
    for(const {i,orb,light,ring,flash} of parts){
     sparks(middle(i),layer,pace);
     run(flash,[{opacity:0,scale:.7},{opacity:1,scale:1,offset:.3},{opacity:0,scale:.5}],260*pace);
-    run(ring,[{opacity:1,scale:.8},{opacity:0,scale:1.5}],420*pace);
-    run(light,[{transform:'scale(1.06)'},{transform:'scale(1.2)',offset:.3},{transform:'scale(.1)',opacity:0}],360*pace,{fill:'both'});
+    run(ring,[{opacity:1,scale:.8},{opacity:0,scale:1.07}],420*pace);
+    run(light,[{transform:'scale(.86)'},{transform:'scale(1)',offset:.3},stay?{transform:'scale(1)'}:{transform:'scale(.1)',opacity:0}],360*pace,{fill:'both'});
     run(orb,[{scale:1},{scale:1.1,offset:.3},{scale:0}],280*pace,{fill:'both'});
    }
    for(const beam of layer.querySelectorAll('.kr-beam'))run(beam,[{opacity:1},{opacity:0}],110,{fill:'both'});
-   setTimeout(()=>layer.remove(),430*pace);
+   setTimeout(back,430*pace);
   };
  };
 }

@@ -1,3 +1,7 @@
+## Web preview · visor em imagem, medalhão que cabe na casa e padrão único das trincas · 22/12/2026 · Claude
+
+O Ricardo achou o visor feito em código feio, disse que a borda dourada do medalhão sumia na borda da máquina por causa do tamanho e pediu o mesmo efeito no escudo e na bola. O visor agora é render do Blender (barra, placa e algarismos). O medalhão encolheu para caber na casa. Escudo e bola seguem o mesmo ritual das moedas. Corrigido: a bola sumia de dentro do medalhão desde a V-64. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.
+
 ## Web preview · visor de marquise, escudo azul no jogo e trinca sem corte · 22/12/2026 · Claude
 
 Três pedidos do Ricardo. O visor do prêmio virou uma placa de marquise com algarismos no dobro do tamanho. O escudo azul com cruz, feito pelo Antigravity, entrou nos rolos, contador, voos, defesa, janela, seletor e tabela. A luz da trinca saiu de dentro dos rolos e agora passa na frente da moldura, então as casas de canto não são mais cortadas. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.

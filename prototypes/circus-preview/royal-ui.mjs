@@ -4,6 +4,7 @@ import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
 import styles from './royal.css';
 import engine from '../../cloud/engine.cjs';
+import {record,flyToCounter,counterCue} from '../../ui/park/motion.js';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const money=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -51,13 +52,22 @@ export function installRoyal(fc,cloud){
  const css=document.createElement('style');
  css.textContent=styles;document.documentElement.style.setProperty('--kr-ball','url("'+ball+'")');document.head.append(css);
  const factor=document.createElement('div'),sure=document.createElement('button');
- factor.className='kr-royal kr-factor';factor.innerHTML='<output aria-label="Prêmio">0</output>';
+ factor.className='kr-royal kr-factor';factor.innerHTML='<output aria-label="Prêmio"></output>';
  const [right]=factor.children,wheel=installWheel(fc,stage,reduced),coins=installCoins(fc,right,reduced);
+ // Células de royal-digits.webp e a largura de cada algarismo na fonte.
+ const DIGITS='0123456789.,+',ADVANCE=[.606,.393,.522,.518,.602,.522,.558,.482,.56,.558,.238,.243,.545];
  function display(title,amount){
-  right.setAttribute("aria-label",title);right.textContent=amount;
-  right.style.fontSize=amount.length>10?'24px':amount.length>7?'31px':'42px';
-  factor.toggleAttribute('data-win',amount!=='0');
+  right.setAttribute("aria-label",title);
+  const spoken=document.createElement('span');spoken.textContent=amount;right.replaceChildren(spoken);
+  let width=0;
+  for(const char of amount){
+   const k=DIGITS.indexOf(char);if(k<0)continue;
+   const digit=document.createElement('i');digit.style.setProperty('--d',k);digit.style.setProperty('--w',ADVANCE[k]);
+   width+=ADVANCE[k];right.append(digit);
+  }
+  right.style.fontSize=Math.min(50,176/width)+'px';
  }
+ display('Prêmio','0');
  sure.innerHTML=`<svg aria-hidden="true" viewBox="0 0 198 45">
   <defs>
    <linearGradient id="krThumb" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#fff5af"/><stop offset="1" stop-color="#ffb420"/></linearGradient>
@@ -137,6 +147,16 @@ export function installRoyal(fc,cloud){
   return start(...args);
  };
  const ignite=installTrio({cells,reduced});
+ // Trinca de escudo: o mesmo ritual das outras, e então ele voa para o contador.
+ async function shields(x){
+  const lines=x.cedarLines.map(i=>engine.ALL_LINES[i]),pace=fc.state.turbo?.58:1;
+  fc._parkShieldShown=x;fc.kingSet('happy');
+  const cells9=[...new Set(lines.flat())],burst=ignite(cells9,lines);
+  record(fc,'clover:celebrate',{cells:cells9});coins.trio(1);
+  await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace,true);
+  await wait(reduced()?80:180*pace);
+  await new Promise(done=>fc._parkFlyTickets(done));
+ }
  async function show(round){
   const pace=fc.state.turbo ? .58 : 1;
   let sum=0,depth=0;
@@ -145,19 +165,16 @@ export function installRoyal(fc,cloud){
    fc.kingSet(depth>1?'cheer':'happy');
    display(depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/100));
    cells.forEach((c,i)=>c.classList.toggle('kr-hot',s.cells.includes(i)));
-   animate(right,[{scale:.9},{scale:1.1},{scale:1}],420);
+   animate(right,[{scale:.9},{scale:1.06},{scale:1}],420);
    if(s.ammo.length){
     display('+1 BALA',s.units?'+'+money(s.units/100):'0');
-    const center=cells[s.ammo[0][1]].getBoundingClientRect(),end=stage.querySelector('.park-key-count-wheel').getBoundingClientRect();
-    const img=document.createElement('img');img.src=ball;
-    img.style.cssText='position:fixed;pointer-events:none;z-index:9998;width:64px;left:'+(center.x+center.width/2-32)+'px;top:'+(center.y+center.height/2-32)+'px';
-    document.body.append(img);
-    animate(img,[{scale:1.3},{translate:(end.x+end.width/2-center.x-center.width/2)+'px '+(end.y+end.height/2-center.y-center.height/2)+'px',scale:.35}],540);
-    setTimeout(()=>img.remove(),reduced()?0:530);
    }
    const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...s.ammo],burst=ignite(s.cells,lines);
    coins.trio(depth);
    await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace);
+   // A bola parte no estouro, como o escudo: antes ela voava por cima do medalhão e o escondia.
+   const counter=stage.querySelector('.park-key-count-wheel');
+   const landed=s.ammo.length&&flyToCounter({src:ball,from:cells[s.ammo[0][1]],to:counter,landed:()=>counterCue(fc,counter)}).arrival;
    for(const i of s.cells){
     const c=cells[i];
     if(s.ammo.flat().includes(i))continue;
@@ -172,7 +189,7 @@ export function installRoyal(fc,cloud){
    s.from.forEach((src,i)=>{
     if(i!==src)animate(cells[i].firstElementChild,[{translate:'0 '+((src-i)/3*128)+'px',opacity:src<0?0:1},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0'}],520*pace);
    });
-   await wait(reduced()?160:520*pace);
+   await Promise.all([wait(reduced()?160:520*pace),landed]);
    sound(fc,300+depth*40,.07);await wait((depth<round.steps.length?320:90)*pace);
   }
   if(!sum)display('Prêmio','0');
@@ -181,7 +198,7 @@ export function installRoyal(fc,cloud){
    // O número bateu no visor: total, última luz, som e moedas no mesmo instante.
    display('TOTAL',money(round.units/100));
    factor.dataset.paid='';
-   animate(right,[{scale:.85},{scale:1.24},{scale:1}],460);
+   animate(right,[{scale:.85},{scale:1.14},{scale:1}],460);
    strike(round.spinX>1);
   }
  }
@@ -214,9 +231,13 @@ export function installRoyal(fc,cloud){
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
   const stopped=wheel.stop(r?.spinX||1);
   struck=cash=false;fc._payLead=r?.steps.length?0:undefined;
-  if(!r)return payout(res,...args);
-  if(!r.steps.length){display('Prêmio','0');return payout(res,...args)}
-  stopped.then(()=>show(r)).catch(console.error).finally(()=>{
+  if(r&&!r.steps.length)display('Prêmio','0');
+  const armor=x?.cedarLines?.length;
+  if(!r?.steps.length){
+   if(!armor)return payout(res,...args);
+   return void shields(x).catch(console.error).finally(()=>payout(res,...args));
+  }
+  stopped.then(()=>armor&&shields(x)).then(()=>show(r)).catch(console.error).finally(()=>{
    clear();fc.setState({grid:r.grid.slice(),peaches:cloud.park?.wheel?5:x.peaches,...(cloud.park?.wheel?{auto:false}:{})});
    payout({...res,peach:[],lines:[],cells:[]},...args);
   });
