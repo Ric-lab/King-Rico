@@ -1,3 +1,7 @@
+## Web preview · cetro na mão do King e encaixe 2D · Codex
+
+Base a3fee09, SHA dos dois assets conferido. O King violet-v3 do Circus equipa o WebP aprovado. Bola, swipe, piloto, outras posturas, regras e Unity seguem intactos. Ver [guia de rigging](KING-RIG.md) para o Claude trocar arte e controlar corpo, braço, punho e cetro. O adaptador usa desenhos planos e recompõe as superfícies antes ocultas. Ainda faltam camadas desenhadas separadamente para movimentos amplos. Testes em tests/king_rig_browser.py, tests/king_reactions_browser.py e tests/king-reactions.test.cjs. Checkpoint de fontes, sem deploy.
+
 ## Web preview · cetro mágico esmeralda DEFINITIVO (100% redondo, HD) · Antigravity/Gemini · 23/12/2026
 
 - **ATENÇÃO GPT / Claude — usar SOMENTE esta versão aprovada pelo dono (commit `b5a5b0f` na `preview`, não usar `sym-scepter.png` nem revisões anteriores a `b5a5b0f`):**

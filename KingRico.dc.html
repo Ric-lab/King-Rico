@@ -55,7 +55,8 @@ class Component extends DCLogic {
       img.decode?.().catch(() => {});
     });
     this._body = stage.querySelector('[data-k="body"]');
-    this._api = { play: m => this.play(m), reelStop: column => {
+    if(this.props.posture!=='leaning-v5')this._rig=window.createKingRig?.(this._body,this._frames);
+    this._api = { rig:this._rig, play: m => this.play(m), reelStop: column => {
       if (this.mood() === "root") this._stop = {column, at:performance.now()};
     } }; window.KingRico = this._api;
     this._visibility = () => { this._last = performance.now(); if (this.mood() === 'idle') this.mt = this._last; };
@@ -126,20 +127,23 @@ class Component extends DCLogic {
     const m = this.mood(), u = Math.max(0,(now-this.mt)/1000), q = this.pose(now/1000,u,m);
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduced) { q.y = 0; q.r = 0; q.sx = 1; q.sy = 1; }
-    const next = this._frames[q.f];
+    const source = this._frames[q.f];
     // Do not fade to an undecoded sprite on a cold/mobile connection.
-    if (next?.complete && next.naturalWidth && q.f !== this._cur) {
-      const old = this._frames[this._cur];
-      Object.values(this._frames).forEach(img => {
-        if (img !== next && img !== old) { img.style.transition='none'; img.style.opacity='0'; img.style.zIndex='0'; }
-      });
-      next.style.transition='none'; next.style.opacity='1'; next.style.zIndex='1';
-      if (old) {
-        const eyelid = ['blink','wink'].includes(q.f) || ['blink','wink'].includes(this._cur);
-        old.style.zIndex='2'; old.style.transition='opacity '+(reduced ? 0 : eyelid ? 28 : 55)+'ms ease-in-out';
-        void old.offsetWidth; old.style.opacity='0';
+    if (source?.complete && source.naturalWidth) {
+      const next = this._rig?.frame(q.f) || source;
+      if (next !== this._visible) {
+        const old = this._visible || this._frames.master;
+        Array.from(this._body.children).forEach(img => {
+          if (img !== next && img !== old) { img.style.transition='none'; img.style.opacity='0'; img.style.zIndex='0'; }
+        });
+        next.style.transition='none'; next.style.opacity='1'; next.style.zIndex='1';
+        if (old && old!==next) {
+          const eyelid = ['blink','wink'].includes(q.f) || ['blink','wink'].includes(this._cur);
+          old.style.zIndex='2'; old.style.transition='opacity '+(reduced ? 0 : eyelid ? 28 : 55)+'ms ease-in-out';
+          void old.offsetWidth; old.style.opacity='0';
+        }
+        this._cur=q.f; this._visible=next;
       }
-      this._cur=q.f;
     }
     const dt = Math.min(.05,(now-(this._last || now))/1000); this._last=now;
     const smooth=this._smooth || (this._smooth={y:0,r:0,sx:1,sy:1}), a=1-Math.exp(-dt*18);

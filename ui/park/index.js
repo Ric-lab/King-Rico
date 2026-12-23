@@ -1,3 +1,4 @@
+import {createKingRig} from './king-rig.js';
 import {beginVillainHold,confirmVillainHold} from './villain-loss.js';
 import {paintShields} from './shield-wallet.js';
 import {createWheelSound} from './wheel-sound.js';
@@ -40,6 +41,7 @@ const game=document.querySelector('meta[name="king-rico-game"]')?.content;
 Cloud.parkMode=['clown','penalty','flying','fingo','bounce'].includes(game);
 for(const [name,betIndex]of [['clown',0],['penalty',1],['flying',1],['fingo',1],['bounce',1]]){const native=Cloud[name];Cloud[name]=async(...args)=>{let round=Cloud.player?.[name+'Round'];if(!round&&!state.passes[name]){if(!await entry(name))throw Object.assign(Error('Escolha uma entrada.'),{code:'king-rico/round-conflict'});round=Cloud.player?.[name+'Round'];}args[betIndex]=round?round.betUnits/100:25;const r=await native(...args);sync();return r;};}
 function toast(text){let e=document.querySelector('.park-toast');if(!e){e=document.createElement('div');e.className='park-toast';e.setAttribute('role','status');document.body.append(e);}e.textContent=text;e.hidden=false;clearTimeout(e._timer);e._timer=setTimeout(()=>e.hidden=true,4000);}
+window.createKingRig=createKingRig;
 export const format=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const names={clown:'Fortune Clown',penalty:'Fortune Pênalti',flying:'Flying Clown',fingo:'Fingo rápido',bounce:'Fortune Bounce'};
 const images={bounce:'/ui/park/covers/bounce.svg',clown:'/assets/clown/clown.webp',penalty:'/assets/penalty/clown-keeper-v3.webp',flying:'/assets/brand/covers/flying.webp'};
