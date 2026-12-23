@@ -15,7 +15,7 @@ with sync_playwright() as p:
   page.evaluate("""()=>{const f=__fc,hap=f.hap.bind(f);f._testLanding=[];f._testArrival=[];
    for(const [name,wanted]of [['bell',[1760,.4,.07,.04]],['pluck',[880,.06,.25]]]){const original=f[name].bind(f);f[name]=(...args)=>{if(JSON.stringify(args)===JSON.stringify(wanted))f._testArrival.push({name,at:performance.now()});return original(...args);};}
    f.hap=(type,...args)=>{if(type==='basketIn')f._testLanding.push(performance.now());return hap(type,...args);};}""")
-  pick(page,'Trinca de balas');page.locator('[data-spin-btn]').click()
+  pick(page,'Joia');page.locator('[data-spin-btn]').click()
   page.wait_for_function('document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000)
   assert page.evaluate('__fc._cloudSpin.outcome.grid.filter(s=>s===11).length')==3
   assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1
@@ -31,7 +31,7 @@ with sync_playwright() as p:
   assert all(abs(a['at']-landing[0])<30 for a in arrival),(arrival,landing)
   assert page.evaluate('[...document.querySelectorAll("[data-sym]")].every(n=>n.style.visibility!=="hidden"&&n.dataset.reelSymbol!=="11")')
   # The fifth ball opens the coffer by itself.
-  pick(page,'Completar 5 balas');page.locator('[data-spin-btn]').click()
+  pick(page,'Completar 5 joias');page.locator('[data-spin-btn]').click()
   coffer=page.get_by_role('dialog',name='Quebra-cofre',exact=True);coffer.wait_for(timeout=30000)
   before=page.evaluate('KingRicoCloud.player.balance');base=page.evaluate('KingRicoPark.state.wheel.baseUnits')
   assert page.evaluate('KingRicoPark.state.wheel.shots')==0 and coffer.locator('.fracture[opacity="1"]').count()==0

@@ -1,6 +1,6 @@
 // Carteira da prévia: moedas de teste, guardadas no próprio aparelho.
 import {directRound,forcedRound,recordBonus} from './director.mjs';
-import {chargeLuck,LUCK_GOAL} from './cascade.mjs';
+import {chargeLuck,LUCK_GOAL,LUCK_ON} from './cascade.mjs';
 import {randomUUID} from 'node:crypto';
 import {Timestamp} from 'firebase/firestore';
 import {createGameStore,publicPlayer} from '../../cloud/store.mjs';
@@ -65,7 +65,8 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    const cost=base*(guaranteed?5:1),before=p.balanceUnits;if(before<cost)fail('Moedas insuficientes.');
    if(data.force)prepare(park,p,data.force,engine.units(data.bet));
    const outcome=data.force?forcedRound(p,park,data,rng):directRound(p,park,data,rng,guaranteed,cost);
-   chargeLuck(park,outcome,data.bet,rng);
+   // Os testes ainda montam um Good Luck, para ele continuar inteiro enquanto está desligado.
+   chargeLuck(park,outcome,data.bet,rng,LUCK_ON||!!data.force?.luck);
    p.balanceUnits=before-cost+outcome.winUnits-(outcome.tony?.stolenUnits||0);p.peaches=outcome.peaches;p.peachBank=outcome.peachBank;
    p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);p.revision++;
    result={game:'circus',bet:data.bet,balanceBefore:before/100,balanceDebited:(before-cost)/100,baseBalance:p.balanceUnits/100,outcome};

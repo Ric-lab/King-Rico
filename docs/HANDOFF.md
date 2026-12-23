@@ -2,6 +2,14 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Roleta alinhada, King certo, seletor novo e Good Luck desligado · 23/12/2026 · Claude
+
+- **Roleta:** as duas divisórias do vão do topo batem nas duas bolinhas de fora da coroa, conferido em nove tamanhos de tela. Triângulo dourado pequeno preso na borda, apontando para o vão escolhido. Em tela curta a roleta ficou um pouco menor para não entrar no saldo.
+- **King:** raspadinha e avião mostram o mesmo boneco do alto da slot, com o cajado comprido. No avião ele salta, entra pela cabine e voa acenando de frente. O piloto de perfil foi para o histórico.
+- **Seletor 🎯:** tela nova em `prototypes/circus-preview/test-picker.mjs`, por grupos, com a joia no lugar da bola vermelha. "Sorteio normal" no topo desliga qualquer escolha. Dourado é sempre o que está ligado.
+- **Good Luck:** desligado por enquanto (`LUCK_ON` em `cascade.mjs`). Nada mais enche nem dispara; o código e o teste continuam prontos para religar. A versão oficial não mudou.
+- **Em aberto, para o dono decidir:** efeito especial para 5 e 7 peças ligadas em X, T, L ou cruz. Não foi feito.
+
 ## Axo Treasure guardado no histórico · 23/12/2026 · Claude
 
 - **Feito:** a pedido do Ricardo, `antigravity-edition/` foi inteira para `HISTORICO-NAO-USAR/antigravity-edition/` e saiu da montagem da prévia. O endereço `/Axo-Treasure` deixa de existir. O jogo King Rico não mudou.

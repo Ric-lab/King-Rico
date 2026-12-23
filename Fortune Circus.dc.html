@@ -1734,7 +1734,7 @@ class Component extends DCLogic {
       showAd: !s.homeOpen,
       menuButton: {onClick:this.toggleMenu,onPointerDown:this.pressMenu,onPointerUp:this.pressUp,hidden:!!s.homeOpen,style:{marginTop:-(s.hudD || 0)+'px'}},
       menuProps: {open:!!s.menu,onClose:this.closeMenu,onPaytable:this.openPays,screen:'Fortune Circus',
-        details:'Gire os símbolos e veja os prêmios na tabela. A barra lateral ativa os 5 giros Good Luck. Guarde 5 trincas especiais para abrir o bônus.',
+        details:'Gire os símbolos e veja os prêmios na tabela. Guarde 5 joias para abrir o bônus.',
         sfxLvl:s.sfxLvl ?? 2,vibLvl:s.vibLvl ?? 2,onSfx:this.setSfx,onVib:this.setVib},
       hint: s.hint, turbo: s.turbo, auto: s.auto, pays: s.pays, menu: s.menu,
       soundIcon: s.sound ? '♪' : '✕',

@@ -1,7 +1,7 @@
 import economy from '../../cloud/prize-tier.cjs';
 // Presentation of a committed result. No RNG, wallet mutations or extra reward.
-import {BOARDING_FRAMES,boardingAsset,boardingPose,celebrationPose,createBoardingActor} from './king-boarding.js';
-const PLANE='/assets/circus/bonus-plane.webp',PILOT='/assets/king-rico/violet-v3/master.webp';
+import {BOARDING_FRAMES,SEAT,boardingAsset,boardingPose,celebrationPose,createBoardingActor,wave} from './king-boarding.js';
+const PLANE='/assets/circus/bonus-plane.webp';
 export function flightValue(amount,bet,progress){
  const p=Math.max(0,Math.min(1,progress)),multiple=Math.max(1,amount/bet);
  return {multiple:p===1?multiple:Math.pow(multiple,p),amount:p===1?amount:Math.min(amount,bet*Math.pow(multiple,p))};
@@ -34,18 +34,18 @@ export function installBigWinFlight(fc){
   const streaks=matchMedia('(prefers-reduced-motion: reduce)').matches?[]:Array.from({length:12},(_,k)=>{const s=document.createElement('i');s.style.cssText=`position:absolute;left:0;top:0;width:${k%3?2:3}px;height:${70+k%4*30}px;border-radius:3px;background:linear-gradient(transparent,rgba(255,255,255,.9),transparent);pointer-events:none;opacity:0;z-index:1`;scene.querySelector('.park-bigwin-sky').append(s);return s;});
   const plane=scene.querySelector('.park-bigwin-plane'),pilot=scene.querySelector('.park-bigwin-pilot'),jumper=scene.querySelector('.park-bigwin-jumper'),score=scene.querySelector('.park-bigwin-score');
   const amountNode=scene.querySelector('[data-flight-amount]'),trail=scene.querySelector('.park-flight-trail-line'),trailArea=scene.querySelector('.park-flight-trail-area');
-  const departure=[...body.querySelectorAll('[data-f]')].sort((a,b)=>Number(getComputedStyle(b).opacity)-Number(getComputedStyle(a).opacity))[0]?.src||PILOT;
-  const jumpActor=createBoardingActor(jumper,departure),pilotActor=createBoardingActor(pilot);
+  const showing=[...body.querySelectorAll('[data-rig-pose],[data-f]')].sort((a,b)=>Number(getComputedStyle(b).opacity)-Number(getComputedStyle(a).opacity))[0]?.dataset;
+  const jumpActor=createBoardingActor(jumper,showing?.rigPose||showing?.f),pilotActor=createBoardingActor(pilot);
   jumper.style.cssText=`width:${sourceRect.width}px;height:${sourceRect.height}px;transform:translate(${sourceRect.x}px,${sourceRect.y}px)`;
   const width=innerWidth,height=innerHeight,size=Math.min(260,width*.62,height*.33),catchX=sourceRect.x+sourceRect.width/2,catchY=Math.min(height*.53,sourceRect.bottom+65),endX=width*.76,endY=Math.max(210,height*.25);
   const maximum=amount/stake,climbDuration=4400+flightAltitude(maximum,1)*1800,resultAt=2600+climbDuration,returnAt=resultAt+2100,endAt=returnAt+800;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=reduced ? .65 : 1;let jumped=false;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,speed=reduced ? .65 : 1;let jumped=false,airborne=false;
   let frame,elapsed=0,last=performance.now(),ended=false,rank=-1,jumpStart,slammed=false;
   fc._parkBigWinFlight=true;fc._afterWin=then;fc._afterWinChains=!!chains;
   clearInterval(fc.counter);fc.setState({showWin:true,winTitle:title,winBigText:null,displayWin:0,winSub:'',coins:false,shake:'none'});
   plane.style.width=size+'px';plane.style.height=size+'px';
   const mascot=source.closest('.park-mascot'),originalMascotVisibility=mascot.style.visibility;
-  const originalVisibility=body.style.visibility;body.style.visibility='hidden';
+  const originalVisibility=body.style.visibility;jumpActor.loaded.then(()=>{if(!ended)body.style.visibility='hidden';});
   scene.style.setProperty('--flight-amount-size',Math.min(96,width*.88/(('+'+fc.money(amount)).length*.55))+'px');
   function restore(){mascot.style.visibility=originalMascotVisibility;body.style.visibility=originalVisibility;inert.forEach(([e,v])=>e.inert=v);scene.remove();fc._parkBigWinFlight=false;if(previous?.isConnected)previous.focus({preventScroll:true});}
   function finish(){
@@ -74,17 +74,26 @@ export function installBigWinFlight(fc){
     jumper.style.cssText=`width:${w}px;height:${h}px;transform:translate(${jumpStart.x}px,${jumpStart.y}px)`;
    }
    else if(t<2600){x=catchX;y=catchY;angle=-8;
-    const p=clamp((t-1500)/1100),pw=size*.43,ph=pw,a=-8*Math.PI/180,dx=catchX+Math.cos(a)*size*.01-Math.sin(a)*size*(-.075)-pw/2,dy=catchY+Math.sin(a)*size*.01+Math.cos(a)*size*(-.075)-ph/2;
-    scene.dataset.phase='boarding';jumper.hidden=false;
+    const p=clamp((t-1500)/1100),pw=size*SEAT.size,ph=pw,a=-8*Math.PI/180,dx=catchX+(Math.cos(a)*SEAT.x-Math.sin(a)*SEAT.y)*size-pw/2,dy=catchY+(Math.sin(a)*SEAT.x+Math.cos(a)*SEAT.y)*size-ph/2;
+    scene.dataset.phase='boarding';
     if(!jumped){jumped=true;try{fc.tone?.(330,.12,'triangle',.13);fc.tone?.(494,.14,'triangle',.11,.07);fc.bell?.(1318.5,.26,.07,.13);fc.bell?.(1760,.18,.04,.19);buzz([40,30,60]);}catch{}}
-    const pose=boardingPose(p);jumpActor.pose(pose.frame,pose.sx,pose.sy,dt/1000);
-    const from=jumpStart||sourceRect;
-    jumper.style.cssText=`width:${lerp(from.width,pw,p)}px;height:${lerp(from.height,ph,p)}px;transform:translate(${lerp(from.x,dx,p)}px,${lerp(from.y,dy,p)-Math.sin(p*Math.PI)*(reduced?20:72)}px) rotate(${-8*p+Math.sin(p*Math.PI)*-14}deg)`;
+    const pose=boardingPose(p);
+    const from=jumpStart||sourceRect,w=lerp(from.width,pw,p),h=lerp(from.height,ph,p),jx=lerp(from.x,dx,p),jy=lerp(from.y,dy,p)-Math.sin(p*Math.PI)*(reduced?20:72),turn=-8*p+Math.sin(p*Math.PI)*-14;
+    // Na descida ele já está no avião: as pernas somem atrás da borda da cabine.
+    const inside=p>.6;jumper.hidden=inside;pilot.hidden=!inside;
+    if(inside){
+     const ox=jx+w/2-dx-pw/2,oy=jy+h/2-dy-ph/2;
+     pilotActor.pose(pose.frame,pose.sx,pose.sy,dt/1000);
+     pilot.style.transformOrigin='50% 50%';pilot.style.transform=`translate(${Math.cos(a)*ox+Math.sin(a)*oy}px,${Math.cos(a)*oy-Math.sin(a)*ox}px) rotate(${turn+8}deg) scale(${w/pw})`;
+    }else{
+     jumpActor.pose(pose.frame,pose.sx,pose.sy,dt/1000);
+     jumper.style.cssText=`width:${w}px;height:${h}px;transform:translate(${jx}px,${jy}px) rotate(${turn}deg)`;
+    }
    }else{
-    if(pilot.hidden){try{fc.tone?.(98,.26,'sine',.3);fc.tone?.(147,.2,'triangle',.14,.02);fc.bell?.(392,.22,.07,.05);buzz([120,40,170]);}catch{}try{fc.hap('winMid');fc.sfxTakeoff?.();engine=fc.sfxEngine?.()||null;}catch{}}
+    if(!airborne){airborne=true;try{fc.tone?.(98,.26,'sine',.3);fc.tone?.(147,.2,'triangle',.14,.02);fc.bell?.(392,.22,.07,.05);buzz([120,40,170]);}catch{}try{fc.hap('winMid');fc.sfxTakeoff?.();engine=fc.sfxEngine?.()||null;}catch{}}
     mascot.style.visibility='hidden';jumper.hidden=true;pilot.hidden=false;scene.classList.add('is-climbing');score.classList.add('is-visible');
     const settle=clamp((t-2600)/300),compression=Math.sin(settle*Math.PI);
-    pilotActor.pose('pilotSide',1+.02*compression-.008*Math.sin(t*.0022),1-.03*compression+.012*Math.sin(t*.0022),dt/1000);
+    pilotActor.pose(t<resultAt?wave(t-2600):'cheer',1+.02*compression-.008*Math.sin(t*.0022),1-.03*compression+.012*Math.sin(t*.0022),dt/1000);
     const p=clamp((t-2600)/climbDuration),altitude=flightAltitude(maximum,p),pose=flightCurve(width,height,catchX,catchY,p);
     scale=lerp(1,.42,smooth(p));x=pose.x;y=pose.y;angle=Math.min(-14,lerp(-8,pose.angle,smooth(clamp((t-2600)/650))));if(p>=1)angle=-16;if(!reduced){const live=clamp((t-2600)/400);y+=Math.sin(t*.0055)*7*live;x+=Math.sin(t*.0031)*4*live;angle+=Math.sin(t*.0047)*2.6*live+(Math.random()-.5)*.8*live*(1-p);}
     if(!reduced){const a=angle*Math.PI/180,L=size*scale*.4,tx=x-Math.cos(a)*L,ty=y-Math.sin(a)*L,ox=0,oy=pose.baseline,D=Math.hypot(tx-ox,oy-ty),path=`M ${ox} ${oy} C ${ox+D*.05} ${oy-D*.45},${tx-Math.cos(a)*D*.42} ${ty-Math.sin(a)*D*.42},${tx} ${ty}`;trail.setAttribute('d',path);trailArea.setAttribute('d',`${path} L ${tx} ${oy} L ${ox} ${oy} Z`);} // rastro sobe da esquerda (íngreme no começo) e entra na cauda na direção do nariz — nunca por cima do avião
@@ -109,6 +118,8 @@ export function installBigWinFlight(fc){
     if(t>returnAt){const p=smooth(clamp((t-returnAt)/800));x=lerp(endX,width+size,p);y=lerp(endY,-size*.5,p);angle=Math.atan2(-size*.5-endY,width+size-endX)*180/Math.PI;scene.style.opacity=String(1-p);}
     if(t>=endAt){finish();return;}
    }
+   // O nariz sobe quase em pé; o King acompanha só uma parte, para o rosto não deitar.
+   if(airborne){pilot.style.transformOrigin='50% 70%';pilot.style.transform=`rotate(${(-.4*(angle+8)).toFixed(2)}deg)`;}
    place(x,y,angle,scale);frame=requestAnimationFrame(tick);
   }
   scene.querySelector('.park-bigwin-plane>img').onerror=finish;

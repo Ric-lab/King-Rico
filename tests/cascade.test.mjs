@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
-import {cascade,chargeLuck} from '../prototypes/circus-preview/cascade.mjs';
+import {cascade,chargeLuck,LUCK_ON} from '../prototypes/circus-preview/cascade.mjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 let seed=123;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -60,7 +60,7 @@ await assert.rejects(poor.run(action('spin',{game:'circus',bet:10,sure:true})),/
 const meter={spins:0,cycleWagerUnits:0};
 function charge(steps,extra={}){
  const x={cascade:{steps},winUnits:0,...extra};
- chargeLuck(meter,x,10,rng);
+ chargeLuck(meter,x,10,rng,true);
  return x;
 }
 assert.equal(charge([]).triples,0);
@@ -86,17 +86,26 @@ assert.equal(engine.units(full.feature.res.win),full.winUnits);
 const exact={spins:0,cycleWagerUnits:0};
 for(let i=1;i<=50;i++){
  const x={cascade:{steps:[{lines:[0]}]},winUnits:0};
- chargeLuck(exact,x,10,rng);
+ chargeLuck(exact,x,10,rng,true);
  assert.equal(exact.spins,i/5);
  assert.equal(!!x.feature,i===50);
 }
 
-// Good Luck alone does not unlock a scene.
+// Desligado pelo dono em 23/12: a trinca é contada, mas não enche nem dispara nada.
+assert.equal(LUCK_ON,false);
+const off={spins:9.8,cycleWagerUnits:9800},offSpin={cascade:{steps:[{lines:[0,1,2]}]},winUnits:0};
+chargeLuck(off,offSpin,10,rng);
+assert.deepEqual(off,{spins:9.8,cycleWagerUnits:9800});
+assert.equal(offSpin.triples,3);assert(!offSpin.feature);
+
+// A save with an almost full bar plays on normally, and a mounted Good Luck alone does not unlock a scene.
 const phaseSave=createPreview({initialBalanceUnits:500000},rng).exportState();
 phaseSave.park.spins=9.8;
 phaseSave.park.cycleWagerUnits=9800;
 const tour=createPreview(phaseSave,rng);
-const finalSpin=action('spin',{game:'circus',bet:10,sure:true});
+assert(!(await tour.run(action('spin',{game:'circus',bet:10,sure:true}))).outcome.feature);
+assert.equal(tour.state().spins,9.8);
+const finalSpin=action('spin',{game:'circus',bet:10,force:{grid:[10,10,10,0,2,6,8,0,2],luck:true}});
 const receipt=await tour.run(finalSpin);
 assert(receipt.outcome.feature);
 assert.equal(receipt.park.coinLevel,1);

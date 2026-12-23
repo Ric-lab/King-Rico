@@ -1,0 +1,82 @@
+// Seletor 🎯 da prévia: escolhe o que o próximo giro mostra. Não existe na versão oficial.
+// Só entra aqui o que está no jogo de hoje. O que for desligado sai desta lista no mesmo dia.
+const strip=x=>['/assets/symbols-v7.webp','1200% 100%',x+'% 50%'],whole=url=>[url,'contain','50% 50%'];
+const shield='/assets/symbols/shield-defense-blue-cross-v1.webp',gem='/assets/symbols/gem-swap-emerald-v1.webp';
+const heads={tony:'/assets/tony/head.webp',ray:'/assets/ray/head-v1.webp',tucker:'/assets/tucker/head.webp'};
+const GROUPS=[
+ ['Trinca',3,[['cape','Capa',strip(0)],['coin','Moeda',strip(54.545)],['diamond','Diamante',strip(72.727)],
+  ['crown','Coroa',strip(63.636)],['chest','Tesouro',whole('/assets/symbols/treasure-chest-v2.webp')],['lose','Sem trinca']]],
+ ['Escudo e joia',4,[['cedar','Escudo',whole(shield)],['full-clover','Escudos cheios',whole(shield)],['wheel-one','Joia',whole(gem)],['wheel','Completar 5 joias',whole(gem)]]],
+ ['Vilão ataca',3,[['tony','Tony Tiger',whole(heads.tony)],['tucker','Tucker Toucan',whole(heads.tucker)],['ray','Ray Raccoon',whole(heads.ray)]]],
+ ['Prêmio grande',2,[['bigwin','Big win',whole('/assets/circus/bonus-plane.webp')],['spacewin','Super win',whole('/assets/circus/bonus-plane.webp')]]]];
+const NAMES=Object.fromEntries(GROUPS.flatMap(g=>g[2]).map(([id,label])=>[id,label]));
+const CSS=`#kr-preview-picker{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0c0218e0;font:800 14px/1.1 'Baloo 2',system-ui,sans-serif;color:#fff3c4}
+#kr-preview-picker *{box-sizing:border-box}
+#kr-preview-picker .card{width:min(94vw,420px);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;border-radius:22px;background:linear-gradient(#5a1a86,#2a0846);box-shadow:0 0 0 3px #f0b41f,0 16px 40px #000a;overflow:hidden}
+#kr-preview-picker .list{overflow-y:auto;padding:12px 14px 4px;display:grid;gap:12px}
+#kr-preview-picker h2,#kr-preview-picker h3{margin:0;font:inherit;color:#ffd257}
+#kr-preview-picker h2{padding:12px 14px 0;text-align:center;font-size:19px}
+#kr-preview-picker h3{font-size:14px;margin-bottom:6px}
+#kr-preview-picker .row{display:grid;gap:7px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#kr-preview-picker button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:13px;min-height:44px;padding:6px 3px;background:#ffffff1a;box-shadow:inset 0 0 0 1.5px #ffd25759;display:flex;align-items:center;justify-content:center;gap:6px}
+#kr-preview-picker .pic{flex-direction:column;gap:3px}
+#kr-preview-picker .pic i{width:38px;height:38px;background-repeat:no-repeat;display:grid;place-items:center;font:800 26px/1 system-ui}
+#kr-preview-picker button[aria-pressed=true]{color:#4a1a00;background:linear-gradient(#fff1a8,#f0a018);box-shadow:inset 0 0 0 2px #fff}
+#kr-preview-picker .normal{width:100%;font-size:16px}
+#kr-preview-picker form{display:grid;grid-template-columns:1fr auto;gap:7px}
+#kr-preview-picker input{min-width:0;padding:8px 10px;border-radius:11px;border:2px solid #d9a630;font:inherit;font-size:18px;color:#4a1a00;background:#fff9e8}
+#kr-preview-picker form button{color:#4a1a00;background:linear-gradient(#ffe27a,#f0a018);box-shadow:none;padding:6px 14px}
+#kr-preview-picker output{grid-column:1/-1;font-size:13px}
+#kr-preview-picker .close{margin:10px 14px 14px;font-size:18px;min-height:48px;color:#fff;background:#1274ed;box-shadow:0 4px 0 #0b4a9c}
+#kr-preview-pick{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99998;min-height:36px;white-space:nowrap;padding:8px 18px;border:0;border-radius:999px;font:800 15px/1 'Baloo 2',system-ui,sans-serif;color:#4a1a00;background:linear-gradient(#fff1a8,#f0a018);box-shadow:0 3px 0 #8a4a05,0 6px 14px #0006}`;
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n;};
+
+export function installPicker({get,set,parseBalance}){
+ document.head.append(el('style',{textContent:CSS}));
+ function badge(){
+  document.getElementById('kr-preview-pick')?.remove();
+  if(get())document.body.append(el('button',{id:'kr-preview-pick',type:'button',onclick:open,textContent:'🎯 '+NAMES[get()]+' · trocar'}));
+ }
+ function open(){
+  document.getElementById('kr-preview-picker')?.remove();
+  const root=el('div',{id:'kr-preview-picker'}),close=()=>root.remove(),list=el('div',{className:'list'});
+  root.setAttribute('role','dialog');root.setAttribute('aria-label','Testar a prévia');root.onclick=e=>{if(e.target===root)close();};
+  const status=el('output',{ariaLive:'polite'}),busy=()=>{const fc=globalThis.__fc;return fc?.cloudBusy?.()||fc?._parkCollecting;};
+  const group=(title,n,...buttons)=>{const row=el('div',{className:'row'},...buttons);row.style.setProperty('--n',n);list.append(el('section',{},el('h3',{textContent:title}),row));};
+  const button=(label,on,onclick,art,className='')=>{
+   const b=el('button',{type:'button',onclick,className});if(on!=null)b.setAttribute('aria-pressed',String(on));
+   if(className==='pic'){const i=el('i',{textContent:art?'':'✕'});i.setAttribute('aria-hidden','true');if(art)[i.style.backgroundImage,i.style.backgroundSize,i.style.backgroundPosition]=['url('+art[0]+')',art[1],art[2]];b.append(i);}
+   b.append(label);return b;
+  };
+  const choose=id=>()=>{set(id);close();badge();};
+  const normal=button('Sorteio normal',!get(),choose(null));normal.classList.add('normal');list.append(normal);
+  for(const [title,n,items]of GROUPS)group(title,n,...items.map(([id,label,art])=>button(label,get()===id,choose(id),art,'pic')));
+
+  const scene=document.querySelector('.park-circus-scene');
+  if(scene)group('Fundo',3,...[['','Do nível '+(scene.dataset.phase||1)],['circus','Circo Real'],['egypt','Egito']].map(([key,label])=>
+   button(label,(scene.dataset.testScene||'')===key,()=>{scene.dataset.testScene=key;scene.dispatchEvent(new Event('kr-scenery'));close();})));
+  group('Passar no fundo',3,...[['tony','Tony'],['ray','Ray'],['tucker','Tucker']].map(([kind,label])=>{
+   const b=button(label,null,()=>{
+    const fc=globalThis.__fc;
+    if(busy()){status.textContent='Conclua a jogada antes de testar a aparição.';return;}
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){status.textContent='Ative as animações do aparelho para testar as aparições.';return;}
+    fc?.setState({menu:false,pays:false},()=>{if(fc._parkShowSceneryCameo?.(kind))close();else status.textContent='Aguarde o carregamento dos personagens e tente novamente.';});
+   },whole(heads[kind]),'pic');b.dataset.cameoTest=kind;b.setAttribute('aria-label','Testar '+label+' no cenário');return b;
+  }));
+
+  const input=el('input',{id:'kr-preview-balance',name:'balance',inputMode:'decimal',ariaLabel:'Saldo de teste'}),apply=el('button',{type:'submit',textContent:'APLICAR SALDO'});
+  input.value=Number(globalThis.KingRicoCloud?.player?.balance||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const form=el('form',{},input,apply,status);
+  form.onsubmit=async e=>{e.preventDefault();const units=parseBalance(input.value);
+   if(units==null){status.textContent='Digite um saldo válido, de 0 a 10 bilhões.';return;}
+   if(busy()){status.textContent='Conclua a jogada antes de trocar o saldo.';return;}
+   apply.disabled=true;
+   try{await globalThis.KingRicoCloud.previewBalance(units);status.textContent='Saldo aplicado. Feche e teste o jogo.';}catch(error){status.textContent=error.message;}finally{apply.disabled=false;}
+  };
+  list.append(el('section',{},el('h3',{textContent:'Saldo de teste'}),form));
+  root.append(el('div',{className:'card'},el('h2',{textContent:'O que testar?'}),list,el('button',{type:'button',className:'close',textContent:'FECHAR',onclick:close})));
+  document.body.append(root);
+ }
+ globalThis.KingRicoPreviewPicker=open;
+ return badge;
+}

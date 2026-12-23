@@ -94,8 +94,9 @@ export function createKingRig(body,frames){
     if(id!==revision)return;
     prop=item?image:null;config=item||emerald;ready=true;repaint();
   }
-  equip().catch(()=>{}); // Original frames remain visible on network failure.
+  const loaded=equip().catch(()=>{}); // Original frames remain visible on network failure.
   return {
+    loaded,
     equip,
     setSkin(next=violet){skin=next;repaint()},
     pose(patch={}){Object.assign(angles,patch);repaint()},
@@ -112,4 +113,14 @@ export function createKingRig(body,frames){
       return cache.get(key);
     }
   };
+}
+
+// Retrato parado do mesmo boneco, para telas fora da slot.
+export function kingPortrait(host,frame='happy'){
+  const frames={};
+  for(const key of new Set(['master','cheerRise',frame])){
+    const image=new Image();image.src=`/assets/king-rico/violet-v3/${key}.webp`;image.alt='';image.dataset.f=key;frames[key]=image;
+  }
+  const rig=createKingRig(host,frames);
+  rig.loaded.then(()=>{const layer=rig.frame(frame);if(!layer.isConnected)host.append(layer);layer.style.opacity='1';});
 }

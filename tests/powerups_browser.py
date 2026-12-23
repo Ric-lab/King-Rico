@@ -17,8 +17,8 @@ with sync_playwright() as p:
  page.screenshot(path='work/preview-coffer-counter-help.png');help.get_by_role('button',name='ENTENDI').click()
  assert page.locator('.park-key-count-wheel b').text_content()=='0/5'
  page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');picker.wait_for();text=picker.inner_text()
- for label in ['Escudo','Good Luck (barra cheia)','Completar 5 balas']:assert label in text,text
- for old in ['Cedro','Happeach','roleta','Controle','Abrir parque']:assert old not in text,text
+ for label in ['Sorteio normal','Escudo','Completar 5 joias','Big win']:assert label in text,text
+ for old in ['Good Luck','bala','Cedro','Happeach','roleta','Controle','Abrir parque']:assert old not in text,text
  picker.get_by_role('button',name='FECHAR').click()
  force(page,grid=[5,5,5,0,2,6,8,10,2]);page.locator('[data-spin-btn]').click()
  page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="clover:celebrate")&&document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000)
@@ -54,8 +54,8 @@ with sync_playwright() as p:
  page.locator('.park-tony-result').wait_for(timeout=15000)
  page.screenshot(path='work/preview-ray-steals-shields.png')
  page.locator('.park-tony-result').get_by_role('button',name='CONTINUAR').click();settled(page)
- # Good Luck (barra cheia): trava símbolos na máquina e o giro de abertura também paga.
- pick(page,'Good Luck (barra cheia)');page.locator('[data-spin-btn]').click()
+ # Good Luck está desligado no jogo, mas continua inteiro: trava símbolos na máquina e o giro de abertura também paga.
+ force(page,grid=[10,10,10,0,2,6,8,0,2],luck=True);page.locator('[data-spin-btn]').click()
  page.wait_for_function('Boolean(__fc.state.feature)',timeout=20000)
  assert page.evaluate('__fc._cloudSpin.outcome.res.win')>0,'Full bar must also have a cash prize in its opening spin'
  feat=page.evaluate('__fc._cloudSpin.outcome.feature')

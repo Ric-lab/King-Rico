@@ -113,10 +113,10 @@ with sync_playwright() as p:
    settled(page)
   if w==390:
    page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');text=picker.inner_text()
-   assert 'Trevo' not in text and 'Escudo' in text and 'Completar 5 balas' in text,text
+   assert 'Trevo' not in text and 'Escudo' in text and 'Completar 5 joias' in text,text
    page.screenshot(path='work/preview-picker-updated.png')
    stock=page.evaluate('KingRicoCloud.player.peaches');assert stock<4,stock
-   picker.get_by_role('button',name='Trinca de balas',exact=True).click();page.locator('[data-spin-btn]').click()
+   picker.get_by_role('button',name='Joia',exact=True).click();page.locator('[data-spin-btn]').click()
    page.wait_for_function('document.querySelector(".kr-factor output>span").textContent==="0"',timeout=5000)
    page.wait_for_function('n=>KingRicoCloud.player.peaches===n',arg=stock+1);settled(page)
    page.wait_for_function('t=>document.querySelector(".park-key-count-wheel b").textContent===t',arg=f'{stock+1}/5',timeout=3000)

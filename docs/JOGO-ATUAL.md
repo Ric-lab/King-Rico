@@ -46,7 +46,7 @@ Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` esc
 - **Vilões:** trinca abre a mesa e o jogador lança o dado 3D, que diz quanto se perde ([guia](VILOES-DADO.md)). O escudo barra o Tony e o Tucker, nunca o Ray.
 - **Sure Win (Garantido):** custa cinco apostas e garante uma combinação de dinheiro, sem garantir lucro. Fica na base do botão.
 - **Quebra-cofre:** cinco disparos de canhão; o prêmio sai inteiro no quinto. É provisório, ver "Em aberto".
-- **Good Luck:** a cada 50 trincas, cinco giros automáticos com raio. A barra aparece só pelo efeito.
+- **Good Luck:** desligado a pedido do dono em 23/12. As trincas não enchem barra nem abrem rodada. Religar é trocar `LUCK_ON` para `true` em `cascade.mjs`.
 - **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Nível ímpar é Circo Real, par é Egito.
 - **Presente do dia:** raspadinha. **+1.000:** botão redondo embaixo da engrenagem, com anúncio simulado de 30 s.
 - **Grande prêmio:** voo de avião e, no maior, foguete.
@@ -69,7 +69,8 @@ Violeta v3, com o cajado longo de esmeralda. Fica atrás da máquina e reage ao 
 | Cascata e contagem do Good Luck | `cascade.mjs` |
 | Ritmo de prêmios e vilões | `director.mjs` |
 | Saldo, níveis, recibos, Quebra-cofre | `model.mjs` |
-| Seletor 🎯 e carteira local | `browser-wallet.mjs` |
+| Carteira local da prévia | `browser-wallet.mjs` |
+| Seletor 🎯 | `test-picker.mjs` |
 | Fitas, giro e parada | `Fortune Circus.dc.html`, `ui/park/reel-tape.js` |
 | Botões, câmera e teclas | `ui/park/spin-v7.css`, `ui/park/cabinet.css` |
 | Vilões e dado | `cloud/villains.cjs`, `cloud/villain-dice.cjs`, `ui/park/{tony,tucker,ray,villain-dice}.js`, `games/villain-dice/` |

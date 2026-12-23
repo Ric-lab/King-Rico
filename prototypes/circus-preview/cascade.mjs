@@ -44,14 +44,17 @@ export function settle(x,round,spinX){
  x.cascade=round;x.winUnits=round.units;x.res.win=round.units/100;
 }
 
+// Desligado a pedido do dono (23/12/2026): as trincas não enchem mais nada. Para religar, true.
+export const LUCK_ON=false;
 // Só a rodada aceita enche o Good Luck. O que passa da meta fica guardado com a aposta de origem.
 export const LUCK_GOAL=50;
-export function chargeLuck(park,x,bet,rng){
+export function chargeLuck(park,x,bet,rng,on=LUCK_ON){
  const steps=x.cascade?.steps||[];
  const special=new Set([...(x.cedarLines||[]),...(x.wheelLines||[])]);
  for(const i of steps[0]?.lines||[])special.delete(i);
  const count=steps.reduce((n,s)=>n+s.lines.length,0)+special.size;
  x.triples=count;
+ if(!on)return;
  const pending=park.luckCarry||[];
  for(let i=0;i<count;i++)pending.push(engine.units(bet));
  // The coffer and Good Luck each need the stage to themselves.

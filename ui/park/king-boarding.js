@@ -1,6 +1,13 @@
 // Adapted from KingRico.dc.html's cheer: drawn poses, 110ms opaque dissolve,
 // feet anchored at 97%, and the same exponential transform smoothing (22/s).
-export const BOARDING_FRAMES=['master','crouch2','cheerRise','cheer','cheerFall','land','happy','pilotSide'];
+// É o mesmo boneco do alto da slot: mesmas poses e mesmo cajado, montados por king-rig.js.
+import {createKingRig} from './king-rig.js';
+export const BOARDING_FRAMES=['master','cheerRise','cheer','cheerFall','land','happy'];
+export const PILOT='happy';
+// Dentro da cabine ele acena até o fim do voo.
+export const wave=milliseconds=>milliseconds%1500<950?'cheer':'cheerRise';
+// Lugar do King no quadrado do avião: metade do corpo atrás da borda da cabine.
+export const SEAT={size:.62,x:.005,y:-.15};
 export function celebrationPose(milliseconds){
  const p=(milliseconds%1250)/1250;
  if(p<.15)return {frame:'land',lift:0,sx:1.015,sy:.98};
@@ -16,25 +23,29 @@ export function boardingPose(progress){
  if(p<.56)return {frame:'cheer',sx:1,sy:1};
  if(p<.84)return {frame:'cheerFall',sx:1,sy:1};
  const compression=Math.sin((p-.84)/.16*Math.PI);
- return {frame:'pilotSide',sx:1+.02*compression,sy:1-.03*compression};
+ return {frame:PILOT,sx:1+.02*compression,sy:1-.03*compression};
 }
-export function createBoardingActor(host,departure){
+export function createBoardingActor(host,first='master'){
  const body=document.createElement('div');body.className='park-king-actor';host.append(body);
- const frames={};let current=null,sx=1,sy=1;
- for(const frame of [...BOARDING_FRAMES,...(departure?['departure']:[])]){
-  const image=new Image();image.src=frame==='departure'?departure:boardingAsset(frame);image.alt='';image.dataset.boardingFrame=frame;
+ const frames={};let current=null,shown=null,sx=1,sy=1;
+ for(const frame of new Set([...BOARDING_FRAMES,first])){
+  const image=new Image();image.src=boardingAsset(frame);image.alt='';image.dataset.f=frame;
   image.style.opacity='0';body.append(image);frames[frame]=image;image.decode?.().catch(()=>{});
  }
+ const rig=createKingRig(body,frames);
+ host.style.opacity='0';rig.loaded.then(()=>{host.style.opacity='';});
  function pose(frame,x=1,y=1,dt=.016){
-  if(frame!==current){
-   const next=frames[frame]||frames.master,old=frames[current];
-   for(const image of Object.values(frames))if(image!==next&&image!==old){image.style.transition='none';image.style.opacity='0';image.style.zIndex='0';}
+  // O desenho com o cajado fica pronto logo depois das imagens: troca no lugar, sem esperar outra pose.
+  const next=rig.frame(frames[frame]?frame:'master');
+  if(next!==shown){
+   for(const layer of body.children)if(layer!==next&&layer!==shown){layer.style.transition='none';layer.style.opacity='0';layer.style.zIndex='0';}
    next.style.transition='none';next.style.opacity='1';next.style.zIndex='1';
-   if(old){old.style.zIndex='2';old.style.transition='opacity 110ms ease-out';void old.offsetWidth;old.style.opacity='0';}
-   current=frame;host.dataset.pose=frame;
+   if(shown){shown.style.zIndex='2';shown.style.transition=frame===current?'none':'opacity 110ms ease-out';void shown.offsetWidth;shown.style.opacity='0';}
+   shown=next;
   }
+  if(frame!==current){current=frame;host.dataset.pose=frame;}
   const smoothing=1-Math.exp(-Math.min(.05,dt)*22);sx+=(x-sx)*smoothing;sy+=(y-sy)*smoothing;
   body.style.transform=`scale(${sx},${sy})`;
  }
- pose(departure?'departure':'master');return {pose};
+ pose(first);return {pose,loaded:rig.loaded};
 }

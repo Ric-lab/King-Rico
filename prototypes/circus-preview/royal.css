@@ -122,8 +122,13 @@
  --kr-machine-offset:calc(var(--kr-controls-offset) - var(--kr-gap-extra))}
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{transform:translateY(calc(14px + var(--kr-machine-offset))) scale(.99,.9052)}
 .park-circus-stage .kr-wheel{top:calc(var(--kr-machine-offset) - 2px);height:300px}
-.park-circus-stage .kr-wheel .park-wheel-machine{top:251px;transform:translate(-50%,-50%) scale(.94)}
-.park-circus-stage:has(.kr-wheel) .park-mascot{translate:0 calc(90px + var(--kr-machine-offset))}
+.park-circus-stage .kr-wheel .park-wheel-machine{top:var(--kr-hub);transform:translate(-50%,-50%) scale(var(--kr-wheel-size))}
+/* As divisórias do vão do topo saem do cubo e batem nas duas bolinhas de fora da coroa:
+   --kr-hub é a altura do cubo e 1.9px centra a coroa, que no desenho fica um pouco à esquerda. */
+.park-circus-stage:has(.kr-wheel){--kr-hub:240px;--kr-wheel-size:.94}
+/* Tela curta: roleta menor, para o topo não entrar no saldo. O cubo não muda, então o alinhamento é o mesmo. */
+@media(min-aspect-ratio:1/2){.park-circus-stage:has(.kr-wheel){--kr-wheel-size:.875}}
+.park-circus-stage:has(.kr-wheel) .park-mascot{translate:1.9px calc(90px + var(--kr-machine-offset))}
 /* O visor, os dois contadores e os comandos usam a mesma referência da máquina. */
 .park-circus-stage:has(.kr-wheel){
  --kr-bar-top:calc(667px + var(--kr-machine-offset));
@@ -201,7 +206,8 @@
  background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}
  .kr-wheel .park-wheel>span:before{height:160px;background:linear-gradient(#ffeda5,#ffbf5699)}
  .kr-wheel .park-wheel>span>b{z-index:2;left:-40px;top:-146px;width:80px;text-align:center;font-size:26px;-webkit-text-stroke:4px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
- .kr-wheel .park-wheel-pointer{display:none}
+ /* Ponteiro pequeno, preso na borda dourada: base na borda, ponta no vão escolhido. */
+ .kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-13px;width:26px;height:24px;background:url('/ui/park/wheel-tip.svg') center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #2a083f99)}
  .kr-wheel .park-wheel:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#24034955,transparent 72%,#fff2 94%,transparent)}
  .kr-wheel .is-winning>b{animation:krWheelWin .5s ease-out 2;transform-origin:50% 60%}
  @keyframes krWheelWin{40%{transform:scale(1.32)}}

@@ -22,19 +22,13 @@ with sync_playwright() as p:
  page.wait_for_timeout(70);assert page.evaluate('reads<=2'),page.evaluate('reads')
  print(json.dumps({'firstHapticRecovered':page.evaluate('hapticQA'),'canvasReadsFor30Samples':page.evaluate('reads')}),flush=True)
  page.get_by_role('button',name='REVELAR',exact=True).click();page.get_by_role('button',name='PEGAR MOEDAS',exact=True).click();page.locator('.park-daily').wait_for(state='detached')
- levels=[]
- for i in range(6):
+ # Good Luck desligado: a trinca não enche barra nenhuma, nem abre rodada especial.
+ for i in range(3):
   force(page,grid=[10,10,10,0,2,6,8,0,2]);page.locator('[data-spin-btn]').click();page.wait_for_function(f'(__fc._parkMotionLog||[]).filter(x=>x.type==="charge:done").length>={i+1}',timeout=15000)
   settled(page)
-  levels.append(page.evaluate('__fc._parkShown'))
-  if i==0:
-   page.wait_for_timeout(1200) # Must survive the background refresh, after the pour ends.
-   assert page.evaluate('__fc._parkShown')==.2
-  if i in [0,2,5]:page.screenshot(path=f'work/refined-bar-{i+1}.png')
- assert all(a<b for a,b in zip(levels,levels[1:])),levels
- # One fiftieth per trio: what the bar shows is what the wallet saved.
- assert [round(v,6) for v in levels]==[.2,.4,.6,.8,1,1.2],levels
- assert page.evaluate('KingRicoPark.state.spins')==levels[-1]
+ bar=page.evaluate('({saved:KingRicoPark.state.spins,shown:__fc._parkShown,feature:!!__fc._cloudSpin.outcome.feature,trios:__fc._cloudSpin.outcome.triples})')
+ assert bar=={'saved':0,'shown':0,'feature':False,'trios':1},bar
+ assert page.locator('.park-meter:visible,.park-spin-luck:visible').count()==0
  assert not errors and not missing,(errors,missing)
- print(json.dumps({'consecutiveDeposits':levels,'errors':errors,'missing':missing}),flush=True)
+ print(json.dumps({'goodLuckOff':bar,'errors':errors,'missing':missing}),flush=True)
  b.close()

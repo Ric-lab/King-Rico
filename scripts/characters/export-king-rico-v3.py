@@ -24,11 +24,6 @@ for source, names in SHEETS.items():
         # Transparent sprites remain 512x512; no unneeded 1024px phone textures.
         sheet.crop((x, y, x + 512, y + 512)).save(
             OUT / (name + '.webp'), 'WEBP', quality=92, method=6)
-pilot = Image.open(SRC / 'pilot.png').convert('RGBA')
-pilot.thumbnail((512, 512), Image.Resampling.LANCZOS)
-canvas = Image.new('RGBA', (512, 512))
-canvas.alpha_composite(pilot, ((512-pilot.width)//2, 512-pilot.height))
-canvas.save(OUT / 'pilotSide.webp', 'WEBP', quality=92, method=6)
 manifest = {
     'reference': 'art-source/king-rico/reference-violet-v3/turnaround-three-views-profile-tusk.png',
     'referenceStatus': 'owner accepted 29/11/2026: E é esse cara msm kk',

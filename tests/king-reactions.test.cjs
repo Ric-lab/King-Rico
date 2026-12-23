@@ -23,10 +23,12 @@ test('idle is still, with two natural blinks then a wink; spin owns gaze for any
  assert.equal(q(.1,'sad').f,'sad');assert.equal(q(.6,'sad').f,'master');
  assert.equal(q(15,'surprise').f,'surprised');
 });
-test('flight uses the same v3 drawing family without loading the obsolete King',()=>{
+test('flight and daily gift show the same King as the slot, with the long emerald staff',()=>{
  const boarding=fs.readFileSync('ui/park/king-boarding.js','utf8');
  assert.match(boarding,/assets\/king-rico\/violet-v3/);assert.doesNotMatch(boarding,/fw6|happy2/);
- assert.ok(fs.existsSync('assets/king-rico/violet-v3/pilotSide.webp'));
+ assert.match(boarding,/createKingRig/);assert.doesNotMatch(boarding,/pilotSide/);
+ const gift=fs.readFileSync('ui/park/daily-reward.js','utf8');
+ assert.match(gift,/kingPortrait/);assert.doesNotMatch(gift,/king-rico\//);
 });
 test('King follows each stop, nods on impact and settles after a single salute',()=>{
  const king=actor('KingRico.dc.html').actor;

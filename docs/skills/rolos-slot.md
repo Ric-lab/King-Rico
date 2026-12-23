@@ -53,8 +53,9 @@ Pedido do dono com print da referência: durante o giro as artes das três fitas
 
 ## Roleta do multiplicador · 22/12/2026
 
-Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e metade escondida pela slot, sem ponteiro (retirado a pedido do dono em 23/12), e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` usa o aro, as luzes e as cores da roleta antiga, sem arte nova. Doze vãos: ×1 (6), ×2 (3), ×5 (2) e ×10 (1).
+Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e metade escondida pela slot, com um triângulo dourado pequeno preso na borda (`ui/park/wheel-tip.svg`, pedido do dono em 23/12), e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` usa o aro, as luzes e as cores da roleta antiga, sem arte nova. Doze vãos: ×1 (6), ×2 (3), ×5 (2) e ×10 (1).
 
+- As duas divisórias do vão do topo batem nas duas bolinhas de fora da coroa do King. Quem manda nisso é `--kr-hub` (altura do cubo) e os 1.9px do King em `royal.css`. Em tela curta só o raio diminui (`--kr-wheel-size`); o cubo fica no lugar.
 - Gira em todo giro comum, também com vilão. Parada, ela entregaria a surpresa. No Good Luck fica quieta.
 - Para no `spinX` já confirmado pela carteira. O vão é só apresentação e não sorteia prêmio.
 - Começa a frear quando só falta a última fita. Com trinca, a contagem espera a roleta parar. Sem trinca, ela freia sozinha e não segura o próximo giro.
@@ -68,7 +69,8 @@ Em royal-ui.mjs, reduzir o gabinete em ambos os eixos pelo mesmo fator relativo 
 
 O prêmio numérico fica abaixo do giro. Na chave do Garantido, preservar aria-label dinâmico e preço de 5× no giro ativo. Reservar altura para a coroa nas cascatas.
 
-### Web · Good Luck por trincas
+### Web · Good Luck por trincas (desligado em 23/12)
+Pedido do dono, por enquanto. `LUCK_ON=false` em cascade.mjs: conta as trincas da rodada, mas não enche nem dispara. O texto abaixo vale quando for religado.
 Na prévia de cascata, chargeLuck em cascade.mjs conta as linhas da rodada aceita, inclusive cruzamentos, cascatas e linhas especiais de escudo, controle e bala. Meta 50. A interface usa 0 a 10 internamente, com 0,2 por trinca. O excedente mantém o valor da aposta em luckCarry. Se houver cofre simultâneo, reservar a última carga até a próxima trinca disponível. O seletor de demonstrações forçadas mantém sua simulação. Não aplicar a mudança à Web oficial sem autorização. Testar com node --test tests/cascade.test.mjs tests/director.test.mjs tests/circus-trigger-prize.test.cjs.
 
 ## Trinca, moeda e salvamento da prévia · 22/12/2026

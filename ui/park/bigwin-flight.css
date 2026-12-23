@@ -4,7 +4,7 @@ body:has(.park-bigwin-flight) [data-bigwin-modal]{visibility:hidden!important;po
 .park-bigwin-flight.is-climbing .park-bigwin-sky{opacity:1}
 .park-bigwin-sky:after{content:"";position:absolute;inset:0 0 auto;height:30px;background:linear-gradient(#17366c,transparent);pointer-events:none}
 .park-bigwin-plane{position:absolute;left:0;top:0;transform-origin:51.5% 42%;will-change:transform;filter:drop-shadow(0 10px 7px #17618c22)}
-.park-bigwin-plane>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.park-bigwin-plane>.park-bigwin-pilot{position:absolute;left:31%;top:13%;width:43%;height:43%;z-index:1}.park-bigwin-front{z-index:2;clip-path:polygon(0 47%,100% 47%,100% 100%,0 100%)}
+.park-bigwin-plane>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.park-bigwin-plane>.park-bigwin-pilot{position:absolute;left:21%;top:-4%;width:62%;height:62%;z-index:1}
 .park-bigwin-jumper{position:absolute;left:0;top:0;object-fit:contain;transform-origin:50% 50%;will-change:transform}
 .park-king-actor{position:absolute;inset:0;transform-origin:50% 97%;will-change:transform}.park-king-actor img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 /* The money count is the focal point; the plane stays above this reading area. */
@@ -46,7 +46,8 @@ body:has(.park-bigwin-flight) [data-bigwin-modal]{visibility:hidden!important;po
 
 /* Reuse the drawn blades, removed from the two fixed body layers by a mask. */
 .park-bigwin-plane>img{mask:url('/ui/park/plane-body-mask.svg') center/100% 100% no-repeat;z-index:1}
-.park-bigwin-plane>.park-bigwin-front{z-index:2}
+/* A frente do avião tem um furo no lugar da cabine: o King aparece por ele e o resto do corpo fica atrás da borda. */
+.park-bigwin-plane>.park-bigwin-front{z-index:2;mask-image:url('/ui/park/plane-cockpit-mask.svg')}
 .park-bigwin-propeller{position:absolute;inset:0;z-index:0;pointer-events:none}
 .park-propeller-rotor{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mask:url('/ui/park/plane-propeller-mask.svg') center/100% 100% no-repeat;transform-origin:92.5% 49.2%;animation:parkPropellerTurn .11s linear infinite;filter:blur(1.4px);opacity:.46;will-change:transform}
 .park-propeller-rotor.park-propeller-ghost{animation-delay:-.0275s;opacity:.28;filter:blur(1px)}

@@ -43,9 +43,9 @@ with sync_playwright() as p:
    assert page.locator('.park-mascot').evaluate('e=>getComputedStyle(e).visibility')=='hidden','The old colored cloud must leave with the mascot'
    assert flight.locator('.park-bigwin-pilot').is_visible()
    assert flight.locator('.park-bigwin-pilot').evaluate('e=>parseFloat(getComputedStyle(e).width)/parseFloat(getComputedStyle(e.parentElement).width)')>.4
-   assert flight.locator('.park-bigwin-pilot').get_attribute('data-pose')=='pilotSide'
+   assert flight.locator('.park-bigwin-pilot').get_attribute('data-pose') in ('cheer','cheerRise')
    assert len(page.evaluate('boardingPoses'))>=9,'Celebration must continue before boarding'
-   assert page.evaluate('boardingPoses.filter(p=>p!=="departure").slice(-5)')==['land','cheerRise','cheer','cheerFall','pilotSide'],page.evaluate('boardingPoses')
+   assert page.evaluate('boardingPoses.filter(p=>p!=="departure").slice(-4)')==['land','cheerRise','cheer','cheerFall'],page.evaluate('boardingPoses')
    def sample():return page.evaluate('''()=>{const e=document.querySelector('.park-bigwin-plane'),r=e.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(e).transform);return {x:r.x,y:r.y,amount:document.querySelector('[data-flight-amount]').textContent,width:r.width,scale:Math.hypot(m.a,m.b),angle:Math.atan2(m.b,m.a)*180/Math.PI};}''')
    first=sample();page.wait_for_timeout(1200)
    scenery=flight.evaluate("""e=>{const s=getComputedStyle(e);return {far:parseFloat(s.getPropertyValue('--flight-cloud-y')),near:parseFloat(s.getPropertyValue('--flight-near-y')),atlas:getComputedStyle(e.querySelector('.park-bigwin-sky')).backgroundImage};}""")
@@ -62,6 +62,9 @@ with sync_playwright() as p:
    assert halo['animation']==('none' if mode=='reduce' else 'parkFlightHalo')
    rotor=flight.locator('.park-propeller-rotor:not(.park-propeller-ghost)')
    assert rotor.count()==1
+   # Mesmo boneco do alto da slot (cajado comprido) e corpo atrás da borda da cabine.
+   assert flight.locator('.park-bigwin-pilot [data-rig-pose]').count()>=2
+   assert 'plane-cockpit-mask.svg' in flight.locator('.park-bigwin-front').evaluate('e=>getComputedStyle(e).maskImage')
    assert 'plane-body-mask.svg' in flight.locator('.park-bigwin-plane>img').first.evaluate('e=>getComputedStyle(e).maskImage')
    if mode=='reduce':
     assert rotor.evaluate('e=>getComputedStyle(e).animationName')=='none'
@@ -96,7 +99,7 @@ with sync_playwright() as p:
   page.wait_for_function('!__fc._cfRun&&!__fc.cloudBusy()',timeout=15000)
   page.wait_for_function('document.querySelector("[data-kr-wallet-value]").textContent===KingRicoCloud.player.balance.toLocaleString("pt-BR",{maximumFractionDigits:2})')
   assert page.evaluate('KingRicoCloud.player.balance')==initial-10+prize
-  assert abs(page.evaluate('KingRicoCloud.park.spins')-.2*round_['triples'])<1e-9,'Each trio charges one fiftieth of Good Luck'
+  assert page.evaluate('KingRicoCloud.park.spins')==0 and round_['triples']>0,'Good Luck is off: trios charge nothing'
   assert page.evaluate('flightRequests.filter(a=>a!=="settings")')==['spin']
   assert not page.locator('.park-circus-stage').evaluate('e=>!!e.closest("[inert]")')
   assert page.locator('.park-mascot').is_visible(),'Reactive King returns after flight'

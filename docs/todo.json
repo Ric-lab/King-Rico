@@ -4,6 +4,26 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "i-explosao-5-7",
+      "title": "Explosão de 5 peças ligadas e efeito especial de 7",
+      "status": "todo",
+      "category": "Ideias",
+      "agent": "Equipe",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Ideia do dono em 23/12. Proposta do Claude: ficar no 3×3. 5 em X, T, L ou cruz explodem a tela toda, caem 9 peças novas e as casas valem ×2. 7 chamam o raio do King, que vira o resto e completa a tela cheia (×10, regra que já existe). Só efeito e som, sem arte nova. Hoje 5 sai 1 vez a cada 27 giros e 7 uma a cada 420. Esperando o dono aprovar."
+    },
+    {
+      "id": "slot-roleta-coroa",
+      "title": "Slot · roleta alinhada com a coroa, King certo na raspadinha e no avião, seletor novo e Good Luck desligado",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Divisórias da roleta batem nas duas bolinhas da coroa, triângulo dourado pequeno na borda, mesmo King do alto da slot na raspadinha e no avião, seletor 🎯 por grupos com a joia, Good Luck desligado por enquanto. Conferir no celular."
+    },
+    {
       "id": "t-limpeza-tudo-que-e-antig",
       "title": "Limpeza · tudo que é antigo foi para HISTORICO-NAO-USAR",
       "status": "preview",
