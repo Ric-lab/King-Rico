@@ -29,6 +29,8 @@ with sync_playwright() as p:
   assert wheel['y']<king['y'] and all(frame['y']<bottom(r)<frame['y']+.15*frame['height'] for r in (wheel,king)),(wheel,king,frame)
   head=max(bottom(rect(s)) for s in ('.kr-hud-balance','.kr-menu-button'));tip=rect('.kr-wheel .park-wheel-pointer')
   assert tip['y']>=head-.6,('wheel under the balance row',head,tip)
+  # O dono pediu a roleta crescendo para os lados, sem subir: o aro ocupa a maior parte da largura da slot.
+  rim=rect('.kr-wheel .park-wheel-rim');print((w,h),'rim/slot',round(rim['width']/frame['width'],2));assert .7<rim['width']/frame['width']<=1,('wheel too narrow',rim,frame)
   body=rect('.park-mascot [data-k=body]');hand=body['y']+.65*body['height'];assert hand<frame['y']-8*scale,('sceptre hand hidden',hand,frame)
   assert 12<(spin['y']-bottom(win))/scale<34,('slot too close to SPIN',win,spin)
   assert 3<(win['y']-bottom(frame))/scale<9,(win,frame)

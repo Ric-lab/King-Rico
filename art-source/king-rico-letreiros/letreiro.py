@@ -1,4 +1,4 @@
-"""Letreiros em relevo. Uso: python letreiro.py <baloo.ttf> <saida.png> <quina|setima> [px_por_celula]. Uma célula por letra e a última com o ×N.
+"""Letreiros em relevo. Uso: python letreiro.py <baloo.ttf> <saida.png> <super|mega|max> [px_por_celula]. Uma célula por letra e a última com o ×N.
 O relevo sai da distância até a borda de cada letra, com luz de cima à esquerda: contorno liso e canto redondo."""
 import sys
 import numpy as np
@@ -6,9 +6,10 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur
 font, out, cell = sys.argv[1], sys.argv[2], int(sys.argv[4]) if len(sys.argv) > 4 else 264
 K = 3; N = cell*K; U = N/264  # U: 1 px da célula final
-# Corpo claro, corpo escuro, sombra do rebordo e miolo. O ×N tem a cor dele na roleta: ×2 roxo, ×5 vermelho rosado.
-PINK, PURPLE, RED = ('#ff2f8e', '#c2006a', '#b00060', '#5a0a3c'), ('#9a34e0', '#5a12a4', '#4a0c90', '#33085e'), ('#ee1552', '#a80038', '#92002e', '#4c0018')
-WORD, TIMES, body_of, times_of = {'quina': ('QUINA', '×2', PINK, PURPLE), 'setima': ('SÉTIMA', '×5', PURPLE, RED)}[sys.argv[3]]
+# Corpo claro, corpo escuro, sombra do rebordo e miolo. O ×N tem a cor dele na roleta: ×2 roxo, ×5 vermelho rosado, ×10 laranja.
+PINK, PURPLE, RED, ORANGE = ('#ff2f8e', '#c2006a', '#b00060', '#5a0a3c'), ('#9a34e0', '#5a12a4', '#4a0c90', '#33085e'), ('#ee1552', '#a80038', '#92002e', '#4c0018'), ('#ff7a12', '#c23c00', '#a83400', '#5a1a00')
+# As três últimas: tamanho do ×N e onde o × acaba e o número começa, em células.
+WORD, TIMES, body_of, times_of, big, left, right = {'super': ('SUPER', '×2', PINK, PURPLE, 162, .46, .475), 'mega': ('MEGA', '×5', PURPLE, RED, 162, .46, .475), 'max': ('MAX', '×10', RED, ORANGE, 126, .345, .35)}[sys.argv[3]]
 rgb = lambda h: np.array([int(h[i:i+2], 16) for i in (1, 3, 5)])/255
 def inside(mask): return edt(mask)-edt(~mask)
 def grow(dist, r, soft): return blur((dist > -r*U).astype(float), soft*U) > .5
@@ -31,8 +32,8 @@ def paint(canvas, mask, color, diffuse=None, shine=None, amount=.5, gloss=26, da
     canvas[..., :3] = canvas[..., :3]*(1-a)+c*a; canvas[..., 3:] = canvas[..., 3:]*(1-a)+a
 def sign(text, size, tone):
     f = ImageFont.truetype(font, round(size*U)); im = Image.new('L', (N, N)); d = ImageDraw.Draw(im)
-    if len(text) == 1: d.text((N/2, N*(.54 if 'É' in WORD else .455)), text, 255, font=f, anchor='mm')  # Mais baixo quando há acento.
-    else: d.text((N*.46, N*.46), text[0], 255, font=f, anchor='rm'); d.text((N*.475, N*.46), text[1:], 255, font=f, anchor='lm')
+    if len(text) == 1: d.text((N/2, N*.455), text, 255, font=f, anchor='mm')
+    else: d.text((N*left, N*.46), text[0], 255, font=f, anchor='rm'); d.text((N*right, N*.46), text[1:], 255, font=f, anchor='lm')
     core = np.array(im) > 127; dist = inside(core); face = grow(dist, 1.5, 2.2); dist = inside(face)
     wine, body, trim = grow(dist, 8, 3), grow(dist, 17, 5), grow(dist, 23.5, 6); canvas = np.zeros((N, N, 4)); y = np.linspace(0, 1, N)[:, None, None]
     deep = drop(trim, 11); shade = np.clip((np.arange(N)[:, None]/N-.2)/.8, 0, 1)[..., None]
@@ -46,7 +47,7 @@ def sign(text, size, tone):
     gloss = grow(dist, -7, 1.5) & (np.arange(N)[:, None] < rows[0]+(rows[-1]-rows[0])*.42)
     g = blur(gloss.astype(float), 2.2*U)[..., None]*.42*(1-t.reshape(N, 1, 1)); canvas[..., :3] += (1-canvas[..., :3])*g
     return Image.fromarray((np.clip(canvas, 0, 1)*255).astype('uint8'), 'RGBA').resize((cell, cell), Image.LANCZOS)
-cells = [sign(c, 176, body_of) for c in WORD]+[sign(TIMES, 162, times_of)]
+cells = [sign(c, 176, body_of) for c in WORD]+[sign(TIMES, big, times_of)]
 sheet = Image.new('RGBA', (cell*len(cells), cell))
 for i, art in enumerate(cells): sheet.paste(art, (i*cell, 0))
 sheet.save(out)

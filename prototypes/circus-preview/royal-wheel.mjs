@@ -1,7 +1,8 @@
 // A roleta do jogo atrás do King: metade à vista, metade escondida pela slot.
 // Ela mostra o multiplicador que a carteira já confirmou. Aqui nada é sorteado para o prêmio.
 
-export const POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1];
+// 18 vãos: com o cubo mais baixo, a largura de cada um continua batendo nas bolinhas de fora da coroa.
+export const POCKETS=[10,1,2,1,5,1,2,1,2,1,5,1,2,1,5,1,2,1];
 // Milissegundos que o número fica parado e grande, à vista.
 export const HOLD={2:420,5:560,10:850};
 const SEG=360/POCKETS.length,SPEED=.62,LEAD=170;

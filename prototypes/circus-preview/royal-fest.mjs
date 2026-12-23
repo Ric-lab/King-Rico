@@ -1,4 +1,4 @@
-// Festa da sétima: fogos em volta da máquina e chuva de moedas na tela inteira, num desenho só (canvas) por cima do jogo.
+// Festa do MEGA e do MAX: fogos em volta da máquina e chuva de moedas na tela inteira, num desenho só (canvas) por cima do jogo.
 // Só enfeite: nada aqui conta moeda. O letreiro fica na frente.
 const SHEET='/assets/symbols/coin-spin-v1.webp',FRAMES=24,COLS=6,CELL=128,LAST=2700;
 const FIRE=['#ffd21f','#ff3f9e','#27c4ff','#8b45ff','#3ddc84','#ff7a1a'];
@@ -16,20 +16,22 @@ export function installFest(reduced){
   }
   return glows.get(color);
  }
- return function fest(stand,now=()=>performance.now()){
+ // power: 1 no MEGA; no MAX, mais fogos e mais moedas, por mais tempo.
+ return function fest(stand,power=1,now=()=>performance.now()){
   if(reduced())return;
   const W=innerWidth,H=innerHeight,m=stand.getBoundingClientRect(),cy=m.y+m.height/2,d=Math.min(1.5,devicePixelRatio||1),unit=Math.min(W,H*.6)/412;
   const canvas=document.createElement('canvas'),x=canvas.getContext('2d');
   canvas.className='kr-fest';canvas.width=W*d;canvas.height=H*d;canvas.setAttribute('aria-hidden','true');document.body.append(canvas);
-  const sparks=BURSTS.flatMap(([fx,fy,at],b)=>Array.from({length:20},(_,k)=>{
+  const last=LAST*(power>1?1.2:1),fires=power>1?[...BURSTS,...BURSTS.slice(0,5).map(([a,b,at])=>[1-a,b+.12,at+1500])]:BURSTS;
+  const sparks=fires.flatMap(([fx,fy,at],b)=>Array.from({length:20},(_,k)=>{
    const a=k*Math.PI/10+Math.random()*.2,v=(k%2?.17:.115)*(.85+Math.random()*.3)*unit;
    return {x:fx*W,y:Math.max(H*.09,cy+fy*W),vx:Math.cos(a)*v,vy:Math.sin(a)*v,at,life:760+Math.random()*240,size:(k%2?15:20)*unit,art:glow(FIRE[(b+(k%2)*2)%FIRE.length])};
   }));
-  const coins=Array.from({length:30},(_,k)=>({x:(k*.618%1)*W,at:180+k*46,v:(.34+Math.random()*.16)*unit,size:(34+Math.random()*26)*unit,turn:Math.random()*FRAMES,spin:.016+Math.random()*.014,sway:(Math.random()-.5)*50*unit,tilt:Math.random()*6}));
+  const coins=Array.from({length:Math.round(30*power)},(_,k)=>({x:(k*.618%1)*W,at:180+k*46,v:(.34+Math.random()*.16)*unit,size:(34+Math.random()*26)*unit,turn:Math.random()*FRAMES,spin:.016+Math.random()*.014,sway:(Math.random()-.5)*50*unit,tilt:Math.random()*6}));
   const start=now();
   (function frame(){
    const t=now()-start;
-   if(t>LAST){canvas.remove();return;}
+   if(t>last){canvas.remove();return;}
    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,canvas.width,canvas.height);
    if(sheet.naturalWidth)for(const c of coins){
     const u=t-c.at;if(u<0)continue;

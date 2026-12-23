@@ -4,10 +4,10 @@
 import engine from '../../cloud/engine.cjs';
 import parkRules from '../../cloud/park.cjs';
 import villains from '../../cloud/villains.cjs';
-import {cascade,settle,SETIMA} from './cascade.mjs';
+import {cascade,settle,SUPER,MEGA,MAX} from './cascade.mjs';
 
 // Prêmio de cada cena, em apostas. Todo prêmio devolve pelo menos a aposta.
-export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[50,90],explosao:[1.5,12],setima:[5,20]};
+export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[1.5,12],mega:[5,20],max:[45,80]};
 // Peso de cada cena por momento, e quantos giros vazios seguidos ele aceita.
 export const MOOD={
  ajuda:{nada:38,pequeno:28,medio:26,grande:8,seca:2},
@@ -16,7 +16,7 @@ export const MOOD={
  livre:{nada:77,pequeno:13,medio:8,grande:2,seca:6}
 };
 // De quantos em quantos giros cada visita aparece.
-export const EVERY={bala:[9,14],escudo:[30,48],vilao:[18,30],festa:[45,75],explosao:[20,30],setima:[110,160]};
+export const EVERY={bala:[9,14],escudo:[30,48],vilao:[18,30],festa:[45,75],super:[20,30],mega:[130,190]};
 const SURE={medio:82,grande:16,festa:2};
 const TRIES=1500;
 
@@ -54,23 +54,26 @@ export function chooseScene(d,p,park,{now,free,guaranteed},rng){
  if(d.dry>=MOOD[now].seca)return weighted({pequeno:55,medio:38,grande:7},rng);
  const due=Object.keys(d.next).filter(k=>d.next[k]<=0).sort((a,b)=>d.next[a]-d.next[b]);
  for(const k of due){
-  // A festa espera a onda parar de descer. A sétima não: a descida é longa e ela quase não apareceria. Sem rede, as duas são raras.
-  if(k==='festa'&&now==='desce'||(k==='festa'||k==='setima')&&now==='livre'&&rng()<.95)continue;
+  // A festa espera a onda parar de descer. O MEGA não: a descida é longa e ele quase não apareceria. Sem rede, os dois são raros.
+  if(k==='festa'&&now==='desce'||(k==='festa'||k==='mega')&&now==='livre'&&rng()<.95)continue;
   if(k==='vilao'){
    const kind=villain(p,park,now,rng);
    if(kind)return kind;
    d.next.vilao=5;
    continue;
   }
-  return k==='festa'&&rng()<.1?'super':k;
+  return k==='festa'&&rng()<.25?'max':k; // Uma em cada quatro festas é MAX.
  }
  return weighted(MOOD[now],rng);
 }
-const VILLAINS=['tony','tucker','ray'],septet=s=>s.blast?.times===SETIMA;
+const BLAST={super:SUPER,mega:MEGA,max:MAX};
+const VILLAINS=['tony','tucker','ray'],has=(round,times)=>round?.steps.some(s=>s.blast?.times===times);
 function candidate(p,park,data,rng,scene){
  const state=structuredClone(park);
  const villain=VILLAINS.includes(scene)?()=>({kind:scene}):null;
- return {x:parkRules.spin(p,state,data.bet,data.requestId,rng,{villain}),state};
+ // MAX: nove peças iguais saem 1 vez em 15.000, então a grade já vem montada, de capas ou de moedas. O valor é o da regra.
+ const ready=scene==='max'?Array(9).fill(rng()<.5?10:2):null;
+ return {x:parkRules.spin(p,state,data.bet,data.requestId,rng,{villain,ready}),state};
 }
 function fits({x},scene,stake,rng,bet){
  if(VILLAINS.includes(scene))return true;
@@ -88,7 +91,7 @@ function fits({x},scene,stake,rng,bet){
  }
  if(!x.res.win)return false;
  const [low,high]=PRIZE[scene],round=cascade(x.grid,bet,rng,1);
- if(scene==='explosao'&&!round.steps.some(s=>s.blast)||scene==='setima'&&!round.steps.some(septet))return false;
+ if(BLAST[scene]&&!has(round,BLAST[scene]))return false;
  const factors=[1,2,5,10].filter(n=>round.baseUnits*n>=stake*low&&round.baseUnits*n<stake*high);
  if(!factors.length)return false;
  settle(x,round,factors[Math.floor(rng()*factors.length)]);
@@ -97,7 +100,8 @@ function fits({x},scene,stake,rng,bet){
 export function directRound(p,park,data,rng,guaranteed,cost){
  const balance=p.balanceUnits,stake=engine.units(data.bet);
  const d=structuredClone(park.director)||fresh(balance,rng);
- for(const k of Object.keys(EVERY))d.next[k]??=between(EVERY[k],rng); // Salvo de antes de a visita existir.
+ // O salvo pode ter visita que mudou de nome ou que ainda não existia.
+ d.next=Object.fromEntries(Object.entries(EVERY).map(([k,v])=>[k,d.next[k]??between(v,rng)]));
  // Recarga, presente e saldo do seletor mudam o ponto de partida, não contam como sorte.
  d.anchor=Math.max(stake,d.anchor+balance-d.last);
  const now=mood(d,balance,stake),free=cost===0;
@@ -114,11 +118,10 @@ export function directRound(p,park,data,rng,guaranteed,cost){
  }
  if(!found)throw Error('Não foi possível preparar o giro. Nenhuma moeda foi debitada.');
  const {x,state}=found;
- const visit=VILLAINS.includes(played)?'vilao':played==='super'?'festa':played;
+ const visit=VILLAINS.includes(played)?'vilao':played==='max'?'festa':played;
  if(EVERY[visit])d.next[visit]=between(EVERY[visit],rng);
  // Também quando saiu por conta própria.
- if(x.cascade?.steps.some(s=>s.blast))d.next.explosao=between(EVERY.explosao,rng);
- if(x.cascade?.steps.some(septet))d.next.setima=between(EVERY.setima,rng);
+ for(const name of ['super','mega'])if(has(x.cascade,BLAST[name]))d.next[name]=between(EVERY[name],rng);
  if(visit==='festa')d.next.vilao=Math.max(d.next.vilao,6);
  if(!free&&!guaranteed)d.dry=x.winUnits>=stake?0:d.dry+1;
  d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);

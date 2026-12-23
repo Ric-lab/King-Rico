@@ -2,21 +2,21 @@ import engine from '../../cloud/engine.cjs';
 
 const lines=engine.ALL_LINES,cash=engine.CASH;
 // Peças iguais ligadas: trincas da mesma peça que se CRUZAM, com pelo menos uma casa em comum (X, T, L, cruz, U, H...).
-// 5 ou 6 peças são quina e pagam ×2; 7 ou 8 são sétima e pagam ×5. Duas linhas ou colunas iguais lado a lado
-// não se cruzam: são duas trincas comuns (regra do dono). Tela cheia fica de fora, porque ali já sai tudo.
+// 5 ou 6 peças: SUPER, paga ×2. 7 ou 8: MEGA, paga ×5. As 9: MAX, paga ×10 (nomes e valores do dono).
+// Duas linhas ou colunas iguais lado a lado não se cruzam: são duas trincas comuns (regra do dono).
 // Devolve as peças ligadas, a casa onde elas se juntam e quantas vezes o prêmio vale.
-export const QUINA=2,SETIMA=5;
+export const SUPER=2,MEGA=5,MAX=10;
 export function blastOf(grid,won){
  for(const symbol of new Set(won.map(i=>grid[lines[i][0]]))){
   const all=won.filter(i=>grid[lines[i][0]]===symbol).flatMap(i=>lines[i]),cells=[...new Set(all)].sort((a,b)=>a-b);
-  if(cells.length===9||cells.length===all.length)continue; // Nenhuma casa repetida: nada se cruza.
+  if(cells.length===all.length)continue; // Nenhuma casa repetida: nada se cruza.
   const crossed=c=>all.filter(i=>i===c).length,top=Math.max(...cells.map(crossed));
-  return {cells,center:crossed(4)===top?4:cells.find(c=>crossed(c)===top),times:cells.length<7?QUINA:SETIMA};
+  return {cells,center:crossed(4)===top?4:cells.find(c=>crossed(c)===top),times:cells.length<7?SUPER:cells.length<9?MEGA:MAX};
  }
  return null;
 }
-// Quanto a casa passa a valer depois de premiar: ×2, ×4, ×8. A sétima deixa a casa em ×5, e dali ela dobra para ×10.
-export const raise=(mark,times=QUINA)=>mark>=8?mark:mark===5?10:times===SETIMA?5:mark*2;
+// Quanto a casa passa a valer depois de premiar: ×2, ×4, ×8. MEGA deixa a casa em ×5, e dali ela dobra para ×10; MAX deixa em ×10.
+export const raise=(mark,times=SUPER)=>times===MAX?10:mark>=8?mark:mark===5?10:times===MEGA?5:mark*2;
 export function cascade(start,bet,rng,spinX){
  const marks=Array(9).fill(1),steps=[];
  let grid=start.slice(),baseUnits=0;
@@ -31,7 +31,7 @@ export function cascade(start,bet,rng,spinX){
    tenths+=Math.round(pay*10)*engine.lineMultiplier(i)*Math.max(...line.map(c=>marks[c]));
   }
   const next=[],from=[],blast=blastOf(grid,result.lines);
-  const units=Math.round(engine.units(bet)*tenths*(result.full?10:blast?.times||1)/10);
+  const units=Math.round(engine.units(bet)*tenths*(blast?.times||1)/10);
   baseUnits+=units;
   // Na explosão saem as nove peças e todas as casas ficam marcadas, não só as da trinca.
   const gone=blast?grid.map((_,i)=>i):result.cells;

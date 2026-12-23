@@ -2,15 +2,16 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
-## Quina ×2, sétima ×5, número dourado e slot mais alta · 23/12/2026 · Claude
+## SUPER ×2, MEGA ×5, MAX ×10 e roleta mais larga · 23/12/2026 · Claude
 
-- **Regra do Ricardo:** só conta quando as trincas se **cruzam**. 5 ou 6 peças são quina e pagam ×2; 7 ou 8 são sétima e pagam ×5. Duas linhas ou colunas iguais lado a lado são só duas trincas. Nas duas a grade inteira estoura, caem nove peças novas e as casas passam a valer ×2 ou ×5. Conferido nas 512 figuras possíveis (`tests/cascade.test.mjs`).
-- **Tela:** "QUINA ×2" ou "SÉTIMA ×5" em letras 3D, o ×N cai no visor e o número cresce na frente do jogador. A sétima tem redemoinho, estouro duplo, raios de circo na tela toda, fogos e chuva de moedas. Tempos em [rolos-slot](skills/rolos-slot.md).
-- **Roleta:** o número sorteado fica dourado, com raios atrás, até o próximo giro.
+- **Regra do Ricardo:** só conta quando as trincas se **cruzam**. 5 ou 6 peças: SUPER, paga ×2. 7 ou 8: MEGA, paga ×5. As 9 iguais: MAX, paga ×10. Duas linhas ou colunas iguais lado a lado são só duas trincas. A grade inteira estoura, caem nove peças novas e as casas passam a valer ×2, ×5 ou ×10. Conferido nas 512 figuras possíveis (`tests/cascade.test.mjs`). Os nomes "quina" e "sétima" saíram do jogo e do código; nunca foram ao ar.
+- **Tela:** o nome e o ×N em letras 3D (`royal-sign.mjs`); o ×N cai no visor e o número cresce na frente do jogador. MEGA tem redemoinho, estouro duplo, raios de circo, fogos e chuva de moedas. MAX tem estouro triplo e mais fogos e moedas. Tempos em [rolos-slot](skills/rolos-slot.md).
+- **MAX:** o ×10 já existia na conta, mas saía 1 vez em 15.000 e sem aviso. Agora uma em cada quatro festas é MAX, de capas ou de moedas. O avião vem depois dele; os títulos do voo viraram "PRÊMIO ENORME" e "PRÊMIO GIGANTE", para não repetir SUPER e MEGA.
+- **Roleta:** mais larga, com o topo na mesma altura e 18 vãos (×1 9, ×2 5, ×5 3, ×10 1). O número sorteado fica dourado, com raios atrás, até o próximo giro.
 - **Lugar das coisas:** a slot subiu e se afastou do SPIN; o King e a roleta subiram mais, para a mão com o cetro aparecer. Os dois encolhem juntos quando falta altura e nunca entram na faixa do saldo e do menu (`royal-head.mjs`).
-- **Números (aposta 10, contra a V-98):** quina a cada 20 giros, mais ou menos (antes 14, porque contava as linhas lado a lado), pagando em média 6 apostas (antes 4,5). Sétima a cada 130 a 185 giros, 14 apostas em média. O total devolvido subiu: de 117% para 125% em 250 giros, de 102% para 110% em 2.500. Para baixar, espaçar `EVERY.setima` no `director.mjs`.
-- **Seletor 🎯:** grupos Quina (X, T, L, cruz) e Sétima (X e coluna, X e linha, U, quadro).
-- **Próximo passo:** o dono sentir as duas no celular (tempo, som, vibração). Depois, a troca de peças com a esmeralda.
+- **Números (aposta 10, contra a V-98):** SUPER a cada 19 giros, 6 apostas em média. MEGA a cada 160 a 230, 14 apostas. MAX a cada 1.300 giros no começo e 10.000 em partidas longas, de 45 a 80 apostas. O total devolvido subiu: de 117% para 127% em 250 giros, de 102% para 110% em 2.500. Para baixar, espaçar `EVERY.mega` no `director.mjs`.
+- **Seletor 🎯:** grupos SUPER, MEGA e MAX.
+- **Próximo passo:** o dono sentir os três no celular (tempo, som, vibração). Depois, a troca de peças com a esmeralda.
 
 ## Roleta alinhada, King certo, seletor novo e Good Luck desligado · 23/12/2026 · Claude
 

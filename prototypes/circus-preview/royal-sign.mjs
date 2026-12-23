@@ -1,21 +1,24 @@
-// "QUINA ×2" e "SÉTIMA ×5" sobre a grade vazia, logo depois da explosão. O prêmio já veio confirmado; aqui só se mostra.
+// "SUPER ×2", "MEGA ×5" e "MAX ×10" sobre a grade vazia, logo depois da explosão. O prêmio já veio confirmado; aqui só se mostra.
 // Cada letra entra com a sua nota (royal-coins.mjs). O ×N mergulha no visor e o número cresce na frente do jogador.
 // Tempos em milissegundos depois do estouro. O dono precisa ver: tempo real também no turbo.
 // word: centro, altura e inclinação de cada letra, em casas. size e two: célula da letra e do ×N, em casas.
+// drop: altura do centro do ×N, em casas.
 export const SIGN={
- 2:{name:'QUINA',art:'quina',size:1.36,two:1.8,letter:70,first:60,number:460,hold:1250,dive:340,
-  word:[[-1.08,.09,-6],[-.5,.02,-3],[-.04,0,0],[.44,.02,3],[1.03,.09,6]]},
- // A sétima espera o segundo estouro e fica mais tempo no palco.
- 5:{name:'SÉTIMA',art:'setima',size:1.2,two:2.1,letter:75,first:380,number:1000,hold:2150,dive:380,
-  word:[[-1.12,.07,-7],[-.68,.0,-4],[-.26,-.04,-2],[.06,-.05,0],[.5,-.02,3],[1.07,.06,7]]}
+ 2:{name:'SUPER',art:'super',size:1.34,two:1.8,drop:.66,letter:70,first:60,number:460,hold:1250,dive:340,
+  word:[[-1.05,.09,-6],[-.52,.02,-3],[.01,0,0],[.52,.02,3],[1.02,.09,6]]},
+ // MEGA e MAX esperam o segundo estouro e ficam mais tempo no palco.
+ 5:{name:'MEGA',art:'mega',size:1.44,two:2.1,drop:.72,letter:90,first:380,number:960,hold:2150,dive:380,
+  word:[[-.93,.06,-6],[-.28,0,-2],[.33,0,2],[.99,.06,6]]},
+ 10:{name:'MAX',art:'max',size:1.72,two:2.6,drop:.76,letter:130,first:380,number:1000,hold:2600,dive:420,
+  word:[[-.83,.05,-6],[.09,0,0],[.91,.05,6]]}
 };
 for(const s of Object.values(SIGN))new Image().src=`/assets/machine/${s.art}-letters.webp`;
 
-export function installQuina(target,reduced){
- return function quina(stand,times,{dive,land}){
+export function installSign(target,reduced){
+ return function sign(stand,times,{dive,land}){
   const s=SIGN[times],m=stand.getBoundingClientRect(),el=document.createElement('div'),still=reduced();
-  el.className='kr-quina';el.dataset.times=times;el.setAttribute('aria-hidden','true');
-  el.style.cssText=`left:${m.x+m.width/2}px;top:${m.y+m.height/2}px;font-size:${m.width}px;--art:url('/assets/machine/${s.art}-letters.webp');--n:${s.word.length};--size:${s.size}em;--two:${s.two}em`;
+  el.className='kr-sign';el.dataset.times=times;el.setAttribute('aria-hidden','true');
+  el.style.cssText=`left:${m.x+m.width/2}px;top:${m.y+m.height/2}px;font-size:${m.width}px;--art:url('/assets/machine/${s.art}-letters.webp');--n:${s.word.length};--size:${s.size}em;--two:${s.two}em;--drop:${s.drop}em`;
   el.innerHTML='<u></u>'+s.word.map(([x,y],k)=>`<i style="--d:${k};--x:${x}em;--y:${y-.46}em"></i>`).join('')+'<b></b>';
   document.body.append(el);
   const [rays,...letters]=el.children,two=letters.pop(),later=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -24,12 +27,13 @@ export function installQuina(target,reduced){
   letters.forEach((n,k)=>{
    n.style.transform=tilt(k);
    run(n,[{transform:'translateY(-.9em) scale(2)'+tilt(k),opacity:0},{transform:'translateY(.04em) scale(.86)'+tilt(k),opacity:1,offset:.5},{transform:'scale(1.12)'+tilt(k),offset:.76},{transform:tilt(k)}],300,{delay:s.first+k*s.letter});
-   // Uma onda passa pelas letras quando o ×N bate; na sétima ela passa duas vezes.
-   for(let wave=0;wave<(times===5?2:1);wave++)run(n,[{translate:'0 0'},{translate:'0 -.13em',offset:.45},{translate:'0 0'}],280,{delay:s.number+300+wave*520+k*55,fill:'none'});
+   // Uma onda passa pelas letras quando o ×N bate; no MEGA e no MAX ela passa duas vezes.
+   for(let wave=0;wave<(times>=5?2:1);wave++)run(n,[{translate:'0 0'},{translate:'0 -.13em',offset:.45},{translate:'0 0'}],280,{delay:s.number+300+wave*520+k*55,fill:'none'});
   });
   run(rays,[{opacity:0,scale:.3},{opacity:1,scale:1,rotate:'8deg',offset:.25},{opacity:1,scale:1.06,rotate:'34deg'}],s.hold,{easing:'linear'});
-  run(two,[{transform:'scale(0) rotate(-30deg)'},{transform:'scale(1.38) rotate(7deg)',offset:.58},{transform:'scale(.94)',offset:.8},{transform:'scale(1)'}],340,{delay:s.number});
-  run(two,[{scale:1},{scale:1.1},{scale:1}],330,{delay:s.number+420,fill:'none',iterations:times===5?2:1});
+  // Nasce pequeno e transparente, não em escala 0: de 0, o navegador guarda a arte em 1 ponto e mostra um quadrado esticado.
+  run(two,[{transform:'scale(.25) rotate(-24deg)',opacity:0},{transform:'scale(.6) rotate(-14deg)',opacity:1,offset:.16},{transform:'scale(1.38) rotate(7deg)',offset:.58},{transform:'scale(.94)',offset:.8},{transform:'scale(1)'}],340,{delay:s.number});
+  run(two,[{scale:1},{scale:1.1},{scale:1}],330,{delay:s.number+420,fill:'none',iterations:times>=5?2:1});
   const shown=later(s.hold);
   const landed=shown.then(async()=>{
    if(!still){

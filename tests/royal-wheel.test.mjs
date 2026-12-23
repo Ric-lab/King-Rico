@@ -7,8 +7,8 @@ test('a roleta sempre para com o valor confirmado no ponteiro, girando para a fr
   const {index,to}=nearest(from,x,lead);
   assert.equal(POCKETS[index],x);
   assert(to>=from+lead-1e-9&&to<=from+lead+360);
-  const top=((-to/30)%12+12)%12;
-  assert(Math.abs(top-index)<1e-6||Math.abs(top-index-12)<1e-6||Math.abs(top-index+12)<1e-6);
+  const n=POCKETS.length,top=((-to*n/360)%n+n)%n;
+  assert(Math.abs(top-index)<1e-6||Math.abs(top-index-n)<1e-6||Math.abs(top-index+n)<1e-6);
   assert.equal(landing(from,index,lead),to);
  }
 });

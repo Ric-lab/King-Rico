@@ -8,11 +8,12 @@ const heads={tony:'/assets/tony/head.webp',ray:'/assets/ray/head-v1.webp',tucker
 const GROUPS=[
  ['Trinca',3,[['cape','Capa',strip(0)],['coin','Moeda',strip(54.545)],['diamond','Diamante',strip(72.727)],
   ['crown','Coroa',strip(63.636)],['chest','Tesouro',whole('/assets/symbols/treasure-chest-v2.webp')],['lose','Sem trinca']]],
- ['Quina: 5 ligadas, paga ×2',4,[['blast-x','Em X',dots([0,2,4,6,8])],['blast-t','Em T',dots([0,1,2,4,7])],['blast-l','Em L',dots([0,3,6,7,8])],['blast-cross','Em cruz',dots([1,3,4,5,7])]]],
- ['Sétima: 7 ou 8 ligadas, paga ×5',4,[['seven-star','X e coluna',dots([0,1,2,4,6,7,8])],['seven-bar','X e linha',dots([0,2,3,4,5,6,8])],['seven-u','Em U',dots([0,2,3,5,6,7,8])],['seven-ring','Quadro',dots([0,1,2,3,5,6,7,8])]]],
+ ['SUPER: 5 ligadas, paga ×2',4,[['blast-x','Em X',dots([0,2,4,6,8])],['blast-t','Em T',dots([0,1,2,4,7])],['blast-l','Em L',dots([0,3,6,7,8])],['blast-cross','Em cruz',dots([1,3,4,5,7])]]],
+ ['MEGA: 7 ou 8 ligadas, paga ×5',4,[['seven-star','X e coluna',dots([0,1,2,4,6,7,8])],['seven-bar','X e linha',dots([0,2,3,4,5,6,8])],['seven-u','Em U',dots([0,2,3,5,6,7,8])],['seven-ring','Quadro',dots([0,1,2,3,5,6,7,8])]]],
+ ['MAX: as 9 iguais, paga ×10',2,[['max','De capas',dots([0,1,2,3,4,5,6,7,8])],['spacewin','De baús',dots([0,1,2,3,4,5,6,7,8])]]],
  ['Escudo e joia',4,[['cedar','Escudo',whole(shield)],['full-clover','Escudos cheios',whole(shield)],['wheel-one','Joia',whole(gem)],['wheel','Completar 5 joias',whole(gem)]]],
  ['Vilão ataca',3,[['tony','Tony Tiger',whole(heads.tony)],['tucker','Tucker Toucan',whole(heads.tucker)],['ray','Ray Raccoon',whole(heads.ray)]]],
- ['Prêmio grande',2,[['bigwin','Big win',whole('/assets/circus/bonus-plane.webp')],['spacewin','Super win',whole('/assets/circus/bonus-plane.webp')]]]];
+ ['Prêmio grande',2,[['bigwin','Big win',whole('/assets/circus/bonus-plane.webp')]]]];
 const NAMES=Object.fromEntries(GROUPS.flatMap(g=>g[2]).map(([id,label])=>[id,label]));
 const CSS=`#kr-preview-picker{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0c0218e0;font:800 14px/1.1 'Baloo 2',system-ui,sans-serif;color:#fff3c4}
 #kr-preview-picker *{box-sizing:border-box}

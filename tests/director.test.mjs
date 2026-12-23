@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
-import {SETIMA} from '../prototypes/circus-preview/cascade.mjs';
+import {MEGA,MAX} from '../prototypes/circus-preview/cascade.mjs';
 import {EVERY,MOOD,PRIZE,mood} from '../prototypes/circus-preview/director.mjs';
 
 let seed=77;
@@ -35,21 +35,38 @@ test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
    else{assert(!villain);sinceVillain++;}
    if(scene==='bala')assert(x.res.peach.length);
    if(scene==='escudo')assert(x.cedarLines.length);
-   const blast=!!x.cascade?.steps.some(s=>s.blast);
-   if(scene==='explosao')assert(blast);
+   const has=times=>!!x.cascade?.steps.some(s=>s.blast?.times===times),blast=has(2);
+   if(scene==='super')assert(blast);
+   if(scene==='max')assert(has(MAX));
    calm=blast?0:calm+1;
-   assert(calm<=EVERY.explosao[1]+12,'explosão sumida');
-   const septet=!!x.cascade?.steps.some(s=>s.blast?.times===SETIMA);
-   if(scene==='setima')assert(septet);
-   calm7=septet?0:calm7+1;
-   assert(calm7<=EVERY.setima[1]+15,'sétima sumida');
+   assert(calm<=EVERY.super[1]+15,'SUPER sumido');
+   if(scene==='mega')assert(has(MEGA));
+   calm7=has(MEGA)?0:calm7+1;
+   assert(calm7<=EVERY.mega[1]+15,'MEGA sumido');
    if(x.cascade)assert.equal(engine.evaluate(x.cascade.grid,10).win,0);
    dry=x.winUnits>=stake||x.freeSpin?0:dry+1;
    assert(dry<=MOOD.livre.seca,'seca longa demais');
    if(i%60===0)m=createPreview(structuredClone(m.exportState()),rng);
   }
  }
- for(const scene of ['nada','pequeno','medio','grande','festa','bala','escudo','tony','explosao','setima'])assert(seen.has(scene),scene);
+ for(const scene of ['nada','pequeno','medio','grande','festa','bala','escudo','tony','super','mega'])assert(seen.has(scene),scene);
+});
+
+test('MAX: nove iguais pagam ×10, em mais ou menos uma de cada quatro festas; salvo com nome antigo continua',async()=>{
+ const count={festa:0,max:0},old=createPreview({initialBalanceUnits:500000},rng);
+ await spin(old);
+ const save=structuredClone(old.exportState());Object.assign(save.park.director.next,{explosao:-3,setima:-3});delete save.park.director.next.super;delete save.park.director.next.mega;
+ let m=createPreview(save,rng);
+ for(let i=0;i<400;i++){
+  await pig(m);
+  const s=m.exportState();s.park.director.phase='sobe';s.park.director.anchor=s.park.director.last;s.park.director.next.festa=0;for(const k of ['bala','escudo','vilao','super','mega'])s.park.director.next[k]=9;s.park.director.dry=0;
+  m=createPreview(s,rng);
+  const x=(await spin(m)).outcome;
+  if(x.scene in count)count[x.scene]++;
+  if(x.scene==='max'){const first=x.cascade.steps[0];assert.equal(first.blast.times,MAX);assert.equal(first.units,x.grid[0]===10?45000:75000);assert(x.winUnits>=45000&&x.winUnits<80000);}
+ }
+ assert(count.max>50&&count.max<150&&count.festa>200,JSON.stringify(count));
+ assert.deepEqual(Object.keys(m.state().director.next).sort(),Object.keys(EVERY).sort());
 });
 
 test('garantido sempre paga, sem vilão, e cobra cinco apostas',async()=>{

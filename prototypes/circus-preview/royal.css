@@ -99,15 +99,13 @@
  .kr-wave{background:radial-gradient(closest-side,#ff2f8a00 66%,#ff2f8a 78%,#ff9a14 86%,#fff3a6 93%,#ffd23c00)}
  .kr-puff{width:72px;height:72px;margin:-36px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><defs><radialGradient id='a' gradientUnits='userSpaceOnUse' cx='40' cy='32' r='58'><stop stop-color='%23fffdee'/><stop offset='.42' stop-color='%23ffe27a'/><stop offset='1' stop-color='%23ff8f2b'/></radialGradient></defs><g fill='url(%23a)'><circle cx='48' cy='50' r='27'/><circle cx='27' cy='38' r='17'/><circle cx='50' cy='25' r='20'/><circle cx='72' cy='37' r='18'/><circle cx='75' cy='60' r='16'/><circle cx='54' cy='74' r='18'/><circle cx='28' cy='64' r='19'/></g></svg>") center/contain}
  .kr-boom,.kr-rays,.kr-wave{will-change:scale,opacity}
- /* Letreiros da quina e da sétima (royal-quina.mjs): 1em é uma casa; --n é o número de letras e a última célula é o ×N. */
- .kr-quina{position:fixed;z-index:9998;width:0;height:0;pointer-events:none}
- .kr-quina>*{position:absolute;display:block}
- .kr-quina>:is(i,b){background:var(--art) calc(var(--d) * 100% / var(--n)) 0/calc((var(--n) + 1) * 100%) 100% no-repeat;will-change:transform}
- .kr-quina>i{width:var(--size);height:var(--size);left:calc(var(--x) - var(--size) / 2);top:calc(var(--y) - var(--size) * .44)}
- .kr-quina>b{--d:var(--n);width:var(--two);height:var(--two);left:calc(var(--two) / -2);top:-.24em}
- .kr-quina[data-times="5"]>i{top:calc(var(--y) - var(--size) * .53)}
- .kr-quina[data-times="5"]>b{top:-.3em}
- .kr-quina>u{width:3.3em;height:3.3em;left:-1.65em;top:-1.65em;border-radius:50%;background:radial-gradient(closest-side,#fffdf0 20%,#ffe88cd9 48%,#ffd23c00 80%),repeating-conic-gradient(#ffcf3f 0 9deg,#ffcf3f00 11deg 18deg,#ff7ab8b3 20deg 27deg,#ff7ab800 29deg 36deg);-webkit-mask:radial-gradient(closest-side,#000 52%,#0000);mask:radial-gradient(closest-side,#000 52%,#0000)}
+ /* Letreiros SUPER, MEGA e MAX (royal-sign.mjs): 1em é uma casa; --n é o número de letras e a última célula é o ×N. */
+ .kr-sign{position:fixed;z-index:9998;width:0;height:0;pointer-events:none}
+ .kr-sign>*{position:absolute;display:block}
+ .kr-sign>:is(i,b){background:var(--art) calc(var(--d) * 100% / var(--n)) 0/calc((var(--n) + 1) * 100%) 100% no-repeat;will-change:transform}
+ .kr-sign>i{width:var(--size);height:var(--size);left:calc(var(--x) - var(--size) / 2);top:calc(var(--y) - var(--size) * .44)}
+ .kr-sign>b{--d:var(--n);width:var(--two);height:var(--two);left:calc(var(--two) / -2);top:calc(var(--drop) - var(--two) / 2)}
+ .kr-sign>u{width:3.3em;height:3.3em;left:-1.65em;top:-1.65em;border-radius:50%;background:radial-gradient(closest-side,#fffdf0 20%,#ffe88cd9 48%,#ffd23c00 80%),repeating-conic-gradient(#ffcf3f 0 9deg,#ffcf3f00 11deg 18deg,#ff7ab8b3 20deg 27deg,#ff7ab800 29deg 36deg);-webkit-mask:radial-gradient(closest-side,#000 52%,#0000);mask:radial-gradient(closest-side,#000 52%,#0000)}
  .kr-fest{position:fixed;inset:0;width:100%;height:100%;z-index:9997;pointer-events:none}
  .kr-sun{position:absolute;left:50%;top:50%;width:1500px;height:1500px;margin:-790px -750px;border-radius:50%;pointer-events:none;will-change:transform,opacity;
   background:repeating-conic-gradient(#ffd84a 0 7deg,#ffd84a00 9deg 15deg,#ff5fae 17deg 23deg,#ff5fae00 25deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 74%,#0000);mask:radial-gradient(closest-side,#000 74%,#0000)}
@@ -119,7 +117,7 @@
  .kr-sure:disabled{filter:saturate(.74);opacity:.88}
  .park-circus-stage:has([data-overlay="pays"]) .kr-royal{display:none}
  .kr-mark:after{content:attr(data-boost);position:absolute;right:5px;top:6px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
- /* Cada multiplicador tem sempre a mesma cor: ×5 e ×10 como na roleta. O ×5 da sétima vem maior. */
+ /* Cada multiplicador tem sempre a mesma cor: ×5 e ×10 como na roleta. O ×5 do MEGA e o ×10 do MAX vêm maiores. */
  :is(.kr-mark,.kr-tag)[data-boost="×5"]{--boost:#d00850}
  :is(.kr-mark,.kr-tag)[data-boost="×10"]{--boost:#e8640a}
  .kr-mark:is([data-boost="×5"],[data-boost="×10"]):after,.kr-tag:is([data-boost="×5"],[data-boost="×10"]){background:var(--boost);color:#fff6c0;font-size:25px;padding:5px 8px;border-radius:17px}
@@ -151,7 +149,7 @@
 .park-circus-stage .kr-wheel .park-wheel-machine{top:var(--kr-hub);transform:translate(-50%,-50%) scale(var(--kr-wheel-size))}
 /* As divisórias do vão do topo saem do cubo e batem nas duas bolinhas de fora da coroa:
    --kr-hub é a altura do cubo e 1.9px centra a coroa, que no desenho fica um pouco à esquerda. */
-.park-circus-stage:has(.kr-wheel){--kr-hub:240px;--kr-wheel-size:.8}
+.park-circus-stage:has(.kr-wheel){--kr-hub:285.8px;--kr-wheel-size:.8;--kr-rim:235.25px}
 /* Os dois encolhem juntos, a partir da borda de cima da slot, quando falta altura (--kr-hero, royal-head.mjs). */
 .park-circus-stage:has(.kr-wheel) .park-mascot{translate:1.9px calc(90px + var(--kr-machine-offset) - var(--kr-peek));scale:var(--kr-hero,1);transform-origin:164.6px 193.5px}
 /* O visor, os dois contadores e os comandos usam a mesma referência da máquina. */
@@ -225,14 +223,16 @@
 
 /* Roleta do multiplicador (royal-wheel.mjs) */
  .kr-wheel{position:absolute;z-index:0;left:0;width:453px;top:-20px;height:calc(203px - var(--park-game-lift));overflow:hidden;pointer-events:none}
- .kr-wheel .park-wheel-machine{left:226.5px;top:calc(217px - var(--park-game-lift));transform:translate(-50%,-50%) scale(1.09)}
- .kr-wheel .park-wheel{will-change:transform;scale:1.059;overflow:visible;box-shadow:inset 0 0 9px #26052480}
- .kr-wheel .park-wheel-rim{inset:-8px;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288,inset 0 2px 2px #fffbd4;
+ /* --kr-rim: raio até o lado de fora da borda. Mudar o tamanho não engrossa a borda nem o número. */
+ .kr-wheel .park-wheel-machine{left:226.5px;width:calc(2*var(--kr-rim));height:calc(2*var(--kr-rim));--kr-disc:calc(var(--kr-rim) - 8.6px)}
+ .kr-wheel .park-wheel{will-change:transform;left:8.6px;top:8.6px;width:calc(2*var(--kr-disc));height:calc(2*var(--kr-disc));overflow:visible;box-shadow:inset 0 0 9px #26052480}
+ .kr-wheel .park-wheel-rim{inset:0;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288,inset 0 2px 2px #fffbd4;
  background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}
- .kr-wheel .park-wheel>span:before{height:160px;background:linear-gradient(#ffeda5,#ffbf5699)}
- .kr-wheel .park-wheel>span>b{z-index:2;left:-40px;top:-150px;width:80px;text-align:center;font-size:29px;-webkit-text-stroke:4px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
+ .kr-wheel .park-wheel>span{left:var(--kr-disc);top:var(--kr-disc)}
+ .kr-wheel .park-wheel>span:before{height:var(--kr-disc);top:calc(-1*var(--kr-disc));transform-origin:50% var(--kr-disc);background:linear-gradient(#ffeda5,#ffbf5699)}
+ .kr-wheel .park-wheel>span>b{z-index:2;left:-42px;top:calc(10.5px - var(--kr-disc));width:84px;text-align:center;font-size:31px;-webkit-text-stroke:4px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
  /* Ponteiro pequeno, preso na borda dourada: base na borda, ponta no vão escolhido. */
- .kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-13px;width:26px;height:24px;background:url('/ui/park/wheel-tip.svg') center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #2a083f99)}
+ .kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-5px;width:26px;height:24px;background:url('/ui/park/wheel-tip.svg') center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #2a083f99)}
  .kr-wheel .park-wheel:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#24034955,transparent 72%,#fff2 94%,transparent)}
  /* Número sorteado: salta, vira ouro, ganha raios atrás e um brilho que passa de tempos em tempos. */
  .kr-wheel .is-drawn{z-index:3}

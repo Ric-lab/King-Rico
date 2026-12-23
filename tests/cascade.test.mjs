@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
-import {blastOf,cascade,raise,QUINA,SETIMA,chargeLuck,LUCK_ON} from '../prototypes/circus-preview/cascade.mjs';
+import {blastOf,cascade,raise,SUPER,MEGA,MAX,chargeLuck,LUCK_ON} from '../prototypes/circus-preview/cascade.mjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 let seed=123;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -21,32 +21,33 @@ const cross=cascade([0,2,0,2,2,2,6,2,8],10,()=>0,1);
 assert.deepEqual(cross.steps[0].lines,[1,6]);
 assert.equal(cross.steps[0].cells.length,5);
 assert.equal(cross.steps[1].marks[4],2);
-// Quina e sétima: só trincas que se cruzam. As nove saem, e na queda seguinte toda casa vale ×2 ou ×5.
+// SUPER, MEGA e MAX: só trincas que se cruzam. As nove saem, e na queda seguinte toda casa vale ×2, ×5 ou ×10.
 const shape=(cells,rest=[0,2,8,10])=>Array.from({length:9},(_,i)=>cells.includes(i)?6:rest[(i+Math.floor(i/3))%4]);
 const blast=cells=>{const g=shape(cells);return blastOf(g,engine.evaluate(g,10).lines);};
 for(const [cells,center] of [[[0,2,4,6,8],4],[[1,3,4,5,7],4],[[0,1,2,4,7],1],[[1,4,6,7,8],7],[[0,3,6,7,8],6],[[0,1,2,3,6],0],[[0,1,2,4,8],0]])
- assert.deepEqual(blast(cells),{cells,center,times:QUINA},String(cells));
+ assert.deepEqual(blast(cells),{cells,center,times:SUPER},String(cells));
 for(const [cells,center] of [[[0,1,2,4,6,7,8],4],[[0,2,3,4,5,6,8],4],[[0,1,2,3,5,6,8],0],[[1,2,3,4,5,6,7,8],4],[[0,1,2,3,5,6,7,8],0]])
- assert.deepEqual(blast(cells),{cells,center,times:SETIMA},String(cells));
-// Uma trinca só, duas linhas ou colunas cheias (vizinhas ou não) e a tela inteira ficam de fora.
-for(const cells of [[0,1,2],[0,4,8],[0,1,2,3,4,5],[3,4,5,6,7,8],[0,1,3,4,6,7],[1,2,4,5,7,8],[0,1,2,6,7,8],[0,2,3,5,6,8],[0,1,2,3,4,5,6,7,8]])assert.equal(blast(cells),null,String(cells));
+ assert.deepEqual(blast(cells),{cells,center,times:MEGA},String(cells));
+// Uma trinca só, duas linhas ou colunas cheias (vizinhas ou não) ficam de fora.
+for(const cells of [[0,1,2],[0,4,8],[0,1,2,3,4,5],[3,4,5,6,7,8],[0,1,3,4,6,7],[1,2,4,5,7,8],[0,1,2,6,7,8],[0,2,3,5,6,8]])assert.equal(blast(cells),null,String(cells));
 assert.equal(blastOf([6,6,6,2,2,2,0,8,10],[0,1]),null); // Duas trincas de peças diferentes não se juntam.
-// As 512 figuras possíveis: combo é ter uma casa em duas linhas; de 7 casas para cima, é sétima.
-let quinas=0,septets=0;
+// As 512 figuras possíveis: combo é ter uma casa em duas linhas; de 7 casas para cima é MEGA, e as 9 são MAX.
+const count={[SUPER]:0,[MEGA]:0,[MAX]:0};
 for(let bits=0;bits<512;bits++){
  const cells=[...Array(9).keys()].filter(i=>bits>>i&1),g=shape(cells,[0,2,8,10,0,2,8,10]),won=engine.evaluate(g,10).lines.filter(li=>engine.ALL_LINES[li].every(c=>cells.includes(c)));
  const uses=cells.map(c=>won.filter(li=>engine.ALL_LINES[li].includes(c)).length),found=blastOf(g,won),used=uses.filter(Boolean).length;
- if(used===9||!uses.some(n=>n>1)){assert.equal(found,null,String(cells));continue;}
- assert.equal(found.times,used<7?QUINA:SETIMA,String(cells));assert.equal(found.cells.length,used);
- found.times===SETIMA?septets++:quinas++;
+ if(!uses.some(n=>n>1)){assert.equal(found,null,String(cells));continue;}
+ assert.equal(found.times,used<7?SUPER:used<9?MEGA:MAX,String(cells));assert.equal(found.cells.length,used);
+ count[found.times]++;
 }
-assert(quinas>38&&septets===33);
-assert.deepEqual([[1,2],[2,2],[5,2],[10,2],[1,5],[2,5],[5,5],[10,5]].map(([m,t])=>raise(m,t)),[2,4,10,10,5,5,10,10]);
-for(const [cells,times] of [[[0,2,4,6,8],QUINA],[[0,2,3,4,5,6,8],SETIMA]])for(let n=0;n<200;n++){
+assert(count[SUPER]>38&&count[MEGA]===33&&count[MAX]===1);
+assert.deepEqual(blast([0,1,2,3,4,5,6,7,8]),{cells:[0,1,2,3,4,5,6,7,8],center:4,times:MAX});
+assert.deepEqual([[1,2],[2,2],[5,2],[10,2],[1,5],[2,5],[5,5],[10,5],[1,10],[8,10]].map(([m,t])=>raise(m,t)),[2,4,10,10,5,5,10,10,10,10]);
+for(const [cells,times] of [[[0,2,4,6,8],SUPER],[[0,2,3,4,5,6,8],MEGA],[[0,1,2,3,4,5,6,7,8],MAX]])for(let n=0;n<200;n++){
  const round=cascade(shape(cells),10,rng,1),[first,second]=round.steps;
  assert.deepEqual(first.blast.cells,cells);
  assert(first.from.every(src=>src<0));
- assert.equal(first.units,times*engine.units(engine.evaluate(shape(cells),10).win)); // Multiplica uma vez só.
+ assert.equal(first.units,(times===MAX?1:times)*engine.units(engine.evaluate(shape(cells),10).win)); // Multiplica uma vez só; as nove iguais já vêm ×10 do motor.
  if(second)assert(second.marks.every(m=>m===times));
 }
 assert.equal(engine.evaluate(cross.grid,10).win,0);

@@ -5,33 +5,33 @@
   "items": [
     {
       "id": "t-slot-numero-sorteado-dou",
-      "title": "Slot · número sorteado dourado, slot mais longe do SPIN e mão do King aparecendo",
+      "title": "Slot · roleta mais larga, número sorteado dourado, slot mais longe do SPIN e mão do King aparecendo",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 23/12. O número da roleta vira ouro com raios quando ela para. A slot subiu e se afastou do SPIN; King e roleta subiram mais e nunca entram na faixa do saldo e do menu. Conferir no celular."
+      "notes": "Pedidos do dono em 23/12. A roleta cresceu para os lados com o topo na mesma altura. O número vira ouro com raios quando ela para. A slot subiu e se afastou do SPIN; King e roleta nunca entram na faixa do saldo e do menu. Conferir no celular."
     },
     {
       "id": "slot-explosao-5",
-      "title": "Slot · quina: trincas que se cruzam (5 ou 6 peças) explodem a tela e pagam ×2",
+      "title": "Slot · SUPER: trincas que se cruzam (5 ou 6 peças) explodem a tela e pagam ×2",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 23/12. Só conta quando as trincas se cruzam (X, T, L, cruz); duas linhas iguais lado a lado são só duas trincas. Estoura a grade, aparece QUINA ×2, o ×2 cai no visor e o número dobra. Caem 9 novas valendo ×2. Sai mais ou menos 1 vez a cada 20 giros. No 🎯, grupo Quina. Conferir no celular: tempo, som e vibração."
+      "notes": "Pedido do dono em 23/12. Só conta quando as trincas se cruzam (X, T, L, cruz); duas linhas iguais lado a lado são só duas trincas. Estoura a grade, aparece SUPER ×2, o ×2 cai no visor e o número dobra. Caem 9 novas valendo ×2. Sai mais ou menos 1 vez a cada 19 giros. No 🎯, grupo SUPER. Conferir no celular: tempo, som e vibração."
     },
     {
       "id": "i-explosao-5-7",
-      "title": "Slot · sétima: 7 ou 8 peças ligadas pagam ×5, com show maior",
+      "title": "Slot · MEGA (7 ou 8 ligadas, ×5) e MAX (as 9 iguais, ×10), com show maior",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 23/12. Redemoinho, estouro duplo, SÉTIMA ×5, raios de circo, fogos e chuva de moedas; as casas ficam valendo ×5. Sai mais ou menos 1 vez a cada 130 a 185 giros. No 🎯, grupo Sétima. Conferir no celular: tempo, som e vibração."
+      "notes": "Pedidos do dono em 23/12. MEGA ×5: redemoinho, estouro duplo, raios de circo, fogos e chuva de moedas; casas valendo ×5; mais ou menos 1 vez a cada 160 a 230 giros. MAX ×10: estouro triplo e festa maior; casas valendo ×10; raro, 1 em 1.300 giros ou mais. No 🎯, grupos MEGA e MAX. Conferir no celular: tempo, som e vibração."
     },
     {
       "id": "slot-roleta-coroa",

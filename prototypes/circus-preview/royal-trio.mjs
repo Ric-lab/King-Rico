@@ -142,14 +142,14 @@ export function installTrio({cells,reduced}){
   burst.blast=(blast,boom)=>explode(blast,boom);
   return burst;
 
-  // Peças ligadas (quina e sétima): correm para o cruzamento, uma só incha, pula para o meio e estoura a grade inteira.
-  // Na sétima elas vêm em redemoinho, a peça incha mais tempo e o estouro é duplo.
+  // Peças ligadas (SUPER, MEGA e MAX): correm para o cruzamento, uma só incha, pula para o meio e estoura a grade inteira.
+  // No MEGA e no MAX elas vêm em redemoinho, a peça incha mais tempo e o estouro é duplo; no MAX, triplo.
   // Sempre no meio: alcança as nove casas por igual e não cobre o King nem o botão.
   // Em tempo real também no turbo: é o momento mais raro da tela e precisa dar tempo de ver.
   async function explode({cells:joined,center,times},boom){
    gone=true;
    if(still){boom();layer.remove();return;}
-   const grand=times===5,gather=grand?460:GATHER,swell=grand?640:SWELL;
+   const grand=times>=5,gather=grand?460:GATHER,swell=grand?640:SWELL;
    const meet=middle(center),heart=middle(4),jump=[heart[0]-meet[0],heart[1]-meet[1]],hero=parts.find(p=>p.i===center),others=[];
    const later=ms=>new Promise(resolve=>setTimeout(resolve,ms)),end={fill:'both'};
    cells.forEach((cell,i)=>{
@@ -196,15 +196,22 @@ export function installTrio({cells,reduced}){
    }
    run(piece('kr-boom',heart,layer),[{opacity:1,scale:.4},{opacity:1,scale:3.2,offset:.2},{opacity:0,scale:4.1}],430,end);
    confetti([4],2);
-   // Segundo estouro da sétima: outro clarão, duas ondas largas e mais papel, já de fora da grade.
+   // Segundo estouro do MEGA e do MAX: outro clarão, duas ondas largas e mais papel, já de fora da grade.
    if(grand){
     const again={...end,delay:250};
     run(piece('kr-rays',heart,layer),[{opacity:0,scale:.5,rotate:'40deg'},{opacity:1,scale:1,rotate:'38deg',offset:.05},{opacity:1,scale:5.2,rotate:'22deg',offset:.45},{opacity:0,scale:7,rotate:'10deg'}],760,again);
     for(const wait of [250,350,460])run(piece('kr-wave',heart,layer),[{opacity:0,scale:.2},{opacity:1,scale:.5,offset:.05},{opacity:1,scale:4.6,offset:.55},{opacity:0,scale:6.4}],680,{...end,delay:wait});
     run(piece('kr-boom',heart,layer),[{opacity:0,scale:.5},{opacity:1,scale:1,offset:.05},{opacity:1,scale:3.6,offset:.22},{opacity:0,scale:4.8}],520,again);
     setTimeout(()=>confetti([0,2,6,8],2.4),250);
+    if(times===10){
+     const last={...end,delay:550};
+     run(piece('kr-rays',heart,layer),[{opacity:0,scale:.6},{opacity:1,scale:1.2,offset:.05},{opacity:1,scale:6,rotate:'24deg',offset:.45},{opacity:0,scale:8,rotate:'38deg'}],820,last);
+     for(const wait of [550,640])run(piece('kr-wave',heart,layer),[{opacity:0,scale:.2},{opacity:1,scale:.6,offset:.05},{opacity:1,scale:5.4,offset:.55},{opacity:0,scale:7.4}],720,{...end,delay:wait});
+     run(piece('kr-boom',heart,layer),[{opacity:0,scale:.5},{opacity:1,scale:1.2,offset:.05},{opacity:1,scale:4,offset:.22},{opacity:0,scale:5.4}],560,last);
+     setTimeout(()=>confetti([1,3,5,7],2.8),550);
+    }
    }
-   setTimeout(()=>layer.remove(),grand?1240:720);
+   setTimeout(()=>layer.remove(),times===10?1600:grand?1240:720);
    await later(CLEAR);
   }
  };
