@@ -1,6 +1,6 @@
 # King Rico Web • boneco do Circus
 
-Em `ui/park/king-rig.js`, troque só `emerald` para mudar o acessório padrão. A arte aprovada está no commit a3fee09, com os hashes no HANDOFF. O arquivo WebP carrega uma vez. O PNG mestre fica fora do render. O acessório tem tamanho em unidades do quadro 400 × 400, ângulo em graus horários e ponto de pega [x,y] em frações da imagem original. A rotação deixa o cabo em pé.
+Em `ui/park/king-rig.js`, o acessório padrão `emerald` usa a arte completa `assets/king-rico/cajado-serpentina.webp`. Mestre em `art-source/king-rico/cajado-serpentina.png` (866 × 1817). Altura em unidades do quadro de 400. Os pontos de pega gripPx e poseGrip são pixels do mestre. Manter a proporção original ao exportar. A joia dos rolos e o cetro curto são artes independentes.
 
 ## Experimentar no console da prévia local
 
@@ -9,10 +9,7 @@ const boneco = window.KingRico.rig
 boneco.pose({body:1, arm:3, wrist:-2, scepter:6})
 boneco.reset()
 await boneco.equip(null)
-await boneco.equip({
-  src: new URL('../assets/symbols/scepter-swap-emerald-v1.webp', location.href).href,
-  grip:[.245,.772], size:168, angle:-43
-})
+await boneco.equip()
 ```
 
 ## Próximo passo para Claude

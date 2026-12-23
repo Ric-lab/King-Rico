@@ -31,7 +31,8 @@ with sync_playwright() as pw:
       check(keys.slice(0,3).join()==='body,arm,fingers','skin order');
       rig.setSkin();check(start===shot(),'skin reset');
       await rig.equip(null);check(start!==shot(),'socket still equipped');
-      await rig.equip({src:performance.getEntriesByType('resource').find(r=>r.name.endsWith('scepter-swap-emerald-v1.webp')).name,grip:[.245,.772],size:168,angle:-43});
+      await rig.equip();
+      check(performance.getEntriesByType('resource').some(r=>r.name.endsWith('cajado-serpentina.webp')),'staff not loaded');
       check(start===shot(),'accessory drift');
     }""")
     assert not errors, errors

@@ -1,8 +1,10 @@
 // Local coordinates are in a 400 × 400 square. Angles in degrees, clockwise.
-// Socket coordinates refer to the unrotated accessory, normalized to its image.
+// One upright sprite. Grip points in original 866 × 1817 pixels follow the
+// curve under the fingers while the gold tip stays level with each sole.
 export const emerald = {
-  src:'/assets/symbols/scepter-swap-emerald-v1.webp',
-  grip:[.245,.772], size:168, angle:-43
+  src:'/assets/king-rico/cajado-serpentina.webp', height:278, angle:0,
+  gripPx:[435,829],
+  poseGrip:{cheer:[441,855],surprised:[442,868],cheerFall:[436,836],crouch2:[397,1019]}
 };
 const standing={hand:[87,241],shoulder:[132,225],ear:[0,0],scale:1};
 export const poses={
@@ -57,37 +59,6 @@ export const violet={
   }
 };
 
-// Keep the approved finial and ferrule at their own scale. Only the shaft
-// spans the gap between the hand and the sole of each source drawing.
-const soles={surprised:384,crouch2:379,cheerFall:366,cheer:386};
-function drawStaff(c,image,p,frame,config){
-  const [x,y]=p.hand, foot=(soles[frame]??390)-y;
-  const size=config.size*(90/168)*p.scale, top=-98*p.scale, r=6;
-  c.save();c.translate(x,y);
-  const gradient=colors=>{
-    const g=c.createLinearGradient(-r,0,r,0);
-    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
-    return g;
-  };
-  c.fillStyle=gradient(['#003525','#009756','#69f5aa','#00ad61','#006638','#00271c']);
-  c.fillRect(-r,top+35,2*r,foot-top-45);
-  c.fillStyle=gradient(['#884009','#ed9a1a','#fff3a0','#ffc12f','#c36608','#79320a']);
-  for(let t=top+50;t<foot-14;t+=34){
-    c.beginPath();c.moveTo(-r,t+10);c.bezierCurveTo(-r,t+4,r,t+2,r,t-4);
-    c.lineTo(r,t);c.bezierCurveTo(r,t+6,-r,t+8,-r,t+14);c.fill();
-  }
-  function end(offset,width,from,to){
-    c.save();c.beginPath();c.rect(-40,from,80,to-from);c.clip();
-    c.translate(0,offset);c.rotate(config.angle*Math.PI/180);
-    c.drawImage(image,-width*config.grip[0],-width*config.grip[1],width,width);
-    c.restore();
-  }
-  // Original rotated artwork: jewel centre at -307, end cap at +127 of 512.
-  end(top+307*size/512,size,top-34,top+37);
-  end(foot-31,128,foot-18,foot+1);
-  c.restore();
-}
-
 export function drawKing(c,image,master,prop,config,angles={},skin=violet,cape=master){
   const p=poses[image.dataset.f];
   c.save();c.clearRect(0,0,c.canvas.width,c.canvas.height);
@@ -97,12 +68,12 @@ export function drawKing(c,image,master,prop,config,angles={},skin=violet,cape=m
     joint(c,p.shoulder,angles.arm||0,()=>{
       skin.arm(c,image,p);
       joint(c,p.hand,angles.wrist||0,()=>{
-        const [x,y]=p.hand, size=config.size*p.scale;
-        if(prop && prop.src===new URL(emerald.src,document.baseURI).href)joint(c,p.hand,angles.scepter||0,()=>{
-          drawStaff(c,prop,p,image.dataset.f,config);
-        });
-        else if(prop)joint(c,p.hand,config.angle+(angles.scepter||0),()=>{
-          c.drawImage(prop,x-size*config.grip[0],y-size*config.grip[1],size,size);
+        if(prop)joint(c,p.hand,config.angle+(angles.scepter||0),()=>{
+          const [x,y]=p.hand;
+          const scale=config.height ? config.height/prop.naturalHeight : config.size*p.scale/prop.naturalWidth;
+          const [gx,gy]=config.poseGrip?.[image.dataset.f] ?? config.gripPx ??
+            [config.grip[0]*prop.naturalWidth,config.grip[1]*prop.naturalHeight];
+          c.drawImage(prop,x-scale*gx,y-scale*gy,prop.naturalWidth*scale,prop.naturalHeight*scale);
         });
         skin.fingers(c,image,p);
       });
@@ -116,14 +87,14 @@ export function createKingRig(body,frames){
   function repaint(){
     for(const [key,canvas] of cache)drawKing(canvas.getContext('2d'),frames[key],frames.master,prop,config,angles,skin,frames.cheerRise);
   }
-  async function equip(item){
+  async function equip(item=emerald){
     const id=++revision, image=new Image();
     if(item){image.src=item.src;await image.decode();}
     await Promise.all([frames.master.decode(),frames.cheerRise.decode()]);
     if(id!==revision)return;
     prop=item?image:null;config=item||emerald;ready=true;repaint();
   }
-  equip(emerald).catch(()=>{}); // Original frames remain visible on network failure.
+  equip().catch(()=>{}); // Original frames remain visible on network failure.
   return {
     equip,
     setSkin(next=violet){skin=next;repaint()},

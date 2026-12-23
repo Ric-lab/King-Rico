@@ -1,3 +1,7 @@
+## Web preview · cajado sinuoso HD · Codex
+
+Arte integral no rig frontal, com faixa dourada e haste curva até o chão. O desenho por segmentos foi removido. [Guia de encaixe](KING-RIG.md). Sem alterações na slot, no personagem ou nos outros acessórios. Sem deploy.
+
 ## Web preview · cajado longo do King · Codex
 
 Somente o acessório em ui/park/king-rig.js. Aro de ~98 para ~52 no quadro 400, centro preservado. Haste até a sola por pose. Joia dos rolos, contador, arte-fonte e boneco sem cetro intactos. Conferido no Chromium e em tests/king_rig_browser.py e tests/king-reactions.test.cjs. Sem deploy.
