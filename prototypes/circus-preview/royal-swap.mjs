@@ -1,5 +1,5 @@
 // Troca de peças: o giro parou sem prêmio e há joia guardada. As duas peças que fazem a trinca acendem em verde,
-// com a joia pulsando entre elas. Um toque em qualquer lugar dos rolos e o King usa o cetro: elas trocam de lugar.
+// com a joia pulsando entre elas. Um toque nos rolos, e só neles, e o King usa o cetro: elas trocam de lugar.
 // A carteira (swap.mjs) já escolheu e pagou a troca; aqui só se mostra. Girar de novo guarda a joia.
 import {gem} from './royal-art.mjs';
 import {record} from '../../ui/park/motion.js';
@@ -8,19 +8,12 @@ import {record} from '../../ui/park/motion.js';
 const FLY=380,SWEEP=430,HIT=130,CROSS=560,REST=150;
 // Ponta do cetro no desenho do King (400 × 400), nas poses em pé.
 const HEAD=[.2175,.3775];
-// Onde a joia fica, em casas: no meio das duas peças, sem nunca tapar o centro de outra.
-export function spot(a,b){
- const [ax,ay,bx,by]=[a%3,Math.floor(a/3),b%3,Math.floor(b/3)],x=(ax+bx)/2,y=(ay+by)/2;
- if(x%1||y%1)return [x,y];
- if(ax===bx)return [x+(x===2?-.5:.5),y];
- if(ay===by)return [x,y+(y===2?-.5:.5)];
- return [x+.5,(by-ay)*(bx-ax)>0?y-.5:y+.5];
-}
+// A joia fica no meio das duas vizinhas, em casas.
+export const spot=(a,b)=>[(a%3+b%3)/2,(Math.floor(a/3)+Math.floor(b/3))/2];
 
 export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
  const {middle,piece,lift,front,fit,run}=kit,later=ms=>new Promise(resolve=>setTimeout(resolve,ms)),end={fill:'both'};
- const body=stage.querySelector('.park-mascot [data-k=body]'),glow=document.createElement('i'),counter=()=>stage.querySelector('.park-key-count-wheel');
- glow.className='kr-scepter';glow.setAttribute('aria-hidden','true');body?.append(glow);
+ const counter=()=>stage.querySelector('.park-key-count-wheel');
  let live=null,busy=false;
  const at=([x,y])=>{const o=middle(0),w=middle(8);return [o[0]+(w[0]-o[0])*x/2,o[1]+(w[1]-o[1])*y/2,1];};
  const blocked=()=>fc.state.spinning||fc.state.queued||fc._spinQueued||fc._cloudRequest||fc.state.feature||fc.state.auto||fc.state.showWin||fc.state.menu||fc.state.pays;
@@ -28,13 +21,12 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
  function hide(){
   if(!live||busy)return;
   live.layer.remove();for(const {i} of live.parts)cells[i].classList.remove('kr-out');
-  stage.classList.remove('kr-can-swap');live=null;
+  live=null;
  }
  function offer(o){
   hide();if(busy||blocked())return;
   const layer=document.createElement('div'),me={o,layer};layer.className='kr-trio kr-offer';
-  const [a,b]=[middle(o.a),middle(o.b)],g=at(spot(o.a,o.b)),bend=[2*g[0]-(a[0]+b[0])/2,2*g[1]-(a[1]+b[1])/2];
-  layer.innerHTML=`<svg class="kr-lane" aria-hidden="true"><path d="M${a[0]} ${a[1]}Q${bend[0]} ${bend[1]} ${b[0]} ${b[1]}"/></svg>`;
+  const g=at(spot(o.a,o.b));
   me.parts=[o.a,o.b].map((i,k)=>{
    const orb=piece('kr-orb kr-green',middle(i),layer),light=lift(i,layer,()=>{if(live===me)cells[i].classList.add('kr-out');});
    run(orb,[{scale:.6,opacity:0},{scale:1.02,opacity:1,offset:.6},{scale:1}],260);
@@ -43,18 +35,22 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
    run(light,[{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(1.05)`,offset:.18},{transform:'none',offset:.36},{transform:'none'}],1500,{iterations:Infinity,delay:300+k*170,easing:'ease-in-out',fill:'none'});
    return {i,orb,light};
   });
-  // Todo o vidro dos rolos é o botão; a joia só mostra onde olhar.
-  const all=document.createElement('button');all.type='button';all.className='kr-swap';all.setAttribute('aria-label','Usar uma joia: o King troca duas peças e faz a trinca');
-  all.onclick=use;layer.append(all);
+  // Todo o vidro dos rolos é o botão; a joia só mostra onde olhar. Arrastar o dedo, como em jogo de trocar peças, também vale.
+  const all=document.createElement('button');all.type='button';all.className='kr-swap';all.setAttribute('aria-label','Usar uma joia: o King troca duas peças vizinhas');
+  // As nove casas e nada mais: a camada dos rolos vai do saldo ao SPIN e deixava o King e o cetro tocáveis.
+  const [x0,y0]=middle(0),[x8,y8]=middle(8),w=(x8-x0)/2,h=(y8-y0)/2;
+  all.style.cssText=`left:${x0-w/2}px;top:${y0-h/2}px;width:${w*3}px;height:${h*3}px`;
+  all.onclick=all.onpointerup=use;layer.append(all);
   const jewel=piece('kr-jewel',g,layer);jewel.innerHTML=`<img alt="" src="${gem}">`;
   // As setas da joia apontam para as duas peças.
-  jewel.firstChild.style.rotate=Math.atan((b[1]-a[1])/(b[0]-a[0]))+'rad';
+  if(o.b-o.a===3)jewel.firstChild.style.rotate='90deg';
   run(jewel,[{scale:.25,opacity:0},{scale:1.22,opacity:1,offset:.6},{scale:1}],320);
-  me.jewel=jewel;live=me;fit();front.append(layer);stage.classList.add('kr-can-swap');
+  me.jewel=jewel;live=me;fit();front.append(layer);
   coins.offer();fc.kingSet('happy');record(fc,'swap:offer',{cells:[o.a,o.b]});
  }
+ // O King pode montar depois desta tela (celular lento), então é procurado na hora. Guardar a referência travava a troca.
  function head(){
-  const r=body.getBoundingClientRect();return [r.x+r.width*HEAD[0],r.y+r.height*HEAD[1]];
+  const r=(stage.querySelector('.park-mascot [data-k=body]')||stage.querySelector('.park-mascot')).getBoundingClientRect();return [r.x+r.width*HEAD[0],r.y+r.height*HEAD[1]];
  }
  // Facho do cetro varrendo os rolos. Centro na ponta do cetro; pequeno e ampliado para não pesar na memória.
  function sweep([x,y],size){
@@ -75,16 +71,16 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
   catch(e){busy=false;hide();fc._cloudRequest=false;fc.setState({spinning:false});cloud.error(e);return;}
   fc._cloudRequest=false;fc._cloudSpin=reply;
   const x=reply.outcome,scale=stage.getBoundingClientRect().width/stage.offsetWidth||1;
-  record(fc,'swap:start',{cells:[o.a,o.b]});stage.classList.remove('kr-can-swap');layer.querySelector('.kr-swap').remove();
+  record(fc,'swap:start',{cells:[o.a,o.b]});layer.querySelector('.kr-swap').remove();
+  fc._parkHoldAward(reply); // Escudo ganho na troca: o contador espera ele pousar.
   fc.setState({peaches:x.peaches,balance:reply.balanceDebited},()=>fc._parkRefresh?.());fc.hap?.('spinPress');
   run(counter(),[{scale:1},{scale:.86},{scale:1}],240,{fill:'none'});
   for(const {light} of parts)light.getAnimations().forEach(n=>n.cancel());
   if(still){
-   jewel.remove();layer.querySelector('.kr-lane').remove();await later(260);
-  }else{
+   jewel.remove();await later(260);
+  }else try{
    // 1. A joia salta para a ponta do cetro enquanto o King levanta o braço.
    coins.swap();fc.kingSet('tap');
-   run(layer.querySelector('.kr-lane'),[{opacity:1},{opacity:0}],160,end);
    const from=jewel.getBoundingClientRect(),fly=document.createElement('img'),w=from.width;
    fly.src=gem;fly.alt='';fly.className='kr-jewel-fly';fly.style.cssText=`left:${from.x}px;top:${from.y}px;width:${w}px;height:${w}px`;document.body.append(fly);jewel.remove();
    const t0=performance.now(),sx=from.x+w/2,sy=from.y+w/2;
@@ -107,7 +103,7 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
    // A tela redesenha as casas quando o giro trava: sem isto, a peça antiga aparecia por baixo da que voa.
    for(const i of [o.a,o.b])cells[i].classList.add('kr-out');
    // 3. As duas peças sobem e se cruzam, cada uma por um lado.
-   const [p,q]=[middle(o.a),middle(o.b)],dx=q[0]-p[0],dy=q[1]-p[1],far=Math.hypot(dx,dy),side=.3*Math.min(1,150/far);
+   const [p,q]=[middle(o.a),middle(o.b)],dx=q[0]-p[0],dy=q[1]-p[1],side=.3;
    parts.forEach((part,k)=>{
     const s=k?-1:1,frames=Array.from({length:13},(_,n)=>{
      const u=n/12,e=u*u*(3-2*u),h=Math.sin(Math.PI*u),move=`translate(${s*(dx*e-dy*side*h)}px,${s*(dy*e+dx*side*h)-16*h}px)`;
@@ -118,7 +114,7 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
    });
    await later(CROSS);
    coins.land();fc.hap?.('lastStop');for(const i of [o.a,o.b])sparks(middle(i),layer);
-  }
+  }catch(e){console.error(e);document.querySelector('.kr-jewel-fly')?.remove();} // A joia já foi gasta: se o efeito falhar, a troca pousa e paga do mesmo jeito.
   record(fc,'swap:land');fc.setState({grid:x.grid.slice()});
   await new Promise(resolve=>{requestAnimationFrame(()=>requestAnimationFrame(resolve));setTimeout(resolve,120);});
   // A peça bate, amassa e assenta enquanto o medalhão verde se apaga por baixo dela.
@@ -133,8 +129,6 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
   // Daqui em diante é uma trinca comum: medalhões, cascata, visor e moedas.
   fc.payout(x.res,reply.bet);
  }
- // O contador da joia também troca; sem troca à vista ele abre a explicação de sempre.
- stage.addEventListener('click',e=>{if(live&&!busy&&e.target.closest('.park-key-count-wheel')){e.stopPropagation();e.preventDefault();use();}},true);
  const spin=fc.spin;fc.spin=(...args)=>{if(busy)return;const r=spin(...args);if(fc._spinQueued||fc.state.auto)hide();return r;};
  return {offer,hide,use,get live(){return !!live;},get busy(){return busy;},sync(){if(live&&!busy&&blocked()&&!fc.state.menu&&!fc.state.pays)hide();}};
 }

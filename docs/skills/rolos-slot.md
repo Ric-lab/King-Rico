@@ -61,12 +61,13 @@ Testar com `node --test tests/director.test.mjs`. Ao mexer nos números, simular
 
 Pedido do dono em 22/12: a joia verde entrou no lugar da bola e do cofrinho; guarda até 5 e o King troca duas peças para fazer a trinca, uma por giro.
 
-- **Regra** (`swap.mjs`): só em giro comum que terminou sem prêmio, sem vilão, escudo, joia ou Good Luck. `bestSwap` testa os 36 pares, pula os que alinhariam escudo, joia ou vilão sem efeito e escolhe o que paga mais; no empate, o mais perto. Só oferece se a trinca devolver pelo menos a aposta: 8 em cada 10 giros perdidos têm troca. O prêmio usa o ×N que a roleta já mostrou, a cascata e o SUPER normais, com teto de 20 apostas.
+- **Regra** (`swap.mjs`): só em giro comum que terminou sem prêmio, sem vilão, escudo, joia ou Good Luck. Vale a regra de swipe (dono, 23/12): só os 12 pares vizinhos (`PAIRS`), na horizontal ou na vertical, nunca na diagonal nem pulando casa. A trinca formada pode ser em qualquer das oito linhas. `bestSwap` pula os pares que alinhariam joia ou vilão sem efeito e escolhe o que vale mais. Só oferece se devolver pelo menos a aposta, já com o ×N que a roleta mostrou, ou se render um escudo: 7 em cada 10 giros perdidos têm troca. Usa a cascata e o SUPER normais, com teto de 20 apostas.
+- **Escudo pela troca** (dono, 23/12): fechar três escudos soma um no contador, com o mesmo voo de sempre. Na escolha ele vale 2 apostas (`SHIELD_WORTH`), então prêmio melhor que isso ganha. Com cinco guardados não é oferecido.
 - **Carteira** (`model.mjs`, ação `swap`): vale só para o último giro, uma vez, e gasta uma joia. Repetir o pedido devolve o mesmo recibo. O número da tela é sempre o creditado.
-- **Tela** (`royal-swap.mjs`): 240 ms depois do giro parar, as duas peças ganham o medalhão verde e a joia aparece entre elas com as setas viradas para a troca. O botão é o vidro inteiro dos rolos, para acertar sem mira; o contador também serve. Sem texto.
+- **Tela** (`royal-swap.mjs`): 240 ms depois do giro parar, as duas peças ganham o medalhão verde e a joia aparece entre elas com as setas viradas para a troca. O botão são as nove casas, para acertar sem mira, e arrastar o dedo também vale. Cetro, King e contador não trocam nem brilham (dono, 23/12). A camada `.kr-trio` é bem maior que os rolos: botão dentro dela precisa de medida própria. Sem texto.
 - **Tempos:** joia voa até o cetro 380 ms, feixe verde varre os rolos 430, peças cruzam em arco 560, assentam 150; depois entra a trinca de sempre. Tempo real também no turbo. Movimento reduzido: sem voo nem feixe, as peças trocam em .3 s.
 - **Nunca se gasta sozinha:** SPIN ignora e guarda a joia; no AUTO a oferta não aparece; recarregar a página perde a oferta, não a joia.
-- **Números (aposta 10):** uma joia e uma troca a cada 14 giros; cada troca vale em média 3,6 apostas. Para o total não subir, `MOOD` ficou mais seco e a joia mais espaçada: 128% em 250 giros e 111% em 2.500, contra 127% e 110% antes. Quem nunca usa a joia fica com 115% e 102%.
+- **Números (aposta 10):** uma joia e uma troca a cada 14 giros; cada troca vale em média 3,4 apostas. Para o total não subir, `MOOD` ficou mais seco e a joia mais espaçada: 128% em 250 giros e 112% em 2.500, contra 127% e 110% antes da joia. Quem nunca usa a joia fica com 115% e 102%.
 - Quem tinha um cofrinho aberto recebe o prêmio dele uma vez, ao abrir o jogo (`closeCoffer`).
 - Testar no 🎯, grupo "Troca de peças com a joia", com `node --test tests/swap.test.mjs` e `tests/swap_browser.py`.
 
@@ -76,10 +77,14 @@ Pedido do dono com print da referência: durante o giro as artes das três fitas
 
 ## Roleta do multiplicador · 22/12/2026
 
-Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e metade escondida pela slot, com um triângulo dourado pequeno preso na borda (`ui/park/wheel-tip.svg`, pedido do dono em 23/12), e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` usa o aro, as luzes e as cores da roleta antiga, sem arte nova. Dezesseis vãos: ×1 (8), ×2 (4), ×5 (3) e ×10 (1).
+Pedido do dono: a roleta que já existia fica atrás do King, com a parte de baixo escondida pela slot, com um triângulo dourado pequeno preso na borda (`ui/park/wheel-tip.svg`, pedido do dono em 23/12), e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` desenha o disco. Doze vãos largos: ×1 (6), ×2 (3), ×5 (2) e ×10 (1).
 
-- As duas divisórias do vão do topo batem nas duas bolinhas de fora da coroa do King. Quem manda nisso é `--kr-hub` (altura do cubo) e os 1.9px do King em `royal.css`.
-- **Tamanho (dono, 23/12):** a roleta cresce para os lados sem subir. `--kr-rim` é o raio até o lado de fora da borda; ao aumentar o raio, descer `--kr-hub` na mesma medida. O topo não sai do lugar e as divisórias continuam na coroa se o número de vãos acompanhar.
+- **Aro vazado (dono, 23/12, com desenho em cima do print):** sem miolo; o cenário e o King aparecem pelo buraco (`HOLE`, fração do raio). Está em teste: o dono disse "vamos testar".
+- **Cores hipnóticas (dono, 23/12):** azul, violeta, rosa e laranja elétricos em anéis de claro e escuro (`TONES`), com braços em espiral por cima, que puxam o olho quando gira. Cada valor continua com a mesma cor em todo o jogo.
+- O disco é uma imagem SVG só, montada em `disc()`: gira sem máscara e pesa igual ao anterior num celular 4x mais lento.
+
+- A coroa fica no meio do vão do topo, inteira dentro do buraco, com folga do friso. Quem manda nisso é `--kr-hub` (altura do cubo) e os 1.9px do King em `royal.css`. As divisórias só existem no aro e abrem para os dois lados da coroa.
+- **Tamanho (dono, 23/12):** a roleta cresce para os lados sem subir. `--kr-rim` é o raio até o lado de fora da borda; ao aumentar o raio, descer `--kr-hub` na mesma medida, e o topo não sai do lugar.
 - **Lugar (dono, 23/12):** a mão do King com o cetro aparece inteira acima da slot, e nada da roleta entra na faixa do saldo e do menu. `--kr-rise` afasta a slot do SPIN; `--kr-peek` sobe só o King com a roleta. Se faltar altura, `royal-head.mjs` mede a faixa e encolhe os dois juntos a partir da borda da slot (`--kr-hero`), sem desalinhar a coroa. `tests/circus_layout_browser.py` reprova se a mão sumir, se a roleta invadir a faixa ou se a slot encostar no SPIN.
 - **Número sorteado (dono, 23/12):** quando a roleta para, ele salta, vira ouro com raios atrás e fica assim até o próximo giro (`.is-drawn`).
 - Gira em todo giro comum, também com vilão. Parada, ela entregaria a surpresa. No Good Luck fica quieta.
@@ -87,7 +92,7 @@ Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e 
 - Começa a frear quando só falta a última fita. Com trinca, a contagem espera a roleta parar. Sem trinca, ela freia sozinha e não segura o próximo giro.
 - Acima de ×1, o vão pulsa e o número salta para o visor antes do total. O visor não repete mais o fator.
 - A coroa não pode cobrir o número. Ao mexer nele, conferir o número no topo da roleta.
-- **Números e coroa (dono, 23/12):** a borda subiu e os números cresceram de 31 para 44 px, com respiro entre o número do topo e a coroa. Com o raio maior, dezesseis vãos é o que mantém as divisórias nas bolinhas da coroa.
+- **Números (dono, 23/12):** 44 px, no meio do aro, com a mesma folga para a borda dourada e para o friso de dentro. `circus_layout_browser.py` cobra.
 - As luzes do aro ficam acesas sem animação, para não pesar no celular.
 
 ## Proporções com roleta na prévia

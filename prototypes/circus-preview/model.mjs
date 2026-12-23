@@ -77,7 +77,7 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    p.balanceUnits=before-cost+outcome.winUnits-(outcome.tony?.stolenUnits||0);p.peaches=outcome.peaches;p.peachBank=outcome.peachBank;
    // Girar de novo deixa a troca anterior para trás. A joia continua guardada.
    delete park.offer;
-   const offer=offerFor(outcome,data.bet,data.requestId);
+   const offer=offerFor(outcome,data.bet,data.requestId,park.cedros);
    if(offer){park.offer=data.force?.refill?{...offer,refill:data.force.refill}:offer;outcome.offer={id:offer.id,a:offer.a,b:offer.b};}
    p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);p.revision++;
    result={game:'circus',bet:data.bet,balanceBefore:before/100,balanceDebited:(before-cost)/100,baseBalance:p.balanceUnits/100,outcome};
@@ -85,10 +85,10 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    const offer=park.offer;
    if(!offer||offer.id!==data.spinId)fail('Essa troca já passou. Gire de novo.');
    if(!(p.peaches>0))fail('Junte 3 joias iguais para trocar peças.');
-   const before=p.balanceUnits,{grid,round}=playSwap(offer,rng);
-   delete park.offer;p.peaches--;p.balanceUnits+=round.units;p.revision++;recordBonus(park,round.units);
+   const before=p.balanceUnits,{grid,round,cedarLines}=playSwap(offer,rng),cedarAward=Math.min(5-(park.cedros||0),cedarLines.length);
+   delete park.offer;p.peaches--;park.cedros=(park.cedros||0)+cedarAward;p.balanceUnits+=round.units;p.revision++;recordBonus(park,round.units);
    const res={...engine.evaluate(grid,offer.bet),win:round.units/100};
-   const outcome={grid,res,cascade:round,winUnits:round.units,peaches:p.peaches,feature:null,cedarLines:[],triples:round.steps.reduce((n,s)=>n+s.lines.length,0),swap:{a:offer.a,b:offer.b}};
+   const outcome={grid,res,cascade:round,winUnits:round.units,peaches:p.peaches,feature:null,cedarLines,cedarAward,triples:round.steps.reduce((n,s)=>n+s.lines.length,0),swap:{a:offer.a,b:offer.b}};
    result={game:'circus',bet:offer.bet,balanceBefore:before/100,balanceDebited:before/100,baseBalance:p.balanceUnits/100,outcome};
   }else if(['settings','recharge','bonus'].includes(data.action))result=await call(data);
   else fail('Ação indisponível nesta prévia.');

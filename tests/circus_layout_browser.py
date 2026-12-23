@@ -29,9 +29,16 @@ with sync_playwright() as p:
   assert wheel['y']<king['y'] and all(frame['y']<bottom(r)<frame['y']+.15*frame['height'] for r in (wheel,king)),(wheel,king,frame)
   head=max(bottom(rect(s)) for s in ('.kr-hud-balance','.kr-menu-button'));tip=rect('.kr-wheel .park-wheel-pointer')
   assert tip['y']>=head-.6,('wheel under the balance row',head,tip)
+  # Aro vazado: número com folga dos dois frisos, e a coroa inteira dentro do buraco (dono, 23/12).
+  lip=rect('.kr-wheel .kr-lip');near=page.evaluate('''()=>{const c=innerWidth/2,b=[...document.querySelectorAll('.kr-wheel .park-wheel b')].map(n=>n.getBoundingClientRect()).sort((p,q)=>p.y-q.y)[0];return {y:b.y,height:b.height};}''')
+  ring=lip['y']-rect('.kr-wheel .park-wheel-rim')['y'];gap=near['y']+near['height']/2-rect('.kr-wheel .park-wheel-rim')['y']
+  assert .4*ring<gap<.65*ring,('number must sit mid-ring',near,lip)
   # O dono pediu a roleta crescendo para os lados, sem subir: o aro ocupa a maior parte da largura da slot.
   rim=rect('.kr-wheel .park-wheel-rim');print((w,h),'rim/slot',round(rim['width']/frame['width'],2));assert .68<rim['width']/frame['width']<=1,('wheel too narrow',rim,frame)
-  body=rect('.park-mascot [data-k=body]');hand=body['y']+.65*body['height'];assert hand<frame['y']-8*scale,('sceptre hand hidden',hand,frame)
+  # A ponta da coroa fica a 3,4% do topo da caixa do corpo; o friso tem 7 px na medida da roleta.
+  body=rect('.park-mascot [data-k=body]');rail=page.locator('.kr-lip').evaluate('n=>7*n.getBoundingClientRect().width/n.offsetWidth')
+  crown=body['y']+.034*body['height']-lip['y']-rail;print((w,h),'crown gap',round(crown,1));assert crown>2.5,('crown on the ring',crown,body,lip)
+  hand=body['y']+.65*body['height'];assert hand<frame['y']-8*scale,('sceptre hand hidden',hand,frame)
   assert 12<(spin['y']-bottom(win))/scale<34,('slot too close to SPIN',win,spin)
   assert 3<(win['y']-bottom(frame))/scale<9,(win,frame)
   assert bottom(win)<spin['y'] and spin['y']<sure['y'] and h*.03<h-bottom(sure)<h*.16,(win,spin,sure)

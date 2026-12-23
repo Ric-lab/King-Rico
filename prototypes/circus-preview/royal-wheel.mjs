@@ -1,11 +1,25 @@
-// A roleta do jogo atrás do King: metade à vista, metade escondida pela slot.
+// A roleta do jogo atrás do King: um aro largo, vazado no meio, com a metade de baixo escondida pela slot.
 // Ela mostra o multiplicador que a carteira já confirmou. Aqui nada é sorteado para o prêmio.
 
-// 16 vãos: a largura do vão do topo bate nas bolinhas de fora da coroa (ver --kr-hub em royal.css).
-export const POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1,5,1,2,1];
+// 12 vãos largos (dono, 23/12).
+export const POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1];
+// Cada valor tem sempre a mesma cor: [escuro, vivo, claro].
+const TONES={1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']};
+// Raio do buraco do meio, em relação ao disco. O King e o cenário aparecem por ele.
+export const HOLE=.71;
 // Milissegundos que o número fica parado e grande, à vista.
 export const HOLD={2:420,5:560,10:850};
 const SEG=360/POCKETS.length,SPEED=.62,LEAD=170;
+const spot=(r,deg)=>{const a=(deg-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);};
+// O disco inteiro é uma imagem só: girar custa pouco no celular e o meio já nasce vazado, sem máscara.
+function disc(){
+ const r=HOLE*100,arms=36,twist=34,mid=(100+r)/2;
+ const vao=(v,i)=>`<path fill="url(#t${v})" d="M${spot(100,(i-.5)*SEG)}A100 100 0 0 1 ${spot(100,(i+.5)*SEG)}L${spot(r,(i+.5)*SEG)}A${r} ${r} 0 0 0 ${spot(r,(i-.5)*SEG)}Z"/>`;
+ // Braços em espiral: parados dão relevo, girando puxam o olho para dentro.
+ const arm=k=>{const a=k*360/arms,w=180/arms;return `M${spot(r,a)}Q${spot(mid,a+twist*.42)} ${spot(100,a+twist)}L${spot(100,a+twist+w)}Q${spot(mid,a+twist*.42+w)} ${spot(r,a+w)}Z`;};
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><defs>${Object.entries(TONES).map(([v,c])=>`<radialGradient id="t${v}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="${HOLE}" stop-color="${c[2]}"/><stop offset="${HOLE+.07}" stop-color="${c[1]}"/><stop offset=".86" stop-color="${c[0]}"/><stop offset=".95" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join('')}</defs>${POCKETS.map(vao).join('')}<path fill="#fff" opacity=".24" d="${Array.from({length:arms},(_,k)=>arm(k)).join('')}"/><path stroke="#fff0a8" stroke-width="1.5" d="${POCKETS.map((_,i)=>`M${spot(r,(i+.5)*SEG)}L${spot(100,(i+.5)*SEG)}`).join('')}"/></svg>`;
+ return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 // Ângulo em que o vão escolhido para no ponteiro, sempre girando para a frente.
 export function landing(angle,index,lead=LEAD){
  const goal=(360-index*SEG)%360;
@@ -16,11 +30,12 @@ export function nearest(angle,x,lead=LEAD){
  return POCKETS.flatMap((v,index)=>v===x?[{index,to:landing(angle,index,lead)}]:[]).sort((a,b)=>a.to-b.to)[0];
 }
 export function installWheel(fc,stage,reduced){
- const colors=POCKETS.map(x=>({1:'#223599',2:'#8622bb',5:'#d00850',10:'#f6810b'})[x]),el=document.createElement('div');
+ const el=document.createElement('div');
  el.className='kr-wheel';el.setAttribute('role','img');
- el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel" style="background:conic-gradient(from ${-SEG/2}deg,${colors.map((c,i)=>`${c} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',')})">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg;--half:${SEG/2}deg"><b data-x="×${v}"${v===10?' style="font-size:39px"':''}>×${v}</b></span>`).join('')}</div><div class="park-wheel-pointer"></div></div>`;
+ el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg"><b data-x="×${v}">×${v}</b></span>`).join('')}</div><i class="kr-lip"></i><div class="park-wheel-pointer"></div></div>`;
  const mascot=stage.querySelector('.park-mascot');mascot.before(el);
  const machine=el.firstElementChild,rotor=el.querySelector('.park-wheel'),pockets=[...rotor.children];
+ el.style.setProperty('--kr-hole',HOLE);rotor.style.background=disc()+' center/100% 100% no-repeat';
  let angle=landing(0,1,0),at=0,raf=0,speed=0,brake=null,index=1,wake=[],done=Promise.resolve();
  const paint=()=>{rotor.style.transform='rotate('+angle.toFixed(2)+'deg)';};
  const label=x=>el.setAttribute('aria-label','Multiplicador ×'+x);
@@ -68,7 +83,7 @@ export function installWheel(fc,stage,reduced){
   // Tempo real, sem o fator do turbo: o dono precisa ver. Quanto maior o valor, mais tempo no palco.
   async fly(stand,target,dive){
    const x=POCKETS[index],a=pockets[index].firstElementChild.getBoundingClientRect(),m=stand.getBoundingClientRect(),b=target.getBoundingClientRect();
-   const n=document.createElement('div');n.className='kr-wheel-fly';n.textContent='×'+x;n.style.setProperty('--tone',colors[index]);document.body.append(n);
+   const n=document.createElement('div');n.className='kr-wheel-fly';n.textContent='×'+x;n.style.setProperty('--tone',TONES[x][0]);document.body.append(n);
    const w=n.offsetWidth/2,h=n.offsetHeight/2,big=m.width/95,p=(r,s)=>`translate(${r.x+r.width/2-w}px,${r.y+r.height/2-h}px) scale(${s})`;
    const step=(frames,duration,easing)=>n.animate(frames,{duration,easing,fill:'forwards'}).finished;
    try{

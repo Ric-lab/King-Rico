@@ -2,6 +2,15 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Troca só entre vizinhas, escudo pela troca e roleta vazada · 23/12/2026 · Claude
+
+- **Toque:** o botão da troca cobria a camada inteira dos rolos, que vai do saldo ao SPIN, e por isso tocar no cetro também trocava. Agora são só as nove casas. O cetro e o contador não brilham mais nem gastam joia.
+- **Travamento corrigido (existia na V-101):** a troca guardava a referência do King na abertura; em celular lento ele monta depois, a referência ficava vazia e o jogo travava no meio da troca, com a joia já gasta. Agora o King é procurado na hora e, se o efeito falhar por qualquer motivo, a troca pousa e paga.
+- **Regra de swipe:** só peças vizinhas, na horizontal ou na vertical. 7 em cada 10 giros perdidos têm troca. Fechar três escudos com a troca rende um escudo.
+- **Roleta:** 12 vãos largos no lugar de 16, cores elétricas com espiral, número no meio do aro e miolo vazado, conforme o desenho do dono. O vazado é um teste dele: esperar a opinião.
+- **Retorno (aposta 10):** 128% em 250 giros e 112% em 2.500, sem mexer no diretor.
+- **Seletor 🎯:** "Rende escudo" no grupo da joia.
+
 ## Troca de peças com a esmeralda e roleta mais alta · 23/12/2026 · Claude
 
 - **Troca:** o Quebra-cofre saiu. Três joias em linha guardam uma, até cinco. Se o giro para sem prêmio, duas peças acendem em verde; um toque nos rolos gasta uma joia, o King passa o cetro, as peças trocam de lugar e a trinca paga. Uma por giro, nunca sozinha. Regra em `swap.mjs`, tela em `royal-swap.mjs`, tempos e números em [rolos-slot](skills/rolos-slot.md).

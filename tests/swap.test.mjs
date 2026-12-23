@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
-import {bestSwap,offerFor,playSwap,STOCK} from '../prototypes/circus-preview/swap.mjs';
+import {bestSwap,offerFor,playSwap,PAIRS,STOCK} from '../prototypes/circus-preview/swap.mjs';
 
 let seed=5;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -13,34 +13,52 @@ const spin=(m,force,bet=10)=>m.run(act('spin',{game:'circus',bet,...(force?{forc
 const restore=m=>createPreview(JSON.parse(JSON.stringify(m.exportState())),rng);
 const LOSE=[8,2,0,10,8,6,2,8,10],GEMS=[11,11,11,0,2,6,8,10,0];
 
-test('a melhor troca é a que mais paga; no empate, a mais curta',()=>{
+test('a troca é só com a peça ao lado, na horizontal ou na vertical, como num swipe',()=>{
+ assert.equal(PAIRS.length,12);
+ for(const [a,b] of PAIRS){const dx=Math.abs(a%3-b%3),dy=Math.abs(Math.floor(a/3)-Math.floor(b/3));assert.equal(dx+dy,1,`${a} ${b}`);}
+ // Só fecharia pulando uma casa ou na diagonal: não há troca.
+ assert.equal(bestSwap([8,8,0,2,6,10,8,2,6],10),null);
+ assert.equal(bestSwap([8,8,2,6,0,10,2,8,6],10)?.units>=1000||null,null);
+});
+
+test('a melhor troca é a que mais vale',()=>{
  assert.deepEqual((({a,b,units})=>({a,b,units}))(bestSwap(LOSE,10)),{a:7,b:8,units:4500}); // Baús na diagonal: 1,5 × 3 × aposta.
  const near=bestSwap([6,6,0,2,8,6,10,2,8],10);assert.deepEqual([near.a,near.b],[2,5]); // Coroa ao lado.
  const cross=bestSwap([6,6,2,0,6,2,10,6,6],10);assert(cross.units>=6000,String(cross.units)); // Trincas que se cruzam contam como SUPER.
 });
 
-test('mil grades sem prêmio: a troca oferecida sempre completa trinca e devolve pelo menos a aposta',()=>{
- let seen=0,none=0;
- for(let i=0;i<3000&&seen<1000;i++){
+test('mil grades sem prêmio: a troca oferecida é entre vizinhas e devolve pelo menos a aposta ou rende um escudo',()=>{
+ let seen=0,none=0,shields=0;
+ for(let i=0;i<5000&&seen<1000;i++){
   const grid=engine.roll(rng),res=engine.evaluate(grid,10);
   if(res.win||res.peach.length)continue;
-  const x={grid,peaches:1,winUnits:0,res},offer=offerFor(x,10,'x');
+  const x={grid,peaches:1,winUnits:0,res},offer=offerFor(x,10,'x',2);
   if(!offer){none++;continue;}
-  seen++;assert.notEqual(grid[offer.a],grid[offer.b]);
-  const {grid:next,round}=playSwap(offer,rng);
+  seen++;assert.notEqual(grid[offer.a],grid[offer.b]);assert(PAIRS.some(([a,b])=>a===offer.a&&b===offer.b));
+  const {grid:next,round,cedarLines}=playSwap(offer,rng);
   assert.deepEqual([next[offer.a],next[offer.b]],[grid[offer.b],grid[offer.a]]);
   assert.equal(next.filter((v,k)=>v!==grid[k]).length,2);
-  assert(round.steps[0].lines.length);assert(round.units>=1000&&round.units<=20000,String(round.units));
+  if(cedarLines.length)shields++;
+  if(!cedarLines.length||round.units)assert(round.steps[0].lines.length&&round.units>=1000&&round.units<=20000,String(round.units));
   assert.equal(engine.evaluate(round.grid,10).win,0);
-  // Nunca alinha três escudos, joias ou vilões que não fariam nada.
-  assert(engine.ALL_LINES.every(([p,q,r])=>next[p]!==next[q]||next[q]!==next[r]||engine.CASH.includes(next[p])));
+  // Nunca alinha três joias ou vilões que não fariam nada.
+  assert(engine.ALL_LINES.every(([p,q,r])=>next[p]!==next[q]||next[q]!==next[r]||[engine.SHIELD,...engine.CASH].includes(next[p])));
  }
- assert(seen>=1000&&none<seen*.4);
+ assert(seen>=1000&&none<seen&&shields>20,JSON.stringify({seen,none,shields}));
 });
 
-test('a troca não junta três escudos sem efeito, mesmo que o outro par pague',()=>{
- const grid=[6,6,5,5,5,6,2,8,8],best=bestSwap(grid,10),next=grid.slice();[next[2],next[5]]=[next[5],next[2]];
- assert.deepEqual(next.slice(0,6),[6,6,6,5,5,5]);assert.notDeepEqual([best.a,best.b],[2,5]);
+const SHIELDS=[5,5,2,10,6,5,0,8,10]; // O escudo da direita sobe uma casa e fecha a linha de cima.
+test('a troca pode render um escudo; com cinco guardados, não',async()=>{
+ const best=bestSwap(SHIELDS,10,{room:3});assert.deepEqual([best.a,best.b,best.units,best.shield],[2,5,0,true]);
+ assert.equal(bestSwap(SHIELDS,10,{room:0}),null);
+ // Entre um escudo e um prêmio bom, o prêmio.
+ const both=[8,8,5,5,5,8,2,0,10];assert.equal(bestSwap(both,10,{room:0}),null);assert.equal(bestSwap(both,10,{room:1}).shield,true);
+ const m=createPreview({initialBalanceUnits:500000},rng),r=await spin(m,{grid:SHIELDS,shots:2,shields:2});
+ assert.deepEqual([r.outcome.offer.a,r.outcome.offer.b,r.park.cedros],[2,5,2]);
+ const won=await m.run(act('swap',{spinId:r.outcome.offer.id})),x=won.outcome;
+ assert.deepEqual([won.park.cedros,won.player.peaches,x.cedarAward,x.winUnits],[3,1,1,0]);assert.deepEqual(x.cedarLines,[0]);assert.equal(x.res.win,0);
+ assert.equal(won.player.balance,r.player.balance);
+ assert.equal((await spin(m,{grid:SHIELDS,shots:2,shields:5})).outcome.offer,undefined);
 });
 
 test('uma joia, uma troca por giro: paga certo, uma vez só, mesmo repetindo o pedido ou recarregando',async()=>{

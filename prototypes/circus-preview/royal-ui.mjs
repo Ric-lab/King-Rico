@@ -287,4 +287,4 @@ export function installRoyal(fc,cloud){
 }
 
 export const bonusInfo={label:'Joias de troca',title:'Joias de troca',icon:gem,image:gem,
- text:['Três joias em linha guardam uma. Cabem 5.','Se o giro parar sem prêmio, toque nos rolos: o King troca duas peças e faz a trinca.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};
+ text:['Três joias em linha guardam uma. Cabem 5.','Se o giro parar sem prêmio, toque nos rolos: o King troca duas peças vizinhas e faz a trinca. Pode render até um escudo.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};

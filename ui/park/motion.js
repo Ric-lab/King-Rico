@@ -56,11 +56,17 @@ export function installMotion(fc,rails,{refresh,showWheel}){
   nativePayout(res,...args);
   if(cloverLines.length){fc.setState({winDim:true,winCalm:false});celebrateClover(fc,cloverLines);}
  if(fc._parkTicketAward&&res.win<=0&&!fc._cloudSpin?.outcome?.feature)flyTickets(fc,refresh);};
+ // Escudo ganho no giro ou na troca de peças: o contador só muda quando ele pousa.
+ fc._parkHoldAward=({outcome,park})=>{
+  const count=outcome.cedarAward;if(!count)return;
+  const cells=outcome.cedarLines.map(li=>[1,4,7,4,4,3,4,5][li]).slice(0,count);
+  fc._parkTicketAward={before:park.cedros-count,after:park.cedros,count,cells};fc._parkVisibleTickets=park.cedros-count;
+ };
  fc._parkChargeConfirmed=(before,response,actual)=>{
   if(actual&&fc._parkAfterGoodLuck){fc._parkFeatureFill=null;fc._parkAfterGoodLuck=false;fc._parkMeterLevel=0;fc._parkShown=0;before=10;}
   if(!actual&&fc._parkAfterGoodLuck){fc._parkVisibleTickets=response.park.cedros;refresh();return;}
   if(!actual){fc._parkMeterLevel=response.park.spins;fc._parkShown=response.park.spins;rails.style.setProperty('--park-fill',response.park.spins*10+'%');fc._parkVisibleTickets=response.park.cedros;syncColor(response.park.spins);if(!fc._parkMeterBusy)commitSpinColor(response.park.spins);refresh();return;}
-  if(response.outcome.cedarAward){const count=response.outcome.cedarAward;fc._parkTicketAward={before:response.park.cedros-count,after:response.park.cedros,count,cells:response.outcome.cedarLines.map(li=>[0,1,2,3,4,5,6,7][li]).flatMap(li=>[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]][li].slice(1,2)).slice(0,count)};fc._parkVisibleTickets=response.park.cedros-count;}
+  fc._parkHoldAward(response);
   {const target=response.park.spins,visual=response.outcome.triples!=null?{from:before>=10?0:before,show:target}:nextPourLevel(before,target,fc._parkShown);
    queuedCharge={before,target,...visual};}fc._parkMeterBusy=true;fc._parkPreparePulseColor(response.park.spins);
   // Keep the circular cover until the confirmed color becomes the new base.

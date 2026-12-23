@@ -68,7 +68,7 @@ for(let i=0;i<300;i++){
   const back=action('swap',{spinId:x.offer.id});
   if(swaps===3)model=createPreview(model.exportState(),rng);
   const won=await model.run(back);
-  assert(won.outcome.winUnits>=1000);
+  assert(won.outcome.winUnits>=1000||won.outcome.cedarAward===1); // Moeda ou um escudo.
   assert((await model.run(back)).replayed);
   await assert.rejects(model.run(action('swap',{spinId:x.offer.id})),/já passou/);
  }

@@ -63,7 +63,7 @@
  /* Owner request: the reels never go dark, neither at rest nor around a winning trio. */
  .park-circus-stage:has(.kr-wheel) .park-grid-shade{visibility:hidden}
  .park-circus-stage:has(.kr-wheel) .park-reel-cell[data-dimmed=true]>[data-sym]{filter:none}
- @media(prefers-reduced-motion:reduce){.kr-knob{transition:none}.kr-orb:after{animation:none}.kr-jewel:before,.kr-jewel img,.kr-can-swap :is(.kr-scepter:before,.park-key-count-wheel img){animation:none!important}.kr-can-swap .kr-scepter:before{opacity:.9}}
+ @media(prefers-reduced-motion:reduce){.kr-knob{transition:none}.kr-orb:after{animation:none}.kr-jewel:before,.kr-jewel img{animation:none!important}}
  .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell.kr-hot:not([data-physical-moving=true]){filter:none}
  .kr-strike{position:absolute;left:-55%;right:-55%;top:-6%;height:98%;pointer-events:none;opacity:0;will-change:transform,opacity;
   background:radial-gradient(closest-side,#fff6c9 0,#ffd566 46%,#ff9a2a99 68%,transparent)}
@@ -128,9 +128,7 @@
   radial-gradient(closest-side,#0000 86%,#ffc52e 87% 93%,#ff9a14 98%),
   repeating-conic-gradient(from 11.25deg,#12b866 0 22.5deg,#7cf0ae 22.5deg 45deg)}
  .kr-spark.kr-green{width:12px;height:12px;background:radial-gradient(#fff,#8dffb4 45%,#12c86800 72%)}
- .kr-lane{inset:0;width:100%;height:100%;overflow:visible}
- .kr-lane path{fill:none;stroke:#1fd67c;stroke-width:11;stroke-linecap:round;stroke-dasharray:1 21;filter:drop-shadow(0 0 2px #fff)}
- .kr-swap{inset:-10px;width:auto;height:auto;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;z-index:5}
+ .kr-swap{position:absolute;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:none;z-index:5}
  .kr-swap:focus-visible{outline:4px solid #1fd67c;outline-offset:-4px;border-radius:14px}
  .kr-jewel{width:80px;height:80px;margin:-40px;z-index:4}
  .kr-jewel:before{content:'';position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,#f4ffd9 30%,#6bffa8d9 58%,#2dff9100);animation:krCall 1.1s ease-in-out infinite}
@@ -138,10 +136,6 @@
  @keyframes krCall{0%,100%{opacity:.55;scale:.9}50%{opacity:1;scale:1.12}}
  @keyframes krJewel{0%,100%{scale:.94}50%{scale:1.1}}
  .kr-jewel-fly{position:fixed;z-index:9999;pointer-events:none;will-change:transform}
- .kr-scepter{position:absolute;left:21.75%;top:37.75%;width:46%;height:46%;margin:-23%;border-radius:50%;pointer-events:none;z-index:3!important;opacity:1!important;transition:none!important}
- .kr-scepter:before{content:'';position:absolute;inset:0;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#22e87a00 30%,#8dffbcf0 42%,#2df089a0 60%,#22e87a00)}
- .kr-can-swap .kr-scepter:before{animation:krCall 1.1s ease-in-out infinite}
- .kr-can-swap .park-key-count-wheel img{animation:krJewel 1.1s ease-in-out infinite}
  .kr-sweep{position:fixed;z-index:9996;width:360px;height:360px;margin:-180px;pointer-events:none;scale:var(--k);will-change:transform,opacity;
   background:conic-gradient(from -12deg,#35ff9a00 0deg,#7dffb8c0 7deg,#fbfff2 11deg 13deg,#7dffb8c0 19deg,#35ff9a50 34deg,#35ff9a00 52deg);
   -webkit-mask:radial-gradient(closest-side,#000 0 62%,#0000);mask:radial-gradient(closest-side,#000 0 62%,#0000)}
@@ -163,7 +157,7 @@
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{transform:translateY(calc(14px + var(--kr-machine-offset))) scale(.99,.9052)}
 .park-circus-stage .kr-wheel{top:calc(var(--kr-machine-offset) - 2px - var(--kr-peek));height:327px;scale:var(--kr-hero,1);transform-origin:226.5px 295.5px}
 .park-circus-stage .kr-wheel .park-wheel-machine{top:var(--kr-hub);transform:translate(-50%,-50%) scale(var(--kr-wheel-size))}
-/* As divisórias do vão do topo saem do cubo e batem nas duas bolinhas de fora da coroa:
+/* A coroa fica no meio do vão do topo, dentro do buraco do aro, sem encostar no friso:
    --kr-hub é a altura do cubo e 1.9px centra a coroa, que no desenho fica um pouco à esquerda. */
 .park-circus-stage:has(.kr-wheel){--kr-hub:271.5px;--kr-wheel-size:.8;--kr-rim:250px}
 /* Os dois encolhem juntos, a partir da borda de cima da slot, quando falta altura (--kr-hero, royal-head.mjs). */
@@ -240,16 +234,19 @@
 /* Roleta do multiplicador (royal-wheel.mjs) */
  .kr-wheel{position:absolute;z-index:0;left:0;width:453px;top:-20px;height:calc(203px - var(--park-game-lift));overflow:hidden;pointer-events:none}
  /* --kr-rim: raio até o lado de fora da borda. Mudar o tamanho não engrossa a borda nem o número. */
- .kr-wheel .park-wheel-machine{left:226.5px;width:calc(2*var(--kr-rim));height:calc(2*var(--kr-rim));--kr-disc:calc(var(--kr-rim) - 8.6px)}
- .kr-wheel .park-wheel{will-change:transform;left:8.6px;top:8.6px;width:calc(2*var(--kr-disc));height:calc(2*var(--kr-disc));overflow:visible;box-shadow:inset 0 0 9px #26052480}
- .kr-wheel .park-wheel-rim{inset:0;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288,inset 0 2px 2px #fffbd4;
+ .kr-wheel .park-wheel-machine{left:226.5px;width:calc(2*var(--kr-rim));height:calc(2*var(--kr-rim));--kr-disc:calc(var(--kr-rim) - 8.6px);--kr-in:calc(var(--kr-disc)*var(--kr-hole))}
+ .kr-wheel .park-wheel{will-change:transform;left:8.6px;top:8.6px;width:calc(2*var(--kr-disc));height:calc(2*var(--kr-disc));overflow:visible}
+ .kr-wheel .park-wheel-rim{inset:0;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288;
+ -webkit-mask:radial-gradient(closest-side,#0000 calc(var(--kr-in) + 2px),#000 calc(var(--kr-in) + 3px),#000 200%);mask:radial-gradient(closest-side,#0000 calc(var(--kr-in) + 2px),#000 calc(var(--kr-in) + 3px),#000 200%);
  background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}
  .kr-wheel .park-wheel>span{left:var(--kr-disc);top:var(--kr-disc)}
- .kr-wheel .park-wheel>span:before{height:var(--kr-disc);top:calc(-1*var(--kr-disc));transform-origin:50% var(--kr-disc);background:linear-gradient(#ffeda5,#ffbf5699)}
- .kr-wheel .park-wheel>span>b{z-index:2;left:-42px;top:calc(17px - var(--kr-disc));width:84px;text-align:center;font-size:44px;-webkit-text-stroke:5px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
+ .kr-wheel .park-wheel>span:before,.kr-wheel .park-wheel:after{display:none}
+ /* Friso dourado do buraco do meio, parado por cima do disco. */
+ .kr-wheel .kr-lip{position:absolute;z-index:2;inset:calc(8.6px + var(--kr-disc) - var(--kr-in) - 4px);border-radius:50%;background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008);box-shadow:0 0 0 1.5px #792e10;
+ -webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px),#000 200%);mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px),#000 200%)}
+ .kr-wheel .park-wheel>span>b{z-index:2;left:-42px;top:calc((var(--kr-disc) + var(--kr-in))/-2 - .52em);width:84px;text-align:center;font-size:44px;-webkit-text-stroke:5px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
  /* Ponteiro pequeno, preso na borda dourada: base na borda, ponta no vão escolhido. */
  .kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-5px;width:26px;height:24px;background:url('/ui/park/wheel-tip.svg') center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #2a083f99)}
- .kr-wheel .park-wheel:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#24034955,transparent 72%,#fff2 94%,transparent)}
  /* Número sorteado: salta, vira ouro, ganha raios atrás e um brilho que passa de tempos em tempos. */
  .kr-wheel .is-drawn{z-index:3}
  .kr-wheel .is-drawn>b{-webkit-text-stroke-color:#7a1500;text-shadow:0 0 9px #ffe14a,0 0 18px #ffb400,0 3px #6b1402;scale:1.22;transform-origin:50% 60%;animation:krDrawn .55s cubic-bezier(.2,.9,.3,1.3)}

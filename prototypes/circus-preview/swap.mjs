@@ -1,35 +1,40 @@
 // Troca de peças: a trinca de esmeraldas guarda uma joia (até 5). Quando o giro para sem prêmio, uma joia faz
-// o King trocar duas peças de lugar e completar uma trinca. Uma troca por giro (regra do dono).
+// o King trocar duas peças vizinhas e completar uma trinca. Uma troca por giro (regra do dono).
 import engine from '../../cloud/engine.cjs';
 import {blastOf,cascade} from './cascade.mjs';
 
 export const STOCK=5;
+// Regra de swipe (dono, 23/12): só com a peça ao lado, na horizontal ou na vertical. Nunca na diagonal nem pulando casa.
+export const PAIRS=[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[0,3],[3,6],[1,4],[4,7],[2,5],[5,8]];
+// Quanto vale um escudo na hora de escolher, em apostas: entre a trinca comum e a boa.
+export const SHIELD_WORTH=2;
 // A cascata depois da troca pode crescer, mas a joia não vale prêmio de festa.
 const HIGH=20,TRIES=60;
 const swapped=(grid,a,b)=>{const next=grid.slice();[next[a],next[b]]=[next[b],next[a]];return next;};
+export const shieldLines=grid=>engine.ALL_LINES.flatMap((line,i)=>line.every(c=>grid[c]===engine.SHIELD)?[i]:[]);
 function worth(grid,bet){
  const lines=engine.evaluate(grid,bet).lines;
  const tenths=lines.reduce((sum,i)=>sum+Math.round(engine.SYMBOLS[grid[engine.ALL_LINES[i][0]]].pay*10)*engine.lineMultiplier(i),0);
  return Math.round(engine.units(bet)*tenths*(blastOf(grid,lines)?.times||1)/10);
 }
-// Três escudos, joias ou vilões alinhados pela troca não fariam nada, então esse par não serve.
-const idle=grid=>engine.ALL_LINES.some(([a,b,c])=>grid[a]===grid[b]&&grid[b]===grid[c]&&!engine.CASH.includes(grid[a]));
-// A troca que paga mais. No empate, as duas peças mais próximas, que é a mais fácil de ver.
-export function bestSwap(grid,bet){
- let best=null;
- for(let a=0;a<9;a++)for(let b=a+1;b<9;b++){
+// Joia, vilão ou escudo sem lugar no contador alinhados pela troca não fariam nada: esse par não serve.
+const idle=(grid,room)=>engine.ALL_LINES.some(([a,b,c])=>grid[a]===grid[b]&&grid[b]===grid[c]&&!engine.CASH.includes(grid[a])&&!(grid[a]===engine.SHIELD&&room));
+// A troca que vale mais entre as que devolvem pelo menos a aposta ou rendem um escudo.
+export function bestSwap(grid,bet,{spinX=1,room=0}={}){
+ const stake=engine.units(bet);let best=null;
+ for(const [a,b] of PAIRS){
   if(grid[a]===grid[b])continue;
-  const next=swapped(grid,a,b);if(idle(next))continue;
-  const units=worth(next,bet),far=Math.hypot(a%3-b%3,Math.floor(a/3)-Math.floor(b/3));
-  if(!best||units>best.units||units===best.units&&far<best.far)best={a,b,units,far};
+  const next=swapped(grid,a,b);if(idle(next,room))continue;
+  const units=worth(next,bet)*spinX,shield=shieldLines(next).length>0,score=units+(shield?SHIELD_WORTH*stake:0);
+  if((units>=stake||shield&&!units)&&score>(best?.score||0))best={a,b,units,shield,score};
  }
  return best;
 }
-// Só oferece em giro comum sem prêmio, com joia guardada e quando a troca devolve pelo menos a aposta.
-export function offerFor(x,bet,id){
+// Só oferece em giro comum sem prêmio e com joia guardada. `shields` são os escudos que o jogador já tem.
+export function offerFor(x,bet,id,shields=5){
  if(!x.peaches||x.winUnits||x.cascade?.steps.length||x.feature||x.tony||x.tucker||x.ray||x.cedarLines?.length||x.res.peach.length)return null;
- const best=bestSwap(x.grid,bet);
- return best?.units>=engine.units(bet)?{id,bet,a:best.a,b:best.b,grid:x.grid.slice(),spinX:x.cascade?.spinX||1}:null;
+ const spinX=x.cascade?.spinX||1,best=bestSwap(x.grid,bet,{spinX,room:5-shields});
+ return best&&{id,bet,a:best.a,b:best.b,grid:x.grid.slice(),spinX};
 }
 export function playSwap({grid,a,b,bet,spinX,refill=[]},rng){
  const start=swapped(grid,a,b),queue=refill.map(s=>(engine.CASH.indexOf(s)+.5)/engine.CASH.length),next=()=>queue.shift()??rng();
@@ -39,5 +44,5 @@ export function playSwap({grid,a,b,bet,spinX,refill=[]},rng){
   if(!round||one.units<round.units)round=one;
   if(round.units<=engine.units(bet)*spinX*HIGH)break;
  }
- return {grid:start,round};
+ return {grid:start,round,cedarLines:shieldLines(start)};
 }
