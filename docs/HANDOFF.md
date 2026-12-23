@@ -1,3 +1,11 @@
+## Web preview · joia redonda esmeralda de troca para a slot (checkpoint [skip ci]) · Antigravity/Gemini · 23/12/2026
+
+- **ATENÇÃO Claude / GPT — asset definitivo para os ROLOS / CONTADOR da slot (somente o círculo da joia, sem o cabo do cetro; o cetro completo `scepter-swap-emerald-v1.webp` fica na mão do King Rico):**
+  - **Mestre PNG (`2048×2048` RGBA, 3,4 MB):** `assets/symbols/gem-swap-emerald-v1.png` · SHA-256: `f0835d7a3f6fd92996755b6edcc2fbb40d207ecbf991a9adf9e416428a3193ad`
+  - **Runtime WebP (`512×512` RGBA, 67 KB):** `assets/symbols/gem-swap-emerald-v1.webp` · SHA-256: `622fea3d03c7cfef8f98fc0371ac0792614add89dd7b7e21d6836e7de17ade94`
+- **Características congeladas:** círculo 100% redondo (desvio médio 0,48 px = 0,10%), aro dourado 100% liso (sem bolinhas/relevos entre as pedras, idêntico ao cetro), círculo cromático fechado em 360° com o **vermelho no topo (12h)**, mesma esmeralda HD e setas brancas horizontais (`⇄`) do cetro.
+- **Próximo passo (Claude):** dar `git pull origin preview`, conferir os SHA-256 acima e aplicar `assets/symbols/gem-swap-emerald-v1.webp` nos rolos/slot (no lugar da bola). Checkpoint `[skip ci]`, sem alterar código nem disparar deploy ainda.
+
 ## Web preview · cetro na mão do King e encaixe 2D · Codex
 
 Base a3fee09, SHA dos dois assets conferido. O King violet-v3 do Circus equipa o WebP aprovado. Bola, swipe, piloto, outras posturas, regras e Unity seguem intactos. Ver [guia de rigging](KING-RIG.md) para o Claude trocar arte e controlar corpo, braço, punho e cetro. O adaptador usa desenhos planos e recompõe as superfícies antes ocultas. Ainda faltam camadas desenhadas separadamente para movimentos amplos. Testes em tests/king_rig_browser.py, tests/king_reactions_browser.py e tests/king-reactions.test.cjs. Checkpoint de fontes, sem deploy.

@@ -638,4 +638,16 @@ médio 0,17%). Arquivos definitivos na `preview`:
 - `assets/symbols/scepter-swap-emerald-v1.webp` (`512×512` RGBA, 46 KB, SHA-256 `39d2fa6d2be971c53e55ea5a3aca5790459b59659ce71388f4e435ec17486e57`)
 Sem Meshy; custo não informado. Checkpoint `[skip ci]` na `preview`.
 
+23/12/2026 — Joia redonda esmeralda de troca para a slot (sem cabo, aprovada
+pelo dono): derivação via `generate_image` (Gemini) a partir de
+`scepter-swap-emerald-v1.png` em fundo magenta `#FF00FF`, recorte RGBA por
+flood-fill de borda, correção polar para círculo 100% redondo (desvio médio
+0,48 px = 0,10%), aro dourado 100% liso (sem bolinhas entre as gemas) e círculo
+cromático fechado em 360° com vermelho no topo (12h), mantendo as setas brancas
+horizontais (`⇄`). Arquivos definitivos na `preview`:
+- `assets/symbols/gem-swap-emerald-v1.png` (`2048×2048` RGBA, 3,4 MB, SHA-256 `f0835d7a3f6fd92996755b6edcc2fbb40d207ecbf991a9adf9e416428a3193ad`)
+- `assets/symbols/gem-swap-emerald-v1.webp` (`512×512` RGBA, 67 KB, SHA-256 `622fea3d03c7cfef8f98fc0371ac0792614add89dd7b7e21d6836e7de17ade94`)
+Sem Meshy; custo não informado. Checkpoint `[skip ci]` na `preview`.
+
+
 
