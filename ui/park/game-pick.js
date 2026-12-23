@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 // Trinca de Controle: 2 cartas abertas (Royal Rico e Bubble Rico). A pessoa vê os dois e toca no que quer jogar.
 // Os dois pagam igual (10× a aposta, decidido pela rodada do servidor), então a escolha é só diversão.
 // Teste/prévia: localStorage 'kingRico.preview.forceGame' = 'royal' | 'bubble' pula a escolha.

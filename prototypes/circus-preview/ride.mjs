@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 import {IRON_PRICE} from './forge.mjs';
 // Trial values in wallet units. One coin per minute, capped at two hours.
 export const RIDE={price:100000,period:60000,capacity:12000};

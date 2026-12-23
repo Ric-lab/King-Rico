@@ -23,7 +23,8 @@
     "file": "Fortune Penalty.dc.html",
     "path": "/penalty",
     "game": "penalty",
-    "title": "Fortune Penalty"
+    "title": "Fortune Penalty",
+    "archived": true
   },
   {
     "file": "Fortune Flying Clown.dc.html",

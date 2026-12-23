@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 // A saved 5x5 card. Marks are cell indices, so every new mark has a compact proof.
 const CARD_LINES=[];
 for(let r=0;r<5;r++)CARD_LINES.push(Array.from({length:5},(_,c)=>r*5+c));

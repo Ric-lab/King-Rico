@@ -1,15 +1,17 @@
 # Sempre
 
+- **O jogo de hoje está em [`docs/JOGO-ATUAL.md`](../JOGO-ATUAL.md).** Ler antes de tudo.
+- **`HISTORICO-NAO-USAR/` é só histórico.** Nenhuma IA se baseia em nada de lá, nem para arte, regra, número, código ou "como era". Se a busca trouxer algo da pasta, ignorar. Só o dono manda algo voltar. O que for aposentado entra lá no mesmo commit.
 - Trabalho em equipe obrigatório: Claude, Gemini/Antigravity e Codex são colegas de mesma hierarquia. Ler e compartilhar o trabalho pelo GitHub, guias e HANDOFF; nada essencial só na própria sessão/VM. Seguir `docs/FLUXO-CLAUDE-CODEX.md`, coordenar sobreposições e preservar mudanças dos colegas.
 - Público: terceira idade, como criança. Arrastar e ver o que acontece. Quase sem texto. Alvos grandes.
-- Tudo ancorado no circo: King Rico, Happeach, Nick Neck, Crazy Clown. Colorido e alegre. Nada que destoe (ex.: lava do Bounce destoou).
+- Tudo ancorado no circo: King Rico, Tony, Tucker e Ray. Colorido e alegre. Nada que destoe.
 - O dono é o revisor humano. O modelo é o game designer: decide e executa; não devolve perguntas óbvias.
 - Respostas curtas. Não falar de tokens/limites.
 - Commit só quando o dono pedir, e confirmar com o hash.
 - Fonte oficial = GitHub `main`. Cópias de trabalho (projeto do Claude, VM do Codex) não valem até o commit.
 - Nunca mexer no que não foi pedido. Mudança pequena = só aquilo.
 - Antes de dizer "pronto": ver o resultado (print/teste). Sem ver, dizer "não conferi".
-- Catálogo em `site/routes.json`. Circus abre o jogo, Penalty tem acesso direto. Park, Flying Clown, Bounce e Fingo redirecionam para Circus. O experimento da roda-gigante fica no seletor da prévia.
+- O jogo é só a slot (`/circus`). Os endereços antigos redirecionam para ela.
 
 ## Lista de tarefas (Painel Web + JSON/MD)
 - Site compartilhado: **https://ric-lab.github.io/King-Rico/todo/** (3 colunas: **A Fazer**, **Na Prévia (Testar)**, **Feito**).

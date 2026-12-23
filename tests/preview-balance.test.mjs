@@ -6,7 +6,10 @@ test('preview balance is exact, persists and replays without resetting other gam
  let model=createPreview();await model.run({action:'state'});
  for(const coins of [1000,100000,0]){
   const req={action:'previewBalance',balanceUnits:coins*100,requestId:randomUUID()};
-  const before=model.state(),reply=await model.run(req);assert.equal(reply.player.balance,coins);assert.deepEqual(reply.park,before);
+  const before=model.state(),reply=await model.run(req);assert.equal(reply.player.balance,coins);
+  // A fase só sobe com o saldo; todo o resto fica igual.
+  assert.ok(reply.park.coinLevel>=before.coinLevel);
+  assert.deepEqual({...reply.park,coinLevel:before.coinLevel,nextLevelCoins:before.nextLevelCoins},before);
   assert.equal((await model.run(req)).player.balance,coins);
   model=createPreview(JSON.parse(JSON.stringify(model.exportState())));assert.equal((await model.run({action:'state'})).player.balance,coins);
  }

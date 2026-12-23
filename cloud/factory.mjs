@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 import {doc,getDoc,runTransaction,serverTimestamp} from 'firebase/firestore';
 import {freshForge,runForge} from '../prototypes/circus-preview/forge.mjs';
 

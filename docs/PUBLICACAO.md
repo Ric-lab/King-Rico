@@ -47,8 +47,7 @@ Nunca enviar chaves administrativas ou tokens ao repositório.
 
 As páginas publicadas estão em `site/routes.json`. Preservar os caminhos antigos,
 o menu compartilhado, a sessão Google e o saldo ao incorporar exports de design.
-Os protótipos guardados seguem no build por compatibilidade, fora da Home.
-Confira versões de matemática em [Economia](ECONOMIA.md), não em instruções de deploy.
+Só o Circus é jogo; os endereços antigos redirecionam para ele.
 
 `npm run deploy:hosting` é um atalho **somente de Hosting**, para um terminal já
 autenticado. Ele não publica regras; o caminho normal completo é o workflow.

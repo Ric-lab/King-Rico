@@ -11,11 +11,11 @@ falhar, corrigir a falha sem retirar teste; não avançar o oficial deixando a
 prévia antiga. Mudanças em avaliação podem adiantar a prévia, nunca o contrário.
 
 - `main` publica sozinha no site oficial depois de passar nos testes (workflow "Publicar King Rico no Firebase"). Teste falhou = nada vai ao ar.
-- Prévia compartilhada: branch `preview` → GitHub Pages: https://ric-lab.github.io/King-Rico/circus/ (workflow `preview-pages.yml`). Link único do dono: https://ric-lab.github.io/King-Rico/Preview. Não usar o canal Firebase como alternativa automática; ele é apenas legado/manual. Nunca usar a carteira de produção para a prévia.
+- Prévia compartilhada: branch `preview` → GitHub Pages: https://ric-lab.github.io/King-Rico/Preview (workflow `preview-pages.yml`), o link único do dono. Não usar o canal Firebase como alternativa automática; ele é apenas legado/manual. Nunca usar a carteira de produção para a prévia.
 - Commit: mensagem em português dizendo o que mudou. Confirmar ao dono com o hash curto.
 - Quando o push dispara uma publicação: conferir o resultado no Actions; se falhar, ler o log e corrigir antes de declarar a publicação concluída. Checkpoints `[skip ci]` não exigem aguardar workflow.
 - Ao parar: atualizar docs/HANDOFF.md com "feito" e "próximo passo".
-- Nada é apagado: arquivo velho vai para `archive/`; branch velha vira tag `archive/<nome>`.
+- Nada é apagado: arquivo velho vai para `HISTORICO-NAO-USAR/`, com o mesmo caminho e no mesmo commit que o tirou do jogo; branch velha vira tag `archive/<nome>`.
 - Segredos (tokens, contas de serviço) nunca entram no Git.
 
 - Prévias: testes locais focados na mudança, um build de prévia e um de produção após integração quando exigido; um commit com HANDOFF, sem segundo commit só para copiar status do Actions. Conferir Actions com resumo curto, sem despejar payloads nem repetir diagnóstico.
@@ -73,10 +73,3 @@ vai nele, em commit sem `.mjs` nem teste junto. A montagem falha se o CSS tiver 
 sintaxe, mas nada confere a aparência: ver um print antes de enviar. Atributos/estilos alterados dentro de JS continuam no
 completo: não tentar adivinhar se código é “só visual”. Meta de duração do rápido:
 menos de3 minutos; filas e indisponibilidade do GitHub podem excedê-la.
-
-## Editor de autoria 2D — rota separada (28/11/2026)
-O editor técnico de poses publica em `/King-Rico/king-rico-2d/` pelo MESMO workflow
-Pages, com HTML autossuficiente gerado só em build:preview. Esse link não substitui
-`/Preview` dos jogos. Não encaminhar o editor para Circus. Deploy confere revisão
-GITHUB_SHA do HTML servido antes de anunciar disponibilidade; produção não inclui
-esta ferramenta. Teste focado verify-king-rico-2d.py --built cobre rota e interação.

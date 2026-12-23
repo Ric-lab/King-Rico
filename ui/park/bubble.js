@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 // Bubble Rico (minijogo do Controle, irmão do Royal Rico). Arrastar mira, soltar atira; 3+ iguais estouram, soltas caem.
 // Mesmo contrato do Royal Rico: a rodada (round) vem do servidor com ganhar/perder decidido; a barra é conduzida
 // para terminar no limite (suspense). Vitória = 10× a aposta, creditada uma vez por KingRicoCloud.royalComplete.

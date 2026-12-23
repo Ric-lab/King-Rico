@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 'use strict';
 // Both climb games share the same checkpoint, risk and settlement mechanics.
 const GUARANTEED_FACTOR=.85, PEACH_PROBABILITY=1/8;

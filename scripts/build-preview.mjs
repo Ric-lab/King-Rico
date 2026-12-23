@@ -19,7 +19,7 @@ if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMA
 const prefix='window.KingRicoPreviewVersion='+JSON.stringify(version)+';\n'+await readFile('prototypes/circus-preview/wallet-client.js','utf8');
 let body=native.slice(native.indexOf('function toast('));
 body=body.replace('function boot(){',`call({action:'state'}).then(r=>readyResolve(r.player)).catch(e=>{Cloud.error(e);readyResolve(null);});\nfunction boot(){const badge=document.createElement('span');badge.textContent='PRÉVIA · MOEDAS DE TESTE';badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999;pointer-events:none';document.body.append(badge);`);
-await writeFile('work/preview-entry.mjs',`import '../prototypes/circus-preview/browser-wallet.mjs';\n${imports.join('\n')}\n${prefix}\nObject.defineProperty(Cloud,'park',{get:()=>state});\nconst game=document.querySelector('meta[name="king-rico-game"]')?.content;Cloud.parkMode=['clown','penalty','flying','fingo','bounce'].includes(game);\n${body}`);
+await writeFile('work/preview-entry.mjs',`import '../prototypes/circus-preview/browser-wallet.mjs';\n${imports.join('\n')}\n${prefix}\nObject.defineProperty(Cloud,'park',{get:()=>state});\n${body}`);
 // CSS-only pushes skip the browser suite, so a syntax slip must stop the build here.
 const royalCss=await transform(await readFile('prototypes/circus-preview/royal.css','utf8'),{loader:'css',sourcefile:'royal.css'});
 if(royalCss.warnings.length)throw Error('royal.css: '+royalCss.warnings.map(w=>`linha ${w.location?.line}: ${w.text}`).join(' · '));
@@ -58,9 +58,6 @@ await mkdir('dist/todo',{recursive:true});
 await writeFile('dist/todo/index.html',await readFile('site/todo/index.html','utf8'));
 await writeFile('dist/todo/todo.json',await readFile('docs/todo.json','utf8'));
 await cp('site/chat','dist/chat',{recursive:true});
-// Standalone source-preserving pose editor; preview only, no game code or production build change.
-execFileSync('python3',['scripts/characters/package-king-rico-2d.py','--output','dist/king-rico-2d/index.html'],{stdio:'inherit'});
-execFileSync('python3',['scripts/characters/package-king-rico-face.py','--output','dist/king-rico-2d/rosto/index.html'],{stdio:'inherit'});
 await cp('antigravity-edition','dist/Axo-Treasure',{recursive:true});
 const previewBase=process.argv.find(a=>a.startsWith('--base='))?.slice(7)||'';
 await relocatePreview('dist',previewBase);

@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 'use strict';
 const engine=require('./engine.cjs');
 const {boundedNormalInt}=require('./truncated-normal.cjs');

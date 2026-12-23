@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 'use strict';
 // Finite rejection sampler for inclusive integer bounds. Four standard deviations
 // fit between the midpoint and either edge; rounding keeps discrete tails rare.

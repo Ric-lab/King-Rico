@@ -1,49 +1,15 @@
-# Mapa do projeto
+# Como o projeto é organizado
 
-Organização revisada em **29/10/2026**. A estrutura de execução foi preservada
-para manter imports do editor, URLs e jogos compatíveis.
+Três regras, desde a limpeza de 23/12/2026:
 
-| Local | Responsabilidade |
-|---|---|
-| `Home.dc.html`, `Fortune *.dc.html` | Fontes das telas; catálogo completo em `site/routes.json` |
-| `King Rico.dc.html`, `KingRico.dc.html`, `support.js` | Componentes/loader DC com consumidores existentes |
-| `ui/` | Cabeçalho, carteira visual, menu, controles, Home, abertura e PWA |
-| `cloud/` | Login, transações, matemática e configuração pública Firebase |
-| `games/` e renderizadores JS da raiz | Implementações específicas dos jogos |
-| `assets/` | Artes, sprites, modelos e fontes visuais preservados |
-| `components/`, `tokens/`, `ui_kits/`, `guidelines/*.card.html`, `styles.css` | Referências de design; não são a interface compartilhada de execução |
-| `guidelines/asset-pipeline.md` | Processo e registro de produção de arte |
-| `scripts/`, `.github/workflows/` | Build, auditorias, emulação e publicação |
-| `tests/` | Lógica, regras, transações e navegador |
-| `docs/` | Guias por assunto e relatórios identificados |
-| `docs/historico/` | Planos, sincronizações e roteiros superados |
-| `app/scripts/bulbs.json` | Dados auxiliares; não é um aplicativo Android completo |
+1. **O que o jogo usa fica no lugar dele.** O mapa das pastas está no [README](../README.md) e o dos arquivos da slot em [JOGO-ATUAL.md](JOGO-ATUAL.md).
+2. **O que foi aposentado vai para `HISTORICO-NAO-USAR/`, com o mesmo caminho**, no mesmo commit que o tirou do jogo. Nada é apagado e nada de lá é referência.
+3. **O jogo tem um único texto que o descreve**, `docs/JOGO-ATUAL.md`. Guia antigo não fica ao lado do novo com a palavra "histórico": sai.
 
-Estudos de arte (`3D Library.html`, `Crown 3D Pilot.html`, `King Rico Animado.html`) estão em `archive/estudos/`.
-Jogos fora do ar: `docs/ARQUIVADOS.md` (fontes ficam no repositório). Arquivo parecido ou fora da Home não é,
-por si só, lixo.
+`tests/historico.test.mjs` reprova se o jogo, a montagem ou os testes lerem algo do histórico, ou se o aviso da pasta sumir.
 
-## Limpeza realizada
+## Antes de aposentar uma arte
 
-- Removido `game.html` da raiz: export empacotado de cerca de **11 MB** que não
-  servia de fonte ao build. A URL pública continua sendo gerada como redirect.
-- Removido `Canvas.dc.html`: template vazio, sem rota ou referência.
-- `work/` e o export `/game.html` passaram a ser ignorados pelo Git.
-- Planos antigos, manual original, QA antigo e notas de sincronização foram
-  preservados no histórico. O manual da raiz agora direciona aos guias atuais.
-- README, instruções de manutenção, desenvolvimento e publicação passam a
-  descrever os oito jogos, a main e o workflow reais. Android nativo não é
-  apresentado como implementação disponível. Documentação antiga de Fingo foi corrigida.
+Há nomes montados em código: `assets/king-rico/violet-v3/<pose>.webp` e `assets/sfx/wheel-tick-N.wav`. Fora isso, a busca pelo nome do arquivo é confiável. Conferir também o que o navegador pede de verdade nos testes. Os dois arquivos do King são iguais e os dois são usados.
 
-Não se reescreveu o histórico Git: os arquivos removidos continuam recuperáveis
-nos commits antigos. Por isso a limpeza reduz a árvore atual, não elimina o
-peso de blobs antigos de todos os clones.
-
-## Evitar nova confusão
-
-Guarde evidências de navegador e experimentos locais em `work/`. Documente o
-comportamento atual no guia do assunto; registre propostas e auditorias com data
-e versão. Consulte `git log origin/main` para commits, sem manter uma segunda
-lista manual. Antes de apagar assets, confira imports dinâmicos, sprites, builds
-e clientes antigos; uma busca textual não identifica todos os consumidores.
-Não apagar dados de jogadores nem operações financeiras como limpeza de código.
+Não apagar dados de jogadores, regras do Firestore nem operações financeiras como limpeza de código.

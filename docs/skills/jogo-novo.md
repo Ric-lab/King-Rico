@@ -1,28 +1,20 @@
-# Jogo novo / regras
+# Regras do jogo e ideias novas
 
-1. Pesquisar referências na internet (o que funciona e o que não funciona nos melhores do gênero).
-2. Ancorar no circo e num personagem; respeitar os pares de jogos do parque.
-3. RTP alvo 95%. Simular (DP ou Monte Carlo) antes de publicar; registrar a conta no topo do código.
-4. Sorte às claras. Habilidade nunca é desmentida: se o jogador errou, errou; se acertou, o "roubo" só pode ser sutil e visível como parte da regra (ex.: aro, trave, alvo que se move após o 1º acerto). Nunca levar a bola para onde ele não mirou.
-5. Primeiro acerto sem roubo.
-6. Anti-abuso quando houver alvo fácil (ex.: Clown: jogar tudo na boca não pode render >95%).
-7. Mínimo de texto; tutorial = mão animada.
+O jogo hoje é só a slot. Não criar outro jogo, tela, atração ou meta de moedas sem pedido do dono: o que foi antecipado antes virou histórico.
+
+1. **Não há meta de RTP.** O diretor escolhe a cena e procura uma rodada verdadeira que a cumpra ([rolos-slot](rolos-slot.md)). Não propor RTP, auditoria de retorno nem simulação de milhões de giros. Ao mexer nos números, simular jogadores separados: saldo final, maior seca, quantos vilões, quem zera.
+2. O número da tela é sempre o creditado. Nunca trocar grade, prêmio ou saldo por fora das regras.
+3. Só moedas de teste. A chance depende do saldo do jogador: nunca ligar a dinheiro real.
+4. Todo prêmio devolve pelo menos a aposta.
+5. Sorte às claras. O que parece roubo tem de aparecer como parte da regra (vilão, dado).
+6. Mínimo de texto. Tutorial é mão animada.
+7. Recibo é único: repetir o pedido ou recarregar não cobra nem paga de novo. O salvamento local guarda só os 40 recibos mais recentes; lista nova precisa de limite.
+8. O dado dos vilões vai de zero ao estoque; estoque zero não lança dado. Ver `docs/VILOES-DADO.md`.
+9. Ideia nova: olhar o que funciona nos melhores do gênero, ancorar no circo, combinar a regra com o dono antes de programar.
 
 Rejeitado:
-- Classificar Big Win por valor absoluto ou por apenas 5×: usar prêmio/aposta confirmada (20/35/50×); bônus de aposta média usam essa referência. Auditar roleta e especiais junto das linhas, separando ingressos e políticas de mudar aposta.
-- Chão que quebra / placa que foge depois de um bom pulo (parece roubo).
 - Zero no prêmio diário.
-- Trinca de ingressos fixada sempre na primeira linha.
-- Ingressos aparecendo apenas em trincas premiadas: a prévia inclui um ou dois avulsos sem crédito.
-- Ignorar trincas verticais: o dono pediu pagamento nas três colunas, além das horizontais e diagonais; perfil v3 publicado com oito combinações; preservar v1/v2 nos recibos antigos.
-
-## Circus/Royal Rico — decisão24/11/2026
-
-Circus v6 tem alvo de retorno TOTAL~90%, por pedido explícito do dono; esse alvo
-prevalece sobre o padrão95% acima. Royal Rico ganha10× em moedas da aposta de
-abertura, com rodada persistida, conclusão única e nada de cetro/feitiço local.
-Incluir seu prêmio na auditoria. Dados dos recursos usam0…estoque em seis faces,
-zero estoque não lança; para3/4 itens distribuir extras entre rodadas para não
-favorecer um valor. Não confundir o campo legado cedros (escudos) com o cetro
-arquivado. Preservar as verificações de identidade/aposta/estoque/prêmio ao
-reduzir custo das regras; provar equivalência e testar fraudes no emulador.
+- Ignorar trincas verticais: valem as oito linhas.
+- Prêmio menor que a aposta apresentado como vitória.
+- Classificar o grande prêmio por valor absoluto: usar prêmio dividido pela aposta.
+- Algo que o jogador acertou e o jogo desmente depois.

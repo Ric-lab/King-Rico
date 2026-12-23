@@ -30,9 +30,8 @@ Se a API for recusada, o jogo continua funcionando e a opção manual permite te
 novamente. A API pode terminar ao mudar de página. Em iPhones sem essa API, o menu
 mantém as instruções de instalação; não prometer esconder a barra do iOS por CSS.
 
-A **prévia Pages** usa o mesmo controle de tela cheia, sem oferecer instalação pelo menu nem
-registrar service worker. Isso não altera a carteira fictícia. O script recebe
-revisão no URL para não reutilizar o antigo arquivo vazio em cache.
+A **prévia** também oferece instalar. O atalho dela abre sempre a versão mais nova, com
+carteira fictícia separada da oficial.
 
 ## Conta e moedas
 
@@ -45,10 +44,9 @@ service worker; ele só apresenta uma mensagem de conexão em navegações sem r
 
 ## Endereços
 
-Os links publicados usam `/home`, `/circus`, `/wheel`, `/neck`, `/fingo`, `/penalty`,
-`/clown`, `/flying-clown` e `/33`. Os arquivos antigos continuam acessíveis e os
-imports internos conservam seus nomes. As rotas estão em `site/routes.json` e os
-rewrites correspondentes em `firebase.json`.
+O jogo está em `/circus`. Os endereços antigos (`/home`, `/park`, `/fingo`, `/penalty`,
+`/flying-clown`, `/bounce`) redirecionam para ele. As rotas estão em `site/routes.json` e
+os rewrites em `firebase.json`.
 
 Um domínio próprio exige registro e acesso ao DNS. Depois pode ser conectado ao
 Firebase Hosting sem trocar de plano. `fortune.circus.com.br` é um subdomínio de

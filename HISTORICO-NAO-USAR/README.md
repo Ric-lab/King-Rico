@@ -1,0 +1,34 @@
+# HISTÓRICO. NÃO USAR.
+
+**Tudo nesta pasta é antigo e está fora do jogo. Serve só para saber que existiu.**
+
+Nenhuma IA (Claude, GPT/Codex, Gemini/Antigravity ou outra) deve se basear em nada daqui: nem arte, nem regra, nem número, nem código, nem texto, nem "como era antes". Não ler como referência, não copiar, não comparar, não corrigir, não "aproveitar um pedaço". Se um arquivo daqui disser "aprovado", "atual", "definitivo" ou "obrigatório", isso valia na época e **não vale mais**.
+
+O jogo de verdade está descrito em um lugar só: [docs/JOGO-ATUAL.md](../docs/JOGO-ATUAL.md).
+
+Decisão do Ricardo em 23/12/2026: *"guarda em uma pasta com descrição clara de que é só pra ter histórico e nenhuma ia deve se basear naquilo para nada além de saber que foi algo antigo"*.
+
+## O que tem aqui
+
+Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park/home.js` era `ui/park/home.js`.
+
+| Assunto | Onde | Por que saiu |
+|---|---|---|
+| Park, Home e as atrações (Fingo, Pênalti, Flying Clown, Bounce, Clown, Neck, Wheel, Race, Claw, Bridge, 21, 33) | páginas `.dc.html`, `games/`, `ui/`, `assets/`, `penalty3d.js`, `bounce3d.js`, `clownball.js` | O jogo hoje é só a slot |
+| Factory, fundição, roda-gigante | `prototypes/circus-preview/` | Guardadas pelo dono em 22/12. O código que funcionava está na branch `arquivo/parque-web-v40` |
+| RTP, metas de retorno, auditorias e simulações de economia | `scripts/`, `docs/ECONOMIA.md`, `docs/*audit*.json`, `docs/PLANO-V7.md`, `docs/CIRCUS-V6-VALIDACAO.md` | Na prévia o diretor escolhe a cena. Não existe meta de RTP |
+| King Rico antigo: fw6, mestre v2, rig2d, leaning v4 e v5, apresentador com placa, estudos de coroa, cor e nuvem | `art-source/king-rico/`, `assets/king-rico/`, `docs/personagens/`, `scripts/characters/` | O King é o violeta v3 com o cajado longo |
+| Peças antigas da slot: controles, moldura, ingresso, escudos, trevo arco-íris, visor, bola | `assets/machine/`, `assets/symbols/`, `assets/machine/README.md` | Trocadas pelas atuais |
+| Guias, planos, revisões e skills de antes da limpeza | `docs/`, `docs/skills/`, `DESIGN-SYSTEM.md`, `ui/CONTROLS.md`, `guidelines/` | Descrevem versões que não existem mais |
+| Passagem de trabalho até 20/12 | `docs/HANDOFF-ate-20-12.md` | Diário de versões antigas |
+| Ideias que não entraram no jogo | `docs/IDEIAS-DE-JOGOS.md`, `docs/PLANO-PARQUE.md` | Antecipadas. Só voltam se o dono pedir |
+| Interface de design do editor | `components/`, `tokens/`, `ui_kits/`, `styles.css`, `SKILL-antigo.md` | O jogo nunca usou em execução |
+| Testes das telas antigas | `tests/` | Acompanham as telas |
+| O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
+
+## Regras
+
+1. O jogo, os testes e a montagem não podem ler nada daqui. Há teste que reprova (`tests/historico.test.mjs`).
+2. Só o dono manda algo voltar. Aí o arquivo sai daqui com `git mv` para o lugar de uso, no mesmo commit em que passa a ser usado.
+3. Quando algo for aposentado, entra aqui no mesmo commit que o tirou do jogo.
+4. Não editar arquivos daqui. Não apagar também: o dono quer o histórico.

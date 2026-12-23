@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 // Trinca do Controle (minijogo). 8×8, arrastar troca vizinhas, sem power-ups.
 // O resultado (ganhar/perder) é decidido ANTES de jogar; a barra é conduzida para terminar no limite (suspense).
 // Vitória = 10× a aposta original, creditada uma vez pelo estado da rodada.

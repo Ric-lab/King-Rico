@@ -32,11 +32,8 @@ for (const [name,[key,relative]] of Object.entries(packages)) {
   tags.push(`<script defer src="./runtime/${name}" integrity="${expected}" crossorigin="anonymous"></script>`);
 }
 await build({entryPoints:['cloud/client-src.js'],outfile:'cloud/client.js',bundle:true,format:'iife',target:'es2022',minify:true});
-await build({entryPoints:['cloud/fingo-card.cjs'],outfile:'runtime/fingo-card.js',bundle:true,format:'iife',globalName:'KingRicoFingoCard',target:'es2022',minify:true});
-await build({entryPoints:['games/fingo/playback.cjs'],outfile:'runtime/fingo-physics.js',bundle:true,format:'iife',globalName:'KingRicoFingoPhysics',target:'es2022',minify:true});
-await build({entryPoints:['games/fingo/layout.cjs'],outfile:'runtime/fingo-layout.js',bundle:true,format:'iife',globalName:'KingRicoFingoLayout',target:'es2022',minify:true});
-// Pin the Fingo physics/renderer in the lockfile and serve them with the game.
-for(const [source,name] of [['matter-js/build/matter.min.js','matter.min.js'],['three/build/three.module.js','three.module.js'],['three/build/three.core.js','three.core.js'],['matter-js/LICENSE','matter.LICENSE'],['three/LICENSE','three.LICENSE']])
+// Pin the 3D renderer in the lockfile and serve it with the game.
+for(const [source,name] of [['three/build/three.module.js','three.module.js'],['three/build/three.core.js','three.core.js'],['three/LICENSE','three.LICENSE']])
   await copyFile('node_modules/'+source,'runtime/'+name);
 let config;
 if(emulator) config='window.KING_RICO_FIREBASE = '+JSON.stringify({enabled:true,
@@ -72,13 +69,6 @@ catch(error) {
 await copyFile('cloud/client.js',path.join(destination,'cloud/client.js'));
 await cp('runtime',path.join(destination,'runtime'),{recursive:true});
 await cp('ui',path.join(destination,'ui'),{recursive:true});
-// Park guardado fora da prévia. Restaurar: branch arquivo/parque-web-v40.
-if(!process.argv.includes('--preview')) {
-  await import('../prototypes/circus-preview/factory-assets.mjs');
-  await build({entryPoints:['prototypes/circus-preview/factory-three.mjs'],outfile:'dist/ui/park/factory-three.js',bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'factory-shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'../../runtime/three.module.js',external:true}));}}]});
-  const spinStyle='dist/ui/park/spin-v7.css';
-  await writeFile(spinStyle,await readFile(spinStyle,'utf8')+'\n'+await readFile('prototypes/circus-preview/destinations.css','utf8'));
-}
 if(!process.argv.includes('--preview')) {
   const portrait=(await readFile('prototypes/circus-preview/portrait.html','utf8'))
     .replace(' · Prévia','').replace(/^if.*Preview.*$/m,'');
@@ -92,26 +82,12 @@ if(production) {
 }
 await build({entryPoints:['games/villain-dice/scene.js'],outfile:path.join(destination,'ui/park/villain-dice-three.js'),bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'dice-shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'../../runtime/three.module.js',external:true}));}}]});
 await build({entryPoints:['ui/park/index.js'],outfile:path.join(destination,'ui/park/client.js'),bundle:true,format:'iife',target:'es2022',minify:true});
-await build({entryPoints:['ui/park/home.js'],outfile:path.join(destination,'ui/park/home.js'),bundle:true,format:'iife',target:'es2022',minify:true});
-// The DC loader has no CommonJS dependency resolver; bundle the preview's shared components.
-await build({entryPoints:['ui/bridge-game.js'],outfile:path.join(destination,'ui/bridge-game.js'),bundle:true,format:'cjs',target:'es2022',minify:true});
 const preview=process.argv.includes('--preview') && emulator;
 await cp('assets',path.join(destination,'assets'),{recursive:true,filter:src=>{
   const file=path.relative(root,src).split(path.sep).join('/');
-  if(['assets/king-rico/model-sheet','assets/symbols/drafts'].includes(file))return false;
   return !preview || previewAsset(file);
 }});
-await mkdir(path.join(destination,'games/race'),{recursive:true});
-await copyFile('games/race/style.css',path.join(destination,'games/race/style.css'));
-await build({entryPoints:['games/race/game.js'],outfile:path.join(destination,'games/race/game.js'),bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'three',external:true}));}}]});
-await build({entryPoints:['games/race/physics-worker.js'],outfile:path.join(destination,'games/race/physics-worker.js'),bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'cannon-browser',setup(b){b.onResolve({filter:/^cannon-es$/},()=>({path:path.join(root,'node_modules/cannon-es/dist/cannon-es.js')}));}}]});
-await mkdir(path.join(destination,'games/claw'),{recursive:true});
-await copyFile('games/claw/style.css',path.join(destination,'games/claw/style.css'));
-await build({entryPoints:['games/claw/game.js'],outfile:path.join(destination,'games/claw/game.js'),bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'three',external:true}));}}]});
-await mkdir(path.join(destination,'games/fortune21'),{recursive:true});
-await copyFile('games/fortune21/style.css',path.join(destination,'games/fortune21/style.css'));
-await build({entryPoints:['games/fortune21/game.js'],outfile:path.join(destination,'games/fortune21/game.js'),bundle:true,format:'esm',target:'es2022',minify:true});
-for(const file of ['support.js','penalty3d.js','clownball.js','bounce3d.js','KingRico.dc.html','King Rico.dc.html','index.html','version.json','manifest.webmanifest','sw.js'])
+for(const file of ['support.js','KingRico.dc.html','King Rico.dc.html','index.html','version.json','manifest.webmanifest','sw.js'])
   await copyFile(file,path.join(destination,file));
 // The authoring tool can regenerate a packed game.html. Hosting always loads the
 // current source game so that Firebase login and wallet adapters remain active.
@@ -123,6 +99,7 @@ const loadingMarkup=await readFile('ui/loading.html','utf8');
 const loadingStyles=await readFile('ui/loading.css','utf8');
 const loadingPreview=(await readFile('assets/brand/loading-king-rico-preview.webp')).toString('base64');
 for(const {file,game,title,archived} of routes) {
+  // Endereços antigos continuam abrindo o jogo atual.
   if(archived){await writeFile(path.join(destination,file),'<!doctype html><meta charset="utf-8"><script>location.replace("/circus"+location.search+location.hash)</script><a href="/circus">Fortune Circus</a>');continue;}
 
   const source=(await readFile(file,'utf8')).replace(/<script\b[^>]*src=["']\.\/cloud\/(?:firebase-config|client)\.js["'][^>]*>\s*<\/script>\s*/g,'');
@@ -147,16 +124,14 @@ for(const {file,game,title,archived} of routes) {
 </style>
 <script defer src="./ui/loading.js"></script>
 <script defer src="/ui/app-shell.js"></script>`;
-  const parkTags=['home','circus','clown','penalty','flying','fingo','bounce'].includes(game)?'<link rel="stylesheet" href="./ui/park/park.css"><link rel="stylesheet" href="./ui/park/daily-reward.css"><link rel="stylesheet" href="./ui/park/bigwin-flight.css"><script defer src="./ui/park/client.js"></script>':'';
-  const cabinetTag=['home','circus'].includes(game)?'<link rel="stylesheet" href="./ui/park/cabinet.css">':'';
+  const parkTags=game==='circus'?'<link rel="stylesheet" href="./ui/park/park.css"><link rel="stylesheet" href="./ui/park/daily-reward.css"><link rel="stylesheet" href="./ui/park/bigwin-flight.css"><script defer src="./ui/park/client.js"></script>':'';
+  const cabinetTag=game==='circus'?'<link rel="stylesheet" href="./ui/park/cabinet.css">':'';
   // support.js only transforms JSX/TSX imports. Plain JS routes need no compiler.
   const routeTags=/\.[jt]sx\b/i.test(source)?tags:tags.filter(tag=>!tag.includes('/runtime/babel.js'));
   let html=source.replace(/<title>[^<]*<\/title>/g,'').replace('<head>','<head>\n'+appTags+'\n'+bannerTags+'\n'+routeTags.join('\n')+'\n'+cloudTags+'\n'+parkTags+'\n'+cabinetTag);
-  if(['home','circus'].includes(game))html=html.replace('<head>','<head>\n<script defer src="./runtime/fingo-layout.js"></script>');
   // The illustrated loading screen can paint while the large runtime downloads.
   // Deferred scripts retain their document order: React/Babel, cloud, then DC support.
   html=html.replace('<script src="./support.js">','<script defer src="./support.js">')
-    .replace('<script src="./runtime/matter.min.js">','<script defer src="./runtime/matter.min.js">')
     .replace(/<body\b[^>]*>/,match=>match+'\n'+loadingMarkup);
   // Only navigation links change; DC component imports retain their source filenames.
   html=html.replace(/href="([^"?#]+)([?#][^"]*)?"/g,(match,target,suffix='')=>{
@@ -169,20 +144,9 @@ for(const {file,game,title,archived} of routes) {
     const revision=createHash('sha256').update(bytes).digest('hex').slice(0,12);
     html=html.replaceAll(`href="${href}"`,`href="${href}?v=${revision}"`);
   }
-  // Existing installations may still have the old board art cached for an hour.
-  // Couple each Fingo image URL to its bytes so a new page cannot mix releases.
-  if(game==='fingo') {
-    const images=[...new Set([...html.matchAll(/assets\/fingo\/[\w.-]+\.(?:webp|png)/g)].map(m=>m[0]))];
-    for(const image of images) {
-      const revision=createHash('sha256').update(await readFile(path.join(destination,image))).digest('hex').slice(0,12);
-      html=html.replaceAll(image,`${image}?v=${revision}`);
-    }
-    const wild=(await readFile('assets/symbols/sym-wild-s.webp')).toString('base64');
-    html=html.replace('data-fingo-free-icon="" src="assets/symbols/sym-wild-s.webp"',`data-fingo-free-icon="" src="data:image/webp;base64,${wild}"`);
-  }
-  const art=[...new Set([...(artManifest.common||[]),...(artManifest[game]||[]),...(game==='circus'?artManifest.home:[])])];
+  const art=[...new Set([...(artManifest.common||[]),...(artManifest[game]||[])])];
   for(const asset of art)await accessAsset(asset);
-  const urls=await Promise.all(art.map(async asset=>game==='fingo'&&asset.startsWith('assets/fingo/')?asset+'?v='+createHash('sha256').update(await readFile(asset)).digest('hex').slice(0,12):asset));
+  const urls=art;
   html=html.replace('<head>','<head>\n<script id="kr-essential-art" type="application/json">'+JSON.stringify(urls)+'</script>');
   await writeFile(path.join(destination,file),html);
 }

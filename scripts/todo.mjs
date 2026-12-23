@@ -31,9 +31,6 @@ Este arquivo \`.md\` foi **aposentado e substituído** pelo painel web sincroniz
   - \`node scripts/todo.mjs watch --agent=Antigravity\` — escuta o GitHub em background e acorda o agente quando o dono atribuir uma tarefa no site
 
 > **Atenção agentes:** Nunca recrie listas de tarefas neste \`.md\`. Leia e grave sempre em \`docs/todo.json\` via \`node scripts/todo.mjs\`.
-
-## Escopo ativo reservado — Circus v6 (Codex)
-Escopo reservado: \`cloud/\` (perfil/motor v6/carteira), \`firestore.rules\`, \`ui/park/\` (símbolos, defesa e retirada do acesso às atrações), Circus, catálogo/build, testes e documentação da economia. Preservar sons, patadas e raspadinha aprovados.
 `;
 }
 

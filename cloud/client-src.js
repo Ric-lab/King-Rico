@@ -1,5 +1,3 @@
-import {installDestinations} from '../prototypes/circus-preview/destinations.mjs';
-import {loadForge,factorySession} from './factory.mjs';
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, getRedirectResult,
   onAuthStateChanged, signOut, connectAuthEmulator, setPersistence, browserLocalPersistence } from 'firebase/auth';
@@ -71,14 +69,6 @@ else {
     connectAuthEmulator(auth, `http://${config.emulators.host}:9099`, { disableWarnings: true });
     connectFirestoreEmulator(db, config.emulators.host, 8085);
   }
-  Cloud.installDestinations=installDestinations;
-  Cloud.startFactory=async()=>{
-    const uid=Cloud.uid;
-    const forge=await loadForge(db,uid);
-    if(!uid||uid!==Cloud.uid)throw Error('Conta desconectada.');
-    const session=factorySession(db,uid,forge,()=>notify('Não foi possível salvar a Factory.'));
-    return {get player(){return Cloud.player;},park:{forge},factory:session.submit,flush:session.flush};
-  };
   const telemetry = createTelemetry(app,config);
   Cloud.syncTelemetry = player => telemetry.sync(player,Cloud.uid);
   Cloud.clearTelemetry = () => telemetry.clear();

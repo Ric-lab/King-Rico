@@ -15,7 +15,7 @@ with sync_playwright() as p:
  page.locator('[data-cloud-test-account]').fill('villains-release-'+uuid.uuid4().hex[:18]);page.get_by_role('button',name='Entrar com conta de teste',exact=True).click()
  page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")&&KingRicoCloud.player');collect_daily(page)
  assert page.evaluate('KingRicoCloud.slotVersion')==5
- assert 'circus-garden-lawn-v1.webp' in page.locator('.park-circus-ambient').evaluate('e=>getComputedStyle(e).backgroundImage')
+ assert 'circus-garden-lawn-v2.webp' in page.locator('.park-circus-ambient').evaluate('e=>getComputedStyle(e).backgroundImage')
  assert 'spin-rim-gold-contour-v1.svg' in page.locator('.park-spin-rim>img').get_attribute('src')
  uid=page.evaluate('KingRicoCloud.uid')
  # Admin data only in the explicitly asserted local emulator; never a real account.

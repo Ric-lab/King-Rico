@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 export const IRON_PRICE=30;
 export const freshForge=()=>({iron:0,power:0,speed:0,auto:0,rows:[0,0,0],turn:0,total:0});
 export const cycleMs=f=>2400-100*f.speed;

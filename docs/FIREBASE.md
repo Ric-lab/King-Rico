@@ -1,9 +1,8 @@
 # Firebase gratuito: login Google, saldo e métricas
 
-Esta versão usa o plano **Spark**, sem vincular faturamento. Os oito jogos da Home e os protótipos preservados usam a mesma integração de conta Google e saldo no Firestore. Google Analytics (GA4) recebe os eventos consentidos. O deploy inclui somente regras do Firestore e Hosting; não há Cloud Functions, TTL ou exportação BigQuery.
+Esta versão usa o plano **Spark**, sem vincular faturamento. O jogo usa conta Google e saldo no Firestore. Google Analytics (GA4) recebe os eventos consentidos. O deploy inclui somente regras do Firestore e Hosting; não há Cloud Functions, TTL ou exportação BigQuery.
 
-A matemática do saque cedo, a garantia Happeach e os limites contra adulteração
-do sorteio estão em [FORTUNE-NECK-MATEMATICA.md](FORTUNE-NECK-MATEMATICA.md).
+> Isto é do site oficial. A prévia não usa Firebase: a carteira é local e fictícia.
 
 A tela inicial tem um único botão, **Jogar**. O primeiro acesso pode exigir escolher ou autorizar a conta no Google; o jogo não força a escolha da conta em cada entrada. O login é lembrado no mesmo navegador e o saldo continua no Firestore, inclusive após fechar e reabrir o navegador. Limpar os dados, usar uma janela privada ou sair da conta pode exigir novo login. A preferência de dados de uso é opcional e fica recolhida na tela de entrada; também pode ser alterada no menu dos jogos. Não há contas anônimas nem migração de saldos nesta mudança.
 
@@ -56,24 +55,11 @@ O primeiro uso baixa o JAR oficial do Firestore de `storage.googleapis.com`; ess
 ## Dados e recuperação
 
 - `players/{uid}`: saldo em centésimos inteiros de moeda, cesta Happeach, ajustes/apostas, bônus, consentimento, revisão e datas de servidor.
-- `players/{uid}.neckRound`: rodada ativa do Neck, com ID, aposta, andar, Happeach e prêmio garantido. Perfis antigos sem esse campo continuam válidos. Cada início, subida ou coleta confirma uma transação antes da animação; só o início debita a aposta. Recarregar ou abrir outro aparelho retoma a mesma rodada. Coleta, queda ou andar 33 encerram a rodada e creditam o prêmio uma única vez.
+- Rodadas de jogos aposentados (`neckRound`, `fingoRound` e outras): os jogos saíram do ar, mas os dados das contas reais e as regras que os protegem continuam. Não apagar.
 - `players/{uid}/operations/{requestId}`: parâmetros, versão das regras e resultado do pedido financeiro, incluindo a Rodada Especial inteira. Uma repetição retorna o mesmo registro; parâmetros diferentes com o mesmo ID são recusados. Alteração e exclusão pelo cliente são negadas.
 - GA4: eventos consentidos, sem documentos de eventos no Firestore. Ver [ANALYTICS.md](ANALYTICS.md).
 
 Conta nova recebe 1.000 moedas. O saldo antigo do aparelho fica em `kingRico.legacyBackup`, sem importação automática. O pedido é salvo localmente antes do envio; uma resposta perdida é recuperada com o mesmo ID no próximo acesso. Sem conexão, a versão de nuvem aguarda confirmação e não inicia a animação nem aplica um crédito local. Fechar uma Rodada Especial perde a animação; seu prêmio inteiro já foi persistido. Mudanças de outro aparelho são aplicadas quando termina a animação atual.
-
-O Neck preserva os 33 multiplicadores do design, de x1,1 a x50, sem o dígito 6. Seus prêmios são arredondados a uma casa decimal, como no protótipo; o saldo compartilhado mantém os centésimos vindos dos outros jogos. Happeach garante o prêmio do andar 6–20 onde aparece. As mesmas limitações de sorteio no cliente do Spark também se aplicam ao Neck.
-
-O Fingo atual dá **30 bolas**, cartela **5×5 com King Rico livre no centro**
-(`cardVersion:2`) e prêmio fixo de **2×** por quina (`payoutVersion:3`). Só o
-primeiro sorteio debita a aposta. Cada sorteio e queda persiste a transição antes
-da apresentação. Qualquer dourado atingido marca seu próprio número; a chegada
-é sorteada entre quedas físicas da entrada escolhida, sem veto separado de acerto.
-Atualizar ou abrir outro aparelho retoma a rodada sem nova cobrança ou prêmio
-repetido. Partidas antigas preservam cartelas e pagamentos contratados até encerrar.
-Veja [Fingo](FINGO-CARTELA.md) para interação, versões e validação.
-
-Os eventos consentidos `fingo_step` registram movimento, bolas usadas e acerto; `spin_settled` registra aposta e prêmio no encerramento da rodada. Sem consentimento, a coleta permanece desativada. Matter.js e three.js são instalados pelo lockfile e servidos no próprio Hosting.
 
 O bônus mantém o ciclo 50 → 100 → 150 → 200 → 250 → 500 → 1.000, uma vez por dia em São Paulo (UTC−3), validado pelo relógio do Firestore. O navegador propõe o dia; relógios incorretos podem causar recusa, sem crédito extra.
 

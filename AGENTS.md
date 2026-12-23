@@ -10,8 +10,9 @@ WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, 
 
 **OBRIGATÓRIO antes de qualquer tarefa (qualquer modelo):** puxar o último commit e ler `docs/skills/README.md`, `docs/skills/00-sempre.md`, a skill da área e `docs/HANDOFF.md`. Na resposta final, citar as skills lidas. Ao parar: commit + HANDOFF.
 
-Leia `README.md` e `docs/README.md` antes de alterar o projeto. São o ponto de
-entrada atual; `docs/historico/` contém registros antigos, não tarefas aprovadas.
+**O jogo de hoje está descrito em um lugar só: [`docs/JOGO-ATUAL.md`](docs/JOGO-ATUAL.md).** O mapa das pastas está no [README](README.md) e o índice dos guias em [docs/README.md](docs/README.md).
+
+> **`HISTORICO-NAO-USAR/` é só histórico (decisão do dono, 23/12/2026).** Park, Factory, outros jogos, RTP, King antigo, artes e guias velhos ficam lá apenas para constar. Nenhuma IA lê, copia, compara, corrige ou se baseia em nada daquela pasta, mesmo que o arquivo diga "aprovado" ou "atual". Se a busca trouxer algo de lá, ignorar. Só o dono manda algo voltar. O que for aposentado entra lá no mesmo commit.
 
 ## Regra permanente: equipe e conhecimento compartilhado
 
@@ -33,10 +34,10 @@ operacionais ficam no fluxo entre agentes, sem criar regras conflitantes locais.
 
 ## Fontes e limites
 
-- Páginas `.dc.html` e `site/routes.json` definem as telas publicadas. A Home
-  abre no Circus; `/park` reúne as atrações. Jogos fora do ar: `docs/ARQUIVADOS.md`.
-- `ui/` é a interface compartilhada em execução. `components/`, `tokens/`,
-  `ui_kits/` e os cards HTML de `guidelines/` são referências de design.
+- O jogo é só a slot: `Fortune Circus.dc.html` e `ui/` são a base,
+  `prototypes/circus-preview/royal*` é a camada da versão atual.
+- "Antigo, mas ainda ligado" em `docs/JOGO-ATUAL.md` lista o código velho que o jogo
+  ainda carrega. Não é referência e não deve crescer.
 - Nunca editar `dist/`, `runtime/` ou `cloud/client.js` como fonte. O build gera
   `/game.html` como redirecionamento; não commitar o export empacotado do editor.
 - Os dois arquivos `King Rico.dc.html` e `KingRico.dc.html` têm consumidores;
@@ -65,23 +66,19 @@ Use `docs/DESENVOLVIMENTO.md` para testes proporcionais. Builds apagam e recriam
 Gere produção depois da integração. Quando publicar, confirme o resultado real
 em Actions e no site, preservando commits que tenham chegado à main.
 
-Para arte, leia `guidelines/asset-pipeline.md` e `DESIGN-SYSTEM.md`. Reaproveite o
-padrão visual existente. Evidências locais ficam em `work/`, ignorado pelo Git.
-Documente comportamento atual no guia pertinente; propostas e relatórios antigos
-precisam de data e identificação clara, sem virar instruções permanentes.
+Para arte, leia `docs/skills/assets.md` e `DESIGN-SYSTEM.md`. Reaproveite o padrão visual
+existente. Evidências locais ficam em `work/`, ignorado pelo Git. Documente só o
+comportamento atual; proposta e relatório vencido saem dos guias.
 
 
 ## Manter os padrões documentados
 
 Ao finalizar uma mudança aprovada, confira no mesmo commit o guia do assunto:
-`DESIGN-SYSTEM.md` para direção visual, `ui/CONTROLS.md` para controles comuns,
-`docs/PARQUE.md` para Circus/parque e `assets/machine/README.md` para peças da
-máquina. Atualize somente o que mudou e remova orientações contraditórias.
-Diferencie estado publicado, prévia, proposta e tentativa rejeitada. Geometrias
-e comportamentos antigos nos registros não devem voltar por engano ao produto.
-Reutilize os módulos de `ui/`; documentos e tokens do editor não substituem os
-componentes ativos. Uma mudança só de documentação exige conferir coerência,
-links e diff, sem repetir partidas nem publicar outro build do jogo.
+`docs/JOGO-ATUAL.md` para o que o jogo é, `DESIGN-SYSTEM.md` para direção visual,
+`ui/CONTROLS.md` para controles, `docs/skills/rolos-slot.md` para a slot. Troque a
+orientação velha pela nova; não deixe as duas lado a lado. Uma mudança só de
+documentação exige conferir coerência, links e diff, sem repetir partidas nem
+publicar outro build do jogo.
 
 ## Estratégia permanente de iteração econômica (decisão do dono, 09/11/2026)
 

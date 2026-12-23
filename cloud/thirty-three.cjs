@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 'use strict';
 const {shuffle}=require('./twenty-one.cjs');
 const TARGET=33, BANK_STAND=27, WIN_FACTOR=208, DEAL_VERSION=2, PUSH_CHANCE=.08, WIN_CHANCE=(.98-PUSH_CHANCE)/(WIN_FACTOR/100);

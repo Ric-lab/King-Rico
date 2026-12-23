@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 'use strict';
 const value = card => Math.min(card % 13 + 1, 10);
 const score = (hard, aces) => hard + (aces > 0 && hard + 10 <= 21 ? 10 : 0);

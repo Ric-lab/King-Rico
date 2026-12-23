@@ -6,28 +6,13 @@
     "assets/machine/controller-symbol-v1.webp",
     "assets/machine/ticket-symbol-v3.webp"
   ],
-  "home": [
-    "assets/machine/ticket-symbol-v3.webp",
-    "assets/penalty/clown-keeper-v3.webp",
-    "assets/flying/clown.webp",
-    "assets/flying/b0.webp",
-    "assets/flying/b1.webp",
-    "assets/flying/b2.webp",
-    "assets/icons/reward-video.svg",
-    "assets/penalty/field.webp",
-    "ui/park/football.svg",
-    "ui/park/covers/bounce.svg",
-    "ui/park/covers/basketball.svg",
-    "ui/park/covers/bubble-plinko.svg",
-    "ui/park/covers/race-horse.svg"
-  ],
   "circus": [
     "assets/machine/base-controls-v4.svg",
     "assets/machine/gauge-v2.webp",
     "assets/machine/prize-v2.webp",
     "assets/machine/reel-paper-v2.webp",
     "assets/machine/reel-frame-v1.webp",
-    "assets/scenes/circus-garden-lawn-v1.webp",
+    "assets/scenes/circus-garden-lawn-v2.webp",
     "assets/stage-off6.webp",
     "assets/symbols-v7.webp",
     "assets/reel-strip.webp",
@@ -51,21 +36,10 @@
     "assets/king-rico/violet-v3/sad.webp",
     "assets/king-rico/violet-v3/surprised.webp",
     "assets/king-rico/violet-v3/wink.webp",
-    "assets/machine/auto-v1.webp",
-    "assets/machine/turbo-v1.webp",
-    "assets/machine/ticket-wallet-v2.webp",
     "assets/machine/ticket-symbol-v3.webp",
-    "assets/machine/gauge-shade-mask.webp",
-    "assets/machine/turbo-socket-rim-v3.svg",
-    "assets/machine/auto-socket-rim-v3.svg",
-    "assets/machine/auto-socket-face-v6.svg",
-    "assets/machine/turbo-socket-face-v6.svg",
     "assets/machine/turbo-socket-mask-v2.svg",
     "assets/machine/auto-socket-mask-v2.svg",
-    "assets/machine/spin-rim-gold-v2.svg",
-    "assets/machine/spin-aperture-v2.svg",
     "assets/circus/bonus-plane.webp",
-    "assets/circus/king-pilot-side.webp",
     "assets/circus/flight-scenery-atlas.webp",
     "assets/circus/flight-cloud-bank.webp",
     "ui/park/flight-stars.svg",
@@ -74,7 +48,6 @@
     "assets/machine/goodluck-bolt-1.webp",
     "assets/machine/goodluck-bolt-2.webp",
     "assets/machine/goodluck-bolt-3.webp",
-    "assets/symbols/clover-rainbow-gold-v1.webp",
     "assets/machine/meter-bolt-rainbow-v1.webp",
     "assets/symbols/shield-defense-blue-cross-v1.webp",
     "assets/machine/spin-base-aaa-v1.svg",
@@ -85,57 +58,6 @@
     "assets/machine/bet-key-left-cap-v4.svg",
     "assets/machine/bet-key-right-base-v4.svg",
     "assets/machine/bet-key-right-side-v4.svg",
-    "assets/machine/bet-key-right-cap-v4.svg",
-    "assets/materials/felt-grain-v1.webp"
-  ],
-  "wheel": [
-    "assets/wheel/stage-bg.webp",
-    "assets/wheel/gold-atlas.webp",
-    "assets/wheel/hub-ring.webp",
-    "assets/symbols-v7.webp",
-    "assets/girafa/head.webp"
-  ],
-  "clown": [
-    "assets/clown/clown.webp"
-  ],
-  "penalty": [
-    "assets/penalty/field.webp",
-    "assets/penalty/clown-keeper-v3.webp"
-  ],
-  "neck": [
-    "assets/neck/courtyard-hd.webp",
-    "assets/neck/bg-sky33.webp",
-    "assets/neck/branch-v2.webp",
-    "assets/neck/trunk-tile.webp",
-    "assets/neck/g-body.webp",
-    "assets/neck/g-head.webp",
-    "assets/neck/g-head-side.webp",
-    "assets/neck/apple-f1.webp"
-  ],
-  "flying": [
-    "assets/flying/bg2.webp",
-    "assets/flying/floor.webp",
-    "assets/flying/clown.webp?v=dc397ed34816",
-    "assets/flying/b0.webp",
-    "assets/flying/b1.webp",
-    "assets/flying/b2.webp",
-    "assets/flying/b3.webp",
-    "assets/flying/b4.webp",
-    "assets/flying/b5.webp",
-    "assets/symbols/sym-peach-lossless.webp"
-  ],
-  "twentyOne": [
-    "assets/brand/king-rico-sitting-lossless.webp",
-    "assets/symbols-v7.webp",
-    "assets/clown/clown.webp",
-    "assets/girafa/head.webp"
-  ],
-  "bounce": [
-    "assets/bounce/bg.webp",
-    "assets/bounce/stone.webp",
-    "assets/bounce/bank.webp",
-    "assets/bounce/ground.webp",
-    "assets/bounce/lava.webp",
-    "assets/fingo/coin.webp"
+    "assets/machine/bet-key-right-cap-v4.svg"
   ]
 }

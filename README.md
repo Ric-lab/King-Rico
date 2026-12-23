@@ -1,75 +1,41 @@
 # King Rico Web
 
-**King Rico Web** (ou **Web**) é o jogo original anterior ao Unity. A prévia fica na branch `preview`.
+Slot de circo com moedas fictícias, em português, feita para a terceira idade.
 
-**King Rico Unity** (ou **Unity**) é a nova versão feita no Unity, na branch `lab/unity-preflight-01`. Mesmo aberta no navegador, ela continua sendo King Rico Unity.
+- **Jogar a versão atual (prévia):** https://ric-lab.github.io/King-Rico/Preview, publicada pela branch `preview`.
+- **Site oficial:** https://king-rico.web.app, publicado pela `main`. Ainda é a V-26.
+- **O que o jogo é hoje:** [docs/JOGO-ATUAL.md](docs/JOGO-ATUAL.md). É o único texto que descreve o jogo.
+- **Painel de tarefas:** https://ric-lab.github.io/King-Rico/todo/
 
-WebGL é uma tecnologia. Use os nomes acima para identificar o jogo em pedidos, tarefas, links e entregas. Se “WebGL” vier sem contexto, confirme a versão antes de editar.
+**King Rico Web** (ou **Web**) é este jogo. **King Rico Unity** (ou **Unity**) é a versão feita no Unity, na branch `lab/unity-preflight-01`; mesmo aberta no navegador, ela continua sendo a Unity. Se alguém disser só "WebGL", confirmar de qual fala.
 
-Em 15/12, a prévia usa Circus v8 e a main consultada usa v7. A roleta da v8 exige trinca. Penalty mantém rota direta. A roda-gigante é um experimento do seletor da prévia com saldo local. [Estado e histórico](docs/PARQUE.md).
+> **`HISTORICO-NAO-USAR/` é só histórico.** Park, Factory, outros jogos, RTP, King antigo e guias velhos estão lá para constar. Nenhuma IA se baseia em nada daquela pasta.
 
-Jogos casuais de moedas virtuais, com identidade de circo e interface em português.
-Site oficial: **https://king-rico.web.app**.
-Prévia padrão para testes: **https://ric-lab.github.io/King-Rico/Preview**
-(carteira fictícia; atualizada pela branch `preview`). Repositório: **Ric-lab/King-Rico**;
-branch de publicação: **main**. Firebase **king-rico**, plano Spark, sem Cloud Functions.
+## Onde fica cada coisa
 
-## Jogos e fontes
+| Pasta | O que tem |
+|---|---|
+| `prototypes/circus-preview/` | A camada da versão atual: `royal*`, cascata, diretor, carteira de teste |
+| `Fortune Circus.dc.html`, `ui/` | A base da slot e a interface comum |
+| `KingRico.dc.html`, `King Rico.dc.html` | O King (os dois arquivos são iguais de propósito) |
+| `games/villain-dice/` | O dado 3D dos vilões |
+| `cloud/`, `firestore.rules` | Conta, saldo e regras do site oficial |
+| `assets/`, `art-source/` | O que o jogo carrega e os mestres da arte |
+| `scripts/`, `.github/workflows/`, `site/` | Montagem, publicação, painel e chat |
+| `tests/` | Testes de lógica e de navegador |
+| `antigravity-edition/` | Axo Treasure, outro jogo, em `/Axo-Treasure`. Não faz parte do King Rico |
+| `docs/` | Guias em uso. Comece pelo [índice](docs/README.md) |
 
-As páginas `.dc.html` são fontes editáveis. O catálogo de publicação é
-[site/routes.json](site/routes.json); a Home escolhe quais jogos aparecem ao público.
+`dist/`, `runtime/` e `cloud/client.js` são gerados: não editar nem versionar.
 
-| Jogo / rota preservada | Fonte | Endereço |
-|---|---|---|
-| Fortune Machine / Circus | [Fortune Circus.dc.html](<Fortune Circus.dc.html>) | `/circus` |
-| Parque | [Home.dc.html](Home.dc.html) | `/park` |
-| Fortune Pênalti | [Fortune Penalty.dc.html](<Fortune Penalty.dc.html>) | `/penalty` |
-| Flying Clown | [Fortune Flying Clown.dc.html](<Fortune Flying Clown.dc.html>) | `/flying-clown` |
-| Fortune Bounce | [Fortune Bounce.dc.html](<Fortune Bounce.dc.html>) | `/bounce` |
-| Fingo (somente rota direta) | [Fortune Fingo.dc.html](<Fortune Fingo.dc.html>) | `/fingo` |
+## Rodar
 
-Circus é a tela inicial (`/circus`, com `/home` compatível). O **parque** em
-`/park` reúne Pênalti, Flying Clown e Bounce. Basquete, Bubble Plinko e Race Horse
-têm cards **Em breve**, sem interação nem cobrança. Toque nos ingressos, use o
-botão Parque ou deslize para baixo a partir do cenário do Circus para abri-lo.
-A entrada custa um ingresso ou 25 moedas; veja [as regras do parque](docs/PARQUE.md).
-
-Clown foi guardado a pedido do dono em 05/11; fontes e rodadas não foram apagados.
-Wheel, Neck, 33, 21, Claw, Race e Bridge continuam arquivados, sem rota pública.
-O catálogo do build está em `site/routes.json`; a lista completa em
-[Arquivados](docs/ARQUIVADOS.md). Fingo fica acessível diretamente, fora do parque.
-
-## Rodar localmente
-
-Use Node indicado em [.nvmrc](.nvmrc) e Java 21 para o Firestore emulado:
+Node indicado em [.nvmrc](.nvmrc).
 
 ```sh
-nvm use
 npm ci
-npm run emulators
+npm run build:preview
+python3 -m http.server 4178 -d dist   # abrir http://127.0.0.1:4178/Preview/
 ```
 
-Abra **http://127.0.0.1:5000**. O ambiente usa contas fictícias e o projeto
-`demo-king-rico`, sem mexer nas moedas reais. Não abra o HTML diretamente como
-substituto desse ambiente. Requisitos do navegador e sequência dos testes estão
-em [Desenvolvimento](docs/DESENVOLVIMENTO.md).
-
-## Onde mexer
-
-- Interface em uso: `ui/`, páginas `.dc.html` e renderizadores em `games/`.
-- Conta, carteira e matemática: `cloud/`, `firestore.rules` e `tests/`.
-- Arte: `assets/`; referências de design: `components/`, `tokens/`, `guidelines/` e `ui_kits/`.
-- Build e publicação: `scripts/`, `site/routes.json`, `firebase.json` e `.github/workflows/`.
-- `dist/`, `runtime/` e bundles Firebase são gerados; não editar nem versionar.
-
-Comece pelo [índice de documentação](docs/README.md), pelas
-[instruções de manutenção](AGENTS.md) e pelo [mapa do projeto](docs/ORGANIZACAO.md).
-A direção visual está no [Design System](DESIGN-SYSTEM.md).
-
-## Publicar
-
-O workflow existente testa, gera o build de produção, publica as regras pelo
-publicador REST e publica o Hosting ao atualizar `main`. Confirme os dois jobs
-no GitHub Actions; enviar um commit não comprova publicação.
-Veja [Publicação](docs/PUBLICACAO.md). O último commit deve ser consultado no Git,
-e não em um arquivo de sincronização escrito à mão.
+Testes e ambiente com contas emuladas em [Desenvolvimento](docs/DESENVOLVIMENTO.md). Publicação em [publicar](docs/skills/publicar.md) (prévia) e [Publicação](docs/PUBLICACAO.md) (oficial). Regras da equipe em [AGENTS.md](AGENTS.md).

@@ -1,5 +1,7 @@
 # Medir o King Rico no plano gratuito
 
+> Escrito quando havia vários jogos. Hoje só o Circus envia eventos; as linhas sobre Neck e Wheel são de jogos aposentados.
+
 Objetivo inicial: descobrir se a pessoa começa, volta e encontra uma experiência estável. Os três jogos usam moedas virtuais e têm um público piloto de terceira idade. Ainda não há dados de produção nem metas medidas.
 
 Google Analytics 4 recebe eventos do navegador **depois do consentimento**, sem escritas de analytics no Firestore. O SDK só é inicializado quando há consentimento e `measurementId`. O UID interno do Firebase vira `user_id`; não enviar nome, e-mail ou telefone. Os emuladores nunca enviam eventos reais.

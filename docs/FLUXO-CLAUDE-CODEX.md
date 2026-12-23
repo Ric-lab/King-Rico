@@ -1,4 +1,4 @@
-Factory em paralelo → [canal compartilhado e leitor de mensagens](FACTORY-CHAT.md).
+Conversa da equipe → [canal único, issue #31](FACTORY-CHAT.md).
 
 # Equipe: Claude, Gemini e Codex
 
@@ -21,7 +21,7 @@ ferramentas reutilizáveis, limitações conhecidas e instruções de execução
 ## Antes de começar
 
 1. Puxar os commits atuais e comparar a branch de trabalho com a integração.
-2. Ler `AGENTS.md`, este fluxo, as skills aplicáveis e o topo do HANDOFF.
+2. Ler `AGENTS.md`, `docs/JOGO-ATUAL.md`, este fluxo, as skills aplicáveis e o topo do HANDOFF.
 3. Conferir tarefas em andamento e consumir as decisões/alterações dos colegas.
 4. Se houver trabalho paralelo, registrar a divisão de tarefas e arquivos no
    HANDOFF, issue ou canal compartilhado realmente disponível. Evitar editar os
@@ -59,9 +59,13 @@ ferramentas reutilizáveis, limitações conhecidas e instruções de execução
    publicação, acompanhar o workflow e confirmar seu resultado real; evitar dois
    agentes publicando no mesmo destino simultaneamente.
 
-## Endereço padrão de teste — decisão do dono
+## Endereço de teste
 
-- Toda prévia para o dono deve apontar para **https://ric-lab.github.io/King-Rico/circus/**.
-- Push à branch compartilhada usa `preview-pages.yml`; confirmar sucesso e entregar o link com `?demo=` pertinente. `?demo=off` abre o jogo normal.
-- Firebase Hosting em **king-rico.web.app** continua sendo o oficial. Não oferecer links Firebase de prévia como se fossem os atualizados.
-- Falha no Pages: corrigir/registrar o bloqueio; não trocar silenciosamente o link para outro host.
+O link para o dono é um só: **https://ric-lab.github.io/King-Rico/Preview**, sem nada depois.
+Regras em [00-sempre](skills/00-sempre.md) e [publicar](skills/publicar.md). O oficial é
+**king-rico.web.app**. Se o Pages falhar, corrigir; não trocar o link por outro.
+
+## Coisa antiga
+
+`HISTORICO-NAO-USAR/` é só histórico. Nenhum agente lê, copia, compara ou corrige nada de lá,
+nem usa como argumento "antes era assim". Quem aposentar algo leva para lá no mesmo commit.

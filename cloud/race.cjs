@@ -1,3 +1,4 @@
+// ANTIGO, AINDA LIGADO (docs/JOGO-ATUAL.md). Não é referência do jogo e não deve crescer.
 'use strict';
 const PAY=4.8,PAY_EXACTA=19.2,PHYSICS_WINNERS=require('./race-physics-winners.json');
 // version 4: 640 seeds; seed%20 is the ordered (1st,2nd) pair, the rest only varies the staging.

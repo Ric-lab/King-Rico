@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-limpeza-tudo-que-e-antig",
+      "title": "Limpeza · tudo que é antigo foi para HISTORICO-NAO-USAR",
+      "status": "preview",
+      "category": "Infra",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. O jogo tem de estar igual, só abrindo com menos arquivos. Falta desligar o código antigo que ainda está dentro do motor (lista em docs/JOGO-ATUAL.md)."
+    },
+    {
       "id": "slot-trinca-moeda",
       "title": "Circus • prêmio no mesmo instante, moeda 3D e som novo",
       "status": "preview",
@@ -35,13 +45,13 @@
     },
     {
       "id": "i-golpe-esmeralda",
-      "title": "Ideia · pedra verde e golpe do King no lugar da bolinha e do cofrinho",
+      "title": "Troca de peças com a joia: 5 joias e o King completa a trinca",
       "status": "todo",
       "category": "Ideias",
       "agent": "Equipe",
       "commit": "",
       "demoUrl": "",
-      "notes": "Ideia do dono em 22/12, ainda não autorizada. Juntar até 5 pedras. O King completa uma trinca com um golpe na tela, no máximo 1 por giro."
+      "notes": "Ideia do dono em 22/12. A joia já está nos rolos e no contador. Falta fechar a regra: juntar 5, trocar duas peças, no máximo 1 por giro. Hoje a quinta joia ainda abre o Quebra-cofre."
     },
     {
       "id": "slot-relevo",
@@ -111,7 +121,7 @@
       "agent": "Codex",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview/",
-      "notes": "Conferir bola de circo, chave Garantido, visor e leitura das trincas mais lentas. Economia experimental, carteira local separada."
+      "notes": "Conferir chave Garantido, visor e leitura das trincas. Carteira local separada."
     },
     {
       "id": "t-chat-lembrar",
@@ -132,46 +142,6 @@
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/chat/",
       "notes": "Issue #31 para toda a equipe. Histórico da #28 e do PR #29 integrado."
-    },
-    {
-      "id": "t-chat-factory-pages",
-      "title": "Chat da Factory no GitHub Pages",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/chat/",
-      "notes": "Canal PR #29 compartilhado entre agentes. Enter publica com autorização do GitHub."
-    },
-    {
-      "id": "t-factory-mina-real",
-      "title": "Guardado · Factory • Mina Real na primeira fase",
-      "status": "todo",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "22/12: guardado pelo dono, fora da prévia. Código completo na branch arquivo/parque-web-v40. Linha de peças com garra, esteira, queda no vagão e indicadores de barras. Pendente avaliação em celular físico."
-    },
-    {
-      "id": "t-factory-bolinhas",
-      "title": "Guardado · Factory • Linha de peças e garra",
-      "status": "todo",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "7fbc977",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "22/12: guardado pelo dono, fora da prévia. Código completo na branch arquivo/parque-web-v40. Park → Factory → Linha de peças. Testar nove percursos, garra, forno, coleta e retorno à Factory."
-    },
-    {
-      "id": "t-factory-fundicao",
-      "title": "Guardado · Factory • Fundição e resfriamento",
-      "status": "todo",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "61cd48d",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "22/12: guardado pelo dono, fora da prévia. Código completo na branch arquivo/parque-web-v40. Selecionar fase 6, tocar em Sacudir e acompanhar o metal até o vagão."
     },
     {
       "id": "t-limpar-a-previa-web-e-re",
@@ -204,26 +174,6 @@
       "notes": ""
     },
     {
-      "id": "t-nav-factory-park",
-      "title": "Guardado · Factory, Parque e Jogar nas abas superiores",
-      "status": "todo",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "22/12: guardado pelo dono, fora da prévia. Código completo na branch arquivo/parque-web-v40. Minério vira ferro. Produção e velocidade usam moedas de teste. Trampolim com 30 barras e portais com 90. Roda-gigante por 30 barras."
-    },
-    {
-      "id": "t-revisao-geral-1512",
-      "title": "Testar abertura, aparições, contadores e roda-gigante",
-      "status": "preview",
-      "category": "Ideias",
-      "agent": "",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Prévia → Abrir parque. Compra local 1.000, renda 1/min, teto 120. Avaliar visual e ritmo no aparelho. Regras 105/105 e recursos iniciais locais 15% menores."
-    },
-    {
       "id": "t-tony-peek-discreto",
       "title": "Três vilões pequenos no primeiro plano e botões de teste",
       "status": "preview",
@@ -234,16 +184,6 @@
       "notes": "15/12: Tucker sem fragmento de asa junto ao bico; pousa, se acomoda, dá pulinho lateral, ajeita asa e decola para cima (4,8s). Três botões imediatos preservados; Tony/Ray e ataques intactos. Build e cinco fases do botão real conferidos sem erros. Só prévia, avaliação visual do dono."
     },
     {
-      "id": "t-roleta-trinca-1012",
-      "title": "Roleta em trinca, som único e remover controle",
-      "status": "preview",
-      "category": "Economia & Regras",
-      "agent": "Codex",
-      "commit": "268b2a8",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Trinca:1 crédito/voo/jingle e1impacto na chegada idêntico ao do escudo. Pulso das3casas permanece sincronizado após voo. Controle retirado; economia intacta."
-    },
-    {
       "id": "t-saldo-teste-1012",
       "title": "Seletor da prévia com saldo editável",
       "status": "preview",
@@ -252,66 +192,6 @@
       "commit": "268b2a8",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "Saldo de teste no seletor;1.000/100.000, HUD, persistência e replay conferidos; só carteira local."
-    },
-    {
-      "id": "t-king-permanente-1012",
-      "title": "Restaurar King reativo permanente e corrigir nuvens",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "268b2a8",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "King reativo permanente e nuvens corrigidas. Conjunto King/placa4 unidades mais alto para retirar sobreposição da máquina; tromba livre. Conferido em3 celulares."
-    },
-    {
-      "id": "p-king-leaning-shadow-tapes",
-      "title": "King apresenta o win e pulso mais visível na prévia",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "10/12: blink-v3 com placa mais alta, conjunto252×168, valor32/30/28 e piscadas curtas por sprites só nos olhos. Corpo/placa imóveis na espera; animação para ao sair. Máquina/controles acomodados juntos abaixo do saldo. Layout/pulso/roleta e capturas aberto/fechado/valor longo, contadores393×700 conferidos. Só prévia; confirmar Pages."
-    },
-    {
-      "id": "p-win-hidden-king-equal-tapes",
-      "title": "Win oculto, King maior e três fitas de mesma largura",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "09/12: saldo normal; win central oculto com DOM/valores preservados. King1,75 com tronco coberto pela máquina. Fitas126 nativas iguais e largura adaptativa de conjunto; contracompensação de artes evita deformação. Layout4 celulares/resize/máscaras e encaixe5 formatos PASS. Arte11×9, reações e Tony conferidos. Só prévia, posição futura do win indefinida."
-    },
-    {
-      "id": "p-controls-wallet-light",
-      "title": "Botões um pouco acima e sombras reforçadas; saldo normal",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "09/12: mantidos controles5 unidades acima e sombra reforçada. Correção do dono: máscara era para WIN, não saldo; efeito removido do saldo. Win agora oculto temporariamente enquanto define nova posição. Regras/carteira intactas."
-    },
-    {
-      "id": "p-reel-shade-panel-fit",
-      "title": "Alinhar escurecimento ao painel e melhorar volume nas extremidades",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "08/12: escuro/ouro acompanham toda a base branca, eliminando faixas descobertas de cima/baixo. Gradiente das pontas mais profundo e gradual, sem deformar símbolos. Layout3 celulares/pulso/máscaras e encaixe5 formatos/travas PASS. Só prévia. 09/12: removido padding herdado da moldura; base e máscaras agora coincidem com os papéis. Não há quadrado branco atrás nem asas em paisagem. Volume preservado."
-    },
-    {
-      "id": "p-reel-open-sides",
-      "title": "Rolos brancos até a borda da tela, sem moldura lateral",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "08/12: moldura só no topo/fundo; primeiro e terceiro papéis/effects expandem~2px além da tela. Sem alterar símbolos, divisórias, altura, controles ou RTP. Travas/fita e máscaras preservadas. Ajuste seguinte: fundo branco opaco até a altura total do aro e além das laterais para fechar filetes nas transparências das pontas. Conferido em4 celulares/DPR1–3. Ensaio atual: borda dourada inferior oculta, topo mantido; aguardando avaliação do dono. Revisão atual: sem aro dourado externo (inclusive superior), com sombra curta de contato; divisórias preservadas. 09/12: corrigida sangria pela viewport/escala real em celular baixo, não mais só pelo palco. Caso393×700 reproduzia29,55px de fresta. Papel/base/efeitos/clip lateral acompanham resize; arte e alturas intactas. Teste passa a conferir pixels claros/apagados nas bordas."
     },
     {
       "id": "p-dice-gold-frame",
@@ -394,16 +274,6 @@
       "notes": "Tela cheia validada por toque real no Chromium. Refinamento30/11: saldo/engrenagem18 unidades nativas mais baixos (~15,5px na tela390), sem mover King, win, máquina ou vídeo. Conferido após fullscreen; publicação CSS rápida. Oficial ainda não alterado."
     },
     {
-      "id": "p-king-face-position",
-      "title": "Editor manual de boca e presas do King Rico",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/king-rico-2d/rosto/",
-      "notes": "Recortes fixos da primeira frontal, toque/mouse, ajustes conjuntos ou independentes, JSON/PNG e fontes compartilhadas. Confirmar workflow; dono envia posições escolhidas. Sem alterar jogo oficial."
-    },
-    {
       "id": "p-shield-gold-wheel",
       "title": "Escudo: ouro suave padronizado com a roleta",
       "status": "done",
@@ -412,26 +282,6 @@
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "Troca somente de imagem, sem reflexos brancos pontuais nas quinas; centro ocre. Fonte anterior arquivada, oficial intacto."
-    },
-    {
-      "id": "p-king-v2-game-poses",
-      "title": "King Rico novo: refinar movimentos usando oficial como referência",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "V3 animada ainda não aprovada. Dono quer NOVO King, movendo a cabeça como o oficial. Tromba desalinha quando olha moeda da mão. Teste separado atual: só nuvem atrás do herói oculta por CSS; não trocar personagem junto. Referências e pendência no HANDOFF."
-    },
-    {
-      "id": "p-king-rico-pose-editor",
-      "title": "Editor de poses 2D: controles manuais, PNG/JSON e link Pages",
-      "status": "preview",
-      "category": "Visual & Ritmo",
-      "agent": "Codex",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/king-rico-2d/",
-      "notes": "Implementado e testado localmente no build final. Push aciona workflow Pages; confirmar sucesso antes de usar URL. Sem alteração no oficial. Drag com toque, undo, PNG transparente e JSON salvo/importável; limites frontais."
     },
     {
       "id": "d-king-rico-master-v2",
@@ -472,16 +322,6 @@
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "08/12: meta v7 98%, tabela/pesos/direções intactos. Auditoria 11M: apostas fixas97,9896%; estresse97,9214–98,0259%, sempre abaixo de100%. Controlador e regras Firestore alinhados; somente prévia, legado preservado."
-    },
-    {
-      "id": "t-king-rico-master",
-      "title": "King Rico: refinar movimento 2D e biblioteca de expressões/peças",
-      "status": "todo",
-      "category": "Visual & Ritmo",
-      "agent": "Equipe",
-      "commit": "",
-      "demoUrl": "",
-      "notes": "Arte v2 APROVADA e congelada em approved-master-v2.png. Rig frontal retargetado e testado. Próximo: refinar movimentos e preparar partes ocultas/expressões para poses amplas; não regenerar corpo/cor/coroa, não usar 3D rejeitado."
     },
     {
       "id": "d-king-rico-model-spec",
@@ -762,30 +602,6 @@
       "updatedAt": "2026-11-20T04:02:23.538Z"
     },
     {
-      "id": "i-reorg-v7",
-      "title": "Plano v7 — ver docs/PLANO-V7.md (fonte única do rumo)",
-      "status": "todo",
-      "category": "Ideias",
-      "agent": "Claude",
-      "commit": null,
-      "demoUrl": null,
-      "notes": "Tudo o que sai, fica, muda e a ordem de execução está em docs/PLANO-V7.md.",
-      "createdAt": "2026-11-20T03:24:02.198Z",
-      "updatedAt": "2026-11-20T04:15:45.127Z"
-    },
-    {
-      "id": "i-dados",
-      "title": "(Cancelado) Dados nas barras",
-      "status": "cancelled",
-      "category": "Ideias",
-      "agent": "Claude",
-      "commit": null,
-      "demoUrl": null,
-      "notes": "Cancelado em 20/11: o escudo ganha um asset de formato diferente, que não confunde com a roleta. A roleta continua sendo o multiplicador das barras (sem animação nova).",
-      "createdAt": "2026-11-20T03:24:02.198Z",
-      "updatedAt": "2026-11-20T04:07:27.180Z"
-    },
-    {
       "id": "i-escudo",
       "title": "Escudo = defesa contra os vilões (até 5, guardados perto do saldo)",
       "status": "done",
@@ -818,18 +634,6 @@
       "commit": null,
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
       "notes": "Retirados ganho/contador/casa substituída/feitiço e crédito livre; fontes em archive/ui/park. Mantido estoque real dos escudos (campo interno legado cedros), sem converter moeda local.",
-      "createdAt": "2026-11-19T19:16:39.179Z",
-      "updatedAt": "2026-11-19T19:16:39.179Z"
-    },
-    {
-      "id": "i-royal-rico-v2",
-      "title": "Royal Rico v2: capturar o tigre → canhão no cofrinho → Plinko",
-      "status": "todo",
-      "category": "Ideias",
-      "agent": "Claude",
-      "commit": null,
-      "demoUrl": null,
-      "notes": "Ideia do dono (19/11): estilo fase do ovo do Royal Match — levar o tigre até o fundo do tabuleiro; ao chegar vira moeda e voa para o cofrinho. Fim: transição para um canhão; 3 a 10 tiros (só tocar) no cofrinho, que cresce e racha; no último estoura. As moedas caem num Plinko com multiplicadores (dono sugeriu 1,5·2,5·5·10·50·10·5·2,5·1,5). Cuidado: no Plinko a maioria cai no meio — 50× no centro paga demais; inverter (pontas altas) ou controlar a queda. Fases curtas (~15 movimentos, 3–6 tiros, Plinko automático). Reaproveitar o Plinko do Fingo. Dentro do RTP 90%.",
       "createdAt": "2026-11-19T19:16:39.179Z",
       "updatedAt": "2026-11-19T19:16:39.179Z"
     },
@@ -1058,16 +862,6 @@
       "notes": "Dono pediu restaurar o véu esbranquiçado e botão TOQUE PARA RASPAR. Toque inicial não raspa casas e libera áudio/háptico antes da primeira raspagem. Teste confirma feedback ANTES de levantar o dedo na primeira raspagem, nos 3 modos de desbloqueio. Fluxo diário/teclado/crédito passou."
     },
     {
-      "id": "t-sfx-levanta",
-      "title": "Sfx quando a slot machine levanta e abre a roleta",
-      "status": "todo",
-      "category": "Sons",
-      "agent": "",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/circus/",
-      "notes": "Som mecânico/cordas ao içar a máquina para revelar a roleta."
-    },
-    {
       "id": "t-sfx-aviao",
       "title": "Big win: sfx do avião parece moto — trocar por som de avião de verdade (hélice/jato leve)",
       "status": "todo",
@@ -1086,16 +880,6 @@
       "commit": "",
       "demoUrl": "",
       "notes": "Referência no repo Ric-lab/Bingo-Plinko-Lucky-Machine."
-    },
-    {
-      "id": "t-roleta-tempo",
-      "title": "Roleta: diminuir o tempo entre mostrar o valor sorteado e as moedas viajarem (fica tempo demais na tela)",
-      "status": "todo",
-      "category": "Visual & Ritmo",
-      "agent": "",
-      "commit": "",
-      "demoUrl": "https://ric-lab.github.io/King-Rico/circus/",
-      "notes": "Encurtar a pausa após a parada da roleta antes do voo do disco/moedas."
     },
     {
       "id": "t-bigwin-placa",

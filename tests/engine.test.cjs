@@ -12,21 +12,6 @@ const reference=vm.runInNewContext(`new (class {${methods}})()`,{
 });
 const plain=value=>JSON.parse(JSON.stringify(value));
 function seeded(seed=17843){ return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;}; }
-test('Fingo preserves the design table and settles the five-number game by balls used',()=>{
-  const source=fs.readFileSync(path.join(__dirname,'../Fortune Fingo.dc.html'),'utf8');
-  assert.deepEqual(plain(vm.runInNewContext(source.match(/const TRIO = (\[[^\]]+\])/)[1])),engine.FINGO_MULTIPLIERS);
-  assert.equal(Number(source.match(/BALLS = (\d+)/)[1]),engine.FINGO_BALLS);
-  assert.equal(Number(source.match(/HIT = ([.\d]+)/)[1]),engine.FINGO_HIT);
-  let previous=null;
-  for(let used=0;used<5;used++) {
-    const rolled=engine.fingoLegacy(2.5,previous,'roll','round',undefined,()=>0);
-    assert.equal(rolled.winUnits,0);assert.equal(rolled.used,used);
-    const drop=engine.fingoLegacy(2.5,rolled,'drop','round',used,()=>0);
-    assert.equal(drop.used,used+1);assert.equal(drop.marks[used],true);
-    assert.equal(drop.ended,used===4);assert.equal(drop.winUnits,used===4?12500:0);
-    previous={...drop,slots:null};
-  }
-});
 test('Fingo pays 98% with 10 attainable prize bands when every ball is dropped on a golden pipe',()=>{
   const C=(n,k)=>{let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r;},h=engine.FINGO_HIT;let rtp=0;
   for(let n=5;n<=engine.FINGO_BALLS;n++)rtp+=C(n-1,4)*h**5*(1-h)**(n-5)*engine.fingoMultiplier(n);
@@ -90,20 +75,4 @@ test('daily bonus uses the São Paulo calendar day, prevents duplicates and rese
   assert.equal(engine.bonusFor('2026-10-10',6,now).amount,1000);
   assert.equal(engine.bonusFor('2026-10-10',7,now).amount,50);
   assert.equal(engine.bonusFor('2026-10-08',5,now).amount,50);
-});
-test('Neck preserves the design table, first-floor odds, guaranteed prize and maximum payout',()=>{
-  const source=fs.readFileSync(path.join(__dirname,'../Fortune Neck.dc.html'),'utf8');
-  const table=vm.runInNewContext(source.match(/const M = (\[[^;]+\]);/)[1]);
-  assert.deepEqual(plain(table),engine.NECK_MULTIPLIERS);assert.equal(table.length,33);
-  assert.ok(table.every(m=>!String(m).includes('6')));
-  assert.equal(Number(source.match(/const T = ([0-9.]+)/)[1]),engine.NECK_BASE);
-  const chance=engine.NECK_BASE/engine.NECK_MULTIPLIERS[0];let values=[.99,chance];
-  assert.equal(engine.neck(10,null,'start','round',()=>values.shift()).ok,false);
-  values=[.99,chance-1/2**32];const first=engine.neck(10,null,'start','round',()=>values.shift());
-  assert.equal(first.floor,1);assert.equal(first.winUnits,0);assert.equal(first.peachAt,0);
-  const round={id:'round',betUnits:1000,floor:6,peachAt:6,savedUnits:1550};
-  const miss=engine.neck(10,round,'climb','round',()=>.99);assert.equal(miss.winUnits,1550);assert.equal(miss.ended,true);
-  const collect=engine.neck(10,round,'collect','round',()=>{throw Error('Collection must not draw');});assert.equal(collect.winUnits,1550);
-  const last=engine.neck(10,{...round,floor:32},'climb','round',()=>0);assert.equal(last.winUnits,50000);assert.equal(last.ended,true);
-  assert.equal(engine.neckPrize(2.5,14),830);
 });
