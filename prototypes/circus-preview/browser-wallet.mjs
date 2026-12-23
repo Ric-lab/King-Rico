@@ -11,6 +11,7 @@ const SCENES={
  cedar:{grid:trio(5)},'full-clover':{grid:trio(5),shields:5},
  'wheel-one':{grid:trio(11)},wheel:{grid:trio(11),shots:4},
  bigwin:{grid:[8,8,8,8,8,8,0,2,6],spinX:5},spacewin:{grid:Array(9).fill(8)},
+ 'blast-x':{grid:[6,0,6,2,6,8,6,10,6]},'blast-t':{grid:[2,2,2,0,2,6,8,2,10]},'blast-l':{grid:[8,0,6,8,2,10,8,8,8]},'blast-cross':{grid:[2,0,6,0,0,0,8,0,10]},
  lose:{grid:[0,2,6,8,10,0,2,6,8]}
 };
 let firstScene=SCENES[new URLSearchParams(location.search).get('demo')]||null,forced=null;

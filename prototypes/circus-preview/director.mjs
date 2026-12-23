@@ -7,7 +7,7 @@ import villains from '../../cloud/villains.cjs';
 import {cascade,settle} from './cascade.mjs';
 
 // Prêmio de cada cena, em apostas. Todo prêmio devolve pelo menos a aposta.
-export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[50,90]};
+export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[50,90],explosao:[1.5,8]};
 // Peso de cada cena por momento, e quantos giros vazios seguidos ele aceita.
 export const MOOD={
  ajuda:{nada:38,pequeno:28,medio:26,grande:8,seca:2},
@@ -16,7 +16,7 @@ export const MOOD={
  livre:{nada:77,pequeno:13,medio:8,grande:2,seca:6}
 };
 // De quantos em quantos giros cada visita aparece.
-export const EVERY={bala:[9,14],escudo:[30,48],vilao:[18,30],festa:[45,75]};
+export const EVERY={bala:[9,14],escudo:[30,48],vilao:[18,30],festa:[45,75],explosao:[20,30]};
 const SURE={medio:82,grande:16,festa:2};
 const TRIES=1500;
 
@@ -87,6 +87,7 @@ function fits({x},scene,stake,rng,bet){
  }
  if(!x.res.win)return false;
  const [low,high]=PRIZE[scene],round=cascade(x.grid,bet,rng,1);
+ if(scene==='explosao'&&!round.steps.some(s=>s.blast))return false;
  const factors=[1,2,5,10].filter(n=>round.baseUnits*n>=stake*low&&round.baseUnits*n<stake*high);
  if(!factors.length)return false;
  settle(x,round,factors[Math.floor(rng()*factors.length)]);
@@ -95,6 +96,7 @@ function fits({x},scene,stake,rng,bet){
 export function directRound(p,park,data,rng,guaranteed,cost){
  const balance=p.balanceUnits,stake=engine.units(data.bet);
  const d=structuredClone(park.director)||fresh(balance,rng);
+ for(const k of Object.keys(EVERY))d.next[k]??=between(EVERY[k],rng); // Salvo de antes de a visita existir.
  // Recarga, presente e saldo do seletor mudam o ponto de partida, não contam como sorte.
  d.anchor=Math.max(stake,d.anchor+balance-d.last);
  const now=mood(d,balance,stake),free=cost===0;
@@ -113,6 +115,7 @@ export function directRound(p,park,data,rng,guaranteed,cost){
  const {x,state}=found;
  const visit=VILLAINS.includes(played)?'vilao':played==='super'?'festa':played;
  if(EVERY[visit])d.next[visit]=between(EVERY[visit],rng);
+ if(x.cascade?.steps.some(s=>s.blast))d.next.explosao=between(EVERY.explosao,rng); // Também quando saiu por conta própria.
  if(visit==='festa')d.next.vilao=Math.max(d.next.vilao,6);
  if(!free&&!guaranteed)d.dry=x.winUnits>=stake?0:d.dry+1;
  d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);

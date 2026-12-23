@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
-import {cascade,chargeLuck,LUCK_ON} from '../prototypes/circus-preview/cascade.mjs';
+import {blastOf,cascade,chargeLuck,LUCK_ON} from '../prototypes/circus-preview/cascade.mjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 let seed=123;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -21,6 +21,19 @@ const cross=cascade([0,2,0,2,2,2,6,2,8],10,()=>0,1);
 assert.deepEqual(cross.steps[0].lines,[1,6]);
 assert.equal(cross.steps[0].cells.length,5);
 assert.equal(cross.steps[1].marks[4],2);
+// Explosão: só peças ligadas. As nove saem, e na queda seguinte toda casa vale o dobro.
+const shape=(cells,rest=[0,2,8,10])=>Array.from({length:9},(_,i)=>cells.includes(i)?6:rest[(i+Math.floor(i/3))%4]);
+const blast=cells=>{const g=shape(cells);return blastOf(g,engine.evaluate(g,10).lines);};
+for(const [cells,center] of [[[0,2,4,6,8],4],[[1,3,4,5,7],4],[[0,1,2,4,7],1],[[1,4,6,7,8],7],[[0,3,6,7,8],6],[[0,1,2,3,6],0],[[0,1,2,4,8],0],[[0,1,2,3,4,5],4],[[0,1,2,4,6,7,8],4],[[1,2,3,4,5,6,7,8],4]])
+ assert.deepEqual(blast(cells),{cells,center},String(cells));
+for(const cells of [[0,1,2],[0,4,8],[0,1,2,6,7,8],[0,2,3,5,6,8],[0,1,2,3,4,5,6,7,8]])assert.equal(blast(cells),null,String(cells));
+assert.equal(blastOf([6,6,6,2,2,2,0,8,10],[0,1]),null); // Duas trincas de peças diferentes não se juntam.
+for(let n=0;n<200;n++){
+ const round=cascade(shape([0,2,4,6,8]),10,rng,1),[first,second]=round.steps;
+ assert.deepEqual(first.blast.cells,[0,2,4,6,8]);
+ assert(first.from.every(src=>src<0));
+ if(second)assert(second.marks.every(m=>m===2));
+}
 assert.equal(engine.evaluate(cross.grid,10).win,0);
 let model=createPreview({initialBalanceUnits:10000000},rng);
 const action=(action,extra)=>({action,requestId:randomUUID(),...extra});

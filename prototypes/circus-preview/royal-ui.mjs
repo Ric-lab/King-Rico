@@ -10,7 +10,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const money=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const sound=(fc,hz,length=.14)=>{try{fc.pluck(hz,.05,length)}catch{}};
-const animate=(node,frames,duration)=>node?.animate?.(frames,{duration:reduced()?1:duration,easing:'ease-out'});
+const animate=(node,frames,duration,delay=0)=>node?.animate?.(frames,{duration:reduced()?1:duration,delay:reduced()?0:delay,fill:'backwards',easing:'ease-out'});
 export function installRoyal(fc,cloud){
  const stage=document.querySelector('.park-circus-stage');
  const scene=stage.closest('.park-circus-scene');
@@ -159,7 +159,7 @@ export function installRoyal(fc,cloud){
   for(const s of round.steps){
    depth++;sum+=s.units;
    fc.kingSet(depth>1?'cheer':'happy');
-   display(depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/100));
+   display(s.blast?'EXPLOSÃO':depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/100));
    cells.forEach((c,i)=>c.classList.toggle('kr-hot',s.cells.includes(i)));
    animate(right,[{scale:.9},{scale:1.06},{scale:1}],420);
    if(s.ammo.length){
@@ -168,26 +168,31 @@ export function installRoyal(fc,cloud){
    stage.classList.add('kr-trio-zoom');
    const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...s.ammo],burst=ignite(s.cells,lines);
    coins.trio(depth);
-   await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace);
+   if(s.blast){
+    await wait(720*(pace<1?1:1.35));
+    const boom=coins.explosion();
+    await burst.blast(s.blast,()=>{boom();lamps();quake();fc.kingSet('cheer');});
+   }else{await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace);}
    stage.classList.remove('kr-trio-zoom');
    // A joia parte no estouro, como o escudo: antes ela voava por cima do medalhão e o escondia.
    const counter=stage.querySelector('.park-key-count-wheel');
    const landed=s.ammo.length&&flyToCounter({src:gem,from:cells[s.ammo[0][1]],to:counter,landed:()=>counterCue(fc,counter)}).arrival;
-   for(const i of s.cells){
+   // Na explosão as nove casas passam a valer mais, não só as da trinca.
+   for(const i of s.blast?cells.keys():s.cells){
     const c=cells[i];
     if(s.ammo.flat().includes(i))continue;
     c.classList.add('kr-mark');c.dataset.boost='×'+Math.min(8,s.marks[i]*2);
+    if(s.blast&&!reduced())c.animate([{scale:0},{scale:1.5,offset:.6},{scale:1}],{pseudoElement:'::after',duration:300,delay:i*28,fill:'backwards',easing:'ease-out'});
    }
-   sound(fc,170,.08);
-   await wait(reduced()?80:345*pace);
+   if(!s.blast){sound(fc,170,.08);await wait(reduced()?80:345*pace);}
    cells.forEach(c=>c.classList.remove('kr-hot'));
    fc.setState({grid:s.next.slice()});
    await new Promise(resolve=>requestAnimationFrame(resolve));
    cells.forEach(c=>c.classList.remove('kr-out'));
    s.from.forEach((src,i)=>{
-    if(i!==src)animate(cells[i].firstElementChild,[{translate:'0 '+((src-i)/3*128)+'px',opacity:src<0?0:1},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0'}],520*pace);
+    if(i!==src)animate(cells[i].firstElementChild,[{translate:'0 '+((src-i)/3*128)+'px',opacity:src<0?0:1},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0'}],520*pace,s.blast?i%3*70:0);
    });
-   await Promise.all([wait(reduced()?160:520*pace),landed]);
+   await Promise.all([wait(reduced()?160:520*pace+(s.blast?140:0)),landed]);
    sound(fc,300+depth*40,.07);await wait((depth<round.steps.length?320:90)*pace);
   }
   if(!sum)display('Prêmio','0');
@@ -205,7 +210,15 @@ export function installRoyal(fc,cloud){
  const glow=document.createElement('div');glow.className='kr-strike';glow.setAttribute('aria-hidden','true');
  stage.querySelector('.kr-wheel').before(glow);
  function strike(multiplied){
-  struck=cash=true;coins.hit(multiplied);
+  struck=cash=true;coins.hit(multiplied);lamps();
+ }
+ // A máquina inteira treme na explosão. Soma ao zoom da trinca, sem trocar a posição dela.
+ function quake(){
+  if(reduced())return;
+  const hits=[[0,0],[-9,7],[8,-6],[-7,-5],[6,5],[-4,3],[3,-2],[-1,1],[0,0]].map(([x,y])=>({transform:`translate(${x}px,${y}px) rotate(${x*.07}deg)`}));
+  stage.querySelector('.park-cabinet-body').animate(hits,{duration:460,easing:'ease-out',composite:'add'});
+ }
+ function lamps(){
   factor.classList.remove('kr-struck');void factor.offsetWidth;if(!reduced())factor.classList.add('kr-struck');
   if(!reduced())glow.animate([{opacity:0,scale:.7},{opacity:1,scale:1,offset:.16},{opacity:0,scale:1.12}],{duration:620,easing:'ease-out'});
   const lights=fc.buildLights();if(!lights)return;

@@ -2,13 +2,19 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Explosão de 5 peças ligadas · 23/12/2026 · Claude
+
+- **Feito**, aprovado pelo Ricardo: 5 a 8 peças iguais ligadas estouram a grade inteira, caem nove novas e todas as casas valem ×2. Ficou no 3×3. Sai mais ou menos 1 vez a cada 15 giros. Regra, ritmo e tempos em [rolos-slot](skills/rolos-slot.md#explosão-de-5-ligadas--23122026).
+- **Seletor 🎯:** grupo novo com X, T, L e cruz.
+- **Testes:** `tests/blast_browser.py`, `cascade.test.mjs` e `director.test.mjs`.
+- **Próximo passo:** efeito de 7 ligadas. Proposta: o raio do King vira as peças que faltam e completa a tela cheia (×10). Só depois de o dono sentir a de 5 no celular.
+
 ## Roleta alinhada, King certo, seletor novo e Good Luck desligado · 23/12/2026 · Claude
 
 - **Roleta:** as duas divisórias do vão do topo batem nas duas bolinhas de fora da coroa, conferido em nove tamanhos de tela. Triângulo dourado pequeno preso na borda, apontando para o vão escolhido. Em tela curta a roleta ficou um pouco menor para não entrar no saldo.
 - **King:** raspadinha e avião mostram o mesmo boneco do alto da slot, com o cajado comprido. No avião ele salta, entra pela cabine e voa acenando de frente. O piloto de perfil foi para o histórico.
 - **Seletor 🎯:** tela nova em `prototypes/circus-preview/test-picker.mjs`, por grupos, com a joia no lugar da bola vermelha. "Sorteio normal" no topo desliga qualquer escolha. Dourado é sempre o que está ligado.
 - **Good Luck:** desligado por enquanto (`LUCK_ON` em `cascade.mjs`). Nada mais enche nem dispara; o código e o teste continuam prontos para religar. A versão oficial não mudou.
-- **Em aberto, para o dono decidir:** efeito especial para 5 e 7 peças ligadas em X, T, L ou cruz. Não foi feito.
 
 ## Axo Treasure guardado no histórico · 23/12/2026 · Claude
 

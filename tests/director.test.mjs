@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
-import {MOOD,PRIZE,mood} from '../prototypes/circus-preview/director.mjs';
+import {EVERY,MOOD,PRIZE,mood} from '../prototypes/circus-preview/director.mjs';
 
 let seed=77;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -20,7 +20,7 @@ async function pig(m){
 test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
  const seen=new Set(),stake=1000;
  for(let game=0;game<4;game++){
-  let m=createPreview({initialBalanceUnits:500000},rng),dry=0,sinceVillain=99;
+  let m=createPreview({initialBalanceUnits:500000},rng),dry=0,sinceVillain=99,calm=0;
   for(let i=0;i<250;i++){
    await pig(m);
    const r=await spin(m),x=r.outcome,scene=x.scene,villain=x.tony||x.tucker||x.ray;
@@ -34,13 +34,17 @@ test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
    else{assert(!villain);sinceVillain++;}
    if(scene==='bala')assert(x.res.peach.length);
    if(scene==='escudo')assert(x.cedarLines.length);
+   const blast=!!x.cascade?.steps.some(s=>s.blast);
+   if(scene==='explosao')assert(blast);
+   calm=blast?0:calm+1;
+   assert(calm<=EVERY.explosao[1]+12,'explosão sumida');
    if(x.cascade)assert.equal(engine.evaluate(x.cascade.grid,10).win,0);
    dry=x.winUnits>=stake||x.freeSpin?0:dry+1;
    assert(dry<=MOOD.livre.seca,'seca longa demais');
    if(i%60===0)m=createPreview(structuredClone(m.exportState()),rng);
   }
  }
- for(const scene of ['nada','pequeno','medio','grande','festa','bala','escudo','tony'])assert(seen.has(scene),scene);
+ for(const scene of ['nada','pequeno','medio','grande','festa','bala','escudo','tony','explosao'])assert(seen.has(scene),scene);
 });
 
 test('garantido sempre paga, sem vilão, e cobra cinco apostas',async()=>{

@@ -1,6 +1,18 @@
 import engine from '../../cloud/engine.cjs';
 
 const lines=engine.ALL_LINES,cash=engine.CASH;
+// Explosão: duas ou mais trincas da mesma peça ligadas (X, T, L, cruz ou duas linhas coladas) juntam 5 a 8 peças.
+// Tela cheia fica de fora, porque ali já sai tudo. Devolve as peças ligadas e a casa onde elas se juntam.
+const APART=['0,2','5,7']; // Primeira e última linha, ou coluna: iguais, mas com outra peça no meio.
+export function blastOf(grid,won){
+ for(const symbol of new Set(won.map(i=>grid[lines[i][0]]))){
+  const own=won.filter(i=>grid[lines[i][0]]===symbol),all=own.flatMap(i=>lines[i]),cells=[...new Set(all)].sort((a,b)=>a-b);
+  if(own.length<2||cells.length===9||APART.includes(own.join()))continue;
+  const crossed=c=>all.filter(i=>i===c).length,top=Math.max(...cells.map(crossed));
+  return {cells,center:crossed(4)===top?4:cells.find(c=>crossed(c)===top)};
+ }
+ return null;
+}
 export function cascade(start,bet,rng,spinX){
  const hits=Array(9).fill(0),steps=[];
  let grid=start.slice(),baseUnits=0;
@@ -17,12 +29,14 @@ export function cascade(start,bet,rng,spinX){
   }
   const units=Math.round(engine.units(bet)*tenths*(result.full?10:1)/10);
   baseUnits+=units;
-  const next=[],from=[];
-  for(const i of result.cells)if(grid[i]!==engine.SHOT)hits[i]++;
+  const next=[],from=[],blast=blastOf(grid,result.lines);
+  // Na explosão saem as nove peças e todas as casas ficam marcadas, não só as da trinca.
+  const gone=blast?grid.map((_,i)=>i):result.cells;
+  for(const i of gone)if(blast||grid[i]!==engine.SHOT)hits[i]++;
   for(let col=0;col<3;col++){
    let dst=6+col;
    for(let src=dst;src>=0;src-=3){
-    if(result.cells.includes(src))continue;
+    if(gone.includes(src))continue;
     next[dst]=grid[src];from[dst]=src;dst-=3;
    }
    for(let src=col-3;dst>=0;dst-=3,src-=3){
@@ -33,7 +47,7 @@ export function cascade(start,bet,rng,spinX){
      next[dst]=cash[(offset+j)%cash.length];
    }
   }
-  steps.push({ammo,cells:result.cells,lines:result.lines,units,marks,from,next});
+  steps.push({ammo,cells:result.cells,lines:result.lines,units,marks,blast,from,next});
   grid=next;
  }
  if(engine.evaluate(grid,bet).win)throw Error('Cascata sem término');

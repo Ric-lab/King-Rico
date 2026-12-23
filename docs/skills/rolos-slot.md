@@ -31,6 +31,14 @@ Oito linhas: horizontais ×2, verticais ×1 e diagonais ×3. Cada linha paga sep
 
 O Garantido custa cinco apostas e garante combinação de dinheiro, sem garantir lucro. Vilões, Good Luck e defesa têm apresentação própria, sem cascata. Eventos forçados pelo 🎯 ignoram o Garantido. Uma trinca de joias soma uma. A quinta abre o cofre, e o campo interno `wheel` guarda os disparos: cada um dos quatro primeiros revela parte do prêmio, creditado inteiro no quinto. Testar com `node --test tests/cascade.test.mjs`. Sem mudança no Firestore, na oficial ou no Unity.
 
+### Explosão de 5 ligadas · 23/12/2026
+
+- **Regra** (`blastOf` em `cascade.mjs`): duas ou mais trincas da mesma peça que se cruzam ou se encostam, com 5 a 8 peças. Não conta tela cheia, nem primeira e última linha (ou coluna) iguais com outra peça no meio, nem escudo e joia. O prêmio das linhas não muda; saem as nove peças e as nove casas ganham marca, então a queda seguinte paga em dobro.
+- **Ritmo** (`EVERY.explosao` em `director.mjs`): visita marcada a cada 20 a 30 giros, com prêmio de 1,5 a 8 apostas. Somando as que saem por conta própria, medido em 9.000 giros: 1 a cada 14 ou 15, nunca mais de 32 seguidos sem uma. Em aposta alta, 1 a cada 25. O total devolvido ficou na mesma faixa de antes.
+- **Tela** (`explode` em `royal-trio.mjs`): medalhões 720 ms, juntar 300, inchar 300, estouro, e as peças novas caem 330 ms depois. Tempo real também no turbo. O estouro é sempre no meio, para alcançar tudo por igual sem cobrir o King. Só CSS, sem arte nova. Movimento reduzido pula o clarão. Som em `royal-coins.mjs` (`charge` e `blast`), vibração `winBig` junto do clarão.
+- **Peças arremessadas** vão sem o brilho dourado (`bare`): desenhar várias silhuetas borradas de uma vez travava 400 ms num celular lento.
+- Testar no 🎯, grupo "5 ligadas: explosão", e com `tests/blast_browser.py`.
+
 ## Diretor da prévia · 22/12/2026
 
 Decisão do dono: não há meta de RTP. O diretor (`prototypes/circus-preview/director.mjs`) escolhe a cena e depois procura uma rodada verdadeira que a cumpra. Nunca trocar grade, prêmio ou saldo por fora das regras. O número da tela é sempre o creditado.

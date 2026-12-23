@@ -2,6 +2,8 @@
 // O papel dos rolos é claro e as outras casas não escurecem (pedido do dono):
 // o contraste vem de um medalhão rosa de circo atrás de cada peça premiada. Festivo, nunca escuro.
 const PAD=34,SCALE=2;
+// Explosão, em ms: juntar, inchar e abrir a grade para as nove peças novas caírem.
+export const GATHER=300,SWELL=300,CLEAR=330;
 
 export function installTrio({cells,reduced}){
  const images=new Map(),halos=new Map(),reels=cells[0].parentElement;
@@ -16,7 +18,8 @@ export function installTrio({cells,reduced}){
   return images.get(url);
  }
  // A peça com o contorno de luz: a silhueta dela borrada em camadas. Desenhado uma vez por símbolo.
- function halo(symbol,shown){
+ // bare: só a peça. As que a explosão arremessa vão sem luz, porque desenhar várias de uma vez travava o quadro.
+ function halo(symbol,shown,bare=false){
   const w=symbol.offsetWidth,h=symbol.offsetHeight,canvas=document.createElement('canvas');
   canvas.width=(w+PAD*2)*SCALE;canvas.height=(h+PAD*2)*SCALE;canvas.className='kr-halo';
   canvas.style.cssText='width:'+(w+PAD*2)+'px;height:'+(h+PAD*2)+'px';
@@ -29,10 +32,14 @@ export function installTrio({cells,reduced}){
    const wide=w*percent(style.backgroundSize,0),tall=h*percent(style.backgroundSize,1);
    const size=[wide,Number.isNaN(tall)?wide*image.naturalHeight/image.naturalWidth:tall];
    const place=[(w-size[0])*percent(style.backgroundPosition,0),(h-size[1])*percent(style.backgroundPosition,1)];
-   if(!halos.has(key)){
-    const shape=document.createElement('canvas'),s=shape.getContext('2d');
-    shape.width=canvas.width;shape.height=canvas.height;s.scale(SCALE,SCALE);s.translate(PAD,PAD);
+   const art=target=>{
+    const s=target.getContext('2d');s.scale(SCALE,SCALE);s.translate(PAD,PAD);
     s.beginPath();s.rect(0,0,w,h);s.clip();s.drawImage(image,...place,...size);
+   };
+   if(bare){art(canvas);return;}
+   if(!halos.has(key)){
+    const shape=document.createElement('canvas');
+    shape.width=canvas.width;shape.height=canvas.height;art(shape);
     const fire=document.createElement('canvas'),f=fire.getContext('2d');
     fire.width=canvas.width;fire.height=canvas.height;
     // Só a sombra cai dentro da tela: sobra a luz, sem a peça.
@@ -57,11 +64,11 @@ export function installTrio({cells,reduced}){
  }
 
  const PAPER=['#ff3f9e','#ffd21f','#27c4ff','#8b45ff','#3ddc84','#ff7a1a'];
- function confetti(winners){
-  const box=document.createElement('div'),each=Math.max(4,Math.floor(36/winners.length));let k=0;
+ function confetti(winners,power=1){
+  const box=document.createElement('div'),each=Math.max(4,Math.floor(36*power/winners.length));let k=0;
   box.className='kr-confete';box.setAttribute('aria-hidden','true');
   for(const i of winners)for(let n=0;n<each;n++,k++){
-   const paper=piece('',middle(i),box),angle=-Math.PI/2+(n/(each-1)-.5)*2.6+(Math.random()-.5)*.4,force=70+Math.random()*80;
+   const paper=piece('',middle(i),box),angle=-Math.PI/2+(n/(each-1)-.5)*2.6+(Math.random()-.5)*.4,force=(70+Math.random()*80)*power;
    const x=Math.cos(angle)*force,y=Math.sin(angle)*force,turn=(Math.random()<.5?-1:1)*(300+Math.random()*400);
    paper.style.background=PAPER[k%PAPER.length];
    paper.animate([{transform:'translate(0,0) scale(.4)',opacity:1,easing:'cubic-bezier(.1,.7,.4,1)'},
@@ -117,7 +124,7 @@ export function installTrio({cells,reduced}){
   front.append(layer);
   if(!still)confetti(winners);
   // stay: a peça continua na casa (escudo). Nas outras ela some e dá lugar à próxima.
-  return (pace,stay=false)=>{
+  const burst=(pace,stay=false)=>{
    // Desenho que chegasse depois daqui esconderia a peça nova da casa.
    gone=true;
    const back=()=>{if(stay)for(const {i} of parts)cells[i].classList.remove('kr-out');layer.remove();};
@@ -132,5 +139,59 @@ export function installTrio({cells,reduced}){
    for(const beam of layer.querySelectorAll('.kr-beam'))run(beam,[{opacity:1},{opacity:0}],110,{fill:'both'});
    setTimeout(back,430*pace);
   };
+  burst.blast=(blast,boom)=>explode(blast,boom);
+  return burst;
+
+  // Explosão de 5 ou mais ligadas: as peças correm para o cruzamento, uma só incha, pula para o meio e estoura a grade inteira.
+  // Sempre no meio: alcança as nove casas por igual e não cobre o King nem o botão.
+  // Em tempo real também no turbo: é o momento mais raro da tela e precisa dar tempo de ver.
+  async function explode({cells:joined,center},boom){
+   gone=true;
+   if(still){boom();layer.remove();return;}
+   const meet=middle(center),heart=middle(4),jump=[heart[0]-meet[0],heart[1]-meet[1]],hero=parts.find(p=>p.i===center),others=[];
+   const later=ms=>new Promise(resolve=>setTimeout(resolve,ms)),end={fill:'both'};
+   cells.forEach((cell,i)=>{
+    if(joined.includes(i)||i===4)return; // A do meio some debaixo da peça que pulou para lá.
+    const own=parts.find(p=>p.i===i)?.light;
+    if(own)others.push({i,light:own});
+    else{
+     const symbol=cell.firstElementChild,light=halo(symbol,null,true);
+     light.style.cssText+=`;left:${cell.offsetLeft+symbol.offsetLeft-PAD}px;top:${cell.offsetTop+symbol.offsetTop-PAD}px;translate:var(--kr-x${i%3},0);visibility:hidden`;
+     layer.append(light);others.push({i,light});
+    }
+   });
+   for(const {orb,ring,flash} of parts)for(const n of [orb,ring,flash])run(n,[{opacity:1},{opacity:0}],180,end);
+   for(const beam of layer.querySelectorAll('.kr-beam'))run(beam,[{opacity:1},{opacity:0}],110,end);
+   for(const {i,light} of parts)if(joined.includes(i)&&i!==center){
+    const at=middle(i),x=meet[0]-at[0],y=meet[1]-at[1];
+    run(light,[{transform:'none'},{transform:`translate(${-x*.09}px,${-y*.09}px) scale(1.08)`,offset:.3},{transform:`translate(${x}px,${y}px) scale(.62)`,opacity:1,offset:.94},{transform:`translate(${x}px,${y}px) scale(.5)`,opacity:0}],GATHER,{...end,easing:'ease-in'});
+   }
+   const core=piece('kr-core',meet,layer),leap=u=>{const t=Math.min(1,u*1.5),s=t*t*(3-2*t);return `translate(${jump[0]*s}px,${jump[1]*s}px)`;};
+   hero.light.style.zIndex=1;
+   run(core,[{opacity:0,scale:.3},{opacity:.9,scale:1}],GATHER,end);
+   const shake=[0,1,-1,1,-1,1,-1,1,-1].map((side,k)=>({transform:`${leap(k/8)} scale(${(1.08+k*.075).toFixed(3)}) rotate(${side*(2+k*.55)}deg)`,filter:`brightness(${(1+k*.07).toFixed(2)})`}));
+   run(hero.light,[{transform:'none'},{transform:'scale(1.08)',filter:'brightness(1)'}],GATHER,end);
+   await later(GATHER);
+   run(hero.light,shake,SWELL,{...end,easing:'linear'});
+   run(core,shake.map((_,k)=>({transform:`${leap(k/8)} scale(${1+k*.095})`,opacity:.9+k*.0125})),SWELL,{...end,easing:'linear'});
+   await later(SWELL);
+   boom();hero.light.remove();core.remove();
+   cells.forEach(cell=>cell.classList.add('kr-out'));
+   run(piece('kr-rays',heart,layer),[{opacity:1,scale:.4},{opacity:1,scale:4.4,rotate:'9deg',offset:.42},{opacity:0,scale:5.6,rotate:'16deg'}],600,end);
+   for(const wait of [0,90])run(piece('kr-wave',heart,layer),[{opacity:1,scale:.2},{opacity:1,scale:3.5,offset:.55},{opacity:0,scale:4.8}],540,{...end,delay:wait});
+   for(let k=0;k<14;k++){
+    const a=k*Math.PI/7+(Math.random()-.5)*.3,far=(k%2?150:205)+Math.random()*40;
+    run(piece('kr-puff',heart,layer),[{transform:'scale(.4)'},{transform:`translate(${Math.cos(a)*far*.85}px,${Math.sin(a)*far*.85}px) rotate(${k*31}deg) scale(${k%2?1.8:1.3})`,offset:.36,easing:'ease-in'},{transform:`translate(${Math.cos(a)*far}px,${Math.sin(a)*far-24}px) rotate(${k*31+40}deg) scale(0)`}],460+Math.random()*180,end);
+   }
+   for(const {i,light} of others){
+    const at=middle(i),x=at[0]-heart[0],y=at[1]-heart[1],far=(330+Math.random()*90)/Math.hypot(x,y),turn=(x<0||!x&&i%2?-1:1)*(220+Math.random()*160);
+    light.style.visibility='visible';light.style.zIndex=2;
+    run(light,[{transform:'none',opacity:1},{transform:`translate(${x*far*.7}px,${y*far*.7-40}px) rotate(${turn*.55}deg) scale(1.18)`,opacity:1,offset:.4,easing:'ease-in'},{transform:`translate(${x*far}px,${y*far+90}px) rotate(${turn}deg) scale(.2)`,opacity:.4}],520,end);
+   }
+   run(piece('kr-boom',heart,layer),[{opacity:1,scale:.4},{opacity:1,scale:3.2,offset:.2},{opacity:0,scale:4.1}],430,end);
+   confetti([4],2);
+   setTimeout(()=>layer.remove(),720);
+   await later(CLEAR);
+  }
  };
 }

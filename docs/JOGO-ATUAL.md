@@ -14,6 +14,7 @@ Uma slot de circo, sozinha. Não há Park, Home, Factory, roda-gigante nem outro
 2. As três fitas giram inclinadas, cada uma 42% de casa acima da anterior, e a roleta atrás do King gira junto.
 3. As fitas param uma a uma. Se a terceira ainda pode completar uma trinca, aparecem estrelas; se pode ser vilão, X vermelhos.
 4. Trinca acende o medalhão de lona rosa, com confete e som. As peças premiadas somem, as de cima caem e entram novas (cascata), até não haver trinca.
+   **Explosão:** 5 a 8 peças iguais ligadas (X, T, L, cruz ou duas linhas coladas) correm para o cruzamento, uma incha, pula para o meio e estoura a grade inteira. Caem nove peças novas e todas as casas passam a valer ×2. Tela cheia continua só com o ×10 dela.
 5. Uma casa que já premiou vale ×2, ×4 e no máximo ×8 no mesmo giro.
 6. No fim, o multiplicador da roleta (×1, ×2, ×5 ou ×10) salta para o visor e multiplica o total uma vez.
 7. No mesmo instante, luz, impacto e moedas subindo para o saldo.
@@ -39,7 +40,7 @@ Valem os IDs. No saldo e nos recibos, `cedros` são os escudos e `peaches` são 
 
 ## O diretor, no lugar do RTP
 
-Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` escolhe a cena do próximo giro (nada, pequeno, médio, grande, festa, super, joia, escudo ou vilão) pela história do jogador e procura uma rodada verdadeira que a cumpra. O número da tela é sempre o creditado. Regras e ajustes em [rolos-slot](skills/rolos-slot.md). Só com moedas de teste: nunca ligar a dinheiro real.
+Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` escolhe a cena do próximo giro (nada, pequeno, médio, grande, festa, super, explosão, joia, escudo ou vilão) pela história do jogador e procura uma rodada verdadeira que a cumpra. O número da tela é sempre o creditado. Regras e ajustes em [rolos-slot](skills/rolos-slot.md). Só com moedas de teste: nunca ligar a dinheiro real.
 
 ## Especiais
 
@@ -62,11 +63,11 @@ Violeta v3, com o cajado longo de esmeralda. Fica atrás da máquina e reage ao 
 |---|---|
 | Tamanho, posição, cor da máquina, visor, contadores, roleta, medalhão | `prototypes/circus-preview/royal.css` |
 | Ordem dos efeitos, visor, canhão, níveis, Sure Win | `prototypes/circus-preview/royal-ui.mjs` |
-| Brilho da trinca | `royal-trio.mjs` (mesma pasta) |
+| Brilho da trinca e explosão de 5 ligadas | `royal-trio.mjs` (mesma pasta) |
 | Moedas e sons do prêmio | `royal-coins.mjs` |
 | Roleta do multiplicador | `royal-wheel.mjs` |
 | Largura das fitas em pixels | `royal-grid.mjs` |
-| Cascata e contagem do Good Luck | `cascade.mjs` |
+| Cascata, regra da explosão e contagem do Good Luck | `cascade.mjs` |
 | Ritmo de prêmios e vilões | `director.mjs` |
 | Saldo, níveis, recibos, Quebra-cofre | `model.mjs` |
 | Carteira local da prévia | `browser-wallet.mjs` |

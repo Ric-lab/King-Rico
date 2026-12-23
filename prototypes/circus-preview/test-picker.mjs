@@ -2,10 +2,13 @@
 // Só entra aqui o que está no jogo de hoje. O que for desligado sai desta lista no mesmo dia.
 const strip=x=>['/assets/symbols-v7.webp','1200% 100%',x+'% 50%'],whole=url=>[url,'contain','50% 50%'];
 const shield='/assets/symbols/shield-defense-blue-cross-v1.webp',gem='/assets/symbols/gem-swap-emerald-v1.webp';
+// Desenho das casas acesas, como na tabela de prêmios.
+const dots=on=>whole('"data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38">'+[...Array(9)].map((_,i)=>`<circle cx="${7+i%3*12}" cy="${7+Math.floor(i/3)*12}" r="${on.includes(i)?5.4:3}" fill="${on.includes(i)?'#ffd257':'#ffffff59'}"/>`).join('')+'</svg>')+'"');
 const heads={tony:'/assets/tony/head.webp',ray:'/assets/ray/head-v1.webp',tucker:'/assets/tucker/head.webp'};
 const GROUPS=[
  ['Trinca',3,[['cape','Capa',strip(0)],['coin','Moeda',strip(54.545)],['diamond','Diamante',strip(72.727)],
   ['crown','Coroa',strip(63.636)],['chest','Tesouro',whole('/assets/symbols/treasure-chest-v2.webp')],['lose','Sem trinca']]],
+ ['5 ligadas: explosão',4,[['blast-x','Em X',dots([0,2,4,6,8])],['blast-t','Em T',dots([0,1,2,4,7])],['blast-l','Em L',dots([0,3,6,7,8])],['blast-cross','Em cruz',dots([1,3,4,5,7])]]],
  ['Escudo e joia',4,[['cedar','Escudo',whole(shield)],['full-clover','Escudos cheios',whole(shield)],['wheel-one','Joia',whole(gem)],['wheel','Completar 5 joias',whole(gem)]]],
  ['Vilão ataca',3,[['tony','Tony Tiger',whole(heads.tony)],['tucker','Tucker Toucan',whole(heads.tucker)],['ray','Ray Raccoon',whole(heads.ray)]]],
  ['Prêmio grande',2,[['bigwin','Big win',whole('/assets/circus/bonus-plane.webp')],['spacewin','Super win',whole('/assets/circus/bonus-plane.webp')]]]];

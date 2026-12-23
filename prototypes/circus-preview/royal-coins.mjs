@@ -50,6 +50,21 @@ export function installCoins(fc,from,reduced){
  const bell=i=>r=>ping(r,BELLS[i],{seconds:.7,ring:2.6});
  const boom=r=>{const n=Math.floor(r*.42),o=new Float32Array(n);let a=0;for(let i=0;i<n;i++){const t=i/r;a+=2*Math.PI*(74+170*Math.exp(-t*26))/r;o[i]=(Math.sin(a)+.45*Math.sin(2*a)+.22*Math.sin(3*a))*.7*Math.exp(-t*9)*Math.min(1,i/60)*Math.min(1,(n-i)/900);}return o;};
 
+ // Explosão: a carga sobe por 0,6 s e a pancada tem estalo, corpo no alto-falante do celular e cauda que se apaga.
+ const charge=r=>{const n=Math.floor(r*.62),o=new Float32Array(n);let a=0,b=0;for(let i=0;i<n;i++){const u=i/n,trem=.72+.28*Math.sin(2*Math.PI*(9+17*u)*i/r);a+=2*Math.PI*(210+900*u*u)/r;b+=2*Math.PI*(316+1350*u*u)/r;o[i]=(Math.sin(a)+.5*Math.sin(b)+.18*Math.sin(2*a))*.42*trem*u*Math.min(1,(n-i)/160);}return o;};
+ const blast=r=>{
+  const n=Math.floor(r*1.05),o=new Float32Array(n);let a=0,low=0,mid=0,peak=0;
+  for(let i=0;i<n;i++){
+   const t=i/r,air=Math.random()*2-1;
+   low+=(air-low)*Math.min(1,2*Math.PI*(320+5200*Math.exp(-t*9))/r);mid+=(low-mid)*.55;
+   a+=2*Math.PI*(62+210*Math.exp(-t*17))/r;
+   o[i]=(Math.sin(a)+.55*Math.sin(2*a)+.3*Math.sin(3*a))*1.1*Math.exp(-t*6.5)+mid*2.2*Math.exp(-t*4.6)+air*.7*Math.exp(-t*70);
+   o[i]=Math.tanh(o[i]*1.3);peak=Math.max(peak,Math.abs(o[i]));
+  }
+  for(let i=0;i<n;i++)o[i]*=Math.min(1,i/20)*Math.min(1,(n-i)/2400)/peak;
+  return o;
+ };
+
  fc._coinFrom=from;
  fc._coinPace={
   // O jorro inteiro sai em até meio segundo, sejam 14 ou 32 moedas.
@@ -90,7 +105,7 @@ export function installCoins(fc,from,reduced){
  // O jogo pode ter preparado a moeda antiga antes desta tela.
  if(fc._cf){fc.fxRef.current?.querySelector('canvas[data-coin-flight]')?.remove();fc._cf=null;}
  // Prepara um som por vez durante os giros, para o primeiro prêmio não engasgar.
- const parts=[['g',boom],...BELLS.map((hz,i)=>['b'+i,bell(i)]),['w',whoosh],['t',thump],...NOTES.map((hz,i)=>['p'+i,r=>ping(r,hz)]),...[0,2,4].map(i=>['c'+i,r=>ping(r,NOTES[i],{seconds:.95,ring:3.4})])];
+ const parts=[['g',boom],['k',charge],['x',blast],...BELLS.map((hz,i)=>['b'+i,bell(i)]),['w',whoosh],['t',thump],...NOTES.map((hz,i)=>['p'+i,r=>ping(r,hz)]),...[0,2,4].map(i=>['c'+i,r=>ping(r,NOTES[i],{seconds:.95,ring:3.4})])];
  let warming=false;
  function warm(){
   warming=false;const ac=parts.length&&fc.gate()&&fc.ac();if(!ac)return;
@@ -101,6 +116,11 @@ export function installCoins(fc,from,reduced){
   BELLS.forEach((hz,i)=>play('b'+i,bell(i),.07+.012*i,i*.034,rate));
   play('g',boom,.24,.12);setTimeout(()=>fc.hap?.('tap'),120);
  }
+ // Devolve o som da pancada, para ela bater junto com o clarão.
+ function explosion(){
+  play('k',charge,.12);fc.hap?.('tap');
+  return ()=>{play('x',blast,.34);[0,1,2,3].forEach(i=>play('b'+i,bell(i),.075,.05+i*.045,1.5));[0,2,4].forEach((i,j)=>chime(i,.06,.26+j*.06));fc.hap?.('winBig');};
+ }
  // Multiplicador: sobe tocando, bate no palco e assobia no mergulho.
  function multiplier(x){
   const rate={2:1,5:9/8,10:5/4}[x]||1;
@@ -108,5 +128,5 @@ export function installCoins(fc,from,reduced){
   play('g',boom,x===10?.26:.2,.21);if(x===10)[0,2,4].forEach((i,j)=>chime(i,.06,.3+j*.05));
   return ()=>play('w',whoosh,.13);
  }
- return {trio,multiplier,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
+ return {trio,explosion,multiplier,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
 }

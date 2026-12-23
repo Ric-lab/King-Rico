@@ -91,6 +91,14 @@
  .kr-confete i{position:absolute;width:9px;height:14px;margin:-7px -4px;border-radius:2px}
  .kr-flash{opacity:0;background:radial-gradient(closest-side,#fffde8 0 46%,#fff09a 62%,#ffc21a 82%,#ff8a00 92%,#ff8a0000)}
  .kr-ring{opacity:0;background:radial-gradient(closest-side,#ff7a0000 76%,#ff9a1fcc 86%,#fff2a8 92%,#ff6a00 96%,#ff6a0000)}
+ /* Explosão de 5 ligadas: brilho que cresce, clarão, onda, raios e fumaça clara. Ver explode() em royal-trio.mjs. */
+ .kr-core,.kr-boom,.kr-rays,.kr-wave{width:124px;height:124px;margin:-62px;border-radius:50%}
+ .kr-core{background:radial-gradient(closest-side,#fff 0 24%,#fff08a 42%,#ffb01ee6 62%,#ff4f8e66 78%,#ff4f8e00)}
+ .kr-boom{background:radial-gradient(closest-side,#fff 0 34%,#fff08a 50%,#ffc21f 66%,#ff7a18 80%,#ff2f8acc 90%,#ff2f8a00)}
+ .kr-rays{background:repeating-conic-gradient(#ff8a1800 0 8deg,#ffb51f 11deg 15deg,#ff8a1800 18deg 26deg,#ff4f9ee6 29deg 32deg,#ff4f9e00 35deg 45deg);-webkit-mask:radial-gradient(closest-side,#000 0 55%,#0000);mask:radial-gradient(closest-side,#000 0 55%,#0000)}
+ .kr-wave{background:radial-gradient(closest-side,#ff2f8a00 66%,#ff2f8a 78%,#ff9a14 86%,#fff3a6 93%,#ffd23c00)}
+ .kr-puff{width:72px;height:72px;margin:-36px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><defs><radialGradient id='a' gradientUnits='userSpaceOnUse' cx='40' cy='32' r='58'><stop stop-color='%23fffdee'/><stop offset='.42' stop-color='%23ffe27a'/><stop offset='1' stop-color='%23ff8f2b'/></radialGradient></defs><g fill='url(%23a)'><circle cx='48' cy='50' r='27'/><circle cx='27' cy='38' r='17'/><circle cx='50' cy='25' r='20'/><circle cx='72' cy='37' r='18'/><circle cx='75' cy='60' r='16'/><circle cx='54' cy='74' r='18'/><circle cx='28' cy='64' r='19'/></g></svg>") center/contain}
+ .kr-boom,.kr-rays,.kr-wave{will-change:scale,opacity}
  .kr-beam{height:18px;margin-top:-9px;overflow:hidden;border-radius:9px;
   background:linear-gradient(#ff2f8a00,#ff2f8a 26%,#ffb31c 38%,#fff3b0 50%,#ffb31c 62%,#ff2f8a 74%,#ff2f8a00)}
  .kr-beam b{position:absolute;inset:2px auto 2px 0;width:78px;border-radius:9px;background:linear-gradient(90deg,#fff0,#fff 65%,#fff0);transform:translateX(-90px)}
