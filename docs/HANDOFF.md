@@ -1,3 +1,7 @@
+## Web preview · barra de prêmio e contadores · Codex
+
+royal.css usa uma moldura única (25% escudo, 50% prêmio rosa, 25% joia). A altura da barra posiciona Spin, +/− e Sure Win juntos. A 390×844, topo do Spin de 670 para 657 px e centros dos contadores a ±126 px do prêmio. Nas seis telas de 320×568 a 768×1024, centros dos textos a menos de 0,02 px do eixo vertical do valor, alvos de cerca de 48 px ou maiores. Conferidos também valores simulados +90 e +1.234.567,89. Sem alterações nas regras, sem deploy.
+
 ## King Rico • rig de autoria sem cetro • Codex
 
 [Kit e instruções](../art-source/king-rico/rig-v1/README.md). Frente.png é a arte aprovada. King-Rico.blend tem boneco 2D funcional com 12 peças, 24 ossos e aceno. A coleção 03 tem guia de 34 ossos para futura malha 3D. A arte por peças aproxima a frente. Faltam expressões e malha volumétrica. Arquivos apenas de autoria, sem alteração do jogo ou deploy.
