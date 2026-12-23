@@ -1,4 +1,4 @@
-import {gem} from './royal-art.mjs';
+import {gem,shield} from './royal-art.mjs';
 import {installWheel} from './royal-wheel.mjs';
 import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
@@ -99,6 +99,8 @@ export function installRoyal(fc,cloud){
  function refresh(){
   syncLevel();swap?.sync();
   const free=!!cloud.park?.cloverFreeSpinId;
+  // Contou o prêmio e a rodada acabou: o número da roleta para de piscar.
+  if(!fc.state.spinning&&!fc.state.balPending&&!swap?.busy&&!fc.isCeleb())wheel.calm();
   const demo=!!document.getElementById('kr-preview-pick');
   if(demo)cloud.sure=false;
   sure.disabled=!!(demo||fc.state.spinning||fc.state.auto||fc.state.queued||fc.state.feature||fc.isCeleb()||free);
@@ -148,19 +150,7 @@ export function installRoyal(fc,cloud){
  };
  const ignite=installTrio({cells,reduced}),putSign=installSign(right,reduced),fest=installFest(reduced);
  swap=installSwap(fc,{cloud,stage,cells,kit:ignite.kit,coins,reduced});
- // Trinca de escudo: o mesmo ritual das outras, e então ele voa para o contador.
- async function shields(x){
-  const lines=x.cedarLines.map(i=>engine.ALL_LINES[i]),pace=fc.state.turbo?.58:1;
-  fc._parkShieldShown=x;fc.kingSet('happy');
-  stage.classList.add('kr-trio-zoom');
-  const cells9=[...new Set(lines.flat())],burst=ignite(cells9,lines);
-  record(fc,'clover:celebrate',{cells:cells9});coins.trio(1);
-  await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace,true);
-  stage.classList.remove('kr-trio-zoom');
-  await wait(reduced()?80:180*pace);
-  await new Promise(done=>fc._parkFlyTickets(done));
- }
- async function show(round){
+ async function show(round,x){
   const pace=fc.state.turbo ? .58 : 1;
   let sum=0,depth=0;
   for(const s of round.steps){
@@ -171,11 +161,12 @@ export function installRoyal(fc,cloud){
    display(sign?sign.name:depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/(times||1)/100));
    cells.forEach((c,i)=>c.classList.toggle('kr-hot',s.cells.includes(i)));
    animate(right,[{scale:.9},{scale:1.06},{scale:1}],420);
-   if(s.ammo.length){
-    display('+1 JOIA',s.units?'+'+money(s.units/100):'0');
-   }
+   // Escudo e joia saem da tela com as outras, e caem peças novas. Com o contador cheio, a trinca vale um giro grátis.
+   const armor=s.armor||[],kept=[...s.ammo,...armor],still=kept.flat();
+   if(kept.length)display(x.freeSpinAward?'GIRO GRÁTIS':s.ammo.length?'+1 JOIA':'+1 ESCUDO',s.units?'+'+money(s.units/100):'0');
+   if(armor.length)record(fc,'clover:celebrate',{cells:[...new Set(armor.flat())]});
    stage.classList.add('kr-trio-zoom');
-   const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...s.ammo],burst=ignite(s.cells,lines);
+   const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...kept],burst=ignite(s.cells,lines);
    coins.trio(depth);
    let doubled;
    if(sign){
@@ -194,12 +185,13 @@ export function installRoyal(fc,cloud){
    }else{await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace);}
    stage.classList.remove('kr-trio-zoom');
    // A joia parte no estouro, como o escudo: antes ela voava por cima do medalhão e o escondia.
-   const counter=stage.querySelector('.park-key-count-wheel');
-   const landed=s.ammo.length&&flyToCounter({src:gem,from:cells[s.ammo[0][1]],to:counter,landed:()=>counterCue(fc,counter)}).arrival;
+   const send=(src,line,name)=>{const counter=stage.querySelector('.park-key-count-'+name);return flyToCounter({src,from:cells[line[1]],to:counter,landed:()=>counterCue(fc,counter)}).arrival;};
+   const landed=Promise.all([s.ammo.length&&send(gem,s.ammo[0],'wheel'),
+    armor.length&&(fc._parkTicketAward?new Promise(done=>fc._parkFlyTickets(done)):send(shield,armor[0],'shield'))]);
    // Na explosão as nove casas passam a valer mais, não só as da trinca.
    for(const i of s.blast?cells.keys():s.cells){
     const c=cells[i];
-    if(s.ammo.flat().includes(i))continue;
+    if(!s.blast&&still.includes(i))continue;
     c.classList.add('kr-mark');c.dataset.boost='×'+raise(s.marks[i],times);
     if(s.blast&&!reduced())c.animate([{scale:0},{scale:1.5,offset:.6},{scale:1}],{pseudoElement:'::after',duration:300,delay:i*28,fill:'backwards',easing:'ease-out'});
    }
@@ -270,21 +262,19 @@ export function installRoyal(fc,cloud){
   const stopped=wheel.stop(r?.spinX||1);
   struck=cash=false;fc._payLead=r?.steps.length?0:undefined;
   if(r&&!r.steps.length)display('Prêmio','0');
-  const armor=x?.cedarLines?.length;
   if(!r?.steps.length){
-   if(!armor){
-    payout(res,...args);
-    if(x?.offer&&!fc.state.auto)setTimeout(()=>swap.offer(x.offer),240);
-    return;
-   }
-   return void shields(x).catch(console.error).finally(()=>payout(res,...args));
+   payout(res,...args);
+   if(x?.offer&&!fc.state.auto)setTimeout(()=>swap.offer(x.offer),240);
+   return;
   }
-  stopped.then(()=>armor&&shields(x)).then(()=>show(r)).catch(console.error).finally(()=>{
+  fc._parkShieldShown=x; // O escudo é festejado aqui, dentro da rodada.
+  stopped.then(()=>show(r,x)).catch(console.error).finally(()=>{
    clear();fc.setState({grid:r.grid.slice(),peaches:x.peaches});
    payout({...res,peach:[],lines:[],cells:[]},...args);
+   if(!r.units)fc.kingSet('happy'); // Ganhou escudo ou joia: não é giro perdido, o King não fica triste.
   });
  };
 }
 
 export const bonusInfo={label:'Joias de troca',title:'Joias de troca',icon:gem,image:gem,
- text:['Três joias em linha guardam uma. Cabem 5.','Se o giro parar sem prêmio, toque nos rolos: o King troca duas peças vizinhas e faz a trinca. Pode render até um escudo.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};
+ text:['Três joias em linha guardam uma. Cabem 5. Com as 5 cheias, outra trinca dá um giro grátis.','Se o giro parar sem prêmio, toque nos rolos: o King troca duas peças vizinhas e faz a trinca. Pode render até um escudo.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};

@@ -74,10 +74,11 @@ with sync_playwright() as p:
   settled(page);page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001',arg=before+45,timeout=15000);counter(4)
   assert page.locator('.kr-jewel-fly,.kr-out').count()==0
   page.evaluate('''()=>{const m=document.querySelector('.park-mascot');delete m.getBoundingClientRect;m.querySelector('[data-k=tarde]').dataset.k='body';}''')
-  # A troca também pode render um escudo: ele voa para o contador e o saldo não muda.
+  # A troca também pode render um escudo: ele voa para o contador, caem peças novas, e o saldo só muda se elas pagarem.
   pick(page,'Rende escudo');spin();use.wait_for(timeout=15000);page.wait_for_timeout(300);before=page.evaluate('__fc.balance()');use.click()
   page.wait_for_function('document.querySelector(".park-key-count-shield b").textContent==="3/5"',timeout=9000);settled(page)
-  assert page.evaluate('[KingRicoPark.state.cedros,KingRicoCloud.player.peaches,__fc.balance(),KingRicoCloud.player.balance]')==[3,4,before,before]
+  assert page.evaluate('[KingRicoPark.state.cedros,KingRicoCloud.player.peaches,__fc.balance(),KingRicoCloud.player.balance]')==[3,4]+[before+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100]*2
+  assert page.evaluate('__fc.state.grid.filter(s=>s===5).length')==0
   page.evaluate('document.getElementById("kr-preview-pick").click()');page.get_by_role('button',name='Sorteio normal').click()
   # No automático a joia não se gasta sozinha nem interrompe.
   force(page,grid=LOSE,shots=3);page.evaluate('__fc.setState({auto:true},()=>__fc.doSpin())')

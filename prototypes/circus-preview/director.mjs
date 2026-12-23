@@ -52,6 +52,7 @@ export function chooseScene(d,p,park,{now,free,guaranteed},rng){
  if(guaranteed)return weighted(SURE,rng);
  if(free)return weighted({pequeno:40,medio:45,grande:15},rng);
  for(const k of Object.keys(d.next))d.next[k]--;
+ if(p.peaches<STOCK)d.next.bala=Math.min(d.next.bala,EVERY.bala[1]); // Usou uma joia: a próxima volta ao ritmo comum.
  if(d.dry>=MOOD[now].seca)return weighted({pequeno:55,medio:38,grande:7},rng);
  const due=Object.keys(d.next).filter(k=>d.next[k]<=0).sort((a,b)=>d.next[a]-d.next[b]);
  for(const k of due){
@@ -63,7 +64,6 @@ export function chooseScene(d,p,park,{now,free,guaranteed},rng){
    d.next.vilao=5;
    continue;
   }
-  if(k==='bala'&&p.peaches>=STOCK){d.next.bala=3;continue;} // Joias cheias: a próxima vem logo depois de usar uma.
   return k==='festa'&&rng()<.25?'max':k; // Uma em cada quatro festas é MAX.
  }
  return weighted(MOOD[now],rng);
@@ -121,7 +121,8 @@ export function directRound(p,park,data,rng,guaranteed,cost){
  if(!found)throw Error('Não foi possível preparar o giro. Nenhuma moeda foi debitada.');
  const {x,state}=found;
  const visit=VILLAINS.includes(played)?'vilao':played==='max'?'festa':played;
- if(EVERY[visit])d.next[visit]=between(EVERY[visit],rng);
+ // Com as joias cheias a trinca delas dá giro grátis, então vem no ritmo do escudo.
+ if(EVERY[visit])d.next[visit]=between(EVERY[visit==='bala'&&x.peaches>=STOCK?'escudo':visit],rng);
  // Também quando saiu por conta própria.
  for(const name of ['super','mega'])if(has(x.cascade,BLAST[name]))d.next[name]=between(EVERY[name],rng);
  if(visit==='festa')d.next.vilao=Math.max(d.next.vilao,6);

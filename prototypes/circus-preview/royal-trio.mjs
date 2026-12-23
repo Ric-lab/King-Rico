@@ -130,17 +130,17 @@ export function installTrio({cells,reduced}){
   }
   fit();front.append(layer);
   if(!still)confetti(winners);
-  // stay: a peça continua na casa (escudo). Nas outras ela some e dá lugar à próxima.
-  const burst=(pace,stay=false)=>{
+  // A peça some e dá lugar à próxima: escudo e joia também.
+  const burst=pace=>{
    // Desenho que chegasse depois daqui esconderia a peça nova da casa.
    gone=true;
-   const back=()=>{if(stay)for(const {i} of parts)cells[i].classList.remove('kr-out');layer.remove();};
+   const back=()=>layer.remove();
    if(still){back();return;}
    for(const {i,orb,light,ring,flash} of parts){
     sparks(middle(i),layer,pace);
     run(flash,[{opacity:0,scale:.7},{opacity:1,scale:1,offset:.3},{opacity:0,scale:.5}],260*pace);
     run(ring,[{opacity:1,scale:.8},{opacity:0,scale:1.02}],420*pace);
-    run(light,[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.3},stay?{transform:'scale(1)'}:{transform:'scale(.1)',opacity:0}],360*pace,{fill:'both'});
+    run(light,[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.3},{transform:'scale(.1)',opacity:0}],360*pace,{fill:'both'});
     run(orb,[{scale:1},{scale:1.02,offset:.3},{scale:0}],280*pace,{fill:'both'});
    }
    for(const beam of layer.querySelectorAll('.kr-beam'))run(beam,[{opacity:1},{opacity:0}],110,{fill:'both'});

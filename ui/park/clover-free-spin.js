@@ -21,10 +21,11 @@ export function installCloverFreeSpin(fc){
  function fly(){
   const token=window.KingRicoPark.state.cloverFreeSpinId;if(!token)return;
   fc._parkFreeCloverFlying=true;record(fc,'free-clover:start',{token});
-  const line=fc._cloudSpin?.outcome?.cedarLines?.[0],cell=LINES[line]?.[1];
-  const source=(document.querySelector('[data-sym="'+cell+'"]')||document.querySelector('.park-key-count-shield img')||document.querySelector('.park-pocket .park-ticket-wallet-art'))?.getBoundingClientRect();
+  // Na prévia a trinca já saiu dos rolos e pousou no contador cheio: é de lá que o giro grátis parte.
+  const x=fc._cloudSpin?.outcome,jewel=!!x?.res?.peach?.length&&(!x.cedarLines?.length||x.cedarAward>0),cell=x?.cascade?null:LINES[x?.cedarLines?.[0]]?.[1];
+  const source=(jewel&&document.querySelector('.park-key-count-wheel img')||document.querySelector('[data-sym="'+cell+'"]')||document.querySelector('.park-key-count-shield img')||document.querySelector('.park-pocket .park-ticket-wallet-art'))?.getBoundingClientRect();
   const button=document.querySelector('[data-spin-btn]'),target=button?.getBoundingClientRect();
-  const el=document.createElement('img');el.className='park-free-clover-flight';el.src='/assets/symbols/shield-defense-blue-cross-v1.webp';el.alt='';document.body.append(el);
+  const el=document.createElement('img');el.className='park-free-clover-flight';el.src=jewel?'/assets/symbols/gem-swap-emerald-v1.webp':'/assets/symbols/shield-defense-blue-cross-v1.webp';el.alt='';document.body.append(el);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=reduced?350:1050;
   let ended=false,animation,safety,removeTimer;
   cleanup=()=>{ended=true;clearTimeout(safety);clearTimeout(removeTimer);try{animation?.cancel();}catch{}el.remove();fc._parkFreeCloverFlying=false;};

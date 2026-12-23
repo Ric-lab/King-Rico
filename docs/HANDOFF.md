@@ -2,6 +2,18 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Escudo na cascata, joia cheia dá giro grátis e roleta inteiriça · 23/12/2026 · Claude
+
+- **Escudo:** a trinca dele sai dos rolos como as outras, voa para o contador, caem três peças novas e a rodada segue; se outra trinca fechar, paga. Vale no giro e na troca. É o passo `armor` em `cascade.mjs`, mostrado por `show()` em `royal-ui.mjs`; a comemoração separada saiu.
+- **Joia com 5 guardadas:** a trinca dá um giro grátis com a mesma aposta, igual ao escudo cheio, e a cascata continua. O diretor voltou a trazer joia com o contador cheio, no ritmo do escudo. Regra em `cloud/park.cjs` só com `stock`: a oficial não mudou.
+- **Giro grátis:** a peça pousa no contador cheio e salta dele para o SPIN, com a arte certa (escudo ou joia).
+- **Roleta inteiriça:** o dono testou o miolo vazado e pediu de volta o disco cheio. As fatias vão até o centro e escurecem atrás do King.
+- **Ponteiro novo:** ouro com rubi, do Blender, na mesma luz da moeda. O triângulo antigo está em `HISTORICO-NAO-USAR/ui/park/`.
+- **Número sorteado:** pisca enquanto a rodada conta; quando a última moeda entra no saldo, fica dourado e parado.
+- **King:** não faz mais cara triste quando o giro só rendeu escudo ou joia.
+- **Retorno (aposta 10):** 129% em 250 giros e 112% em 2.500, dentro da margem da medição anterior, sem mexer no diretor. Quem nunca usa a joia fica com 119% e 103%.
+- **Seletor 🎯:** "Joias cheias" e "Escudo e trinca".
+
 ## Troca só entre vizinhas, escudo pela troca e roleta vazada · 23/12/2026 · Claude
 
 - **Toque:** o botão da troca cobria a camada inteira dos rolos, que vai do saldo ao SPIN, e por isso tocar no cetro também trocava. Agora são só as nove casas. O cetro e o contador não brilham mais nem gastam joia.

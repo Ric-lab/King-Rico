@@ -4,14 +4,24 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
-      "id": "t-slot-numero-sorteado-dou",
-      "title": "Slot · roleta vazada, 12 casas largas, cores hipnóticas e número com folga da borda",
+      "id": "slot-escudo-cascata",
+      "title": "Slot · escudo sai dos rolos e a cascata segue",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedidos do dono em 23/12. Aro sem miolo para mostrar o fundo (teste do dono), 12 casas largas, azul, violeta, rosa e laranja elétricos com espiral, número no meio do aro. O número vira ouro com raios quando ela para. A slot subiu e se afastou do SPIN; King e roleta nunca entram na faixa do saldo e do menu. Conferir no celular."
+      "notes": "Pedido do dono em 23/12. A trinca de escudo sai da tela como as outras, voa para o contador, caem peças novas e, se fechar outra trinca, paga. Vale no giro e na troca com a joia. No 🎯: 'Escudo', 'Escudo e trinca' e 'Escudos cheios'. Conferir no celular."
+    },
+    {
+      "id": "t-slot-numero-sorteado-dou",
+      "title": "Slot · roleta inteiriça, ponteiro de ouro com rubi e número que para de piscar no fim",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedidos do dono em 23/12. Disco cheio até o centro (o miolo vazado foi testado e recusado), 12 casas largas em azul, violeta, rosa e laranja elétricos com espiral. Ponteiro novo de ouro e rubi. O número sorteado pisca enquanto a rodada conta e fica dourado e parado quando a última moeda entra no saldo. Conferir no celular."
     },
     {
       "id": "slot-explosao-5",
@@ -91,7 +101,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 22 e 23/12, no lugar da bola e do cofrinho. Três joias em linha guardam uma, até 5. Giro sem prêmio: duas peças vizinhas acendem em verde (só horizontal ou vertical), um toque nos rolos, e só neles, gasta uma joia e o King faz a trinca. Três escudos rendem um escudo. Uma por giro, nunca sozinha no AUTO. Vale em média 3,4 apostas, 1 vez a cada 14 giros. No 🎯, grupo 'Troca de peças com a joia'. Conferir no celular: se fica claro onde tocar, tempo e som."
+      "notes": "Pedido do dono em 22 e 23/12, no lugar da bola e do cofrinho. Três joias em linha guardam uma, até 5; com as 5 cheias, outra trinca dá um giro grátis, igual ao escudo, e a cascata segue. Giro sem prêmio: duas peças vizinhas acendem em verde (só horizontal ou vertical), um toque nos rolos, e só neles, gasta uma joia e o King faz a trinca. Três escudos rendem um escudo. Uma por giro, nunca sozinha no AUTO. Vale em média 3,4 apostas, 1 vez a cada 14 giros. No 🎯, grupo 'Troca de peças com a joia'. Conferir no celular: se fica claro onde tocar, tempo e som."
     },
     {
       "id": "slot-relevo",

@@ -18,7 +18,7 @@ function spinCost(s,bet){
 }
 // plan.villain(): {kind,budget} quando o giro é visita de vilão.
 // plan.ready: grade já escolhida. plan.meter: barra do Good Luck da versão oficial (na prévia ela enche por trincas).
-// plan.stock: a joia fica guardada até o jogador usar (prévia), sem bônus das 5.
+// plan.stock: a joia fica guardada até o jogador usar (prévia), sem bônus das 5. Com 5 guardadas, a trinca dela dá giro grátis.
 function spin(p,s,bet,id,rng,{villain=null,ready=null,meter=null,stock=false}={}){
  if(s.wheel)fail('round-conflict','Conclua a rodada bônus antes de girar novamente.');
  if(s.royal)fail('round-conflict','Conclua o Royal Rico antes de girar.');
@@ -35,8 +35,8 @@ function spin(p,s,bet,id,rng,{villain=null,ready=null,meter=null,stock=false}={}
   const cedarLines=engine.ALL_LINES.flatMap((line,i)=>line.every(c=>round.grid[c]===engine.SHIELD)?[i]:[]);
   const cedarAward=Math.min(5-s.cedros,cedarLines.length);
   x={...round,parkVersion:1,ticketAward:0,cedarAward,cedarLines};
-  // Escudos cheios: a trinca vira giro grátis com a mesma aposta.
-  if(s.cedros===5&&cedarLines.length){s.cloverFreeBetUnits=engine.units(bet);s.cloverFreeSpinId=id;x.freeSpinAward=true;}
+  // Escudos cheios: a trinca vira giro grátis com a mesma aposta. Na prévia, joias cheias também (dono, 23/12).
+  if(s.cedros===5&&cedarLines.length||stock&&p.peaches===engine.SHOT_GOAL&&round.res.peach.length){s.cloverFreeBetUnits=engine.units(bet);s.cloverFreeSpinId=id;x.freeSpinAward=true;}
   s.cedros+=cedarAward;
   if(wheelUnits>0)s.wheel={id,roundId:id,prizeVersion:4,economyVersion:6,baseUnits:Math.max(1,Math.round(wheelUnits*BONUS_SHARE)),pockets:[...POCKETS],result:null};
  }

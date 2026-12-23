@@ -1,23 +1,25 @@
-// A roleta do jogo atrás do King: um aro largo, vazado no meio, com a metade de baixo escondida pela slot.
+// A roleta do jogo atrás do King: um disco inteiro, com a metade de baixo escondida pela slot.
 // Ela mostra o multiplicador que a carteira já confirmou. Aqui nada é sorteado para o prêmio.
 
 // 12 vãos largos (dono, 23/12).
 export const POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1];
 // Cada valor tem sempre a mesma cor: [escuro, vivo, claro].
 const TONES={1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']};
-// Raio do buraco do meio, em relação ao disco. O King e o cenário aparecem por ele.
-export const HOLE=.71;
+// Milissegundos que o número sorteado brilha antes de poder sossegar, num giro sem prêmio.
+export const GLOW=900;
 // Milissegundos que o número fica parado e grande, à vista.
 export const HOLD={2:420,5:560,10:850};
 const SEG=360/POCKETS.length,SPEED=.62,LEAD=170;
 const spot=(r,deg)=>{const a=(deg-90)*Math.PI/180;return (r*Math.cos(a)).toFixed(2)+' '+(r*Math.sin(a)).toFixed(2);};
-// O disco inteiro é uma imagem só: girar custa pouco no celular e o meio já nasce vazado, sem máscara.
+// O disco inteiro é uma imagem só: girar custa pouco no celular. As fatias vão até o centro, atrás do King,
+// e escurecem para dentro, para ele se destacar.
 function disc(){
- const r=HOLE*100,arms=36,twist=34,mid=(100+r)/2;
- const vao=(v,i)=>`<path fill="url(#t${v})" d="M${spot(100,(i-.5)*SEG)}A100 100 0 0 1 ${spot(100,(i+.5)*SEG)}L${spot(r,(i+.5)*SEG)}A${r} ${r} 0 0 0 ${spot(r,(i-.5)*SEG)}Z"/>`;
+ const arms=36,twist=34,inner=8;
+ const vao=(v,i)=>`<path fill="url(#t${v})" d="M0 0L${spot(100,(i-.5)*SEG)}A100 100 0 0 1 ${spot(100,(i+.5)*SEG)}Z"/>`;
  // Braços em espiral: parados dão relevo, girando puxam o olho para dentro.
- const arm=k=>{const a=k*360/arms,w=180/arms;return `M${spot(r,a)}Q${spot(mid,a+twist*.42)} ${spot(100,a+twist)}L${spot(100,a+twist+w)}Q${spot(mid,a+twist*.42+w)} ${spot(r,a+w)}Z`;};
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><defs>${Object.entries(TONES).map(([v,c])=>`<radialGradient id="t${v}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="${HOLE}" stop-color="${c[2]}"/><stop offset="${HOLE+.07}" stop-color="${c[1]}"/><stop offset=".86" stop-color="${c[0]}"/><stop offset=".95" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join('')}</defs>${POCKETS.map(vao).join('')}<path fill="#fff" opacity=".24" d="${Array.from({length:arms},(_,k)=>arm(k)).join('')}"/><path stroke="#fff0a8" stroke-width="1.5" d="${POCKETS.map((_,i)=>`M${spot(r,(i+.5)*SEG)}L${spot(100,(i+.5)*SEG)}`).join('')}"/></svg>`;
+ const arm=k=>{const a=k*360/arms,w=180/arms,at=(r,t,s)=>spot(r,a+twist*t+s);return `M${at(inner,-1.9,0)}Q${at(42,-1.05,0)} ${at(71,0,0)}Q${at(85.5,.42,0)} ${at(100,1,0)}L${at(100,1,w)}Q${at(85.5,.42,w)} ${at(71,0,w)}Q${at(42,-1.05,w)} ${at(inner,-1.9,w)}Z`;};
+ const stops=c=>[[0,c[0]],[.45,c[0]],[.7,c[1]],[.82,c[1]],[.89,c[0]],[.95,c[1]],[1,c[2]]].map(([at,tone])=>`<stop offset="${at}" stop-color="${tone}"/>`).join('');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><defs>${Object.entries(TONES).map(([v,c])=>`<radialGradient id="t${v}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100">${stops(c)}</radialGradient>`).join('')}<radialGradient id="k" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset="0" stop-color="#1b0140" stop-opacity=".6"/><stop offset=".45" stop-color="#1b0140" stop-opacity=".34"/><stop offset=".72" stop-color="#1b0140" stop-opacity="0"/></radialGradient></defs>${POCKETS.map(vao).join('')}<path fill="#fff" opacity=".22" d="${Array.from({length:arms},(_,k)=>arm(k)).join('')}"/><circle r="100" fill="url(#k)"/><path stroke="#fff0a8" stroke-width="1.5" d="${POCKETS.map((_,i)=>`M0 0L${spot(100,(i+.5)*SEG)}`).join('')}"/></svg>`;
  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 // Ângulo em que o vão escolhido para no ponteiro, sempre girando para a frente.
@@ -32,16 +34,16 @@ export function nearest(angle,x,lead=LEAD){
 export function installWheel(fc,stage,reduced){
  const el=document.createElement('div');
  el.className='kr-wheel';el.setAttribute('role','img');
- el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg"><b data-x="×${v}">×${v}</b></span>`).join('')}</div><i class="kr-lip"></i><div class="park-wheel-pointer"></div></div>`;
+ el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg"><b data-x="×${v}">×${v}</b></span>`).join('')}</div><div class="park-wheel-pointer"></div></div>`;
  const mascot=stage.querySelector('.park-mascot');mascot.before(el);
  const machine=el.firstElementChild,rotor=el.querySelector('.park-wheel'),pockets=[...rotor.children];
- el.style.setProperty('--kr-hole',HOLE);rotor.style.background=disc()+' center/100% 100% no-repeat';
- let angle=landing(0,1,0),at=0,raf=0,speed=0,brake=null,index=1,wake=[],done=Promise.resolve();
+ rotor.style.background=disc()+' center/100% 100% no-repeat';
+ let angle=landing(0,1,0),at=0,raf=0,speed=0,brake=null,index=1,wake=[],done=Promise.resolve(),lit=0;
  const paint=()=>{rotor.style.transform='rotate('+angle.toFixed(2)+'deg)';};
  const label=x=>el.setAttribute('aria-label','Multiplicador ×'+x);
- // O número sorteado fica dourado até o próximo giro.
+ // O número sorteado brilha até a rodada acabar (calm) e fica dourado, parado, até o próximo giro.
  function rest(drawn=true){
-  angle%=360;brake=null;raf=0;paint();machine.classList.remove('is-spinning');label(POCKETS[index]);if(drawn){clear();pockets[index].classList.add('is-drawn');}
+  angle%=360;brake=null;raf=0;paint();machine.classList.remove('is-spinning');label(POCKETS[index]);if(drawn){clear();pockets[index].classList.add('is-drawn');lit=performance.now();}
   for(const f of wake.splice(0))f();
  }
  function frame(){
@@ -69,7 +71,7 @@ export function installWheel(fc,stage,reduced){
   brake={t:fc.now(),from:angle,to:n.to,ms:2*(n.to-angle)/Math.max(.2,speed)};
   return done=new Promise(resolve=>{wake.push(resolve);setTimeout(resolve,3500);});
  }
- const clear=()=>pockets.forEach(p=>p.classList.remove('is-winning','is-drawn'));
+ const clear=()=>pockets.forEach(p=>p.classList.remove('is-winning','is-drawn','is-calm'));
  rest(false);
  return {
   start(){
@@ -78,7 +80,9 @@ export function installWheel(fc,stage,reduced){
    if(!raf)raf=requestAnimationFrame(frame);
   },
   stop,
-  win(){pockets[index].classList.remove('is-winning');void rotor.offsetWidth;pockets[index].classList.add('is-winning');},
+  // Rodada encerrada: para de piscar.
+  calm(){if(!raf&&performance.now()-lit>=GLOW)pockets[index].classList.toggle('is-calm',pockets[index].classList.contains('is-drawn'));},
+  win(){pockets[index].classList.remove('is-winning','is-calm');void rotor.offsetWidth;pockets[index].classList.add('is-winning');},
   // O número salta da roleta, para grande no meio dos rolos e mergulha no visor.
   // Tempo real, sem o fator do turbo: o dono precisa ver. Quanto maior o valor, mais tempo no palco.
   async fly(stand,target,dive){

@@ -79,6 +79,10 @@ const ammo=cascade([11,11,11,0,6,8,6,2,10],10,rng,1);
 assert.equal(ammo.steps[0].ammo.length,1);
 assert.equal(ammo.steps[0].units,0);
 assert(!ammo.grid.includes(11));
+// O escudo também sai dos rolos, caem peças novas e a rodada segue. A casa dele não ganha marca.
+{const fall=[2,2,2,0,8,10],armor=cascade([5,5,5,0,6,8,6,2,10],10,()=>((engine.CASH.indexOf(fall.shift()??0)+.5)/engine.CASH.length),1);
+assert.equal(armor.steps[0].armor.length,1);assert.equal(armor.steps[0].units,0);assert.equal(armor.steps[1].units,1000);
+assert.deepEqual(armor.steps[1].marks,Array(9).fill(1));assert(!armor.grid.includes(5));}
 const poor=createPreview({initialBalanceUnits:4999},rng);
 await assert.rejects(poor.run(action('spin',{game:'circus',bet:10,sure:true})),/insuficientes/);
 

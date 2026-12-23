@@ -21,16 +21,27 @@ with sync_playwright() as p:
   page.screenshot(path='work/special-clover-gold.png')
   page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="tickets:done")',timeout=15000)
   assert page.locator('[data-tickets]').text_content()=='1/5'
+  # O escudo sai dos rolos como as outras peças: caem três baús no lugar, a trinca nova paga e só então a rodada acaba.
+  settled(page);assert page.evaluate('__fc.state.grid.filter(s=>s===5).length')==0
+  before=page.evaluate('__fc.balance()');force(page,grid=[5,5,5,0,2,6,8,10,0],refill=[8,8,8,10,8,6]);page.locator('[data-spin-btn]').click()
+  page.wait_for_function('[0,1,2].every(i=>__fc.state.grid[i]===8)&&document.querySelector("[data-tickets]").textContent==="2/5"&&document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000)
+  # Enquanto a rodada conta, o número da roleta brilha; quando acaba, ele fica dourado e parado.
+  assert page.locator('.kr-wheel .is-drawn:not(.is-calm)').count()==1
+  settled(page);page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001&&!__fc.state.balPending',arg=before-10+30,timeout=15000)
+  page.locator('.kr-wheel .is-drawn.is-calm').wait_for(state='attached',timeout=3000)
+  still='''()=>{const b=document.querySelector('.is-drawn.is-calm b');return b.getAnimations({subtree:true}).filter(a=>a.playState==='running'&&a.effect.getTiming().iterations===Infinity).length}'''
+  assert page.evaluate(still)==0
+  print('shield cascade pays and the wheel number rests PASS',flush=True)
   print('clover gold/celebration/count PASS',flush=True)
  if stage in ['all','wheel']:
-  # Shields and emeralds in the same spin: the shield party ends before the emerald flies; one credit each.
+  # Shields and emeralds in the same spin leave together, each one to its own counter; one credit each.
   ready();force(page,grid=[5,5,5,11,11,11,10,0,2]);page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="tickets:done")',timeout=20000)
-  assert page.evaluate('__fc.state.grid.filter(s=>s===11).length')==3
   settled(page)
   page.wait_for_function('["[data-tickets]",".park-key-count-wheel b"].every(s=>document.querySelector(s).textContent==="1/5")',timeout=3000)
   assert page.evaluate('__fc._cloudSpin.outcome.winUnits')==0
-  print('combined emerald/shield celebrations serialized PASS',flush=True)
+  assert page.evaluate('__fc.state.grid.filter(s=>s===11||s===5).length')==0
+  print('combined emerald/shield celebration PASS',flush=True)
 
  if stage in ['all','defense']:
   ready();page.evaluate('()=>{Math.random=()=>0}');force(page,villain='tony',shields=1)
@@ -134,6 +145,13 @@ with sync_playwright() as p:
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpin',timeout=15000)
   assert page.evaluate('__fc._cloudSpin.balanceBefore===__fc._cloudSpin.balanceDebited')
   print('full-clover preview picker preset PASS',flush=True)
+  # Cinco joias guardadas: a trinca delas dá um giro grátis, e quem voa para o SPIN é a joia.
+  ready('full-gem');page.locator('[data-spin-btn]').click()
+  page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpinAward',timeout=15000)
+  page.wait_for_selector('.park-free-clover-flight[src*="gem-swap"]',state='attached',timeout=15000)
+  page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpin',timeout=15000)
+  assert page.evaluate('__fc._cloudSpin.balanceBefore===__fc._cloudSpin.balanceDebited&&KingRicoCloud.player.peaches===5&&!KingRicoPark.state.cloverFreeSpinId')
+  print('five stored gems give a free spin PASS',flush=True)
  if stage in ['all','highlights']:
   ready('cape');page.locator('[data-spin-btn]').click()
   page.wait_for_function('document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000);settled(page)

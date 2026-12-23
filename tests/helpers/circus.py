@@ -8,12 +8,12 @@ SAVE='kingRico.cascata.v1'
 def br_money(value):
     return f'{value:,.2f}'.replace(',','_').replace('.',',').replace('_','.')
 def paid(grid,special=False):
-    return [i for i,line in enumerate(LINES) if len({grid[c] for c in line})==1 and (grid[line[0]] in CASH or special and grid[line[0]]==11)]
+    return [i for i,line in enumerate(LINES) if len({grid[c] for c in line})==1 and (grid[line[0]] in CASH or special and grid[line[0]] in (5,11))]
 def refill(grid):
     """Peças que caem depois da trinca sem abrir outra, na ordem em que o jogo as pede."""
     won=paid(grid,True);gone={c for i in won for c in LINES[i]}
     # Trincas que se cruzam (SUPER, MEGA e MAX) explodem a grade inteira.
-    if any(grid[LINES[a][0]]!=11 and set(LINES[a])&set(LINES[b]) for a in won for b in won if a<b):gone=set(range(9))
+    if any(grid[LINES[a][0]] not in (5,11) and set(LINES[a])&set(LINES[b]) for a in won for b in won if a<b):gone=set(range(9))
     for new in product(CASH,repeat=len(gone)):
         queue=list(new);after=list(grid)
         for col in range(3):

@@ -30,8 +30,8 @@ Oito linhas: colunas ×1, horizontais ×2, diagonais ×3. Apostas de 1 a 10.000.
 | 0 | Diamante | 0,7 | `assets/symbols-v7.webp` |
 | 6 | Coroa | 1 | `assets/symbols-v7.webp` |
 | 8 | Tesouro | 1,5 | `assets/symbols/treasure-chest-v2.webp` |
-| 5 | Escudo azul com cruz | guarda até 5; com 5 cheios, a trinca dá um giro grátis | `assets/symbols/shield-defense-blue-cross-v1.webp` |
-| 11 | Joia de troca | cada trinca guarda 1, até 5; cada joia faz o King trocar duas peças vizinhas | `assets/symbols/gem-swap-emerald-v1.webp` |
+| 5 | Escudo azul com cruz | guarda até 5; com 5 cheios, a trinca dá um giro grátis. Sai dos rolos como as outras peças e a cascata segue | `assets/symbols/shield-defense-blue-cross-v1.webp` |
+| 11 | Joia de troca | cada trinca guarda 1, até 5; cada joia faz o King trocar duas peças vizinhas; com 5 cheias, a trinca dá um giro grátis | `assets/symbols/gem-swap-emerald-v1.webp` |
 | 12 | Tony | rouba moedas | `assets/tony/head.webp` |
 | 13 | Tucker | rouba joias | `assets/tucker/head.webp` |
 | 14 | Ray | rouba escudos | `assets/ray/head-v1.webp` |

@@ -17,7 +17,7 @@ test('clarão e anel somem sozinhos e a casa não herda a escala da peça',()=>{
  assert.match(trio,/if\(!gone\)cell\.classList\.add\('kr-out'\)/);
  assert.match(ui,/cells\.forEach\(c=>c\.classList\.remove\('kr-out'\)\)/);
  assert.match(trio,/if\(still\)\{back\(\);return;\}/);
- assert.match(trio,/if\(stay\)for\(const \{i\} of parts\)cells\[i\]\.classList\.remove\('kr-out'\);layer\.remove\(\);/);
+ assert.match(trio,/const back=\(\)=>layer\.remove\(\)/);
 });
 test('a luz da trinca fica na frente da moldura, sem recorte',()=>{
  assert.match(trio,/querySelector\('\.park-reel-frame'\)\.after\(front\)/);
@@ -37,7 +37,9 @@ test('a arte com altura automática (joia) é desenhada no medalhão',()=>{
  assert.match(trio,/Number\.isNaN\(tall\)\?wide\*image\.naturalHeight\/image\.naturalWidth/);
 });
 test('escudo e joia usam o mesmo ritual e o mesmo voo',()=>{
- assert.match(ui,/shields\(x\)/);
- assert.match(ui,/flyToCounter\(\{src:gem/);
- assert.match(ui,/burst\(pace,true\)/);
+ // Os dois são um passo da rodada: saem dos rolos com as outras peças e voam para o contador.
+ assert.match(ui,/kept=\[\.\.\.s\.ammo,\.\.\.armor\]/);
+ assert.match(ui,/send\(gem,s\.ammo\[0\],'wheel'\)/);
+ assert.match(ui,/send\(shield,armor\[0\],'shield'\)/);
+ assert.doesNotMatch(trio,/stay/);
 });

@@ -234,27 +234,29 @@
 /* Roleta do multiplicador (royal-wheel.mjs) */
  .kr-wheel{position:absolute;z-index:0;left:0;width:453px;top:-20px;height:calc(203px - var(--park-game-lift));overflow:hidden;pointer-events:none}
  /* --kr-rim: raio até o lado de fora da borda. Mudar o tamanho não engrossa a borda nem o número. */
- .kr-wheel .park-wheel-machine{left:226.5px;width:calc(2*var(--kr-rim));height:calc(2*var(--kr-rim));--kr-disc:calc(var(--kr-rim) - 8.6px);--kr-in:calc(var(--kr-disc)*var(--kr-hole))}
+ .kr-wheel .park-wheel-machine{left:226.5px;width:calc(2*var(--kr-rim));height:calc(2*var(--kr-rim));--kr-disc:calc(var(--kr-rim) - 8.6px)}
  .kr-wheel .park-wheel{will-change:transform;left:8.6px;top:8.6px;width:calc(2*var(--kr-disc));height:calc(2*var(--kr-disc));overflow:visible}
  .kr-wheel .park-wheel-rim{inset:0;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288;
- -webkit-mask:radial-gradient(closest-side,#0000 calc(var(--kr-in) + 2px),#000 calc(var(--kr-in) + 3px),#000 200%);mask:radial-gradient(closest-side,#0000 calc(var(--kr-in) + 2px),#000 calc(var(--kr-in) + 3px),#000 200%);
  background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}
  .kr-wheel .park-wheel>span{left:var(--kr-disc);top:var(--kr-disc)}
  .kr-wheel .park-wheel>span:before,.kr-wheel .park-wheel:after{display:none}
- /* Friso dourado do buraco do meio, parado por cima do disco. */
- .kr-wheel .kr-lip{position:absolute;z-index:2;inset:calc(8.6px + var(--kr-disc) - var(--kr-in) - 4px);border-radius:50%;background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008);box-shadow:0 0 0 1.5px #792e10;
- -webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px),#000 200%);mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px),#000 200%)}
- .kr-wheel .park-wheel>span>b{z-index:2;left:-42px;top:calc((var(--kr-disc) + var(--kr-in))/-2 - .52em);width:84px;text-align:center;font-size:44px;-webkit-text-stroke:5px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
- /* Ponteiro pequeno, preso na borda dourada: base na borda, ponta no vão escolhido. */
- .kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-5px;width:26px;height:24px;background:url('/ui/park/wheel-tip.svg') center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #2a083f99)}
+ .kr-wheel .park-wheel>span>b{z-index:2;left:-42px;top:calc(var(--kr-disc)*-.835 - .52em);width:84px;text-align:center;font-size:44px;-webkit-text-stroke:5px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
+ /* Ponteiro de ouro e rubi (art-source/king-rico-roleta): encaixado na borda, com a ponta no vão escolhido. */
+ .kr-wheel .park-wheel-pointer{left:calc(50% - 19px);top:-8px;width:38px;height:36px;background:url('/assets/circus/wheel-pointer-v1.webp') center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #2a083faa)}
  /* Número sorteado: salta, vira ouro, ganha raios atrás e um brilho que passa de tempos em tempos. */
  .kr-wheel .is-drawn{z-index:3}
- .kr-wheel .is-drawn>b{-webkit-text-stroke-color:#7a1500;text-shadow:0 0 9px #ffe14a,0 0 18px #ffb400,0 3px #6b1402;scale:1.22;transform-origin:50% 60%;animation:krDrawn .55s cubic-bezier(.2,.9,.3,1.3)}
+ .kr-wheel .is-drawn>b{-webkit-text-stroke-color:#7a1500;text-shadow:0 0 9px #ffe14a,0 0 18px #ffb400,0 3px #6b1402;scale:1.22;transform-origin:50% 15%;animation:krDrawn .55s cubic-bezier(.2,.9,.3,1.3)}
  .kr-wheel .is-drawn>b:after{content:attr(data-x);position:absolute;inset:0;-webkit-text-stroke:0;text-shadow:none;color:transparent;
   background:linear-gradient(110deg,#fff0 42%,#fff 50%,#fff0 58%) 130% 0/260% 100% no-repeat,linear-gradient(#fffce0 12%,#ffe04a 42%,#ffb405 66%,#ff8a00 90%);-webkit-background-clip:text;background-clip:text;animation:krShine 2.4s .35s ease-in-out infinite}
  .kr-wheel .is-drawn>b:before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;
   background:radial-gradient(closest-side,#fffbd6 12%,#ffe25ae6 40%,#ffc21e00 86%),repeating-conic-gradient(#ffe25a 0 12deg,#ffe25a00 18deg 27deg,#ffe25a 30deg);-webkit-mask:radial-gradient(closest-side,#000 48%,#0000);mask:radial-gradient(closest-side,#000 48%,#0000);animation:krHalo 7s linear infinite}
  .kr-wheel:has(.is-drawn) .park-wheel-pointer{animation:krStruck .55s ease-out}
+ /* Rodada encerrada: o ouro fica, o brilho e os raios saem. */
+ .kr-wheel .is-drawn>b{transition:scale .3s}
+ .kr-wheel .is-drawn>b:before{transition:opacity .3s}
+ .kr-wheel .is-calm>b{scale:1.08}
+ .kr-wheel .is-calm>b:after{animation:none}
+ .kr-wheel .is-calm>b:before{opacity:0;animation:none}
  @keyframes krDrawn{0%{scale:1}45%{scale:1.75}70%{scale:1.12}}
  @keyframes krShine{0%{background-position:130% 0,0 0}45%,100%{background-position:-30% 0,0 0}}
  @keyframes krHalo{to{rotate:360deg}}

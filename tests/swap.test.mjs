@@ -39,7 +39,8 @@ test('mil grades sem prêmio: a troca oferecida é entre vizinhas e devolve pelo
   assert.deepEqual([next[offer.a],next[offer.b]],[grid[offer.b],grid[offer.a]]);
   assert.equal(next.filter((v,k)=>v!==grid[k]).length,2);
   if(cedarLines.length)shields++;
-  if(!cedarLines.length||round.units)assert(round.steps[0].lines.length&&round.units>=1000&&round.units<=20000,String(round.units));
+  if(cedarLines.length)assert.equal(round.steps[0].armor.length,cedarLines.length);
+  else assert(round.steps[0].lines.length&&round.units>=1000&&round.units<=20000,String(round.units));
   assert.equal(engine.evaluate(round.grid,10).win,0);
   // Nunca alinha três joias ou vilões que não fariam nada.
   assert(engine.ALL_LINES.every(([p,q,r])=>next[p]!==next[q]||next[q]!==next[r]||[engine.SHIELD,...engine.CASH].includes(next[p])));
@@ -53,11 +54,16 @@ test('a troca pode render um escudo; com cinco guardados, não',async()=>{
  assert.equal(bestSwap(SHIELDS,10,{room:0}),null);
  // Entre um escudo e um prêmio bom, o prêmio.
  const both=[8,8,5,5,5,8,2,0,10];assert.equal(bestSwap(both,10,{room:0}),null);assert.equal(bestSwap(both,10,{room:1}).shield,true);
- const m=createPreview({initialBalanceUnits:500000},rng),r=await spin(m,{grid:SHIELDS,shots:2,shields:2});
+ const m=createPreview({initialBalanceUnits:500000},rng),r=await spin(m,{grid:SHIELDS,shots:2,shields:2,refill:[8,10,0]});
  assert.deepEqual([r.outcome.offer.a,r.outcome.offer.b,r.park.cedros],[2,5,2]);
  const won=await m.run(act('swap',{spinId:r.outcome.offer.id})),x=won.outcome;
  assert.deepEqual([won.park.cedros,won.player.peaches,x.cedarAward,x.winUnits],[3,1,1,0]);assert.deepEqual(x.cedarLines,[0]);assert.equal(x.res.win,0);
  assert.equal(won.player.balance,r.player.balance);
+ assert(!x.cascade.grid.includes(5)); // O escudo sai dos rolos como as outras peças.
+ // Caíram três moedas no lugar dele: a rodada segue e paga.
+ const s=await spin(m,{grid:SHIELDS,shots:2,shields:2,refill:[2,2,2]}),paid=await m.run(act('swap',{spinId:s.outcome.offer.id}));
+ assert.deepEqual([paid.park.cedros,paid.outcome.cascade.steps[0].units,paid.outcome.cascade.steps[1].units],[3,0,1000]);
+ assert.equal(Math.round(paid.player.balance*100),Math.round(s.player.balance*100)+paid.outcome.winUnits);
  assert.equal((await spin(m,{grid:SHIELDS,shots:2,shields:5})).outcome.offer,undefined);
 });
 
@@ -92,14 +98,19 @@ test('sem joia, com prêmio, vilão, escudo ou joia na tela não há troca',asyn
  await assert.rejects(m.run(act('swap',{spinId:randomUUID()})),/já passou/);
 });
 
-test('a trinca de joias guarda uma, até cinco, e nada abre sozinho',async()=>{
+test('a trinca de joias guarda uma, até cinco; cheio, ela dá um giro grátis, como o escudo',async()=>{
  const m=createPreview({initialBalanceUnits:500000},rng);let r=await spin(m,{grid:GEMS,shots:0});
  assert.equal(r.player.peaches,1);
- for(let n=2;n<=7;n++){r=await spin(m,{grid:GEMS});assert.equal(r.player.peaches,Math.min(STOCK,n));assert.equal(r.park.wheel,null);}
- // Cheio, o diretor não traz outra trinca de joias. Se o Tucker levar alguma, ela pode voltar.
- let cheios=0;
- for(let i=0;i<60;i++){const cheio=r.player.peaches===STOCK;r=await spin(m);if(cheio){cheios++;assert.notEqual(r.outcome.scene,'bala');}}
- assert(cheios>5,String(cheios));
+ for(let n=2;n<=STOCK;n++){r=await spin(m,{grid:GEMS});assert.equal(r.player.peaches,n);assert.equal(r.park.wheel,null);assert.equal(r.park.cloverFreeSpinId,undefined);}
+ r=await spin(m,{grid:GEMS,refill:[2,2,2]});
+ assert.equal(r.player.peaches,STOCK);assert(r.outcome.freeSpinAward);assert(r.park.cloverFreeSpinId);assert.equal(r.park.cloverFreeBetUnits,1000);
+ assert.equal(r.outcome.cascade.steps[1].units,1000);assert(!r.outcome.cascade.grid.includes(11)); // Não impede o resto da rodada.
+ const antes=r.player.balance,gratis=await spin(m);
+ assert.equal(gratis.balanceDebited,antes);assert(gratis.outcome.winUnits>=1000);assert.equal(gratis.park.cloverFreeSpinId,undefined);
+ // Cheio, o diretor traz a trinca de joias no ritmo do escudo, sempre com giro grátis.
+ let cheios=0,balas=0;
+ for(let i=0;i<400;i++){r=await spin(m,null,1);if(r.player.peaches<STOCK)continue;cheios++;if(r.outcome.scene==='bala'&&r.outcome.freeSpinAward)balas++;}
+ assert(cheios>5&&balas>0&&balas<cheios/12,JSON.stringify({cheios,balas}));
 });
 
 test('quem tinha um cofrinho aberto recebe o prêmio dele uma vez só; já pago não paga de novo',async()=>{

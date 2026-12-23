@@ -8,7 +8,8 @@ const trio=s=>{const f=[0,2,6,8,10].filter(x=>x!==s);return [s,s,s,f[0],f[1],f[2
 const SCENES={
  cape:{grid:trio(10)},coin:{grid:trio(2)},diamond:{grid:trio(0)},crown:{grid:trio(6)},chest:{grid:trio(8)},
  tony:{villain:'tony'},tucker:{villain:'tucker'},ray:{villain:'ray'},
- cedar:{grid:trio(5)},'full-clover':{grid:trio(5),shields:5},
+ cedar:{grid:trio(5)},'full-clover':{grid:trio(5),shields:5},'cedar-chain':{grid:trio(5),shields:2,refill:[8,8,8]},
+ 'full-gem':{grid:trio(11),shots:5},
  'wheel-one':{grid:trio(11)},swap:{grid:[8,2,0,10,8,6,2,8,10],shots:5},'swap-super':{grid:[6,10,6,6,6,2,0,6,2],shots:5},'swap-shield':{grid:[5,5,2,10,6,5,0,8,10],shots:5,shields:2},
  bigwin:{grid:[8,8,8,8,8,8,0,2,6],spinX:5},spacewin:{grid:Array(9).fill(8)},max:{grid:Array(9).fill(10)},
  'blast-x':{grid:[6,0,6,2,6,8,6,10,6]},'blast-t':{grid:[2,2,2,0,2,6,8,2,10]},'blast-l':{grid:[8,0,6,8,2,10,8,8,8]},'blast-cross':{grid:[2,0,6,0,0,0,8,0,10]},
@@ -41,8 +42,8 @@ async function execute(data){
  try{
   const result=await model.run(data);
   if(data.force){globalThis.KingRicoForce=firstScene=null;}
-  // Escudos cheios monta uma vez: o próximo giro é o grátis que ele acabou de abrir.
-  if(spin&&mode==='full-clover'){forced=null;badge();}
+  // Contador cheio monta uma vez: o próximo giro é o grátis que ele acabou de abrir.
+  if(spin&&(mode==='full-clover'||mode==='full-gem')){forced=null;badge();}
   persist(model.exportState());
   return new Response(JSON.stringify(result),{status:200,headers:{'Content-Type':'application/json'}});
  }catch(e){return new Response(JSON.stringify({error:e.message}),{status:400,headers:{'Content-Type':'application/json'}});}

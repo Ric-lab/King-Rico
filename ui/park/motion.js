@@ -182,7 +182,7 @@ function flyTickets(fc,refresh,done=()=>{}){
  const land=i=>{if(ended||arrived.has(i))return;arrived.add(i);fc._parkVisibleTickets=award.before+arrived.size;refresh();record(fc,'tickets:arrived',{index:i,count:fc._parkVisibleTickets});counterCue(fc,document.querySelector('.park-key-count-shield')||targetFor(i));};
  const finish=()=>{if(ended)return;ended=true;clearTimeout(safety);anims.forEach(a=>a.cancel());nodes.forEach(n=>n.remove());fc._parkVisibleTickets=award.after;fc._parkTicketAward=null;fc._parkTicketsPlaying=false;if(!(fc._cloudSpin?.outcome?.res.win>0))fc.setState({winCalm:true,winDim:false});refresh();if(!arrived.size&&award.after>award.before)try{fc.sfxTicket?.(0);}catch{}fc.setState({});record(fc,'tickets:done',{count:award.after});done();const resume=fc._parkAutoAfterTickets;fc._parkAutoAfterTickets=false;if(resume&&fc.state.auto)fc.doSpin();};
  const calm=reduced(),duration=calm?300:520,lead=Math.max(0,(fc._parkCloverUntil||0)-performance.now());
- const cells=award.cells.slice(0,award.count||3),safety=setTimeout(finish,lead+duration*cells.length+1200);
+ const cells=award.cells.slice(0,award.count||3),safety=setTimeout(finish,lead+(duration+420)*cells.length+1800); // Cada voo soma 420 ms de brilho no contador.
  try{fc.ac?.();}catch{}
  (async()=>{
   if(lead)await new Promise(r=>setTimeout(r,lead));

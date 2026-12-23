@@ -17,13 +17,15 @@ export function blastOf(grid,won){
 }
 // Quanto a casa passa a valer depois de premiar: ×2, ×4, ×8. MEGA deixa a casa em ×5, e dali ela dobra para ×10; MAX deixa em ×10.
 export const raise=(mark,times=SUPER)=>times===MAX?10:mark>=8?mark:mark===5?10:times===MEGA?5:mark*2;
+const trios=(grid,symbol)=>lines.filter(l=>l.every(c=>grid[c]===symbol));
+// Escudo e joia só contam na grade que caiu do giro, e saem da tela como as outras: caem peças novas e a rodada segue.
 export function cascade(start,bet,rng,spinX){
  const marks=Array(9).fill(1),steps=[];
  let grid=start.slice(),baseUnits=0;
  for(let n=0;n<32;n++){
   const result=engine.evaluate(grid,bet);
-  const ammo=n===0?lines.filter(l=>l.every(c=>grid[c]===engine.SHOT)):[];
-  if(ammo.length)result.cells=[...new Set([...result.cells,...ammo.flat()])];
+  const ammo=n?[]:trios(grid,engine.SHOT),armor=n?[]:trios(grid,engine.SHIELD);
+  result.cells=[...new Set([...result.cells,...ammo.flat(),...armor.flat()])];
   if(!result.cells.length)return {steps,grid,spinX,baseUnits,units:baseUnits*spinX};
   let tenths=0;
   for(const i of result.lines){
@@ -36,7 +38,7 @@ export function cascade(start,bet,rng,spinX){
   // Na explosão saem as nove peças e todas as casas ficam marcadas, não só as da trinca.
   const gone=blast?grid.map((_,i)=>i):result.cells;
   const shown=marks.slice();
-  for(const i of gone)if(blast||grid[i]!==engine.SHOT)marks[i]=raise(marks[i],blast?.times);
+  for(const i of gone)if(blast||cash.includes(grid[i]))marks[i]=raise(marks[i],blast?.times);
   for(let col=0;col<3;col++){
    let dst=6+col;
    for(let src=dst;src>=0;src-=3){
@@ -51,7 +53,7 @@ export function cascade(start,bet,rng,spinX){
      next[dst]=cash[(offset+j)%cash.length];
    }
   }
-  steps.push({ammo,cells:result.cells,lines:result.lines,units,marks:shown,blast,from,next});
+  steps.push({ammo,armor,cells:result.cells,lines:result.lines,units,marks:shown,blast,from,next});
   grid=next;
  }
  if(engine.evaluate(grid,bet).win)throw Error('Cascata sem término');
