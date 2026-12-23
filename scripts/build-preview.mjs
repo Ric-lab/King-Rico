@@ -58,7 +58,6 @@ await mkdir('dist/todo',{recursive:true});
 await writeFile('dist/todo/index.html',await readFile('site/todo/index.html','utf8'));
 await writeFile('dist/todo/todo.json',await readFile('docs/todo.json','utf8'));
 await cp('site/chat','dist/chat',{recursive:true});
-await cp('antigravity-edition','dist/Axo-Treasure',{recursive:true});
 const previewBase=process.argv.find(a=>a.startsWith('--base='))?.slice(7)||'';
 await relocatePreview('dist',previewBase);
 // Preview app installs always launch /Preview/ (latest cascade mode + cache-busting).

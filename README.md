@@ -23,7 +23,6 @@ Slot de circo com moedas fictícias, em português, feita para a terceira idade.
 | `assets/`, `art-source/` | O que o jogo carrega e os mestres da arte |
 | `scripts/`, `.github/workflows/`, `site/` | Montagem, publicação, painel e chat |
 | `tests/` | Testes de lógica e de navegador |
-| `antigravity-edition/` | Axo Treasure, outro jogo, em `/Axo-Treasure`. Não faz parte do King Rico |
 | `docs/` | Guias em uso. Comece pelo [índice](docs/README.md) |
 
 `dist/`, `runtime/` e `cloud/client.js` são gerados: não editar nem versionar.

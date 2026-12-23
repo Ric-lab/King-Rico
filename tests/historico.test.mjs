@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readdir,readFile} from 'node:fs/promises';
 import path from 'node:path';
 const PASTA='HISTORICO-NAO-USAR';
-const FORA=new Set([PASTA,'node_modules','dist','runtime','work','.git','.firebase-cache','docs','antigravity-edition']);
+const FORA=new Set([PASTA,'node_modules','dist','runtime','work','.git','.firebase-cache','docs']);
 const CODIGO=/\.(?:js|mjs|cjs|jsx|html|css|json|py|yml|sh)$/;
 async function lista(dir='.'){
  const saida=[];

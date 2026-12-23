@@ -2,6 +2,11 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Axo Treasure guardado no histórico · 23/12/2026 · Claude
+
+- **Feito:** a pedido do Ricardo, `antigravity-edition/` foi inteira para `HISTORICO-NAO-USAR/antigravity-edition/` e saiu da montagem da prévia. O endereço `/Axo-Treasure` deixa de existir. O jogo King Rico não mudou.
+- **Próximo passo:** a troca de peças pela esmeralda, quando o dono fechar a regra.
+
 ## Limpeza, parte 2 · só o jogo de hoje no motor · 23/12/2026 · Claude
 
 O Ricardo pediu para terminar o que faltava da limpeza. O código antigo que ainda rodava dentro do motor saiu.
@@ -38,7 +43,7 @@ O Ricardo pediu que tudo o que não é da versão atual fosse guardado numa past
 
 **Para Codex e Gemini:** ao trocar uma peça, levar a antiga para lá no mesmo commit, no mesmo caminho. Não usar mais `archive/`.
 
-`antigravity-edition/` (Axo Treasure) é outro jogo e ficou como estava.
+`antigravity-edition/` (Axo Treasure) é outro jogo; foi para o histórico depois, na nota acima.
 
 ## Web preview · cajado sinuoso HD · Codex
 
