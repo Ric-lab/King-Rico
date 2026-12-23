@@ -50,9 +50,10 @@ export function installTrio({cells,reduced}){
   return canvas;
  }
  const numbers=scale=>{const [x,y=x]=scale==='none'?[1]:scale.split(' ').map(Number);return [x,y];};
- const middle=i=>[cells[i].offsetLeft+cells[i].offsetWidth/2,cells[i].offsetTop+cells[i].offsetHeight/2];
- function piece(name,[x,y],parent){
-  const node=document.createElement('i');node.className=name;node.style.left=x+'px';node.style.top=y+'px';parent.append(node);return node;
+ // A coluna vai junto: o ajuste fino dela (royal-grid.mjs) é o mesmo da casa, senão a luz sai do centro.
+ const middle=i=>[cells[i].offsetLeft+cells[i].offsetWidth/2,cells[i].offsetTop+cells[i].offsetHeight/2,i%3];
+ function piece(name,[x,y,column],parent){
+  const node=document.createElement('i');node.className=name;node.style.left=x+'px';node.style.top=y+'px';node.style.translate=`var(--kr-x${column},0)`;parent.append(node);return node;
  }
 
  const PAPER=['#ff3f9e','#ffd21f','#27c4ff','#8b45ff','#3ddc84','#ff7a1a'];
@@ -93,7 +94,7 @@ export function installTrio({cells,reduced}){
   }
   for(const cellsOfLine of lines){
    const a=middle(cellsOfLine[0]),b=middle(cellsOfLine[2]),length=Math.hypot(b[0]-a[0],b[1]-a[1])+92,angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
-   const beam=piece('kr-beam',[(a[0]+b[0])/2,(a[1]+b[1])/2],layer);
+   const beam=piece('kr-beam',[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],layer);
    beam.style.width=length+'px';beam.style.marginLeft=-length/2+'px';beam.style.rotate=angle+'rad';
    const pulse=document.createElement('b');beam.append(pulse);
    run(beam,[{opacity:0},{opacity:1}],60);
@@ -101,14 +102,14 @@ export function installTrio({cells,reduced}){
   }
   for(const part of parts){
    const cell=cells[part.i],symbol=cell.firstElementChild,light=halo(symbol,()=>{if(!gone)cell.classList.add('kr-out');});
-   light.style.left=cell.offsetLeft+symbol.offsetLeft-PAD+'px';light.style.top=cell.offsetTop+symbol.offsetTop-PAD+'px';
+   light.style.left=cell.offsetLeft+symbol.offsetLeft-PAD+'px';light.style.top=cell.offsetTop+symbol.offsetTop-PAD+'px';light.style.translate=`var(--kr-x${part.i%3},0)`;
    // Mesmo tamanho e mesma curva que a peça tem no rolo, para ela não pular ao vir para a frente.
    const bent=getComputedStyle(symbol),own=numbers(bent.scale),around=numbers(getComputedStyle(cell).scale);
    light.style.scale=own[0]*around[0]+' '+own[1]*around[1];light.style.rotate=bent.rotate;
    layer.append(light);part.light=light;
    run(part.flash,[{opacity:1,scale:.8},{opacity:1,scale:1,offset:.38},{opacity:0,scale:1.02}],210);
    run(part.ring,[{opacity:0,scale:.86},{opacity:1,scale:.96,offset:.16},{opacity:.85,scale:1,offset:.42},{opacity:0,scale:1.02}],560);
-   if(cell.dataset.boost)piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop],layer).textContent=cell.dataset.boost;
+   if(cell.dataset.boost)piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop,part.i%3],layer).textContent=cell.dataset.boost;
    run(light,[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],230,{fill:'both'});
   }
   const box=getComputedStyle(reels);

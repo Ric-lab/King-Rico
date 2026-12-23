@@ -28,7 +28,7 @@
  .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol]{--kr-big:1.07}
  .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="0"],[data-reel-symbol="5"],[data-reel-symbol="6"],[data-reel-symbol="7"],[data-reel-symbol="13"],[data-reel-symbol="14"]){--kr-big:1.08}
  .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="2"],[data-reel-symbol="10"],[data-reel-symbol="12"],[data-reel-symbol="15"]){--kr-big:1.06}
- .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"]{--kr-big:1.05}
+ .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"]{--kr-big:1.05;--reel-position:56% 50%!important}
  .park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol]{scale:calc(var(--park-art-x) * var(--kr-big)) calc(.8 * var(--kr-big))!important}
  .park-circus-stage .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol="11"][data-reel-symbol]{scale:calc(.91 * var(--kr-big,1))!important}
  /* Front-facing badges with a raised rim and a separate cast shadow. */
@@ -141,10 +141,6 @@
  opacity:0;transition:opacity .65s ease-in-out;pointer-events:none}
 .park-circus-scene[data-egypt=true] .park-circus-ambient::before{opacity:1}
 @media(prefers-reduced-motion:reduce){.park-circus-scene .park-circus-ambient::before{transition:none}}
-.park-circus-stage:has(.kr-wheel) .park-reel-frame::before{
- inset:-23px;height:auto;border-radius:0;box-shadow:none;
- background:url('/assets/machine/royal-reel.svg') center / 100% 100% no-repeat;
- filter:drop-shadow(0 4px 4px #36102485)}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame::after{display:none}
 /* Folga da janela em volta dos rolos, na medida dos rolos: moldura e papel crescem, peças e casas não.
    A origem da escala acompanha o novo canto, senão machine-scale.js guardaria a do tamanho antigo. */
@@ -161,8 +157,6 @@
  clip-path:polygon(0 calc(283.5px - var(--kr-room)),453px calc(283.5px - var(--kr-room)),453px calc(667.5px + var(--kr-room)),0 calc(667.5px + var(--kr-room)))}
 /* Sem sombra em cima e embaixo dos rolos (pedido do dono). */
 .park-circus-stage:has(.kr-wheel) .park-reel-effects{background:none}
-.park-circus-stage:has(.kr-wheel) .park-reel-effects::before,.park-circus-stage:has(.kr-wheel) .park-reel-effects::after{
- top:calc(283.5px - var(--kr-room));height:calc(384px + 2 * var(--kr-room))}
 /* Visor do prêmio: imagens do Blender (art-source/king-rico-visor). Quadro 420 × 84, barra de 397.
    :before é a placa calma e :after a acesa, que aparece no TOTAL. Os algarismos também são imagem. */
 .park-circus-stage .kr-factor{display:block;border:none;border-radius:0;background:none;box-shadow:none}
@@ -194,13 +188,23 @@
   -webkit-mask:radial-gradient(closest-side,#000 45%,#0000);mask:radial-gradient(closest-side,#000 45%,#0000)}
  @media(prefers-reduced-motion:reduce){.kr-wheel .is-winning>b{animation:none}}
 
-/* Distribui a folga da moldura entre as três fitas. A margem altera offsetLeft
-   (usado pela trinca). Cada divisória acompanha metade do deslocamento. */
-.park-circus-stage:has(.kr-wheel){--kr-spread:4px;--kr-spread:clamp(2px, round(nearest, 6px - 2.5px / var(--park-view-scale,1), 1px), 4px)}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){margin-left:calc(-1 * var(--kr-spread))}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){margin-left:var(--kr-spread)}
-.park-circus-stage:has(.kr-wheel) .park-reel-effects::before{margin-left:calc(-.5 * var(--kr-spread))}
-.park-circus-stage:has(.kr-wheel) .park-reel-effects::after{margin-left:calc(.5 * var(--kr-spread))}
+/* Grade em pixels físicos (royal-grid.mjs): três áreas iguais, duas divisórias iguais, sobra na moldura.
+   left inteiro + translate: left fracionário é arredondado antes da escala e desiguala as colunas. */
+.park-circus-stage:has(.kr-wheel) .kr-grid{position:absolute;left:0;top:0;overflow:visible;transform-origin:0 0;pointer-events:none}
+.park-circus-stage:has(.kr-wheel) .kr-grid-back{filter:drop-shadow(0 calc(4px * var(--kr-px,1)) calc(4px * var(--kr-px,1)) #36102485)}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame::before,
+.park-circus-stage:has(.kr-wheel) .park-reel-effects::before,.park-circus-stage:has(.kr-wheel) .park-reel-effects::after{display:none}
+.park-circus-stage:has(.kr-wheel) .park-reel-window-back{left:var(--kr-paper-x);width:var(--kr-paper-w)}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:34px!important;translate:var(--kr-x0,0)}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-1,.park-reel-cell[data-park-column="1"],.park-physical-reel[data-column="1"]){left:164px!important;translate:var(--kr-x1,0)}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:294px!important;translate:var(--kr-x2,0)}
+/* No prêmio a moldura acende; o brilho sai só para fora, pela cópia de trás. */
+@media(prefers-reduced-motion:no-preference){
+ .park-circus-stage[data-camera="prize"] .kr-rim{animation:krRimLight .58s ease-in-out 2}
+ .park-circus-stage[data-camera="prize"] .kr-grid-back{animation:krRimGlow .58s ease-in-out 2}
+}
+@keyframes krRimLight{50%{filter:brightness(1.22)}}
+@keyframes krRimGlow{50%{filter:drop-shadow(0 0 calc(6px * var(--kr-px,1)) #ffc338)}}
 /* Em telas curtas a moldura ocupa proporção maior do papel. */
 @media(max-width:360px),(max-height:680px){
  .kr-front :is(.kr-orb,.kr-ring,.kr-flash){width:120px;height:120px;margin:-60px}

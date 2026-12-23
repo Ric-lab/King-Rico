@@ -21,7 +21,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Visor do Blender com fundo rosa e filete fino, contadores maiores. Medalhão grande de volta: a janela da máquina cresceu para caber a borda dourada. Peças de 5% a 8% maiores para não sobrar branco. Medalhões vizinhos não se cobrem mais no pico e o Sure Win tem toque de 48 px. Escudo e bola acendem o mesmo medalhão e voam para o contador do mesmo jeito. Escudo azul no jogo. Conferir no celular."
+      "notes": "Visor do Blender com fundo rosa e filete fino, contadores maiores. Medalhão grande de volta: a janela da máquina cresceu para caber a borda dourada. Peças de 5% a 8% maiores para não sobrar branco. Medalhões vizinhos não se cobrem mais no pico e o Sure Win tem toque de 48 px. As três colunas têm exatamente a mesma largura em pixels físicos, medido em 18 telas. Escudo e bola acendem o mesmo medalhão e voam para o contador do mesmo jeito. Escudo azul no jogo. Conferir no celular."
     },
     {
       "id": "slot-trinca-vfx",

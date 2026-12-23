@@ -2,6 +2,7 @@ import {ball,pig} from './royal-art.mjs';
 import {installWheel} from './royal-wheel.mjs';
 import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
+import {installGrid} from './royal-grid.mjs';
 import styles from './royal.css';
 import engine from '../../cloud/engine.cjs';
 import {record,flyToCounter,counterCue} from '../../ui/park/motion.js';
@@ -54,6 +55,7 @@ export function installRoyal(fc,cloud){
  const factor=document.createElement('div'),sure=document.createElement('button');
  factor.className='kr-royal kr-factor';factor.innerHTML='<output aria-label="Prêmio"></output>';
  const [right]=factor.children,wheel=installWheel(fc,stage,reduced),coins=installCoins(fc,right,reduced);
+ installGrid(stage);
  // Células de royal-digits.webp e a largura de cada algarismo na fonte.
  const DIGITS='0123456789.,+',ADVANCE=[.606,.393,.522,.518,.602,.522,.558,.482,.56,.558,.238,.243,.545];
  function display(title,amount){
