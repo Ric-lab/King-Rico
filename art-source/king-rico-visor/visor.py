@@ -5,7 +5,7 @@ LIT = mode == 'aceso'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 # 1 unidade = 100 px do palco. Quadro: 420 x 112.
-FW, FH = 4.20, 1.12
+FW, FH = 4.20, .84
 def mat(name, color, rough, metal=0., coat=0., emit=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*color, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
@@ -16,7 +16,6 @@ GOLD = mat('gold', (1., .70, .13), .20, 1., 0, ((1., .46, .03), .16))
 GOLD2 = mat('gold2', (1., .82, .34), .15, 1., 0, ((1., .55, .06), .12))
 DARK = mat('dark', (.10, .022, .008), .6)
 BAR = mat('bar', (.085, .012, .34), .5); BAR.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .06
-GEM = mat('gem', (.002, .035, .62), .10, 0, .25, ((.0, .05, .75), .22 if not LIT else .6))
 def radial(name, inner, outer, strength, rough):
     m = mat(name, outer, rough); nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Specular IOR Level'].default_value = 0
     co = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); g = nt.nodes.new('ShaderNodeTexGradient'); r = nt.nodes.new('ShaderNodeValToRGB')
@@ -26,13 +25,13 @@ def radial(name, inner, outer, strength, rough):
     r.color_ramp.interpolation = 'EASE'
     nt.links.new(r.outputs[0], b.inputs['Base Color']); nt.links.new(r.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = strength
     return m
-PANEL = radial('panel', (.95, .035, .30), (.30, .0, .13), .5, .5) if LIT else radial('panel', (.17, .02, .50), (.022, .003, .10), .20, .5)
-if LIT:
+PANEL = radial('panel', (.95, .035, .30), (.30, .0, .13), .5, .5) if LIT else radial('panel', (.62, .018, .19), (.20, .0, .085), .34, .5)
+if True:
     # Raios de circo saindo do centro: a cor da lona da trinca.
     nt = PANEL.node_tree; b = nt.nodes['Principled BSDF']; ramp = [n for n in nt.nodes if n.type == 'VALTORGB'][0]; co = [n for n in nt.nodes if n.type == 'TEX_COORD'][0]
     sep = nt.nodes.new('ShaderNodeSeparateXYZ'); at = nt.nodes.new('ShaderNodeMath'); at.operation = 'ARCTAN2'; mu = nt.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 14
     si = nt.nodes.new('ShaderNodeMath'); si.operation = 'SINE'; st = nt.nodes.new('ShaderNodeMapRange'); st.inputs['From Min'].default_value = -.12; st.inputs['From Max'].default_value = .12; st.inputs['To Max'].default_value = .30
-    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.inputs[7].default_value = (1., .22, .50, 1)
+    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.inputs[7].default_value = (1., .22, .50, 1) if LIT else (.80, .06, .28, 1)
     nt.links.new(co.outputs['Object'], sep.inputs[0]); nt.links.new(sep.outputs[1], at.inputs[0]); nt.links.new(sep.outputs[0], at.inputs[1]); nt.links.new(at.outputs[0], mu.inputs[0]); nt.links.new(mu.outputs[0], si.inputs[0]); nt.links.new(si.outputs[0], st.inputs[0])
     nt.links.new(st.outputs[0], mix.inputs[0]); nt.links.new(ramp.outputs[0], mix.inputs[6]); nt.links.new(mix.outputs[2], b.inputs['Base Color']); nt.links.new(mix.outputs[2], b.inputs['Emission Color'])
 
@@ -58,34 +57,20 @@ def tray(a, top, bottom, r, S=24):
     P += [(a-r+r*math.cos(-t*math.pi/2/S), bottom+r+r*math.sin(-t*math.pi/2/S)) for t in range(S+1)]
     P += [(-a+r-r*math.sin(t*math.pi/2/S), bottom+r-r*math.cos(t*math.pi/2/S)) for t in range(S+1)]
     return P[::-1]
-# Barra: esmalte roxo com friso de ouro.
-plate('barback', tray(1.985, .30, -.262, .22), -.10, .03, .0, DARK)
-plate('bar', tray(1.93, .30, -.205, .17), -.06, .03, .02, BAR)
-tube('bartrim', tray(1.925, .33, -.205, .18), -.01, .042, GOLD, flat=.9)
-# Placa: silhueta macia, aro gordo, filete interno e painel afundado.
-A, B, N = 1.12, .385, 5.
-plate('back', squircle(A+.045, B+.045, N), .06, .05, .0, DARK, -.012)
-tube('rim', squircle(A-.030, B-.030, N), .20, .066, GOLD, flat=.95)
-tube('lip', squircle(A-.112, B-.108, N), .19, .017, GOLD2)
-plate('panel', squircle(A-.10, B-.095, N), .13, .01, .0, PANEL)
-# Safiras lapidadas nas duas pontas do aro.
-def gem(x):
-    def ell(k, S=64): return [(k*.082*math.cos(2*math.pi*i/S), k*.112*math.sin(2*math.pi*i/S)) for i in range(S)]
-    o = plate('bezelback', ell(1.36), .22, .05, .0, DARK); o.location.x = x
-    o = plate('bezelin', ell(1.12), .25, .04, .012, GOLD); o.location.x = x
-    o = tube('bezel', ell(1.14), .30, .024, GOLD2); o.location.x = x
-    K = 12; V = []; F = []
-    for r, z in ((1., .30), (.84, .355), (.50, .385)):
-        off = math.pi/K if r == .84 else 0
-        V += [(x+r*.088*math.cos(2*math.pi*i/K+off), r*.118*math.sin(2*math.pi*i/K+off), z) for i in range(K)]
-    for q in (0, 1):
-        for i in range(K):
-            a, b = q*K+i, q*K+(i+1) % K; c, d = (q+1)*K+i, (q+1)*K+(i+1) % K
-            if q == 0: F += [(a, b, c), (b, d, c)]
-            else: F += [(a, b, d), (a, d, c)]
-    F.append(tuple(range(2*K, 3*K)))
-    me = bpy.data.meshes.new('gem'); me.from_pydata(V, [], F); g = bpy.data.objects.new('gem', me); sc.collection.objects.link(g); me.materials.append(GEM)
-for x in (-1.09, 1.09): gem(x)
+# Barra: esmalte roxo com friso fino de ouro. Folga máxima para os contadores.
+plate('barback', tray(1.985, .30, -.235, .20), -.10, .03, .0, DARK)
+plate('bar', tray(1.95, .30, -.20, .17), -.06, .03, .02, BAR)
+tube('bartrim', tray(1.955, .33, -.21, .18), -.01, .022, GOLD, flat=.9)
+# Placa: retângulo macio com filete fino. O fundo rosa ocupa quase tudo.
+A, B, R = 1.03, .295, .19
+def soft(k, S=24):
+    a, b, q = A-k, B-k, R-k; P = []
+    for cx, cy, a0 in ((a-q, b-q, 0), (-a+q, b-q, 90), (-a+q, -b+q, 180), (a-q, -b+q, 270)):
+        P += [(cx+q*math.cos(math.radians(a0+90*i/S)), cy+q*math.sin(math.radians(a0+90*i/S))) for i in range(S+1)]
+    return P
+plate('back', soft(-.018), .06, .05, .0, DARK, -.010)
+tube('rim', soft(.028), .17, .036, GOLD, flat=1.)
+plate('panel', soft(.03), .13, .01, .0, PANEL)
 
 def panel(loc, sx, sy, power, color):
     l = bpy.data.lights.new('p', 'AREA'); l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy; l.energy = power; l.color = color

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
@@ -15,13 +15,13 @@
     },
     {
       "id": "slot-visor-escudo-borda",
-      "title": "Circus • visor do prêmio em imagem, medalhão que cabe na casa e mesmo efeito em escudo e bola",
+      "title": "Circus • visor do prêmio em imagem, máquina maior para o medalhão grande e mesmo efeito em escudo e bola",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Visor e algarismos renderizados no Blender. Medalhão menor, com a borda dourada inteira nos cantos. Escudo e bola acendem o mesmo medalhão e voam para o contador do mesmo jeito. Escudo azul no jogo. Conferir no celular."
+      "notes": "Visor do Blender com fundo rosa e filete fino, contadores maiores. Medalhão grande de volta: a janela da máquina cresceu para caber a borda dourada. Escudo e bola acendem o mesmo medalhão e voam para o contador do mesmo jeito. Escudo azul no jogo. Conferir no celular."
     },
     {
       "id": "slot-trinca-vfx",

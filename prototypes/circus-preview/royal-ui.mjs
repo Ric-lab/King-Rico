@@ -65,7 +65,7 @@ export function installRoyal(fc,cloud){
    const digit=document.createElement('i');digit.style.setProperty('--d',k);digit.style.setProperty('--w',ADVANCE[k]);
    width+=ADVANCE[k];right.append(digit);
   }
-  right.style.fontSize=Math.min(50,176/width)+'px';
+  right.style.fontSize=Math.min(46,180/width)+'px';
  }
  display('Prêmio','0');
  sure.innerHTML=`<svg aria-hidden="true" viewBox="0 0 198 45">

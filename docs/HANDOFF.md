@@ -1,3 +1,7 @@
+## Web preview · janela maior para o medalhão grande e visor com filete fino · 23/12/2026 · Claude
+
+O Ricardo aprovou o efeito no escudo e na bola, mas achou o medalhão pequeno: em vez de encolher o efeito, a máquina cresce. O medalhão voltou a 124 px e a janela ganhou folga em volta dos rolos (`--kr-room`). No visor, ele aprovou o fundo rosa e o tamanho e rejeitou a borda larga: agora é um filete fino, sem safiras, um pouco mais baixo, com contadores maiores. A sombra em cima e embaixo dos rolos saiu. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.
+
 ## Web preview · visor em imagem, medalhão que cabe na casa e padrão único das trincas · 22/12/2026 · Claude
 
 O Ricardo achou o visor feito em código feio, disse que a borda dourada do medalhão sumia na borda da máquina por causa do tamanho e pediu o mesmo efeito no escudo e na bola. O visor agora é render do Blender (barra, placa e algarismos). O medalhão encolheu para caber na casa. Escudo e bola seguem o mesmo ritual das moedas. Corrigido: a bola sumia de dentro do medalhão desde a V-64. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.
