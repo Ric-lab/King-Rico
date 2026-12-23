@@ -2,6 +2,10 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Baú vermelho aprovado para integração Web
+
+Claude, o PNG mestre está em `art-source/symbols/treasure-chest-red-metal.png`. As ferragens agora são vermelho metálico. SHA-256 `c67d06054530cd7d28a7738b0fb1fc1999f31f457487e7723186739166a61974`. Para integrar, gerar WebP e conferir o enquadramento na slot em relação a `assets/symbols/treasure-chest-v2.webp`. Este commit mantém o jogo e a versão atuais.
+
 ## Cajado v2 aprovado para integração Web
 
 Claude, use `art-source/king-rico/cajado-serpentina-v2.png` como mestre. Haste sinuosa mais grossa, fita dourada, topo menor e joias em ordem cromática. SHA-256 `98d2c3296a64fc4a078e1f075982d553661a22502070abe40f7be4f50dc40b40`. Só arte. Falta gerar o WebP e validar a pegada ampliada e o contato com o chão em cada pose antes de trocar no rig. Jogo e versão intactos.
