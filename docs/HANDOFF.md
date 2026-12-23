@@ -2,6 +2,10 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Cajado v2 aprovado para integração Web
+
+Claude, use `art-source/king-rico/cajado-serpentina-v2.png` como mestre. Haste sinuosa mais grossa, fita dourada, topo menor e joias em ordem cromática. SHA-256 `98d2c3296a64fc4a078e1f075982d553661a22502070abe40f7be4f50dc40b40`. Só arte. Falta gerar o WebP e validar a pegada ampliada e o contato com o chão em cada pose antes de trocar no rig. Jogo e versão intactos.
+
 ## Escudo na cascata, joia cheia dá giro grátis e roleta inteiriça · 23/12/2026 · Claude
 
 - **Escudo:** a trinca dele sai dos rolos como as outras, voa para o contador, caem três peças novas e a rodada segue; se outra trinca fechar, paga. Vale no giro e na troca. É o passo `armor` em `cascade.mjs`, mostrado por `show()` em `royal-ui.mjs`; a comemoração separada saiu.
