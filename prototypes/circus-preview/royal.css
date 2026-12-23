@@ -229,6 +229,8 @@
 @media(prefers-reduced-motion:no-preference){
  .park-circus-stage[data-camera="prize"] .kr-rim{animation:krRimLight .58s ease-in-out 2}
  .park-circus-stage[data-camera="prize"] .kr-grid-back{animation:krRimGlow .58s ease-in-out 2}
+ .park-circus-stage.kr-trio-zoom{--kr-push:1.035;--kr-lift:-6px}
+ .park-circus-stage.kr-trio-zoom .park-cabinet-body{scale:var(--kr-push,1);translate:0 var(--kr-lift,0px)}
 }
 @keyframes krRimLight{50%{filter:brightness(1.22)}}
 @keyframes krRimGlow{50%{filter:drop-shadow(0 0 calc(6px * var(--kr-px,1)) #ffc338)}}

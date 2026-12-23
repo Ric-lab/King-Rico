@@ -140,7 +140,7 @@ export function installRoyal(fc,cloud){
  refresh();const timer=setInterval(refresh,160);
  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
  const cells=Array.from({length:9},(_,i)=>stage.querySelector('[data-sym="'+i+'"]').parentElement);
- const clear=()=>cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot','kr-out');delete c.dataset.boost;});
+ const clear=()=>{stage.classList.remove('kr-trio-zoom');cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot','kr-out');delete c.dataset.boost;});};
  const start=fc.reelsStart.bind(fc);
  fc.reelsStart=(...args)=>{
   coins.warm();clear();delete factor.dataset.paid;display('Prêmio','0');
@@ -153,9 +153,11 @@ export function installRoyal(fc,cloud){
  async function shields(x){
   const lines=x.cedarLines.map(i=>engine.ALL_LINES[i]),pace=fc.state.turbo?.58:1;
   fc._parkShieldShown=x;fc.kingSet('happy');
+  stage.classList.add('kr-trio-zoom');
   const cells9=[...new Set(lines.flat())],burst=ignite(cells9,lines);
   record(fc,'clover:celebrate',{cells:cells9});coins.trio(1);
   await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace,true);
+  stage.classList.remove('kr-trio-zoom');
   await wait(reduced()?80:180*pace);
   await new Promise(done=>fc._parkFlyTickets(done));
  }
@@ -171,9 +173,11 @@ export function installRoyal(fc,cloud){
    if(s.ammo.length){
     display('+1 BALA',s.units?'+'+money(s.units/100):'0');
    }
+   stage.classList.add('kr-trio-zoom');
    const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...s.ammo],burst=ignite(s.cells,lines);
    coins.trio(depth);
    await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace);
+   stage.classList.remove('kr-trio-zoom');
    // A joia parte no estouro, como o escudo: antes ela voava por cima do medalhão e o escondia.
    const counter=stage.querySelector('.park-key-count-wheel');
    const landed=s.ammo.length&&flyToCounter({src:gem,from:cells[s.ammo[0][1]],to:counter,landed:()=>counterCue(fc,counter)}).arrival;

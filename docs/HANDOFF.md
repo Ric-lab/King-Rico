@@ -1,3 +1,10 @@
+## Web preview · zoom da máquina no aro rosa da trinca + manifesto Pages · Antigravity/Gemini · 23/12/2026
+
+- **Feito:**
+  - `prototypes/circus-preview/royal-ui.mjs`, `royal.css` e `royal-grid.mjs`: durante o aro rosa atrás da trinca (`.kr-trio-zoom`, tanto nas trincas/cascatas de `show()` quanto na trinca de escudos de `shields()`), a máquina agora cresce na tela (`scale: 1.035`, `translate: 0 -6px`) igual ao giro e ao multiplicador, respeitando `prefers-reduced-motion` e recalculando o alinhamento da grade.
+  - `scripts/preview-base.mjs`: realoca `/Preview/` e `scope` apenas no `manifest.webmanifest` (sem reescrever `endsWith('/Preview/')` em `portrait.html`).
+- **Próximo passo:** confirmar workflow "Prévia no GitHub Pages" verde (V-85) e arquivos publicados; dono testa o zoom no aro rosa e o app instalado no celular em https://ric-lab.github.io/King-Rico/Preview.
+
 ## Web preview · app instalado sempre atualizado + opção de baixar ativa · Antigravity/Gemini · 23/12/2026
 
 - **Feito (junto com `a673209` / `3e60234` / `707ebd6` do Codex nesta publicação):**

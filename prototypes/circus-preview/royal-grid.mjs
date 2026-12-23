@@ -54,7 +54,7 @@ export function installGrid(stage){
   const box=stage.getBoundingClientRect(),view=box.width/stage.offsetWidth,look=getComputedStyle(stage),body=getComputedStyle(cabinet),inner=getComputedStyle(reels),edge=getComputedStyle(frame);
   const m=new DOMMatrix(body.transform),n=new DOMMatrix(inner.transform),[ox,oy]=body.transformOrigin.split(' ').map(parseFloat),rx=parseFloat(inner.transformOrigin);
   // Aproximação da câmera: calcula já para o tamanho em que ela vai parar.
-  const near=/^(roll|prize)$/.test(stage.dataset.camera)&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const near=(/^(roll|prize)$/.test(stage.dataset.camera)||stage.classList.contains('kr-trio-zoom'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const push=near?parseFloat(look.getPropertyValue('--kr-push'))||1:1,lift=near?parseFloat(look.getPropertyValue('--kr-lift'))||0:0;
   const at=p=>{const kx=dpr*view*p*m.a,ky=dpr*view*p*m.d;return {kx,ky,x:dpr*(box.left+view*ox)-kx*ox,y:dpr*(box.top+view*(oy+(p===1?0:lift)+p*m.f))-ky*oy};};
   const key=[dpr,box.left,box.top,view,parent.left,parent.width,push,lift,body.transform,inner.transform,edge.width,edge.height].join();
@@ -78,7 +78,7 @@ export function installGrid(stage){
   const left=g.left-g.rail,transform=`matrix(${1/now.kx},0,0,${1/now.ky},${(left-HAIR-now.x)/now.kx},${(top-HAIR-now.y)/now.ky}) translateZ(0)`;
   for(const node of [front,back]){node.style.transform=transform;node.style.setProperty('--kr-px',dpr*view);}
  }
- new MutationObserver(place).observe(stage,{attributes:true,attributeFilter:['style','data-camera','data-zoom']});
+ new MutationObserver(place).observe(stage,{attributes:true,attributeFilter:['style','class','data-camera','data-zoom']});
  window.addEventListener('resize',place);
  place();
  return place;
