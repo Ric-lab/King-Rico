@@ -1,4 +1,4 @@
-"""Shields and the coffer counter: help, picker, collection, Tony/Tucker blocked, Ray stealing and Good Luck."""
+"""Shields and the swap gem counter: help, picker, collection, Tony/Tucker blocked, Ray stealing and Good Luck."""
 from helpers.daily_reward import collect_daily
 from helpers.circus import force,pick,settled
 from playwright.sync_api import sync_playwright
@@ -11,14 +11,14 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  page.locator('.park-key-count-shield').click();page.get_by_role('dialog',name='Escudos de defesa').wait_for();page.get_by_role('button',name='ENTENDI').click()
- page.get_by_role('button',name='Balas do quebra-cofre',exact=True).click()
- help=page.get_by_role('dialog',name='Quebra-cofre',exact=True)
- assert 'Junte 5' in help.inner_text(),help.inner_text()
- page.screenshot(path='work/preview-coffer-counter-help.png');help.get_by_role('button',name='ENTENDI').click()
+ page.get_by_role('button',name='Joias de troca',exact=True).click()
+ help=page.get_by_role('dialog',name='Joias de troca',exact=True)
+ assert 'Cabem 5' in help.inner_text() and 'troca duas peças' in help.inner_text(),help.inner_text()
+ page.screenshot(path='work/preview-gem-counter-help.png');help.get_by_role('button',name='ENTENDI').click()
  assert page.locator('.park-key-count-wheel b').text_content()=='0/5'
  page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');picker.wait_for();text=picker.inner_text()
- for label in ['Sorteio normal','Escudo','Completar 5 joias','Big win']:assert label in text,text
- for old in ['Good Luck','bala','Cedro','Happeach','roleta','Controle','Abrir parque']:assert old not in text,text
+ for label in ['Sorteio normal','Escudo','Troca','Vira SUPER','Ganhar joia','Big win']:assert label in text,text
+ for old in ['Good Luck','bala','cofre','Cedro','Happeach','roleta','Controle','Abrir parque']:assert old not in text,text
  picker.get_by_role('button',name='FECHAR').click()
  force(page,grid=[5,5,5,0,2,6,8,10,2]);page.locator('[data-spin-btn]').click()
  page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="clover:celebrate")&&document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000)
@@ -37,7 +37,7 @@ with sync_playwright() as p:
   page.screenshot(path='work/preview-shield-defense-'+kind+'.png')
   page.locator('.park-defense-scene').wait_for(state='detached')
   assert page.locator('[data-tickets]').text_content()=='1/5'
- # Tucker sem bala para levar: não gasta escudo nem joga dado.
+ # Tucker sem joia para levar: não gasta escudo nem joga dado.
  settled(page);force(page,villain='tucker',shields=1,shots=0);page.locator('[data-spin-btn]').click()
  empty=page.get_by_role('dialog',name='Tucker levou bônus',exact=True);empty.wait_for(timeout=15000)
  assert page.evaluate('__fc._cloudSpin.outcome.defense===undefined')

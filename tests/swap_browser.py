@@ -1,0 +1,82 @@
+"""Troca de peças: a trinca de joias guarda uma; no giro sem prêmio um toque faz o King trocar duas peças e pagar a trinca, uma vez só."""
+from helpers.daily_reward import collect_daily
+from helpers.circus import edit_save,force,pick,refill,settled
+from playwright.sync_api import sync_playwright
+import os,json
+BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
+os.makedirs('work',exist_ok=True)
+LOSE=[8,2,0,10,8,6,2,8,10];DONE=[8,2,0,10,8,6,2,10,8]  # Baús na diagonal: troca 7 com 8, paga 45 na aposta 10.
+OLD="{id:'velho',roundId:'velho',prizeVersion:4,economyVersion:6,baseUnits:1000,pockets:[10,2,4,2,6,4,2,8,4,2,6,4,2],shots:3,result:null}"
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
+ for mode in ['no-preference','reduce']:
+  page=b.new_context(viewport={'width':412,'height':785},reduced_motion=mode).new_page();errors=[]
+  page.on('pageerror',lambda e:errors.append(str(e)))
+  def ready():page.wait_for_function('window.__fc?._parkHook&&document.querySelector(".kr-factor")');collect_daily(page);settled(page)
+  spin=lambda:page.locator('[data-spin-btn]').click()
+  offer=page.locator('.kr-offer');use=page.get_by_role('button',name='Usar uma joia')
+  counter=lambda n:page.wait_for_function('t=>document.querySelector(".park-key-count-wheel b").textContent===t',arg=f'{n}/5',timeout=3000)
+  page.goto(BASE+'/Preview/');ready()
+  # A trinca de joias guarda uma, com um pouso só no contador.
+  page.evaluate("""()=>{const f=__fc,hap=f.hap.bind(f);f._testLanding=[];f._testArrival=[];
+   for(const [name,wanted]of [['bell',[1760,.4,.07,.04]],['pluck',[880,.06,.25]]]){const original=f[name].bind(f);f[name]=(...args)=>{if(JSON.stringify(args)===JSON.stringify(wanted))f._testArrival.push({name,at:performance.now()});return original(...args);};}
+   f.hap=(type,...args)=>{if(type==='basketIn')f._testLanding.push(performance.now());return hap(type,...args);};}""")
+  pick(page,'Ganhar joia');spin()
+  page.wait_for_function('document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000)
+  assert page.evaluate('__fc._cloudSpin.outcome.grid.filter(s=>s===11).length')==3
+  assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1
+  assert page.locator('.park-mascot').is_visible()
+  settled(page);assert page.evaluate('KingRicoCloud.player.peaches')==1;counter(1)
+  arrival=page.evaluate('__fc._testArrival');landing=page.evaluate('__fc._testLanding')
+  assert len(landing)==1 and [a['name'] for a in arrival]==['bell','pluck'],(arrival,landing)
+  assert all(abs(a['at']-landing[0])<30 for a in arrival),(arrival,landing)
+  assert page.evaluate('[...document.querySelectorAll("[data-sym]")].every(n=>n.style.visibility!=="hidden"&&n.dataset.reelSymbol!=="11")')
+  assert offer.count()==0,'um giro com joia não oferece troca'
+  page.evaluate('document.getElementById("kr-preview-pick").click()');page.get_by_role('button',name='Sorteio normal').click()
+  # Giro sem prêmio e sem joia: nada aparece.
+  force(page,grid=LOSE,shots=0);spin();settled(page);page.wait_for_timeout(500);assert offer.count()==0
+  # Com joia guardada as duas peças acendem, e todo o vidro dos rolos é o botão.
+  force(page,grid=LOSE,shots=2,refill=refill(DONE));spin();use.wait_for(timeout=15000);page.wait_for_timeout(500)
+  assert page.locator('.kr-offer .kr-green').count()==2 and page.locator('.kr-jewel img').is_visible()
+  reels=page.locator('.park-reels').bounding_box();tap=use.bounding_box()
+  assert tap['width']>=reels['width']*.95 and tap['height']>=300,(tap,reels)
+  page.screenshot(path=f'work/preview-swap-offer-{mode}.png')
+  assert page.evaluate('KingRicoCloud.player.peaches')==2;before=page.evaluate('__fc.balance()')
+  # Dois toques seguidos no canto dos rolos valem uma troca só.
+  page.evaluate("""()=>{window.seen=[];const watch=()=>{const c=[...document.querySelectorAll('.park-reel-cell')];if(document.querySelector('.kr-offer'))seen.push({sweep:!!document.querySelector('.kr-sweep'),spinning:__fc.state.spinning,out:c.filter(n=>n.classList.contains('kr-out')).length});requestAnimationFrame(watch);};watch();}""")
+  page.mouse.dblclick(tap['x']+tap['width']*.15,tap['y']+tap['height']*.15)
+  page.wait_for_function('__fc._parkMotionLog.some(m=>m.type==="swap:land")',timeout=6000);counter(1)
+  page.wait_for_function('document.querySelectorAll(".kr-trio:not(.kr-offer)>.kr-orb").length===3',timeout=4000)
+  assert page.evaluate('__fc.state.grid.join()')==','.join(map(str,DONE))
+  log={m['type']:m['at'] for m in page.evaluate('__fc._parkMotionLog.filter(m=>m.type.startsWith("swap:"))')};took=log['swap:land']-log['swap:start']
+  assert (900<took<2400) if mode=='no-preference' else took<900,took
+  if mode=='no-preference':assert page.evaluate('seen.some(s=>s.sweep)&&seen.some(s=>s.spinning&&s.out===2)')
+  settled(page);page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001',arg=before+45,timeout=15000)
+  assert page.evaluate('[KingRicoCloud.player.balance,KingRicoCloud.player.peaches]')==[before+45,1]
+  assert offer.count()==0 and page.locator('.kr-out').count()==0,'uma troca por giro'
+  # Girar de novo ignora a troca e guarda a joia.
+  force(page,grid=LOSE,shots=2);spin();use.wait_for(timeout=15000);old=page.evaluate('KingRicoPark.state.offer.id')
+  force(page,grid=[0,2,6,8,10,0,2,6,8],shots=2);spin();offer.wait_for(state='detached',timeout=2000);settled(page)
+  assert page.evaluate('KingRicoCloud.player.peaches')==2
+  assert page.evaluate('id=>KingRicoCloud.swap(id).then(()=>"pagou",e=>e.message)',old)!='pagou'
+  # Recarregar no meio também não gasta. O contador faz a troca quando ela está à vista.
+  page.reload();ready();assert offer.count()==0 and page.evaluate('KingRicoCloud.player.peaches')==2
+  force(page,grid=LOSE,shots=5,refill=refill(DONE));spin();use.wait_for(timeout=15000);before=page.evaluate('__fc.balance()')
+  page.get_by_role('button',name='Joias de troca',exact=True).click();page.wait_for_function('__fc._parkMotionLog.some(m=>m.type==="swap:start")',timeout=3000)
+  assert page.get_by_role('dialog').count()==0
+  settled(page);page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001',arg=before+45,timeout=15000);counter(4)
+  # No automático a joia não se gasta sozinha nem interrompe.
+  force(page,grid=LOSE,shots=3);page.evaluate('__fc.setState({auto:true},()=>__fc.doSpin())')
+  page.wait_for_function('__fc._cloudSpin?.outcome.offer&&!__fc.state.spinning',timeout=15000);page.wait_for_timeout(400)
+  assert offer.count()==0;page.evaluate('__fc.stopAuto()');settled(page)
+  assert page.evaluate('KingRicoCloud.player.peaches')>=2  # 3 guardadas; o Tucker pode visitar no giro seguinte.
+  # Quem tinha um cofrinho aberto recebe o prêmio dele, uma vez, e o jogo segue livre.
+  hook=lambda:page.wait_for_function('window.__fc?._parkHook&&KingRicoCloud.player')
+  edit_save(page,'p.balanceUnits=500000;s.park.wheel='+OLD);page.reload();hook()  # Antes do presente do dia, que também soma.
+  got=page.evaluate('KingRicoCloud.player.balance');assert got in [5020,5040,5060,5080,5100],got
+  ready();kept=page.evaluate('KingRicoCloud.player.balance');page.reload();hook()
+  assert page.evaluate('KingRicoCloud.player.balance')==kept and page.evaluate('KingRicoPark.state.wheel') is None
+  assert not errors,errors
+  print(json.dumps({'mode':mode,'oneLanding':True,'swapMs':round(took),'oldCoffer':got}),flush=True)
+  page.context.close()
+ b.close()

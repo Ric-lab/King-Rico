@@ -2,6 +2,16 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Troca de peças com a esmeralda e roleta mais alta · 23/12/2026 · Claude
+
+- **Troca:** o Quebra-cofre saiu. Três joias em linha guardam uma, até cinco. Se o giro para sem prêmio, duas peças acendem em verde; um toque nos rolos gasta uma joia, o King passa o cetro, as peças trocam de lugar e a trinca paga. Uma por giro, nunca sozinha. Regra em `swap.mjs`, tela em `royal-swap.mjs`, tempos e números em [rolos-slot](skills/rolos-slot.md).
+- **Roleta:** subiu e se afastou da coroa; os números foram de 31 para 44 px. São 16 vãos (×1 8, ×2 4, ×5 3, ×10 1) para as divisórias continuarem nas bolinhas da coroa.
+- **Retorno (aposta 10):** 128% em 250 giros e 111% em 2.500, praticamente igual à V-100. O valor das trocas saiu dos prêmios pequenos comuns.
+- **Guardado:** código, bola e teste do Quebra-cofre em `HISTORICO-NAO-USAR/`. Quem tinha um aberto recebe o prêmio uma vez.
+- **Oficial:** não mudou; lá a quinta joia ainda abre a roleta grande.
+- **Teste do avião:** `bigwin_flight_browser.py` esperava ver uma pose que ficava 44 ms na tela e falhava com a máquina ocupada. Agora acompanha o salto inteiro, até dentro da cabine.
+- **Próximo passo:** o dono sentir a troca no celular: se fica claro onde tocar e se o tempo está bom.
+
 ## SUPER ×2, MEGA ×5, MAX ×10 e roleta mais larga · 23/12/2026 · Claude
 
 - **Regra do Ricardo:** só conta quando as trincas se **cruzam**. 5 ou 6 peças: SUPER, paga ×2. 7 ou 8: MEGA, paga ×5. As 9 iguais: MAX, paga ×10. Duas linhas ou colunas iguais lado a lado são só duas trincas. A grade inteira estoura, caem nove peças novas e as casas passam a valer ×2, ×5 ou ×10. Conferido nas 512 figuras possíveis (`tests/cascade.test.mjs`). Os nomes "quina" e "sétima" saíram do jogo e do código; nunca foram ao ar.

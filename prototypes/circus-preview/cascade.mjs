@@ -75,12 +75,11 @@ export function chargeLuck(park,x,bet,rng,on=LUCK_ON){
  if(!on)return;
  const pending=park.luckCarry||[];
  for(let i=0;i<count;i++)pending.push(engine.units(bet));
- // The coffer and Good Luck each need the stage to themselves.
  // The existing animation uses 0..10. Count on an integer scale, including saved progress.
  const scale=LUCK_GOAL/10;
  let filled=Math.round(park.spins*scale);
  park.luckGoal=LUCK_GOAL;
- const limit=!count||park.wheel||x.tony||x.tucker||x.ray?LUCK_GOAL-1:LUCK_GOAL;
+ const limit=!count||x.tony||x.tucker||x.ray?LUCK_GOAL-1:LUCK_GOAL;
  while(filled<limit&&pending.length){
   filled++;
   park.cycleWagerUnits+=pending.shift()/scale;

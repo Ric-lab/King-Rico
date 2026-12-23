@@ -6,11 +6,6 @@ import {createPreview,KEEP} from '../prototypes/circus-preview/model.mjs';
 const copy=x=>JSON.parse(JSON.stringify(x));
 const spin=()=>({action:'spin',game:'circus',bet:10,slotVersion:9,cascade:true,director:true,requestId:randomUUID()});
 const play=async(m,req)=>{
- const w=m.state().wheel;
- if(w){
-  for(let shot=(w.shots||0)+1;shot<=5;shot++)await m.run({action:'fire',wheelId:w.id,shot,requestId:randomUUID()});
-  await m.run({action:'wheel-close',wheelId:w.id,requestId:randomUUID()});
- }
  const free=m.state().cloverFreeSpinId;if(free)req.freeSpinId=free;
  return m.run(req);
 };

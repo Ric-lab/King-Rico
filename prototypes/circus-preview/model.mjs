@@ -1,6 +1,7 @@
 // Carteira da prévia: moedas de teste, guardadas no próprio aparelho.
 import {directRound,forcedRound,recordBonus} from './director.mjs';
 import {chargeLuck,LUCK_GOAL,LUCK_ON} from './cascade.mjs';
+import {offerFor,playSwap} from './swap.mjs';
 import {randomUUID} from 'node:crypto';
 import {Timestamp} from 'firebase/firestore';
 import {createGameStore,publicPlayer} from '../../cloud/store.mjs';
@@ -30,10 +31,17 @@ function prepare(park,p,{shields,shots,luck},stake){
  if(shots!=null){p.peaches=shots;p.peachBank={count:shots,units:stake*shots};}
  if(luck){park.spins=10-10/LUCK_GOAL;park.cycleWagerUnits=stake*park.spins;park.luckCarry=[];}
 }
+// O Quebra-cofre saiu do jogo. Quem deixou um aberto recebe o prêmio dele uma vez, sem perder nada.
+function closeCoffer(p,park,rng){
+ if(!park.wheel)return;
+ if(p&&park.wheel.baseUnits>0){const extra=parkRules.bonus(park,park.wheel.id,rng);p.balanceUnits+=extra;recordBonus(park,extra);}
+ park.wheel=null;
+}
 export function createPreview(saved={},rng=Math.random,clock=Date.now){
  saved=compact(saved);
  const records=new Map(saved.records||[]),park=saved.park||fresh();
  const ref='players/preview';
+ closeCoffer(records.get(ref),park,rng);
  const deps={reference:p=>p.join('/'),stamp:()=>Timestamp.fromMillis(clock()),now:clock,rng,read:async p=>snap(p),
   transact:async fn=>{const writes=new Map();const result=await fn({get:async p=>snap(p),set:(p,v)=>writes.set(p,v)});for(const [p,v]of writes)records.set(p,v);return result;}};
  function snap(path){const value=structuredClone(records.get(path));if(value&&path===ref)for(const k of ['createdAt','updatedAt','lastSpinAt','firstSpinAt'])if(value[k])value[k]=new Timestamp(value[k].seconds,value[k].nanoseconds);return {exists:()=>records.has(path),data:()=>value};}
@@ -55,11 +63,10 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
   const p=records.get(ref);let result;
   if(data.action==='previewBalance'){
    if(!Number.isSafeInteger(data.balanceUnits)||data.balanceUnits<0||data.balanceUnits>1e12)fail('Saldo de teste inválido.');
-   if(park.wheel||park.cloverFreeSpinId)fail('Conclua a rodada antes de trocar o saldo.');
+   if(park.cloverFreeSpinId)fail('Conclua a rodada antes de trocar o saldo.');
    p.balanceUnits=data.balanceUnits;p.revision++;result={};
   }else if(data.action==='spin'&&data.game==='circus'){
    if(!engine.BETS.includes(data.bet))fail('Aposta inválida.');
-   if(park.wheel)fail('Dispare no cofrinho antes de continuar.');
    if((data.freeSpinId||park.cloverFreeSpinId)&&data.freeSpinId!==park.cloverFreeSpinId)fail('Esse giro grátis já foi utilizado em outro aparelho.');
    const base=parkRules.spinCost(park,data.bet),guaranteed=!!data.sure&&base>0&&!data.force;
    const cost=base*(guaranteed?5:1),before=p.balanceUnits;if(before<cost)fail('Moedas insuficientes.');
@@ -68,21 +75,21 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    // Os testes ainda montam um Good Luck, para ele continuar inteiro enquanto está desligado.
    chargeLuck(park,outcome,data.bet,rng,LUCK_ON||!!data.force?.luck);
    p.balanceUnits=before-cost+outcome.winUnits-(outcome.tony?.stolenUnits||0);p.peaches=outcome.peaches;p.peachBank=outcome.peachBank;
+   // Girar de novo deixa a troca anterior para trás. A joia continua guardada.
+   delete park.offer;
+   const offer=offerFor(outcome,data.bet,data.requestId);
+   if(offer){park.offer=data.force?.refill?{...offer,refill:data.force.refill}:offer;outcome.offer={id:offer.id,a:offer.a,b:offer.b};}
    p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);p.revision++;
    result={game:'circus',bet:data.bet,balanceBefore:before/100,balanceDebited:(before-cost)/100,baseBalance:p.balanceUnits/100,outcome};
-  }else if(data.action==='fire'){
-   const w=park.wheel;
-   if(!w||w.id!==data.wheelId||w.shots!==data.shot-1||w.shots>=5)fail('Disparo inválido.');
-   w.shots++;
-   result={shots:w.shots};
-   if(w.shots===5){
-    const extra=parkRules.bonus(park,w.id,rng);
-    p.balanceUnits+=extra;p.revision++;recordBonus(park,extra);
-    result.prizeUnits=extra;
-   }
-  }else if(data.action==='wheel-close'){
-   if(!park.wheel?.result||park.wheel.id!==data.wheelId)fail('Conclua os disparos primeiro.');
-   park.wheel=null;result={};
+  }else if(data.action==='swap'){
+   const offer=park.offer;
+   if(!offer||offer.id!==data.spinId)fail('Essa troca já passou. Gire de novo.');
+   if(!(p.peaches>0))fail('Junte 3 joias iguais para trocar peças.');
+   const before=p.balanceUnits,{grid,round}=playSwap(offer,rng);
+   delete park.offer;p.peaches--;p.balanceUnits+=round.units;p.revision++;recordBonus(park,round.units);
+   const res={...engine.evaluate(grid,offer.bet),win:round.units/100};
+   const outcome={grid,res,cascade:round,winUnits:round.units,peaches:p.peaches,feature:null,cedarLines:[],triples:round.steps.reduce((n,s)=>n+s.lines.length,0),swap:{a:offer.a,b:offer.b}};
+   result={game:'circus',bet:offer.bet,balanceBefore:before/100,balanceDebited:before/100,baseBalance:p.balanceUnits/100,outcome};
   }else if(['settings','recharge','bonus'].includes(data.action))result=await call(data);
   else fail('Ação indisponível nesta prévia.');
   const out=envelope(result);once.set(data.requestId,{fingerprint,result:structuredClone(result)});

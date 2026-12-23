@@ -18,7 +18,8 @@ function spinCost(s,bet){
 }
 // plan.villain(): {kind,budget} quando o giro é visita de vilão.
 // plan.ready: grade já escolhida. plan.meter: barra do Good Luck da versão oficial (na prévia ela enche por trincas).
-function spin(p,s,bet,id,rng,{villain=null,ready=null,meter=null}={}){
+// plan.stock: a joia fica guardada até o jogador usar (prévia), sem bônus das 5.
+function spin(p,s,bet,id,rng,{villain=null,ready=null,meter=null,stock=false}={}){
  if(s.wheel)fail('round-conflict','Conclua a rodada bônus antes de girar novamente.');
  if(s.royal)fail('round-conflict','Conclua o Royal Rico antes de girar.');
  rng||=secure;
@@ -30,7 +31,7 @@ function spin(p,s,bet,id,rng,{villain=null,ready=null,meter=null}={}){
  let x;
  if(visit)x=villainRound(p,s,bet,visit.kind,rng,visit.budget);
  else{
-  const {wheelUnits,...round}=engine.slot(bet,p.peaches,rng,p.peachBank,{ready,meter:meter?.(rng)});
+  const {wheelUnits,...round}=engine.slot(bet,p.peaches,rng,p.peachBank,{ready,stock,meter:meter?.(rng)});
   const cedarLines=engine.ALL_LINES.flatMap((line,i)=>line.every(c=>round.grid[c]===engine.SHIELD)?[i]:[]);
   const cedarAward=Math.min(5-s.cedros,cedarLines.length);
   x={...round,parkVersion:1,ticketAward:0,cedarAward,cedarLines};

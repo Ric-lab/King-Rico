@@ -26,6 +26,7 @@ Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park
 | Testes das telas antigas | `tests/` | Acompanham as telas |
 | Motor e tela de antes de 23/12: jogos antigos, versões 5 a 8 da slot, RTP da prévia, giro sem cascata, roleta de tela cheia na prévia, minijogos, roda-gigante, fundição e Happeach, com os testes | `motor-ate-23-12/` (cópia inteira de como era) | A prévia só carrega o jogo de hoje |
 | Peças que saíram da slot com esse motor: ingresso, controle, trevo, cesta, pêssego e palco | `assets/` | Nada mais as usa |
+| Quebra-cofre: a quinta joia abria um cofrinho com canhão. Código, bola e teste | `prototypes/circus-preview/quebra-cofre.mjs`, `assets/symbols/royal-shot.webp`, `tests/coffer_browser.py` | A joia agora faz o King trocar duas peças. Pedido do dono em 22/12, feito em 23/12 |
 | Axo Treasure, outro jogo, feito pelo Antigravity/Gemini em 11/12 | `antigravity-edition/` | Guardado a pedido do dono em 23/12. Era publicado em `/Axo-Treasure` |
 | O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
 

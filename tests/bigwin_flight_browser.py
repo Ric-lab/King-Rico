@@ -12,7 +12,7 @@ with sync_playwright() as p:
   page=context.new_page();errors=[];missing=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
-  page.add_init_script('''window.boardingPoses=[];new MutationObserver(records=>{for(const r of records){const e=r.target;if(e.classList?.contains('park-bigwin-jumper')&&e.dataset.pose&&boardingPoses.at(-1)!==e.dataset.pose)boardingPoses.push(e.dataset.pose);}}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-pose']});''')
+  page.add_init_script('''window.boardingPoses=[];new MutationObserver(records=>{for(const r of records){const e=r.target;if(e.matches?.('.park-bigwin-jumper,.park-bigwin-pilot')&&e.dataset.pose&&boardingPoses.at(-1)!==e.dataset.pose)boardingPoses.push(e.dataset.pose);}}).observe(document,{subtree:true,attributes:true,attributeFilter:['data-pose']});''')
   page.goto(BASE+('/circus?demo=spacewin' if space else '/circus?demo=bigwin'));page.wait_for_function('window.__fc?._parkHook&&!document.querySelector("#kr-boot-screen")');collect_daily(page)
   assert page.evaluate('KingRicoCloud.uid')=='park-preview'
   initial=page.evaluate('KingRicoCloud.player.balance');
@@ -45,7 +45,8 @@ with sync_playwright() as p:
    assert flight.locator('.park-bigwin-pilot').evaluate('e=>parseFloat(getComputedStyle(e).width)/parseFloat(getComputedStyle(e.parentElement).width)')>.4
    assert flight.locator('.park-bigwin-pilot').get_attribute('data-pose') in ('cheer','cheerRise')
    assert len(page.evaluate('boardingPoses'))>=9,'Celebration must continue before boarding'
-   assert page.evaluate('boardingPoses.filter(p=>p!=="departure").slice(-4)')==['land','cheerRise','cheer','cheerFall'],page.evaluate('boardingPoses')
+   # The jump ends inside the plane: the falling pose starts on the jumper (44 ms) and goes on in the cabin, so both are watched.
+   assert 'land,cheerRise,cheer,cheerFall,happy,cheer' in page.evaluate('boardingPoses.filter(p=>p!=="departure").join()'),page.evaluate('boardingPoses')
    def sample():return page.evaluate('''()=>{const e=document.querySelector('.park-bigwin-plane'),r=e.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(e).transform);return {x:r.x,y:r.y,amount:document.querySelector('[data-flight-amount]').textContent,width:r.width,scale:Math.hypot(m.a,m.b),angle:Math.atan2(m.b,m.a)*180/Math.PI};}''')
    first=sample();page.wait_for_timeout(1200)
    scenery=flight.evaluate("""e=>{const s=getComputedStyle(e);return {far:parseFloat(s.getPropertyValue('--flight-cloud-y')),near:parseFloat(s.getPropertyValue('--flight-near-y')),atlas:getComputedStyle(e.querySelector('.park-bigwin-sky')).backgroundImage};}""")

@@ -10,20 +10,11 @@ let seed=77;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const act=(action,extra)=>({action,requestId:randomUUID(),...extra});
 const spin=(m,extra)=>m.run(act('spin',{game:'circus',bet:10,freeSpinId:m.state().cloverFreeSpinId,...extra}));
-async function pig(m){
- const w=m.state().wheel;if(!w)return;
- const before=m.state().director.last;let prize;
- for(let shot=1;shot<=5;shot++)prize=(await m.run(act('fire',{shot,wheelId:w.id}))).prizeUnits;
- assert.equal(m.state().director.last,before+prize);
- await m.run(act('wheel-close',{wheelId:w.id}));
-}
-
 test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
  const seen=new Set(),stake=1000;
  for(let game=0;game<4;game++){
   let m=createPreview({initialBalanceUnits:500000},rng),dry=0,sinceVillain=99,calm=0,calm7=0;
   for(let i=0;i<250;i++){
-   await pig(m);
    const r=await spin(m),x=r.outcome,scene=x.scene,villain=x.tony||x.tucker||x.ray;
    seen.add(scene);
    assert.equal(Math.round(r.player.balance*100),Math.round(r.balanceDebited*100)+x.winUnits-(x.tony?.stolenUnits||0));
@@ -58,7 +49,6 @@ test('MAX: nove iguais pagam ×10, em mais ou menos uma de cada quatro festas; s
  const save=structuredClone(old.exportState());Object.assign(save.park.director.next,{explosao:-3,setima:-3});delete save.park.director.next.super;delete save.park.director.next.mega;
  let m=createPreview(save,rng);
  for(let i=0;i<400;i++){
-  await pig(m);
   const s=m.exportState();s.park.director.phase='sobe';s.park.director.anchor=s.park.director.last;s.park.director.next.festa=0;for(const k of ['bala','escudo','vilao','super','mega'])s.park.director.next[k]=9;s.park.director.dry=0;
   m=createPreview(s,rng);
   const x=(await spin(m)).outcome;
@@ -72,7 +62,6 @@ test('MAX: nove iguais pagam ×10, em mais ou menos uma de cada quatro festas; s
 test('garantido sempre paga, sem vilão, e cobra cinco apostas',async()=>{
  const m=createPreview({initialBalanceUnits:500000},rng);
  for(let i=0;i<40;i++){
-  await pig(m);
   const r=await spin(m,{sure:true}),x=r.outcome;
   if(x.freeSpin)continue;
   assert.equal(Math.round((r.balanceBefore-r.balanceDebited)*100),5000);

@@ -1,8 +1,9 @@
-import {ball,gem,pig} from './royal-art.mjs';
+import {gem} from './royal-art.mjs';
 import {installWheel} from './royal-wheel.mjs';
 import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
 import {installSign,SIGN} from './royal-sign.mjs';
+import {installSwap} from './royal-swap.mjs';
 import {raise} from './cascade.mjs';
 import {installFest} from './royal-fest.mjs';
 import {installGrid} from './royal-grid.mjs';
@@ -94,12 +95,13 @@ export function installRoyal(fc,cloud){
 
  sure.className='kr-royal kr-sure';sure.type='button';
  stage.append(factor,sure);
+ let swap;
  function refresh(){
-  syncLevel();
+  syncLevel();swap?.sync();
   const free=!!cloud.park?.cloverFreeSpinId;
   const demo=!!document.getElementById('kr-preview-pick');
   if(demo)cloud.sure=false;
-  sure.disabled=!!(demo||fc.state.spinning||fc.state.auto||fc.state.queued||fc.state.feature||fc.isCeleb()||free||cloud.park?.wheel);
+  sure.disabled=!!(demo||fc.state.spinning||fc.state.auto||fc.state.queued||fc.state.feature||fc.isCeleb()||free);
   sure.setAttribute('aria-pressed',String(!!cloud.sure&&!free));
   stage.classList.toggle('kr-paid',!!cloud.sure&&!free);
   for(const n of stage.querySelectorAll('.park-spin-label'))if(n.dataset.price!==money(fc.bet()*5))n.dataset.price=money(fc.bet()*5);
@@ -139,12 +141,13 @@ export function installRoyal(fc,cloud){
  const clear=()=>{stage.classList.remove('kr-trio-zoom');cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot','kr-out');delete c.dataset.boost;});};
  const start=fc.reelsStart.bind(fc);
  fc.reelsStart=(...args)=>{
-  coins.warm();clear();delete factor.dataset.paid;display('Prêmio','0');
+  coins.warm();swap.hide();clear();delete factor.dataset.paid;display('Prêmio','0');
   // Gira em todo giro comum, também com vilão: parada, ela entregaria a surpresa.
   if(!fc.state.feature)wheel.start();
   return start(...args);
  };
  const ignite=installTrio({cells,reduced}),putSign=installSign(right,reduced),fest=installFest(reduced);
+ swap=installSwap(fc,{cloud,stage,cells,kit:ignite.kit,coins,reduced});
  // Trinca de escudo: o mesmo ritual das outras, e então ele voa para o contador.
  async function shields(x){
   const lines=x.cedarLines.map(i=>engine.ALL_LINES[i]),pace=fc.state.turbo?.58:1;
@@ -169,7 +172,7 @@ export function installRoyal(fc,cloud){
    cells.forEach((c,i)=>c.classList.toggle('kr-hot',s.cells.includes(i)));
    animate(right,[{scale:.9},{scale:1.06},{scale:1}],420);
    if(s.ammo.length){
-    display('+1 BALA',s.units?'+'+money(s.units/100):'0');
+    display('+1 JOIA',s.units?'+'+money(s.units/100):'0');
    }
    stage.classList.add('kr-trio-zoom');
    const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...s.ammo],burst=ignite(s.cells,lines);
@@ -260,7 +263,8 @@ export function installRoyal(fc,cloud){
   clearInterval(fc.counter);fc.setState({displayWin:total,showWin:false,winTitle:title,winBigText:null});
  };
  fc.barPrize=(...args)=>{fc._coinLead=cash?0:630;bar(...args);cash=false;};
- const payout=fc.payout.bind(fc);
+ // O motor da tela ainda conta até 5 para abrir um bônus. Aqui a joia só fica guardada.
+ const plain=fc.payout.bind(fc),payout=(...args)=>{plain(...args);fc._bonusReady=false;};
  fc.payout=(res,...args)=>{
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
   const stopped=wheel.stop(r?.spinX||1);
@@ -268,59 +272,19 @@ export function installRoyal(fc,cloud){
   if(r&&!r.steps.length)display('Prêmio','0');
   const armor=x?.cedarLines?.length;
   if(!r?.steps.length){
-   if(!armor)return payout(res,...args);
+   if(!armor){
+    payout(res,...args);
+    if(x?.offer&&!fc.state.auto)setTimeout(()=>swap.offer(x.offer),240);
+    return;
+   }
    return void shields(x).catch(console.error).finally(()=>payout(res,...args));
   }
   stopped.then(()=>armor&&shields(x)).then(()=>show(r)).catch(console.error).finally(()=>{
-   clear();fc.setState({grid:r.grid.slice(),peaches:cloud.park?.wheel?5:x.peaches,...(cloud.park?.wheel?{auto:false}:{})});
+   clear();fc.setState({grid:r.grid.slice(),peaches:x.peaches});
    payout({...res,peach:[],lines:[],cells:[]},...args);
   });
  };
 }
 
-export const bonusInfo={label:'Balas do quebra-cofre',title:'Quebra-cofre',icon:gem,image:ball,
- text:['Cada trinca vale uma bala. Junte 5 e dispare no cofrinho para ganhar moedas.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};
-export function openPig(fc,w,request,close,finish){
- const el=document.createElement('div');
- el.className='kr-cofre';el.setAttribute('role','dialog');el.setAttribute('aria-label','Quebra-cofre');
- el.innerHTML=`<section>QUEBRA-COFRE REAL${pig}<strong></strong><div class="kr-cannon"><img alt="" src="${ball}"><i></i></div><button>DISPARAR</button></section>`;
- document.body.append(el);
- const btn=el.querySelector('button'),target=el.querySelector('svg'),barrel=el.querySelector('i'),score=el.querySelector('strong');
- let shots=w.shots,prize=w.result?.extraUnits;
- function paint(){
-  el.querySelectorAll('.fracture').forEach((n,i)=>n.setAttribute('opacity',i<shots?1:0));
-  score.textContent=shots===5?'+'+money(prize/100)+' MOEDAS':'● '.repeat(5-shots)+'○ '.repeat(shots);
-  if(shots>0&&shots<5)score.textContent+='  +'+money(Math.floor(w.baseUnits/10)*shots/100);
-  if(shots===5){btn.textContent='RECEBER';target.style.opacity='0';barrel.style.visibility='hidden';score.style.fontSize='1.4em';score.style.translate='0 -10vh'}
- }
- paint();btn.focus();
- btn.onclick=async()=>{
-  if(btn.disabled)return;
-  btn.disabled=true;
-  try{
-   if(shots===5){
-    await close();el.remove();finish();return;
-   }
-   const result=await request(w.id,shots+1);
-   shots=result.shots;prize=result.prizeUnits;
-   sound(fc,88,.32);fc.hap('lastStop');
-   animate(barrel,[{translate:'0 0'},{translate:'0 20px'},{translate:'0 0'}],320);
-   animate(el.querySelector('img'),[{opacity:1},{opacity:1,translate:'0 -22vh',scale:.6}],220);
-   await wait(reduced()?0:215);
-   sound(fc,480+shots*75);paint();
-   animate(target,shots===5?[{scale:1,opacity:1},{scale:1.32,filter:'brightness(3)'},{scale:.2,opacity:0}]:[{rotate:'-6deg'},{rotate:'5deg'},{rotate:'0deg'}],390);
-   if(shots===5){
-    for(let i=0;i<22&&!reduced();i++){
-     const coin=document.createElement('b'),a=i*Math.PI*2/22;
-     coin.textContent='♛';
-     coin.style.cssText='position:absolute;top:39%;left:47%;pointer-events:none;border-radius:50%;background:#ffb800;color:#b04a06;border:3px solid #fff294;width:32px;height:32px;text-shadow:none';
-     el.append(coin);
-     animate(coin,[{scale:0},{translate:Math.cos(a)*17+'vh '+Math.sin(a)*16+'vh',offset:.45},{translate:Math.cos(a)*24+'vh 47vh',rotate:'540deg',opacity:0}],920);
-     setTimeout(()=>coin.remove(),910);
-    }
-    fc.sfxCoins();fc.kingSet('cheer')}
-   await wait(390);
-  }catch(e){score.textContent=e.message}
-  finally{btn.disabled=false}
- };
-}
+export const bonusInfo={label:'Joias de troca',title:'Joias de troca',icon:gem,image:gem,
+ text:['Três joias em linha guardam uma. Cabem 5.','Se o giro parar sem prêmio, toque nos rolos: o King troca duas peças e faz a trinca.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};

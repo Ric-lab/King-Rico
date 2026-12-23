@@ -140,5 +140,11 @@ export function installCoins(fc,from,reduced){
   play('g',boom,x===10?.26:.2,.21);if(x===10)[0,2,4].forEach((i,j)=>chime(i,.06,.3+j*.05));
   return ()=>play('w',whoosh,.13);
  }
- return {trio,explosion,sign,dive:()=>play('w',whoosh,.13),multiplier,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
+ return {trio,explosion,sign,
+  // Troca com a joia: convite baixinho, a joia subindo, o cetro disparando e as peças batendo no lugar.
+  offer(){coin(2,.045);coin(4,.045,.09);},
+  swap(){play('w',whoosh,.1);[0,2,3].forEach((i,k)=>coin(i,.07,k*.1));},
+  cast(){BELLS.forEach((hz,i)=>play('b'+i,bell(i),.06,i*.03,3/2));play('w',whoosh,.16,.02,1.35);[0,2,4].forEach((i,j)=>chime(i,.05,.1+j*.05));},
+  land(){play('t',thump,.22);coin(4,.07);},
+  dive:()=>play('w',whoosh,.13),multiplier,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
 }

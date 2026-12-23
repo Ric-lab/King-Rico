@@ -1,4 +1,4 @@
-import {installRoyal,openPig,bonusInfo} from '../prototypes/circus-preview/royal-ui.mjs';
+import {installRoyal,bonusInfo} from '../prototypes/circus-preview/royal-ui.mjs';
 const watchers=new Set();let pending=Promise.resolve(),state,readyResolve;
 const Cloud=window.KingRicoCloud={enabled:true,uid:'park-preview',player:null,ready:new Promise(r=>readyResolve=r),
  watch(fn){watchers.add(fn);if(this.player)fn(this.player);return()=>watchers.delete(fn);},
@@ -6,7 +6,8 @@ const Cloud=window.KingRicoCloud={enabled:true,uid:'park-preview',player:null,re
  error(error){toast(error?.message||'Não foi possível confirmar. Tente novamente.');}};
 function accept(r){Cloud.player=r.player;state=r.park;window.KingRicoPark.state=state;watchers.forEach(fn=>fn(r.player));window.dispatchEvent(new CustomEvent('park-update',{detail:r}));return r;}
 Cloud.installRoyal=installRoyal;Cloud.bonusInfo=bonusInfo;
-Cloud.openBonus=(fc,w,finish)=>openPig(fc,w,(wheelId,shot)=>call({action:'fire',wheelId,shot,requestId:id()}),()=>call({action:'wheel-close',wheelId:w.id,requestId:id()}),finish);
+// Uma joia faz o King trocar duas peças do giro que parou sem prêmio.
+Cloud.swap=spinId=>call({action:'swap',spinId,requestId:id()});
 const pendingKey='kingRico.cascata.pending';
 async function raw(data){
  if(data.action!=='state')sessionStorage.setItem(pendingKey,JSON.stringify(data));

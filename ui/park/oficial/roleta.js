@@ -1,5 +1,5 @@
-// SÓ VERSÃO OFICIAL (conta Google). NÃO É O JOGO ATUAL: na prévia as 5 balas abrem o quebra-cofre.
-// Roleta multiplicadora de tela cheia. Sai daqui no dia em que o quebra-cofre valer para contas reais.
+// SÓ VERSÃO OFICIAL (conta Google). NÃO É O JOGO ATUAL: na prévia cada joia guardada faz o King trocar duas peças.
+// Roleta multiplicadora de tela cheia. Sai daqui no dia em que a troca de peças valer para contas reais.
 import {createWheelSound} from './wheel-sound.js';
 import {pocketColors,WHEEL_POCKETS} from './wheel-palette.js';
 import {createWheelScene,enterWheel,enterGameRight} from './wheel-transition.js';

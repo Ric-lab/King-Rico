@@ -10,7 +10,7 @@ export function installTrio({cells,reduced}){
  // A luz e a peça premiada ficam numa camada na frente da moldura e sem recorte:
  // dentro dos rolos, a borda da máquina cortava o brilho das casas de canto (pedido do dono).
  const front=document.createElement('div');
- front.className='kr-front';front.setAttribute('aria-hidden','true');
+ front.className='kr-front'; // As camadas de enfeite se escondem do leitor de tela; o botão da troca, não.
  reels.parentElement.querySelector('.park-reel-frame').after(front);
  for(const link of document.querySelectorAll('link[data-reel-preload]'))picture(link.href);
  function picture(url){
@@ -63,6 +63,20 @@ export function installTrio({cells,reduced}){
   const node=document.createElement('i');node.className=name;node.style.left=x+'px';node.style.top=y+'px';node.style.translate=`var(--kr-x${column},0)`;parent.append(node);return node;
  }
 
+ const run=(node,frames,duration,more)=>!node||reduced()?null:node.animate(frames,{duration,easing:'ease-out',fill:'backwards',...more});
+ // A camada da frente acompanha os rolos, com o zoom que eles tiverem agora.
+ function fit(){
+  const box=getComputedStyle(reels);
+  for(const k of ['left','top','width','height','transform','transformOrigin'])front.style[k]=box[k];
+ }
+ // Traz a peça da casa para a frente, no mesmo tamanho e curva que ela tem no rolo, para não pular.
+ function lift(i,layer,shown){
+  const cell=cells[i],symbol=cell.firstElementChild,light=halo(symbol,shown),bent=getComputedStyle(symbol),own=numbers(bent.scale),around=numbers(getComputedStyle(cell).scale);
+  light.style.left=cell.offsetLeft+symbol.offsetLeft-PAD+'px';light.style.top=cell.offsetTop+symbol.offsetTop-PAD+'px';light.style.translate=`var(--kr-x${i%3},0)`;
+  light.style.scale=own[0]*around[0]+' '+own[1]*around[1];light.style.rotate=bent.rotate;
+  layer.append(light);return light;
+ }
+
  const PAPER=['#ff3f9e','#ffd21f','#27c4ff','#8b45ff','#3ddc84','#ff7a1a'];
  function confetti(winners,power=1){
   const box=document.createElement('div'),each=Math.max(4,Math.floor(36*power/winners.length));let k=0;
@@ -89,11 +103,10 @@ export function installTrio({cells,reduced}){
  // O impacto vem do clarão e da peça, que ainda salta; não de um medalhão por cima do outro.
  // Acende tudo no mesmo instante, em tempo real: o turbo (ligado de fábrica) só encurta a espera.
  // Devolve a função que estoura as peças.
- return function ignite(winners,lines){
+ function ignite(winners,lines){
   const still=reduced(),layer=document.createElement('div'),parts=[];
   let gone=false;
   layer.className='kr-trio';layer.setAttribute('aria-hidden','true');
-  const run=(node,frames,duration,more)=>still?null:node.animate(frames,{duration,easing:'ease-out',fill:'backwards',...more});
   for(const i of winners){
    const orb=piece('kr-orb',middle(i),layer);
    run(orb,[{scale:.55},{scale:1.02,offset:.55},{scale:1}],230);
@@ -108,20 +121,14 @@ export function installTrio({cells,reduced}){
    run(pulse,[{transform:'translateX(-90px)'},{transform:'translateX('+(length+20)+'px)',offset:.66},{transform:'translateX('+(length+20)+'px)'}],620,{iterations:Infinity,easing:'linear'});
   }
   for(const part of parts){
-   const cell=cells[part.i],symbol=cell.firstElementChild,light=halo(symbol,()=>{if(!gone)cell.classList.add('kr-out');});
-   light.style.left=cell.offsetLeft+symbol.offsetLeft-PAD+'px';light.style.top=cell.offsetTop+symbol.offsetTop-PAD+'px';light.style.translate=`var(--kr-x${part.i%3},0)`;
-   // Mesmo tamanho e mesma curva que a peça tem no rolo, para ela não pular ao vir para a frente.
-   const bent=getComputedStyle(symbol),own=numbers(bent.scale),around=numbers(getComputedStyle(cell).scale);
-   light.style.scale=own[0]*around[0]+' '+own[1]*around[1];light.style.rotate=bent.rotate;
-   layer.append(light);part.light=light;
+   const cell=cells[part.i],light=lift(part.i,layer,()=>{if(!gone)cell.classList.add('kr-out');});
+   part.light=light;
    run(part.flash,[{opacity:1,scale:.8},{opacity:1,scale:1,offset:.38},{opacity:0,scale:1.02}],210);
    run(part.ring,[{opacity:0,scale:.86},{opacity:1,scale:.96,offset:.16},{opacity:.85,scale:1,offset:.42},{opacity:0,scale:1.02}],560);
    if(cell.dataset.boost){const tag=piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop,part.i%3],layer);tag.textContent=tag.dataset.boost=cell.dataset.boost;}
    run(light,[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],230,{fill:'both'});
   }
-  const box=getComputedStyle(reels);
-  for(const k of ['left','top','width','height','transform','transformOrigin'])front.style[k]=box[k];
-  front.append(layer);
+  fit();front.append(layer);
   if(!still)confetti(winners);
   // stay: a peça continua na casa (escudo). Nas outras ela some e dá lugar à próxima.
   const burst=(pace,stay=false)=>{
@@ -214,5 +221,6 @@ export function installTrio({cells,reduced}){
    setTimeout(()=>layer.remove(),times===10?1600:grand?1240:720);
    await later(CLEAR);
   }
- };
+ }
+ return Object.assign(ignite,{kit:{middle,piece,lift,front,fit,run}});
 }

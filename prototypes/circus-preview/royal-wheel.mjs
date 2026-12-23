@@ -1,8 +1,8 @@
 // A roleta do jogo atrás do King: metade à vista, metade escondida pela slot.
 // Ela mostra o multiplicador que a carteira já confirmou. Aqui nada é sorteado para o prêmio.
 
-// 18 vãos: com o cubo mais baixo, a largura de cada um continua batendo nas bolinhas de fora da coroa.
-export const POCKETS=[10,1,2,1,5,1,2,1,2,1,5,1,2,1,5,1,2,1];
+// 16 vãos: a largura do vão do topo bate nas bolinhas de fora da coroa (ver --kr-hub em royal.css).
+export const POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1,5,1,2,1];
 // Milissegundos que o número fica parado e grande, à vista.
 export const HOLD={2:420,5:560,10:850};
 const SEG=360/POCKETS.length,SPEED=.62,LEAD=170;
@@ -18,7 +18,7 @@ export function nearest(angle,x,lead=LEAD){
 export function installWheel(fc,stage,reduced){
  const colors=POCKETS.map(x=>({1:'#223599',2:'#8622bb',5:'#d00850',10:'#f6810b'})[x]),el=document.createElement('div');
  el.className='kr-wheel';el.setAttribute('role','img');
- el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel" style="background:conic-gradient(from ${-SEG/2}deg,${colors.map((c,i)=>`${c} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',')})">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg;--half:${SEG/2}deg"><b data-x="×${v}">×${v}</b></span>`).join('')}</div><div class="park-wheel-pointer"></div></div>`;
+ el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel" style="background:conic-gradient(from ${-SEG/2}deg,${colors.map((c,i)=>`${c} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',')})">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg;--half:${SEG/2}deg"><b data-x="×${v}"${v===10?' style="font-size:39px"':''}>×${v}</b></span>`).join('')}</div><div class="park-wheel-pointer"></div></div>`;
  const mascot=stage.querySelector('.park-mascot');mascot.before(el);
  const machine=el.firstElementChild,rotor=el.querySelector('.park-wheel'),pockets=[...rotor.children];
  let angle=landing(0,1,0),at=0,raf=0,speed=0,brake=null,index=1,wake=[],done=Promise.resolve();

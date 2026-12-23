@@ -118,7 +118,7 @@ function showWheel(){
  const visibleBalance=fc?.shownBalance()??Cloud.player.balance;
  const pendingCredit=()=>Math.max(0,Math.round((Cloud.player.balance-visibleBalance)*100)/100);
  if(fc){fc._parkWheelVisible=true;fc.setState({balance:Cloud.player.balance,balPending:pendingCredit(),auto:false});}
- // Quem mostra o bônus: o quebra-cofre na prévia, a roleta em ui/park/oficial na versão oficial.
+ // Só a versão oficial abre este bônus (roleta em ui/park/oficial). Na prévia a joia fica guardada para a troca de peças.
  const w=state.wheel,flight=fc._parkPrizeFlight;
  Cloud.openBonus(fc,w,(paid=w)=>{
   wheelOpen=false;fc._parkPrizeFlight=null;fc._parkCollecting=true;

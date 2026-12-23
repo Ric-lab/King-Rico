@@ -53,7 +53,7 @@ for(const [cells,times] of [[[0,2,4,6,8],SUPER],[[0,2,3,4,5,6,8],MEGA],[[0,1,2,3
 assert.equal(engine.evaluate(cross.grid,10).win,0);
 let model=createPreview({initialBalanceUnits:10000000},rng);
 const action=(action,extra)=>({action,requestId:randomUUID(),...extra});
-let pigs=0,chains=0;
+let swaps=0,chains=0;
 for(let i=0;i<300;i++){
  const d=action('spin',{game:'circus',bet:10,sure:i%2===0,freeSpinId:model.state().cloverFreeSpinId});
  const r=await model.run(d),x=r.outcome;
@@ -62,22 +62,19 @@ for(let i=0;i<300;i++){
  assert.equal(Math.round((r.baseBalance-r.balanceDebited)*100),x.winUnits-(x.tony?.stolenUnits||0));
  if(x.cascade?.steps.length>1)chains++;
  assert((await model.run(d)).replayed);
- if(r.park.wheel){
-  pigs++;
-  const wheelId=r.park.wheel.id;
-  for(let shot=1;shot<=5;shot++){
-   const f=action('fire',{shot,wheelId}),hit=await model.run(f);
-   assert.equal(hit.shots,shot);
-   assert.equal(!!hit.prizeUnits,shot===5);
-   if(shot===3)model=createPreview(model.exportState(),rng);
-   assert((await model.run(f)).replayed);
-   await assert.rejects(model.run(action('fire',{shot,wheelId})));
-  }
-  await model.run(action('wheel-close',{wheelId}));
+ assert.equal(r.park.wheel,null);
+ if(x.offer){
+  swaps++;
+  const back=action('swap',{spinId:x.offer.id});
+  if(swaps===3)model=createPreview(model.exportState(),rng);
+  const won=await model.run(back);
+  assert(won.outcome.winUnits>=1000);
+  assert((await model.run(back)).replayed);
+  await assert.rejects(model.run(action('swap',{spinId:x.offer.id})),/já passou/);
  }
 }
-assert(pigs&&chains);
-console.log({pigs,chains});
+assert(swaps&&chains);
+console.log({swaps,chains});
 const ammo=cascade([11,11,11,0,6,8,6,2,10],10,rng,1);
 assert.equal(ammo.steps[0].ammo.length,1);
 assert.equal(ammo.steps[0].units,0);
@@ -101,15 +98,13 @@ assert.equal(meter.spins,1);
 for(let i=0;i<40;i++)charge([{lines:[0]}]);
 assert.equal(meter.spins,9);
 assert.equal(meter.luckGoal,50);
-meter.wheel={};
-charge([{lines:[0,1,2,3,4]}]);
+charge([{lines:[0,1,2,3]}]);
 assert.equal(meter.spins,9.8);
-delete meter.wheel;
 assert(!charge([]).feature);
 const full=charge([{lines:[0,1]}]);
 assert.equal(full.feature.bet,10);
 assert.equal(meter.spins,10);
-assert.deepEqual(meter.luckCarry,[1000,1000]);
+assert.deepEqual(meter.luckCarry,[1000]);
 assert.equal(engine.units(full.feature.res.win),full.winUnits);
 
 const exact={spins:0,cycleWagerUnits:0};

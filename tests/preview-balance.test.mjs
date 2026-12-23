@@ -17,12 +17,6 @@ test('preview balance is exact, persists and replays without resetting other gam
  }
  for(const balanceUnits of [-1,1.5,1e12+1,NaN])await assert.rejects(model.run({action:'previewBalance',balanceUnits,requestId:randomUUID()}),/inválido/);
 });
-test('preview balance cannot replace the wallet of an unfinished bonus',async()=>{
- const model=createPreview({park:{spins:0,wheel:{id:'pending'}}});
- await assert.rejects(model.run({action:'previewBalance',balanceUnits:100000,requestId:randomUUID()}),/Conclua/);
- assert.equal((await model.run({action:'state'})).player.balance,5000);
-});
-
 const spin=(force,bet=10)=>({action:'spin',game:'circus',bet,requestId:randomUUID(),force});
 const restore=model=>createPreview(JSON.parse(JSON.stringify(model.exportState())));
 for(const [kind,face,stock] of [['tony',12,{}],['tucker',13,{shots:3}],['ray',14,{shields:4}]])test('seletor traz '+kind+': leva o que o dado mostra, uma vez só, mesmo depois de recarregar',async()=>{

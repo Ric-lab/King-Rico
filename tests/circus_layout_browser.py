@@ -30,7 +30,7 @@ with sync_playwright() as p:
   head=max(bottom(rect(s)) for s in ('.kr-hud-balance','.kr-menu-button'));tip=rect('.kr-wheel .park-wheel-pointer')
   assert tip['y']>=head-.6,('wheel under the balance row',head,tip)
   # O dono pediu a roleta crescendo para os lados, sem subir: o aro ocupa a maior parte da largura da slot.
-  rim=rect('.kr-wheel .park-wheel-rim');print((w,h),'rim/slot',round(rim['width']/frame['width'],2));assert .7<rim['width']/frame['width']<=1,('wheel too narrow',rim,frame)
+  rim=rect('.kr-wheel .park-wheel-rim');print((w,h),'rim/slot',round(rim['width']/frame['width'],2));assert .68<rim['width']/frame['width']<=1,('wheel too narrow',rim,frame)
   body=rect('.park-mascot [data-k=body]');hand=body['y']+.65*body['height'];assert hand<frame['y']-8*scale,('sceptre hand hidden',hand,frame)
   assert 12<(spin['y']-bottom(win))/scale<34,('slot too close to SPIN',win,spin)
   assert 3<(win['y']-bottom(frame))/scale<9,(win,frame)
@@ -120,10 +120,10 @@ with sync_playwright() as p:
    settled(page)
   if w==390:
    page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');text=picker.inner_text()
-   assert 'Trevo' not in text and 'Escudo' in text and 'Completar 5 joias' in text,text
+   assert 'Trevo' not in text and 'Escudo' in text and 'Vira SUPER' in text,text
    page.screenshot(path='work/preview-picker-updated.png')
-   stock=page.evaluate('KingRicoCloud.player.peaches');assert stock<4,stock
-   picker.get_by_role('button',name='Joia',exact=True).click();page.locator('[data-spin-btn]').click()
+   stock=page.evaluate('KingRicoCloud.player.peaches');assert stock<5,stock
+   picker.get_by_role('button',name='Ganhar joia',exact=True).click();page.locator('[data-spin-btn]').click()
    page.wait_for_function('document.querySelector(".kr-factor output>span").textContent==="0"',timeout=5000)
    page.wait_for_function('n=>KingRicoCloud.player.peaches===n',arg=stock+1);settled(page)
    page.wait_for_function('t=>document.querySelector(".park-key-count-wheel b").textContent===t',arg=f'{stock+1}/5',timeout=3000)

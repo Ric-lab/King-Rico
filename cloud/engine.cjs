@@ -70,11 +70,12 @@ function feature(bet,rng=random){
  return {sym,rounds,grid,res:evaluate(grid,bet)};
 }
 // `ready` é uma grade já escolhida (seletor 🎯 e testes). `meter` é a barra da versão oficial.
-function slot(bet,peaches=0,rng=random,bank=null,{ready=null,meter=null}={}){
+// `stock`: na prévia a joia fica guardada, até 5, e não dispara bônus.
+function slot(bet,peaches=0,rng=random,bank=null,{ready=null,meter=null,stock=false}={}){
  const grid=ready?.slice()||roll(rng);
  let res=evaluate(grid,bet);
  const stake=units(bet),total=peaches+res.peach.length,saved=bank?.count===peaches?bank.units:peaches*stake;
- const fired=total>=SHOT_GOAL,left=fired?total-SHOT_GOAL:total;
+ const fired=!stock&&total>=SHOT_GOAL,left=fired?total-SHOT_GOAL:stock?Math.min(SHOT_GOAL,total):total;
  const wheelUnits=fired?saved+(SHOT_GOAL-peaches)*stake:0;
  const barUnits=meter?meter(fired):0;
  if((fired||barUnits>0)&&res.win<=0){

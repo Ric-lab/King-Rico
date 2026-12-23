@@ -31,7 +31,7 @@ Oito linhas: colunas ×1, horizontais ×2, diagonais ×3. Apostas de 1 a 10.000.
 | 6 | Coroa | 1 | `assets/symbols-v7.webp` |
 | 8 | Tesouro | 1,5 | `assets/symbols/treasure-chest-v2.webp` |
 | 5 | Escudo azul com cruz | guarda até 5; com 5 cheios, a trinca dá um giro grátis | `assets/symbols/shield-defense-blue-cross-v1.webp` |
-| 11 | Joia de troca | cada trinca soma 1; a quinta abre o Quebra-cofre | `assets/symbols/gem-swap-emerald-v1.webp` |
+| 11 | Joia de troca | cada trinca guarda 1, até 5; cada joia faz o King trocar duas peças | `assets/symbols/gem-swap-emerald-v1.webp` |
 | 12 | Tony | rouba moedas | `assets/tony/head.webp` |
 | 13 | Tucker | rouba joias | `assets/tucker/head.webp` |
 | 14 | Ray | rouba escudos | `assets/ray/head-v1.webp` |
@@ -46,7 +46,7 @@ Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` esc
 
 - **Vilões:** trinca abre a mesa e o jogador lança o dado 3D, que diz quanto se perde ([guia](VILOES-DADO.md)). O escudo barra o Tony e o Tucker, nunca o Ray.
 - **Sure Win (Garantido):** custa cinco apostas e garante uma combinação de dinheiro, sem garantir lucro. Fica na base do botão.
-- **Quebra-cofre:** cinco disparos de canhão; o prêmio sai inteiro no quinto. É provisório, ver "Em aberto".
+- **Troca de peças:** o giro parou sem prêmio e há joia guardada: duas peças acendem em verde, com a joia entre elas. Um toque em qualquer lugar dos rolos (ou no contador) gasta uma joia, o King passa o cetro, as peças trocam de lugar e a trinca paga, com cascata e SUPER se houver. Uma vez por giro. Nunca se gasta sozinha: girar de novo guarda a joia, e no AUTO a oferta não aparece.
 - **Good Luck:** desligado a pedido do dono em 23/12. As trincas não enchem barra nem abrem rodada. Religar é trocar `LUCK_ON` para `true` em `cascade.mjs`.
 - **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Nível ímpar é Circo Real, par é Egito.
 - **Presente do dia:** raspadinha. **+1.000:** botão redondo embaixo da engrenagem, com anúncio simulado de 30 s.
@@ -62,7 +62,7 @@ Violeta v3, com o cajado longo de esmeralda. Fica atrás da máquina e reage ao 
 | Quero mudar | Arquivo |
 |---|---|
 | Tamanho, posição, cor da máquina, visor, contadores, roleta, medalhão | `prototypes/circus-preview/royal.css` |
-| Ordem dos efeitos, visor, canhão, níveis, Sure Win | `prototypes/circus-preview/royal-ui.mjs` |
+| Ordem dos efeitos, visor, níveis, Sure Win | `prototypes/circus-preview/royal-ui.mjs` |
 | Brilho da trinca, explosão do SUPER, do MEGA e do MAX | `royal-trio.mjs` (mesma pasta) |
 | Letreiros "SUPER ×2", "MEGA ×5" e "MAX ×10" | `royal-sign.mjs`, arte em `assets/machine/{super,mega,max}-letters.webp` |
 | Fogos e chuva de moedas do MEGA e do MAX | `royal-fest.mjs` |
@@ -72,7 +72,9 @@ Violeta v3, com o cajado longo de esmeralda. Fica atrás da máquina e reage ao 
 | Largura das fitas em pixels | `royal-grid.mjs` |
 | Cascata, regra do SUPER, do MEGA e do MAX e contagem do Good Luck | `cascade.mjs` |
 | Ritmo de prêmios e vilões | `director.mjs` |
-| Saldo, níveis, recibos, Quebra-cofre | `model.mjs` |
+| Regra da troca: melhor par, prêmio, limite | `swap.mjs` |
+| Tela da troca: oferta, cetro, feixe, peças cruzando | `royal-swap.mjs` |
+| Saldo, níveis, recibos, pagamento da troca | `model.mjs` |
 | Carteira local da prévia | `browser-wallet.mjs` |
 | Seletor 🎯 | `test-picker.mjs` |
 | Fitas, giro e parada | `Fortune Circus.dc.html`, `ui/park/reel-tape.js` |
@@ -90,7 +92,7 @@ Prévia e oficial usam o mesmo motor de slot (`cloud/engine.cjs`, `cloud/villain
 | | Prévia | Oficial (conta Google) |
 |---|---|---|
 | Quem escolhe o giro | `prototypes/circus-preview/director.mjs` | `cloud/rtp-oficial.cjs`, com meta de retorno |
-| Quinta joia abre | Quebra-cofre | a roleta de tela cheia de `ui/park/oficial/` |
+| Joias | ficam guardadas, até 5, para a troca de peças | a quinta abre a roleta de tela cheia de `ui/park/oficial/` |
 | Saldo | moedas de teste no aparelho | Firestore, protegido por `firestore.rules` |
 
 **`cloud/rtp-oficial.cjs` e `ui/park/oficial/` não são referência para a prévia e não entram no pacote dela.** Ficam porque a oficial guarda saldo de contas reais e o diretor só pode mexer com moedas de teste. Saem quando o dono decidir a regra da oficial.
@@ -101,7 +103,7 @@ Nomes herdados que hoje significam a slot: `.park-*`, `_parkHook`, `KingRicoPark
 
 ## Em aberto
 
-- **Troca de peças:** com cinco joias o King trocaria duas peças para completar a trinca, uma por giro, no lugar do Quebra-cofre. Falta o dono fechar a regra.
+- Nada pendente de regra. Ideias e ajustes ficam no [painel](TODO.md).
 
 ## Testes
 

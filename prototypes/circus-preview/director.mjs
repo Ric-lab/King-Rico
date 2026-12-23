@@ -5,18 +5,19 @@ import engine from '../../cloud/engine.cjs';
 import parkRules from '../../cloud/park.cjs';
 import villains from '../../cloud/villains.cjs';
 import {cascade,settle,SUPER,MEGA,MAX} from './cascade.mjs';
+import {STOCK} from './swap.mjs';
 
 // Prêmio de cada cena, em apostas. Todo prêmio devolve pelo menos a aposta.
 export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[1.5,12],mega:[5,20],max:[45,80]};
 // Peso de cada cena por momento, e quantos giros vazios seguidos ele aceita.
 export const MOOD={
  ajuda:{nada:38,pequeno:28,medio:26,grande:8,seca:2},
- sobe:{nada:52,pequeno:26,medio:18,grande:4,seca:3},
- desce:{nada:73,pequeno:18,medio:8,grande:1,seca:5},
- livre:{nada:77,pequeno:13,medio:8,grande:2,seca:6}
+ sobe:{nada:57,pequeno:24,medio:16,grande:3,seca:3},
+ desce:{nada:81,pequeno:14,medio:4,grande:1,seca:5},
+ livre:{nada:82,pequeno:11,medio:6,grande:1,seca:6}
 };
 // De quantos em quantos giros cada visita aparece.
-export const EVERY={bala:[9,14],escudo:[30,48],vilao:[18,30],festa:[45,75],super:[20,30],mega:[130,190]};
+export const EVERY={bala:[11,16],escudo:[30,48],vilao:[18,30],festa:[45,75],super:[20,30],mega:[130,190]};
 const SURE={medio:82,grande:16,festa:2};
 const TRIES=1500;
 
@@ -62,6 +63,7 @@ export function chooseScene(d,p,park,{now,free,guaranteed},rng){
    d.next.vilao=5;
    continue;
   }
+  if(k==='bala'&&p.peaches>=STOCK){d.next.bala=3;continue;} // Joias cheias: a próxima vem logo depois de usar uma.
   return k==='festa'&&rng()<.25?'max':k; // Uma em cada quatro festas é MAX.
  }
  return weighted(MOOD[now],rng);
@@ -73,7 +75,7 @@ function candidate(p,park,data,rng,scene){
  const villain=VILLAINS.includes(scene)?()=>({kind:scene}):null;
  // MAX: nove peças iguais saem 1 vez em 15.000, então a grade já vem montada, de capas ou de moedas. O valor é o da regra.
  const ready=scene==='max'?Array(9).fill(rng()<.5?10:2):null;
- return {x:parkRules.spin(p,state,data.bet,data.requestId,rng,{villain,ready}),state};
+ return {x:parkRules.spin(p,state,data.bet,data.requestId,rng,{villain,ready,stock:true}),state};
 }
 function fits({x},scene,stake,rng,bet){
  if(VILLAINS.includes(scene))return true;
@@ -125,7 +127,6 @@ export function directRound(p,park,data,rng,guaranteed,cost){
  if(visit==='festa')d.next.vilao=Math.max(d.next.vilao,6);
  if(!free&&!guaranteed)d.dry=x.winUnits>=stake?0:d.dry+1;
  d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);
- if(state.wheel)state.wheel.shots=0;
  state.director=d;
  x.scene=played;
  for(const key of Object.keys(park))if(!(key in state))delete park[key];
@@ -136,11 +137,10 @@ export function directRound(p,park,data,rng,guaranteed,cost){
 // `refill` são os símbolos que caem na cascata, na ordem. Acabando, o sorteio volta ao normal.
 export function forcedRound(p,park,data,rng){
  const {villain,grid,spinX=1,refill=[]}=data.force,queue=refill.map(s=>(engine.CASH.indexOf(s)+.5)/engine.CASH.length);
- const x=parkRules.spin(p,park,data.bet,data.requestId,rng,{ready:grid,villain:villain?()=>({kind:villain}):null});
+ const x=parkRules.spin(p,park,data.bet,data.requestId,rng,{ready:grid,stock:true,villain:villain?()=>({kind:villain}):null});
  if(!villain)settle(x,cascade(x.grid,data.bet,()=>queue.shift()??rng(),1),spinX);
- if(park.wheel)park.wheel.shots=0;
  x.scene='montado';
  return x;
 }
-// O cofrinho faz parte da onda: o prêmio conta como ganho.
-export function recordBonus(park,units){if(park.director)park.director.last+=units;}
+// A troca faz parte da onda: o prêmio conta como ganho e encerra a seca.
+export function recordBonus(park,units){if(park.director){park.director.last+=units;park.director.dry=0;}}
