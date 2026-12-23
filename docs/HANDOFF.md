@@ -2,6 +2,11 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Web preview · roleta sem ponteiro · Antigravity/Gemini · 23/12/2026
+
+- **Feito:** retirado o ponteiro da roleta do multiplicador (`.kr-wheel .park-wheel-pointer{display:none}` em `prototypes/circus-preview/royal.css`), a pedido do dono. Guia `docs/skills/rolos-slot.md` atualizado.
+- **Próximo passo:** confirmar caminho rápido do workflow "Prévia no GitHub Pages" e o dono conferir no celular em https://ric-lab.github.io/King-Rico/Preview.
+
 ## Limpeza · antigo separado do jogo atual · 23/12/2026 · Claude
 
 O Ricardo pediu que tudo o que não é da versão atual fosse guardado numa pasta com aviso de que é só histórico e de que nenhuma IA se baseia naquilo. Feito:

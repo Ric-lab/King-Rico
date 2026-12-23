@@ -200,7 +200,7 @@
  background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}
  .kr-wheel .park-wheel>span:before{height:160px;background:linear-gradient(#ffeda5,#ffbf5699)}
  .kr-wheel .park-wheel>span>b{z-index:2;left:-40px;top:-146px;width:80px;text-align:center;font-size:26px;-webkit-text-stroke:4px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
- .kr-wheel .park-wheel-pointer{top:-32px;transform:scale(.85);transform-origin:50% 0}
+ .kr-wheel .park-wheel-pointer{display:none}
  .kr-wheel .park-wheel:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#24034955,transparent 72%,#fff2 94%,transparent)}
  .kr-wheel .is-winning>b{animation:krWheelWin .5s ease-out 2;transform-origin:50% 60%}
  @keyframes krWheelWin{40%{transform:scale(1.32)}}

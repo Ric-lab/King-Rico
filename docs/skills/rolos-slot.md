@@ -53,13 +53,13 @@ Pedido do dono com print da referência: durante o giro as artes das três fitas
 
 ## Roleta do multiplicador · 22/12/2026
 
-Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e metade escondida pela slot, e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` usa o aro, as luzes, o ponteiro e as cores da roleta antiga, sem arte nova. Doze vãos: ×1 (6), ×2 (3), ×5 (2) e ×10 (1).
+Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e metade escondida pela slot, sem ponteiro (retirado a pedido do dono em 23/12), e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` usa o aro, as luzes e as cores da roleta antiga, sem arte nova. Doze vãos: ×1 (6), ×2 (3), ×5 (2) e ×10 (1).
 
 - Gira em todo giro comum, também com vilão. Parada, ela entregaria a surpresa. No Good Luck fica quieta.
 - Para no `spinX` já confirmado pela carteira. O vão é só apresentação e não sorteia prêmio.
 - Começa a frear quando só falta a última fita. Com trinca, a contagem espera a roleta parar. Sem trinca, ela freia sozinha e não segura o próximo giro.
 - Acima de ×1, o vão pulsa e o número salta para o visor antes do total. O visor não repete mais o fator.
-- O King desce 26 unidades para a coroa não cobrir o número. Ao mexer nele, conferir o número sob o ponteiro.
+- O King desce 26 unidades para a coroa não cobrir o número. Ao mexer nele, conferir o número no topo da roleta.
 - As luzes do aro ficam acesas sem animação, para não pesar no celular.
 
 ## Proporções com roleta na prévia
