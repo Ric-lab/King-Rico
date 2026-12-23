@@ -21,14 +21,15 @@ export async function relocatePreview(directory,base){
  base=normalizeBase(base);if(!base)return;
  const entries=await readdir(directory,{withFileTypes:true});
  const routes=JSON.parse(await readFile(new URL('../site/routes.json',import.meta.url),'utf8'));
- const roots=['assets','ui','runtime','cloud','games',...routes.map(r=>r.path.slice(1)),'home',
+ const roots=['assets','ui','runtime','cloud','games','Preview',...routes.map(r=>r.path.slice(1)),'home',
   ...entries.filter(e=>e.isFile()).flatMap(e=>[e.name,encodeURIComponent(e.name)])];
  async function walk(dir){
   for(const e of await readdir(dir,{withFileTypes:true})){
    const file=path.join(dir,e.name);
    if(e.isDirectory())await walk(file);
    else if(/\.(html|js|css|json|svg|webmanifest)$/.test(e.name)){
-    const old=await readFile(file,'utf8'),next=rewritePreviewPaths(old,base,roots);
+    let old=await readFile(file,'utf8'),next=rewritePreviewPaths(old,base,roots);
+    if(e.name==='manifest.webmanifest')next=next.replace(/("scope"\s*:\s*)"\/"/,`$1"${base}/"`);
     if(old!==next)await writeFile(file,next);
    }
   }
