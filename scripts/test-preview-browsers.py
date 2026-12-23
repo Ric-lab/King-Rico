@@ -14,7 +14,7 @@ TESTS = [
     'wheel_scene_browser.py',
     'mobile_fullscreen_browser.py',
     'king_reactions_browser.py',
-    'circus_symbols_browser.py', 'royal_rewards_browser.py', 'bubble_rico_browser.py', 'daily_reward_browser.py', 'bigwin_flight_browser.py', 'circus_feedback_browser.py', 'scratch_first_touch_browser.py', 'special_feedback_browser.py',
+    'circus_symbols_browser.py', 'royal_rewards_browser.py', 'royal_lines_browser.py', 'bubble_rico_browser.py', 'daily_reward_browser.py', 'bigwin_flight_browser.py', 'circus_feedback_browser.py', 'scratch_first_touch_browser.py', 'special_feedback_browser.py',
     'preview_motion_browser.py', 'circus_columns_browser.py',
     'circus_v6_browser.py', 'shield_wallet_browser.py', 'circus_layout_browser.py', 'spin_press_browser.py', 'circus_recharge_browser.py', 'villain_dice_browser.py', 'tony_browser.py', 'wheel_color_browser.py', 'circus_payout_browser.py', 'wheel_sound_browser.py',
 ]
@@ -23,7 +23,7 @@ TESTS = [
 SECONDS = {
     'villain_dice': 175, 'special_feedback': 141, 'circus_v6': 108, 'tony': 83, 'bigwin_flight': 69,
     'preview_motion': 68, 'circus_payout': 54, 'wheel_scene': 42, 'daily_reward': 42, 'shield_wallet': 41,
-    'circus_recharge': 39, 'royal_rewards': 36, 'circus_layout': 34, 'wheel_sound': 34, 'circus_columns': 22,
+    'circus_recharge': 39, 'royal_rewards': 36, 'royal_lines': 25, 'circus_layout': 34, 'wheel_sound': 34, 'circus_columns': 22,
     'circus_feedback': 20, 'spin_press': 20, 'bubble_rico': 17, 'circus_symbols': 15, 'park_ride': 12,
     'preview_balance': 11, 'wheel_trio': 11, 'reel_motion': 10, 'scratch_first_touch': 10, 'mobile_fullscreen': 4,
 }

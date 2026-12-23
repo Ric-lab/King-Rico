@@ -23,7 +23,14 @@
  .kr-level i:before{content:'';display:block;width:var(--progress,0%);height:100%;border-radius:inherit;background:linear-gradient(#b9ffea,#23e8bc 44%,#06a7a2)}
  .park-circus-stage .park-reels [data-reel-symbol="11"],.park-pay-wheel{
  --reel-art:var(--kr-ball)!important;--pay-resource:var(--kr-ball)!important;--reel-size:94% auto!important;--reel-position:center!important;--reel-clip:0!important}
- .park-circus-stage .park-reels [data-reel-symbol="11"]{scale:.91 .91!important}
+ /* Tamanho das artes: --kr-big por peso visual (peça leve cresce mais). Vale na casa parada, na fita e na
+    cascata; o medalhão lê a mesma escala. Casas, fitas e --kr-room não mudam. */
+ .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol]{--kr-big:1.07}
+ .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="0"],[data-reel-symbol="5"],[data-reel-symbol="6"],[data-reel-symbol="7"],[data-reel-symbol="13"],[data-reel-symbol="14"]){--kr-big:1.08}
+ .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="2"],[data-reel-symbol="10"],[data-reel-symbol="12"],[data-reel-symbol="15"]){--kr-big:1.06}
+ .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"]{--kr-big:1.05}
+ .park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol]{scale:calc(var(--park-art-x) * var(--kr-big)) calc(.8 * var(--kr-big))!important}
+ .park-circus-stage .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol="11"][data-reel-symbol]{scale:calc(.91 * var(--kr-big,1))!important}
  /* Front-facing badges with a raised rim and a separate cast shadow. */
  .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell:not([data-physical-moving=true]){
   filter:drop-shadow(0 2px .5px #64182a93) drop-shadow(0 3px 1px #59204452) drop-shadow(0 6px 5px #36133763)}

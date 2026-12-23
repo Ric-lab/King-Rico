@@ -1,3 +1,7 @@
+## Web preview · peças maiores na mesma máquina · 23/12/2026 · Claude
+
+Proposta do GPT, pedida pelo Ricardo: com a janela maior da V-67 sobrou branco em volta das peças. Só as artes cresceram, de 5% a 8% conforme o peso visual (`--kr-big` em `royal.css`). Máquina, moldura, casas, medalhão de 124 px, `--kr-room`, física, tempos e probabilidades não mudaram: a geometria foi comparada com a V-67 em cinco telas e deu idêntica. Teste novo das oito linhas em `tests/royal_lines_browser.py`. Antes e depois em `docs/capturas/simbolos-v67-v68.webp`. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.
+
 ## Web preview · janela maior para o medalhão grande e visor com filete fino · 23/12/2026 · Claude
 
 O Ricardo aprovou o efeito no escudo e na bola, mas achou o medalhão pequeno: em vez de encolher o efeito, a máquina cresce. O medalhão voltou a 124 px e a janela ganhou folga em volta dos rolos (`--kr-room`). No visor, ele aprovou o fundo rosa e o tamanho e rejeitou a borda larga: agora é um filete fino, sem safiras, um pouco mais baixo, com contadores maiores. A sombra em cima e embaixo dos rolos saiu. Regras em docs/skills/rolos-slot.md. Falta ele conferir no celular.
