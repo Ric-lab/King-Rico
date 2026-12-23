@@ -10,5 +10,5 @@ export function installRecharge(fc){
  const target=()=>document.querySelector('.kr-hud-balance');
  const progress=n=>fc.setState({balance:Math.min(Cloud.player.balance,view.base+n)});
  function render(){root.render(h(React.Fragment,null,h(RewardAd,{open:view.ad,complete:view.complete,busy:view.busy,error:view.error,onComplete:confirm,onCancel:cancel,coin:'/assets/symbols/sym-coin.webp'}),h(RewardReceipt,{open:view.receipt,coin:'/assets/symbols/sym-coin.webp',target,onCollect:()=>{},onProgress:progress,onDone:finish})));}
- window.KingRicoCircusRecharge=()=>{if(fc.cloudBusy()||fc.state.showWin||fc._parkWheelVisible)return;view.base=Cloud.player.balance;view.ad=true;view.complete=false;view.error=false;fc._circusRecharge=true;fc._celebHold=true;fc.setState({menu:false,auto:false,balance:view.base});render();};
+ window.KingRicoCircusRecharge=()=>{if(fc.cloudBusy()||fc._parkWheelVisible)return;view.base=Cloud.player.balance;view.ad=true;view.complete=false;view.error=false;fc._circusRecharge=true;fc._celebHold=true;fc.setState({menu:false,auto:false,balance:view.base});render();};
 }

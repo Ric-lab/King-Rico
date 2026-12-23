@@ -10,14 +10,14 @@ import sys
 TESTS = [name + '_browser.py' for name in (
     'preview_balance', 'mobile_fullscreen', 'scenery', 'king_reactions',
     'reel_fit', 'reel_motion', 'reel_cue', 'circus_symbols', 'spin_press', 'circus_layout',
-    'royal_lines', 'royal_grid', 'circus_payout', 'blast', 'bigwin_flight', 'circus_feedback', 'preview_motion', 'special_feedback',
+    'royal_lines', 'royal_grid', 'circus_payout', 'blast', 'circus_feedback', 'preview_motion', 'special_feedback',
     'powerups', 'swap', 'shield_wallet', 'villain_dice', 'tony',
     'daily_reward', 'scratch_first_touch', 'circus_recharge',
 )]
 
 # Rough seconds on the GitHub runner, only to balance the shards. Unknown tests count as 30.
 SECONDS = {
-    'villain_dice': 175, 'special_feedback': 141, 'powerups': 108, 'tony': 83, 'bigwin_flight': 69,
+    'villain_dice': 175, 'special_feedback': 141, 'powerups': 108, 'tony': 83,
     'preview_motion': 68, 'circus_payout': 54, 'blast': 100, 'daily_reward': 42, 'shield_wallet': 41, 'swap': 60,
     'circus_recharge': 39, 'royal_lines': 25, 'royal_grid': 45, 'circus_layout': 34,
     'circus_feedback': 40, 'spin_press': 20, 'circus_symbols': 15, 'scenery': 12,

@@ -73,19 +73,15 @@ export function installRoyal(fc,cloud){
    width+=ADVANCE[k];right.append(digit);
   }
   right.style.fontSize=Math.min(46,180/width)+'px';
+  factor.toggleAttribute('data-win',amount!=='0');
  }
  display('Prêmio','0');
- sure.innerHTML=`<svg aria-hidden="true" viewBox="0 0 198 45">
-  <defs>
-   <linearGradient id="krThumb" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#fff5af"/><stop offset="1" stop-color="#ffb420"/></linearGradient>
-   <linearGradient id="krSlide"><stop stop-color="#511394"/><stop offset=".35" stop-color="#9c31d6"/><stop offset=".68" stop-color="#d6319d"/><stop offset="1" stop-color="#7622ae"/></linearGradient>
-   <linearGradient id="krSlideOn"><stop stop-color="#008982"/><stop offset="1" stop-color="#00bc62"/></linearGradient>
-  </defs>
-  <path class="kr-track" d="M13 3 Q99 14 185 3 C201 1 201 32 185 34 Q99 45 13 34 C-3 32 -3 1 13 3Z" fill="url(#krSlide)" stroke="#76350a" stroke-width="2.5"/>
-  <path id="krSlideCurve" d="M5 26 Q99 37 193 26" fill="none"/>
-  <text text-anchor="middle"><textPath href="#krSlideCurve" startOffset="50%">SURE WIN</textPath></text>
+ // Só o botãozinho mora aqui. O trilho e as letras são da base do SPIN (scripts/spin-base-sure.py).
+ sure.innerHTML=`<svg aria-hidden="true" viewBox="0 0 277 195">
+  <defs><linearGradient id="krThumb" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#fff5af"/><stop offset="1" stop-color="#ffb420"/></linearGradient></defs>
   <g class="kr-knob">
-   <circle r="13.5" fill="url(#krThumb)" stroke="#8b4506" stroke-width="1.5"/>
+   <ellipse cy="2.6" rx="13.6" ry="13" fill="#12022a" opacity=".5"/>
+   <circle r="13.6" fill="url(#krThumb)" stroke="#8b4506" stroke-width="1.6"/>
    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path class="arrow" d="M-5 -5L0 0L-5 5M2 -5L7 0L2 5" stroke="#802172" stroke-width="3.2"/>
     <path class="tick" d="M-6 0L-2 5L7 -5" stroke="#006548" stroke-width="4"/>
@@ -95,12 +91,18 @@ export function installRoyal(fc,cloud){
 
  sure.className='kr-royal kr-sure';sure.type='button';
  stage.append(factor,sure);
- let swap;
+ let swap,waiting=null; // Troca à espera de a rodada acabar: prêmio contado e moedas no saldo.
  function refresh(){
   syncLevel();swap?.sync();
   const free=!!cloud.park?.cloverFreeSpinId;
-  // Contou o prêmio e a rodada acabou: o número da roleta para de piscar.
-  if(!fc.state.spinning&&!fc.state.balPending&&!swap?.busy&&!fc.isCeleb())wheel.calm();
+  // Contou o prêmio e a rodada acabou: o número da roleta para de piscar e o visor volta à cor neutra.
+  if(!fc.state.spinning&&!fc.state.balPending&&!swap?.busy&&!fc.isCeleb()){
+   wheel.calm();factor.removeAttribute('data-win');
+   if(waiting&&!fc.cloudBusy()&&!fc._parkTicketsPlaying&&!fc.state.menu&&!fc.state.pays){
+    const x=waiting;waiting=null;
+    if(x===fc._cloudSpin?.outcome&&!fc.state.auto)setTimeout(()=>swap.offer(x.offer),120);
+   }
+  }
   const demo=!!document.getElementById('kr-preview-pick');
   if(demo)cloud.sure=false;
   sure.disabled=!!(demo||fc.state.spinning||fc.state.auto||fc.state.queued||fc.state.feature||fc.isCeleb()||free);
@@ -140,16 +142,17 @@ export function installRoyal(fc,cloud){
  refresh();const timer=setInterval(refresh,160);
  window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
  const cells=Array.from({length:9},(_,i)=>stage.querySelector('[data-sym="'+i+'"]').parentElement);
+ const zero=()=>{delete factor.dataset.paid;display('Prêmio','0');};
  const clear=()=>{stage.classList.remove('kr-trio-zoom');cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot','kr-out');delete c.dataset.boost;});};
  const start=fc.reelsStart.bind(fc);
  fc.reelsStart=(...args)=>{
-  coins.warm();swap.hide();clear();delete factor.dataset.paid;display('Prêmio','0');
+  waiting=null;coins.warm();swap.hide();clear();zero();
   // Gira em todo giro comum, também com vilão: parada, ela entregaria a surpresa.
   if(!fc.state.feature)wheel.start();
   return start(...args);
  };
  const ignite=installTrio({cells,reduced}),putSign=installSign(right,reduced),fest=installFest(reduced);
- swap=installSwap(fc,{cloud,stage,cells,kit:ignite.kit,coins,reduced});
+ swap=installSwap(fc,{cloud,stage,cells,kit:ignite.kit,coins,reduced,begin:zero});
  async function show(round,x){
   const pace=fc.state.turbo ? .58 : 1;
   let sum=0,depth=0;
@@ -250,9 +253,9 @@ export function installRoyal(fc,cloud){
  const flash=fc.lightsFlash.bind(fc),bar=fc.barPrize.bind(fc),count=fc.countUp.bind(fc);
  fc.lightsFlash=big=>{if(struck)struck=false;else flash(big);};
  // As moedas contam o prêmio. O contador antigo não aparece aqui, apitava por cima e pesava no voo.
- fc.countUp=(total,title,modal)=>{
-  if(!cash||modal)return count(total,title,modal);
-  clearInterval(fc.counter);fc.setState({displayWin:total,showWin:false,winTitle:title,winBigText:null});
+ fc.countUp=total=>{
+  if(!cash)return count(total);
+  clearInterval(fc.counter);fc.setState({displayWin:total});
  };
  fc.barPrize=(...args)=>{fc._coinLead=cash?0:630;bar(...args);cash=false;};
  // O motor da tela ainda conta até 5 para abrir um bônus. Aqui a joia só fica guardada.
@@ -260,11 +263,11 @@ export function installRoyal(fc,cloud){
  fc.payout=(res,...args)=>{
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
   const stopped=wheel.stop(r?.spinX||1);
+  waiting=x?.offer?x:null;
   struck=cash=false;fc._payLead=r?.steps.length?0:undefined;
   if(r&&!r.steps.length)display('Prêmio','0');
   if(!r?.steps.length){
    payout(res,...args);
-   if(x?.offer&&!fc.state.auto)setTimeout(()=>swap.offer(x.offer),240);
    return;
   }
   fc._parkShieldShown=x; // O escudo é festejado aqui, dentro da rodada.
@@ -277,4 +280,4 @@ export function installRoyal(fc,cloud){
 }
 
 export const bonusInfo={label:'Joias de troca',title:'Joias de troca',icon:gem,image:gem,
- text:['Três joias em linha guardam uma. Cabem 5. Com as 5 cheias, outra trinca dá um giro grátis.','Se o giro parar sem prêmio, toque nos rolos: o King troca duas peças vizinhas e faz a trinca. Pode render até um escudo.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};
+ text:['Três joias em linha guardam uma. Cabem 5. Com as 5 cheias, outra trinca dá um giro grátis.','Quando a rodada terminar, com prêmio ou sem, toque nos rolos: o King troca duas peças vizinhas e faz mais uma trinca. Pode render até um escudo. Vale uma joia por giro.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};

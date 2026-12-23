@@ -4,6 +4,36 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-king-cajado-novo",
+      "title": "Slot · King com o cajado novo e baú vermelho",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. As 12 poses têm o cajado novo desenhado na mão (assets/king-rico/violet-v4). Conferir a mão, a comemoração e a raspadinha."
+    },
+    {
+      "id": "slot-surewin-visor",
+      "title": "Slot · SURE WIN entalhado no botão e visor neutro que só fica rosa no prêmio",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. O trilho e as letras fazem parte do ouro da base; só o botãozinho desliza."
+    },
+    {
+      "id": "slot-sem-bigwin",
+      "title": "Slot · avião do Big Win e vilões no fundo guardados no histórico",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Prêmio grande sem combinação especial segue o caminho comum: visor e moedas para o saldo."
+    },
+    {
       "id": "slot-escudo-cascata",
       "title": "Slot · escudo sai dos rolos e a cascata segue",
       "status": "preview",
@@ -15,13 +45,13 @@
     },
     {
       "id": "t-slot-numero-sorteado-dou",
-      "title": "Slot · roleta inteiriça, ponteiro de ouro com rubi e número que para de piscar no fim",
+      "title": "Slot · roleta inteiriça, marcador 2D pequeno e número que para de piscar no fim",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedidos do dono em 23/12. Disco cheio até o centro (o miolo vazado foi testado e recusado), 12 casas largas em azul, violeta, rosa e laranja elétricos com espiral. Ponteiro novo de ouro e rubi. O número sorteado pisca enquanto a rodada conta e fica dourado e parado quando a última moeda entra no saldo. Conferir no celular."
+      "notes": "Pedidos do dono em 23/12. O ponteiro de ouro com rubi foi recusado; agora é um marcadorzinho 2D em cima da borda. Disco cheio até o centro, 12 casas largas."
     },
     {
       "id": "slot-explosao-5",
@@ -45,7 +75,7 @@
     },
     {
       "id": "slot-roleta-coroa",
-      "title": "Slot · roleta alinhada com a coroa, King certo na raspadinha e no avião, seletor novo e Good Luck desligado",
+      "title": "Slot · roleta alinhada com a coroa, King certo na raspadinha, seletor novo e Good Luck desligado",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
@@ -95,13 +125,13 @@
     },
     {
       "id": "i-golpe-esmeralda",
-      "title": "Slot · troca de peças com a esmeralda: um toque e o King faz a trinca",
+      "title": "Slot · troca de peças com a esmeralda, também depois de trincas e cascatas",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 22 e 23/12, no lugar da bola e do cofrinho. Três joias em linha guardam uma, até 5; com as 5 cheias, outra trinca dá um giro grátis, igual ao escudo, e a cascata segue. Giro sem prêmio: duas peças vizinhas acendem em verde (só horizontal ou vertical), um toque nos rolos, e só neles, gasta uma joia e o King faz a trinca. Três escudos rendem um escudo. Uma por giro, nunca sozinha no AUTO. Vale em média 3,4 apostas, 1 vez a cada 14 giros. No 🎯, grupo 'Troca de peças com a joia'. Conferir no celular: se fica claro onde tocar, tempo e som."
+      "notes": "Dono, 23/12: vale mesmo que o giro já tenha pago sozinho; no máximo 1 esmeralda por giro. A oferta aparece quando as moedas entram no saldo. Testar no 🎯: Troca de peças com a joia, Depois do prêmio."
     },
     {
       "id": "slot-relevo",
@@ -832,12 +862,12 @@
     {
       "id": "t-o-super-win-nao-e-um-a-31",
       "title": "O super win não é um avião é um foguete",
-      "status": "todo",
+      "status": "done",
       "category": "Visual & Ritmo",
       "agent": "",
       "commit": "",
       "demoUrl": "",
-      "notes": ""
+      "notes": "Sem efeito: o dono guardou o avião do Big Win em 23/12. Ficam só SUPER, MEGA e MAX."
     },
     {
       "id": "t-melhorar-modal-da-rasp-29",
@@ -914,12 +944,12 @@
     {
       "id": "t-sfx-aviao",
       "title": "Big win: sfx do avião parece moto — trocar por som de avião de verdade (hélice/jato leve)",
-      "status": "todo",
+      "status": "done",
       "category": "Sons",
       "agent": "",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/circus/",
-      "notes": "Substituir síntese atual de motor por timbre de avião mais limpo."
+      "notes": "Sem efeito: o dono guardou o avião do Big Win em 23/12. Ficam só SUPER, MEGA e MAX."
     },
     {
       "id": "t-musica-fundo",
@@ -934,12 +964,12 @@
     {
       "id": "t-bigwin-placa",
       "title": "Big win: retângulo branco com border-radius pulsando atrás do saldo subindo (legibilidade)",
-      "status": "todo",
+      "status": "done",
       "category": "Visual & Ritmo",
       "agent": "",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/circus/",
-      "notes": "Destacar o número do prêmio durante o voo do avião."
+      "notes": "Sem efeito: o dono guardou o avião do Big Win em 23/12. Ficam só SUPER, MEGA e MAX."
     },
     {
       "id": "t-king-reacoes",

@@ -1,5 +1,5 @@
-// Troca de peças: a trinca de esmeraldas guarda uma joia (até 5). Quando o giro para sem prêmio, uma joia faz
-// o King trocar duas peças vizinhas e completar uma trinca. Uma troca por giro (regra do dono).
+// Troca de peças: a trinca de esmeraldas guarda uma joia (até 5). Quando a rodada termina, com prêmio ou sem, uma joia
+// faz o King trocar duas peças vizinhas e completar mais uma trinca. Uma joia por giro (regra do dono, 23/12).
 import engine from '../../cloud/engine.cjs';
 import {blastOf,cascade} from './cascade.mjs';
 
@@ -30,11 +30,12 @@ export function bestSwap(grid,bet,{spinX=1,room=0}={}){
  }
  return best;
 }
-// Só oferece em giro comum sem prêmio e com joia guardada. `shields` são os escudos que o jogador já tem.
+// Vale sobre a grade em que a rodada terminou, depois das trincas e cascatas dela. Vilão, Good Luck e giro grátis ganho
+// têm cena própria e seguem sozinhos: ali a joia fica guardada. `shields` são os escudos que o jogador já tem.
 export function offerFor(x,bet,id,shields=5){
- if(!x.peaches||x.winUnits||x.cascade?.steps.length||x.feature||x.tony||x.tucker||x.ray||x.cedarLines?.length||x.res.peach.length)return null;
- const spinX=x.cascade?.spinX||1,best=bestSwap(x.grid,bet,{spinX,room:5-shields});
- return best&&{id,bet,a:best.a,b:best.b,grid:x.grid.slice(),spinX};
+ if(!x.peaches||x.feature||x.tony||x.tucker||x.ray||x.defense||x.freeSpinAward)return null;
+ const grid=x.cascade?.grid||x.grid,spinX=x.cascade?.spinX||1,best=bestSwap(grid,bet,{spinX,room:5-shields});
+ return best&&{id,bet,a:best.a,b:best.b,grid:grid.slice(),spinX};
 }
 export function playSwap({grid,a,b,bet,spinX,refill=[]},rng){
  const start=swapped(grid,a,b),queue=refill.map(s=>(engine.CASH.indexOf(s)+.5)/engine.CASH.length),next=()=>queue.shift()??rng();

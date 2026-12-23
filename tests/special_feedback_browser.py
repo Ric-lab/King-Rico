@@ -92,7 +92,6 @@ with sync_playwright() as p:
   assert abs(page.evaluate('__fc.state.winAmount')-page.evaluate('__fc._cloudSpin.outcome.winUnits/100'))<.005
   bonus=page.evaluate('__fc._cloudSpin.outcome.feature')
   assert abs(bonus['res']['win']-bonus['bet']*sum(LINE_MULTS[i]*PAYS[bonus['grid'][LINES[i][0]]] for i in paid(bonus['grid'])))<.005,bonus
-  assert page.locator('.park-bigwin-flight').count()==0
   page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending&&!__fc._cfRun',timeout=25000)
   assert abs(page.evaluate('__fc.shownBalance()-KingRicoCloud.player.balance'))<.005
   # Persisted ledger still says 10 until the next spin. Settings/snapshots must not refill it.

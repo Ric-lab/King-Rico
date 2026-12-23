@@ -10,6 +10,6 @@ Três regras, desde a limpeza de 23/12/2026:
 
 ## Antes de aposentar uma arte
 
-Há nomes montados em código: `assets/king-rico/violet-v3/<pose>.webp` e `assets/sfx/wheel-tick-N.wav`. Fora isso, a busca pelo nome do arquivo é confiável. Conferir também o que o navegador pede de verdade nos testes. Os dois arquivos do King são iguais e os dois são usados.
+Há nomes montados em código: `assets/king-rico/violet-v4/<pose>.webp` e `assets/sfx/wheel-tick-N.wav`. Fora isso, a busca pelo nome do arquivo é confiável. Conferir também o que o navegador pede de verdade nos testes. Os dois arquivos do King são iguais e os dois são usados.
 
 Não apagar dados de jogadores, regras do Firestore nem operações financeiras como limpeza de código.

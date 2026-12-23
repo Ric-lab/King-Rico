@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="./ui/park/reel-symbols.css">
 <!-- reel-art-preload:start -->
 <link rel="preload" as="image" href="./assets/symbols-v7.webp" data-reel-preload>
-<link rel="preload" as="image" href="./assets/symbols/treasure-chest-v2.webp" data-reel-preload>
+<link rel="preload" as="image" href="./assets/symbols/treasure-chest-red-v4.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/symbols/shield-defense-blue-cross-v1.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/tony/head.webp" data-reel-preload>
 <link rel="preload" as="image" href="./assets/tucker/head.webp" data-reel-preload>
@@ -218,7 +218,7 @@ a:hover { color: #fff3c4; }
 
 
   <!-- Spin vinho com aro/letras dourados; face sólida preserva o clique e o pulso. -->
-  <div data-spin-btn="1" data-rim-off="{{ rimOffOp }}" data-spin-active="{{ spinPulseActive }}" onClick="{{ spin }}" onPointerDown="{{ pressSpin }}" onPointerUp="{{ pressUp }}" onPointerLeave="{{ pressUp }}" onPointerCancel="{{ pressUp }}" role="button" tabindex="0" data-auto="{{ auto }}" aria-label="Girar" title="Segure para automático" style="position: absolute; z-index: {{ spinZ }}; left: 40px; top: 667px; width: 373px; height: 88px; cursor: {{ spinCursor }}; pointer-events: {{ spinEvents }};">
+  <div data-spin-btn="1" data-rim-off="{{ rimOffOp }}" data-spin-active="{{ spinPulseActive }}" onClick="{{ spin }}" onPointerDown="{{ pressSpin }}" onPointerUp="{{ pressUp }}" onPointerLeave="{{ pressUp }}" onPointerCancel="{{ pressUp }}" role="button" tabindex="0" data-auto="{{ auto }}" aria-label="Girar" title="Segure para automático" style="position: absolute; left: 40px; top: 667px; width: 373px; height: 88px; cursor: {{ spinCursor }}; pointer-events: {{ spinEvents }};">
     <div class="park-button-well park-spin-well"></div>
     <div class="park-button-aperture park-spin-aperture"><i class="park-spin-contact" aria-hidden="true"></i><i class="park-spin-edge" aria-hidden="true"><i class="park-spin-side-wash"></i></i><i class="park-spin-rear" aria-hidden="true"><i class="park-spin-rear-wash"></i></i>
       <div class="park-spin-face">
@@ -246,17 +246,6 @@ a:hover { color: #fff3c4; }
 
 
   <div ref="{{ fxRef }}" style="position: absolute; inset: 0; z-index: 25; pointer-events: none; overflow: visible;"></div>
-
-  <sc-if value="{{ showWin }}" hint-placeholder-val="{{ false }}">
-    <div data-bigwin-modal="" onClick="{{ dismissWin }}" role="button" style="position: absolute; left: {{ ovX }}; right: {{ ovX }}; top: {{ ovT }}; bottom: {{ ovB }}; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(18,2,34,.62); cursor: pointer; animation: fcFade .2s ease-out;">
-      <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 34px 18px; margin: 0 22px; border-radius: 22px; background: linear-gradient(180deg, rgba(74,10,106,.98), rgba(30,4,50,.98)); border: 4px solid #f0b41f; box-shadow: 0 0 0 2px rgba(255,236,160,.35), 0 18px 50px rgba(0,0,0,.7), 0 0 60px rgba(255,200,60,.35); text-align: center; overflow: hidden; animation: fcPop .4s cubic-bezier(.2,1.4,.4,1);">
-        <div style="position: absolute; top: 0; bottom: 0; width: 60px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.3), rgba(255,255,255,0)); animation: fcShine 1.8s linear infinite; pointer-events: none;"></div>
-        <div style="font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #ffd257; text-shadow: 0 2px 0 rgba(0,0,0,.4);">{{ winTitle }}</div>
-        <div style="font-size: 54px; font-weight: 800; line-height: 1.05; color: #7af07a; text-shadow: 0 3px 0 #0c4a1e, 0 0 22px rgba(90,240,110,.75); animation: fcBeat .6s ease-in-out infinite; text-wrap: balance;">{{ bigWinText }}</div>
-        <sc-if value="{{ winSub }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; min-width: 120px; padding: 10px 26px; border-radius: 999px; background: #2ec962; box-shadow: 0 4px 0 #147a36; font-size: 20px; font-weight: 800; letter-spacing: .5px; color: #fff;">{{ winSub }}</div></sc-if>
-      </div>
-    </div>
-  </sc-if>
 
   <sc-if value="{{ coins }}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; left: 226.5px; top: 700px; width: 0; height: 0; pointer-events: none;">
@@ -397,7 +386,7 @@ class Component extends DCLogic {
     balance: null, betIdx: null,
     grid: [2, 8, 7, 10, 0, 6, 5, 11, 10],
     locked: [], spinCells: [], stopped: [], winCells: [], winLines: [],
-    winAmount: 0, displayWin: 0, showWin: false, winTitle: 'VOCÊ GANHOU',
+    winAmount: 0, displayWin: 0,
     coins: false, shake: 'none', antic: false,
     spinning: false, feature: null, turbo: true, auto: false,
     sound: true, vibrate: true, sfxLvl: 2, vibLvl: 2, menu: false, pays: false, scale: 1, inset: false, ready: false, hint: 'Boa sorte!'
@@ -537,9 +526,9 @@ class Component extends DCLogic {
   isCeleb() { return !!(this._celebHold || (this._dances || []).length || this._cfRun); }
   syncCeleb() {
     const on = this.isCeleb();
-    if (!on && !this.state.spinning && !this._parkBigWinFlight && !this._tonyPlaying && !this._tuckerPlaying && !this._rayPlaying && ['happy','cheer'].includes(this.state.kingMood)) this.kingSet('idle');
+    if (!on && !this.state.spinning && !this._tonyPlaying && !this._tuckerPlaying && !this._rayPlaying && ['happy','cheer'].includes(this.state.kingMood)) this.kingSet('idle');
     if (on !== !!this.state.celeb) this.setState({ celeb: on });
-    if (!on && this._autoPending) { this._autoPending = false; if (this.state.auto && !this.state.spinning && !this.state.feature && !this.state.showWin) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.isCeleb()) this.doSpin(); }, 600); } }
+    if (!on && this._autoPending) { this._autoPending = false; if (this.state.auto && !this.state.spinning && !this.state.feature) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.isCeleb()) this.doSpin(); }, 600); } }
   }
   danceClear() {
     (this._dances || []).forEach(o => { o.nodes.forEach(n => n.remove()); if (o.sym) (o.symbols||[o.sym]).forEach(n=>n.style.visibility=''); this.cancelJob(o.t); });
@@ -906,7 +895,7 @@ class Component extends DCLogic {
   pressDown = (kind) => { this._pressed = true; this._spinTouchHeld = kind === 'spin'; if (this._spinTouchHeld) this._spinTouchAt = performance.now(); this.hap(this._spinTouchHeld ? 'spinPress' : 'press'); this.click(true, kind); };
   pressUp = () => { this.holdEnd(); if (this._autoStoppedOnDown) setTimeout(() => { this._autoStoppedOnDown = false; }, 0); if (this._pressed) { const spin = this._spinTouchHeld; this._pressed = false; if (spin) { this._spinTouchAt = performance.now(); this._spinTouchUp?.(); this.hap('spinRelease'); } this.click(false, spin ? 'spin' : null); this._spinTouchHeld = false; } if (this.state.pressed) setTimeout(() => this.setState({ pressed: null }), 0); };
   stopAuto = () => { this.cancelJob(this._autoTimer); this._autoTimer = null; this._autoPending = false; this.setState({ auto: false, hint: 'Automático parado' }); this.click(true, 'spin'); };
-  pressSpin = () => { if (this.state.auto && !this.state.feature && !this.state.featLock) { this._autoStoppedOnDown = true; this.stopAuto(); return; } if (this.state.featReady || this.state.featLock) return; if (this.isCeleb() && !this.state.showWin) return; if (this.state.spinning || this.state.feature || this._spinQueued) return; this.setState({ pressed: 'spin' }); this._spinTouchDown?.(); this.pressDown('spin'); this.holdStart(); };
+  pressSpin = () => { if (this.state.auto && !this.state.feature && !this.state.featLock) { this._autoStoppedOnDown = true; this.stopAuto(); return; } if (this.state.featReady || this.state.featLock) return; if (this.isCeleb()) return; if (this.state.spinning || this.state.feature || this._spinQueued) return; this.setState({ pressed: 'spin' }); this._spinTouchDown?.(); this.pressDown('spin'); this.holdStart(); };
   // Segurar o spin ~0,65 s liga o automático; tocar com o automático ligado desliga.
   holdStart = () => { clearTimeout(this._holdT); this._holdFired = false; const b = typeof document !== 'undefined' && document.querySelector('[data-spin-btn]'); if (b) b.dataset.hold = '1';
     this._holdT = setTimeout(() => { if (b) delete b.dataset.hold; this._holdFired = true; if (!this.state.auto) { this.hap('winMid'); this.toggleAuto(); } }, this._spinHoldMs || 650); };
@@ -1096,10 +1085,10 @@ class Component extends DCLogic {
   lineSymbol(g, line) { const s = g[line[0]]; return CASH.includes(s) && line.every(i => g[i] === s) ? s : -1; }
   payoutSymbols() { return globalThis.KingRicoCircusEconomy?.symbols() || []; }
   lineMult(li) { return globalThis.KingRicoCircusEconomy?.lineMultiplier(li) ?? 1; }
-  countUp(total, title, modal) {
+  countUp(total) {
     clearInterval(this.counter);
     const steps = 28; let i = 0;
-    this.setState({ displayWin: 0, showWin: !!modal, winTitle: title, winBigText: null });
+    this.setState({ displayWin: 0 });
     this.counter = setInterval(() => {
       if (this._paused) return;
       i++;
@@ -1114,8 +1103,7 @@ class Component extends DCLogic {
     if (this._autoStoppedOnDown) { this._autoStoppedOnDown = false; return; }
     if (this._holdFired) { this._holdFired = false; return; }
     if (this.state.auto) { this.stopAuto(); return; }
-    if (this._featPending || this.state.featLock) { if (this.state.showWin) { this._spinAfterFly = false; this.dismissWin(); } return; }
-    if (this.state.showWin) { const manual = !this.state.auto && !this._afterWinChains; this._spinAfterFly = manual; this.dismissWin(); return; }
+    if (this._featPending || this.state.featLock) return;
     if (this.state.spinning || this.state.feature || this._spinQueued || this.isCeleb()) return;
     if (!this._pressed && !this._autoSpin && performance.now() - (this._spinTouchAt ?? -Infinity) > 300) { this.hap('spinPress'); this.click(true, 'spin'); this._spinTouchDown?.(); setTimeout(() => { this._spinTouchUp?.(); this.click(false, 'spin'); }, 65); }
     this._spinQueued = true; this.setState({ queued: true, winCells: [], winLines: [], winDim: false, winCalm: true });
@@ -1124,7 +1112,6 @@ class Component extends DCLogic {
   };
   doSpin = async () => {
     if (this.state.spinning || this.state.feature || this._featPending) return;
-    if (this.state.showWin) return;
     // One visual choice before the draw. Never consume the game's random stream.
     const sample = globalThis.crypto?.getRandomValues?.(new Uint8Array(1))[0] ?? (Date.now() % 256);
     const spinZoom = sample < 51 ? 'still' : sample < 128 ? 'small' : sample < 205 ? 'medium' : 'large';
@@ -1145,7 +1132,7 @@ class Component extends DCLogic {
       balance: cloudResult.balanceDebited, betIdx: this.state.betIdx ?? this.startIdx(),
       spinning: true, winCalm: false, lineGone: false, featReady: false, spinCells: STOP_ORDER.slice(), stopped: [], locked: [], winCells: [], winLines: [], antic: false,
       kingMood: 'root', kingKey: Date.now(), spinZoom, cameraBig: false,
-      winAmount: 0, displayWin: 0, showWin: false, coins: false, shake: 'none', barWin: 0, lineLbl: null, winDim: false
+      winAmount: 0, displayWin: 0, coins: false, shake: 'none', barWin: 0, lineLbl: null, winDim: false
     });
     if (!this._fxFired) this.spinFx(true);
     this._fxFired = false;
@@ -1216,10 +1203,8 @@ class Component extends DCLogic {
       }
       if (this.state.auto) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 600); }
     };
-    // modal only for big prizes; regular prizes count up inside the message bar
-    const lbls = res.win > 0 ? this.lineLabels(res, bet, this.state.grid) : null, modal = res.win >= bet * 20;
-    if (res.win > 0 && modal) { this.later(() => this.setState({ lineLbl: lbls }), 250); this.later(() => this.showPrize(res.win, res.full ? 'TELA CHEIA x10' : big ? 'GRANDE PRÊMIO' : 'VOCÊ GANHOU', next, goodLuck, bet), wait); }
-    else if (res.win > 0) this.later(() => this.barPrize(res.win, bet, next, lbls), got ? wait : (this._payLead ?? 250)+cloverHold);
+    const lbls = res.win > 0 ? this.lineLabels(res, bet, this.state.grid) : null;
+    if (res.win > 0) this.later(() => this.barPrize(res.win, bet, next, lbls), got ? wait : (this._payLead ?? 250)+cloverHold);
     else this.later(next, got ? wait + 200 : 480);
   }
   lineLabels(res, bet, grid) {
@@ -1229,7 +1214,7 @@ class Component extends DCLogic {
   }
   barPrize(amount, bet, then, lbls) {
     this.setState({ barWin: amount, barGreen: amount >= bet });
-    this.countUp(amount, '', false);
+    this.countUp(amount);
     if (lbls) this.later(() => this.setState({ lineLbl: lbls }), 810);
     this.later(() => {
       const finish = () => { this._celebHold = false; this._holdWin = false; this.syncCeleb(); this.setState({ barWin: 0, lineLbl: null, winDim: false }); if (then) then(); };
@@ -1415,23 +1400,6 @@ class Component extends DCLogic {
     try { this.sfxWin(false); } catch (e) {}
     this.later(() => d.remove(), 1700);
   }
-  showPrize(amount, title, then, chains) {
-    this._afterWin = then; this._afterWinChains = !!chains;
-    this.countUp(amount, title, true);
-    const hands = this.state.auto;
-    this.setState({ winSub: hands ? '' : 'OK' });
-    if (hands) this.later(this.dismissWin, 2000);
-  }
-  dismissTap = () => { this.hap('tap'); this.dismissWin(); };
-  dismissWin = () => {
-    if (!this.state.showWin) return;
-    clearInterval(this.counter);
-    this.setState(s => ({ showWin: false, coins: false, shake: 'none', displayWin: s.winBigText ? s.displayWin : s.winAmount }));
-    const fn = this._afterWin; this._afterWin = null;
-    const finish = () => { this._celebHold = false; this._holdWin = false; this.syncCeleb(); this.setState({ winDim: false, lineLbl: null, barWin: 0, goldGrid: false }); if (fn) fn(); if (this._spinAfterFly) { this._spinAfterFly = false; this.later(() => this.spin(), 60); } };
-    const calm = () => { if (this.state.winCells.length) this.setState({ winCalm: true }); }; const pend = this.state.balPending || 0;
-    if (pend > 0) { this.setState({ lineGone: true }); this.coinFly(pend, () => { calm(); finish(); }); } else { calm(); finish(); }
-  };
   shownBalance() { return Math.max(0, Math.round((this.balance() - (this.state.balPending || 0)) * 100) / 100); }
   // after the prize modal: 3D coins burst from the prize and fly into the balance pill; balance ticks up per coin
   // 2D coin renderer (same draw() interface the old 3D module had): one canvas, pre-baked face/back/edge bitmaps,
@@ -1553,7 +1521,7 @@ class Component extends DCLogic {
     this.lightsLevel(true); // Rodada Especial: palco todo aceso
     this.setState({
       feature: { sym, round: 0 }, featLeft: FEAT_SPINS, bet, grid: [-1,-1,-1,-1,-1,-1,-1,-1,-1], locked: [],
-      winCells: [], winLines: [], showWin: false, displayWin: 0,
+      winCells: [], winLines: [], displayWin: 0,
       shake: 'fcShake .5s ease-in-out 1'
     });
     this.later(() => this.setState({ shake: 'none' }), 600);
@@ -1633,8 +1601,7 @@ class Component extends DCLogic {
         if (this.state.auto) { this.cancelJob(this._autoTimer); this._autoTimer = this.later(() => { if (this.state.auto && !this.state.feature) this.doSpin(); }, 600); }
       }, 1800);
     };
-    if (big) this.later(() => this.showPrize(res.win, res.full ? 'TELA CHEIA x10' : 'GOOD LUCK', after, false, bet), 950);
-    else if(res.win>0)this.later(()=>this.barPrize(res.win,bet,after,lbls),650);
+    if(res.win>0)this.later(()=>this.barPrize(res.win,bet,after,lbls),650);
     else this.later(after, 900);
   }
 
@@ -1708,7 +1675,7 @@ class Component extends DCLogic {
       pressedButton:s.pressed||'',
       vw: s.vw || 453 * (s.scale ?? 1), scale: s.scale ?? 1, stageTop: (s.stageTop ?? 0) + 'px', stageBg: s.inset ? '#1d0733' : 'transparent' /* o palco com sangria aparece pelas bordas suaves */,
       radius: s.inset ? '20px' : '0px',
-      frameShadow: s.inset && !(s.showWin || s.menu || s.pays) ? '0 0 0 1px rgba(255,210,120,.18), 0 30px 80px rgba(0,0,0,.6)' : 'none',
+      frameShadow: s.inset && !(s.menu || s.pays) ? '0 0 0 1px rgba(255,210,120,.18), 0 30px 80px rgba(0,0,0,.6)' : 'none',
       stageOpacity: s.ready ? 1 : 0,
       // Follow visible stops only. Begin returning as the second reel locks.
       reelCamera: s.spinning ? (!feat && s.spinCells.length > 3 ? 'roll' : 'rest')
@@ -1717,16 +1684,13 @@ class Component extends DCLogic {
       movingCells: s.spinCells.length,
       reelMoving: s.spinning || !!this._rs ? 'true' : 'false',
       balanceSize: (() => { const l = this.shownBalance().toLocaleString('pt-BR', { maximumFractionDigits: 2 }).length; return (l <= 6 ? 19 : l <= 8 ? 16.5 : 14) + 'px'; })(),
-      walletProps:{value: this.shownBalance().toLocaleString('pt-BR',{maximumFractionDigits:2}),hold:s.showWin,external:!!(this._cfRun||s.winDim)}, balanceText: this.shownBalance().toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
+      walletProps:{value: this.shownBalance().toLocaleString('pt-BR',{maximumFractionDigits:2}),external:!!(this._cfRun||s.winDim)}, balanceText: this.shownBalance().toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
       ...(() => { const b = this.bet(), t = b.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); return { betText: t, betSize: (t.length <= 5 ? 56 : 44) + 'px' }; })(),
       winText: s.displayWin > 0 ? this.money(s.displayWin) : '',
       winPresenter: s.displayWin > 0 && !s.spinning && !s.queued && !feat ? 'true' : 'false',
       winPresenterSize: (this.money(s.displayWin || 0).length <= 8 ? 32 : this.money(s.displayWin || 0).length <= 11 ? 28 : 26) + 'px',
       winAnim: s.displayWin > 0 ? 'fcBeat .58s ease-in-out infinite' : 'none',
-      bigWinText: s.winBigText || '+' + this.money(s.displayWin),
-      winSub: s.winSub || '', dismissWin: this.dismissTap,
-      winTitle: s.winTitle,
-      showWin: s.showWin, coins: s.coins, shake: s.shake, antic: s.antic,
+      coins: s.coins, shake: s.shake, antic: s.antic,
       broke: !s.spinning && !feat && this.balance() < BETS[0],
       progressText: window.KingRicoCloud && window.KingRicoCloud.enabled ? 'Saldo e progresso são salvos na sua conta. Uma jogada confirmada fica registrada mesmo se você fechar o jogo.' : 'Moedas, aposta e ajustes são salvos automaticamente neste aparelho.',
       cloudText: window.KingRicoCloud && window.KingRicoCloud.enabled ? 'Google conectado · moedas virtuais, sem dinheiro real.' : 'Progresso salvo apenas neste aparelho.',
@@ -1748,21 +1712,20 @@ class Component extends DCLogic {
       feature: feat,
       featurePos: (feat ? s.feature.sym : 10) * 100 / 11 + '%',
       fxRef: this.fxRef, lightsRef: this.lightsRef, lightsBleedRef: this.lightsBleedRef, lightsTopRef: this.lightsTopRef,
-      spinZ: s.showWin && !s.auto && !s.feature && !s.featLock ? 31 : 'auto',
-      pageDim: !!(s.showWin || s.menu || s.pays),
+      pageDim: !!(s.menu || s.pays),
       msgText: s.barWin ? (s.barGreen ? 'VOCÊ GANHOU R$ ' : 'GANHOU R$ ') + this.money(s.displayWin || 0) : (s.hint || ''),
       msgBg: s.barWin ? (s.barGreen ? 'linear-gradient(180deg, #34c95f, #13853a)' : 'linear-gradient(180deg, #e2384f, #a3162c)') : 'rgba(30,6,50,.6)',
       msgSh: s.barWin ? (s.barGreen ? '0 0 16px rgba(70,230,120,.75), 0 2px 0 #0b5a26' : '0 0 12px rgba(255,80,100,.6), 0 2px 0 #6e0d1d') : 'none',
       msgSize: s.barWin ? '17px' : '14px',
       goldGrid: !!s.goldGrid,
-      pageDimBg: s.pays ? 'rgba(12,2,24,.93)' : s.menu ? 'rgba(10,2,20,.78)' : 'rgba(18,2,34,.62)',
-      pageDimClick: s.pays ? this.togglePays : s.menu ? this.closeMenu : this.dismissTap,
+      pageDimBg: s.pays ? 'rgba(12,2,24,.93)' : 'rgba(10,2,20,.78)',
+      pageDimClick: s.pays ? this.togglePays : this.closeMenu,
       peachSide: true, peachRight: '5px', peachTop: (84 - (s.hudD || 0)) + 'px', kingOn: 1, kingMood: s.kingMood || 'idle', kingKey: s.kingKey || 0,
       peachText: cv + '/' + PEACH_GOAL,
       peachAnim: s.peachBump && Date.now() - s.peachBump < 900 ? 'fcPop .45s cubic-bezier(.2,1.4,.4,1)' : 'none',
       featureText: feat ? 'GIRO ' + Math.min(FEAT_SPINS, FEAT_SPINS - (s.featLeft ?? FEAT_SPINS)) + ' / ' + FEAT_SPINS : '',
-      payList: this.payoutSymbols().map((sy, i) => ({ i, sy })).filter(o => o.sy.pay > 0).sort((a, b) => a.sy.pay - b.sy.pay).map(o => ({ image:o.i===8?"url('assets/symbols/treasure-chest-v2.webp')":"url('assets/symbols-v7.webp')",size:o.i===8?'contain':'1200% 100%', pos: o.i===8?'50%':({10:0,2:6,0:8,6:7}[o.i]??o.i) * 100 / 11 + '%', mult: 'x' + o.sy.pay.toFixed(1).replace('.', ',') })),
-      ...(() => { const busy = s.featReady && s.feature ? false : !!(s.spinning || s.queued || s.feature || s.featLock || s.pressed === 'spin' || (this.isCeleb() && !s.showWin)); const lockC = this.isCeleb() && !s.showWin, intro = s.introLit !== false, iF = s.introFade; return {
+      payList: this.payoutSymbols().map((sy, i) => ({ i, sy })).filter(o => o.sy.pay > 0).sort((a, b) => a.sy.pay - b.sy.pay).map(o => ({ image:o.i===8?"url('assets/symbols/treasure-chest-red-v4.webp')":"url('assets/symbols-v7.webp')",size:o.i===8?'contain':'1200% 100%', pos: o.i===8?'50%':({10:0,2:6,0:8,6:7}[o.i]??o.i) * 100 / 11 + '%', mult: 'x' + o.sy.pay.toFixed(1).replace('.', ',') })),
+      ...(() => { const busy = s.featReady && s.feature ? false : !!(s.spinning || s.queued || s.feature || s.featLock || s.pressed === 'spin' || this.isCeleb()); const lockC = this.isCeleb(), intro = s.introLit !== false, iF = s.introFade; return {
         spinCursor: (s.feature || s.featLock || (!s.auto && (lockC || (busy && s.pressed !== 'spin')))) ? 'default' : 'pointer', spinEvents: (s.feature || s.featLock || (!s.auto && (lockC || (busy && s.pressed !== 'spin')))) ? 'none' : 'auto',
         spinPressedOp: busy ? 0 : 1, spinTextOp: busy ? 0.6 : 1, spinPulseActive: busy || s.queued ? '1' : '0',
         spinBgPos: busy ? '-48px -683px' : '-48px -685px',
@@ -1770,12 +1733,12 @@ class Component extends DCLogic {
         // pontos de luz no aro: em repouso correm devagar; no toque acendem juntos; girando correm rápido
         // moldura: parada = apagada; toque/giro/prêmio/rodada = acesa (acende rápido, apaga devagar)
         // posição da máscara: 0% = apagada inteira; 100% = acesa inteira; a transição varre de baixo (botão) para cima
-        frameOff: (intro || s.pressed === 'spin' || busy || s.showWin || s.barWin > 0) ? '100%' : '0%',
-        turboDim: (intro || s.turbo || s.pressed === 'turbo' || s.pressed === 'spin' || busy || s.showWin || s.barWin > 0) ? 0 : 1,
+        frameOff: (intro || s.pressed === 'spin' || busy || s.barWin > 0) ? '100%' : '0%',
+        turboDim: (intro || s.turbo || s.pressed === 'turbo' || s.pressed === 'spin' || busy || s.barWin > 0) ? 0 : 1,
         turboDimT: iF ? 'opacity 2s ease-in-out' : (s.turbo || s.pressed === 'turbo' || s.pressed === 'spin' || busy) ? 'opacity .12s ease-out' : 'none',
-        autoDim: (intro || s.auto || s.pressed === 'auto' || s.pressed === 'spin' || busy || s.showWin || s.barWin > 0) ? 0 : 1,
+        autoDim: (intro || s.auto || s.pressed === 'auto' || s.pressed === 'spin' || busy || s.barWin > 0) ? 0 : 1,
         autoDimT: iF ? 'opacity 2s ease-in-out' : (s.auto || s.pressed === 'auto' || s.pressed === 'spin' || busy) ? 'opacity .12s ease-out' : 'none',
-        frameOffT: iF ? '-webkit-mask-position 2s ease-in-out, mask-position 2s ease-in-out' : (s.pressed === 'spin' || busy || s.showWin || s.barWin > 0) ? '-webkit-mask-position .2s cubic-bezier(.2,.7,.3,1), mask-position .2s cubic-bezier(.2,.7,.3,1)' : 'none',
+        frameOffT: iF ? '-webkit-mask-position 2s ease-in-out, mask-position 2s ease-in-out' : (s.pressed === 'spin' || busy || s.barWin > 0) ? '-webkit-mask-position .2s cubic-bezier(.2,.7,.3,1), mask-position .2s cubic-bezier(.2,.7,.3,1)' : 'none',
         // luzes girando em volta do botão: sempre correndo; no toque acendem juntas; girando correm rápido
         ...(() => { const run = intro || busy || s.pressed === 'spin' || s.queued;
           return { rimOffOp: run ? 0 : 1, glassOp: run ? 1 : 0, glassTrans: 'none', glassAnim: run ? 'fcGlass .9s linear infinite' : 'none' }; })(),

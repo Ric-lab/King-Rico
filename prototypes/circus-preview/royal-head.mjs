@@ -8,7 +8,7 @@ export function installHead(stage){
   const hud=row(),box=wheel.getBoundingClientRect(),view=stage.getBoundingClientRect().width/stage.offsetWidth;
   if(!hud||!box.height||!view)return;
   const bottom=s=>hud.querySelector(s)?.getBoundingClientRect().bottom||0,head=Math.max(bottom('.kr-hud-balance')+GAP,bottom('.kr-menu-button'));
-  if(head<=GAP)return; // Saldo escondido (voo do avião): fica como está.
+  if(head<=GAP)return; // Saldo escondido: fica como está.
   const now=box.height/wheel.offsetHeight/view,line=box.top+box.height*parseFloat(getComputedStyle(wheel).transformOrigin.split(' ')[1])/wheel.offsetHeight;
   const need=(line-tip.getBoundingClientRect().top)/now,size=Math.min(1,(line-head)/need).toFixed(4);
   if(size===seen||!(size>.5))return;

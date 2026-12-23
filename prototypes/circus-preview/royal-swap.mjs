@@ -1,4 +1,4 @@
-// Troca de peças: o giro parou sem prêmio e há joia guardada. As duas peças que fazem a trinca acendem em verde,
+// Troca de peças: a rodada terminou, com prêmio ou sem, e há joia guardada. As duas peças que fazem a trinca acendem em verde,
 // com a joia pulsando entre elas. Um toque nos rolos, e só neles, e o King usa o cetro: elas trocam de lugar.
 // A carteira (swap.mjs) já escolheu e pagou a troca; aqui só se mostra. Girar de novo guarda a joia.
 import {gem} from './royal-art.mjs';
@@ -7,16 +7,16 @@ import {record} from '../../ui/park/motion.js';
 // Milissegundos, sempre em tempo real, também no turbo: é o momento em que o jogador mandou no jogo.
 const FLY=380,SWEEP=430,HIT=130,CROSS=560,REST=150;
 // Ponta do cetro no desenho do King (400 × 400), nas poses em pé.
-const HEAD=[.2175,.3775];
+const HEAD=[.2348,.2065];
 // A joia fica no meio das duas vizinhas, em casas.
 export const spot=(a,b)=>[(a%3+b%3)/2,(Math.floor(a/3)+Math.floor(b/3))/2];
 
-export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
+export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced,begin}){
  const {middle,piece,lift,front,fit,run}=kit,later=ms=>new Promise(resolve=>setTimeout(resolve,ms)),end={fill:'both'};
  const counter=()=>stage.querySelector('.park-key-count-wheel');
  let live=null,busy=false;
  const at=([x,y])=>{const o=middle(0),w=middle(8);return [o[0]+(w[0]-o[0])*x/2,o[1]+(w[1]-o[1])*y/2,1];};
- const blocked=()=>fc.state.spinning||fc.state.queued||fc._spinQueued||fc._cloudRequest||fc.state.feature||fc.state.auto||fc.state.showWin||fc.state.menu||fc.state.pays;
+ const blocked=()=>fc.state.spinning||fc.state.queued||fc._spinQueued||fc._cloudRequest||fc.state.feature||fc.state.auto||fc.state.menu||fc.state.pays;
 
  function hide(){
   if(!live||busy)return;
@@ -70,6 +70,7 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced}){
   try{reply=await cloud.swap(o.id);}
   catch(e){busy=false;hide();fc._cloudRequest=false;fc.setState({spinning:false});cloud.error(e);return;}
   fc._cloudRequest=false;fc._cloudSpin=reply;
+  begin(); // O visor volta a zero: o que a troca pagar é um prêmio novo.
   const x=reply.outcome,scale=stage.getBoundingClientRect().width/stage.offsetWidth||1;
   record(fc,'swap:start',{cells:[o.a,o.b]});layer.querySelector('.kr-swap').remove();
   fc._parkHoldAward(reply); // Escudo ganho na troca: o contador espera ele pousar.

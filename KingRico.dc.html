@@ -11,7 +11,7 @@
 <style>html, body { margin: 0; background: #1d0733; font-family: 'Baloo 2', system-ui, sans-serif; } a { color: #ffd257; } a:hover { color: #fff1b8; }</style>
 </helmet>
 <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;box-sizing:border-box;">
-  <div ref="{{ rStage }}" data-king-player="violet-v3" data-king-posture="{{ posture }}" style="position:relative;width:100%;max-width:{{ size }};aspect-ratio:1;flex:0 0 auto;margin-top:15%;">
+  <div ref="{{ rStage }}" data-king-player="violet-v4" style="position:relative;width:100%;max-width:{{ size }};aspect-ratio:1;flex:0 0 auto;margin-top:15%;">
     <div data-k="registration" style="position:absolute;inset:0;">
       <div data-k="body" style="position:absolute;inset:0;transform-origin:50% 75%;will-change:transform;">
       <img data-f="master" src="{{ masterSrc }}" alt="King Rico" style="position:absolute;inset:0;width:100%;height:100%;opacity:1;">
@@ -20,12 +20,12 @@
       <img data-f="look" src="{{ lookSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
       <img data-f="happy" src="{{ happySrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
       <img data-f="sad" src="{{ sadSrc }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="surprised" src="assets/king-rico/violet-v3/surprised.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="crouch2" src="assets/king-rico/violet-v3/crouch2.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="cheerRise" src="assets/king-rico/violet-v3/cheerRise.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="cheer" src="assets/king-rico/violet-v3/cheer.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="cheerFall" src="assets/king-rico/violet-v3/cheerFall.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
-      <img data-f="land" src="assets/king-rico/violet-v3/land.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="surprised" src="assets/king-rico/violet-v4/surprised.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="crouch2" src="assets/king-rico/violet-v4/crouch2.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="cheerRise" src="assets/king-rico/violet-v4/cheerRise.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="cheer" src="assets/king-rico/violet-v4/cheer.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="cheerFall" src="assets/king-rico/violet-v4/cheerFall.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
+      <img data-f="land" src="assets/king-rico/violet-v4/land.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;">
       </div>
     </div>
   </div>
@@ -39,7 +39,7 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;mood&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;idle&quot;,&quot;happy&quot;,&quot;wave&quot;,&quot;cheer&quot;,&quot;dance&quot;,&quot;tap&quot;,&quot;surprise&quot;,&quot;sad&quot;,&quot;root&quot;],&quot;default&quot;:&quot;idle&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;size&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:520,&quot;min&quot;:120,&quot;max&quot;:1024,&quot;unit&quot;:&quot;px&quot;,&quot;tsType&quot;:&quot;number&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
-// Approved violet-v3 drawings, same full-drawing / opaque-dissolve technique.
+// Desenhos violet-v4: o King aprovado já com o cajado novo na mão (scripts/characters/king-rico-cajado.py).
 // No independent animation timers: props/events own the reaction, RAF its pose.
 const MOODS = [['idle','Repouso'],['root','Olhar os rolos'],['happy','Prêmio'],['sad','Sem prêmio'],['surprise','Vilão'],['cheer','Grande prêmio'],['wave','Acenar'],['dance','Festa'],['tap','Cetro']];
 class Component extends DCLogic {
@@ -55,8 +55,7 @@ class Component extends DCLogic {
       img.decode?.().catch(() => {});
     });
     this._body = stage.querySelector('[data-k="body"]');
-    if(this.props.posture!=='leaning-v5')this._rig=window.createKingRig?.(this._body,this._frames);
-    this._api = { rig:this._rig, play: m => this.play(m), reelStop: column => {
+    this._api = { play: m => this.play(m), reelStop: column => {
       if (this.mood() === "root") this._stop = {column, at:performance.now()};
     } }; window.KingRico = this._api;
     this._visibility = () => { this._last = performance.now(); if (this.mood() === 'idle') this.mt = this._last; };
@@ -130,7 +129,7 @@ class Component extends DCLogic {
     const source = this._frames[q.f];
     // Do not fade to an undecoded sprite on a cold/mobile connection.
     if (source?.complete && source.naturalWidth) {
-      const next = this._rig?.frame(q.f) || source;
+      const next = source;
       if (next !== this._visible) {
         const old = this._visible || this._frames.master;
         Array.from(this._body.children).forEach(img => {
@@ -155,9 +154,8 @@ class Component extends DCLogic {
     stage.dataset.kingReaction=m; stage.dataset.kingPose=this._cur || 'master';
   }
   renderVals() {
-    const posture=this.props.posture==='leaning-v5'?'leaning-v5':'violet-v3';
-    const sources=Object.fromEntries(['master','blink','wink','look','happy','sad'].map(f=>[f+'Src','assets/king-rico/'+posture+'/'+f+'.webp']));
-    return { ...sources,posture,rStage:this.rStage, size:(this.props.size ?? 520)+'px', demo:this.props.demo ?? true,
+    const sources=Object.fromEntries(['master','blink','wink','look','happy','sad'].map(f=>[f+'Src','assets/king-rico/violet-v4/'+f+'.webp']));
+    return { ...sources,rStage:this.rStage, size:(this.props.size ?? 520)+'px', demo:this.props.demo ?? true,
       moods:MOODS.map(([k,label])=>({label,bg:k===this.mood()?'#ffd257':'#4fd97a',go:()=>this.play(k)})) };
   }
 }

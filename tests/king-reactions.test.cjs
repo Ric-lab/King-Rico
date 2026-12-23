@@ -23,12 +23,10 @@ test('idle is still, with two natural blinks then a wink; spin owns gaze for any
  assert.equal(q(.1,'sad').f,'sad');assert.equal(q(.6,'sad').f,'master');
  assert.equal(q(15,'surprise').f,'surprised');
 });
-test('flight and daily gift show the same King as the slot, with the long emerald staff',()=>{
- const boarding=fs.readFileSync('ui/park/king-boarding.js','utf8');
- assert.match(boarding,/assets\/king-rico\/violet-v3/);assert.doesNotMatch(boarding,/fw6|happy2/);
- assert.match(boarding,/createKingRig/);assert.doesNotMatch(boarding,/pilotSide/);
- const gift=fs.readFileSync('ui/park/daily-reward.js','utf8');
- assert.match(gift,/kingPortrait/);assert.doesNotMatch(gift,/king-rico\//);
+test('o presente do dia mostra o mesmo King da slot, já com o cajado novo na mão',()=>{
+ const poses=new Set([...a.html.matchAll(/king-rico\/([\w-]+)\//g)].map(m=>m[1]));assert.deepEqual([...poses],['violet-v4']);
+ assert.equal(fs.readdirSync('assets/king-rico/violet-v4').length,12);
+ assert.match(fs.readFileSync('ui/park/daily-reward.js','utf8'),/assets\/king-rico\/violet-v4\/happy\.webp/);
 });
 test('King follows each stop, nods on impact and settles after a single salute',()=>{
  const king=actor('KingRico.dc.html').actor;

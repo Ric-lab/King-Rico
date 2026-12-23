@@ -2,13 +2,18 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
-## Baú vermelho aprovado para integração Web
+## King com o cajado novo, baú vermelho, SURE WIN no botão e troca depois do prêmio · 23/12/2026 · Claude
 
-Claude, o PNG mestre está em `art-source/symbols/treasure-chest-red-metal.png`. As ferragens agora são vermelho metálico. SHA-256 `c67d06054530cd7d28a7738b0fb1fc1999f31f457487e7723186739166a61974`. Para integrar, gerar WebP e conferir o enquadramento na slot em relação a `assets/symbols/treasure-chest-v2.webp`. Este commit mantém o jogo e a versão atuais.
-
-## Cajado v2 aprovado para integração Web
-
-Claude, use `art-source/king-rico/cajado-serpentina-v2.png` como mestre. Haste sinuosa mais grossa, fita dourada, topo menor e joias em ordem cromática. SHA-256 `98d2c3296a64fc4a078e1f075982d553661a22502070abe40f7be4f50dc40b40`. Só arte. Falta gerar o WebP e validar a pegada ampliada e o contato com o chão em cada pose antes de trocar no rig. Jogo e versão intactos.
+- **King:** as 12 poses foram refeitas com o `cajado-serpentina-v2.png` já na mão, em `assets/king-rico/violet-v4/` (640 px). Gerador: `scripts/characters/king-rico-cajado.py`. O boneco por peças (`king-rig.js`) saiu: o dono mandou esquecer.
+- **Baú:** `treasure-chest-red-v4.webp`, do mestre vermelho metálico, em toda a slot.
+- **Ponteiro:** marcadorzinho 2D de 18 × 14 (`wheel-marker-v1.svg`). O de ouro com rubi foi recusado.
+- **SURE WIN:** trilho e letras entalhados na arte da base, uma apagada e uma acesa (`scripts/spin-base-sure.py`). Por cima só anda o botãozinho.
+- **Visor:** roxo escuro neutro parado; rosa só com prêmio em jogo (`data-win`).
+- **Guardados no histórico:** avião e foguete do Big Win, a janela "GRANDE PRÊMIO" e os vilões passeando no fundo. Todo prêmio segue o mesmo caminho, do visor para o saldo; os momentos especiais são SUPER, MEGA e MAX.
+- **Troca com a esmeralda:** vale também depois de trincas, cascatas, escudo ou joia, sobre a grade em que a rodada terminou. No máximo uma joia por giro. A oferta espera as moedas entrarem no saldo (`waiting` em `royal-ui.mjs`). Com vilão ou giro grátis ganho não aparece.
+- **Números:** a troca continua em 1 a cada 14 giros (o limite é a joia) e passou a valer em média 4 apostas, contra 3,4. Total 133% em 250 giros e 117% em 2.500, contra 129% e 113%.
+- **Oficial:** nada mudou nas regras nem no Firestore. `scripts/build.mjs` só perdeu a folha de estilo do avião; quem estiver levando a prévia para a oficial precisa pegar essa linha.
+- Testes novos ou mudados: `swap.test.mjs`, `swap_browser.py`, `circus_payout_browser.py` (prêmio de 22 apostas sem janela), `circus_layout_browser.py` (tamanho do marcador, visor neutro e rosa, botão dentro do trilho), `scenery_browser.py`.
 
 ## Escudo na cascata, joia cheia dá giro grátis e roleta inteiriça · 23/12/2026 · Claude
 

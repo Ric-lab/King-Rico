@@ -16,7 +16,7 @@ export function installCloverFreeSpin(fc){
  };
  let giftReady=false;
  const giftPending=()=>{const cloud=window.KingRicoCloud;if(!cloud.player||cloud.dailyRewardActive)return true;if(giftReady)return false;const day=cloud.dayKey?.(),waiting=day!=null&&cloud.player.bonus?.day!==String(day).replace(/^(....)(..)(..)$/,'$1-$2-$3');if(!waiting)giftReady=true;return waiting;};
- const blocked=()=>giftPending()||document.hidden||fc.state.menu||fc.state.pays||fc.state.showWin||[...document.querySelectorAll('[role=dialog]')].some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+ const blocked=()=>giftPending()||document.hidden||fc.state.menu||fc.state.pays||[...document.querySelectorAll('[role=dialog]')].some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
  let nextAttempt=0,cleanup=()=>{};
  function fly(){
   const token=window.KingRicoPark.state.cloverFreeSpinId;if(!token)return;

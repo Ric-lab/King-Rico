@@ -17,7 +17,7 @@ with sync_playwright() as p:
  page.screenshot(path='work/preview-gem-counter-help.png');help.get_by_role('button',name='ENTENDI').click()
  assert page.locator('.park-key-count-wheel b').text_content()=='0/5'
  page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');picker.wait_for();text=picker.inner_text()
- for label in ['Sorteio normal','Escudo','Troca','Vira SUPER','Ganhar joia','Big win']:assert label in text,text
+ for label in ['Sorteio normal','Escudo','Troca','Vira SUPER','Depois do prêmio','Ganhar joia']:assert label in text,text
  for old in ['Good Luck','bala','cofre','Cedro','Happeach','roleta','Controle','Abrir parque']:assert old not in text,text
  picker.get_by_role('button',name='FECHAR').click()
  force(page,grid=[5,5,5,0,2,6,8,10,2]);page.locator('[data-spin-btn]').click()

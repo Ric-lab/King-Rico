@@ -84,16 +84,35 @@ test('uma joia, uma troca por giro: paga certo, uma vez só, mesmo repetindo o p
 test('girar de novo guarda a joia e encerra a troca anterior',async()=>{
  const m=createPreview({initialBalanceUnits:500000},rng),r=await spin(m,{grid:LOSE,shots:1});
  await spin(m,{grid:[10,10,10,0,2,6,8,0,2],refill:[0,2,6]});
- assert.equal(m.state().offer,undefined);assert.equal((await m.run({action:'state'})).player.peaches,1);
+ assert.notEqual(m.state().offer?.id,r.outcome.offer.id);assert.equal((await m.run({action:'state'})).player.peaches,1);
  await assert.rejects(m.run(act('swap',{spinId:r.outcome.offer.id})),/já passou/);
 });
 
-test('sem joia, com prêmio, vilão, escudo ou joia na tela não há troca',async()=>{
+// Três peças saem de cima e caem as de LOSE: a rodada termina na mesma grade, depois de já ter pago ou rendido algo.
+const AFTER=s=>[s,s,s,...LOSE.slice(3)],FALL=LOSE.slice(0,3);
+test('a troca vale depois de trinca, cascata, escudo ou joia, sobre a grade em que a rodada terminou, e só uma vez por giro',async()=>{
+ const m=createPreview({initialBalanceUnits:500000},rng);
+ for(const [symbol,wins]of [[0,true],[5,false],[11,false]]){
+  const r=await spin(m,{grid:AFTER(symbol),refill:[...FALL,8,10,0],shots:2,shields:0,spinX:2}),x=r.outcome;
+  assert.equal(x.winUnits>0,wins);assert.deepEqual(x.cascade.grid,LOSE);assert.deepEqual([x.offer.a,x.offer.b],[7,8]);
+  assert.equal(r.player.peaches,symbol===11?3:2);assert.equal(r.park.cedros,symbol===5?1:0);
+  const w=await m.run(act('swap',{spinId:x.offer.id}));
+  assert.equal(w.player.peaches,r.player.peaches-1);assert(w.outcome.winUnits>=9000,String(w.outcome.winUnits)); // Baús na diagonal, ainda com o ×2 da roleta.
+  assert.equal(Math.round(w.player.balance*100),Math.round(r.player.balance*100)+w.outcome.winUnits);
+  // Ainda há joia guardada, mas a deste giro já foi.
+  assert(w.player.peaches>0);assert.equal(w.outcome.offer,undefined);assert.equal(w.park.offer,undefined);
+  await assert.rejects(m.run(act('swap',{spinId:x.offer.id})),/já passou/);
+ }
+ // Cascata de dois passos: a oferta olha para a última grade, não para a que caiu do giro.
+ const r=await spin(m,{grid:[0,0,0,10,8,6,2,8,10],refill:[6,6,6,8,2,0],shots:1}),x=r.outcome;
+ assert.equal(x.cascade.steps.length,2);assert.deepEqual(x.cascade.grid,LOSE);assert.deepEqual([x.offer.a,x.offer.b],[7,8]);
+});
+
+test('sem joia, com vilão ou com giro grátis ganho não há troca',async()=>{
  const m=createPreview({initialBalanceUnits:500000},rng),none=async force=>assert.equal((await spin(m,force)).outcome.offer,undefined,JSON.stringify(force));
  await none({grid:LOSE,shots:0});
- await none({grid:[10,10,10,0,2,6,8,0,2],shots:3});
- await none({grid:[5,5,5,0,2,6,2,8,10],shots:3,shields:0});
- await none({grid:GEMS,shots:1,refill:[0,2,6]});
+ await none({grid:AFTER(0),refill:FALL,shots:0});
+ const cheio=await spin(m,{grid:AFTER(11),refill:FALL,shots:5});assert(cheio.outcome.freeSpinAward);assert.equal(cheio.outcome.offer,undefined);await spin(m);
  for(const villain of ['tony','tucker','ray'])await none({villain,shots:3,shields:0});
  await assert.rejects(m.run(act('swap',{spinId:randomUUID()})),/já passou/);
 });

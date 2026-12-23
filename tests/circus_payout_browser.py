@@ -43,14 +43,19 @@ with sync_playwright() as p:
   assert abs(page.evaluate('KingRicoCloud.player.balance')-(before-10+expected_win))<.001
   print(f'Line {li}: own medallions, painted finite flight and confirmed balance',flush=True)
   if REEL_ONLY:break
- # The table on screen is the approved one, and a big amount below 20x the stake is not a big win.
+ # The table on screen is the approved one.
  assert page.evaluate('__fc.payoutSymbols().map(s=>s.pay)')==PAYS
  before=page.evaluate('KingRicoCloud.player.balance')
- page.evaluate("()=>{window.unexpectedFlight=false;new MutationObserver(records=>{for(const r of records)for(const e of r.addedNodes)if(e.classList?.contains('park-bigwin-flight'))window.unexpectedFlight=true;}).observe(document.body,{childList:true});__fc.setState({betIdx:9});}")
+ page.evaluate('__fc.setState({betIdx:9})')
  force(page,grid=[6,6,6,0,2,8,10,0,2]);page.get_by_role('button',name='Girar',exact=True).click()
  page.wait_for_function('__fc._cloudSpin?.bet===1000&&!__fc.state.spinning',timeout=15000);settled(page)
  assert abs(page.evaluate('KingRicoCloud.player.balance')-(before-1000+1000*PAYS[6]*LINE_MULTS[0]))<.001
- assert not page.evaluate('unexpectedFlight'),'A large absolute amount below 20x must not trigger the flight'
+ # Prêmio de 20 apostas ou mais segue o caminho dos outros: visor e moedas, sem janela e sem pedir OK (o voo saiu em 23/12).
+ before=page.evaluate('KingRicoCloud.player.balance');force(page,grid=[8,0,2,6,8,10,0,2,8],spinX=5)  # Baús na diagonal com ×5: 22,5 apostas.
+ page.get_by_role('button',name='Girar',exact=True).click();page.wait_for_function('__fc.state.balPending>0&&!__fc.state.spinning',timeout=15000)
+ won=page.evaluate('__fc._cloudSpin.outcome.winUnits')/100;assert won>=20*1000,won
+ assert page.locator('[data-bigwin-modal],[class*=park-bigwin],[role=dialog]:visible').count()==0
+ settled(page,20000);assert abs(page.evaluate('__fc.shownBalance()')-(before-1000+won))<.001
  assert sorted(page.evaluate('villainsSeen'))==[12,13,14]
  assert sorted(page.evaluate('visibleVillains'))==[12,13,14]
  assert not errors,errors

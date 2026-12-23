@@ -78,7 +78,9 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    // Girar de novo deixa a troca anterior para trás. A joia continua guardada.
    delete park.offer;
    const offer=offerFor(outcome,data.bet,data.requestId,park.cedros);
-   if(offer){park.offer=data.force?.refill?{...offer,refill:data.force.refill}:offer;outcome.offer={id:offer.id,a:offer.a,b:offer.b};}
+   // Giro montado: as peças combinadas que a cascata não usou caem depois da troca.
+   const used=outcome.cascade?.steps.reduce((n,s)=>n+s.from.filter(i=>i<0).length,0)||0;
+   if(offer){park.offer=data.force?.refill?{...offer,refill:data.force.refill.slice(used)}:offer;outcome.offer={id:offer.id,a:offer.a,b:offer.b};}
    p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);p.revision++;
    result={game:'circus',bet:data.bet,balanceBefore:before/100,balanceDebited:(before-cost)/100,baseBalance:p.balanceUnits/100,outcome};
   }else if(data.action==='swap'){

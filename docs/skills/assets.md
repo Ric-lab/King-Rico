@@ -14,13 +14,15 @@
 
 | Peça | Mestre |
 |---|---|
-| King Rico | `art-source/king-rico/reference-violet-v3/turnaround-three-views-profile-tusk.png` e as folhas de `art-source/king-rico/poses-v3/` |
-| Cajado longo | `art-source/king-rico/cajado-serpentina.png` |
+| King Rico | `art-source/king-rico/reference-violet-v3/turnaround-three-views-profile-tusk.png` e as poses de `art-source/king-rico/poses-violet-v3/`; o jogo carrega `violet-v4`, gerado por `scripts/characters/king-rico-cajado.py` |
+| Cajado longo | `art-source/king-rico/cajado-serpentina-v2.png` |
 | Joia de troca | `assets/symbols/gem-swap-emerald-v1.png` |
 | Escudo | `assets/symbols/shield-defense-blue-cross-v1.png` |
 | Moeda que voa | `art-source/king-rico-coin/` |
 | Visor e dígitos | `art-source/king-rico-visor/` |
-| Baú, capa, diamante, coroa, moeda | `assets/symbols/treasure-chest-v3-final.png` (mestre do `treasure-chest-v2.webp`), `assets/symbols-v7.png` |
+| Baú | `art-source/symbols/treasure-chest-red-metal.png` (mestre do `treasure-chest-red-v4.webp`) |
+| Capa, diamante, coroa, moeda | `assets/symbols-v7.png` |
+| Base do SPIN com SURE WIN | `scripts/spin-base-sure.py` (gera as duas artes, apagada e acesa) |
 | Tony, Tucker, Ray | `docs/concepts/{tony-tiger,tucker-toucan,ray-raccoon}/` |
 
 ## King Rico
@@ -33,6 +35,8 @@
 ## Rejeitado
 
 - Reconstrução do King por esferas e tubos, conversão automática para 3D e acabamento brilhante com cara de vale da estranheza.
+- Ponteiro da roleta grande, 3D ou com rubi (dono, duas vezes): é um marcadorzinho 2D, `assets/circus/wheel-marker-v1.svg`.
+- Letreiro ou botão colado por cima de uma peça: o que faz parte da peça é desenhado nela.
 - Mão, capa ou cajado do King compostos à mão a partir de recortes: "ta tudo torto".
 - Esmeralda grande no topo do cajado. Vai até o chão, com a fita dourada em espiral.
 - Escudo com brilho branco nas quinas ou raios metálicos dentro.

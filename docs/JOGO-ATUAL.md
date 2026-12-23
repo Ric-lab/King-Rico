@@ -29,7 +29,7 @@ Oito linhas: colunas ×1, horizontais ×2, diagonais ×3. Apostas de 1 a 10.000.
 | 2 | Moeda | 0,5 | `assets/symbols-v7.webp` |
 | 0 | Diamante | 0,7 | `assets/symbols-v7.webp` |
 | 6 | Coroa | 1 | `assets/symbols-v7.webp` |
-| 8 | Tesouro | 1,5 | `assets/symbols/treasure-chest-v2.webp` |
+| 8 | Tesouro | 1,5 | `assets/symbols/treasure-chest-red-v4.webp` |
 | 5 | Escudo azul com cruz | guarda até 5; com 5 cheios, a trinca dá um giro grátis. Sai dos rolos como as outras peças e a cascata segue | `assets/symbols/shield-defense-blue-cross-v1.webp` |
 | 11 | Joia de troca | cada trinca guarda 1, até 5; cada joia faz o King trocar duas peças vizinhas; com 5 cheias, a trinca dá um giro grátis | `assets/symbols/gem-swap-emerald-v1.webp` |
 | 12 | Tony | rouba moedas | `assets/tony/head.webp` |
@@ -45,17 +45,18 @@ Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` esc
 ## Especiais
 
 - **Vilões:** trinca abre a mesa e o jogador lança o dado 3D, que diz quanto se perde ([guia](VILOES-DADO.md)). O escudo barra o Tony e o Tucker, nunca o Ray.
-- **Sure Win (Garantido):** custa cinco apostas e garante uma combinação de dinheiro, sem garantir lucro. Fica na base do botão.
-- **Troca de peças:** o giro parou sem prêmio e há joia guardada: duas peças vizinhas acendem em verde, com a joia entre elas. Só vale na horizontal ou na vertical, com a casa ao lado, como num swipe. Um toque nos rolos, e só neles, gasta uma joia: o King passa o cetro, as peças trocam de lugar e a trinca paga, com cascata e SUPER se houver. A troca também pode fechar três escudos e render um. Uma vez por giro. Nunca se gasta sozinha: girar de novo guarda a joia, e no AUTO a oferta não aparece.
+- **Sure Win (Garantido):** custa cinco apostas e garante uma combinação de dinheiro, sem garantir lucro. O nome é entalhado no ouro da base do botão e acende em verde quando ligado.
+- **Troca de peças:** a rodada terminou, com prêmio ou sem, mesmo depois de trincas e cascatas, e há joia guardada: duas peças vizinhas acendem em verde, com a joia entre elas. Só vale na horizontal ou na vertical, com a casa ao lado, como num swipe. Um toque nos rolos, e só neles, gasta uma joia: o King passa o cetro, as peças trocam de lugar e a trinca paga, com cascata e SUPER se houver. A troca também pode fechar três escudos e render um. Uma joia por giro, no máximo. Com vilão ou giro grátis ganho a oferta não aparece. Nunca se gasta sozinha: girar de novo guarda a joia, e no AUTO a oferta não aparece.
 - **Good Luck:** desligado a pedido do dono em 23/12. As trincas não enchem barra nem abrem rodada. Religar é trocar `LUCK_ON` para `true` em `cascade.mjs`.
 - **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Nível ímpar é Circo Real, par é Egito.
 - **Presente do dia:** raspadinha. **+1.000:** botão redondo embaixo da engrenagem, com anúncio simulado de 30 s.
-- **Grande prêmio:** voo de avião e, no maior, foguete.
-- **Seletor 🎯** (menu ⚙): força eventos, cenário, saldo e aparições. Só existe na prévia. Monta rodadas com as regras e os valores de hoje.
+- **Prêmio:** todo valor segue o mesmo caminho, do visor para o saldo em moedas. Os momentos especiais são só SUPER, MEGA e MAX: o avião e a janela de grande prêmio saíram em 23/12.
+- **Visor:** roxo escuro neutro quando parado, rosa só na hora do prêmio.
+- **Seletor 🎯** (menu ⚙): força eventos, cenário e saldo. Só existe na prévia. Monta rodadas com as regras e os valores de hoje.
 
 ## King Rico
 
-Violeta v3, com o cajado longo de esmeralda. Fica atrás da máquina e reage ao jogo. Player em `KingRico.dc.html` e `King Rico.dc.html` (iguais), poses em `assets/king-rico/violet-v3/`, cajado em `ui/park/king-rig.js`. Ver [o King](personagens/king-rico/README.md) e [o encaixe do cajado](KING-RIG.md). Qualquer outro King que aparecer no repositório é antigo.
+Violeta, com o cajado longo de esmeralda já desenhado na mão em cada pose. Fica atrás da máquina e reage ao jogo. Player em `KingRico.dc.html` e `King Rico.dc.html` (iguais), poses em `assets/king-rico/violet-v4/`. Ver [o King](personagens/king-rico/README.md). Qualquer outro King que aparecer no repositório é antigo.
 
 ## Onde mexer
 

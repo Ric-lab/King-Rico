@@ -1,4 +1,4 @@
-// Living sky with real 3D Pixar flyers (Big Win airplane, 3D rocket, 3D UFO)
+// Living sky: rotating clouds and sunlit motes
 // + 3rd-reel anticipation (gold Gemini ✦ for prizes, crimson red ✕ for villains)
 // + real 3D coin bursts (sym-coin.webp) & readable pill win popup (100% visual, zero math/wallet changes).
 export function installCircusAaaFx(fc, stage) {
@@ -12,25 +12,15 @@ export function installCircusAaaFx(fc, stage) {
   const SKY_H = 260;
   const ANTIC_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 4, 8], [6, 4, 2]];
 
-  const optionalArt = [];
-  const loadImg = (src, defer = false) => {
+  const loadImg = src => {
     const im = new Image();
     im.decoding = 'async';
-    if (defer) optionalArt.push(() => { im.src = src; });
-    else im.src = src;
+    im.src = src;
     return im;
   };
-  const imgPlane = loadImg('/assets/circus/bonus-plane.webp', true);
-  const imgRocket = loadImg('/assets/circus/sky-rocket-v1.webp', true);
-  const imgUfo = loadImg('/assets/circus/sky-ufo-v1.webp', true);
   const imgCoin = loadImg('/assets/symbols/sym-coin.webp');
   const imgCloud = loadImg('/assets/circus/cloud-win/central.webp');
   const imgCloudLeft = loadImg('/assets/circus/cloud-win/left-center.webp');
-  const imgTony = loadImg('/assets/tony/body-v2.webp', true);
-  const imgRay = loadImg('/assets/ray/cameo-body-v1.webp', true);
-  const imgTucker = loadImg('/assets/tucker/cameo-body-v1.webp', true);
-  const imgFoliage = loadImg('/assets/circus/park-horizon-fg-v1.webp');
-  const imgShrub = loadImg('/assets/circus/cameo-shrub.webp');
 
   // 0. Stage-locked AAA daylight sky backdrop (z-index: -3, behind clouds & park horizon).
   const skyBg = document.createElement('div');
@@ -38,7 +28,7 @@ export function installCircusAaaFx(fc, stage) {
   skyBg.setAttribute('aria-hidden', 'true');
   stage.prepend(skyBg);
 
-  // 1. Living sky canvas IN THE SKY (z-index: -2: rotating clouds & 3D flyers behind trees/tents).
+  // 1. Living sky canvas IN THE SKY (z-index: -2: rotating clouds behind trees/tents).
   const sky = document.createElement('canvas');
   sky.className = 'park-aaa-ambient-canvas';
   sky.setAttribute('aria-hidden', 'true');
@@ -52,14 +42,6 @@ export function installCircusAaaFx(fc, stage) {
   parkFg.className = 'park-aaa-park-fg';
   parkFg.setAttribute('aria-hidden', 'true');
   stage.insertBefore(parkFg, sky.nextSibling);
-
-  // Small visitors sit in front of the distant park, but behind King and the reels.
-  const cameos = document.createElement('canvas');
-  cameos.className = 'park-aaa-cameo-canvas'; cameos.setAttribute('aria-hidden', 'true');
-  cameos.width = W * 2; cameos.height = SKY_H * 2;
-  cameos.style.cssText = 'position:absolute;left:0;top:0;width:453px;height:260px;z-index:0;pointer-events:none';
-  stage.insertBefore(cameos, parkFg.nextSibling);
-  const cctx = cameos.getContext('2d'); cctx.scale(2, 2);
 
   // 2. Foreground VFX canvas + floating win popup host (active only during bursts).
   const fxHost = document.createElement('div');
@@ -165,13 +147,6 @@ export function installCircusAaaFx(fc, stage) {
   }));
   const backClouds = cloudLayer(false), frontClouds = cloudLayer(true);
 
-  // Real 3D Pixar sky visitors passing between the back and front rotating cloud circles.
-  const VISITOR_KINDS = ['plane', 'ufo', 'rocket'];
-  let visitorIdx = 0;
-  let nextVisitorIn = 3.2;
-  let visitor = null;
-  const puffs = [];
-
   // Gentle sunlit floating motes in the open sky.
   const skyMotes = Array.from({ length: 8 }, (_, i) => ({
     x: 40 + ((i * 57) % 375),
@@ -181,47 +156,6 @@ export function installCircusAaaFx(fc, stage) {
     vx: (i % 2 === 0 ? 1 : -1) * (3 + (i % 3) * 2),
     phase: i * 1.1,
   }));
-
-  function spawnVisitor() {
-    const kind = VISITOR_KINDS[visitorIdx % VISITOR_KINDS.length];
-    visitorIdx++;
-    const dir = visitorIdx % 2 === 1 ? 1 : -1;
-    if (kind === 'plane') {
-      visitor = { kind, dir, x: dir > 0 ? -56 : W + 56, y: 76 + (visitorIdx % 3) * 16, vx: dir * 46, vy: 0, t: 0, puffAcc: 0 };
-    } else if (kind === 'rocket') {
-      visitor = { kind, dir, x: dir > 0 ? -48 : W + 48, y: 144, vx: dir * 64, vy: -20, t: 0, puffAcc: 0 };
-    } else {
-      visitor = { kind: 'ufo', dir, x: dir > 0 ? -56 : W + 56, y: 78 + (visitorIdx % 2) * 22, vx: dir * 38, vy: 0, t: 0, puffAcc: 0 };
-    }
-  }
-
-  function drawSkyVisitor(ctx, v) {
-    const im = v.kind === 'plane' ? imgPlane : (v.kind === 'rocket' ? imgRocket : imgUfo);
-    if (!im.complete || !im.naturalWidth) return;
-    ctx.save();
-    const bob = v.kind === 'ufo' ? Math.sin(v.t * 4.2) * 4.5 : Math.sin(v.t * 3.1) * 2.5;
-    ctx.translate(v.x, v.y + bob);
-    if (v.kind === 'rocket') {
-      const ang = Math.atan2(v.vy, v.vx);
-      ctx.rotate(ang);
-      if (v.dir < 0) ctx.scale(1, -1);
-      const w = 68;
-      const h = (w * im.naturalHeight) / im.naturalWidth;
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    } else if (v.kind === 'plane') {
-      if (v.dir < 0) ctx.scale(-1, 1);
-      ctx.rotate(Math.sin(v.t * 3.1) * 0.04);
-      const w = 78;
-      const h = (w * im.naturalHeight) / im.naturalWidth;
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    } else {
-      ctx.rotate(Math.sin(v.t * 2.4) * 0.07 * v.dir);
-      const w = 66;
-      const h = (w * im.naturalHeight) / im.naturalWidth;
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    }
-    ctx.restore();
-  }
 
   const cloudSprites = [null, null];
   function getCloudSprite(variant) {
@@ -259,127 +193,6 @@ export function installCircusAaaFx(fc, stage) {
     }
   }
 
-  const CAMEO_KINDS = ['tony', 'tucker', 'ray', 'tucker'];
-  const cameoImages = { tony: imgTony, ray: imgRay, tucker: imgTucker };
-  let nextForestIn = 18 + Math.random() * 12, forestCameo = null, cameoIndex = 0;
-  const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-  const cameoBusy = () => !!(fc.cloudBusy?.() || fc.isCeleb?.() || fc.state?.menu || fc.state?.pays ||
-    fc._tonyPlaying || fc._tuckerPlaying || fc._rayPlaying || window.KingRicoCloud?.dailyRewardActive);
-  let nextTuckerRight = true;
-  function beginCameo(kind) {
-    const right = kind === 'tucker' && nextTuckerRight;
-    if (kind === 'tucker') nextTuckerRight = !right;
-    forestCameo = { kind, right, age: 0, reveal: 0 };
-    cameos.dataset.cameo = kind;
-  }
-  // The preview picker calls this directly; no outcome, wager or wallet request.
-  fc._parkShowSceneryCameo = kind => {
-    if (!CAMEO_KINDS.includes(kind) || cameoBusy() || REDUCED() || !cameoImages[kind].naturalWidth) return false;
-    visitor = null;
-    puffs.length = 0;
-    nextVisitorIn = 6;
-    beginCameo(kind); return true;
-  };
-  function polygon(ctx, points, w = 1, h = 1) {
-    points.forEach(([x,y],i) => i ? ctx.lineTo(x*w,y*h) : ctx.moveTo(x*w,y*h)); ctx.closePath();
-  }
-  const leftWing = [[0,.49],[.27,.49],[.41,.55],[.43,.65],[.36,.71],[.08,.83],[0,.83]];
-  // Include the outer feather tips: no sliver may remain beside the beak after folding.
-  const rightWing = [[.63,.53],[.70,.46],[.76,.43],[.80,.40],[.805,.40],[.81,.35],[1,.30],[1,.80],[.63,.76]];
-  function drawPerchedTucker(ctx, w, h, age, flying, adjust = 0) {
-    const flap = Math.sin(age*Math.PI*7) * (.012 + flying*.30);
-    for (const [points,x,y,angle] of [[leftWing,.43,.58,-.65*(1-flying)-flap],[rightWing,.63,.55,(1.35-.6*adjust)*(1-flying)+flap]]) {
-      ctx.save(); ctx.translate(x*w,y*h); ctx.rotate(angle); ctx.translate(-x*w,-y*h);
-      ctx.beginPath(); polygon(ctx,points,w,h); ctx.clip(); ctx.drawImage(imgTucker,0,0,w,h); ctx.restore();
-    }
-    ctx.save(); ctx.beginPath(); ctx.rect(0,0,w,h); polygon(ctx,leftWing,w,h); polygon(ctx,rightWing,w,h);
-    ctx.clip('evenodd'); ctx.drawImage(imgTucker,0,0,w,h); ctx.restore();
-  }
-  function foregroundPlants(ctx) {
-    if (!imgShrub.naturalWidth) return;
-    const h = 82*imgShrub.naturalHeight/imgShrub.naturalWidth;
-    ctx.drawImage(imgShrub,-15,206-h*.72,62,h*.72);
-    ctx.drawImage(imgShrub,35,206-h,82,h);
-    ctx.save(); ctx.translate(411,0); ctx.scale(-1,1); ctx.drawImage(imgShrub,0,206-h,82,h); ctx.restore();
-  }
-  function drawWalker(ctx, im, w, h, kind, phase, walking) {
-    // Leg joints move separately; the body keeps its planted ground level.
-    const legs = kind === 'tony' ? [[.24,.65,.46],[.62,1,.80]] : [[.10,.51,.37],[.48,.79,.63]];
-    legs.forEach(([left,right,pivot],i) => {
-      ctx.save(); ctx.translate(pivot*w,.77*h); ctx.rotate(Math.sin(phase+i*Math.PI)*.34*walking); ctx.translate(-pivot*w,-.77*h);
-      ctx.beginPath();ctx.rect(left*w,.74*h,(right-left)*w,.26*h);ctx.clip();ctx.drawImage(im,0,0,w,h);ctx.restore();
-    });
-    ctx.save();ctx.beginPath();ctx.rect(0,0,w,.78*h);
-    if(kind==='ray')ctx.rect(.78*w,.6*h,.22*w,.4*h); // tail remains attached to the torso
-    ctx.clip();ctx.drawImage(im,0,0,w,h);ctx.restore();
-  }
-  function drawForestCameo(dt) {
-    cctx.clearRect(0,0,W,SKY_H); foregroundPlants(cctx);
-    const busy = cameoBusy();
-    if (!forestCameo) {
-      if (busy) { nextForestIn = Math.max(nextForestIn,18); return; }
-      nextForestIn -= dt;
-      if (dt <= 0 || visitor || nextForestIn > 0) return;
-      beginCameo(CAMEO_KINDS[cameoIndex++ % CAMEO_KINDS.length]);
-    }
-    const c = forestCameo, bird=c.kind==='tucker', entry=bird?1.1:1.3, leave=bird?3.7:3.1, duration=leave+entry;
-    if (busy) c.reveal = Math.max(0,c.reveal-dt/.18);
-    else { c.age += dt; c.reveal = c.age<entry?smooth(c.age/entry):1-smooth((c.age-leave)/entry); }
-    if ((busy && c.reveal===0) || c.age>=duration) {
-      forestCameo=null; delete cameos.dataset.cameo; nextForestIn=60+Math.random()*40; return;
-    }
-    const im=cameoImages[c.kind]; if(!im.naturalWidth)return;
-    cctx.save();cctx.beginPath();cctx.rect(0,0,W,206);cctx.clip();
-    const scale = bird && c.right ? 0.8 : 1;
-    const w = (c.kind === 'tony' ? 64 : bird ? 45 : 58) * scale, h = w * im.naturalHeight / im.naturalWidth;
-    if (bird) {
-      // Land on the inner branches, clear of the Park and reward buttons.
-      const perchX = c.right ? 331 : 98;
-      const perchY = c.right ? 141 : 137;
-      const perched = c.age-entry, departing = busy || c.age>=leave;
-      const pulse = (start,duration) => Math.sin(Math.PI*Math.max(0,Math.min(1,(c.age-start)/duration)));
-      const hop = 3.5*pulse(2.05,.38);
-      const travel = (1-c.reveal)*((c.right ? W-perchX : perchX)+30)-2*smooth((c.age-2.05)/.38)*c.reveal;
-      const x = perchX + (c.right ? travel : -travel);
-      const approach = smooth((c.age-.69)/.41);
-      const press = 1.5*pulse(entry,.26);
-      const feet = departing ? perchY-9*Math.sin(Math.PI*c.reveal) :
-        perchY-3+3*approach-6*pulse(.24,.86)+press-hop;
-      // Brake above the leaves, keep the wings spread through contact, then fold.
-      const flying = Math.max(1-smooth((perched-.04)/.34),
-        smooth((c.age-leave+.14)/.22),busy ? 1-c.reveal : 0);
-      const adjust = pulse(2.78,.58);
-      const lean = -.11*pulse(.76,.34)+.085*pulse(entry,.32)+.045*pulse(1.6,.32)-.055*adjust;
-      const contact = smooth((feet-perchY+6)/6)*smooth((c.reveal-.93)/.07);
-      cctx.save();
-      cctx.globalAlpha=.38*contact;
-      cctx.fillStyle='#183d0e';
-      cctx.beginPath();cctx.ellipse(x,perchY,11*scale,2.4*scale,0,0,Math.PI*2);cctx.fill();
-      cctx.restore();
-      cctx.save();cctx.translate(x,feet);if(c.right)cctx.scale(-1,1);cctx.rotate(lean);
-      cctx.translate(-w/2,-h*.985);
-      drawPerchedTucker(cctx,w,h,c.age,Math.max(flying,hop*.055),adjust);
-      cctx.restore();
-      if (contact && imgFoliage.naturalWidth) {
-        const fh=520*imgFoliage.naturalHeight/imgFoliage.naturalWidth;
-        cctx.save();cctx.globalAlpha=contact;
-        cctx.beginPath();
-        cctx.ellipse(perchX,perchY+4,14,5,0,0,Math.PI*2);
-        cctx.clip();
-        cctx.drawImage(imgFoliage,-33.5,-160+(366-fh)*.96,520,fh);cctx.restore();
-      }
-    } else {
-      const tony=c.kind==='tony',x=tony?-40+(75+40)*c.reveal:W+40-(W+40-365)*c.reveal;
-      const walking=c.age<entry?1-smooth((c.age-entry+.24)/.24):smooth((c.age-leave)/.2),phase=c.age*Math.PI*6.6;
-      // Tony's wide stance stays below the grass line, even before reaching the shrub.
-      const floor=tony?221:202,foot=tony?1:.985;
-      cctx.save();cctx.globalAlpha=.15;cctx.fillStyle='#203913';cctx.beginPath();cctx.ellipse(x,floor,w*.28,1.6,0,0,Math.PI*2);cctx.fill();cctx.restore();
-      cctx.save();cctx.translate(x,floor-Math.abs(Math.sin(phase))*.7*walking);cctx.rotate((tony?.018:-.02)*Math.sin(c.age*2)*(1-walking));
-      cctx.translate(-w/2,-h*foot);drawWalker(cctx,im,w,h,c.kind,phase,walking);cctx.restore();
-    }
-    foregroundPlants(cctx);cctx.restore();
-  }
-
   function drawSkyFrame(dt) {
     sctx.clearRect(0, 0, W, SKY_H);
 
@@ -387,58 +200,10 @@ export function installCircusAaaFx(fc, stage) {
     cloudAngle = (cloudAngle + 27 * dt / cloudRadius) % (Math.PI * 2);
     drawCloudLayer(sctx, backClouds);
 
-    // 2. Soft contrail / rocket puffs + 3D sky visitors (plane, UFO, rocket)
-    for (let i = puffs.length - 1; i >= 0; i--) {
-      const pf = puffs[i];
-      pf.life += dt;
-      if (pf.life >= pf.dur) {
-        puffs.splice(i, 1);
-        continue;
-      }
-      const p = Math.max(0, Math.min(1, pf.life / pf.dur));
-      const rad = Math.max(0.5, pf.r + p * pf.grow);
-      sctx.save();
-      sctx.globalAlpha = (1 - p) * pf.alpha;
-      sctx.fillStyle = pf.color;
-      sctx.beginPath();
-      sctx.arc(pf.x, pf.y, rad, 0, Math.PI * 2);
-      sctx.fill();
-      sctx.restore();
-    }
-
-    if (dt > 0) {
-      if (!visitor && !forestCameo) {
-        nextVisitorIn -= dt;
-        if (nextVisitorIn <= 0) spawnVisitor();
-      } else if (visitor) {
-        visitor.t += dt;
-        visitor.x += visitor.vx * dt;
-        visitor.y += visitor.vy * dt;
-        visitor.puffAcc += dt;
-        if (visitor.kind === 'plane' && visitor.puffAcc >= 0.14) {
-          visitor.puffAcc = 0;
-          puffs.push({ x: visitor.x - visitor.dir * 26, y: visitor.y + 4, r: 2.5, grow: 5.5, life: 0, dur: 1.25, color: '#ffffff', alpha: 0.42 });
-        } else if (visitor.kind === 'rocket' && visitor.puffAcc >= 0.065) {
-          visitor.puffAcc = 0;
-          puffs.push({ x: visitor.x - visitor.dir * 24, y: visitor.y + 6, r: 3.0, grow: 7.0, life: 0, dur: 0.85, color: '#fff3c4', alpha: 0.52 });
-        }
-
-        drawSkyVisitor(sctx, visitor);
-
-        if (visitor.x < -85 || visitor.x > W + 85 || visitor.y < -60) {
-          visitor = null;
-          nextVisitorIn = 7.5 + Math.random() * 5.5;
-        }
-      }
-    }
-
-    // 3. Front giant rotating cloud circle (big foreground clouds passing continuously)
+    // 2. Front giant rotating cloud circle (big foreground clouds passing continuously)
     drawCloudLayer(sctx, frontClouds);
 
-    // Behind the fixed foreground; retreats promptly when play resumes.
-    drawForestCameo(dt);
-
-    // 5. Subtle sunlit floating golden dust motes
+    // 3. Subtle sunlit floating golden dust motes
     for (const m of skyMotes) {
       m.phase += dt * 1.8;
       m.y += m.vy * dt;
@@ -483,19 +248,13 @@ export function installCircusAaaFx(fc, stage) {
       skyFrame = requestAnimationFrame(renderSky);
       return;
     }
-    forestCameo = visitor = null;
-    delete cameos.dataset.cameo;
-    puffs.length = 0;
     drawSkyFrame(0);
   }
-  for (const image of [imgCloud,imgCloudLeft,imgShrub]) {
+  for (const image of [imgCloud,imgCloudLeft]) {
     image.addEventListener('load', () => { if (REDUCED() && stage.isConnected) drawSkyFrame(0); }, {once:true});
   }
   motion?.addEventListener?.('change', updateMotion);
   updateMotion();
-  requestAnimationFrame(() => setTimeout(() => {
-    if (stage.isConnected) optionalArt.forEach(load => load());
-  }, 0));
 
   // Foreground burst particles + expanding shockwave rings.
   const particles = [];
@@ -598,7 +357,7 @@ export function installCircusAaaFx(fc, stage) {
     const dt = Math.max(0, Math.min(0.05, (now - vfxLast) / 1000));
     vfxLast = now;
 
-    if (fc.state?.pays || fc.state?.homeOpen || fc._parkWheelVisible || fc._parkBigWinFlight || fc._tonyPlaying || fc._tuckerPlaying || fc._rayPlaying) {
+    if (fc.state?.pays || fc.state?.homeOpen || fc._parkWheelVisible || fc._tonyPlaying || fc._tuckerPlaying || fc._rayPlaying) {
       clearForeground();
       vfxRunning = false;
       return;
@@ -719,7 +478,7 @@ export function installCircusAaaFx(fc, stage) {
     if (s.spinning) {
       if (prevWinKey || activeWin) clearWinBalloon();
       prevWinKey = '';
-    } else if (s.displayWin > 0 && !s.showWin && !fc._parkBigWinFlight && !fc._parkWheelVisible && (s.winCells?.length > 0)) {
+    } else if (s.displayWin > 0 && !fc._parkWheelVisible && (s.winCells?.length > 0)) {
       const total = Number(s.winAmount || s.displayWin);
       const winId = `${total}:${(s.winCells || []).join(',')}`;
       if (winId !== prevWinKey) {

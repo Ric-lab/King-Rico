@@ -45,19 +45,20 @@
 
   .park-circus-stage:has(.kr-sure) [data-spin-btn] :is(.park-spin-luck,.park-spin-rim>img){display:none}
  .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim{height:195px;pointer-events:none}
- .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::after{background-image:url("/assets/machine/spin-base-sure.svg")}
+ /* O trilho e as letras do SURE WIN são da arte da base (scripts/spin-base-sure.py): apagado embaixo, aceso por cima. */
+ .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::before{content:'';position:absolute;inset:0;background:url("/assets/machine/spin-base-sure.svg") center/100% 100% no-repeat}
+ .park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::after{background-image:url("/assets/machine/spin-base-sure-on.svg");opacity:0;transition:opacity .2s}
+ .park-circus-stage.kr-paid:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::after{opacity:1}
  .kr-sure{top:calc(var(--kr-spin-top) + 121px);width:var(--sure-width);--sure-width:178px;height:45px;touch-action:none;cursor:pointer;user-select:none;
  border:none;background:none;box-shadow:none;padding:0;--travel:100%}
  /* Toque de pelo menos 48 px reais em qualquer tela. Cresce só para baixo e para os lados: em cima é o SPIN. */
  .kr-sure:before{content:'';position:absolute;inset:0 -10px calc(-1 * max(0px,48px / var(--park-view-scale,1) - 45px))}
- .kr-sure svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transform:perspective(150px) rotateX(25deg) scaleY(.85)}
- .kr-sure text{font:900 22px 'Baloo 2',sans-serif;letter-spacing:.65px;fill:#fffbea;paint-order:stroke;stroke:#561361;stroke-width:2.6px;stroke-linejoin:round}
- .kr-knob{offset-path:path('M18 19 Q99 30 180 19');offset-distance:var(--slide,0%);offset-rotate:0deg;offset-anchor:0 0;transition:offset-distance .18s}
+ /* Mesma caixa e mesma inclinação da base do SPIN: o botãozinho anda dentro do trilho entalhado. */
+ .kr-sure svg{position:absolute;left:calc(50% - 138.5px);top:-121px;width:277px;height:195px;overflow:visible;pointer-events:none;transform-origin:50% 82.5px;scale:.76;rotate:x 7deg}
+ .kr-knob{offset-path:path('M53.5 157.9 Q138.5 170.28 223.5 157.9');offset-distance:var(--slide,0%);offset-rotate:0deg;offset-anchor:0 0;transition:offset-distance .18s}
  .kr-knob .tick,.kr-sure[aria-pressed=true] .arrow{display:none}
  .kr-sure[aria-pressed=true] .tick{display:block}
  .kr-sure[aria-pressed=true]{--slide:var(--travel)}
- .kr-sure[aria-pressed=true] .kr-track{fill:url(#krSlideOn)}
- .kr-sure[aria-pressed=true] text{stroke:#004747;fill:white}
 
  .kr-sure[data-drag] .kr-knob{transition:none}
  /* Owner request: the reels never go dark, neither at rest nor around a winning trio. */
@@ -114,7 +115,7 @@
  .kr-beam b{position:absolute;inset:2px auto 2px 0;width:78px;border-radius:9px;background:linear-gradient(90deg,#fff0,#fff 65%,#fff0);transform:translateX(-90px)}
  .kr-paid .park-spin-label{visibility:hidden}
  .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae}
- .kr-sure:disabled{filter:saturate(.74);opacity:.88}
+ .kr-sure:disabled{filter:saturate(.74) brightness(.93)}
  .park-circus-stage:has([data-overlay="pays"]) .kr-royal{display:none}
  .kr-mark:after{content:attr(data-boost);position:absolute;right:5px;top:6px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
  /* Cada multiplicador tem sempre a mesma cor: ×5 e ×10 como na roleta. O ×5 do MEGA e o ×10 do MAX vêm maiores. */
@@ -186,7 +187,7 @@
 .park-circus-stage:has(.kr-wheel) .park-key-count img{
  width:32px!important;height:32px!important;filter:drop-shadow(0 2px 1px #210434aa)}
 /* Replace the outdoor layers only in this skin. */
-.park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-cameo-canvas,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
+.park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
 .park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::after{display:none}
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#131240 url('/assets/scenes/royal-ring.webp') center / 100% 100% no-repeat!important}
@@ -226,6 +227,14 @@
  repeating-conic-gradient(from -9deg,#ffdeed1c 0deg 13deg,transparent 13deg 26deg) padding-box,
  radial-gradient(ellipse,#ff609c,#f71b74 64%,#bb034d) padding-box,var(--metal) border-box;
  box-shadow:inset 0 2px 3px #6504309c,0 0 0 1px #832754,0 0 6px #230537}
+/* Parado, o visor é neutro, na cor da pílula do saldo. O rosa acende só enquanto o prêmio é mostrado (data-win, royal-ui.mjs). */
+.kr-factor:after{
+ content:'';position:absolute;width:calc(2 * var(--kr-wing));left:50%;transform:translateX(-50%);
+ top:-3px;bottom:-3px;box-sizing:border-box;border:3px solid transparent;border-radius:13px;
+ background:linear-gradient(#0b052677,transparent 34%,transparent 78%,#0b052655) padding-box,
+ radial-gradient(ellipse,#43307c,#2c1c5e 62%,#1a1043) padding-box,var(--metal) border-box;
+ box-shadow:inset 0 2px 3px #0a0424,0 0 0 1px #4a2a50,0 0 6px #230537;transition:opacity .45s}
+.kr-factor[data-win]:after{opacity:0;transition-duration:.12s}
 .kr-factor output{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%) scale(min(.90,var(--park-reel-x)));display:flex;align-items:center;justify-content:center;width:200px;height:52px;font-size:46px}
 .kr-factor output>span{position:absolute;opacity:0;font-size:12px}
 .kr-factor output>i{position:relative;flex:none;width:calc(var(--w)*1em);height:.98em}
@@ -241,8 +250,8 @@
  .kr-wheel .park-wheel>span{left:var(--kr-disc);top:var(--kr-disc)}
  .kr-wheel .park-wheel>span:before,.kr-wheel .park-wheel:after{display:none}
  .kr-wheel .park-wheel>span>b{z-index:2;left:-42px;top:calc(var(--kr-disc)*-.835 - .52em);width:84px;text-align:center;font-size:44px;-webkit-text-stroke:5px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
- /* Ponteiro de ouro e rubi (art-source/king-rico-roleta): encaixado na borda, com a ponta no vão escolhido. */
- .kr-wheel .park-wheel-pointer{left:calc(50% - 19px);top:-8px;width:38px;height:36px;background:url('/assets/circus/wheel-pointer-v1.webp') center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #2a083faa)}
+ /* Marcadorzinho 2D, chapado, com as cores dos números: só aponta o vão escolhido (dono, 23/12). */
+ .kr-wheel .park-wheel-pointer{left:calc(50% - 9px);top:0;width:18px;height:14px;background:url('/assets/circus/wheel-marker-v1.svg') center/100% 100% no-repeat;filter:none}
  /* Número sorteado: salta, vira ouro, ganha raios atrás e um brilho que passa de tempos em tempos. */
  .kr-wheel .is-drawn{z-index:3}
  .kr-wheel .is-drawn>b{-webkit-text-stroke-color:#7a1500;text-shadow:0 0 9px #ffe14a,0 0 18px #ffb400,0 3px #6b1402;scale:1.22;transform-origin:50% 15%;animation:krDrawn .55s cubic-bezier(.2,.9,.3,1.3)}

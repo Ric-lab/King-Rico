@@ -20,7 +20,6 @@
 - Quem é carregado (contador levado pelo Ray ou pelo Tucker) some do lugar até o fim da cena e volta com a conta nova.
 - Voo de um lado para outro usa a origem e o destino medidos na hora, nunca posição fixa.
 - Personagem escondido atrás da máquina precisa de recorte fixo: nenhum pixel da coroa ou da asa pode sobrar na borda.
-- Avião: nariz segue a curva de subida, hélice gira separada do corpo, prêmio é o número principal e não há outro contador concorrente.
 - Nunca usar `filter` em CSS sobre `preserve-3d`: achata no Chromium.
 - Dado dos vilões: câmera a 45°, aro contínuo na mesa, feltro vivo (Tony `#ff7a12`, Ray `#08ba66`, Tucker `#168eff`), giro no sentido do deslocamento. A face nunca troca depois de parar.
 - Um número escolhido na conversa pode estar errado: quando o dono manda uma imagem, vale a imagem.

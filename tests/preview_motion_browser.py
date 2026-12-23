@@ -78,7 +78,6 @@ with sync_playwright() as p:
   deadline=time.monotonic()+25
   while time.monotonic()<deadline:
    if page.evaluate('__fc._parkMotionLog?.some(x=>x.type==="tickets:done")'):break
-   if page.evaluate('__fc.state.showWin'):page.evaluate('__fc.dismissWin()')
    page.wait_for_timeout(150)
   else:raise AssertionError(page.evaluate('({hint:__fc.state.hint,log:__fc._parkMotionLog})'))
   first=page.evaluate('({log:__fc._parkMotionLog,sounds:ticketSounds,anims:motionQA,tickets:__fc._parkVisibleTickets,spins:KingRicoCloud.park.spins})')

@@ -87,20 +87,20 @@
     {
       "id": 8,
       "name": "Tesouro",
-      "source": "assets/symbols/treasure-chest-v2.webp",
+      "source": "assets/symbols/treasure-chest-red-v4.webp",
       "tile": null,
       "size": [
         512,
         512
       ],
       "bounds": [
-        26,
-        26,
-        483,
-        486
+        23,
+        25,
+        484,
+        488
       ],
       "visible": [
-        0.8146521739130435,
+        0.8164578833693305,
         0.82
       ]
     },

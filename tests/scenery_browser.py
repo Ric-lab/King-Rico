@@ -1,4 +1,4 @@
-"""Smallest phone: counters above their keys, version in the menu and interruptible scenery visits."""
+"""Smallest phone: counters above their keys, version in the menu and nobody walking behind the slot."""
 import os
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
@@ -26,14 +26,8 @@ with sync_playwright() as pw:
     version=page.locator('.kr-preview-version').inner_text()
     assert version.startswith('V-') and version[2:].isdigit()
     page.get_by_label('Fechar menu').click()
-    for kind in ('tony','ray','tucker'):
-        page.evaluate('KingRicoPreviewPicker()')
-        page.locator(f'[data-cameo-test={kind}]').click()
-        page.wait_for_selector(f'canvas[data-cameo={kind}]',state='attached',timeout=3000)
-        page.emulate_media(reduced_motion='reduce')
-        page.wait_for_selector('canvas[data-cameo]',state='detached',timeout=3000)
-        page.emulate_media(reduced_motion='no-preference')
-        page.wait_for_timeout(120)
     page.evaluate('KingRicoPreviewPicker()')
+    # Ninguém passa mais no fundo (dono, 23/12): nem na tela, nem no seletor.
+    assert page.locator('[data-cameo-test],.park-aaa-cameo-canvas').count()==0
     assert not errors,errors
     browser.close()

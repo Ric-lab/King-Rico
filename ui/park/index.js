@@ -1,4 +1,3 @@
-import {createKingRig} from './king-rig.js';
 import {beginVillainHold,confirmVillainHold} from './villain-loss.js';
 import {paintShields} from './shield-wallet.js';
 import engine from '../../cloud/engine.cjs';
@@ -6,7 +5,6 @@ import {openDailyReward} from './daily-reward.js';
 import {installRay} from './ray.js';
 import {installTucker} from './tucker.js';
 import {installTony} from './tony.js';
-import {installBigWinFlight} from './bigwin-flight.js';
 import {installCircusSfx} from './circus-sfx.js';
 import {installCircusMusic} from './circus-music.js';
 import {installMotion} from './motion.js';
@@ -31,7 +29,6 @@ Cloud.spin=async(...args)=>{
  catch(e){if(fc)delete fc._parkVillainHold;throw e;}
 };
 function toast(text){let e=document.querySelector('.park-toast');if(!e){e=document.createElement('div');e.className='park-toast';e.setAttribute('role','status');document.body.append(e);}e.textContent=text;e.hidden=false;clearTimeout(e._timer);e._timer=setTimeout(()=>e.hidden=true,4000);}
-window.createKingRig=createKingRig;
 export const format=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
 function modal(html,label){const el=document.createElement('div');el.className='park-modal';el.innerHTML=`<section class="park-panel" role="dialog" aria-modal="true" aria-label="${label}">${html}</section>`;const prev=document.activeElement;document.body.append(el);el.addEventListener('keydown',ev=>{if(ev.key==='Tab'){const all=[...el.querySelectorAll('button:not(:disabled),a[href]')];const a=all[0],z=all.at(-1);if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus();}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus();}}});el.close=()=>{el.remove();prev?.focus();};el.querySelector('button:not(:disabled)')?.focus();return el;}
 window.KingRicoPark={Cloud,get state(){return state;},set state(v){state=v;},toast,format,modal};
@@ -68,22 +65,18 @@ function bootCircus(){
   fc.renderVals();
   installMotion(fc,rails,{refresh:renderRails,showWheel});fc._parkRefresh=renderRails;
   installSpinTactility(fc);
-  installCircusSfx(fc);installCircusMusic(fc);installBigWinFlight(fc);
+  installCircusSfx(fc);installCircusMusic(fc);
   installTony(fc);
   installTucker(fc);
   installRay(fc);
   installDefense(fc,rails);installGoodLuckEnergy(fc,rails,{refresh:renderRails});installCloverFreeSpin(fc);installRecharge(fc);installCircusAaaFx(fc,stage);
   shieldWallet.onclick=e=>{e.preventDefault();const m=modal('<img class="park-defense-art" src="/assets/symbols/shield-defense-blue-cross-v1.webp" alt=""><h2>Seus escudos</h2><p>Guarde até 5 escudos.</p><p>Um escudo é gasto automaticamente quando bloqueia um ataque.</p><button class="park-action park-action-blue">ENTENDI</button>','Escudos de defesa');m.querySelector('button').onclick=m.close;};
   Cloud.installRoyal?.(fc,Cloud);
-  const original=fc.spin;fc.spin=()=>{if(state.wheel&&!fc.cloudBusy()&&!fc.state.showWin){showWheel();return;}original();};
+  const original=fc.spin;fc.spin=()=>{if(state.wheel&&!fc.cloudBusy()){showWheel();return;}original();};
   // Native save keeps sound, vibration and stake preferences in the shared account.
  }
- if(state.wheel?.prizeVersion>=3&&fc.state.showWin&&!wheelOpen&&!fc._parkBigWinFlight){
-  fc._parkDismissAt ||= performance.now()+1500;
-  if(performance.now()>=fc._parkDismissAt){fc._spinAfterFly=false;fc.dismissWin();fc._parkDismissAt=0;}
- }
  if(!fc.state.spinning&&!fc.state.queued){displayState=state;if(!fc._parkMeterBusy&&fc._parkFeatureFill==null)fc._parkMeterLevel=state.spins;renderRails();}
- if(fc.cloudBusy()||fc.isCeleb()||fc.state.showWin||fc.state.homeOpen||Cloud.dailyRewardActive)return;
+ if(fc.cloudBusy()||fc.isCeleb()||fc.state.homeOpen||Cloud.dailyRewardActive)return;
 
  if(state.royal){Cloud.settleRoyal?.();return;}
  if(state.wheel){fc.setState({auto:false});showWheel();}

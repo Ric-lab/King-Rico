@@ -125,7 +125,7 @@ for(const {file,game,title,archived} of routes) {
 </style>
 <script defer src="./ui/loading.js"></script>
 <script defer src="/ui/app-shell.js"></script>`;
-  const parkTags=game==='circus'?`<link rel="stylesheet" href="./ui/park/park.css">${process.argv.includes('--preview')?'':'<link rel="stylesheet" href="./ui/park/oficial/roleta.css">'}<link rel="stylesheet" href="./ui/park/daily-reward.css"><link rel="stylesheet" href="./ui/park/bigwin-flight.css"><script defer src="./ui/park/client.js"></script>`:'';
+  const parkTags=game==='circus'?`<link rel="stylesheet" href="./ui/park/park.css">${process.argv.includes('--preview')?'':'<link rel="stylesheet" href="./ui/park/oficial/roleta.css">'}<link rel="stylesheet" href="./ui/park/daily-reward.css"><script defer src="./ui/park/client.js"></script>`:'';
   const cabinetTag=game==='circus'?'<link rel="stylesheet" href="./ui/park/cabinet.css">':'';
   // support.js only transforms JSX/TSX imports. Plain JS routes need no compiler.
   const routeTags=/\.[jt]sx\b/i.test(source)?tags:tags.filter(tag=>!tag.includes('/runtime/babel.js'));

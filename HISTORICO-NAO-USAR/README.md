@@ -27,6 +27,10 @@ Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park
 | Motor e tela de antes de 23/12: jogos antigos, versões 5 a 8 da slot, RTP da prévia, giro sem cascata, roleta de tela cheia na prévia, minijogos, roda-gigante, fundição e Happeach, com os testes | `motor-ate-23-12/` (cópia inteira de como era) | A prévia só carrega o jogo de hoje |
 | Peças que saíram da slot com esse motor: ingresso, controle, trevo, cesta, pêssego e palco | `assets/` | Nada mais as usa |
 | Quebra-cofre: a quinta joia abria um cofrinho com canhão. Código, bola e teste | `prototypes/circus-preview/quebra-cofre.mjs`, `assets/symbols/royal-shot.webp`, `tests/coffer_browser.py` | A joia agora faz o King trocar duas peças. Pedido do dono em 22/12, feito em 23/12 |
+| Grande prêmio: voo de avião e foguete, janela "GRANDE PRÊMIO", com cenário, máscaras, sons e testes | `ui/park/bigwin-flight.*`, `ui/park/king-boarding.js`, `assets/circus/` | Pedido do dono em 23/12: ficam só SUPER, MEGA e MAX |
+| Vilões passeando no fundo | `assets/{tony,tucker,ray}/`, `art-source/circus/cameo-shrub/` | Pedido do dono em 23/12 |
+| King montado por peças e o cajado v1, com as poses `violet-v3-ate-23-12` | `ui/park/king-rig.js`, `docs/KING-RIG.md`, `assets/king-rico/`, `scripts/characters/export-king-rico-v3.py` | O cajado novo já vem desenhado em cada pose, em `violet-v4` |
+| Baú com ferragens douradas e ponteiro de ouro com rubi | `assets/symbols/treasure-chest-*`, `assets/circus/wheel-pointer-v1.webp`, `art-source/king-rico-roleta/` | Trocados pelo baú vermelho e pelo marcador 2D em 23/12 |
 | Axo Treasure, outro jogo, feito pelo Antigravity/Gemini em 11/12 | `antigravity-edition/` | Guardado a pedido do dono em 23/12. Era publicado em `/Axo-Treasure` |
 | O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
 

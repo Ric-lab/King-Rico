@@ -30,6 +30,7 @@ with sync_playwright() as p:
   head=max(bottom(rect(s)) for s in ('.kr-hud-balance','.kr-menu-button'));tip=rect('.kr-wheel .park-wheel-pointer')
   assert tip['y']>=head-.6,('wheel under the balance row',head,tip)
   # Roleta inteiriça: o número de cima cabe entre a ponta do ponteiro e a coroa (dono, 23/12).
+  assert tip['width']<=18.5*scale and tip['height']<=14.5*scale,('marcador pequeno',tip)
   near=page.evaluate('''()=>{const b=[...document.querySelectorAll('.kr-wheel .park-wheel b')].map(n=>n.getBoundingClientRect()).sort((p,q)=>p.y-q.y)[0];return {y:b.y,height:b.height};}''')
   ink=.18*near['height'];print((w,h),'pointer/number',round(near['y']+ink-bottom(tip),1))
   assert near['y']+ink>=bottom(tip)-1,('pointer over the number',near,tip)
@@ -42,6 +43,9 @@ with sync_playwright() as p:
   assert 12<(spin['y']-bottom(win))/scale<34,('slot too close to SPIN',win,spin)
   assert 3<(win['y']-bottom(frame))/scale<9,(win,frame)
   assert bottom(win)<spin['y'] and spin['y']<sure['y'] and h*.03<h-bottom(sure)<h*.16,(win,spin,sure)
+  # O SURE WIN é da arte da base: o botãozinho cai dentro do trilho entalhado, e a base acende quando liga.
+  knob=rect('.kr-knob circle');slope=rect('.park-spin-rim')
+  assert knob['y']>slope['y']+.68*slope['height'] and bottom(knob)<bottom(slope) and page.locator('.kr-sure text').count()==0,(knob,slope)
   for kind,step in [('shield','minus'),('wheel','plus')]:
    counter=rect('.park-key-count-'+kind);bet=rect('.park-bet-'+step)
    assert inside(counter) and inside(bet) and bottom(frame)<=counter['y']+1 and bottom(counter)<bet['y']+1,(counter,bet)
@@ -119,12 +123,15 @@ with sync_playwright() as p:
    page.locator('[data-spin-btn]').click()
    page.wait_for_function('document.querySelector(".kr-factor").hasAttribute("data-paid")',timeout=15000);page.wait_for_timeout(500)
    prize=rect('.kr-factor');digits=page.locator('.kr-factor output i')
+   # Visor rosa só na hora do prêmio; parado, neutro, com o valor ainda à vista.
+   assert page.locator('.kr-factor').evaluate('e=>e.hasAttribute("data-win")&&getComputedStyle(e,"::after").opacity==="0"')
    assert page.locator('.park-mascot').is_visible()
    assert digits.count()>0 and page.locator('.kr-factor output>span').text_content()==br_money(page.evaluate('__fc._cloudSpin.outcome.winUnits')/100).removesuffix(',00')
    for n in digits.all():
     text=n.bounding_box();assert prize['x']<text['x'] and text['x']+text['width']<prize['x']+prize['width'] and prize['y']<text['y']+1 and text['y']+text['height']<prize['y']+prize['height']+1,(prize,text)
    page.screenshot(path='work/preview-layout-win.png')
-   settled(page)
+   settled(page);page.wait_for_function('!document.querySelector(".kr-factor").hasAttribute("data-win")&&getComputedStyle(document.querySelector(".kr-factor"),"::after").opacity==="1"',timeout=5000)
+   assert page.locator('.kr-factor output>span').text_content()!='0'
   if w==390:
    page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');text=picker.inner_text()
    assert 'Trevo' not in text and 'Escudo' in text and 'Vira SUPER' in text,text

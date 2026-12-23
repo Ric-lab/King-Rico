@@ -31,7 +31,6 @@ with sync_playwright() as p:
   assert len(landing)==1 and [a['name'] for a in arrival]==['bell','pluck'],(arrival,landing)
   assert all(abs(a['at']-landing[0])<30 for a in arrival),(arrival,landing)
   assert page.evaluate('[...document.querySelectorAll("[data-sym]")].every(n=>n.style.visibility!=="hidden"&&n.dataset.reelSymbol!=="11")')
-  assert offer.count()==0,'um giro com joia não oferece troca'
   page.evaluate('document.getElementById("kr-preview-pick").click()');page.get_by_role('button',name='Sorteio normal').click()
   # Giro sem prêmio e sem joia: nada aparece.
   force(page,grid=LOSE,shots=0);spin();settled(page);page.wait_for_timeout(500);assert offer.count()==0
@@ -42,7 +41,7 @@ with sync_playwright() as p:
   assert all(glass[k]<=tap[k] and tap[k]+tap[s]<=glass[k]+glass[s] and tap[s]>.93*glass[s] for k,s in (('x','width'),('y','height'))),('o botão é o vidro dos rolos, sem cobrir o King',tap,glass)
   page.screenshot(path=f'work/preview-swap-offer-{mode}.png')
   # Só os rolos trocam: cetro, King e contador não gastam a joia.
-  for hit,fx,fy in (('.park-mascot [data-k=body]',.2175,.3775),('.park-mascot',.5,.4),('.park-key-count-wheel',.5,.5)):
+  for hit,fx,fy in (('.park-mascot [data-k=body]',.2348,.2065),('.park-mascot',.5,.4),('.park-key-count-wheel',.5,.5)):
    r=page.locator(hit).bounding_box();page.mouse.click(r['x']+r['width']*fx,r['y']+r['height']*fy);page.wait_for_timeout(200)
    if page.get_by_role('button',name='ENTENDI').count():page.get_by_role('button',name='ENTENDI').click()
   assert page.locator('.kr-scepter,.kr-can-swap').count()==0 and page.evaluate('__fc._parkMotionLog.every(m=>m.type!=="swap:start")') and offer.count()==1
@@ -74,6 +73,17 @@ with sync_playwright() as p:
   settled(page);page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001',arg=before+45,timeout=15000);counter(4)
   assert page.locator('.kr-jewel-fly,.kr-out').count()==0
   page.evaluate('''()=>{const m=document.querySelector('.park-mascot');delete m.getBoundingClientRect;m.querySelector('[data-k=tarde]').dataset.k='body';}''')
+  # Depois de um giro que já pagou sozinho a troca também aparece, só com as moedas no saldo, e uma vez por giro.
+  pick(page,'Depois do prêmio');before=page.evaluate('__fc.balance()');spin()
+  page.wait_for_function('__fc.state.balPending>0',timeout=15000);assert offer.count()==0,'a troca espera o prêmio entrar'
+  won=page.evaluate('__fc._cloudSpin.outcome.winUnits')/100;assert won>0;use.wait_for(timeout=15000);page.wait_for_timeout(400)
+  after=page.evaluate('[__fc.balance(),__fc.shownBalance(),KingRicoCloud.player.balance]');assert after==[before-10+won]*3,(before,won,after)
+  assert not page.locator('.kr-factor').evaluate('e=>e.hasAttribute("data-win")'),'visor neutro com a rodada acabada'
+  page.screenshot(path=f'work/preview-swap-after-{mode}.png');use.click();page.wait_for_function('document.querySelector(".kr-factor output>span").textContent==="0"',timeout=3000)
+  page.wait_for_function('document.querySelector(".kr-factor").hasAttribute("data-win")',timeout=9000);settled(page)
+  extra=page.evaluate('__fc._cloudSpin.outcome.winUnits')/100;assert extra>=10 and page.evaluate('__fc._cloudSpin.outcome.swap')
+  page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001&&Math.abs(KingRicoCloud.player.balance-v)<.001',arg=before-10+won+extra,timeout=15000)
+  page.wait_for_timeout(600);assert page.evaluate('KingRicoCloud.player.peaches')==4 and offer.count()==0,'uma joia por giro'
   # A troca também pode render um escudo: ele voa para o contador, caem peças novas, e o saldo só muda se elas pagarem.
   pick(page,'Rende escudo');spin();use.wait_for(timeout=15000);page.wait_for_timeout(300);before=page.evaluate('__fc.balance()');use.click()
   page.wait_for_function('document.querySelector(".park-key-count-shield b").textContent==="3/5"',timeout=9000);settled(page)

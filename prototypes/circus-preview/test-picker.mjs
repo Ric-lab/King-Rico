@@ -7,14 +7,13 @@ const dots=on=>whole('"data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http
 const heads={tony:'/assets/tony/head.webp',ray:'/assets/ray/head-v1.webp',tucker:'/assets/tucker/head.webp'};
 const GROUPS=[
  ['Trinca',3,[['cape','Capa',strip(0)],['coin','Moeda',strip(54.545)],['diamond','Diamante',strip(72.727)],
-  ['crown','Coroa',strip(63.636)],['chest','Tesouro',whole('/assets/symbols/treasure-chest-v2.webp')],['lose','Sem trinca']]],
+  ['crown','Coroa',strip(63.636)],['chest','Tesouro',whole('/assets/symbols/treasure-chest-red-v4.webp')],['lose','Sem trinca']]],
  ['SUPER: 5 ligadas, paga ×2',4,[['blast-x','Em X',dots([0,2,4,6,8])],['blast-t','Em T',dots([0,1,2,4,7])],['blast-l','Em L',dots([0,3,6,7,8])],['blast-cross','Em cruz',dots([1,3,4,5,7])]]],
  ['MEGA: 7 ou 8 ligadas, paga ×5',4,[['seven-star','X e coluna',dots([0,1,2,4,6,7,8])],['seven-bar','X e linha',dots([0,2,3,4,5,6,8])],['seven-u','Em U',dots([0,2,3,5,6,7,8])],['seven-ring','Quadro',dots([0,1,2,3,5,6,7,8])]]],
  ['MAX: as 9 iguais, paga ×10',2,[['max','De capas',dots([0,1,2,3,4,5,6,7,8])],['spacewin','De baús',dots([0,1,2,3,4,5,6,7,8])]]],
- ['Troca de peças com a joia',3,[['swap','Troca',whole(gem)],['swap-super','Vira SUPER',whole(gem)],['swap-shield','Rende escudo',whole(gem)],['wheel-one','Ganhar joia',whole(gem)],['full-gem','Joias cheias',whole(gem)]]],
+ ['Troca de peças com a joia',3,[['swap','Troca',whole(gem)],['swap-after','Depois do prêmio',whole(gem)],['swap-super','Vira SUPER',whole(gem)],['swap-shield','Rende escudo',whole(gem)],['wheel-one','Ganhar joia',whole(gem)],['full-gem','Joias cheias',whole(gem)]]],
  ['Escudo',3,[['cedar','Escudo',whole(shield)],['cedar-chain','Escudo e trinca',whole(shield)],['full-clover','Escudos cheios',whole(shield)]]],
- ['Vilão ataca',3,[['tony','Tony Tiger',whole(heads.tony)],['tucker','Tucker Toucan',whole(heads.tucker)],['ray','Ray Raccoon',whole(heads.ray)]]],
- ['Prêmio grande',2,[['bigwin','Big win',whole('/assets/circus/bonus-plane.webp')]]]];
+ ['Vilão ataca',3,[['tony','Tony Tiger',whole(heads.tony)],['tucker','Tucker Toucan',whole(heads.tucker)],['ray','Ray Raccoon',whole(heads.ray)]]]];
 const NAMES=Object.fromEntries(GROUPS.flatMap(g=>g[2]).map(([id,label])=>[id,label]));
 const CSS=`#kr-preview-picker{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0c0218e0;font:800 14px/1.1 'Baloo 2',system-ui,sans-serif;color:#fff3c4}
 #kr-preview-picker *{box-sizing:border-box}
@@ -61,14 +60,6 @@ export function installPicker({get,set,parseBalance}){
   const scene=document.querySelector('.park-circus-scene');
   if(scene)group('Fundo',3,...[['','Do nível '+(scene.dataset.phase||1)],['circus','Circo Real'],['egypt','Egito']].map(([key,label])=>
    button(label,(scene.dataset.testScene||'')===key,()=>{scene.dataset.testScene=key;scene.dispatchEvent(new Event('kr-scenery'));close();})));
-  group('Passar no fundo',3,...[['tony','Tony'],['ray','Ray'],['tucker','Tucker']].map(([kind,label])=>{
-   const b=button(label,null,()=>{
-    const fc=globalThis.__fc;
-    if(busy()){status.textContent='Conclua a jogada antes de testar a aparição.';return;}
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){status.textContent='Ative as animações do aparelho para testar as aparições.';return;}
-    fc?.setState({menu:false,pays:false},()=>{if(fc._parkShowSceneryCameo?.(kind))close();else status.textContent='Aguarde o carregamento dos personagens e tente novamente.';});
-   },whole(heads[kind]),'pic');b.dataset.cameoTest=kind;b.setAttribute('aria-label','Testar '+label+' no cenário');return b;
-  }));
 
   const input=el('input',{id:'kr-preview-balance',name:'balance',inputMode:'decimal',ariaLabel:'Saldo de teste'}),apply=el('button',{type:'submit',textContent:'APLICAR SALDO'});
   input.value=Number(globalThis.KingRicoCloud?.player?.balance||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
