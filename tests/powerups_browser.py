@@ -30,6 +30,7 @@ with sync_playwright() as p:
   settled(page);before=page.evaluate('KingRicoCloud.player.balance')
   force(page,villain=kind,shields=2,shots=3);page.locator('[data-spin-btn]').click()
   page.locator('.park-defense-scene').wait_for(timeout=15000)
+  assert page.locator('.park-key-count-shield b').text_content()=='2/5'
   assert page.locator('.park-defense-caption').count()==0
   assert page.evaluate('__fc._cloudSpin.outcome.defense.against')==kind
   assert abs(page.evaluate('KingRicoCloud.player.balance')-(before-10+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100))<.001

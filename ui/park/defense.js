@@ -10,7 +10,7 @@ export function installDefense(fc,rails){
   const o=fc._cloudSpin?.outcome,event=o?.defense,goes=!!o?.cascade;if(!event||shown===o)return then();
   if(fc._cedarDefending)return;shown=o;fc._cedarDefending=true;fc._celebHold=true;
   const wasAuto=fc.state.auto,before=event.beforeGrid||fc.state.grid,cell=event.cell??res.cells[1]??4;
-  fc._parkVisibleTickets=(window.KingRicoPark.state.cedros??0)+1;
+  fc._parkVisibleTickets=(window.KingRicoPark.state.cedros??0)+1;fc._parkRefresh?.();
   fc.setState({...(goes?{}:{spinning:false,auto:false}),grid:before.slice(),winCells:[],winLines:[],barWin:0,balPending:0,winDim:false,hint:''});
   const scene=document.createElement('div');scene.className='park-defense-scene is-replacement';scene.dataset.phase='warning';
   scene.innerHTML='<svg class="park-defense-line" aria-hidden="true"></svg><img class="park-defense-flying" src="/assets/symbols/shield-defense-blue-cross-v1.webp" alt=""><i class="park-defense-impact"></i>';
