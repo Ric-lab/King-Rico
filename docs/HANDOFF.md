@@ -1,3 +1,7 @@
+## Web preview · cajado longo do King · Codex
+
+Somente o acessório em ui/park/king-rig.js. Aro de ~98 para ~52 no quadro 400, centro preservado. Haste até a sola por pose. Joia dos rolos, contador, arte-fonte e boneco sem cetro intactos. Conferido no Chromium e em tests/king_rig_browser.py e tests/king-reactions.test.cjs. Sem deploy.
+
 ## Web preview · mostrador de win sem borda embaçada no prêmio · Antigravity/Gemini · 23/12/2026
 
 - **Feito:** removido o efeito `.kr-factor:after` (`box-shadow: inset 0 0 12px #ffe365, 0 0 9px #ffcf3c` em `[data-paid]`) em `prototypes/circus-preview/royal.css`, que deixava as bordas da janela de win embaçadas na hora do prêmio. Borda dourada permanece 100% nítida antes, durante e após o win. Rejeição registrada em `docs/skills/rolos-slot.md`.

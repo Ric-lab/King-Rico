@@ -57,6 +57,37 @@ export const violet={
   }
 };
 
+// Keep the approved finial and ferrule at their own scale. Only the shaft
+// spans the gap between the hand and the sole of each source drawing.
+const soles={surprised:384,crouch2:379,cheerFall:366,cheer:386};
+function drawStaff(c,image,p,frame,config){
+  const [x,y]=p.hand, foot=(soles[frame]??390)-y;
+  const size=config.size*(90/168)*p.scale, top=-98*p.scale, r=6;
+  c.save();c.translate(x,y);
+  const gradient=colors=>{
+    const g=c.createLinearGradient(-r,0,r,0);
+    colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+    return g;
+  };
+  c.fillStyle=gradient(['#003525','#009756','#69f5aa','#00ad61','#006638','#00271c']);
+  c.fillRect(-r,top+35,2*r,foot-top-45);
+  c.fillStyle=gradient(['#884009','#ed9a1a','#fff3a0','#ffc12f','#c36608','#79320a']);
+  for(let t=top+50;t<foot-14;t+=34){
+    c.beginPath();c.moveTo(-r,t+10);c.bezierCurveTo(-r,t+4,r,t+2,r,t-4);
+    c.lineTo(r,t);c.bezierCurveTo(r,t+6,-r,t+8,-r,t+14);c.fill();
+  }
+  function end(offset,width,from,to){
+    c.save();c.beginPath();c.rect(-40,from,80,to-from);c.clip();
+    c.translate(0,offset);c.rotate(config.angle*Math.PI/180);
+    c.drawImage(image,-width*config.grip[0],-width*config.grip[1],width,width);
+    c.restore();
+  }
+  // Original rotated artwork: jewel centre at -307, end cap at +127 of 512.
+  end(top+307*size/512,size,top-34,top+37);
+  end(foot-31,128,foot-18,foot+1);
+  c.restore();
+}
+
 export function drawKing(c,image,master,prop,config,angles={},skin=violet,cape=master){
   const p=poses[image.dataset.f];
   c.save();c.clearRect(0,0,c.canvas.width,c.canvas.height);
@@ -67,7 +98,10 @@ export function drawKing(c,image,master,prop,config,angles={},skin=violet,cape=m
       skin.arm(c,image,p);
       joint(c,p.hand,angles.wrist||0,()=>{
         const [x,y]=p.hand, size=config.size*p.scale;
-        if(prop)joint(c,p.hand,config.angle+(angles.scepter||0),()=>{
+        if(prop && prop.src===new URL(emerald.src,document.baseURI).href)joint(c,p.hand,angles.scepter||0,()=>{
+          drawStaff(c,prop,p,image.dataset.f,config);
+        });
+        else if(prop)joint(c,p.hand,config.angle+(angles.scepter||0),()=>{
           c.drawImage(prop,x-size*config.grip[0],y-size*config.grip[1],size,size);
         });
         skin.fingers(c,image,p);
