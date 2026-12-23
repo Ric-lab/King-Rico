@@ -4,6 +4,46 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-escudo-trinca",
+      "title": "Slot · escudo que barra o vilão fecha uma trinca",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. A peça nova no lugar do vilão do meio completa três iguais, com roleta e cascata, e paga pelo menos a aposta. No 🎯: Barra o Tony e Barra o Tucker."
+    },
+    {
+      "id": "slot-spin-violeta",
+      "title": "Slot · roxo do SPIN mais vibrante",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Mesma força do azul das teclas, também com o botão aceso."
+    },
+    {
+      "id": "slot-sinais-deitados",
+      "title": "Slot · sinais − e + deitados na tecla, como o número do SPIN",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Mesma inclinação, entalhe e luz quente do valor da aposta."
+    },
+    {
+      "id": "slot-ponteiro-dourado",
+      "title": "Slot · ponteiro da roleta mais largo e todo dourado",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Mesmo comprimento. Saiu a safira."
+    },
+    {
       "id": "slot-cajado-baixo",
       "title": "Slot · cajado mais baixo, com a esmeralda na base dos olhos",
       "status": "preview",

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 277 143">
+<!-- Lateral do SPIN: violeta elétrico na mesma receita do azul das teclas (scripts/bet-keys.py). -->
+<defs><linearGradient id="cyl"><stop stop-color="#3a0a94"/><stop offset=".22" stop-color="#a944ff"/><stop offset=".5" stop-color="#7a1ce6"/><stop offset=".78" stop-color="#b454ff"/><stop offset="1" stop-color="#3a0a94"/></linearGradient>
+<linearGradient id="fall" x2="0" y2="1"><stop stop-color="#1e0450" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".82" stop-color="#1e0450" stop-opacity=".34"/><stop offset="1" stop-color="#1e0450" stop-opacity=".7"/></linearGradient></defs>
+<path d="M28 84Q26 94 40 96Q139 111 237 95Q251 92 248 83L253 130Q139 149 25 131Z" fill="url(#cyl)"/><path d="M28 84Q26 94 40 96Q139 111 237 95Q251 92 248 83L253 130Q139 149 25 131Z" fill="url(#fall)"/><path d="M34 128Q139 146 244 128" fill="none" stroke="#dc9bff" stroke-width="1.6" opacity=".5"/></svg>

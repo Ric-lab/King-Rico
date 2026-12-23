@@ -7,6 +7,7 @@ let tail=Promise.resolve();
 const trio=s=>{const f=[0,2,6,8,10].filter(x=>x!==s);return [s,s,s,f[0],f[1],f[2],f[3],f[0],f[1]];};
 const SCENES={
  cape:{grid:trio(10)},coin:{grid:trio(2)},diamond:{grid:trio(0)},crown:{grid:trio(6)},chest:{grid:trio(8)},
+ 'shield-tony':{villain:'tony',shields:2},'shield-tucker':{villain:'tucker',shields:2,shots:3},
  tony:{villain:'tony'},tucker:{villain:'tucker'},ray:{villain:'ray'},
  cedar:{grid:trio(5)},'full-clover':{grid:trio(5),shields:5},'cedar-chain':{grid:trio(5),shields:2,refill:[8,8,8]},
  'full-gem':{grid:trio(11),shots:5},

@@ -2,6 +2,15 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## SPIN mais vivo, sinais deitados, ponteiro dourado e escudo que fecha trinca · 23/12/2026 · Claude
+
+- **SPIN:** violeta elétrico na mesma receita do azul das teclas, tampa e lateral (`spin-cap-violet-v1.svg`, `spin-side-violet-v1.svg`, uma arte por peça em vez de duas empilhadas). A luz de quando o botão está em uso virou lilás: a creme desbotava o roxo.
+- **− e +:** o sinal é desenhado em perspectiva na tampa, com a inclinação do número do SPIN (33 graus), entalhe em cima, fio claro embaixo e luz dourada em volta. `lying()` em `scripts/bet-keys.py`, arte `bet-key-*-v6.svg`.
+- **Ponteiro:** mesmo comprimento, mais largo e todo dourado (`assets/circus/wheel-gold-v1.svg`).
+- **Escudo contra Tony e Tucker:** a peça que entra no lugar do vilão do meio fecha uma trinca, e a rodada segue com roleta e cascata, pagando pelo menos a aposta. Regra em `cloud/villains.cjs` (`closes`, só na prévia) e `defended()` em `director.mjs`; cena em `ui/park/defense.js`, que agora devolve o comando a `royal-ui.mjs` por `fc._parkDefend`. Detalhes em [rolos-slot](skills/rolos-slot.md).
+- **Oficial:** sem mudança de regra nem de Firestore. `villainRound` ganhou um parâmetro desligado por padrão.
+- Testes novos ou mudados: `slot.test.cjs`, `preview-balance.test.mjs`, `director.test.mjs`, `powerups_browser.py`, `circus_layout_browser.py`, `preview_motion_browser.py`.
+
 ## Cajado mais baixo, ponteiro de safira, teclas como o SPIN e letreiro na raspadinha · 23/12/2026 · Claude
 
 - **Cajado:** o centro da esmeralda fica na altura da base dos olhos e a ponteira segue no chão. Só o cabo encurtou; a esmeralda guarda a forma. Medidas `HEIGHT`, `SHAFT` e `SQUASH` em `scripts/characters/king-rico-cajado.py`. O ponto de onde a joia voa na troca é `HEAD`, em `royal-swap.mjs`: muda junto.

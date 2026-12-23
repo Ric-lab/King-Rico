@@ -77,8 +77,16 @@ function candidate(p,park,data,rng,scene){
  const ready=scene==='max'?Array(9).fill(rng()<.5?10:2):null;
  return {x:parkRules.spin(p,state,data.bet,data.requestId,rng,{villain,ready,stock:true}),state};
 }
+// O escudo barrou o vilão e fechou uma trinca (dono, 23/12): ela segue a rodada comum, com roleta e cascata,
+// e a roleta traz um valor que devolve pelo menos a aposta.
+function defended(x,bet,rng,spinX){
+ if(!x.defense)return;
+ const stake=engine.units(bet),round=cascade(x.grid,bet,rng,1);
+ const factors=[1,2,5].filter(n=>round.baseUnits*n>=stake&&round.baseUnits*n<stake*6);
+ settle(x,round,spinX||factors[Math.floor(rng()*factors.length)]||1);
+}
 function fits({x},scene,stake,rng,bet){
- if(VILLAINS.includes(scene))return true;
+ if(VILLAINS.includes(scene)){defended(x,bet,rng);return true;}
  const ammo=x.res.peach.length>0,shield=x.cedarLines?.length>0;
  if(scene==='bala'||scene==='escudo'){
   if(scene==='bala'?!ammo||shield:!shield||ammo)return false;
@@ -137,9 +145,11 @@ export function directRound(p,park,data,rng,guaranteed,cost){
 // Giro montado, para o seletor 🎯 e os testes: a grade ou o vilão já vêm escolhidos e o resto segue a regra normal.
 // `refill` são os símbolos que caem na cascata, na ordem. Acabando, o sorteio volta ao normal.
 export function forcedRound(p,park,data,rng){
- const {villain,grid,spinX=1,refill=[]}=data.force,queue=refill.map(s=>(engine.CASH.indexOf(s)+.5)/engine.CASH.length);
+ const {villain,grid,spinX,refill=[]}=data.force,queue=refill.map(s=>(engine.CASH.indexOf(s)+.5)/engine.CASH.length);
  const x=parkRules.spin(p,park,data.bet,data.requestId,rng,{ready:grid,stock:true,villain:villain?()=>({kind:villain}):null});
- if(!villain)settle(x,cascade(x.grid,data.bet,()=>queue.shift()??rng(),1),spinX);
+ const next=()=>queue.shift()??rng();
+ if(villain)defended(x,data.bet,next,spinX);
+ else settle(x,cascade(x.grid,data.bet,next,1),spinX||1);
  x.scene='montado';
  return x;
 }

@@ -44,7 +44,7 @@ Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` esc
 
 ## Especiais
 
-- **Vilões:** trinca abre a mesa e o jogador lança o dado 3D, que diz quanto se perde ([guia](VILOES-DADO.md)). O escudo barra o Tony e o Tucker, nunca o Ray.
+- **Vilões:** trinca abre a mesa e o jogador lança o dado 3D, que diz quanto se perde ([guia](VILOES-DADO.md)). O escudo barra o Tony e o Tucker, nunca o Ray. Ele troca o vilão do meio pela peça que fecha uma trinca, e a rodada segue como as outras, com roleta e cascata: paga pelo menos a aposta.
 - **Sure Win (Garantido):** custa cinco apostas e garante uma combinação de dinheiro, sem garantir lucro. O nome é entalhado no ouro da base do botão e acende em verde quando ligado.
 - **Troca de peças:** a rodada terminou, com prêmio ou sem, mesmo depois de trincas e cascatas, e há joia guardada: duas peças vizinhas acendem em verde, com a joia entre elas. Só vale na horizontal ou na vertical, com a casa ao lado, como num swipe. Um toque nos rolos, e só neles, gasta uma joia: o King passa o cetro, as peças trocam de lugar e a trinca paga, com cascata e SUPER se houver. A troca também pode fechar três escudos e render um. Uma joia por giro, no máximo. Com vilão ou giro grátis ganho a oferta não aparece. Nunca se gasta sozinha: girar de novo guarda a joia, e no AUTO a oferta não aparece.
 - **Good Luck:** desligado a pedido do dono em 23/12. As trincas não enchem barra nem abrem rodada. Religar é trocar `LUCK_ON` para `true` em `cascade.mjs`.

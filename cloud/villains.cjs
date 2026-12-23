@@ -10,7 +10,8 @@ function tonyLimit(p,s,bet,budget=Infinity){
  const stake=engine.units(bet),charged=s.cloverFreeBetUnits?0:stake;
  return Math.min(stake*5,Math.max(0,p.balanceUnits-charged),budget);
 }
-function villainRound(p,s,bet,kind,rng,budget){
+// `closes` (prévia): a peça que entra no lugar do vilão sempre fecha a trinca que cruza ali. Na oficial ela é sorteada.
+function villainRound(p,s,bet,kind,rng,budget,closes=false){
  const stake=engine.units(bet),li=Math.min(7,Math.floor(rng()*8)),cells=[...engine.ALL_LINES[li]];
  const grid=[...BACK];cells.forEach(i=>grid[i]=FACE[kind]);
  const bank=p.peachBank||{count:p.peaches,units:p.peaches*stake},before=s.cedros||0;
@@ -24,7 +25,7 @@ function villainRound(p,s,bet,kind,rng,budget){
   const crossing=engine.ALL_LINES.find(l=>l.includes(cell)&&l.every(i=>i===cell||!cells.includes(i)));
   const spare=cash.filter(v=>v!==pair);let next=0;
   const beforeGrid=Array.from({length:9},(_,i)=>cells.includes(i)?FACE[kind]:crossing.includes(i)?pair:spare[next++]);
-  const replacement=cash[Math.min(cash.length-1,Math.floor(rng()*cash.length))];
+  const replacement=closes?pair:cash[Math.min(cash.length-1,Math.floor(rng()*cash.length))];
   x.grid=beforeGrid.slice();x.grid[cell]=replacement;
   x.res=engine.evaluate(x.grid,bet);x.winUnits=engine.units(x.res.win);
   x.defense={against:kind,beforeGrid,cell,replacement,line:li};

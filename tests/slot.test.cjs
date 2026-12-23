@@ -152,6 +152,16 @@ test('o escudo barra Tony e Tucker, troca só o retrato do meio e pode até fech
  assert.equal(x.defense,undefined);assert.equal(s.cedros,3,'sem bala guardada não se gasta escudo');
 });
 
+test('na prévia o escudo sempre fecha uma trinca: a peça nova iguala a linha que cruza o vilão do meio',()=>{
+ const lines=new Set(),rng=seeded(31);
+ for(const kind of ['tony','tucker'])for(let n=0;n<200;n++){
+  const x=villainRound(player({peaches:3,peachBank:{count:3,units:3000}}),{...park.fresh(),cedros:2},10,kind,rng,undefined,true),d=x.defense;
+  assert.equal(cells(x.grid,kind==='tony'?12:13).length,2,'só o do meio sai');assert.equal(x.res.lines.length,1);
+  const line=e.ALL_LINES[x.res.lines[0]];assert.ok(line.includes(d.cell)&&line.every(c=>x.grid[c]===d.replacement));assert.ok(x.winUnits>0);lines.add(d.line);
+ }
+ assert.equal(lines.size,8);
+});
+
 test('o dado de recursos tem lados equilibrados e resultado uniforme',()=>{
  assert.equal(resourceDie(0,()=>{throw Error('não sorteia');}),null);
  for(let n=1;n<=5;n++){

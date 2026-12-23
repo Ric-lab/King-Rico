@@ -12,7 +12,7 @@ const GROUPS=[
  ['MEGA: 7 ou 8 ligadas, paga ×5',4,[['seven-star','X e coluna',dots([0,1,2,4,6,7,8])],['seven-bar','X e linha',dots([0,2,3,4,5,6,8])],['seven-u','Em U',dots([0,2,3,5,6,7,8])],['seven-ring','Quadro',dots([0,1,2,3,5,6,7,8])]]],
  ['MAX: as 9 iguais, paga ×10',2,[['max','De capas',dots([0,1,2,3,4,5,6,7,8])],['spacewin','De baús',dots([0,1,2,3,4,5,6,7,8])]]],
  ['Troca de peças com a joia',3,[['swap','Troca',whole(gem)],['swap-after','Depois do prêmio',whole(gem)],['swap-super','Vira SUPER',whole(gem)],['swap-shield','Rende escudo',whole(gem)],['wheel-one','Ganhar joia',whole(gem)],['full-gem','Joias cheias',whole(gem)]]],
- ['Escudo',3,[['cedar','Escudo',whole(shield)],['cedar-chain','Escudo e trinca',whole(shield)],['full-clover','Escudos cheios',whole(shield)]]],
+ ['Escudo',3,[['cedar','Escudo',whole(shield)],['cedar-chain','Escudo e trinca',whole(shield)],['full-clover','Escudos cheios',whole(shield)],['shield-tony','Barra o Tony',whole(shield)],['shield-tucker','Barra o Tucker',whole(shield)]]],
  ['Vilão ataca',3,[['tony','Tony Tiger',whole(heads.tony)],['tucker','Tucker Toucan',whole(heads.tucker)],['ray','Ray Raccoon',whole(heads.ray)]]]];
 const NAMES=Object.fromEntries(GROUPS.flatMap(g=>g[2]).map(([id,label])=>[id,label]));
 const CSS=`#kr-preview-picker{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0c0218e0;font:800 14px/1.1 'Baloo 2',system-ui,sans-serif;color:#fff3c4}

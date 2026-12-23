@@ -24,7 +24,7 @@ with sync_playwright() as p:
   rim=page.locator('.park-spin-iridescence')
   assert rim.evaluate('e=>getComputedStyle(e).display')=='none','Spin must keep its gold rim, without iridescence'
   assert page.locator('.park-spin-rim>img').get_attribute('src').endswith('spin-king-base-gold-v1.svg')
-  assert 'spin-king-cap-purple-v1.svg' in page.locator('.park-spin-face').evaluate('e=>getComputedStyle(e).backgroundImage')
+  assert 'spin-cap-violet-v1.svg' in page.locator('.park-spin-face').evaluate('e=>getComputedStyle(e).backgroundImage')
   assert page.locator('.park-spin-label').first.evaluate('e=>getComputedStyle(e).color')=='rgb(255, 250, 240)'
   page.get_by_role('button',name='Girar',exact=True).screenshot(path='work/preview-spin-wine-rest-'+mode+'.png')
   spin_box=page.locator('[data-spin-btn]').bounding_box()

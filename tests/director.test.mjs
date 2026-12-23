@@ -20,10 +20,11 @@ test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
    assert.equal(Math.round(r.player.balance*100),Math.round(r.balanceDebited*100)+x.winUnits-(x.tony?.stolenUnits||0));
    assert.equal(m.state().director.last,Math.round(r.player.balance*100));
    if(scene==='nada')assert.equal(x.winUnits,0);
-   // Ganhar sempre devolve pelo menos a aposta (a defesa do escudo é um bônus à parte).
+   // Ganhar sempre devolve pelo menos a aposta (a trinca que o escudo fecha também).
    if(PRIZE[scene]&&!x.feature)assert(x.winUnits>=stake*PRIZE[scene][0]&&x.winUnits<stake*PRIZE[scene][1]);
    if(['tony','tucker','ray'].includes(scene)){assert(x[scene]);assert(sinceVillain>=5);sinceVillain=0;}
    else{assert(!villain);sinceVillain++;}
+   if(x.defense)assert(x.winUnits>=stake&&x.cascade.steps.length);
    if(scene==='bala')assert(x.res.peach.length);
    if(scene==='escudo')assert(x.cedarLines.length);
    const has=times=>!!x.cascade?.steps.some(s=>s.blast?.times===times),blast=has(2);

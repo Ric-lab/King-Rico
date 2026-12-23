@@ -29,7 +29,15 @@ Teste local com servidor na porta 4178 e python3 tests/reel_cue_browser.py. O te
 
 Oito linhas: horizontais ×2, verticais ×1 e diagonais ×3. Cada linha paga separadamente e a união das casas desaparece uma vez. Uma casa repetida vale ×2, ×4, ×8 (teto); usar a maior marca da linha. As marcas duram um giro. No fim aplicar uma vez o fator da roleta, ×1, ×2, ×5 ou ×10. Só entram peças de dinheiro na reposição. Linhas e IDs vêm do motor. Não inferir prêmio pelo DOM. Destaque da trinca sem turbo cerca de 1215 ms (1485 ms com mais de uma linha), quebra 345 ms, queda 520 ms, pausa 320 ms. Preservar a leitura das trincas mesmo com movimento reduzido.
 
-O Garantido custa cinco apostas e garante combinação de dinheiro, sem garantir lucro. Vilões, Good Luck e defesa têm apresentação própria, sem cascata. Eventos forçados pelo 🎯 ignoram o Garantido. Uma trinca de joias guarda uma, até cinco (ver "Troca de peças"). Testar com `node --test tests/cascade.test.mjs`. Sem mudança no Firestore, na oficial ou no Unity.
+O Garantido custa cinco apostas e garante combinação de dinheiro, sem garantir lucro. Vilões e Good Luck têm apresentação própria, sem cascata. Eventos forçados pelo 🎯 ignoram o Garantido. Uma trinca de joias guarda uma, até cinco (ver "Troca de peças"). Testar com `node --test tests/cascade.test.mjs`. Sem mudança no Firestore, na oficial ou no Unity.
+
+### Escudo contra vilão · 23/12/2026
+
+- **Pedido do dono:** o escudo troca o vilão do meio, como sempre, e a peça nova dá uma trinca ao jogador. Na prévia ela sempre fecha: a grade do vilão já nasce com duas peças iguais na linha que cruza o meio, e a peça que entra é a terceira (`closes` em `cloud/villains.cjs`, ligado por `stock`). Na oficial a peça continua sorteada.
+- **Depois dela é uma rodada comum:** `defended()` em `director.mjs` passa a grade pela cascata e escolhe o ×N da roleta que devolve pelo menos a aposta e fica abaixo de seis, quando a base permite. Os dois vilões que sobram caem com as outras peças e não fazem nada.
+- **Tela:** `defense.js` mostra aviso, voo e troca (cerca de 2,1 s) e devolve o comando a `royal-ui.mjs`, que acende a trinca. O giro fica aberto até o fim; o contador de escudos baixa no impacto. Depois da defesa não há oferta de troca de peças.
+- **Retorno:** não mudou de forma que dê para medir (134% nos dois casos, 28 jogadores de 250 giros, aposta 10): o diretor conta esse prêmio como os outros.
+- No 🎯: "Barra o Tony" e "Barra o Tucker".
 
 ### SUPER ×2, MEGA ×5 e MAX ×10 · 23/12/2026
 
@@ -81,7 +89,7 @@ Pedido do dono com print da referência: durante o giro as artes das três fitas
 Pedido do dono: a roleta que já existia fica atrás do King, com a parte de baixo escondida pela slot, com um ponteiro preso na borda, e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` desenha o disco. Doze vãos largos: ×1 (6), ×2 (3), ×5 (2) e ×10 (1).
 
 - **Inteiriça (dono, 23/12):** as fatias vão até o centro, atrás do King, e escurecem para dentro para ele se destacar. O miolo vazado foi testado e recusado no mesmo dia.
-- **Ponteiro (dono, 23/12):** a safira da coroa, pequena, engastada na própria borda dourada e com a ponta no vão (`assets/circus/wheel-gem-v1.svg`, 28 × 23 com os ombros). Recusados: o de ouro com rubi do Blender, grande, e o triângulo creme chapado, que não tinha nada do resto do jogo.
+- **Ponteiro (dono, 23/12):** losango de ouro lapidado, da mesma liga da borda e da coroa, engastado na borda e com a ponta no vão (`assets/circus/wheel-gold-v1.svg`, 38 × 23 com os ombros). Comprimento aprovado; largo e todo dourado a pedido dele. Recusados: o de ouro com rubi do Blender, grande; o triângulo creme chapado; a safira estreita.
 - **Cores hipnóticas (dono, 23/12):** azul, violeta, rosa e laranja elétricos em anéis de claro e escuro (`TONES`), com braços em espiral por cima, que puxam o olho quando gira. Cada valor continua com a mesma cor em todo o jogo.
 - O disco é uma imagem SVG só, montada em `disc()`: gira sem máscara.
 - A coroa fica no meio do vão do topo, com folga do número. Quem manda nisso é `--kr-hub` (altura do cubo) e os 1.9px do King em `royal.css`. As divisórias abrem para os dois lados da coroa.

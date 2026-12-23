@@ -260,7 +260,7 @@ export function installRoyal(fc,cloud){
  fc.barPrize=(...args)=>{fc._coinLead=cash?0:630;bar(...args);cash=false;};
  // O motor da tela ainda conta até 5 para abrir um bônus. Aqui a joia só fica guardada.
  const plain=fc.payout.bind(fc),payout=(...args)=>{plain(...args);fc._bonusReady=false;};
- fc.payout=(res,...args)=>{
+ const reveal=(res,...args)=>{
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
   const stopped=wheel.stop(r?.spinX||1);
   waiting=x?.offer?x:null;
@@ -277,6 +277,8 @@ export function installRoyal(fc,cloud){
    if(!r.units)fc.kingSet('happy'); // Ganhou escudo ou joia: não é giro perdido, o King não fica triste.
   });
  };
+ // Vilão barrado: o escudo quebra a trinca dele e põe a peça que fecha a do jogador. Daí em diante é uma rodada comum.
+ fc.payout=(res,...args)=>fc._parkDefend(res,()=>reveal(res,...args));
 }
 
 export const bonusInfo={label:'Joias de troca',title:'Joias de troca',icon:gem,image:gem,

@@ -35,7 +35,12 @@ with sync_playwright() as p:
   assert abs(page.evaluate('KingRicoCloud.player.balance')-(before-10+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100))<.001
   assert page.evaluate('KingRicoCloud.player.peaches')==3
   page.screenshot(path='work/preview-shield-defense-'+kind+'.png')
+  # O escudo quebra a trinca do vilão e fecha a do jogador: ela acende, paga pelo menos a aposta e a rodada segue.
+  page.locator('.park-defense-scene[data-phase=impact]').wait_for(timeout=5000)
+  assert page.locator('.park-key-count-shield b').text_content()=='1/5'
   page.locator('.park-defense-scene').wait_for(state='detached')
+  page.wait_for_function('document.querySelectorAll(".kr-hot").length>=3',timeout=3000)
+  x=page.evaluate('__fc._cloudSpin.outcome');assert x['winUnits']>=1000 and x['defense']['cell'] in x['cascade']['steps'][0]['cells'] and not x.get('offer'),x
   assert page.locator('[data-tickets]').text_content()=='1/5'
  # Tucker sem joia para levar: não gasta escudo nem joga dado.
  settled(page);force(page,villain='tucker',shields=1,shots=0);page.locator('[data-spin-btn]').click()
