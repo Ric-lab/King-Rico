@@ -17,9 +17,10 @@ with sync_playwright() as p:
   wager=page.locator('.park-spin-label').first.inner_text()
   bet_index=page.evaluate('__fc.state.betIdx')
   plus=page.get_by_role('button',name='Aumentar aposta',exact=True);key=plus.bounding_box();cap=plus.locator('.park-bet-key-face').bounding_box()
-  page.mouse.move(key['x']+key['width']/2,key['y']+key['height']/2);page.mouse.down();page.wait_for_timeout(75)
+  page.mouse.move(key['x']+key['width']/2,key['y']+key['height']/2);page.mouse.down()
+  # The key takes 45 ms to go down; a busy machine draws it later. It stays held meanwhile.
+  page.wait_for_function('y=>document.querySelector(".park-bet-step:active .park-bet-key-face")?.getBoundingClientRect().y>y+6',arg=cap['y'],timeout=1500)
   assert abs(plus.bounding_box()['y']-key['y'])<.2
-  assert plus.locator('.park-bet-key-face').bounding_box()['y']>cap['y']+6
   page.screenshot(path=f'work/preview-king-key-down-{mode}.png')
   page.mouse.up()
   assert page.evaluate('__fc.state.betIdx')==bet_index+1

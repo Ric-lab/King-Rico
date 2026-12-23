@@ -25,7 +25,7 @@ SECONDS = {
 }
 
 # These compare milliseconds between animations. A second browser on the same machine delays them.
-SOLO = {'preview_motion_browser.py'}
+SOLO = {'preview_motion_browser.py', 'spin_press_browser.py'}
 
 def shard(index, count):
     """Every test lands in exactly one shard; longest first, always into the lightest shard."""
