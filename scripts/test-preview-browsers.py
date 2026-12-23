@@ -18,7 +18,7 @@ TESTS = [name + '_browser.py' for name in (
 # Rough seconds on the GitHub runner, only to balance the shards. Unknown tests count as 30.
 SECONDS = {
     'villain_dice': 175, 'special_feedback': 141, 'powerups': 108, 'tony': 83, 'bigwin_flight': 69,
-    'preview_motion': 68, 'circus_payout': 54, 'blast': 45, 'daily_reward': 42, 'shield_wallet': 41, 'coffer': 45,
+    'preview_motion': 68, 'circus_payout': 54, 'blast': 100, 'daily_reward': 42, 'shield_wallet': 41, 'coffer': 45,
     'circus_recharge': 39, 'royal_lines': 25, 'royal_grid': 45, 'circus_layout': 34,
     'circus_feedback': 40, 'spin_press': 20, 'circus_symbols': 15, 'scenery': 12,
     'preview_balance': 11, 'reel_motion': 10, 'scratch_first_touch': 10, 'mobile_fullscreen': 4,

@@ -12,8 +12,8 @@ def paid(grid,special=False):
 def refill(grid):
     """Peças que caem depois da trinca sem abrir outra, na ordem em que o jogo as pede."""
     won=paid(grid,True);gone={c for i in won for c in LINES[i]}
-    # Duas trincas ligadas da mesma peça explodem a grade inteira.
-    if any(grid[LINES[a][0]]==grid[LINES[b][0]]!=11 and (a,b) not in [(0,2),(5,7)] for a in won for b in won if a<b) and len(set(grid))>1:gone=set(range(9))
+    # Trincas que se cruzam (quina e sétima) explodem a grade inteira.
+    if any(grid[LINES[a][0]]!=11 and set(LINES[a])&set(LINES[b]) for a in won for b in won if a<b) and len(set(grid))>1:gone=set(range(9))
     for new in product(CASH,repeat=len(gone)):
         queue=list(new);after=list(grid)
         for col in range(3):

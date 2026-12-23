@@ -117,9 +117,21 @@ export function installCoins(fc,from,reduced){
   play('g',boom,.24,.12);setTimeout(()=>fc.hap?.('tap'),120);
  }
  // Devolve o som da pancada, para ela bater junto com o clarão.
- function explosion(){
-  play('k',charge,.12);fc.hap?.('tap');
-  return ()=>{play('x',blast,.34);[0,1,2,3].forEach(i=>play('b'+i,bell(i),.075,.05+i*.045,1.5));[0,2,4].forEach((i,j)=>chime(i,.06,.26+j*.06));fc.hap?.('winBig');};
+ // Na sétima a carga é mais longa e grave, e uma segunda pancada vem junto do segundo clarão.
+ function explosion(times=2){
+  const grand=times===5;
+  play('k',charge,grand?.14:.12,0,grand?.56:1);fc.hap?.('tap');
+  return ()=>{play('x',blast,.34);if(grand)play('x',blast,.3,.25,.78);fc.hap?.('winBig');};
+ }
+ // Uma nota por letra, subindo, e um acorde quando o ×N aparece. Tempos de SIGN em royal-quina.mjs.
+ function quina({first,letter,number,word},times=2){
+  word.forEach((_,k)=>coin(Math.min(5,k),.13,(first+k*letter+140)/1e3));
+  const grand=times===5,at=(number+130)/1e3;
+  BELLS.forEach((hz,i)=>play('b'+i,bell(i),.085,at+i*.014,grand?5/4:9/8));play('g',boom,grand?.26:.2,at+.02);
+  if(!grand)return;
+  // Fanfarra de sinos e moedas caindo, enquanto a chuva passa.
+  BELLS.forEach((hz,i)=>play('b'+i,bell(i),.07,at+.42+i*.09,3/2));[0,2,4].forEach((i,j)=>chime(i,.07,at+.8+j*.06));
+  for(let k=0;k<14;k++)coin(Math.floor(Math.random()*6),.03+.02*Math.random(),.5+k*.13);
  }
  // Multiplicador: sobe tocando, bate no palco e assobia no mergulho.
  function multiplier(x){
@@ -128,5 +140,5 @@ export function installCoins(fc,from,reduced){
   play('g',boom,x===10?.26:.2,.21);if(x===10)[0,2,4].forEach((i,j)=>chime(i,.06,.3+j*.05));
   return ()=>play('w',whoosh,.13);
  }
- return {trio,explosion,multiplier,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
+ return {trio,explosion,quina,dive:()=>play('w',whoosh,.13),multiplier,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
 }

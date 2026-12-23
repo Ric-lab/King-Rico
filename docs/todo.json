@@ -4,24 +4,34 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
-      "id": "slot-explosao-5",
-      "title": "Slot · explosão de 5 peças ligadas",
+      "id": "t-slot-numero-sorteado-dou",
+      "title": "Slot · número sorteado dourado, slot mais longe do SPIN e mão do King aparecendo",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Aprovado pelo dono em 23/12. 5 a 8 peças iguais ligadas (X, T, L, cruz) correm para o cruzamento, uma incha, pula para o meio e estoura a grade. Caem 9 novas e todas as casas valem ×2. Sai mais ou menos 1 vez a cada 15 giros. No 🎯, grupo '5 ligadas: explosão'. Conferir no celular: tempo, som e vibração."
+      "notes": "Pedido do dono em 23/12. O número da roleta vira ouro com raios quando ela para. A slot subiu e se afastou do SPIN; King e roleta subiram mais e nunca entram na faixa do saldo e do menu. Conferir no celular."
+    },
+    {
+      "id": "slot-explosao-5",
+      "title": "Slot · quina: trincas que se cruzam (5 ou 6 peças) explodem a tela e pagam ×2",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Só conta quando as trincas se cruzam (X, T, L, cruz); duas linhas iguais lado a lado são só duas trincas. Estoura a grade, aparece QUINA ×2, o ×2 cai no visor e o número dobra. Caem 9 novas valendo ×2. Sai mais ou menos 1 vez a cada 20 giros. No 🎯, grupo Quina. Conferir no celular: tempo, som e vibração."
     },
     {
       "id": "i-explosao-5-7",
-      "title": "Efeito especial de 7 peças ligadas",
-      "status": "todo",
-      "category": "Ideias",
-      "agent": "Equipe",
+      "title": "Slot · sétima: 7 ou 8 peças ligadas pagam ×5, com show maior",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
       "commit": "",
-      "demoUrl": "",
-      "notes": "Ideia do dono em 23/12. A explosão de 5 já está na prévia (slot-explosao-5). Proposta para 7: o raio do King vira as peças que faltam na mesma e completa a tela cheia (×10, regra que já existe). Só efeito e som, sem arte nova. Hoje 7 sai uma vez a cada 420 giros, dá para marcar no diretor. Fazer depois que o dono sentir a de 5 no celular."
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 23/12. Redemoinho, estouro duplo, SÉTIMA ×5, raios de circo, fogos e chuva de moedas; as casas ficam valendo ×5. Sai mais ou menos 1 vez a cada 130 a 185 giros. No 🎯, grupo Sétima. Conferir no celular: tempo, som e vibração."
     },
     {
       "id": "slot-roleta-coroa",

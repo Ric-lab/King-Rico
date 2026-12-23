@@ -4,10 +4,10 @@
 import engine from '../../cloud/engine.cjs';
 import parkRules from '../../cloud/park.cjs';
 import villains from '../../cloud/villains.cjs';
-import {cascade,settle} from './cascade.mjs';
+import {cascade,settle,SETIMA} from './cascade.mjs';
 
 // Prêmio de cada cena, em apostas. Todo prêmio devolve pelo menos a aposta.
-export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[50,90],explosao:[1.5,8]};
+export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[50,90],explosao:[1.5,12],setima:[5,20]};
 // Peso de cada cena por momento, e quantos giros vazios seguidos ele aceita.
 export const MOOD={
  ajuda:{nada:38,pequeno:28,medio:26,grande:8,seca:2},
@@ -16,7 +16,7 @@ export const MOOD={
  livre:{nada:77,pequeno:13,medio:8,grande:2,seca:6}
 };
 // De quantos em quantos giros cada visita aparece.
-export const EVERY={bala:[9,14],escudo:[30,48],vilao:[18,30],festa:[45,75],explosao:[20,30]};
+export const EVERY={bala:[9,14],escudo:[30,48],vilao:[18,30],festa:[45,75],explosao:[20,30],setima:[110,160]};
 const SURE={medio:82,grande:16,festa:2};
 const TRIES=1500;
 
@@ -54,7 +54,8 @@ export function chooseScene(d,p,park,{now,free,guaranteed},rng){
  if(d.dry>=MOOD[now].seca)return weighted({pequeno:55,medio:38,grande:7},rng);
  const due=Object.keys(d.next).filter(k=>d.next[k]<=0).sort((a,b)=>d.next[a]-d.next[b]);
  for(const k of due){
-  if(k==='festa'&&(now==='desce'||now==='livre'&&rng()<.95))continue;
+  // A festa espera a onda parar de descer. A sétima não: a descida é longa e ela quase não apareceria. Sem rede, as duas são raras.
+  if(k==='festa'&&now==='desce'||(k==='festa'||k==='setima')&&now==='livre'&&rng()<.95)continue;
   if(k==='vilao'){
    const kind=villain(p,park,now,rng);
    if(kind)return kind;
@@ -65,7 +66,7 @@ export function chooseScene(d,p,park,{now,free,guaranteed},rng){
  }
  return weighted(MOOD[now],rng);
 }
-const VILLAINS=['tony','tucker','ray'];
+const VILLAINS=['tony','tucker','ray'],septet=s=>s.blast?.times===SETIMA;
 function candidate(p,park,data,rng,scene){
  const state=structuredClone(park);
  const villain=VILLAINS.includes(scene)?()=>({kind:scene}):null;
@@ -87,7 +88,7 @@ function fits({x},scene,stake,rng,bet){
  }
  if(!x.res.win)return false;
  const [low,high]=PRIZE[scene],round=cascade(x.grid,bet,rng,1);
- if(scene==='explosao'&&!round.steps.some(s=>s.blast))return false;
+ if(scene==='explosao'&&!round.steps.some(s=>s.blast)||scene==='setima'&&!round.steps.some(septet))return false;
  const factors=[1,2,5,10].filter(n=>round.baseUnits*n>=stake*low&&round.baseUnits*n<stake*high);
  if(!factors.length)return false;
  settle(x,round,factors[Math.floor(rng()*factors.length)]);
@@ -115,7 +116,9 @@ export function directRound(p,park,data,rng,guaranteed,cost){
  const {x,state}=found;
  const visit=VILLAINS.includes(played)?'vilao':played==='super'?'festa':played;
  if(EVERY[visit])d.next[visit]=between(EVERY[visit],rng);
- if(x.cascade?.steps.some(s=>s.blast))d.next.explosao=between(EVERY.explosao,rng); // Também quando saiu por conta própria.
+ // Também quando saiu por conta própria.
+ if(x.cascade?.steps.some(s=>s.blast))d.next.explosao=between(EVERY.explosao,rng);
+ if(x.cascade?.steps.some(septet))d.next.setima=between(EVERY.setima,rng);
  if(visit==='festa')d.next.vilao=Math.max(d.next.vilao,6);
  if(!free&&!guaranteed)d.dry=x.winUnits>=stake?0:d.dry+1;
  d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);

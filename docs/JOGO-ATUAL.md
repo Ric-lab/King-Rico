@@ -14,7 +14,7 @@ Uma slot de circo, sozinha. Não há Park, Home, Factory, roda-gigante nem outro
 2. As três fitas giram inclinadas, cada uma 42% de casa acima da anterior, e a roleta atrás do King gira junto.
 3. As fitas param uma a uma. Se a terceira ainda pode completar uma trinca, aparecem estrelas; se pode ser vilão, X vermelhos.
 4. Trinca acende o medalhão de lona rosa, com confete e som. As peças premiadas somem, as de cima caem e entram novas (cascata), até não haver trinca.
-   **Explosão:** 5 a 8 peças iguais ligadas (X, T, L, cruz ou duas linhas coladas) correm para o cruzamento, uma incha, pula para o meio e estoura a grade inteira. Caem nove peças novas e todas as casas passam a valer ×2. Tela cheia continua só com o ×10 dela.
+   **Quina e sétima:** trincas da mesma peça que se **cruzam** (X, T, L, cruz, U, quadro). Com 5 ou 6 peças é quina e paga ×2; com 7 ou 8 é sétima e paga ×5. As peças correm para o cruzamento, uma incha, pula para o meio e estoura a grade inteira; aparece "QUINA ×2" ou "SÉTIMA ×5", o ×N cai no visor e o número cresce. Caem nove peças novas e todas as casas passam a valer ×2 (quina) ou ×5 (sétima). Duas linhas ou colunas iguais lado a lado são só duas trincas. Tela cheia continua só com o ×10 dela.
 5. Uma casa que já premiou vale ×2, ×4 e no máximo ×8 no mesmo giro.
 6. No fim, o multiplicador da roleta (×1, ×2, ×5 ou ×10) salta para o visor e multiplica o total uma vez.
 7. No mesmo instante, luz, impacto e moedas subindo para o saldo.
@@ -63,11 +63,14 @@ Violeta v3, com o cajado longo de esmeralda. Fica atrás da máquina e reage ao 
 |---|---|
 | Tamanho, posição, cor da máquina, visor, contadores, roleta, medalhão | `prototypes/circus-preview/royal.css` |
 | Ordem dos efeitos, visor, canhão, níveis, Sure Win | `prototypes/circus-preview/royal-ui.mjs` |
-| Brilho da trinca e explosão de 5 ligadas | `royal-trio.mjs` (mesma pasta) |
+| Brilho da trinca, explosão da quina e da sétima | `royal-trio.mjs` (mesma pasta) |
+| Letreiros "QUINA ×2" e "SÉTIMA ×5" | `royal-quina.mjs`, arte em `assets/machine/quina-letters.webp` e `setima-letters.webp` |
+| Fogos e chuva de moedas da sétima | `royal-fest.mjs` |
+| Altura do King com a roleta, abaixo do saldo | `royal-head.mjs` |
 | Moedas e sons do prêmio | `royal-coins.mjs` |
 | Roleta do multiplicador | `royal-wheel.mjs` |
 | Largura das fitas em pixels | `royal-grid.mjs` |
-| Cascata, regra da explosão e contagem do Good Luck | `cascade.mjs` |
+| Cascata, regra da quina e da sétima e contagem do Good Luck | `cascade.mjs` |
 | Ritmo de prêmios e vilões | `director.mjs` |
 | Saldo, níveis, recibos, Quebra-cofre | `model.mjs` |
 | Carteira local da prévia | `browser-wallet.mjs` |

@@ -23,9 +23,14 @@ with sync_playwright() as p:
   bottom=lambda r:r['y']+r['height']
   king=rect('.park-mascot');wheel=rect('.kr-wheel');win=rect('.kr-factor');sure=rect('.kr-sure')
   # From top to bottom: half wheel behind the King, slot, WIN display, SPIN and SURE WIN, all centred.
+  # Nothing of the wheel reaches the balance and menu row, and the hand with the sceptre shows above the slot.
   for name,box in dict(king=king,slot=frame,win=win,spin=spin,sure=sure).items():assert inside(box) and middle(box),(w,name,box)
   assert .84<frame['width']/stage['width']<.88 or h/w<1.8,(frame,stage)
-  assert wheel['y']<king['y'] and frame['y']<bottom(wheel)<bottom(king)<frame['y']+.15*frame['height'],(wheel,king,frame)
+  assert wheel['y']<king['y'] and all(frame['y']<bottom(r)<frame['y']+.15*frame['height'] for r in (wheel,king)),(wheel,king,frame)
+  head=max(bottom(rect(s)) for s in ('.kr-hud-balance','.kr-menu-button'));tip=rect('.kr-wheel .park-wheel-pointer')
+  assert tip['y']>=head-.6,('wheel under the balance row',head,tip)
+  body=rect('.park-mascot [data-k=body]');hand=body['y']+.65*body['height'];assert hand<frame['y']-8*scale,('sceptre hand hidden',hand,frame)
+  assert 12<(spin['y']-bottom(win))/scale<34,('slot too close to SPIN',win,spin)
   assert 3<(win['y']-bottom(frame))/scale<9,(win,frame)
   assert bottom(win)<spin['y'] and spin['y']<sure['y'] and h*.03<h-bottom(sure)<h*.16,(win,spin,sure)
   for kind,step in [('shield','minus'),('wheel','plus')]:

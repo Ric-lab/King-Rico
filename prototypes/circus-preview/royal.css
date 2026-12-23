@@ -99,6 +99,18 @@
  .kr-wave{background:radial-gradient(closest-side,#ff2f8a00 66%,#ff2f8a 78%,#ff9a14 86%,#fff3a6 93%,#ffd23c00)}
  .kr-puff{width:72px;height:72px;margin:-36px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><defs><radialGradient id='a' gradientUnits='userSpaceOnUse' cx='40' cy='32' r='58'><stop stop-color='%23fffdee'/><stop offset='.42' stop-color='%23ffe27a'/><stop offset='1' stop-color='%23ff8f2b'/></radialGradient></defs><g fill='url(%23a)'><circle cx='48' cy='50' r='27'/><circle cx='27' cy='38' r='17'/><circle cx='50' cy='25' r='20'/><circle cx='72' cy='37' r='18'/><circle cx='75' cy='60' r='16'/><circle cx='54' cy='74' r='18'/><circle cx='28' cy='64' r='19'/></g></svg>") center/contain}
  .kr-boom,.kr-rays,.kr-wave{will-change:scale,opacity}
+ /* Letreiros da quina e da sétima (royal-quina.mjs): 1em é uma casa; --n é o número de letras e a última célula é o ×N. */
+ .kr-quina{position:fixed;z-index:9998;width:0;height:0;pointer-events:none}
+ .kr-quina>*{position:absolute;display:block}
+ .kr-quina>:is(i,b){background:var(--art) calc(var(--d) * 100% / var(--n)) 0/calc((var(--n) + 1) * 100%) 100% no-repeat;will-change:transform}
+ .kr-quina>i{width:var(--size);height:var(--size);left:calc(var(--x) - var(--size) / 2);top:calc(var(--y) - var(--size) * .44)}
+ .kr-quina>b{--d:var(--n);width:var(--two);height:var(--two);left:calc(var(--two) / -2);top:-.24em}
+ .kr-quina[data-times="5"]>i{top:calc(var(--y) - var(--size) * .53)}
+ .kr-quina[data-times="5"]>b{top:-.3em}
+ .kr-quina>u{width:3.3em;height:3.3em;left:-1.65em;top:-1.65em;border-radius:50%;background:radial-gradient(closest-side,#fffdf0 20%,#ffe88cd9 48%,#ffd23c00 80%),repeating-conic-gradient(#ffcf3f 0 9deg,#ffcf3f00 11deg 18deg,#ff7ab8b3 20deg 27deg,#ff7ab800 29deg 36deg);-webkit-mask:radial-gradient(closest-side,#000 52%,#0000);mask:radial-gradient(closest-side,#000 52%,#0000)}
+ .kr-fest{position:fixed;inset:0;width:100%;height:100%;z-index:9997;pointer-events:none}
+ .kr-sun{position:absolute;left:50%;top:50%;width:1500px;height:1500px;margin:-790px -750px;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+  background:repeating-conic-gradient(#ffd84a 0 7deg,#ffd84a00 9deg 15deg,#ff5fae 17deg 23deg,#ff5fae00 25deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 74%,#0000);mask:radial-gradient(closest-side,#000 74%,#0000)}
  .kr-beam{height:18px;margin-top:-9px;overflow:hidden;border-radius:9px;
   background:linear-gradient(#ff2f8a00,#ff2f8a 26%,#ffb31c 38%,#fff3b0 50%,#ffb31c 62%,#ff2f8a 74%,#ff2f8a00)}
  .kr-beam b{position:absolute;inset:2px auto 2px 0;width:78px;border-radius:9px;background:linear-gradient(90deg,#fff0,#fff 65%,#fff0);transform:translateX(-90px)}
@@ -107,6 +119,10 @@
  .kr-sure:disabled{filter:saturate(.74);opacity:.88}
  .park-circus-stage:has([data-overlay="pays"]) .kr-royal{display:none}
  .kr-mark:after{content:attr(data-boost);position:absolute;right:5px;top:6px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
+ /* Cada multiplicador tem sempre a mesma cor: ×5 e ×10 como na roleta. O ×5 da sétima vem maior. */
+ :is(.kr-mark,.kr-tag)[data-boost="×5"]{--boost:#d00850}
+ :is(.kr-mark,.kr-tag)[data-boost="×10"]{--boost:#e8640a}
+ .kr-mark:is([data-boost="×5"],[data-boost="×10"]):after,.kr-tag:is([data-boost="×5"],[data-boost="×10"]){background:var(--boost);color:#fff6c0;font-size:25px;padding:5px 8px;border-radius:17px}
  .kr-cofre{position:fixed;inset:0;z-index:99997;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 39%,#9d47d4,#28064dfc 62%,#100623);font:900 25px/1.1 'Baloo 2',sans-serif;text-align:center;color:#fff2a2;text-shadow:0 3px #862350}
  .kr-cofre section{width:min(94vw,51vh,430px);display:grid;justify-items:center;gap:1vh}
  .kr-cofre svg{width:93%;filter:drop-shadow(0 0 20px #ffb3dc70)}
@@ -127,23 +143,24 @@
     O topo visível do Spin começa 20 unidades abaixo de seu top no palco. */
  --kr-controls-offset:calc(min(42px,40px / var(--park-view-scale,1)) - 17px / var(--park-view-scale,1));
  --kr-gap-extra:max(0px,11px / var(--park-view-scale,1) - 11px);
- --kr-machine-offset:calc(var(--kr-controls-offset) - var(--kr-gap-extra))}
+ /* --kr-rise afasta a slot do SPIN; --kr-peek sobe só o King e a roleta, até a mão com o cetro aparecer. */
+ --kr-rise:12px;--kr-peek:27px;
+ --kr-machine-offset:calc(var(--kr-controls-offset) - var(--kr-gap-extra) - var(--kr-rise))}
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{transform:translateY(calc(14px + var(--kr-machine-offset))) scale(.99,.9052)}
-.park-circus-stage .kr-wheel{top:calc(var(--kr-machine-offset) - 2px);height:300px}
+.park-circus-stage .kr-wheel{top:calc(var(--kr-machine-offset) - 2px - var(--kr-peek));height:327px;scale:var(--kr-hero,1);transform-origin:226.5px 295.5px}
 .park-circus-stage .kr-wheel .park-wheel-machine{top:var(--kr-hub);transform:translate(-50%,-50%) scale(var(--kr-wheel-size))}
 /* As divisórias do vão do topo saem do cubo e batem nas duas bolinhas de fora da coroa:
    --kr-hub é a altura do cubo e 1.9px centra a coroa, que no desenho fica um pouco à esquerda. */
-.park-circus-stage:has(.kr-wheel){--kr-hub:240px;--kr-wheel-size:.94}
-/* Tela curta: roleta menor, para o topo não entrar no saldo. O cubo não muda, então o alinhamento é o mesmo. */
-@media(min-aspect-ratio:1/2){.park-circus-stage:has(.kr-wheel){--kr-wheel-size:.875}}
-.park-circus-stage:has(.kr-wheel) .park-mascot{translate:1.9px calc(90px + var(--kr-machine-offset))}
+.park-circus-stage:has(.kr-wheel){--kr-hub:240px;--kr-wheel-size:.8}
+/* Os dois encolhem juntos, a partir da borda de cima da slot, quando falta altura (--kr-hero, royal-head.mjs). */
+.park-circus-stage:has(.kr-wheel) .park-mascot{translate:1.9px calc(90px + var(--kr-machine-offset) - var(--kr-peek));scale:var(--kr-hero,1);transform-origin:164.6px 193.5px}
 /* O visor, os dois contadores e os comandos usam a mesma referência da máquina. */
 .park-circus-stage:has(.kr-wheel){
  --kr-bar-top:calc(667px + var(--kr-machine-offset));
  --kr-bar-h:52px;
  --kr-wing:calc(100px * var(--park-reel-x));
  --kr-bar-mid:calc(var(--kr-bar-top) + var(--kr-bar-h) / 2);
- --kr-spin-top:calc(var(--kr-bar-top) + var(--kr-bar-h) - 9px + var(--kr-gap-extra))}
+ --kr-spin-top:calc(var(--kr-bar-top) + var(--kr-bar-h) - 9px + var(--kr-gap-extra) + var(--kr-rise))}
 .park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:var(--kr-spin-top)!important;scale:.76;rotate:x 7deg}
 .park-circus-stage:has(.kr-wheel) .park-bet-step{top:calc(var(--kr-spin-top) + 44px)!important;scale:.81;rotate:x 7deg}
 .park-circus-stage:has(.kr-wheel) .park-bet-minus{left:43px!important;transform:skewX(1deg)!important}
@@ -213,10 +230,21 @@
  .kr-wheel .park-wheel-rim{inset:-8px;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288,inset 0 2px 2px #fffbd4;
  background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}
  .kr-wheel .park-wheel>span:before{height:160px;background:linear-gradient(#ffeda5,#ffbf5699)}
- .kr-wheel .park-wheel>span>b{z-index:2;left:-40px;top:-146px;width:80px;text-align:center;font-size:26px;-webkit-text-stroke:4px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
+ .kr-wheel .park-wheel>span>b{z-index:2;left:-40px;top:-150px;width:80px;text-align:center;font-size:29px;-webkit-text-stroke:4px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}
  /* Ponteiro pequeno, preso na borda dourada: base na borda, ponta no vão escolhido. */
  .kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-13px;width:26px;height:24px;background:url('/ui/park/wheel-tip.svg') center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #2a083f99)}
  .kr-wheel .park-wheel:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#24034955,transparent 72%,#fff2 94%,transparent)}
+ /* Número sorteado: salta, vira ouro, ganha raios atrás e um brilho que passa de tempos em tempos. */
+ .kr-wheel .is-drawn{z-index:3}
+ .kr-wheel .is-drawn>b{-webkit-text-stroke-color:#7a1500;text-shadow:0 0 9px #ffe14a,0 0 18px #ffb400,0 3px #6b1402;scale:1.22;transform-origin:50% 60%;animation:krDrawn .55s cubic-bezier(.2,.9,.3,1.3)}
+ .kr-wheel .is-drawn>b:after{content:attr(data-x);position:absolute;inset:0;-webkit-text-stroke:0;text-shadow:none;color:transparent;
+  background:linear-gradient(110deg,#fff0 42%,#fff 50%,#fff0 58%) 130% 0/260% 100% no-repeat,linear-gradient(#fffce0 12%,#ffe04a 42%,#ffb405 66%,#ff8a00 90%);-webkit-background-clip:text;background-clip:text;animation:krShine 2.4s .35s ease-in-out infinite}
+ .kr-wheel .is-drawn>b:before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;
+  background:radial-gradient(closest-side,#fffbd6 12%,#ffe25ae6 40%,#ffc21e00 86%),repeating-conic-gradient(#ffe25a 0 12deg,#ffe25a00 18deg 27deg,#ffe25a 30deg);-webkit-mask:radial-gradient(closest-side,#000 48%,#0000);mask:radial-gradient(closest-side,#000 48%,#0000);animation:krHalo 7s linear infinite}
+ .kr-wheel:has(.is-drawn) .park-wheel-pointer{animation:krStruck .55s ease-out}
+ @keyframes krDrawn{0%{scale:1}45%{scale:1.75}70%{scale:1.12}}
+ @keyframes krShine{0%{background-position:130% 0,0 0}45%,100%{background-position:-30% 0,0 0}}
+ @keyframes krHalo{to{rotate:360deg}}
  .kr-wheel .is-winning>b{animation:krWheelWin .5s ease-out 2;transform-origin:50% 60%}
  @keyframes krWheelWin{40%{transform:scale(1.32)}}
  .park-circus-stage .park-mascot{translate:0 26px}
@@ -225,7 +253,7 @@
  .kr-wheel-fly:before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:420px;height:420px;margin:-210px;border-radius:50%;
   background:radial-gradient(closest-side,#fffdf0 22%,#ffe27ae0 48%,#ffc62e00 82%),repeating-conic-gradient(#ffd63a 0 11.25deg,#ffd63a00 11.25deg 22.5deg);
   -webkit-mask:radial-gradient(closest-side,#000 45%,#0000);mask:radial-gradient(closest-side,#000 45%,#0000)}
- @media(prefers-reduced-motion:reduce){.kr-wheel .is-winning>b{animation:none}}
+ @media(prefers-reduced-motion:reduce){.kr-wheel :is(.is-winning>b,.is-drawn>b,.is-drawn>b:before,.is-drawn>b:after,.park-wheel-pointer){animation:none!important}}
 
 /* Grade em pixels físicos (royal-grid.mjs): três áreas iguais, duas divisórias iguais, sobra na moldura.
    left inteiro + translate: left fracionário é arredondado antes da escala e desiguala as colunas. */

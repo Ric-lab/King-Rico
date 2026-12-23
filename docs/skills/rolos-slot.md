@@ -31,11 +31,13 @@ Oito linhas: horizontais ×2, verticais ×1 e diagonais ×3. Cada linha paga sep
 
 O Garantido custa cinco apostas e garante combinação de dinheiro, sem garantir lucro. Vilões, Good Luck e defesa têm apresentação própria, sem cascata. Eventos forçados pelo 🎯 ignoram o Garantido. Uma trinca de joias soma uma. A quinta abre o cofre, e o campo interno `wheel` guarda os disparos: cada um dos quatro primeiros revela parte do prêmio, creditado inteiro no quinto. Testar com `node --test tests/cascade.test.mjs`. Sem mudança no Firestore, na oficial ou no Unity.
 
-### Explosão de 5 ligadas · 23/12/2026
+### Quina ×2 e sétima ×5 · 23/12/2026
 
-- **Regra** (`blastOf` em `cascade.mjs`): duas ou mais trincas da mesma peça que se cruzam ou se encostam, com 5 a 8 peças. Não conta tela cheia, nem primeira e última linha (ou coluna) iguais com outra peça no meio, nem escudo e joia. O prêmio das linhas não muda; saem as nove peças e as nove casas ganham marca, então a queda seguinte paga em dobro.
-- **Ritmo** (`EVERY.explosao` em `director.mjs`): visita marcada a cada 20 a 30 giros, com prêmio de 1,5 a 8 apostas. Somando as que saem por conta própria, medido em 9.000 giros: 1 a cada 14 ou 15, nunca mais de 32 seguidos sem uma. Em aposta alta, 1 a cada 25. O total devolvido ficou na mesma faixa de antes.
-- **Tela** (`explode` em `royal-trio.mjs`): medalhões 720 ms, juntar 300, inchar 300, estouro, e as peças novas caem 330 ms depois. Tempo real também no turbo. O estouro é sempre no meio, para alcançar tudo por igual sem cobrir o King. Só CSS, sem arte nova. Movimento reduzido pula o clarão. Som em `royal-coins.mjs` (`charge` e `blast`), vibração `winBig` junto do clarão.
+- **Regra** (`blastOf` em `cascade.mjs`, do dono): trincas da mesma peça que se cruzam, com pelo menos uma casa em comum. 5 ou 6 peças: quina, as linhas pagam ×2 (`QUINA`). 7 ou 8: sétima, pagam ×5 (`SETIMA`). Não conta: duas linhas ou colunas iguais que não se cruzam, vizinhas ou não (o dono corrigiu isso), tela cheia, escudo e joia. Multiplica uma vez só. Saem as nove peças e as nove casas ganham marca (`raise`): ×2, ×4, ×8 na quina; ×5 na sétima, e dali ×10.
+- **Ritmo** (`director.mjs`): visita da quina a cada 20 a 30 giros, com prêmio de 1,5 a 12 apostas; da sétima a cada 110 a 160, com 5 a 20. A sétima também sai com a onda descendo, senão quase não aparece (1 em 770). Medido com aposta 10: quina 1 em 20, média de 6 apostas; sétima 1 em 130 a 185, média de 14. Total devolvido contra a V-98: 250 giros, 117% para 125%; 2.500 giros, 102% para 110%. Quem mais pesa é a sétima: com visita a cada 70 a 110 giros e teto de 45 apostas o total ia a 138% e 125%.
+- **Tela da quina** (`explode` em `royal-trio.mjs`): medalhões 720 ms, juntar 300, inchar 300, estouro, e o letreiro. As letras entram uma a uma com uma nota cada, o ×2 aparece aos 460 ms, mergulha no visor aos 1.250 e o número dobra 340 ms depois, enquanto as peças novas caem (`SIGN` em `royal-quina.mjs`). O visor mostra o valor simples até o ×N bater.
+- **Tela da sétima:** peças em redemoinho 460 ms, inchar 640, estouro duplo com 250 ms entre um e outro, luzes e tremor duas vezes, raios de circo na tela toda (`.kr-sun`), fogos e 30 moedas (`royal-fest.mjs`, 2,7 s). O letreiro começa aos 380 ms, o ×5 entra a 1.000 e mergulha aos 2.150.
+- **Nas duas:** tempo real também no turbo. O estouro é sempre no meio, para alcançar tudo por igual sem cobrir o King. A explosão é só CSS; os letreiros são imagem (`art-source/king-rico-quina`). O ×N tem a cor dele em todo o jogo: ×2 roxo, ×5 vermelho rosado, ×10 laranja. Movimento reduzido pula o clarão e mostra o letreiro parado. Som em `royal-coins.mjs` (`explosion`, `quina`, `dive`), vibração `winBig` junto do clarão.
 - **Peças arremessadas** vão sem o brilho dourado (`bare`): desenhar várias silhuetas borradas de uma vez travava 400 ms num celular lento.
 - Testar no 🎯, grupo "5 ligadas: explosão", e com `tests/blast_browser.py`.
 
@@ -63,12 +65,14 @@ Pedido do dono com print da referência: durante o giro as artes das três fitas
 
 Pedido do dono: a roleta que já existia fica atrás do King, metade à vista e metade escondida pela slot, com um triângulo dourado pequeno preso na borda (`ui/park/wheel-tip.svg`, pedido do dono em 23/12), e é ela o multiplicador do giro. `prototypes/circus-preview/royal-wheel.mjs` usa o aro, as luzes e as cores da roleta antiga, sem arte nova. Doze vãos: ×1 (6), ×2 (3), ×5 (2) e ×10 (1).
 
-- As duas divisórias do vão do topo batem nas duas bolinhas de fora da coroa do King. Quem manda nisso é `--kr-hub` (altura do cubo) e os 1.9px do King em `royal.css`. Em tela curta só o raio diminui (`--kr-wheel-size`); o cubo fica no lugar.
+- As duas divisórias do vão do topo batem nas duas bolinhas de fora da coroa do King. Quem manda nisso é `--kr-hub` (altura do cubo) e os 1.9px do King em `royal.css`.
+- **Lugar (dono, 23/12):** a mão do King com o cetro aparece inteira acima da slot, e nada da roleta entra na faixa do saldo e do menu. `--kr-rise` afasta a slot do SPIN; `--kr-peek` sobe só o King com a roleta. Se faltar altura, `royal-head.mjs` mede a faixa e encolhe os dois juntos a partir da borda da slot (`--kr-hero`), sem desalinhar a coroa. `tests/circus_layout_browser.py` reprova se a mão sumir, se a roleta invadir a faixa ou se a slot encostar no SPIN.
+- **Número sorteado (dono, 23/12):** quando a roleta para, ele salta, vira ouro com raios atrás e fica assim até o próximo giro (`.is-drawn`).
 - Gira em todo giro comum, também com vilão. Parada, ela entregaria a surpresa. No Good Luck fica quieta.
 - Para no `spinX` já confirmado pela carteira. O vão é só apresentação e não sorteia prêmio.
 - Começa a frear quando só falta a última fita. Com trinca, a contagem espera a roleta parar. Sem trinca, ela freia sozinha e não segura o próximo giro.
 - Acima de ×1, o vão pulsa e o número salta para o visor antes do total. O visor não repete mais o fator.
-- O King desce 26 unidades para a coroa não cobrir o número. Ao mexer nele, conferir o número no topo da roleta.
+- A coroa não pode cobrir o número. Ao mexer nele, conferir o número no topo da roleta.
 - As luzes do aro ficam acesas sem animação, para não pesar no celular.
 
 ## Proporções com roleta na prévia

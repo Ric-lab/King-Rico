@@ -2,7 +2,11 @@ import {ball,gem,pig} from './royal-art.mjs';
 import {installWheel} from './royal-wheel.mjs';
 import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
+import {installQuina,SIGN} from './royal-quina.mjs';
+import {raise} from './cascade.mjs';
+import {installFest} from './royal-fest.mjs';
 import {installGrid} from './royal-grid.mjs';
+import {installHead} from './royal-head.mjs';
 import styles from './royal.css';
 import engine from '../../cloud/engine.cjs';
 import {record,flyToCounter,counterCue} from '../../ui/park/motion.js';
@@ -55,7 +59,7 @@ export function installRoyal(fc,cloud){
  const factor=document.createElement('div'),sure=document.createElement('button');
  factor.className='kr-royal kr-factor';factor.innerHTML='<output aria-label="Prêmio"></output>';
  const [right]=factor.children,wheel=installWheel(fc,stage,reduced),coins=installCoins(fc,right,reduced);
- installGrid(stage);
+ installGrid(stage);installHead(stage);
  // Células de royal-digits.webp e a largura de cada algarismo na fonte.
  const DIGITS='0123456789.,+',ADVANCE=[.606,.393,.522,.518,.602,.522,.558,.482,.56,.558,.238,.243,.545];
  function display(title,amount){
@@ -140,7 +144,7 @@ export function installRoyal(fc,cloud){
   if(!fc.state.feature)wheel.start();
   return start(...args);
  };
- const ignite=installTrio({cells,reduced});
+ const ignite=installTrio({cells,reduced}),quina=installQuina(right,reduced),fest=installFest(reduced);
  // Trinca de escudo: o mesmo ritual das outras, e então ele voa para o contador.
  async function shields(x){
   const lines=x.cedarLines.map(i=>engine.ALL_LINES[i]),pace=fc.state.turbo?.58:1;
@@ -159,7 +163,9 @@ export function installRoyal(fc,cloud){
   for(const s of round.steps){
    depth++;sum+=s.units;
    fc.kingSet(depth>1?'cheer':'happy');
-   display(s.blast?'EXPLOSÃO':depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/100));
+   // O visor mostra o valor simples até o ×2 da quina ou o ×5 da sétima cair nele.
+   const times=s.blast?.times,sign=SIGN[times];
+   display(sign?sign.name:depth===1?'TRINCA':'CASCATA '+depth,'+'+money(s.units/(times||1)/100));
    cells.forEach((c,i)=>c.classList.toggle('kr-hot',s.cells.includes(i)));
    animate(right,[{scale:.9},{scale:1.06},{scale:1}],420);
    if(s.ammo.length){
@@ -168,10 +174,20 @@ export function installRoyal(fc,cloud){
    stage.classList.add('kr-trio-zoom');
    const lines=[...s.lines.map(i=>engine.ALL_LINES[i]),...s.ammo],burst=ignite(s.cells,lines);
    coins.trio(depth);
-   if(s.blast){
+   let doubled;
+   if(sign){
     await wait(720*(pace<1?1:1.35));
-    const boom=coins.explosion();
-    await burst.blast(s.blast,()=>{boom();lamps();quake();fc.kingSet('cheer');});
+    const boom=coins.explosion(times),grand=times===5;
+    let shown;
+    await burst.blast(s.blast,()=>{
+     boom();lamps();quake();fc.kingSet('cheer');coins.quina(sign,times);
+     if(grand){sunburst(sign.hold+500);fest(cells[4]);setTimeout(()=>{lamps();quake();},250);}
+     shown=quina(cells[4],times,{dive:coins.dive,land(){
+      display(sign.name+' VEZES '+times,'+'+money(s.units/100));coins.hit(true);lamps();fc.hap?.('impact');
+      animate(right,[{scale:.8},{scale:1.32,offset:.35},{scale:.96,offset:.7},{scale:1}],520);
+     }});
+    });
+    await shown.shown;doubled=shown.landed.then(()=>wait(420));
    }else{await wait((lines.length>1?1100:900)*(pace<1?1:1.35));burst(pace);}
    stage.classList.remove('kr-trio-zoom');
    // A joia parte no estouro, como o escudo: antes ela voava por cima do medalhão e o escondia.
@@ -181,7 +197,7 @@ export function installRoyal(fc,cloud){
    for(const i of s.blast?cells.keys():s.cells){
     const c=cells[i];
     if(s.ammo.flat().includes(i))continue;
-    c.classList.add('kr-mark');c.dataset.boost='×'+Math.min(8,s.marks[i]*2);
+    c.classList.add('kr-mark');c.dataset.boost='×'+raise(s.marks[i],times);
     if(s.blast&&!reduced())c.animate([{scale:0},{scale:1.5,offset:.6},{scale:1}],{pseudoElement:'::after',duration:300,delay:i*28,fill:'backwards',easing:'ease-out'});
    }
    if(!s.blast){sound(fc,170,.08);await wait(reduced()?80:345*pace);}
@@ -192,7 +208,7 @@ export function installRoyal(fc,cloud){
    s.from.forEach((src,i)=>{
     if(i!==src)animate(cells[i].firstElementChild,[{translate:'0 '+((src-i)/3*128)+'px',opacity:src<0?0:1},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0'}],520*pace,s.blast?i%3*70:0);
    });
-   await Promise.all([wait(reduced()?160:520*pace+(s.blast?140:0)),landed]);
+   await Promise.all([wait(reduced()?160:520*pace+(s.blast?140:0)),landed,doubled]);
    sound(fc,300+depth*40,.07);await wait((depth<round.steps.length?320:90)*pace);
   }
   if(!sum)display('Prêmio','0');
@@ -217,6 +233,13 @@ export function installRoyal(fc,cloud){
   if(reduced())return;
   const hits=[[0,0],[-9,7],[8,-6],[-7,-5],[6,5],[-4,3],[3,-2],[-1,1],[0,0]].map(([x,y])=>({transform:`translate(${x}px,${y}px) rotate(${x*.07}deg)`}));
   stage.querySelector('.park-cabinet-body').animate(hits,{duration:460,easing:'ease-out',composite:'add'});
+ }
+ // Sol de raios girando atrás da máquina e do King enquanto o letreiro da sétima está no palco.
+ function sunburst(ms){
+  if(reduced())return;
+  const sun=document.createElement('div');sun.className='kr-sun';sun.setAttribute('aria-hidden','true');glow.after(sun);
+  sun.animate([{opacity:0,scale:.4},{opacity:1,scale:1,offset:.14},{opacity:1,scale:1.04,offset:.82},{opacity:0,scale:1.15}],{duration:ms,easing:'ease-out',fill:'both'}).finished.catch(()=>{}).then(()=>sun.remove());
+  sun.animate([{rotate:'0deg'},{rotate:'70deg'}],{duration:ms});
  }
  function lamps(){
   factor.classList.remove('kr-struck');void factor.offsetWidth;if(!reduced())factor.classList.add('kr-struck');

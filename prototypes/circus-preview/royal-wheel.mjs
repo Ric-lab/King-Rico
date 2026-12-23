@@ -17,14 +17,15 @@ export function nearest(angle,x,lead=LEAD){
 export function installWheel(fc,stage,reduced){
  const colors=POCKETS.map(x=>({1:'#223599',2:'#8622bb',5:'#d00850',10:'#f6810b'})[x]),el=document.createElement('div');
  el.className='kr-wheel';el.setAttribute('role','img');
- el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel" style="background:conic-gradient(from ${-SEG/2}deg,${colors.map((c,i)=>`${c} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',')})">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg;--half:${SEG/2}deg"><b>×${v}</b></span>`).join('')}</div><div class="park-wheel-pointer"></div></div>`;
+ el.innerHTML=`<div class="park-wheel-machine"><div class="park-wheel-rim"></div><div class="park-wheel" style="background:conic-gradient(from ${-SEG/2}deg,${colors.map((c,i)=>`${c} ${i*SEG}deg ${(i+1)*SEG}deg`).join(',')})">${POCKETS.map((v,i)=>`<span style="--a:${i*SEG}deg;--half:${SEG/2}deg"><b data-x="×${v}">×${v}</b></span>`).join('')}</div><div class="park-wheel-pointer"></div></div>`;
  const mascot=stage.querySelector('.park-mascot');mascot.before(el);
  const machine=el.firstElementChild,rotor=el.querySelector('.park-wheel'),pockets=[...rotor.children];
  let angle=landing(0,1,0),at=0,raf=0,speed=0,brake=null,index=1,wake=[],done=Promise.resolve();
  const paint=()=>{rotor.style.transform='rotate('+angle.toFixed(2)+'deg)';};
  const label=x=>el.setAttribute('aria-label','Multiplicador ×'+x);
- function rest(){
-  angle%=360;brake=null;raf=0;paint();machine.classList.remove('is-spinning');label(POCKETS[index]);
+ // O número sorteado fica dourado até o próximo giro.
+ function rest(drawn=true){
+  angle%=360;brake=null;raf=0;paint();machine.classList.remove('is-spinning');label(POCKETS[index]);if(drawn){clear();pockets[index].classList.add('is-drawn');}
   for(const f of wake.splice(0))f();
  }
  function frame(){
@@ -52,8 +53,8 @@ export function installWheel(fc,stage,reduced){
   brake={t:fc.now(),from:angle,to:n.to,ms:2*(n.to-angle)/Math.max(.2,speed)};
   return done=new Promise(resolve=>{wake.push(resolve);setTimeout(resolve,3500);});
  }
- const clear=()=>pockets.forEach(p=>p.classList.remove('is-winning'));
- rest();
+ const clear=()=>pockets.forEach(p=>p.classList.remove('is-winning','is-drawn'));
+ rest(false);
  return {
   start(){
    clear();if(reduced())return;
@@ -61,7 +62,7 @@ export function installWheel(fc,stage,reduced){
    if(!raf)raf=requestAnimationFrame(frame);
   },
   stop,
-  win(){clear();void rotor.offsetWidth;pockets[index].classList.add('is-winning');},
+  win(){pockets[index].classList.remove('is-winning');void rotor.offsetWidth;pockets[index].classList.add('is-winning');},
   // O número salta da roleta, para grande no meio dos rolos e mergulha no visor.
   // Tempo real, sem o fator do turbo: o dono precisa ver. Quanto maior o valor, mais tempo no palco.
   async fly(stand,target,dive){

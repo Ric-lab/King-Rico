@@ -2,12 +2,15 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
-## Explosão de 5 peças ligadas · 23/12/2026 · Claude
+## Quina ×2, sétima ×5, número dourado e slot mais alta · 23/12/2026 · Claude
 
-- **Feito**, aprovado pelo Ricardo: 5 a 8 peças iguais ligadas estouram a grade inteira, caem nove novas e todas as casas valem ×2. Ficou no 3×3. Sai mais ou menos 1 vez a cada 15 giros. Regra, ritmo e tempos em [rolos-slot](skills/rolos-slot.md#explosão-de-5-ligadas--23122026).
-- **Seletor 🎯:** grupo novo com X, T, L e cruz.
-- **Testes:** `tests/blast_browser.py`, `cascade.test.mjs` e `director.test.mjs`.
-- **Próximo passo:** efeito de 7 ligadas. Proposta: o raio do King vira as peças que faltam e completa a tela cheia (×10). Só depois de o dono sentir a de 5 no celular.
+- **Regra do Ricardo:** só conta quando as trincas se **cruzam**. 5 ou 6 peças são quina e pagam ×2; 7 ou 8 são sétima e pagam ×5. Duas linhas ou colunas iguais lado a lado são só duas trincas. Nas duas a grade inteira estoura, caem nove peças novas e as casas passam a valer ×2 ou ×5. Conferido nas 512 figuras possíveis (`tests/cascade.test.mjs`).
+- **Tela:** "QUINA ×2" ou "SÉTIMA ×5" em letras 3D, o ×N cai no visor e o número cresce na frente do jogador. A sétima tem redemoinho, estouro duplo, raios de circo na tela toda, fogos e chuva de moedas. Tempos em [rolos-slot](skills/rolos-slot.md).
+- **Roleta:** o número sorteado fica dourado, com raios atrás, até o próximo giro.
+- **Lugar das coisas:** a slot subiu e se afastou do SPIN; o King e a roleta subiram mais, para a mão com o cetro aparecer. Os dois encolhem juntos quando falta altura e nunca entram na faixa do saldo e do menu (`royal-head.mjs`).
+- **Números (aposta 10, contra a V-98):** quina a cada 20 giros, mais ou menos (antes 14, porque contava as linhas lado a lado), pagando em média 6 apostas (antes 4,5). Sétima a cada 130 a 185 giros, 14 apostas em média. O total devolvido subiu: de 117% para 125% em 250 giros, de 102% para 110% em 2.500. Para baixar, espaçar `EVERY.setima` no `director.mjs`.
+- **Seletor 🎯:** grupos Quina (X, T, L, cruz) e Sétima (X e coluna, X e linha, U, quadro).
+- **Próximo passo:** o dono sentir as duas no celular (tempo, som, vibração). Depois, a troca de peças com a esmeralda.
 
 ## Roleta alinhada, King certo, seletor novo e Good Luck desligado · 23/12/2026 · Claude
 

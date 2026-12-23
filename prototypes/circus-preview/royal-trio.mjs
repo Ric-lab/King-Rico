@@ -116,7 +116,7 @@ export function installTrio({cells,reduced}){
    layer.append(light);part.light=light;
    run(part.flash,[{opacity:1,scale:.8},{opacity:1,scale:1,offset:.38},{opacity:0,scale:1.02}],210);
    run(part.ring,[{opacity:0,scale:.86},{opacity:1,scale:.96,offset:.16},{opacity:.85,scale:1,offset:.42},{opacity:0,scale:1.02}],560);
-   if(cell.dataset.boost)piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop,part.i%3],layer).textContent=cell.dataset.boost;
+   if(cell.dataset.boost){const tag=piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop,part.i%3],layer);tag.textContent=tag.dataset.boost=cell.dataset.boost;}
    run(light,[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],230,{fill:'both'});
   }
   const box=getComputedStyle(reels);
@@ -142,12 +142,14 @@ export function installTrio({cells,reduced}){
   burst.blast=(blast,boom)=>explode(blast,boom);
   return burst;
 
-  // Explosão de 5 ou mais ligadas: as peças correm para o cruzamento, uma só incha, pula para o meio e estoura a grade inteira.
+  // Peças ligadas (quina e sétima): correm para o cruzamento, uma só incha, pula para o meio e estoura a grade inteira.
+  // Na sétima elas vêm em redemoinho, a peça incha mais tempo e o estouro é duplo.
   // Sempre no meio: alcança as nove casas por igual e não cobre o King nem o botão.
   // Em tempo real também no turbo: é o momento mais raro da tela e precisa dar tempo de ver.
-  async function explode({cells:joined,center},boom){
+  async function explode({cells:joined,center,times},boom){
    gone=true;
    if(still){boom();layer.remove();return;}
+   const grand=times===5,gather=grand?460:GATHER,swell=grand?640:SWELL;
    const meet=middle(center),heart=middle(4),jump=[heart[0]-meet[0],heart[1]-meet[1]],hero=parts.find(p=>p.i===center),others=[];
    const later=ms=>new Promise(resolve=>setTimeout(resolve,ms)),end={fill:'both'};
    cells.forEach((cell,i)=>{
@@ -164,17 +166,21 @@ export function installTrio({cells,reduced}){
    for(const beam of layer.querySelectorAll('.kr-beam'))run(beam,[{opacity:1},{opacity:0}],110,end);
    for(const {i,light} of parts)if(joined.includes(i)&&i!==center){
     const at=middle(i),x=meet[0]-at[0],y=meet[1]-at[1];
-    run(light,[{transform:'none'},{transform:`translate(${-x*.09}px,${-y*.09}px) scale(1.08)`,offset:.3},{transform:`translate(${x}px,${y}px) scale(.62)`,opacity:1,offset:.94},{transform:`translate(${x}px,${y}px) scale(.5)`,opacity:0}],GATHER,{...end,easing:'ease-in'});
+    if(grand)run(light,Array.from({length:11},(_,k)=>{
+     const u=k/10,a=u*u*Math.PI*1.3,r=(1-u)*(1+.35*Math.sin(u*Math.PI)),c=Math.cos(a)*r,s=Math.sin(a)*r;
+     return {transform:`translate(${x-x*c+y*s}px,${y-y*c-x*s}px) scale(${1.1-u*.5})`,opacity:k<10?1:0};
+    }),gather,{...end,easing:'ease-in'});
+    else run(light,[{transform:'none'},{transform:`translate(${-x*.09}px,${-y*.09}px) scale(1.08)`,offset:.3},{transform:`translate(${x}px,${y}px) scale(.62)`,opacity:1,offset:.94},{transform:`translate(${x}px,${y}px) scale(.5)`,opacity:0}],gather,{...end,easing:'ease-in'});
    }
    const core=piece('kr-core',meet,layer),leap=u=>{const t=Math.min(1,u*1.5),s=t*t*(3-2*t);return `translate(${jump[0]*s}px,${jump[1]*s}px)`;};
    hero.light.style.zIndex=1;
-   run(core,[{opacity:0,scale:.3},{opacity:.9,scale:1}],GATHER,end);
-   const shake=[0,1,-1,1,-1,1,-1,1,-1].map((side,k)=>({transform:`${leap(k/8)} scale(${(1.08+k*.075).toFixed(3)}) rotate(${side*(2+k*.55)}deg)`,filter:`brightness(${(1+k*.07).toFixed(2)})`}));
-   run(hero.light,[{transform:'none'},{transform:'scale(1.08)',filter:'brightness(1)'}],GATHER,end);
-   await later(GATHER);
-   run(hero.light,shake,SWELL,{...end,easing:'linear'});
-   run(core,shake.map((_,k)=>({transform:`${leap(k/8)} scale(${1+k*.095})`,opacity:.9+k*.0125})),SWELL,{...end,easing:'linear'});
-   await later(SWELL);
+   run(core,[{opacity:0,scale:.3},{opacity:.9,scale:1}],gather,end);
+   const shake=[0,1,-1,1,-1,1,-1,1,-1].map((side,k)=>({transform:`${leap(k/8)} scale(${(1.08+k*(grand?.12:.075)).toFixed(3)}) rotate(${side*(2+k*.55)}deg)`,filter:`brightness(${(1+k*.07).toFixed(2)})`}));
+   run(hero.light,[{transform:'none'},{transform:'scale(1.08)',filter:'brightness(1)'}],gather,end);
+   await later(gather);
+   run(hero.light,shake,swell,{...end,easing:'linear'});
+   run(core,shake.map((_,k)=>({transform:`${leap(k/8)} scale(${1+k*(grand?.17:.095)})`,opacity:.9+k*.0125})),swell,{...end,easing:'linear'});
+   await later(swell);
    boom();hero.light.remove();core.remove();
    cells.forEach(cell=>cell.classList.add('kr-out'));
    run(piece('kr-rays',heart,layer),[{opacity:1,scale:.4},{opacity:1,scale:4.4,rotate:'9deg',offset:.42},{opacity:0,scale:5.6,rotate:'16deg'}],600,end);
@@ -190,7 +196,15 @@ export function installTrio({cells,reduced}){
    }
    run(piece('kr-boom',heart,layer),[{opacity:1,scale:.4},{opacity:1,scale:3.2,offset:.2},{opacity:0,scale:4.1}],430,end);
    confetti([4],2);
-   setTimeout(()=>layer.remove(),720);
+   // Segundo estouro da sétima: outro clarão, duas ondas largas e mais papel, já de fora da grade.
+   if(grand){
+    const again={...end,delay:250};
+    run(piece('kr-rays',heart,layer),[{opacity:0,scale:.5,rotate:'40deg'},{opacity:1,scale:1,rotate:'38deg',offset:.05},{opacity:1,scale:5.2,rotate:'22deg',offset:.45},{opacity:0,scale:7,rotate:'10deg'}],760,again);
+    for(const wait of [250,350,460])run(piece('kr-wave',heart,layer),[{opacity:0,scale:.2},{opacity:1,scale:.5,offset:.05},{opacity:1,scale:4.6,offset:.55},{opacity:0,scale:6.4}],680,{...end,delay:wait});
+    run(piece('kr-boom',heart,layer),[{opacity:0,scale:.5},{opacity:1,scale:1,offset:.05},{opacity:1,scale:3.6,offset:.22},{opacity:0,scale:4.8}],520,again);
+    setTimeout(()=>confetti([0,2,6,8],2.4),250);
+   }
+   setTimeout(()=>layer.remove(),grand?1240:720);
    await later(CLEAR);
   }
  };
