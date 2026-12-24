@@ -14,7 +14,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.environ['ORIGEM'])
 import compose as c
@@ -26,7 +26,7 @@ GRUPOS = {
     'egypt': dict(d=(1.4, 604, 22, 650, 20), e=(1.5, 40, 176, 44, 208)),
     'paris': dict(d=(1.72, 628, 8, 676, 14), e=(1.45, 150, 238, 172, 290)),
     'new-york': dict(d=(1.4, 634, 8, 672, 12), e=(1.27, 130, 330, 120, 396)),
-    'fuji': dict(d=(1.3, 505, 68, 645, 58), e=(1.25, 678, 43, 165, 178)),
+    'fuji': dict(d=(1.3, 505, 68, 645, 58), e=(.6, 678, 300, 86, 396)),
     'great-wall': dict(d=(1.5, 485, 150, 530, 178), e=(1.5, 485, 150, 530, 178)),
     'taj-mahal': dict(d=(1.55, 590, 26, 645, 24), e=(1, 0, 0, 0, 0)),
     'london': dict(d=(1.076, 663.5, 199.5, 690, 214), e=(1.1, 134, 268, 160, 276)),
@@ -44,6 +44,15 @@ def moved(png, part, k):
     m = np.array([[q, 0, dx - s * ax + (q - 1) / 2], [0, q, dy - s * ay + (q - 1) / 2]], 'float32')
     a = cv2.warpAffine(a, m, (W, H), flags=cv2.INTER_CUBIC if q > .7 else cv2.INTER_AREA).clip(0, 1)
     return (a[..., :3] / np.maximum(a[..., 3:], 1e-4)).clip(0, 1).astype(float), a[..., 3].astype(float)
+
+
+def cola(img, arquivo, x, y, w):
+    """Cola um recorte inteiro no quadro, com o canto em (x, y) e largura w, exatamente no lugar pedido."""
+    a = np.array(Image.open(arquivo).convert('RGBA')).astype('float32') / 255
+    a[..., :3] *= a[..., 3:]
+    q = w / a.shape[1]
+    a = cv2.warpAffine(a, np.array([[q, 0, x + (q - 1) / 2], [0, q, y + (q - 1) / 2]], 'float32'), img.shape[1::-1], flags=cv2.INTER_LINEAR).clip(0, 1)
+    return over(img, (a[..., :3] / np.maximum(a[..., 3:], 1e-4)).clip(0, 1), a[..., 3])
 
 
 def chao(img, *ondas):
@@ -118,26 +127,33 @@ def monte(img, x, y, rx, ry, tons, alfa=1., macio=0.):
     return over(img, ramp([(y - ry + i * 2 * ry / (len(tons) - 1), t) for i, t in enumerate(tons)], yy), a * alfa)
 
 
+LONA = (166, 452, .74)                                                  # a lona do circo, ao longe: x, pé e tamanho
+
+
 def circus(png, d, e):
     img = ramp([(0, '#2f249a'), (100, '#7a3ad0'), (210, '#e65ab4'), (330, '#ff8f8a'), (460, '#ffb888'), (1300, '#ffbe92')], yy)
     img = stars(img, 130, 90, 21)
     img = over(img, rgb('#ffd8a0'), np.exp(-(((xx - d[3]) / 290) ** 2 + ((yy - 230) / 140) ** 2)) * .7)
     img = lay_clouds(img, [(-60, -30, 980, 420, True, .5)], '#ffd8d0', '#c65ac0')
     far, a = moved(png, 'tents', (1.3, 604, 241, 618, 322))
-    img = over(img, over(far, rgb('#ff9ab0'), smooth(180, 330, yy) * .4), a * .95)
+    img = over(img, over(far, rgb('#ff9ab0'), smooth(180, 330, yy) * .4), a * .95 * (xx > 600))      # só a da direita: as outras sobravam aos pedaços atrás do King
     for y, r, q in ((130, 220, .3), (200, 90, .35)):
         img = gleam(img, d[3], y, r, '#ffd890', q)
     img = chao(img, ([(0, 352), (330, 330), (863, 336)], '#ffcf96', '#e8787a', 300))
+    x, pe, s = LONA
+    img = monte(img, x + 8, pe, 150 * s, 13 * s, ['#b8506a', '#b8506a'], .55, 3)
+    lona, a = moved(png, 'tenda', (s, 164, 498, x, pe))
+    img = over(img, over(lona, rgb('#ffa8a4'), np.full((H, W), .16)), a * np.clip(pe - yy + .5, 0, 1))
     img = over(img, *moved(png, 'palco', INTEIRA))
     wheel, a = moved(png, 'monument', d)
     base = d[4] + d[0] * (207 - d[2])
     img = over(img, wheel, a * (1 - smooth(base + 1, base + 5, yy)))
     img = png.away(img)                                                 # o balão flutua aqui
-    img = over(img, *moved(png, 'tenda', INTEIRA))
     return piso(img, c.layer(png, 'frame'), '#4a0a4a', '#a8248c', harlequin(), glow='#ffc0e0', shine=.3)
 
 
 TRILHA = [(0, 432), (170, 410), (330, 418), (520, 440), (700, 408), (863, 378)]
+ESFINGE = (.92, 610, 216, 166, 396)                                     # menor que as duas pirâmides, sentada na areia do lado esquerdo
 
 
 def egypt(png, d, e):
@@ -145,21 +161,23 @@ def egypt(png, d, e):
     img = stars(img, 110, 60, 11)
     img = orb(img, 492, 196, 50, '#fff3c0', '#ffc24a', 110)
     img = lay_clouds(img, [(-60, -40, 980, 420, True, .55), (-160, 60, 1100, 420, False, .45)], '#ffd0a8', '#d85ab4')
-    img = over(img, *moved(png, 'monument', d))
-    img = over(img, rgb('#ff9f66'), smooth(200, 320, yy) * .38 * (1 - np.exp(-((xx - 650) / 96) ** 2)))
+    img = over(img, *moved(png, 'piramides', d))
+    img = over(img, rgb('#ff9f66'), smooth(200, 330, yy) * .34)
     img = chao(img, ([(0, 338), (190, 346), (330, 330), (470, 312), (600, 302), (740, 304), (863, 316)], '#ffd489', '#e8843e', 130, 1))
+    img = monte(img, 170, 404, 112, 12, ['#a8483c', '#a8483c'], .5, 4)
+    img = over(img, *moved(png, 'esfinge', ESFINGE))
     img = png.away(img)                                                 # a caravana atravessa a tela aqui, na crista da segunda duna
     img = chao(img, (TRILHA, '#ffc06e', '#dd6f44', 190, 5), ([(0, 520), (150, 548), (330, 600), (520, 600), (720, 540), (863, 498)], '#ffc878', '#d8683e', 190, 9))
     img = liso(img, 620, 760, (330, '#ffb968'), (700, '#ffc87c'), (1300, '#ffb872'))
     return piso(img, c.layer(png, 'frame'), '#062f45', '#17809a', lotus(), glow='#ffe0a0', shine=.3, vein=.06)
 
 
-def rua(img, y0, tons, meio='#fff0d0', faixa=(480, 560)):
-    """Rua atravessada: calçada de lá, asfalto com a linha do meio e calçada de cá, com as pedras fugindo para longe."""
+def rua(img, y0, tons, meio='#fff0d0', faixa=(480, 560), nitida=False):
+    """Rua atravessada: calçada de lá, asfalto com a linha do meio e calçada de cá, com as pedras fugindo para longe. nitida: juntas de traço cheio, mesmo as bem deitadas."""
     a, b = faixa
     pedra, junta, asfalto = tons
     fuga = (xx - 431.5) / (yy - y0 + 60).clip(1)                        # as juntas da calçada correm para o fundo da cena
-    placas = np.minimum(np.abs(fuga * 3 - np.round(fuga * 3)) / 3 * (yy - y0 + 60).clip(1), np.abs(yy - np.where(yy < a, y0 + 13, b + 34 * np.round((yy - b) / 34).clip(1))))
+    placas = np.minimum(np.abs(fuga * 3 - np.round(fuga * 3)) / 3 * (yy - y0 + 60).clip(1) / (np.hypot(1, fuga) if nitida else 1), np.abs(yy - np.where(yy < a, y0 + 13, b + 34 * np.round((yy - b) / 34).clip(1))))
     calcada = over(ramp([(y0, pedra[0]), (a, pedra[1]), (b, pedra[0]), (FUNDO, pedra[1])], yy), rgb(junta), np.clip(1.2 - placas, 0, 1) * .55)
     img = over(img, calcada, np.clip(yy - y0 + .5, 0, 1))
     chao = ramp([(a, asfalto[0]), (b, asfalto[1])], yy) * (.95 + .1 * c.noise((H, W), 26, 6, 3))[..., None]
@@ -201,17 +219,40 @@ def new_york(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#101a52', '#2c4bb0', deco, glow='#ff9ad0', shine=.35)
 
 
-def fuji(png, d, e):
-    img = ramp([(0, '#3aa6ee'), (130, '#86cdf6'), (270, '#ffd6dc'), (410, '#ffc0b0'), (1300, '#ffd0c0')], yy)
+# Os dois maneki-neko: meio de cada pedestal, chão em que o gato senta e pontos por medida da escultura (novas/fuji.py).
+GATOS, SENTA, GATO = {'e': 165, 'd': 698}, 440, 2.
+
+
+def cais(img, y0):
+    """Cais de pedra na beira do lago: borda mais clara e lajes que fogem para longe."""
+    t = (yy - y0).clip(0)
+    fuga = (xx - 431.5) / (t + 90)
+    juntas = np.minimum(np.abs(fuga * 3 - np.round(fuga * 3)) / 3 * (t + 90) / np.hypot(1, fuga), np.abs(t - 14 - 32 * np.round((t - 14) / 32).clip(0)))
+    pedra = over(ramp([(y0, '#fbf1ee'), (y0 + 13, '#f1e0df'), (y0 + 15, '#e9d6d8'), (700, '#d0b5c1'), (FUNDO, '#c7a9b8')], yy), rgb('#9a7a90'), np.clip(1.2 - juntas, 0, 1) * .55)
+    img = over(img, rgb('#33559c'), np.exp(-((y0 - yy).clip(0) / 5) ** 1.3) * .4)      # a sombra da borda na água
+    return over(img, pedra, np.clip(yy - y0 + .5, 0, 1))
+
+
+def fuji(png, d, e, gatos=True):
+    img = ramp([(0, '#2f97ea'), (150, '#64b9f4'), (260, '#9fcdf6'), (340, '#f6c9dc'), (400, '#ffc0b4'), (1300, '#ffd0c0')], yy)
     img = lay_clouds(img, [(-60, -50, 980, 420, True, .9)], '#fffaf2', '#ffb0c8')
     lago = 392
     img = over(img, *moved(png, 'mountain', d))
     img = over(img, rgb('#ffd0d8'), smooth(300, lago, yy) * .3)
-    img = agua(img, lago, [(lago, '#ffd4d4'), (470, '#c3d0ee'), (640, '#86b6ea'), (980, '#5a9ade'), (1322, '#4486d0')], '#fff4f4', '#3f78c8', .7, 260)
-    img = over(img, *moved(png, 'pagoda', e))
+    img = agua(img, lago, [(lago, '#ffd4d4'), (470, '#b7ccf0'), (640, '#74b0ec'), (980, '#4c94e0'), (1322, '#3a80d6')], '#fff4f4', '#3f78c8', .7, 260)
+    x, pe, antes = e[3], e[4], img
+    img = monte(img, x - 14, pe + 2, 84, 10, ['#fff2dc', '#d9c3b8', '#a98fa6'])      # a margem de lá, com o pagode pequeno de tão longe
+    img = monte(img, x - 14, pe, 80, 8.5, ['#b4e070', '#7cc45e', '#3f9c62'])
+    torre, a = moved(png, 'pagoda', e)
+    img = over(img, over(torre, rgb('#f6bccb'), np.full((H, W), .16)), a)
     if png.on:
-        img = lit(img, (100, 250, 240, 500), '#ffb84a', 5, .45)
-    img = chao(img, ([(0, 470), (90, 486), (165, 494), (240, 512), (330, 590), (430, 760), (600, 1000), (863, 1180)], '#a8d86c', '#3f9c62', 170, 5))
+        img = lit(img, (54, 240, 122, 396), '#ffb84a', 2.6, .45)
+    img = espelho(img, img, (np.abs(img - antes).max(2) > .004) * 1., pe + 11, .55, 40)
+    img = cais(img, 506)
+    for lado, x in GATOS.items() if gatos else ():
+        pe = SENTA + 66 * GATO
+        img = monte(img, x + 6, pe - 1, 47 * GATO, 8, ['#6e4f72', '#6e4f72'], .55, 4)
+        img = cola(img, png(f'neko_{lado}'), x - 48 * GATO, SENTA - 118 * GATO, 96 * GATO)
     return piso(img, c.layer(png, 'frame'), '#6e0f1c', '#c4262c', scales(.3), glow='#ffb0a0', vein=0)
 
 
@@ -307,29 +348,61 @@ def parlamento(png):
     return a, fim - 2 * meio, k
 
 
+def mureta(img, y0, y1):
+    """Mureta de pedra no fim da calçada de lá: vãos rebaixados, capa clara e um pilarete a cada tanto."""
+    vao = np.clip(5.2 - np.abs((xx + 4) % 16 - 8), 0, 1) * np.clip(yy - y0 - 4, 0, 1)
+    img = over(img, over(ramp([(y0, '#f7dfb2'), (y1, '#dcb680')], yy), rgb('#b98d5c'), vao * .55), np.clip(yy - y0, 0, 1) * np.clip(y1 - yy, 0, 1))
+    pilar = np.clip(8.5 - np.abs((xx + 22) % 96 - 48), 0, 1)
+    img = over(img, ramp([(y0 - 8, '#fff0cc'), (y1, '#e6c08a')], yy), pilar * np.clip(yy - y0 + 8, 0, 1) * np.clip(y1 - yy, 0, 1))
+    capa = np.maximum(np.clip(yy - y0 + 3, 0, 1) * np.clip(y0 + 3 - yy, 0, 1), np.clip(11.5 - np.abs((xx + 22) % 96 - 48), 0, 1) * np.clip(yy - y0 + 12, 0, 1) * np.clip(y0 - 7 - yy, 0, 1))
+    return over(img, rgb('#fff6de'), capa)
+
+
 def london(png, d, e):
     img = ramp([(0, '#1f6fd8'), (140, '#5aa9f0'), (290, '#b5dcf6'), (430, '#ffe6b8'), (1300, '#ffe0b4')], yy)
     img = lay_clouds(img, [(-60, -60, 980, 420, False, 1.), (-160, 200, 1100, 420, True, .7)], '#ffffff', '#c9d2f4')
     img = png.away(img)                                                 # a roda gira aqui, atrás das pernas
     legs, a = moved(png, 'eye', e)
     img = over(img, over(legs, rgb('#5f86d6'), .4), a)
+    img = mureta(img, 436, 458)
     s, ax, ay, dx, dy = d
     a, sobra, k = parlamento(png)
     q = 420 * s / (884 * k)                                             # o relógio do render fica em (866, 468) e cai no ponto dos ponteiros
     m = np.array([[q, 0, dx - (866 * k + sobra) * q], [0, q, dy - 468 * k * q]], 'float32')
     a = cv2.warpAffine(cv2.GaussianBlur(a, (0, 0), .35 / q) if q < .8 else a, m, (W, H), flags=cv2.INTER_AREA).clip(0, 1)
     img = over(img, (a[..., :3] / np.maximum(a[..., 3:], 1e-4)).clip(0, 1), a[..., 3])
-    rua, rio = 460, 492
-    pedra = ramp([(rua, '#fff0c8'), (rua + 7, '#f6d69c'), (rua + 9, '#d9a868'), (rio, '#b98552')], yy)      # calçada e muro de pedra do cais
-    fiada = np.floor((yy - rua - 9) / 8)
-    junta = np.maximum(np.clip(1 - np.abs((yy - rua - 9) % 8 - .5), 0, 1), np.clip(1 - np.abs((xx + 13 * (fiada % 2)) % 26 - 1), 0, 1)) * (yy > rua + 9)
-    img = over(img, over(pedra, rgb('#8f5f3c'), junta * .3), np.clip(yy - rua + .5, 0, 1) * (yy <= rio))
-    img = agua(img, rio, [(rio, '#d6e8f2'), (560, '#9accee'), (760, '#5fa6dc'), (1322, '#3f78b4')], '#ffffff', '#3f78b0', .42, 170)
+    img = rua(img, 456, (('#fff0cf', '#ecd2a4'), '#c9a87a', ('#8d96b6', '#737da0')), faixa=(486, 566), nitida=True)
+    for y in (497, 502):                                                # a faixa amarela dupla de rua inglesa
+        img = over(img, rgb('#ffd23c'), np.clip(1.5 - np.abs(yy - y), 0, 1) * .95)
     return piso(img, c.layer(png, 'frame'), '#1c2a5e', '#c9cbe6', checker(), glow='#fff0d0', shine=.25, vein=.05)
 
 
 NEVE = ('#ffffff', '#b3b6ee')
-PINHEIRO = (744, 512, 140)                                              # onde fica o pinheiro de Ano-Novo: x, pé e altura
+PINHEIRO = (744, 512, 150)                                              # onde fica o pinheiro de Ano-Novo: x, pé e altura
+
+
+def cordoes():
+    """Os cordões de lâmpadas do Ano-Novo da Praça Vermelha, em pontos do quadro: a beira, os arcos e a base do campanário, e festões no muro da catedral."""
+    s, ax, ay, dx, dy = GRUPOS['moscow']['e']
+    ali = lambda x, y: (dx + s * (x - ax), dy + s * (y - ay))
+    fios = [[ali(x, 241) for x in np.linspace(69, 187, 15)]]
+    fios += [[ali(x - 17.5 * np.cos(np.pi * i / 8), 264 - 17.5 * np.sin(np.pi * i / 8)) for i in range(9)] for x in (92, 128, 164)]
+    fios += [[ali(x + 29 * i / 6, 304 + 4 * 6.5 * (i / 6) * (1 - i / 6)) for i in range(7)] for x in (70, 99, 128, 157)]
+    fios += [[(x + 43 * i / 6, 322 + 4 * 15 * (i / 6) * (1 - i / 6)) for i in range(7)] for x in (494, 537, 580, 623, 666, 709)]
+    return fios
+
+
+def acende(img, fios, r=2.5):
+    """Fio fino e lâmpadas quentes, cada uma com o seu halo."""
+    fio, luz = np.zeros((H, W), 'float32'), np.zeros((H, W), 'float32')
+    for f in fios:
+        cv2.polylines(fio, [np.round(np.array(f) * 16).astype('int32')], False, 1., 1, cv2.LINE_AA, 4)
+        for x, y in f:
+            k = np.s_[int(y) - 6:int(y) + 8, int(x) - 6:int(x) + 8]
+            luz[k] = np.maximum(luz[k], np.clip(r + .5 - np.hypot(xx[k] - x, yy[k] - y), 0, 1))
+    img = over(img, rgb('#8a4a2c'), fio * .7)
+    img = over(img, rgb('#ffb33c'), np.clip(cv2.GaussianBlur(luz, (0, 0), 5) * 3.2, 0, .8))
+    return over(img, rgb('#fff6cf'), luz)
 
 
 def moscow(png, d, e):
@@ -343,11 +416,21 @@ def moscow(png, d, e):
     img = png.away(img)                                                 # os sinos balançam aqui, dentro dos arcos
     tower, a = moved(png, 'belfry', e)
     img = over(img, over(tower, rgb('#b9b4f2'), .2), a)
+    s, ax, ay, dx, dy = e
+    for k in range(5):                                                  # as cinco janelas de baixo ficam acesas
+        x, y = dx + s * (82 + 23 * k - ax), dy + s * (321 - ay)
+        u, v = np.abs(xx - x), yy - y
+        vidro = ramp([(y - 14, '#fff3b8'), (y + 14, '#ffb648')], yy) * (1 - .55 * np.clip(1.6 - np.minimum(u, np.abs(v + 2)), 0, 1))[..., None]
+        img = over(img, vidro, np.clip(s * 7 - u + .5, 0, 1) * np.clip(s * 9 - np.abs(v) + .5, 0, 1))
+    img = acende(img, cordoes())
     pe = d[4] + d[0] * (258 - d[2])
     img = chao(img, ([(0, 430), (150, 424), (300, 400), (430, pe + 6), (640, pe - 4), (863, pe - 8)], *NEVE, 170, 5),
                ([(0, 520), (150, 540), (330, 600), (520, 600), (720, 500), (863, 452)], *NEVE, 220, 9))
+    for x, y, rx, ry in ((156, 432, 150, 34), (640, 372, 190, 26)):       # a luz das lâmpadas no pé, em cima da neve
+        img = over(img, rgb('#ffd58a'), np.exp(-(((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2)) * (yy > np.interp(xx, (0, 150, 300, 430, 640, 863), (430, 424, 400, pe + 6, pe - 4, pe - 8))) * .5)
     img = liso(img, 660, 820, (660, '#dcdcfa'), (900, '#d6d6f8'), (1322, '#d0d0f6'))
     x, y, h = PINHEIRO
+    img = over(img, rgb('#ffe08a'), np.exp(-(((xx - x) / 26) ** 2 + ((yy - y + h * .95) / 26) ** 2)) * .75)      # a estrela acesa
     img = monte(img, x + 16, y - 2, h * .42, h * .075, ['#7f7fd2', '#7f7fd2'], .6, 3)      # sombra na neve e um montinho no tronco
     img = c.place(img, png('pinheiro'), h, x, y)
     img = monte(img, x - 1, y + 1, h * .21, h * .03, ['#fbfbff', '#eeeefe', '#d3d5f7'], 1., 2.6)
@@ -390,8 +473,133 @@ def luzes(folder, out):
     space['lights']('new-york', 'fuji', 'taj-mahal', 'moscow', 'paris')
 
 
+def cometa(w=312, h=66):
+    """Cometa do Taj: cabeça clara à direita (em 88% da largura), rabo de luz que afina e umas centelhas soltas."""
+    y, x = np.mgrid[:h, :w].astype(float)
+    cx, cy = w * .88, h / 2
+    t, d = ((x - 6) / (cx - 6)).clip(0, 1), np.abs(y - cy)
+    rabo = lambda grosso, forca: np.exp(-(d / (grosso * t ** .8 + .5)) ** 2) * t ** 1.5 * forca * np.clip((cx + 3 - x) / 12, 0, 1)
+    disco = lambda raio, forca: np.exp(-(np.hypot(x - cx, y - cy) / raio) ** 2) * forca
+    cor, alfa = np.zeros((h, w, 3)), np.zeros((h, w))
+    camadas = [('#7cc0ff', rabo(15, .5)), ('#ffe39a', disco(21, .6)), ('#ffdc8a', rabo(8, .85)), ('#fffbe8', rabo(3.4, 1.)), ('#ffffff', np.clip(disco(9.5, 1.7), 0, 1))]
+    for u, v, r in ((66, 19, 5), (104, 49, 6), (146, 13, 6.5), (180, 53, 5.5), (214, 14, 5)):
+        a, b = np.abs(x - u), np.abs(y - v)
+        camadas.append(('#fff6d0', np.exp(-(a * b) / 1.6) * np.clip(1 - (a + b) / r, 0, 1) * (.35 + .6 * u / w)))
+    for tom, a in camadas:
+        soma = a + alfa * (1 - a)
+        cor = (rgb(tom) * a[..., None] + cor * (alfa * (1 - a))[..., None]) / np.maximum(soma, 1e-4)[..., None]
+        alfa = soma
+    return Image.fromarray((np.dstack([cor, alfa]).clip(0, 1) * 255 + .5).astype('uint8'))
+
+
+def tsuru(quadros=12, w=88, h=72, fino=6):
+    """Tsuru de papel dobrado batendo as asas, de asa erguida (quadro 0) a asa baixa e de volta: faces chapadas, cada uma com a luz da sua dobra."""
+    folha = Image.new('RGBA', (w * quadros, h))
+    giro, sobe = np.radians(33), np.radians(16)                          # visto de lado, um pouco de frente e de cima
+    olho = np.array([[np.cos(giro), np.sin(giro), 0], [-np.sin(giro) * np.sin(sobe), np.cos(giro) * np.sin(sobe), np.cos(sobe)], [-np.sin(giro) * np.cos(sobe), np.cos(giro) * np.cos(sobe), -np.sin(sobe)]])
+    luz = np.array([.35, -.45, .82]) / np.linalg.norm([.35, -.45, .82])
+    faces = [('pescoco', 'alto', 'quilha'), ('rabo', 'alto', 'quilha'), ('pescoco', 'nuca', 'bico')] + [(a, b, q) for a in ('proa', 'popa') for b in ('esq', 'dir') for q in ('alto', 'quilha')]
+    faces += [f for l in 'ed' for f in (('frente' + l, 'ponta' + l, 'fim' + l), ('frente' + l, 'fim' + l, 'tras' + l))]
+    for k in range(quadros):
+        bate = np.cos(2 * np.pi * k / quadros)
+        asa, corpo = np.radians(26 + 36 * bate), np.array([0, 0, -1.6 * bate])      # o corpo sobe quando a asa desce
+        p = dict(alto=(0, 0, 7), proa=(9, 0, 1), popa=(-9, 0, 1), quilha=(0, 0, -6), esq=(0, 4.4, 1), dir=(0, -4.4, 1), pescoco=(24, 0, 17.6), nuca=(20.6, 0, 12.6), bico=(31, 0, 10.6), rabo=(-26, 0, 18))
+        for l, y in (('e', 1), ('d', -1)):
+            for n, x, r in (('frente', 9, 2.6), ('tras', -9.4, 2.6), ('ponta', .6, 34), ('fim', -8.4, 28)):
+                p[n + l] = (x, y * r * np.cos(asa), 1.4 + r * np.sin(asa))
+        pronto = []
+        for f in faces:
+            v = np.array([np.array(p[n], float) + corpo for n in f])
+            q, n = v @ olho.T, np.cross(v[1] - v[0], v[2] - v[0])
+            n = n / max(np.linalg.norm(n), 1e-6) * (-1 if n @ olho[2] > 0 else 1)
+            pronto.append((q[:, 2].mean(), q, np.clip(.5 + .62 * (n @ luz), 0, 1)))
+        im = Image.new('RGBA', (w * fino, h * fino))
+        lapis = ImageDraw.Draw(im)
+        for _, q, t in sorted(pronto, key=lambda f: -f[0]):
+            cor = np.array([142, 164, 214]) * (1 - t) + 255 * t
+            pontos = [(w * fino * .5 + x * 1.26 * fino, h * fino * .64 - y * 1.26 * fino) for x, y in q[:, :2]]
+            lapis.polygon(pontos, fill=tuple(int(v) for v in cor))
+            lapis.line(pontos + pontos[:1], fill=tuple(int(v * .9) for v in cor), width=2, joint='curve')
+        folha.paste(im.resize((w, h), Image.LANCZOS), (w * k, 0))
+    return folha
+
+
+def fumaca(n=120):
+    """Tufo de fumaça do Fuji: bolas fundidas de beira macia, brancas em cima e rosadas embaixo, sem névoa no pé (no céu azul ela aparecia cortada)."""
+    y, x = np.mgrid[:n, :n].astype(float)
+    d = np.full((n, n), 99.)
+    for u, v, r in ((60, 64, 30), (36, 70, 19), (85, 70, 20), (48, 45, 21), (74, 47, 18)):
+        b = np.hypot(x - u, y - v) - r
+        h = np.clip(.5 + .5 * (d - b) / 9, 0, 1)
+        d = d + (b - d) * h - 9 * h * (1 - h)
+    alto = cv2.GaussianBlur((-d).clip(0).astype('float32'), (0, 0), 3)
+    gy, gx = np.gradient(alto)
+    luz = np.clip(.62 + .5 * (gx * .5 + gy * .85), 0, 1)
+    cor = rgb('#f3bccb') * (1 - luz[..., None]) + rgb('#ffffff') * luz[..., None]
+    return Image.fromarray((np.dstack([cor, np.clip((2 - d) / 7, 0, 1)]).clip(0, 1) * 255 + .5).astype('uint8'))
+
+
+def caixa(lado, x0, x1, z0, z1):
+    """Recorte da escultura do gato (x para a pata que acena, z para cima) no quadro: x, y, largura e altura."""
+    m = 1 if lado == 'e' else -1
+    return [round(GATOS[lado] + min(m * x0, m * x1) * GATO), round(SENTA - z1 * GATO), round((x1 - x0) * GATO), round((z1 - z0) * GATO)]
+
+
+ACENO, PASSOS = {'e': (2, 48, 30, 116), 'd': (-16, 48, 30, 116)}, 14     # os mesmos de novas/fuji.py
+
+
+def acenos(folder, out):
+    """As patas que acenam. Cada passo é um remendo da cena pronta, transparente onde nada mudou: com a vida desligada o gato continua inteiro."""
+    parte = lambda nome: folder / f'fuji-{nome}{"_off" if nome == "pagoda" else ""}.png'
+    parte.on = False
+    vazia = fuji(parte, *GRUPOS['fuji'].values(), gatos=False)
+    for lado, meio in GATOS.items():
+        x, y, w, h = caixa(lado, *ACENO[lado])
+        m = 24                                                          # sobra em volta, para o acabamento não sentir a beira
+        def pronta(k):
+            r = np.s_[y - m:y + h + m, x - m:x + w + m]
+            tela = cola(vazia[r].copy(), parte(f'neko_{lado}'), meio - 48 * GATO - x + m, SENTA - 118 * GATO - y + m, 96 * GATO)
+            if k:
+                tela[m:m + h, m:m + w] = cola(vazia[y:y + h, x:x + w].copy(), parte(f'neko_{lado}-aceno-{k:02d}'), 0, 0, w)
+            c.finish(tela, folder / 'passo.png')
+            return np.array(Image.open(folder / 'passo.png')).astype(float)[m:m + h, m:m + w]
+        parada, folha = pronta(0), Image.new('RGBA', (w * PASSOS, h))
+        for k in range(1, PASSOS):
+            passo = pronta(k)
+            mudou = cv2.dilate((np.abs(passo - parada).max(2) > 5).astype('uint8'), np.ones((5, 5), 'uint8')).astype('float32')
+            mudou = cv2.GaussianBlur(cv2.morphologyEx(mudou, cv2.MORPH_CLOSE, np.ones((9, 9), 'uint8')), (0, 0), 1.1) * cv2.copyMakeBorder(np.ones((h - 4, w - 4), 'float32'), 2, 2, 2, 2, cv2.BORDER_CONSTANT)
+            mudou *= np.clip((h - 2 - np.arange(h)) / 16, 0, 1)[:, None]        # embaixo a sombra do braço some aos poucos em vez de parar num risco
+            folha.paste(Image.fromarray(np.dstack([passo, mudou * 255]).clip(0, 255).astype('uint8')), (w * k, 0))
+        folha.save(out / f'roda-aceno-{lado}.webp', quality=84, alpha_quality=80, method=6)
+        print('aceno', lado, (x, y, w, h), (out / f'roda-aceno-{lado}.webp').stat().st_size)
+    (folder / 'passo.png').unlink()
+
+
+def peixe(folder):
+    """O peixe do gato da direita com a sombra que ele faz no pelo; a mão e a bola de cristal ficam na frente."""
+    sem, com, so = (np.array(Image.open(folder / f'fuji-neko_d{n}.png').convert('RGBA')).astype(float) / 255 for n in ('', '-cheio', '-peixe'))
+    a = so[..., 3]
+    pele = com[..., :3] / np.maximum(sem[..., :3], .02)
+    sombra = np.clip(1 - pele.min(2), 0, 1) * (sem[..., 3] > .99) * (1 - a)
+    sombra = np.where(sombra > .04, sombra, 0)
+    escuro = np.clip((com[..., :3] - (1 - sombra[..., None]) * sem[..., :3]) / np.maximum(sombra, .04)[..., None], 0, 1)
+    alfa = a + sombra * (1 - a)
+    cor = (so[..., :3] * a[..., None] + escuro * (sombra * (1 - a))[..., None]) / np.maximum(alfa, 1e-4)[..., None]
+    g = cor.mean(2, keepdims=True)
+    im = Image.fromarray((np.dstack([(g + (cor - g) * 1.08), alfa]).clip(0, 1) * 255 + .5).astype('uint8'))
+    q = im.width / 96                                                   # recorte par, para cair certo no quadro
+    x0, z1, x1, z0 = (int(np.floor(im.getbbox()[0] / q)) - 1, int(np.floor(im.getbbox()[1] / q)) - 1, int(np.ceil(im.getbbox()[2] / q)) + 1, int(np.ceil(im.getbbox()[3] / q)) + 1)
+    return im.crop([round(v * q) for v in (x0, z1, x1, z0)]), [round(v) for v in (GATOS['d'] + (x0 - 48) * GATO, SENTA - (118 - z1) * GATO, (x1 - x0) * GATO, (z0 - z1) * GATO)]
+
+
 def enfeites(folder, out):
-    """O que se mexe e só existe no teste: barquinhos de Nova York, o peixe do Fuji e a caravana, que aqui passa mais perto e perde a bruma."""
+    """O que se mexe e só existe no teste: barquinhos de Nova York, o peixe do Fuji, o cometa do Taj Mahal e a caravana, que aqui passa mais perto e perde a bruma."""
+    cometa().save(out / 'roda-comet.webp', quality=88, method=6)
+    print('comet', (out / 'roda-comet.webp').stat().st_size)
+    tsuru().save(out / 'roda-tsuru.webp', quality=88, method=6)
+    fumaca().save(out / 'roda-smoke.webp', quality=88, method=6)
+    peixe(folder)[0].save(out / 'roda-tai.webp', quality=88, method=6)
+    print('tsuru', (out / 'roda-tsuru.webp').stat().st_size, 'tai', (out / 'roda-tai.webp').stat().st_size)
     folha = Image.new('RGBA', (108 * 32, 112))
     for k in range(32):
         a = np.array(Image.open(folder / f'egypt-camel-{k:02d}.png').convert('RGBA').resize((108, 112), Image.LANCZOS)).astype(float)
@@ -443,6 +651,8 @@ if __name__ == '__main__':
         sys.exit(enfeites(folder, out))
     if sys.argv[3:] == ['carrossel']:
         sys.exit(carrossel(folder, out))
+    if sys.argv[3:] == ['acenos']:
+        sys.exit(acenos(folder, out))
     for city in sys.argv[3:] or GRUPOS:
         c.finish(scene(city, folder, False), out / f'roda-{city}.webp')
         c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'moscow') else None
@@ -459,5 +669,6 @@ if __name__ == '__main__':
     medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'moscow') else {})} for k, v in GRUPOS.items()}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
-    medidas['moscow']['natal'] = natal(folder)
+    medidas['fuji']['aceno'], medidas['fuji']['peixe'] = {lado: caixa(lado, *ACENO[lado]) for lado in GATOS}, peixe(folder)[1]
+    medidas['moscow']['natal'] = natal(folder) + [(round(x, 1), round(y, 1), k % 3) for f in cordoes() for k, (x, y) in enumerate(f)]
     (out / 'grupos.mjs').write_text('// Gerado por fundos.py: d é o lado do monumento, e é o lado esquerdo (escala, origem x e y, destino x e y no quadro).\nexport const GRUPOS=' + json.dumps(medidas) + ';\n')

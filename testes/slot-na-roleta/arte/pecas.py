@@ -42,43 +42,49 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
-MATA = """    mata = {n: Mesh() for n in ('tronco', 'verde', 'limao', 'laranja', 'vermelha', 'amarela', 'rosa')}      # árvores de outono no gramado de dentro
-    cores = {'verde': '#3fae58', 'limao': '#a4d640', 'laranja': '#ff8a24', 'vermelha': '#e8482c', 'amarela': '#ffc62e', 'rosa': '#ff8fb8'}
-    volta = p[:, :2]
-    prox = np.roll(volta, -1, 0)
-    sorte = random.Random(12)
-    def dentro(u, v):
-        corta = (volta[:, 1] > v) != (prox[:, 1] > v)
-        with np.errstate(divide='ignore', invalid='ignore'):
-            return bool((corta & (u < (prox[:, 0] - volta[:, 0]) * (v - volta[:, 1]) / (prox[:, 1] - volta[:, 1]) + volta[:, 0])).sum() % 2)
-    postas = []
-    for vez in range(52000):                                             # primeiro as árvores; depois arbustos floridos nos vãos e no pé do muro
-        moita = vez > 26000
-        j, i = sorte.randrange(n + 1), sorte.randrange(n + 1)
-        u, v, h, longe = x[j, i], y[j, i], z[j, i], d[j, i]
-        r = sorte.uniform(.9, 1.5) if moita else sorte.uniform(2.1, 3.9)
-        if longe < (3.4 if moita else 4.2) + r or longe > 62 or v < 300 or not dentro(u, v) or any((u - a) ** 2 + (v - b) ** 2 < (r + q) ** 2 * 1.1 for a, b, q in postas):
-            continue
-        postas.append((u, v, r))
-        if moita:
-            cor = sorte.choice(('rosa', 'amarela', 'vermelha', 'laranja', 'rosa', 'limao'))
-            for k in range(3):
-                mata[cor].ball((u + r * .7 * cos(k * 2.1), v + r * .7 * sin(k * 2.1), h + r * .45), r * .8, 12)
-            continue
-        turma = noise.noise(Vector((u / 17, v / 17, 5))) + sorte.uniform(-.22, .22)          # cores vizinhas parecidas: manchas, e não confete
-        cor = 'verde' if turma < -.2 else 'limao' if turma < -.04 else 'amarela' if turma < .08 else 'laranja' if turma < .24 else 'vermelha' if turma < .36 else 'rosa'
-        mata['tronco'].beam((u, v, h - 1), (u, v, h + r * 1.1), r * .16, r * .12, 6)
-        if cor == 'verde' and sorte.random() < .6:                       # pinheiro em três cones
-            for k in range(3):
-                mata[cor].lathe([(r * (1 - .24 * k), 0), (r * .1, r * 1.5)], u, v, 14, z=h + r * (.7 + .85 * k))
-            continue
-        mata[cor].ball((u, v, h + r * 1.75), r, 16)
-        for k in range(3):
-            a = sorte.random() * tau
-            mata[cor].ball((u + r * .62 * cos(a), v + r * .62 * sin(a), h + r * (1.35 + .5 * sorte.random())), r * .68, 14)
-    for nome, m in mata.items():
-        if m.v:
-            m.make(nome, material(nome, '#8a5a3a', .8) if nome == 'tronco' else material(nome, cores[nome], .75, glow=cores[nome], power=.12))
+TERRACOS = """    import cv2                                                             # dentro da muralha, terraços de arroz: poucos degraus largos, que seguem a curva dela
+    fino, alto, sorte = 900, 3.9, np.random.default_rng(4)
+    X, Y, Z = (cv2.resize(k.astype('float32'), (fino, fino), interpolation=cv2.INTER_CUBIC) for k in (x, y, cv2.GaussianBlur(z.astype('float32'), (0, 0), 3)))
+    V = Z + 1.5 * np.sin(X * .4 + 1.7 * np.sin(Y * .03)) + .9 * np.sin(X * .17 + Y * .05)      # curvas de nível onduladas
+    k0 = int(np.floor(V.min() / alto))
+    n = int(np.floor(V.max() / alto)) - k0 + 1
+    larga, linhas = 1024, 48                                               # a pintura: uma faixa por degrau, com canteiros de cores diferentes
+    t, u = np.mgrid[:linhas, :larga].astype(float)
+    t = (t + .5) / linhas
+    pinta = np.ones((n * linhas, larga, 4), 'float32')
+    tom = lambda h: np.array(srgb(h)[:3])
+    for q in range(n):
+        corte, lado = np.cumsum(sorte.uniform(26, 52, 14)) - 60, (u + .5) / larga * 300 + t * 7
+        qual = (lado[..., None] > corte).sum(-1)
+        cores = np.array([tom(CANTEIROS[(q + k0) % len(CANTEIROS)]) * (1 - .1 * (i % 2)) for i in range(15)])      # um tom por degrau; de um canteiro para o outro, só um respiro
+        faixa = cores[qual] * (1.08 - .2 * t)[..., None]
+        beira = np.exp(-(np.abs(lado[..., None] - corte).min(-1) / .55) ** 2)[..., None] * .85
+        faixa = faixa * (1 - beira) + tom(TAIPA) * beira
+        faixa *= (1 - .25 * np.clip((t - .84) / .16, 0, 1))[..., None]
+        muro = tom(MURO[0]) + (tom(MURO[1]) - tom(MURO[0])) * np.clip(t / .24, 0, 1)[..., None]
+        faixa = np.where((t < .24)[..., None], muro, faixa)
+        borda = np.clip(1.5 - np.abs(t - .27) / .03, 0, 1)[..., None]
+        pinta[q * linhas:(q + 1) * linhas, :, :3] = faixa * (1 - borda) + tom(TAIPA) * borda
+    foto = bpy.data.images.new('terracos', larga, n * linhas, float_buffer=True)
+    foto.colorspace_settings.name = 'Non-Color'                            # a pintura já está em luz linear
+    foto.pixels.foreach_set(pinta.ravel())
+    quadro = np.arange(fino * fino).reshape(fino, fino)
+    faces = np.stack([quadro[:-1, :-1], quadro[:-1, 1:], quadro[1:, 1:], quadro[1:, :-1]], -1).reshape(-1, 4)
+    malha = bpy.data.meshes.new('terracos')
+    malha.from_pydata(np.dstack([X, Y, Z]).reshape(-1, 3).tolist(), [], faces.tolist())
+    malha.polygons.foreach_set('use_smooth', [True] * len(faces))
+    uv = np.dstack([(X + 150) / 300, (V / alto - k0) / n]).reshape(-1, 2)
+    malha.uv_layers.new(name='uv').data.foreach_set('uv', uv[faces.ravel()].astype('float32').ravel())
+    tinta = bpy.data.materials.new('terracos')
+    tinta.use_nodes = True
+    no = tinta.node_tree.nodes.new('ShaderNodeTexImage')
+    no.image, no.extension = foto, 'EXTEND'
+    casca = tinta.node_tree.nodes['Principled BSDF']
+    tinta.node_tree.links.new(no.outputs['Color'], casca.inputs['Base Color'])
+    casca.inputs['Roughness'].default_value = .85
+    malha.materials.append(tinta)
+    malha.update()
+    bpy.context.collection.objects.link(bpy.data.objects.new('terracos', malha))
 """
 
 
@@ -89,8 +95,9 @@ def abraco(text):
     tail = once(tail, '1.25 * np.maximum(0, d - 6) ** .92', '2.4 * np.maximum(0, d - 3) ** .92')      # encosta mais em pé: aparece mais tijolo e menos verde
     tail = once(once(tail, 'np.linspace(-190, 190, n + 1), np.linspace(-130, 130, n + 1)', 'np.linspace(-150, 150, n + 1), np.linspace(130, 740, n + 1)'),
                 'shoot(path, (1400, 900), (4, -470, 120), (6, 0, 40), lens=62, samples=32)', 'shoot(path, (863, 1823), (0, 0, ALTO), (0, 900, ALTO), lens=FOCO * 36 / 1823, rise=(CEU - 911.5) / 1823, samples=24)')
-    tail = once(tail, "    stone.make('pedra'", MATA + "    stone.make('pedra'")
-    tail = once(tail, "material('colina', '#62b548', .95)", "material('colina', '#6fbc48', .95, glow='#5fb040', power=.12, mottle=.7, second='#a8d452', scale=.035)")      # verde vivo, em dois tons
+    um, dois = tail.index('    hill.add('), tail.index("    stone.make('pedra'")
+    tail = tail[:um] + TERRACOS + tail[dois:]
+    tail = once(tail, "    hill.make('colina', material('colina', '#62b548', .95))\n", '')
     return head + '''FOCO, ALTO, CEU = 3000, 150, 200       # câmera: distância focal em pixels do quadro, altura em metros e linha do horizonte
 def onde(x, y, longe, sobe=0.):
     """Ponto do quadro (x, y), a tantos metros de distância, em metros."""
@@ -99,6 +106,8 @@ VOLTA = [onde(*q, -11) for q in ((431, 1300, 188), (250, 1285, 192), (120, 1200,
                                  (530, 212, 565), (612, 222, 560), (695, 300, 545), (766, 398, 505), (806, 512, 452), (822, 680, 385), (800, 880, 310), (790, 1040, 255), (742, 1200, 212), (612, 1285, 192))]
 PATH = VOLTA[-1:] + VOLTA + VOLTA[:3]
 LOOKOUT = onde(530, 176, 562)
+CANTEIROS = ('#5cc26a', '#a8e052', '#ffd552', '#7cd45a', '#d6ec5c', '#4fb868', '#92da50')      # um tom por degrau, do arroz novo ao maduro
+TAIPA, MURO = '#fff3c4', ('#2f8a50', '#56ab52')
 TOWERS = ((13, 13.8, 38), (8, 11, 25))
 ''' + tail
 
@@ -113,7 +122,18 @@ def bandeira(text):
     return head + body + '    # bandeirinhas\n' + tail
 
 
+def separa(text):
+    """Egito: as duas pirâmides e a Esfinge viram peças separadas. Ela vai para a esquerda, menor que as duas."""
+    linhas = text[text.index('def monument(path):'):text.index('\n\n\nWALK')].split('\n')
+    def so(nome, *fora):
+        return '\n\n\n' + '\n'.join(k for k in linhas if not any(f in k for f in fora)).replace('def monument', f'def {nome}').replace('m[n].make(', 'm[n].v and m[n].make(')
+    piramides = so('piramides', "m['base'].box", '604 - 66.6', 'Clay()', 'sphinx(c', 'c.mesh(', "painted('esfinge'")
+    return text + once(piramides, "pyramid('far', 436, 1000, 232, 128, 96, 20, .85)", "pyramid('far', *LONGE, 20, .85)") \
+        + once(so('esfinge', "pyramid('stone'", "pyramid('far'"), "    ambient('#8f86f0'", "    gira(604, 330, VIRA)\n    ambient('#8f86f0'")
+
+
 EDIT = {
+    'egypt': separa,
     'london': bandeira,
     'great-wall': abraco,
     # Os lampiões ficam no vão entre o canto e a roda.

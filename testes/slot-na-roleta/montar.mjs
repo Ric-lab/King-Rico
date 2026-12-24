@@ -80,7 +80,7 @@ const lugares=await readFile(path.join(jogo,P,'places.mjs'),'utf8'),antigas=LUGA
 await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/roda-${id}.webp`]));
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 const vida=id=>`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
-await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {caravana,barcos,peixes,luzinhas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {caravana,barcos,gatos,tsurus,peixes,cometa,luzinhas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
  ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
  // Carrossel maior: cavalos redesenhados no tamanho novo, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
  ['/assets/scenes/life-horse.webp','/assets/scenes/roda-horse.webp'],['/assets/scenes/life-carousel.webp','/assets/scenes/roda-carousel.webp'],
@@ -104,10 +104,15 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  ['piece(frame,{x:465,y:102,w:40,h:48,','piece(frame,{x:473.4,y:122.2,w:23.2,h:27.8,'],['const flock=piece(frame,','const flock=piece(tela,'],
  // Taj: as lanternas sobem dos dois lados do quiosque.
  ['[92,30,24,.1,96],[158,22,31,.62,96]','[80,20,24,.1,166],[238,26,31,.62,166]'],['const lamp=piece(frame,','const lamp=piece(tela,'],
+ // Taj Mahal: um cometa cruza o céu da esquerda, atrás das lanternas.
+ [' // Lanternas de papel subindo na noite;'," cometa({piece,forever},tela,'/assets/scenes/roda-comet.webp');\n // Lanternas de papel subindo na noite;"],["'taj-mahal':{build:tajMahal,art:[","'taj-mahal':{build:tajMahal,art:['/assets/scenes/roda-comet.webp',"],
  // Nova York: barquinhos no rio.
  ["const stop=windows(frame,'/assets/scenes/life-lights-new-york.webp'","barcos({piece,forever,acted},frame,'/assets/scenes/roda-boat.webp','/assets/scenes/roda-ferry.webp');\n const stop=windows(frame,'/assets/scenes/life-lights-new-york.webp'"],["art:['/assets/scenes/life-lights-new-york.webp']","art:['/assets/scenes/life-lights-new-york.webp','/assets/scenes/roda-boat.webp','/assets/scenes/roda-ferry.webp']"],
- // Fuji: um peixe ou outro no lago.
- ["return windows(frame,'/assets/scenes/life-lights-fuji.webp'","peixes({piece,forever,acted},tela,'/assets/scenes/roda-koi.webp');\n return windows(frame,'/assets/scenes/life-lights-fuji.webp'"],["art:['/assets/scenes/life-smoke.webp',","art:['/assets/scenes/life-smoke.webp','/assets/scenes/roda-koi.webp',"],
+ // Fuji: fumaça sem a névoa que ficava cortada no céu azul, tsurus, os dois maneki-neko acenando e um peixe ou outro no lago.
+ ["return windows(frame,'/assets/scenes/life-lights-fuji.webp'",`tsurus({piece,forever},tela,'/assets/scenes/roda-tsuru.webp');
+ gatos({piece,forever},tela,GRUPOS.fuji,{e:'/assets/scenes/roda-aceno-e.webp',d:'/assets/scenes/roda-aceno-d.webp',peixe:'/assets/scenes/roda-tai.webp'});
+ peixes({piece,forever,acted},tela,'/assets/scenes/roda-koi.webp');
+ return windows(frame,'/assets/scenes/life-lights-fuji.webp'`],["art:['/assets/scenes/life-smoke.webp',","art:["+['smoke','koi','tsuru','aceno-e','aceno-d','tai'].map(n=>`'/assets/scenes/roda-${n}.webp',`).join('')],["h:88,art:'/assets/scenes/life-smoke.webp'","h:88,art:'/assets/scenes/roda-smoke.webp'"],
  // Londres: a roda-gigante e o relógio são os da prévia.
  ['const air=piece(frame,{x:40,y:174,w:188,h:176','const air=piece(esq,{x:40,y:174,w:188,h:188'],
  ["piece(frame,{x:40,y:174,w:188,h:176,art:'/assets/scenes/life-cover-london.webp'})","coberta(tela,'london','/assets/scenes/roda-cover-london.webp')"],
