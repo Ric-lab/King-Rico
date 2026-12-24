@@ -171,9 +171,10 @@
  --kr-bar-mid:calc(var(--kr-bar-top) + var(--kr-bar-h) / 2);
  --kr-spin-top:calc(var(--kr-bar-top) + var(--kr-bar-h) - 9px + var(--kr-gap-extra) + var(--kr-rise))}
 .park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn]{top:var(--kr-spin-top)!important;scale:.76;rotate:x 7deg}
-.park-circus-stage:has(.kr-wheel) .park-bet-step{top:calc(var(--kr-spin-top) + 44px)!important;scale:.81;rotate:x 7deg}
-.park-circus-stage:has(.kr-wheel) .park-bet-minus{left:43px!important;transform:skewX(1deg)!important}
-.park-circus-stage:has(.kr-wheel) .park-bet-plus{left:320px!important;transform:skewX(-1deg)!important}
+/* As teclas acompanham a lateral do SPIN (LEAN em scripts/bet-keys.py). O recorte tira do alvo de toque a quina que cairia sobre ele. */
+.park-circus-stage:has(.kr-wheel) .park-bet-step{top:calc(var(--kr-spin-top) + 44px)!important;scale:.81}
+.park-circus-stage:has(.kr-wheel) .park-bet-minus{left:28px!important;clip-path:polygon(-30px -20px,134px -20px,106px 140px,-30px 140px)}
+.park-circus-stage:has(.kr-wheel) .park-bet-plus{left:303px!important;clip-path:polygon(-12px -20px,152px -20px,152px 140px,16px 140px)}
 .park-circus-stage:has(.kr-wheel) .park-key-count{
  --hit:max(48px / var(--park-view-scale,1),var(--kr-bar-h));
  top:calc(var(--kr-bar-mid) - var(--hit) / 2)!important;z-index:64!important;
@@ -190,12 +191,13 @@
 .park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
 .park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::after{display:none}
-.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#131240 url('/assets/scenes/royal-ring.webp') center / 100% 100% no-repeat!important}
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#131240 var(--kr-place-old,url('/assets/scenes/royal-ring.webp')) center / 100% 100% no-repeat!important}
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::before{
- content:'';position:absolute;inset:0;background:url('/assets/scenes/royal-egypt.webp') center / 100% 100% no-repeat;
- opacity:0;transition:opacity .65s ease-in-out;pointer-events:none}
-.park-circus-scene[data-egypt=true] .park-circus-ambient::before{opacity:1}
-@media(prefers-reduced-motion:reduce){.park-circus-scene .park-circus-ambient::before{transition:none}}
+ content:'';position:absolute;inset:0;background:var(--kr-place,url('/assets/scenes/royal-ring.webp')) center / 100% 100% no-repeat;pointer-events:none}
+/* Lugar novo por cima do antigo (places.mjs). */
+.park-circus-ambient[data-enter]::before{animation:krPlace .65s ease-in-out}
+@keyframes krPlace{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.park-circus-ambient[data-enter]::before{animation:none}}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame::after{display:none}
 /* Folga da janela em volta dos rolos, na medida dos rolos: moldura e papel crescem, peças e casas não.
    A origem da escala acompanha o novo canto, senão machine-scale.js guardaria a do tamanho antigo. */

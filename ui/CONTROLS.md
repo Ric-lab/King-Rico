@@ -4,9 +4,9 @@
 
 - Mostra só a aposta. Um toque é um giro. Segurar 650 ms desenha o contorno e liga o automático; um toque para. `_spinHoldMs` e `--park-hold-duration` usam o mesmo tempo.
 - Clique rígido: tampa e texto descem 8 px juntos; base, aro e alvo não se mexem. Sem escala, inclinação ou deformação. `ui/park/spin-tactility.js` segura a pose por no mínimo 140 ms sem atrasar a aposta nem os rolos.
-- Teclas − e +: um toque, um passo na aposta. Mesmo acabamento do SPIN (ouro com rampa, cúpula, reflexo), sinal deitado na tampa e aceso como o valor da aposta, e contorno acompanhando o botão. A tampa desce 12 px e clareia.
+- Teclas − e +: um toque, um passo na aposta. Mesmo acabamento do SPIN (ouro com rampa, cúpula, reflexo), sinal deitado na tampa e aceso como o valor da aposta, e o lado de dentro paralelo ao lado do SPIN, com a mesma folga de cima a baixo. A tampa desce 12 px e clareia.
 - Toque interrompido não aposta. Um toque completo gera uma operação.
-- Arte em `assets/machine/spin-{cap,side}-violet-v1.svg`, `spin-king-base-gold-v1.svg`, `spin-base-*.svg` e `bet-key-*-v6.svg` (`scripts/bet-keys.py`); estilo em `ui/park/spin-v7.css` e `prototypes/circus-preview/royal.css`.
+- Arte em `assets/machine/spin-{cap,side}-violet-v1.svg`, `spin-king-base-gold-v1.svg`, `spin-base-*.svg` e `bet-key-*-v7.svg` (`scripts/bet-keys.py`); estilo em `ui/park/spin-v7.css` e `prototypes/circus-preview/royal.css`.
 - Alvos com pelo menos 44 px reais; o Sure Win tem 48.
 
 ## Saldo e menu

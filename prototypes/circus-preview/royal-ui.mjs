@@ -8,6 +8,7 @@ import {raise} from './cascade.mjs';
 import {installFest} from './royal-fest.mjs';
 import {installGrid} from './royal-grid.mjs';
 import {installHead} from './royal-head.mjs';
+import {PLACES,placeAt,installPlaces} from './places.mjs';
 import styles from './royal.css';
 import engine from '../../cloud/engine.cjs';
 import {record,flyToCounter,counterCue} from '../../ui/park/motion.js';
@@ -24,12 +25,13 @@ export function installRoyal(fc,cloud){
  goal.className='kr-level';goal.setAttribute('role','progressbar');
  goal.innerHTML='<b></b><i></i><span></span>';
  wallet.append(goal);
+ const places=installPlaces(scene);
  let lastLevel=0,lastAmount=-1;
  function paintPhase(){
   const phase=cloud.park?.coinLevel||1;
-  const override=scene.dataset.testScene;
   scene.dataset.phase=phase;
-  scene.dataset.egypt=String(override?override==='egypt':phase%2===0);
+  places.show(PLACES.find(p=>p.id===scene.dataset.testScene)||placeAt(phase));
+  setTimeout(()=>places.warm(placeAt(phase+1)),4000);
  }
  function syncLevel(){
   const level=cloud.park?.coinLevel,target=cloud.park?.nextLevelCoins;

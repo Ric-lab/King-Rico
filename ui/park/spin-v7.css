@@ -55,11 +55,11 @@
 @media(prefers-reduced-motion:reduce){.park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-edge{transition:none}}
 
 /* Teclas − e + no acabamento do SPIN. Três camadas na mesma caixa (scripts/bet-keys.py): o ouro fica parado, a tampa desce 12px. */
-.park-circus-stage .park-bet-step,.park-circus-stage .park-bet-step:active{width:90px!important;height:104px!important;border-radius:0!important;transform:none!important;background:none;box-shadow:none!important}
+.park-circus-stage .park-bet-step,.park-circus-stage .park-bet-step:active{width:122px!important;height:104px!important;border-radius:0!important;transform:none!important;background:none;box-shadow:none!important}
 .park-circus-stage .park-bet-step{filter:drop-shadow(0 7px 7px rgba(18,36,12,.45))}
-.park-circus-stage .park-bet-minus{left:14px!important;--park-key-base:url('/assets/machine/bet-key-left-base-v6.svg');--park-key-cap:url('/assets/machine/bet-key-left-cap-v6.svg');--park-key-side:url('/assets/machine/bet-key-left-side-v6.svg')}
-.park-circus-stage .park-bet-plus{left:349px!important;--park-key-base:url('/assets/machine/bet-key-right-base-v6.svg');--park-key-cap:url('/assets/machine/bet-key-right-cap-v6.svg');--park-key-side:url('/assets/machine/bet-key-right-side-v6.svg')}
-.park-bet-step::before,.park-bet-key-edge,.park-bet-key-face{content:'';position:absolute;left:-7px;top:-7px;width:104px;height:122px;background:var(--park-key-base) center/100% 100% no-repeat;pointer-events:none}
+.park-circus-stage .park-bet-minus{--park-key-base:url('/assets/machine/bet-key-left-base-v7.svg');--park-key-cap:url('/assets/machine/bet-key-left-cap-v7.svg');--park-key-side:url('/assets/machine/bet-key-left-side-v7.svg')}
+.park-circus-stage .park-bet-plus{--park-key-base:url('/assets/machine/bet-key-right-base-v7.svg');--park-key-cap:url('/assets/machine/bet-key-right-cap-v7.svg');--park-key-side:url('/assets/machine/bet-key-right-side-v7.svg')}
+.park-bet-step::before,.park-bet-key-edge,.park-bet-key-face{content:'';position:absolute;left:-7px;top:-7px;width:136px;height:122px;background:var(--park-key-base) center/100% 100% no-repeat;pointer-events:none}
 .park-bet-key-edge{background-image:var(--park-key-side);clip-path:inset(0);transition:clip-path 130ms ease-out}
 .park-bet-key-face{background-image:var(--park-key-cap);transition:transform 130ms ease-out,filter 130ms ease-out}
 .park-bet-step:active .park-bet-key-face{transform:translateY(12px);filter:brightness(1.12);transition-duration:45ms}

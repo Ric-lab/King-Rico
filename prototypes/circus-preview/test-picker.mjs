@@ -1,3 +1,4 @@
+import {PLACES} from './places.mjs';
 // Seletor 🎯 da prévia: escolhe o que o próximo giro mostra. Não existe na versão oficial.
 // Só entra aqui o que está no jogo de hoje. O que for desligado sai desta lista no mesmo dia.
 const strip=x=>['/assets/symbols-v7.webp','1200% 100%',x+'% 50%'],whole=url=>[url,'contain','50% 50%'];
@@ -58,7 +59,7 @@ export function installPicker({get,set,parseBalance}){
   for(const [title,n,items]of GROUPS)group(title,n,...items.map(([id,label,art])=>button(label,get()===id,choose(id),art,'pic')));
 
   const scene=document.querySelector('.park-circus-scene');
-  if(scene)group('Fundo',3,...[['','Do nível '+(scene.dataset.phase||1)],['circus','Circo Real'],['egypt','Egito']].map(([key,label])=>
+  if(scene)group('Fundo',3,...[['','Do nível '+(scene.dataset.phase||1)],...PLACES.map(p=>[p.id,p.name])].map(([key,label])=>
    button(label,(scene.dataset.testScene||'')===key,()=>{scene.dataset.testScene=key;scene.dispatchEvent(new Event('kr-scenery'));close();})));
 
   const input=el('input',{id:'kr-preview-balance',name:'balance',inputMode:'decimal',ariaLabel:'Saldo de teste'}),apply=el('button',{type:'submit',textContent:'APLICAR SALDO'});

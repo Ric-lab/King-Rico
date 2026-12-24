@@ -48,7 +48,7 @@ Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` esc
 - **Sure Win (Garantido):** custa cinco apostas e garante uma combinação de dinheiro, sem garantir lucro. O nome é entalhado no ouro da base do botão e acende em verde quando ligado.
 - **Troca de peças:** a rodada terminou, com prêmio ou sem, mesmo depois de trincas e cascatas, e há joia guardada: duas peças vizinhas acendem em verde, com a joia entre elas. Só vale na horizontal ou na vertical, com a casa ao lado, como num swipe. Um toque nos rolos, e só neles, gasta uma joia: o King passa o cetro, as peças trocam de lugar e a trinca paga, com cascata e SUPER se houver. A troca também pode fechar três escudos e render um. Uma joia por giro, no máximo. Com vilão ou giro grátis ganho a oferta não aparece. Nunca se gasta sozinha: girar de novo guarda a joia, e no AUTO a oferta não aparece.
 - **Good Luck:** desligado a pedido do dono em 23/12. As trincas não enchem barra nem abrem rodada. Religar é trocar `LUCK_ON` para `true` em `cascade.mjs`.
-- **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Nível ímpar é Circo Real, par é Egito.
+- **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Cada nível abre um lugar da volta ao mundo: Circo Real, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Pisa. Depois recomeça no circo.
 - **Presente do dia:** raspadinha, com o nome KING RICO no alto. **+1.000:** botão redondo embaixo da engrenagem, com anúncio simulado de 30 s.
 - **Prêmio:** todo valor segue o mesmo caminho, do visor para o saldo em moedas. Os momentos especiais são só SUPER, MEGA e MAX: o avião e a janela de grande prêmio saíram em 23/12.
 - **Visor:** roxo escuro neutro quando parado, rosa só na hora do prêmio.
@@ -80,6 +80,7 @@ Violeta, com o cajado de esmeralda já desenhado na mão em cada pose: a esmeral
 | Seletor 🎯 | `test-picker.mjs` |
 | Fitas, giro e parada | `Fortune Circus.dc.html`, `ui/park/reel-tape.js` |
 | Botões, câmera e teclas | `ui/park/spin-v7.css`, `ui/park/cabinet.css` |
+| Cenários por nível | `prototypes/circus-preview/places.mjs`, arte em `assets/scenes/`, gerador em `art-source/scenes/` |
 | Vilões e dado | `cloud/villains.cjs`, `cloud/villain-dice.cjs`, `ui/park/{tony,tucker,ray,villain-dice}.js`, `games/villain-dice/` |
 | Valores das peças e linhas | `cloud/circus-profile.cjs` |
 | Música e sons | `ui/park/{circus-music,circus-sfx}.js` |

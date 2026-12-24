@@ -1,4 +1,4 @@
-"""Smallest phone: counters above their keys, version in the menu and nobody walking behind the slot."""
+"""Smallest phone: counters above their keys, every place of the world tour loads, version in the menu."""
 import os
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
@@ -22,6 +22,16 @@ with sync_playwright() as pw:
         assert counter['y']+counter['height']<key['y']+1
         assert abs(counter['x']+counter['width']/2-key['x']-key['width']/2)<12
     assert page.locator('.kr-hud-ad').is_visible()
+    # Volta ao mundo: o nível 1 é o circo, e cada lugar do seletor entra na tela com a sua imagem.
+    scene=page.locator('.park-circus-scene')
+    assert scene.get_attribute('data-place') in (None,'circus')
+    for name,place in [('Egito','egypt'),('Paris','paris'),('Nova York','new-york'),('Monte Fuji','fuji'),('Muralha','great-wall'),
+                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Pisa','pisa'),('Circo Real','circus')]:
+        page.evaluate('KingRicoPreviewPicker()')
+        page.get_by_role('button',name=name,exact=True).click()
+        page.wait_for_function('p=>document.querySelector(".park-circus-scene").dataset.place===p',arg=place)
+        art=scene.locator('.park-circus-ambient').evaluate('e=>getComputedStyle(e,"::before").backgroundImage')
+        assert ('royal-ring' if place=='circus' else 'royal-'+place) in art,art
     page.locator('.kr-menu-button').first.click()
     version=page.locator('.kr-preview-version').inner_text()
     assert version.startswith('V-') and version[2:].isdigit()

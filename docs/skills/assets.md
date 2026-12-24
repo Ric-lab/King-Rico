@@ -23,6 +23,7 @@
 | Baú | `art-source/symbols/treasure-chest-red-metal.png` (mestre do `treasure-chest-red-v4.webp`) |
 | Capa, diamante, coroa, moeda | `assets/symbols-v7.png` |
 | Base do SPIN com SURE WIN | `scripts/spin-base-sure.py` (gera as duas artes, apagada e acesa) |
+| Cenários da volta ao mundo | `art-source/scenes/` (Blender e código; medidas da área visível no README de lá) |
 | Tony, Tucker, Ray | `docs/concepts/{tony-tiger,tucker-toucan,ray-raccoon}/` |
 
 ## King Rico
@@ -37,6 +38,7 @@
 - Reconstrução do King por esferas e tubos, conversão automática para 3D e acabamento brilhante com cara de vale da estranheza.
 - Ponteiro da roleta grande, com rubi, estreito com safira ou em triângulo creme chapado ("vc fez de deboche né?"): é o losango largo todo dourado (`assets/circus/wheel-gold-v1.svg`). Peça nova usa os materiais que já estão na tela.
 - Tecla ou botão chapado ao lado do SPIN: os três têm o mesmo ouro, a mesma cúpula e a mesma saturação (violeta elétrico e azul). Número e sinais ficam deitados na tampa, com entalhe em cima e luz quente em volta; sinal branco de frente para a tela foi recusado.
+- Tecla − ou + "aberta", com o lado de dentro sem acompanhar o SPIN: os dois lados correm paralelos, com a mesma folga (`LEAN` em `scripts/bet-keys.py`).
 - Letreiro ou botão colado por cima de uma peça: o que faz parte da peça é desenhado nela.
 - Mão, capa ou cajado do King compostos à mão a partir de recortes: "ta tudo torto".
 - Esmeralda grande no topo do cajado, ou cajado mais alto que o rosto. A esmeralda fica na altura da base dos olhos, e ele vai até o chão, com a fita dourada em espiral.

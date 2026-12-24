@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "slot-volta-ao-mundo",
+      "title": "Slot · volta ao mundo: um lugar novo a cada nível",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Pisa. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
+    },
+    {
+      "id": "slot-teclas-paralelas",
+      "title": "Slot · teclas − e + acompanhando a lateral do SPIN",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 24/12. O lado de dentro corre paralelo ao do SPIN, com a mesma folga de cima a baixo."
+    },
     {
       "id": "slot-escudo-trinca",
       "title": "Slot · escudo que barra o vilão fecha uma trinca",

@@ -2,6 +2,14 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Volta ao mundo e teclas paralelas ao SPIN · 24/12/2026 · Claude
+
+- **Cenários:** sete lugares novos (Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Pisa) somados ao circo e ao Egito. Cada nível abre o próximo e, depois de Pisa, recomeça. Lista e troca suave em `prototypes/circus-preview/places.mjs`; o próximo lugar é baixado antes, e sem internet a tela fica no atual. No 🎯, grupo Fundo, todos podem ser escolhidos.
+- **Arte:** feita no Blender e por código em `art-source/scenes/` (receita, medidas da área visível e como acrescentar um lugar no README de lá). Nenhum crédito gasto.
+- **− e +:** o lado de dentro corre paralelo ao lado do SPIN, com folga igual de cima a baixo. O dono recusou a versão "aberta". Arte `bet-key-*-v7.svg`, inclinação em `LEAN` (`scripts/bet-keys.py`). O recorte de toque em `royal.css` segue a mesma linha, para o toque no canto do SPIN não cair na tecla.
+- **Testes:** `places.test.mjs` novo; `scenery_browser.py` percorre os nove lugares.
+- **Oficial:** sem mudança.
+
 ## SPIN mais vivo, sinais deitados, ponteiro dourado e escudo que fecha trinca · 23/12/2026 · Claude
 
 - **SPIN:** violeta elétrico na mesma receita do azul das teclas, tampa e lateral (`spin-cap-violet-v1.svg`, `spin-side-violet-v1.svg`, uma arte por peça em vez de duas empilhadas). A luz de quando o botão está em uso virou lilás: a creme desbotava o roxo.
