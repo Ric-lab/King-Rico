@@ -191,13 +191,17 @@
 .park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
 .park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::after{display:none}
-.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#f2c27a var(--kr-place-old,url('/assets/scenes/royal-circus-v2.webp')) center / 100% 100% no-repeat!important}
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#f2c27a var(--kr-place-old,url('/assets/scenes/royal-circus-v3.webp')) center / 100% 100% no-repeat!important}
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::before{
- content:'';position:absolute;inset:0;background:var(--kr-place,url('/assets/scenes/royal-circus-v2.webp')) center / 100% 100% no-repeat;pointer-events:none}
+ content:'';position:absolute;inset:0;background:var(--kr-place,url('/assets/scenes/royal-circus-v3.webp')) center / 100% 100% no-repeat;pointer-events:none}
 /* Lugar novo por cima do antigo (places.mjs). */
 .park-circus-ambient[data-enter]::before{animation:krPlace .65s ease-in-out}
 @keyframes krPlace{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.park-circus-ambient[data-enter]::before{animation:none}}
+/* O movimento de cada lugar (place-life.mjs), no mesmo quadro de 863 × 1823 da arte. */
+.kr-life{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.kr-life>div{position:absolute;left:0;top:0;width:863px;height:1823px;transform-origin:0 0}
+.kr-life i{position:absolute;display:block;background:center/100% 100% no-repeat;will-change:transform}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame::after{display:none}
 /* Folga da janela em volta dos rolos, na medida dos rolos: moldura e papel crescem, peças e casas não.
    A origem da escala acompanha o novo canto, senão machine-scale.js guardaria a do tamanho antigo. */

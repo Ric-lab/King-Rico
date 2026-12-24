@@ -26,12 +26,16 @@ with sync_playwright() as pw:
     scene=page.locator('.park-circus-scene')
     assert scene.get_attribute('data-place') in (None,'circus')
     for name,place in [('Egito','egypt'),('Paris','paris'),('Nova York','new-york'),('Monte Fuji','fuji'),('Muralha','great-wall'),
-                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Rio','rio'),('Circo Real','circus')]:
+                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Holanda','holland'),('Circo Real','circus')]:
         page.evaluate('KingRicoPreviewPicker()')
         page.get_by_role('button',name=name,exact=True).click()
         page.wait_for_function('p=>document.querySelector(".park-circus-scene").dataset.place===p',arg=place)
         art=scene.locator('.park-circus-ambient').evaluate('e=>getComputedStyle(e,"::before").backgroundImage')
         assert 'royal-'+place in art,art
+        # Um movimento por lugar, e só o do lugar que está na tela.
+        page.wait_for_function('p=>{const l=[...document.querySelectorAll(".kr-life")];return l.length===1&&l[0].dataset.life===p}',arg=place)
+        moving=page.locator('.kr-life').evaluate('e=>e.getAnimations({subtree:true}).filter(a=>a.playState==="running").length')
+        assert moving or (place=='new-york' and page.locator('.kr-life canvas').count()==1),place
     page.locator('.kr-menu-button').first.click()
     version=page.locator('.kr-preview-version').inner_text()
     assert version.startswith('V-') and version[2:].isdigit()
@@ -39,5 +43,10 @@ with sync_playwright() as pw:
     page.evaluate('KingRicoPreviewPicker()')
     # Ninguém passa mais no fundo (dono, 23/12): nem na tela, nem no seletor.
     assert page.locator('[data-cameo-test],.park-aaa-cameo-canvas').count()==0
+    # Quem pede menos movimento no celular vê a mesma cena, parada.
+    page.emulate_media(reduced_motion='reduce')
+    page.get_by_role('button',name='Holanda',exact=True).click()
+    page.wait_for_function('document.querySelector(".kr-life:last-child")?.dataset.life==="holland"')
+    assert page.locator('.kr-life:last-child').evaluate('e=>e.getAnimations({subtree:true}).every(a=>a.playState==="paused")')
     assert not errors,errors
     browser.close()

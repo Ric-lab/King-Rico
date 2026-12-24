@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-slot-um-movimento-em-cad",
+      "title": "Slot · um movimento em cada lugar do mundo",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 24/12. Circo: roda-gigante. Egito: camelos. Paris: farol na torre. Nova York: fogos. Fuji: fumaça. Muralha: pássaros. Taj: lanternas. Londres: ponteiros. Holanda: moinho."
+    },
+    {
       "id": "t-slot-bis-70-dos-super-me",
       "title": "Slot · bis: 70% dos SUPER, MEGA e MAX vêm com mais uma trinca",
       "status": "preview",
@@ -25,13 +35,13 @@
     },
     {
       "id": "slot-cenarios-2",
-      "title": "Slot · Circo e Egito refeitos do zero, Taj com paisagem e Rio no lugar de Roma",
+      "title": "Slot · Circo, Egito e Taj no estilo aprovado, e Holanda no lugar do Rio",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. A Muralha foi aprovada; os outros agora também são uma paisagem inteira. Circo ao ar livre, Egito com pirâmides e esfinge, Taj com jardim, Rio com o Cristo. Para ver: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Voltou a receita de Paris, Nova York, Fuji e Londres: um monumento de frente, céu com clima, nuvens no pé, laterais de uma cor só. Para ver: ⚙, 🎯, grupo Fundo."
     },
     {
       "id": "slot-volta-ao-mundo",
@@ -41,7 +51,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Rio. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Holanda. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
     },
     {
       "id": "slot-teclas-paralelas",

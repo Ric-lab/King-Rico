@@ -18,7 +18,7 @@ Circo real, claro, festivo e brilhante, com cara de jogo de estúdio. Público d
 
 ## Cenário
 
-Volta ao mundo: cada nível abre um lugar, na ordem Circo Real, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Rio, e recomeça. Arte em `assets/scenes/royal-*.webp`, lista em `prototypes/circus-preview/places.mjs`, gerador e medidas em [art-source/scenes](art-source/scenes/README.md). O monumento aparece inteiro no alto, entre o saldo e a engrenagem, acima da roleta; os anéis dourados do piso ficam no mesmo lugar em todos. O cenário não escurece nem desfoca.
+Volta ao mundo: cada nível abre um lugar, na ordem Circo Real, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Holanda, e recomeça. Arte em `assets/scenes/royal-*.webp`, lista em `prototypes/circus-preview/places.mjs`, gerador e medidas em [art-source/scenes](art-source/scenes/README.md). O monumento aparece inteiro no alto, entre o saldo e a engrenagem, acima da roleta; os anéis dourados do piso ficam no mesmo lugar em todos. O cenário não escurece nem desfoca. O estilo é o de ilustração: um monumento de frente, céu com clima próprio, nuvens no pé, laterais de uma cor só. Cada lugar tem um movimento, e só um, lento e atrás da máquina (`place-life.mjs`): roda-gigante, camelos, farol da torre, fogos, fumaça, pássaros, lanternas, ponteiros e moinho.
 
 ## Máquina
 

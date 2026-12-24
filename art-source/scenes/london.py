@@ -44,8 +44,9 @@ def monument(path):
             a, b = tau * i / 48, tau * (i + 1) / 48
             pa, pb = at(4.4 * sin(a), -w - 1.5), at(4.4 * sin(b), -w - 1.5)
             hand.beam((*pa, cz + 4.4 * cos(a)), (*pb, cz + 4.4 * cos(b)), .13)
-        spoke(hand, tau * (10 + 9 / 60) / 12, -.8, 3.4, .5, 1.6)
-        spoke(hand, tau * 9 / 60, -1, 5.2, .38, 1.7)
+        if s:                                                            # os da frente andam por código (place-life.mjs)
+            spoke(hand, tau * (10 + 9 / 60) / 12, -.8, 3.4, .5, 1.6)
+            spoke(hand, tau * 9 / 60, -1, 5.2, .38, 1.7)
         for k in range(7):                                               # sineira
             u = -w + 2 * w * k / 6
             bar(rib, u - .5, u + .5, 75.6, 84, -.3, .7)

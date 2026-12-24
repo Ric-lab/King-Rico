@@ -331,46 +331,6 @@ def sierra(m, x0, x1, y, depth, foot, crest, rough, seed, nx=260, ny=70):
     m.add(pts, [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)], True)
 
 
-class Land:
-    """Paisagem inteira atrás da máquina: 863 × 470 pixels do quadro, câmera reta com o horizonte onde o cenário pede.
-
-    eye é a câmera, focal a lente em pixels do quadro e horizon a altura do horizonte. x() e deep() convertem um ponto da
-    tela em posição no chão, para cada prédio cair na janela que o jogador enxerga (medidas no README)."""
-    W, H = 863, 470
-
-    def __init__(self, eye, focal, horizon):
-        self.eye, self.focal, self.horizon = Vector(eye), focal, horizon
-
-    def x(self, px, depth):
-        return self.eye.x + (px - self.W / 2) * depth / self.focal
-
-    def y(self, depth):
-        return self.eye.y + depth
-
-    def deep(self, py, z=0.):
-        """Distância em que uma altura z aparece na linha py."""
-        return self.focal * (self.eye.z - z) / (py - self.horizon)
-
-    def z(self, py, depth):
-        return self.eye.z - (py - self.horizon) * depth / self.focal
-
-    def shoot(self, path, samples=32, scale=1.6):
-        e = self.eye
-        shoot(path, (round(self.W * scale), round(self.H * scale)), e, e + Vector((0, 100, 0)), lens=self.focal / self.W * 36, samples=samples,
-              rise=-(self.H / 2 - self.horizon) / self.W)
-
-
-def fused(mesh, name, mat, voxel, smooth=6):
-    """Junta as peças em uma escultura só, com as emendas alisadas."""
-    ob = mesh.make(name, mat)
-    m = ob.modifiers.new('r', 'REMESH')
-    m.mode, m.voxel_size, m.use_smooth_shade = 'VOXEL', voxel, True
-    if smooth:
-        s = ob.modifiers.new('s', 'SMOOTH')
-        s.factor, s.iterations = .5, smooth
-    return ob
-
-
 def blob(m, c, r, turn=0., sides=20):
     """Elipsoide com três raios, girado em z."""
     x, y, z = c
@@ -398,17 +358,6 @@ def gores(meshes, profile, n, x=0., y=0., z=0., steps=5, sag=0., turn=0.):
                 verts.append((x + q * cos(a), y + q * sin(a), z + h))
         w = steps + 1
         m.add(verts, [(k * w + i, k * w + i + 1, (k + 1) * w + i + 1, (k + 1) * w + i) for k in range(len(profile) - 1) for i in range(steps)], True)
-
-
-def ground(m, land, near, far, height, nx=170, ny=110, wide=1.25):
-    """Chão que acompanha a câmera: malha fina perto e larga longe. height(x, y) dá o relevo."""
-    pts = []
-    for j in range(ny + 1):
-        d = near * (far / near) ** (j / ny)
-        for i in range(nx + 1):
-            x, y = land.x(land.W / 2 + (i / nx - .5) * land.W * wide, d), land.y(d)
-            pts.append((x, y, height(x, y)))
-    m.add(pts, [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)], True)
 
 
 def palm(trunk, leaf, x, y, z, h, seed=1, lean=.12, fronds=13, wide=1.):

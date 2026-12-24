@@ -2,6 +2,15 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Cenários no estilo aprovado, Holanda no lugar do Rio e um movimento por lugar · 24/12/2026 · Claude
+
+- **Por que mudou:** o dono recusou circo, Egito, Taj e Rio da V-112 (paisagem 3D em perspectiva, cheia de coisinhas). A leitura de que faltava "paisagem inteira" estava errada. O que ele aprova parece ilustração: um monumento de frente, céu com clima, nuvens no pé, laterais de uma cor só. A receita está em [art-source/scenes](../art-source/scenes/README.md).
+- **Refeitos:** Taj Mahal na noite de lua cheia, Egito com o sol entre duas pirâmides, Circo Real com a lona sob céu roxo e cortinas de veludo. **Holanda** (moinho e campo de tulipas) entra no lugar do Rio.
+- **Movimento:** um por lugar, em `prototypes/circus-preview/place-life.mjs`. Circo: roda-gigante. Egito: caravana de camelos. Paris: farol na ponta da torre. Nova York: fogos que sobem e estouram, um de cada vez. Fuji: fumaça. Muralha: bando de pássaros. Taj: lanternas. Londres: ponteiros do Big Ben. Holanda: pás do moinho.
+- **Como funciona:** camada de 863 × 1823 dentro do fundo, esticada junto com a arte. Só `transform` e `opacity`; canvas apenas nos fogos, que só pinta quando há fogo no ar. Com "menos movimento" ligado no celular, a cena fica parada.
+- **Testes:** `places.test.mjs` (todo lugar tem movimento, peças leves, fogo longe da estátua) e `scenery_browser.py` (só o movimento do lugar na tela, parado com menos movimento).
+- **Oficial:** sem mudança.
+
 ## Circo e Egito do zero, Rio no lugar de Roma, número do SPIN e bis · 24/12/2026 · Claude
 
 - **Cenários:** o dono aprovou só a Muralha. O que ela tinha e os outros não: uma paisagem inteira. Agora circo, Egito, Taj Mahal e Rio são assim, cada um numa cena só do Blender (`Land` em `art-source/scenes/kit.py`).

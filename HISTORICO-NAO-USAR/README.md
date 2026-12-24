@@ -36,6 +36,7 @@ Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park
 | Teclas − e + v6, com a lateral que não acompanhava o SPIN | `assets/machine/bet-key-*-v6.svg` | Pedido do dono em 24/12: o lado da tecla corre paralelo ao do botão |
 | Primeiros cenários do circo (tenda azul), Muralha, Taj Mahal e Pisa | `assets/scenes/royal-{ring,great-wall,taj-mahal,pisa}.webp` | Pedido do dono em 24/12: circo repensado, Muralha com laterais e fundo novos, Taj inteiro com piso claro, Roma no lugar de Pisa |
 | Circo por dentro da lona, Egito pintado, Taj Mahal sobre nuvens e Roma | `assets/scenes/royal-{circus,egypt,taj-mahal-v2,rome}.webp` | Pedido do dono em 24/12: circo e Egito refeitos do zero, fundo do Taj melhor, Rio de Janeiro no lugar de Roma |
+| Circo, Egito, Taj Mahal e Rio como paisagem 3D (V-112); Londres com ponteiro parado e Nova York com fogos parados | `assets/scenes/royal-{circus-v2,egypt-v2,taj-mahal-v3,rio,london,new-york}.webp` | Pedido do dono em 24/12: voltar ao estilo dos aprovados, sem Rio de Janeiro, e com movimento no cenário |
 | Axo Treasure, outro jogo, feito pelo Antigravity/Gemini em 11/12 | `antigravity-edition/` | Guardado a pedido do dono em 23/12. Era publicado em `/Axo-Treasure` |
 | O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
 
