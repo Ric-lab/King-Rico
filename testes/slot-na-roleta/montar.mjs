@@ -1,0 +1,58 @@
+// TESTE · monta a V-109 (commit fixo) com o formato "slot dentro da roleta".
+// Trabalha numa cópia em work/slot-na-roleta/: não escreve na prévia, na oficial nem em dist/.
+//   node testes/slot-na-roleta/montar.mjs   ->   work/slot-na-roleta/site/
+import {execFileSync} from 'node:child_process';
+import {readFile,writeFile,rm,mkdir,cp,access,readdir} from 'node:fs/promises';
+import path from 'node:path';
+const V109='2737aeb35f9a849559b554d5d653afa17b05d20d';
+const aqui=import.meta.dirname,raiz=path.resolve(aqui,'../..'),obra=path.join(raiz,'work/slot-na-roleta'),jogo=path.join(obra,'jogo'),site=path.join(obra,'site');
+const git=(...a)=>execFileSync('git',a,{cwd:raiz,encoding:'utf8',maxBuffer:1<<28});
+const existe=f=>access(f).then(()=>true,()=>false);
+try{git('cat-file','-e',V109);}catch{git('fetch','origin','preview');}
+await mkdir(jogo,{recursive:true});
+for(const nome of await readdir(jogo))if(nome!=='node_modules')await rm(path.join(jogo,nome),{recursive:true,force:true});
+execFileSync('tar',['-x','-C',jogo],{input:execFileSync('git',['archive',V109],{cwd:raiz,maxBuffer:1<<30})});
+if(!await existe(path.join(jogo,'node_modules')))execFileSync('npm',['ci','--ignore-scripts','--no-audit','--no-fund'],{cwd:jogo,stdio:'inherit'});
+// Cada troca tem de achar o texto exato da V-109: se não achar, para aqui em vez de montar algo errado.
+async function troca(arquivo,...pares){
+ const f=path.join(jogo,arquivo);let t=await readFile(f,'utf8');
+ for(const [de,para] of pares){if(t.split(de).length<2)throw Error(`${arquivo}: não achei "${de}"`);t=t.replaceAll(de,para);}
+ await writeFile(f,t);
+}
+const P='prototypes/circus-preview/';
+await cp(path.join(aqui,'roda.mjs'),path.join(jogo,P,'roda.mjs'));
+await cp(path.join(aqui,'arte/cena.webp'),path.join(jogo,'assets/scenes/teste-roda.webp'));
+await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8'));
+await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage);'],
+ // Endereço completo: a mesma variável é lida por folhas de estilo de pastas diferentes.
+ [`'url("'+gem+'")'`,`'url("'+new URL(gem,document.baseURI)+'")'`]);
+// Ordem dos vãos da imagem do dono. É só desenho: quem escolhe o multiplicador continua sendo a rodada.
+await troca(P+'royal-wheel.mjs',['POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1]','POCKETS=[1,2,5,10,1,2,5,10,1,2,5,10]'],['angle=landing(0,1,0)','angle=landing(0,0,0)'],['brake=null,index=1','brake=null,index=0']);
+// Sem o King em cena, a joia da troca acende no rubi do ponteiro e o facho desce dali.
+await troca(P+'royal-swap.mjs',["const r=(stage.querySelector('.park-mascot [data-k=body]')||stage.querySelector('.park-mascot')).getBoundingClientRect();return [r.x+r.width*HEAD[0],r.y+r.height*HEAD[1]];","const r=stage.querySelector('.park-wheel-pointer').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.4];"]);
+// Saldo de teste próprio, para nunca se misturar com o da prévia.
+await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
+await troca(P+'wallet-client.js',["'kingRico.cascata.pending'","'kingRico.teste.slotNaRoleta.pending'"]);
+await troca('scripts/build-preview.mjs',["'V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD')","'TESTE'"],["badge.textContent='PRÉVIA · MOEDAS DE TESTE'","badge.className='tr-aviso';badge.textContent='TESTE · SLOT NA ROLETA · MOEDAS DE TESTE'"],["badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999;pointer-events:none';",'']);
+execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
+// Caminhos relativos: o teste abre em qualquer pasta, sem ocupar endereço da prévia nem da oficial.
+await rm(site,{recursive:true,force:true});await cp(path.join(jogo,'dist'),site,{recursive:true});
+const fica=new Set(['assets','cloud','games','runtime','ui','support.js','King Rico.dc.html','KingRico.dc.html','Fortune Circus.dc.html']);
+for(const nome of await readdir(site))if(!fica.has(nome))await rm(path.join(site,nome),{recursive:true,force:true});
+await rm(path.join(site,'index.html'),{force:true});
+await cp(path.join(site,'Fortune Circus.dc.html'),path.join(site,'index.html'));await rm(path.join(site,'Fortune Circus.dc.html'));
+const pagina=await readFile(path.join(site,'index.html'),'utf8');
+for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
+ // Fora do pacote: fontes que já entraram em cloud/client.js, mestres em PNG com versão WebP e textos.
+ const inteiro=path.join(e.parentPath,e.name),nome=path.relative(site,inteiro);
+ if(e.isFile()&&(/\.(md|LICENSE)$/.test(nome)||/^ui\/park\/(?!villain-dice-three).*\.js$/.test(nome)&&!pagina.includes(nome)||nome.endsWith('.png')&&await existe(inteiro.replace(/png$/,'webp')))){await rm(inteiro);continue;}
+ if(!e.isFile()||!/\.(html|js|css)$/.test(e.name))continue;
+ const f=path.join(e.parentPath,e.name),nivel=path.relative(site,e.parentPath).split(path.sep).filter(Boolean).length,volta=e.name.endsWith('.css')&&nivel?'../'.repeat(nivel):'./';
+ const de=await readFile(f,'utf8');
+ let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/');
+ // import() resolve a partir do arquivo que chama, não da página.
+ if(e.name==='client.js')para=para.replaceAll('"./ui/park/villain-dice-three.js','"'+'../'.repeat(nivel)+'ui/park/villain-dice-three.js');
+ if(e.name==='index.html')para=para.replace(/<title>[^<]*<\/title>/,'').replace(/<head>/,'<head>\n<title>TESTE · King Rico: slot na roleta</title>\n<meta name="robots" content="noindex">\n<meta name="claude:search" content="Teste do King Rico: caça-níquel de 3 por 3 montado dentro de uma roleta dourada de multiplicadores, com fundo egípcio ao pôr do sol. Joga-se com moedas fictícias, tocando no botão roxo; escudos ficam à esquerda e joias de troca à direita.">');
+ if(para!==de)await writeFile(f,para);
+}
+console.log('Teste pronto em '+path.relative(raiz,site));
