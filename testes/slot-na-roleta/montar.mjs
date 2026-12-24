@@ -155,4 +155,10 @@ for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
  if(e.name==='index.html')para=para.replace(/<title>[^<]*<\/title>/,'').replace(/<head>/,'<head>\n<title>TESTE · King Rico: slot na roleta</title>\n<meta name="robots" content="noindex">\n<meta name="claude:search" content="Teste do King Rico: caça-níquel de 3 por 3 montado dentro de uma roleta dourada de multiplicadores, com fundo egípcio ao pôr do sol. Joga-se com moedas fictícias, tocando no botão roxo; escudos ficam à esquerda e joias de troca à direita.">');
  if(para!==de)await writeFile(f,para);
 }
+// O ?v= de cada arquivo sai do conteúdo final, já com os nomes novos dos fundos: quando só a arte muda, o celular também busca o código novo na hora.
+for(const nome of (await readdir(site)).filter(n=>n.endsWith('.html'))){
+ const f=path.join(site,nome),de=await readFile(f,'utf8'),versao=/(="\.\/([^"?]+)\?v=)[0-9a-f]+"/g,novo={};
+ for(const [,,rota] of de.matchAll(versao))novo[rota]??=createHash('sha1').update(await readFile(path.join(site,decodeURI(rota)))).digest('hex').slice(0,12);
+ await writeFile(f,de.replace(versao,(_,p,rota)=>p+novo[rota]+'"'));
+}
 console.log('Teste pronto em '+path.relative(raiz,site));

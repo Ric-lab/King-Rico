@@ -46,7 +46,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
 | `arte/novas/` | peças que a prévia não tem, uma receita por lugar |
 | `arte/cenas/` | o que `fundos.py` gera e o jogo carrega: cenas, luzes, recortes e medidas |
-| `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos |
+| `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
 
 ## Diferenças em relação à prévia
 
