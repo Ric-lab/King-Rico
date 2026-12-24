@@ -149,6 +149,61 @@ def monument_off(path):
     monument(path, False)
 
 
+BELLS = (92, 128, 164)                                               # onde cada sino pende, no quadro
+
+
+def belfry(path):
+    """Campanário de parede (zvonnitsa), longe, no alto da esquerda: três arcos abertos com um sino em cada."""
+    def build(m):
+        left, right, top, sill, foot = 71, 185, 238, 300, 400
+        def comb(half, spring, crown_):
+            out = [(left, U(sill)), (left, U(top)), (right, U(top)), (right, U(sill))]
+            for x in reversed(BELLS):
+                out += [(x + half, U(sill))] + [(x + half * cos(pi * i / 16), U(spring - crown_ * sin(pi * i / 16))) for i in range(17)] + [(x - half, U(sill))]
+            return out[::-1]
+        m['white'].prism(comb(13, 264, 13), -8, 10)
+        m['white'].box(left, right, -8, 10, U(foot), U(sill))
+        m['trim'].box(left - 3, right + 3, -12, 10, U(sill + 5), U(sill))
+        m['trim'].box(left - 4, right + 4, -13, 12, U(top), U(top - 5))
+        m['snow'].box(left - 5, right + 5, -14, 13, U(top - 5), U(top - 8.4), .97)
+        m['snow'].box(left - 4, right + 4, -13, 10, U(sill), U(sill - 1.8))
+        for x in BELLS:
+            for r, name, y in ((16.4, 'trim', -10), (14.6, 'red', -11)):
+                pts = [(x + r * cos(pi * i / 24), U(264 - r * sin(pi * i / 24))) for i in range(25)]
+                for a, b in zip(pts, pts[1:]):
+                    m[name].beam((a[0], y, a[1]), (b[0], y, b[1]), 1.5, 1.5, 8)
+            m['wood'].beam((x - 13, 2, U(255)), (x + 13, 2, U(255)), 1.5, 1.5, 8)
+        for x in (left + 4, 110, 146, right - 4):                    # colunas com anéis
+            m['trim'].lathe([(3.6, U(sill)), (3.6, U(264))], x, -9, 16)
+            for y in (296, 281, 266):
+                m['red'].lathe([(3.4, U(y + 2)), (4.8, U(y)), (3.4, U(y - 2))], x, -9, 16)
+        for k in range(5):
+            x = 82 + 23 * k
+            m['green'].box(x - 7, x + 7, -10, -7.6, U(330), U(312))
+        for x, r, drum in ((BELLS[0], 9.4, 7), (BELLS[2], 9.4, 7), (BELLS[1], 13.4, 11)):       # cúpulas douradas
+            m['white'].lathe([(r * .72, U(top - 5)), (r * .72, U(top - 5 - drum))], x, 0, 24)
+            m['trim'].lathe([(r * .7, U(top - 3 - drum)), (r * .9, U(top - 4 - drum)), (r * .7, U(top - 6 - drum))], x, 0, 24)
+            onion(x, 0, U(top - 5 - drum), r, r * 2.1, 'plain', ('#ffc22e', '#ff9f1a', '#ffd866'), 12)
+            m['gold'].ball((x, 0, U(top - 5 - drum - r * 2.15)), r * .13 + .5, 10)
+    flat(path, build, dict(white=dict(color='#fff2ea', rough=.75), trim=dict(color='#ffffff', rough=.7), snow=dict(color='#ffffff', rough=.9, glow='#dfe6ff', power=.15), red=dict(color='#d8303c', rough=.5),
+                           green=dict(color='#1f9a78', rough=.5), wood=dict(color='#7a4a34', rough=.8), gold=GOLD),
+         ('#c4d0ff', '#ffd0da', .68), [((-420, -420, 300), '#fff0dc', 1.9)], 24)
+
+
+def bell(path):
+    """Um sino de bronze, pendurado pelo alto do recorte (vira assets/scenes/life-bell.webp)."""
+    def build(m):
+        x = BELLS[1]
+        m['gold'].lathe([(9.6, U(284)), (10.4, U(283)), (9.2, U(280)), (7.4, U(274)), (6.4, U(266)), (5.4, U(262)), (2.4, U(260)), (.1, U(259.6))], x, 0, 40)
+        for y in (280.6, 265):
+            r = 9.7 if y > 270 else 6.6
+            m['dark'].lathe([(r - .6, U(y + 1)), (r + .5, U(y)), (r - .6, U(y - 1))], x, 0, 40)
+        m['dark'].beam((x, 0, U(254)), (x, 0, U(261)), 1.5, 1.7, 10)
+        m['dark'].ball((x, 0, U(285.4)), 2.5, 14)
+    x = BELLS[1]
+    moving(path, build, dict(gold=GOLD, dark=dict(color='#a8641c', rough=.4, metal=.6)), (x - 13, 254, x + 13, 290), ('#c4d0ff', '#ffd0da', .8), [((-420, -420, 300), '#fff0dc', 2.2)], 4)
+
+
 def frame(path, on=True):
     """Torres de tijolo do Kremlin com janelas em arco e neve nas cornijas; galhos de pinheiro nevados nos cantos."""
     reset()

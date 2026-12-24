@@ -4,12 +4,22 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
-      "id": "p-oficial-v116",
-      "title": "Oficial com o jogo da prévia (conta Google)",
+      "id": "carregamento-king-atual",
+      "title": "Tela de carregamento com o King Rico atual e o cajado",
       "status": "preview",
-      "category": "Economia & Regras",
+      "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 24/12. Mesmo palco e letreiro, com o King de hoje acenando. O ícone do aplicativo ainda é o King azul: falta o dono decidir."
+    },
+    {
+      "id": "p-oficial-v116",
+      "title": "Oficial com o jogo da prévia (conta Google)",
+      "status": "done",
+      "category": "Economia & Regras",
+      "agent": "Claude",
+      "commit": "1de2b5e",
       "demoUrl": "https://king-rico.web.app",
       "notes": "24/12, pedido do dono. Mesma rodada da prévia no saldo do Firestore, com garantido, troca de peças, lugares e diretor. Conta antiga mantém saldo, escudos e presente do dia; roletas guardadas viram joias. Para voltar atrás, só o site, nunca as regras (docs/FIREBASE.md)."
     },
@@ -21,7 +31,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Circo: carrossel e lâmpadas. Egito: archotes. Paris: farol na torre. Nova York: fogos e janelas dos lados. Fuji: fumaça, pagode e lanternas. Muralha: monge de kung fu e pássaros. Taj: lanternas e janelas. Londres: ponteiros. Moscou: neve e janelas."
+      "notes": "Pedido do dono em 24/12. Circo: carrossel, lâmpadas e balão. Egito: archotes e caravana. Paris: farol na torre, moinho e janelas. Nova York: fogos e janelas. Fuji: fumaça e janelas do pagode. Muralha: monge de kung fu e pássaros. Taj: lanternas e janelas. Londres: ponteiros e London Eye girando. Moscou: neve, janelas e sinos. Luzes 4 a 5 vezes mais calmas."
     },
     {
       "id": "t-slot-bis-70-dos-super-me",
@@ -45,7 +55,7 @@
     },
     {
       "id": "slot-cenarios-2",
-      "title": "Slot · Moscou, circo com carrossel, Egito com a Esfinge, dragões e monge novos",
+      "title": "Slot · Moscou, circo com carrossel, Egito com a Esfinge, estandartes e monge ao longe na Muralha",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",

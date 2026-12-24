@@ -1,5 +1,3 @@
-from math import hypot
-
 from clay import *
 from kit import *
 
@@ -111,137 +109,8 @@ def sierras(path):
          ('#cfe4ff', '#ffe2c0', .68), [((-420, -260, 420), '#fff0d0', 2.1)], 24)
 
 
-JADE, DEEP, YOLK, FIRE, SUN_ = '#12a06c', '#07705a', '#ffc02c', '#ec3a1c', '#ffb52a'
-
-
-def head(c, o=(0, 0, 0), s=1.):
-    """Cabeça de dragão chinês olhando para +x; +z é cima e -y é quem olha."""
-    P=lambda x,y,z:(o[0]+x*s,o[1]+y*s,o[2]+z*s)
-    both=lambda f:[f(q) for q in (-1,1)]
-    # juba em chamas, atrás de tudo
-    for x,z,dx,dz,w,k in ((-20,34,-34,26,10,0),(-28,22,-48,14,12,1),(-32,6,-56,-2,12,0),(-32,-10,-52,-20,12,1),(-26,-26,-42,-36,11,0),(-14,-36,-26,-44,10,1)):
-        for y in (-13,13):
-            c.tube([P(x+18,y,z*.7),P(x,y*1.3,z),P(x+dx*.55,y*1.5,z+dz*.35-3),P(x+dx,y*1.3,z+dz+4)],[w*s,w*1.02*s,w*.6*s,1.2*s],FIRE if k else '#ff6a1c',4*s,SUN_,.8)
-    c.tube([P(-60,0,-34),P(-30,0,-12),P(-4,0,0)],[27*s,27*s,25*s],JADE,8*s)
-    c.ball(P(0,0,6),(27*s,24*s,25*s),JADE,8*s)
-    both(lambda q:c.ball(P(-6,q*17,-9),15*s,JADE,8*s))
-    c.tube([P(6,0,8),P(30,0,6),P(54,0,8)],[22*s,17.5*s,14.5*s],JADE,8*s)
-    c.ball(P(58,0,12),(12*s,16*s,11*s),JADE,6*s)
-    both(lambda q:c.ball(P(62,q*9,15),8.5*s,'#2cc890',4*s))
-    both(lambda q:c.ball(P(69,q*11,16),3.6*s,'#5a1420',1*s,cut=True))
-    # lábios de ouro
-    both(lambda q:c.tube([P(-2,q*17,-8),P(16,q*17,-4),P(38,q*15,-5),P(56,q*14,-1),P(68,q*7,1)],[4*s,5.4*s,5*s,5*s,4*s],YOLK,2*s))
-    c.cone(P(68,-7,1),P(68,7,1),4*s,4*s,YOLK,2*s)
-    # queixo aberto
-    c.tube([P(-8,0,-18),P(14,0,-31),P(42,0,-38)],[16*s,12*s,8.5*s],JADE,6*s)
-    both(lambda q:c.tube([P(-2,q*15,-10),P(12,q*13,-23),P(32,q*10,-30),P(48,q*5,-33)],[4*s,4.6*s,4.4*s,4*s],YOLK,2*s))
-    c.tube([P(0,0,-8),P(20,0,-14),P(46,0,-16)],[13*s,11*s,6*s],'#8c1226',1*s,flat=.95)
-    c.tube([P(8,-3,-18),P(28,-3,-22),P(48,-3,-21),P(60,-3,-14)],[7*s,7*s,5.4*s,2.4*s],'#ff6f7c',1*s,'#ff9aa0')
-    for x,z,d,r in ((61,-1,13,4),(48,-5,8,3.2),(38,-7,7,3),(28,-7,7,3)):
-        both(lambda q:c.cone(P(x,q*(12 if x<60 else 9),z),P(x-1,q*(11 if x<60 else 8),z-d),r*s,.6*s,'#fff8e8',.5*s))
-    for x,z,d,r in ((44,-30,12,3.6),(32,-28,7,2.8),(22,-25,7,2.8)):
-        both(lambda q:c.cone(P(x,q*7.5,z),P(x,q*7.5,z+d),r*s,.6*s,'#fff8e8',.5*s))
-    # olhos
-    both(lambda q:c.ball(P(21,q*15.5,19),9.6*s,'#ffffff',.8*s))
-    both(lambda q:c.ball(P(25,q*21.6,19),5.6*s,'#e8281c',.4*s))
-    both(lambda q:c.ball(P(26,q*25,19.4),3.5*s,'#1c0f14',.3*s))
-    both(lambda q:c.ball(P(24,q*27,22.4),1.6*s,'#ffffff',.2*s))
-    both(lambda q:c.tube([P(36,q*13,24),P(22,q*17,32),P(4,q*18,37),P(-14,q*20,48)],[4*s,6*s,5.4*s,1.*s],FIRE,2*s,SUN_))
-    # barba e bigodes
-    for x,z,dx,dz in ((40,-42,4,-22),(28,-41,-6,-26),(14,-37,-14,-24)):
-        c.tube([P(x,0,z+4),P(x+dx*.2,0,z+dz*.5),P(x+dx,0,z+dz)],[6*s,5*s,1*s],FIRE,3*s,SUN_)
-    both(lambda q:c.tube([P(60,q*13,10),P(78,q*20,20),P(86,q*24,40),P(74,q*26,54),P(64,q*26,48)],[3.4*s,3.*s,2.6*s,2.*s,1.4*s],YOLK,1.5*s))
-    # chifres de veado
-    both(lambda q:c.tube([P(-2,q*11,26),P(-18,q*15,44),P(-34,q*19,58),P(-56,q*22,66)],[6.4*s,5.6*s,4.6*s,1.6*s],'#ffb01f',3*s,'#ffe89a'))
-    both(lambda q:c.tube([P(-20,q*16,46),P(-22,q*19,60),P(-14,q*21,74)],[4.6*s,3.8*s,1.4*s],'#ffb01f',2*s,'#ffe89a'))
-    # orelhas
-    both(lambda q:c.tube([P(-14,q*20,16),P(-28,q*30,24),P(-44,q*34,24)],[6*s,7.4*s,1.6*s],'#2cc890',3*s,JADE,.7))
-
-
-def serpent(way, girth, n, sides=56):
-    """Corpo de dragão ao longo de way(t): escamas em meia-lua nas costas e placas de ouro na barriga. Devolve malha pintada e os eixos."""
-    pts = [Vector(way(i / n)) for i in range(n + 1)]
-    out = Vector((0, -1, 0))                                         # para quem olha
-    jade, deep, light, yolk, amber = (np.array(srgb(k)[:3]) for k in (JADE, DEEP, '#5fe0a4', '#ffd05a', '#e88a1c'))
-    verts, tone, axes, run = [], [], [], 0.
-    for i, p in enumerate(pts):
-        d = (pts[min(i + 1, n)] - pts[max(i - 1, 0)]).normalized()
-        run += (p - pts[i - 1]).length if i else 0
-        belly = Vector((0, 0, -1)) - d * -d.z                        # a barriga olha para baixo
-        belly = (belly.normalized() * .8 + out * .25).normalized()
-        belly = (belly - d * belly.dot(d)).normalized()
-        side = d.cross(belly).normalized()
-        r = girth(i / n)
-        axes.append((p, d, belly, side, r))
-        for k in range(sides):
-            a = tau * k / sides
-            u, v, up, tint = run / 11., a / tau * 14, 0., deep
-            if cos(a) > .5:                                          # placas
-                q = (run / 9.) % 1
-                up, tint = .08 * sin(pi * q) ** .5, amber + (yolk - amber) * sin(pi * q) ** .4
-            else:
-                for j in (1, 0):
-                    row = math.floor(u) - j
-                    across, along = (v + (row % 2) * .5) % 1 - .5, u - row
-                    e = hypot(across * 2.05, max(0, along - .5) * 1.3)
-                    if e < 1:
-                        up = .05 + .09 * along
-                        tint = deep + (jade - deep) * min(1, .25 + along * .75)
-                        if e > .7 and along > .5:
-                            tint = tint + (light - tint) * .75
-            q = r * (1 + up)
-            verts.append(p + belly * q * cos(a) + side * q * sin(a))
-            tone.append(tint)
-    faces = [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k) for i in range(n) for k in range(sides)]
-    return np.array(verts), np.array(faces), np.array(tone), axes
-
-
-def dragon(f, cx=22, top=455, pitch=226, turns=3.55):
-    """Dragão chinês enroscado na torre, com a cabeça virada para dentro da tela."""
-    H = f.H
-    first = curve([(20, -40, H - 398), (2, -46, H - 424), (-13, -34, H - 446), (cx - 35, -4, H - top - 14)], 20)
-    def way(t):
-        if t < .06:
-            q = t / .06 * (len(first) - 1)
-            i = min(int(q), len(first) - 2)
-            return first[i] + (first[i + 1] - first[i]) * (q - i)
-        a = (t - .06) / .94 * turns * tau + .06
-        return (cx - 35 * cos(a), -37 * sin(a), H - top - 14 - pitch * a / tau)
-    girth = lambda t: 18.5 * min(1, .92 + t) * (1 - .9 * max(0, (t - .84) / .16) ** 1.6)
-    verts, faces, tone, axes = serpent(way, girth, 1500)
-    f.clay(verts, faces, tone)
-    c = Clay()
-    for i in range(40, 1490, 17):                                    # crista de fogo nas costas
-        p, d, belly, side, r = axes[i]
-        if p.y > 6:
-            continue
-        root = p - belly * r * .85
-        c.tube([root, root - belly * r * .55 + d * r * .25, root - belly * r * .95 + d * r * .95], [r * .42, r * .3, r * .06], FIRE, 1.5, SUN_, n=4)
-    p, d, belly, side, r = axes[-1]
-    for q in (-1, -.35, .35, 1):                                     # ponta da cauda
-        c.tube([p - d * 8, p + d * 16 + belly * q * 13, p + d * 38 + belly * q * 17], [6, 6, 1], FIRE, 3, SUN_, n=6)
-    f.clay(*c.mesh(1.3))
-    for i, lift in ((215, 1), (620, 1), (1025, 1)):                  # patas agarradas na torre
-        p, d, belly, side, r = axes[i]
-        c = Clay()
-        o = Vector((0, -1, 0))
-        knee = p + belly * r * 1.25 + o * r * .7 - d * 6
-        paw = knee + Vector((-4, -4, -26))
-        c.tube([p + o * r * .5, (p + knee) / 2 + o * 4, knee], [r * .62, r * .55, r * .46], JADE, 4, n=5)
-        c.cone(knee, paw, r * .44, r * .4, JADE, 4)
-        c.ball(paw, r * .5, '#2cc890', 4)
-        for q in (-1.5, -.5, .5, 1.5):
-            c.tube([paw + Vector((q * 4, -3, -2)), paw + Vector((q * 7.5, -7, -10)), paw + Vector((q * 8, -4, -20))], [4.2, 3.6, .7], '#2cc890', 1.5, YOLK, n=5)
-        for q in (0, 1):
-            c.tube([knee + Vector((2, 0, 2)), knee + Vector((10, 0, 8 - q * 9)), knee + Vector((20, 0, 14 - q * 14))], [5, 4, .8], FIRE, 2, SUN_, n=5)
-        f.clay(*c.mesh(1.))
-    c = Clay()
-    head(c, (57, -52, H - 392), .86)
-    f.clay(*c.mesh(.8))
-
-
 def frame(path):
-    """Torres de tijolo da própria muralha, com ameias e um dragão subindo em cada uma."""
+    """Torres de tijolo da própria muralha, com ameias. O estandarte do dragão entra na composição (banner.py)."""
     reset()
     f = Frame('brick', 'cap', 'gold')
     f.box('brick', -60, 50, 100, 1262, -70, 0)
@@ -255,7 +124,6 @@ def frame(path):
     for x0 in (-44, 0, 44):                                           # ameias
         f.box('brick', x0, x0 + 30, 6, 41, -20, 30)
         f.box('cap', x0 - 3, x0 + 33, 0, 8, -23, 33)
-    dragon(f)
     f.shoot(path, dict(brick=dict(color='#f7dcb0', rough=.85, second='#e2b683', brick=(54, 27), joint='#b98a5e'), cap=dict(color='#ffe2ae', rough=.7), gold=GOLD),
             sky=('#b8d8ff', '#ffd6a0', .58), sun=('#fff0cc', 1.5))
 

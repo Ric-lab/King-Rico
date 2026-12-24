@@ -34,7 +34,7 @@ test('fogo nenhum estoura em cima da Estátua da Liberdade',()=>{
 });
 
 test('cada janela que acende cabe na folha de luzes e no quadro',()=>{
- assert.deepEqual(Object.keys(LIGHTS).sort(),['fuji','moscow','new-york','taj-mahal']);
+ assert.deepEqual(Object.keys(LIGHTS).sort(),['fuji','moscow','new-york','paris','taj-mahal']);
  for(const [id,{size:[w,h],list}] of Object.entries(LIGHTS)){
   assert.ok(LIFE[id].art.some(file=>file.includes('life-lights-'+id)),id);
   assert.ok(list.length>=7,id+' com poucas luzes');

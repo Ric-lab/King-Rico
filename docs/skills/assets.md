@@ -23,6 +23,7 @@
 | Baú | `art-source/symbols/treasure-chest-red-metal.png` (mestre do `treasure-chest-red-v4.webp`) |
 | Capa, diamante, coroa, moeda | `assets/symbols-v7.png` |
 | Base do SPIN com SURE WIN | `scripts/spin-base-sure.py` (gera as duas artes, apagada e acesa) |
+| Tela de carregamento | `art-source/loading/` (palco vazio e o King do jogo por cima) |
 | Cenários da volta ao mundo | `art-source/scenes/` (Blender e código; medidas da área visível no README de lá) |
 | Tony, Tucker, Ray | `docs/concepts/{tony-tiger,tucker-toucan,ray-raccoon}/` |
 

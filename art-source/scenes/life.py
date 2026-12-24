@@ -52,7 +52,7 @@ def lights(*places):
         if place == 'fuji':                                          # lanternas de papel acendem mais suave que janela
             core[200:380, :200] = diff[200:380, :200] > .28
             core[200:380, 720:] = diff[200:380, 720:] > .28
-        if place == 'moscow':                                        # janela alta tem caixilho: junta os vidros
+        if place in ('moscow', 'paris'):                                        # janela alta tem caixilho: junta os vidros
             for part in (np.s_[:, :60], np.s_[:, 803:]):
                 core[part] = nd.binary_closing(np.pad(diff[part] > .26, 8), iterations=5)[8:-8, 8:-8]
         label, count = nd.label(core)
@@ -159,6 +159,28 @@ def flame(frames=12, w=56, h=88, s=4):
     save(sheet_, 'flame')
 
 
+def hazed(piece, name, size, haze, k, crop=None, count=None, quality=88):
+    """Peça ao longe: clareia para a cor do ar do lugar. Com count, junta os quadros numa folha."""
+    files = [src / f'{piece}-{q:02d}.png' for q in range(count)] if count else [src / f'{piece}.png']
+    out_ = Image.new('RGBA', (size[0] * len(files), size[1]))
+    for q, file in enumerate(files):
+        a = np.array(Image.open(file).convert('RGBA').crop(crop).resize(size, Image.LANCZOS)).astype(float)
+        a[..., :3] = a[..., :3] * (1 - k) + np.array(haze) * k
+        out_.paste(Image.fromarray((a + .5).astype('uint8')), (size[0] * q, 0))
+    save(out_, name, quality=quality)
+
+
+COVER = {'london': (40, 174, 228, 350), 'egypt': (40, 176, 240, 290), 'moscow': (76, 234, 180, 302)}
+
+
+def covers():
+    """O que passa na frente da peça que se mexe (nuvem, duna, moldura, arco): recorte da própria cena, com transparência."""
+    for city, box in COVER.items():
+        rgb_ = Image.open(src / f'{city}.webp').convert('RGB').crop(box)
+        rgb_.putalpha(Image.open(src / f'{city}-seen.png').crop(box).point(lambda v: 255 - v))
+        save(rgb_, f'cover-{city}', quality=92)
+
+
 def snow(w=432, h=456):
     """Azulejo de neve que emenda nos quatro lados."""
     rnd = np.random.default_rng(6)
@@ -172,8 +194,10 @@ def snow(w=432, h=456):
 
 
 if __name__ == '__main__':
-    im = Image.open(src / 'taj-mahal-lantern.png')
-    jobs = dict(lantern=lambda: save(im.crop(im.getbbox()), 'lantern', (54, 76)), smoke=smoke, carousel=carousel, flame=flame, snow=snow,
-                monk=lambda: sheet('monk-v2', 'great-wall-monk', 19, (130, 156), (18, 12, 204, 236)), lights=lambda: lights('new-york', 'fuji', 'taj-mahal', 'moscow'))
+    jobs = dict(lantern=lambda: (lambda im: save(im.crop(im.getbbox()), 'lantern', (54, 76)))(Image.open(src / 'taj-mahal-lantern.png')), smoke=smoke, carousel=carousel, flame=flame, snow=snow,
+                monk=lambda: hazed('great-wall-monk', 'monk-v3', (96, 115), (190, 214, 240), .16, (18, 12, 204, 236), 19), lights=lambda: lights('new-york', 'fuji', 'taj-mahal', 'moscow', 'paris'),
+                balloon=lambda: hazed('circus-balloon', 'balloon', (156, 228), (240, 150, 190), .26), caravan=lambda: hazed('egypt-camel', 'caravan', (108, 112), (196, 88, 84), .3, count=32, quality=80),
+                mill=lambda: hazed('paris-sails', 'mill', (168, 168), (255, 159, 180), .3), bell=lambda: hazed('moscow-bell', 'bell', (52, 72), (185, 180, 242), .24),
+                eye=lambda: hazed('london-wheel', 'eye', (276, 276), (95, 134, 214), .55), covers=covers)
     for name in sys.argv[3:] or jobs:                                # sem nome, refaz tudo
         jobs[name]()

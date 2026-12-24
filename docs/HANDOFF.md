@@ -2,6 +2,16 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Carregamento com o King atual, luzes calmas e uma peça à esquerda em cada lugar · 24/12/2026 · Claude
+
+- **Pedido do dono:** trocar o King azul do carregamento; em Circo, Egito, Paris e Moscou, algo discreto e com movimento sutil à esquerda, como em Londres; luzes mais naturais em todos; Muralha com monge menor e lateral nova; a roda de Londres girando.
+- **Carregamento:** `art-source/loading/` tem o palco vazio e o script que põe o King do jogo em cima. Mudou o King ou o cajado, é só rodar de novo.
+- **À esquerda:** balão (Circo), caravana na duna (Egito), moinho de pás lentas (Paris), campanário com três sinos (Moscou). A London Eye gira em um minuto.
+- **Peça atrás de nuvem ou parede:** `life-cover-<lugar>.webp` é o próprio cenário recortado, posto por cima da peça que se mexe. O `compose.py` mede o recorte (`png.away`) e o `life.py` grava.
+- **Luzes:** de 4 a 5 vezes mais devagar que na V-117, em intervalo irregular, cada janela leva 1,6 s para acender ou apagar. As lanternas do Fuji só respiram e as lâmpadas do carrossel trocam em onda suave. Paris ganhou janelas nos prédios.
+- **Muralha:** o dragão esculpido saiu das torres (recusado de novo). No lugar, um estandarte de seda vermelha com o dragão bordado a ouro (`banner.py`), chapado, como os de Londres. O monge ficou com pouco mais da metade do tamanho e um pouco de névoa.
+- **Falta decidir:** o ícone do aplicativo (`assets/app/icon-v2-*`) ainda mostra o King azul; o dono pediu só o carregamento.
+
 ## O jogo da prévia na conta Google: oficial igual à prévia · 24/12/2026 · Claude
 
 - **Pedido do dono:** publicar na prévia e na oficial. Copiar a `preview` na `main` não bastava: a tela nova era ligada só pela carteira de teste, e a oficial sairia com o fundo antigo, sem a tecla − e com a roleta velha.

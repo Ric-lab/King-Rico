@@ -98,7 +98,7 @@ await writeFile(path.join(destination,'game.html'),`<!doctype html>
 </head><body><a href="/circus">Abrir Fortune Circus</a></body></html>\n`);
 const loadingMarkup=await readFile('ui/loading.html','utf8');
 const loadingStyles=await readFile('ui/loading.css','utf8');
-const loadingPreview=(await readFile('assets/brand/loading-king-rico-preview.webp')).toString('base64');
+const loadingPreview=(await readFile('assets/brand/loading-king-rico-v2-preview.webp')).toString('base64');
 for(const {file,game,title,archived} of routes) {
   // Endereços antigos continuam abrindo o jogo atual.
   if(archived){await writeFile(path.join(destination,file),'<!doctype html><meta charset="utf-8"><script>location.replace("/circus"+location.search+location.hash)</script><a href="/circus">Fortune Circus</a>');continue;}
@@ -119,7 +119,7 @@ for(const {file,game,title,archived} of routes) {
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/assets/app/icon-v2-192.png">
 <link rel="apple-touch-icon" href="/assets/app/apple-touch-icon-v2.png">
-<link rel="preload" as="image" href="/assets/brand/loading-king-rico.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/brand/loading-king-rico-v2.webp" fetchpriority="high">
 <style data-kr-loading-style>${loadingStyles}
 .kr-boot-scene{background-image:url('data:image/webp;base64,${loadingPreview}');background-size:cover;background-position:center}
 </style>

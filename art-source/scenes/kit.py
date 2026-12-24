@@ -329,6 +329,22 @@ def flat(path, build, materials, sky, suns, samples=24):
     shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=samples)
 
 
+def moving(path, build, materials, box, sky, suns, scale=2, samples=24):
+    """Peça que o jogo mexe, desenhada em pixels do quadro e fotografada só no recorte box (x0, y0, x1, y1), scale vezes maior."""
+    reset()
+    m = {n: Mesh() for n in materials}
+    build(m)
+    for n, mat in materials.items():
+        if m[n].v:
+            m[n].make(n, material(n, **mat))
+    ambient(*sky)
+    for at, color, power in suns:
+        light('SUN', at, (0, 0, 0), color, power, .06)
+    x0, y0, x1, y1 = box
+    c = ((x0 + x1) / 2, 0, 1823 - (y0 + y1) / 2)
+    shoot(path, (round((x1 - x0) * scale), round((y1 - y0) * scale)), (c[0], -3000, c[2]), c, ortho=x1 - x0, samples=samples)
+
+
 def sierra(m, x0, x1, y, depth, foot, crest, rough, seed, nx=260, ny=70):
     """Serra em pixels do quadro: crest(x) dá a altura do cume, rough o tamanho das quebras."""
     off = Vector((seed * 13.7, seed * 5.1, seed * 2.3))

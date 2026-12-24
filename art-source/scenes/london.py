@@ -103,10 +103,24 @@ def monument(path):
     shoot(path, (1000, 1000), (-74, -430, 30), (-50, 0, 62), lens=112, samples=40)
 
 
+EYE = (134, 268, 80)                                                     # centro e raio da London Eye no quadro
+SKY = ('#cfe0ff', '#ffe0b8', .7), [((-400, -420, 330), '#fff0d0', 1.9)]
+
+
 def eye(path):
-    """London Eye de frente, para o céu vazio da esquerda: a composição a deixa clara, ao longe."""
+    """As pernas da London Eye, no céu da esquerda: a composição as deixa claras, ao longe. A roda gira por código."""
     def build(m):
-        cx, cz, R, y = 134, 1823 - 268, 80, 200
+        cx, cz = EYE[0], 1823 - EYE[1]
+        for s in (-1, 1):
+            m['white'].beam((cx, 184, cz), (cx + s * 46, 160, 1823 - 440), 2.1, 2.6, 12)
+        m['white'].beam((cx, 180, cz), (cx, 200, cz), 6, 6, 24)
+    flat(path, build, dict(white=dict(color='#f4f6ff', rough=.45)), *SKY, 24)
+
+
+def wheel(path):
+    """A roda da London Eye, com cabines redondas: girando, continua igual (vira assets/scenes/life-eye.webp)."""
+    def build(m):
+        cx, cz, R, y = EYE[0], 1823 - EYE[1], EYE[2], 200
         at = lambda r, a, d=0: (cx + r * cos(a), y + d, cz + r * sin(a))
         for r, d, w in ((R, -6, 1.1), (R, 6, 1.1), (R - 7, 0, .9)):
             for i in range(96):
@@ -116,15 +130,12 @@ def eye(path):
             m['white'].beam(at(R - 7, a), at(R, (a + b) / 2, -6), .55, .55, 5)
             m['white'].beam(at(R - 7, b), at(R, (a + b) / 2, -6), .55, .55, 5)
         for i in range(32):
-            m['white'].beam(at(3, tau * i / 32), at(R - 7, tau * i / 32), .34, .34, 5)
-        for i in range(28):                                            # cabines de vidro
-            x, _, z = at(R + 6, tau * i / 28)
-            m['glass'].add([(x + 4.6 * cos(p) * cos(q), y - 9 + 3 * sin(q), z + 3.1 * sin(p) * cos(q)) for q in (-1.2, -.6, 0, .6, 1.2) for p in (tau * k / 14 for k in range(14))],
-                           [(j * 14 + k, j * 14 + (k + 1) % 14, (j + 1) * 14 + (k + 1) % 14, (j + 1) * 14 + k) for j in range(4) for k in range(14)] + [tuple(range(14)), tuple(range(56, 70))], True)
+            m['white'].beam(at(3, tau * i / 32), at(R - 7, tau * i / 32), .4, .4, 5)
+        for i in range(28):
+            m['glass'].ball(at(R + 6, tau * i / 28, -9), 3.9, 18)
         m['white'].beam((cx, y - 14, cz), (cx, y + 14, cz), 4.4, 4.4, 20)
-        for s in (-1, 1):
-            m['white'].beam((cx, y - 16, cz), (cx + s * 46, y - 40, 1823 - 440), 2.1, 2.6, 12)
-    flat(path, build, dict(white=dict(color='#f4f6ff', rough=.45), glass=dict(color='#8fb8f0', rough=.2, glow='#a8ccff', power=.25)), ('#cfe0ff', '#ffe0b8', .7), [((-400, -420, 330), '#fff0d0', 1.9)], 24)
+    x, y, r = EYE
+    moving(path, build, dict(white=dict(color='#f4f6ff', rough=.45), glass=dict(color='#8fb8f0', rough=.2, glow='#a8ccff', power=.25)), (x - 92, y - 92, x + 92, y + 92), *SKY)
 
 
 def frame(path):

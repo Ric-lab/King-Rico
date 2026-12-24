@@ -144,6 +144,27 @@ def tents(path):
     shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=24)
 
 
+def balloon(path):
+    """Balão real, longe: gomos azuis e creme, saia vermelha e cesto (vira assets/scenes/life-balloon.webp)."""
+    def build(m):
+        x, z = 128, lambda y: U(y)
+        turned('envelope', [(9, z(302)), (15, z(294)), (31, z(274)), (43, z(250)), (44, z(232)), (36, z(212)), (19, z(200)), (1, z(196.5))], x, 0, ('#2f62e6', CREAM), 12, .07, ring=.05)
+        turned('saia', [(8.6, z(309)), (9.4, z(302)), (15.8, z(294.5))], x, 0, (RED, GILT), 12, .05)
+        for k in range(12):                                          # festão na barriga do balão
+            a = tau * k / 12
+            for i in range(9):
+                p = [(x + 45.5 * cos(a + tau / 12 * q), 45.5 * sin(a + tau / 12 * q), z(243 + 7 * sin(pi * q))) for q in (i / 9, (i + 1) / 9)]
+                m['gold'].beam(*p, 1.5, 1.5, 8)
+            m['gold'].ball((x + 46 * cos(a), 46 * sin(a), z(243)), 2.4, 12)
+        for k in range(6):
+            a = tau * (k + .5) / 6
+            m['gold'].beam((x + 8 * cos(a), 8 * sin(a), z(309)), (x + 7 * cos(a), 7 * sin(a), z(321)), .6, .6, 6)
+        m['wicker'].lathe([(5.4, z(334)), (6.6, z(332)), (7.6, z(321))], x, 0, 20)
+        m['gold'].lathe([(7.4, z(322)), (8.6, z(321)), (8.6, z(319.4)), (7, z(319))], x, 0, 24)
+        m['gold'].ball((x, 0, z(195)), 2.6, 14)
+    moving(path, build, dict(gold=GOLD, wicker=dict(color='#a8622c', rough=.8)), (76, 188, 180, 340), ('#c8b4ff', '#ffb0a8', .7), [((-420, -460, 300), '#ffe6cc', 2.2)])
+
+
 HEADINGS = 48
 
 

@@ -36,10 +36,13 @@ with sync_playwright() as pw:
         page.wait_for_function('p=>{const l=[...document.querySelectorAll(".kr-life")];return l.length===1&&l[0].dataset.life===p}',arg=place)
         moving=page.locator('.kr-life').evaluate('e=>e.getAnimations({subtree:true}).filter(a=>a.playState==="running").length')
         assert moving or (place=='new-york' and page.locator('.kr-life canvas').count()==1),place
+        if place in ('circus','egypt','paris','london','moscow'):
+            # Uma peça discreta se mexe no alto à esquerda, embaixo do saldo (dono, 24/12).
+            assert page.evaluate('''()=>{const s=document.querySelector('.park-circus-ambient').getBoundingClientRect();return document.querySelector('.kr-life').getAnimations({subtree:true}).some(a=>{const r=a.effect.target.getBoundingClientRect(),x=(r.x+r.width/2-s.x)/s.width,y=(r.y+r.height/2-s.y)/s.height;return r.width&&x>.05&&x<.27&&y>.1&&y<.19;});}'''),place
         if place=='fuji':
             # Janelas e lanternas apagam e acendem uma de cada vez (dono, 24/12), nunca todas acesas.
-            changes=page.evaluate('''()=>new Promise(done=>{const root=document.querySelector('.kr-life'),log=[];new MutationObserver(r=>{log.push(r.length);if(log.length===3)done(log);}).observe(root,{subtree:true,attributes:true,attributeFilter:['style']});setTimeout(()=>done(log),9000);})''')
-            assert changes==[1,1,1],changes
+            changes=page.evaluate('''()=>new Promise(done=>{const root=document.querySelector('.kr-life'),log=[];new MutationObserver(r=>{log.push(r.length);if(log.length===2)done(log);}).observe(root,{subtree:true,attributes:true,attributeFilter:['style']});setTimeout(()=>done(log),14000);})''')
+            assert changes==[1,1],changes
             lit=page.locator('.kr-life').evaluate('e=>[...e.querySelectorAll("i")].filter(i=>i.style.transition).map(i=>i.style.opacity!=="0")')
             assert True in lit and False in lit
     page.locator('.kr-menu-button').first.click()

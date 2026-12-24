@@ -92,6 +92,77 @@ def monument(path):
     shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=32)
 
 
+WALK = 16
+
+
+def camel(path):
+    """Caravana na crista da duna: um camelo com viajante e outro com a carga, em 16 passos (vira assets/scenes/life-caravan.webp)."""
+    fur, dark, red, blue, white, skin = '#d99a56', '#8a5630', '#d8283a', '#2456c8', '#fff2dc', '#a5643a'
+    def body(load):
+        c = Clay()
+        c.tube([(-15, 0, 32), (-5, 0, 34), (6, 0, 33.5), (14, 0, 32.5)], [7.4, 8.8, 9., 7.4], fur, 3)
+        c.ball((-1, 0, 41), (9.5, 6, 9.5), fur, 5)
+        c.tube([(13, 0, 34), (20, 0, 28), (27, 0, 33), (29.5, 0, 46)], [6.4, 4.8, 3.6, 2.9], fur, 2.5)
+        c.tube([(29, 0, 47), (33, 0, 48.4), (39, 0, 45.6)], [3.3, 3.1, 2.1], fur, 1.2)
+        c.tube([(26, 0, 33), (28.5, 0, 28)], [2.6, .8], dark, 1.5)
+        for s in (-1, 1):
+            c.cone((28.4, s * 2.2, 49.6), (26.6, s * 3.4, 52.4), 1.1, .5, fur, .5)
+            c.ball((33.4, s * 2.7, 49.2), .8, '#2a1a24', .1)
+        c.tube([(-21, 0, 34), (-24.6, 0, 27), (-24, 0, 20)], [1.3, .9, 1.7], dark, .6)
+        c.tube([(-10, 0, 41), (-1, 0, 50.6), (8, 0, 41)], [3, 3.2, 3], red, 1.5, flat=2.3)
+        for s in (-1, 1):                                            # manta com franja
+            c.ball((-1, s * 7.6, 35.5), (9.6, 2., 8.4), red, 1)
+            for k in range(7):
+                c.ball((-8.4 + 2.5 * k, s * 9, 28.4 + .22 * (k - 3) ** 2), 1.15, '#ffc638', .2)
+            c.ball((-1, s * 9.6, 36), (4.2, .9, 4.2), blue, .3)
+        for q, r in ((.25, 5.6), (.75, 4.)):
+            c.ball((14 + 10 * q, 0, 33 - 6 * q * (1 - q) * 4), (1.2, r, r), '#ffc638', .3)
+        if load:                                                     # fardos
+            for s in (-1, 1):
+                c.ball((-1, s * 10, 42), (7.6, 4.4, 6.4), white, 1)
+                c.cone((-1, s * 13.6, 47), (-1, s * 13.6, 37), .9, .9, red, .2)
+            c.cone((-9, 0, 53.4), (7, 0, 53.4), 4.2, 4.2, blue, .6)
+            c.cone((-9.6, 0, 53.4), (-8.6, 0, 53.4), 4.5, 4.5, '#ffc638', .2)
+            c.cone((6.6, 0, 53.4), (7.6, 0, 53.4), 4.5, 4.5, '#ffc638', .2)
+        else:                                                        # viajante de túnica e turbante
+            c.tube([(-2, 0, 48), (-1.4, 0, 56), (-.6, 0, 62.4)], [6., 5., 3.6], white, 1.4)
+            for s in (-1, 1):
+                c.tube([(-2, s * 4, 50), (4, s * 7, 46.6), (4.6, s * 8, 39)], [3., 2.7, 1.8], white, 1.2)
+                c.tube([(-.6, s * 3.4, 60), (3.4, s * 4.6, 55.4), (8.6, s * 2, 54)], [2.4, 2., 1.5], white, .8)
+                c.ball((9.4, s * 1.8, 54), 1.4, skin, .2)
+            c.tube([(-3.4, 0, 61.6), (-6.4, 0, 56), (-8.6, 0, 50)], [3., 3.2, 1.2], blue, 1)
+            c.ball((.2, 0, 67), 3.7, skin, .5)
+            c.tube([(-3.4, 0, 69), (.2, 0, 71), (3.6, 0, 69)], [2.4, 3.1, 2.3], blue, .8, flat=1.5)
+        return c
+    def leg(c, k, t):
+        """Passo de andadura: as duas pernas do mesmo lado vão juntas."""
+        front, near = k < 2, k % 2 == 0
+        q = (t + (0 if near else .5) + (0 if front else .1)) % 1
+        if q < .62:
+            x, up = 10 - 20 * q / .62, 0.
+        else:
+            p = (q - .62) / .38
+            x, up = -10 + 20 * p * p * (3 - 2 * p), 6.5 * sin(pi * p)
+        hx, y = (11.5 if front else -13.5), (-4.4 if near else 4.4)
+        hip, foot = np.array([hx, y, 29.]), np.array([hx + x, y, 1.6 + up])
+        d = foot - hip
+        bend = sqrt(max(0, 15.2 ** 2 - (np.linalg.norm(d) / 2) ** 2))
+        n = np.array([-d[2], 0, d[0]]) / np.linalg.norm(d)
+        knee = (hip + foot) / 2 + n * bend * (.55 if front else -.75)
+        c.tube([hip, knee, foot], [5. if front else 5.8, 2.3, 1.7], fur, 1.4, n=8)
+        c.ball(knee, 2.5, fur, .6)
+        c.ball(foot + (1, 0, -.2), (3., 2.4, 1.6), dark, .6)
+    def build(m, pose):
+        load, t = pose
+        c = body(load)
+        for k in range(4):
+            leg(c, k, t)
+        v, f, tone = c.mesh(.62)
+        v[:, 2] += .7 * sin(2 * tau * t)
+        painted('camelo', v, f, tone, rough=.6, coat=.05)
+    strip(path, build, [(load, k / WALK) for load in (0, 1) for k in range(WALK)], dict(x=dict(color='#ffffff')), (186, 192), 77.5, (4, -300, 37), (4, 0, 37), ('#ffd0b0', '#ffb070', .75), [((160, -260, 190), '#ffe2a8', 2.4)], 12)
+
+
 def frame(path):
     """Colunas de templo em arenito, com papiros e hieróglifos em relevo, archotes altos e folhas de tamareira."""
     reset()

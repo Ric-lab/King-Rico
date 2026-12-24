@@ -10,6 +10,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from banner import banner
+
 W, H = 863, 1823
 rgb = lambda h: np.array([int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)], float) / 255
 yy, xx = np.mgrid[0:H, 0:W].astype(float)
@@ -151,7 +153,10 @@ def paris(png):
     img = lay_clouds(img, [(-60, -40, 980, 420, False, .8), (-160, 210, 1100, 520, True, .7), (-40, 700, 900, 620, False, .6)], '#fff0d8', '#f07ab4')
     img = place(img, png('monument'), 262, 628, 270)
     img = bank(img, png, 300, 184, 720, '#fff3dc', '#ff8fb8')
-    img = bank(img, png, -230, 210, 720, '#ffe9d6', '#f58abf', .95, True)
+    mill, a = layer(png, 'mill')
+    img = over(img, over(mill, rgb('#ff9fb4'), .36), a * (1 - smooth(296, 350, yy)))
+    img = png.away(img)                                                 # as pás giram aqui
+    img = bank(img, png, -230, 252, 720, '#ffe9d6', '#f58abf', .95, True)
     img = over(img, *layer(png, 'frame'))
     return floor(img, 1322, '#5a1038', '#9c2a5c', tiles(.33, turn=45), glow='#ffb8a8')
 
@@ -248,6 +253,17 @@ def great_wall(png):
     img = bank(img, png, 190, 300, 760, '#fff8ea', '#ffd0a4')
     img = bank(img, png, -260, 312, 760, '#fff8ea', '#fac79c', 1., True)
     img = over(img, *layer(png, 'frame'))
+    flag, h = banner(46, 830)[0], 830                                   # estandartes de seda nas torres, um espelho do outro
+    for side in (1, -1):
+        cloth, x, y = flag[:, ::side], (3 if side > 0 else W - 49), 176
+        hang = np.zeros((H, W))
+        hang[y:y + h, x:x + 46] = cloth[..., 3]
+        shade = cv2.GaussianBlur(np.roll(hang, (8, 3 * side), (0, 1)), (0, 0), 4) * (np.where(xx < W / 2, xx, W - 1 - xx) < 50)
+        img = over(img, rgb('#5a2410'), shade * .5)
+        img[y:y + h, x:x + 46] = over(img[y:y + h, x:x + 46], cloth[..., :3], cloth[..., 3])
+        rod = np.clip(1 - np.abs(yy[:, :1] - y) / 5, 0, 1) ** .5 * np.ones((1, W))
+        reach = (xx < 54) if side > 0 else (xx > W - 55)
+        img = over(img, np.where((yy < y)[..., None], rgb('#ffe9a0'), rgb('#c8780c')), (rod > .3) * reach)
     return floor(img, 1322, '#0b4a3c', '#1f9070', octagons(), glow='#ffe6a0', vein=.05)
 
 
@@ -276,8 +292,9 @@ def checker(size=.3):
 def london(png):
     img = ramp([(0, '#1f6fd8'), (110, '#5aa9f0'), (210, '#b5dcf6'), (310, '#ffe6b8'), (600, '#ffe9c8'), (1300, '#ffe0b4')], yy)
     img = lay_clouds(img, [(-60, -70, 980, 420, False, 1.), (-160, 200, 1100, 520, True, .8), (-40, 700, 900, 620, False, .6)], '#ffffff', '#c9d2f4')
-    wheel, a = layer(png, 'eye')
-    img = over(img, over(wheel, rgb('#5f86d6'), .55), a * (1 - smooth(300, 345, yy)))   # ao longe, no azul do céu
+    img = png.away(img, 1 - smooth(300, 345, yy))                       # a roda gira aqui, atrás das pernas
+    legs, a = layer(png, 'eye')
+    img = over(img, over(legs, rgb('#5f86d6'), .55), a * (1 - smooth(300, 345, yy)))   # ao longe, no azul do céu
     img = place(img, png('monument'), 420, 472, 430, ('#ffe8c0', 310, 360, .4))
     img = bank(img, png, 160, 236, 780, '#ffffff', '#bcd0f2')
     img = bank(img, png, -270, 262, 740, '#fffaf0', '#c4cdf0', .95, True)
@@ -353,6 +370,7 @@ def egypt(png):
     img = lay_clouds(img, [(-60, -50, 980, 420, True, .55), (-160, 40, 1100, 380, False, .45)], '#ffd0a8', '#d85ab4')
     img = over(img, *layer(png, 'monument'))
     img = over(img, rgb('#ff9f66'), smooth(150, 240, yy) * .38 * (1 - np.exp(-((xx - 604) / 70) ** 2)))        # poeira na base das pirâmides
+    img = png.away(img)                                                 # a caravana passa aqui, atrás da crista
     img = hill(img, [(0, 262), (190, 268), (330, 246), (470, 226), (600, 221), (740, 224), (863, 236)], '#ffd489', '#e8843e', 110)
     img = hill(img, [(0, 296), (170, 280), (330, 292), (520, 318), (700, 300), (863, 276)], '#ffbf6e', '#c9564a', 120, 5)
     img = over(img, ramp([(330, '#ffb968'), (620, '#ffc87c'), (1300, '#ffb872')], yy), smooth(318, 400, yy))
@@ -389,6 +407,7 @@ def circus(png):
     img = over(img, wheel, a * (1 - smooth(208, 226, yy)))
     img = bank(img, png, 330, 170, 640, '#fff4e4', '#f59ac0')
     img = bank(img, png, -240, 204, 760, '#ffeee0', '#ee90c4', 1., True)
+    img = png.away(img)                                                 # o balão flutua aqui
     img = over(img, *layer(png, 'frame'))
     return floor(img, 1322, '#4a0a4a', '#a8248c', harlequin(), glow='#ffc0e0', shine=.3)
 
@@ -420,7 +439,10 @@ def moscow(png):
     if png.on:
         img = lit(img, (460, 90, 720, 240), '#ffb84a', 4, .45)
     img = bank(img, png, 330, 180, 640, '#ffffff', '#c3c4f4')
-    img = bank(img, png, -250, 214, 760, '#ffffff', '#cfc0f0', 1., True)
+    img = png.away(img)                                                 # os sinos balançam aqui, dentro dos arcos
+    tower, a = layer(png, 'belfry')
+    img = over(img, over(tower, rgb('#b9b4f2'), .3), a * (1 - smooth(300, 350, yy)))
+    img = bank(img, png, -250, 252, 760, '#ffffff', '#cfc0f0', 1., True)
     img = over(img, *layer(png, 'frame'))
     return floor(img, 1322, '#4c1a10', '#c8742a', parquet(), glow='#fff0c0', shine=.3, vein=.05)
 
@@ -430,20 +452,24 @@ def layer(png, part):
     return a[..., :3], a[..., 3]
 
 
-def scene(city, folder, on):
-    """Monta o lugar com as janelas acesas ou apagadas (peças -off, quando existem)."""
+def scene(city, folder, on, probe=None):
+    """Monta o lugar com as janelas acesas ou apagadas (peças -off, quando existem). probe pinta tudo que está atrás da peça que se mexe."""
     def part(name):
         if name == 'bank':
             return folder / 'bank-cloud.png'
         off = folder / f'{city}-{name}_off.png'
         return off if not on and off.exists() else folder / f'{city}-{name}.png'
     part.on = on
+    part.away = lambda img, seen=1.: img if probe is None else np.ones_like(img) * probe * np.broadcast_to(seen, (H, W))[..., None]
     return globals()[city.replace('-', '_')](part)
 
 
 if __name__ == '__main__':
     city, folder, out = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
     finish(scene(city, folder, False), out)                            # o cenário sai apagado: as luzes entram por cima (life.py)
+    if city in ('london', 'egypt', 'moscow'):        # quanto do que está atrás aparece: life.py recorta o que passa na frente
+        seen = scene(city, folder, False, 1.) - scene(city, folder, False, 0.)
+        Image.fromarray((np.clip(seen.mean(2), 0, 1) * 255 + .5).astype('uint8')).save(folder / f'{city}-seen.png')
     if any(folder.glob(f'{city}-*_off.png')):
         for on in (True, False):
             finish(scene(city, folder, on), folder / f'{city}-{'acesa' if on else 'apagada'}.png')

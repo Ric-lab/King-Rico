@@ -63,8 +63,53 @@ def monument(path):
     shoot(path, (620, 1040), (-210, -900, 60), (0, 0, 161), lens=88, samples=32)
 
 
-def frame(path):
-    """Fachadas de pedra clara com sacadas, lanterna acesa e castanheira em flor."""
+HUB = (150, 238)                                                     # eixo das pás do moinho no quadro
+DUSK = ('#d8a0e0', '#ff9a78', .7), [((-420, -420, 300), '#ffe2b8', 2.)]
+
+
+def mill(path):
+    """O moinho vermelho de Montmartre, longe, no céu da esquerda. As pás giram por código."""
+    U = lambda y: 1823 - y
+    def build(m):
+        x = HUB[0]
+        m['red'].lathe([(34, U(400)), (30, U(330)), (25, U(268)), (24.4, U(262))], x, 40, 40)
+        for y, r in ((262, 25), (300, 28.4), (338, 31)):
+            m['cream'].lathe([(r - 1, U(y + 2.6)), (r + 2.6, U(y + 2)), (r + 2.6, U(y - 1)), (r - 1, U(y - 2))], x, 40, 40)
+        m['roof'].lathe([(28, U(262)), (27.4, U(258)), (23, U(245)), (15, U(231)), (7, U(222)), (.4, U(218))], x, 40, 40)
+        m['gold'].lathe([(1.6, U(220)), (3, U(216)), (1.2, U(212)), (.2, U(204))], x, 40, 14)
+        for k in range(18):                                          # lâmpadas no beiral
+            a = tau * k / 18
+            m['lamp'].ball((x + 28.6 * cos(a), 40 + 28.6 * sin(a), U(262)), 1.7, 10)
+        for q in (-.62, .62):                                        # janelinhas acesas
+            c, s = sin(q), -cos(q)
+            m['lamp'].lathe([(4.2, U(292)), (4.2, U(280)), (3, U(275.6)), (.1, U(274))], x + 24.6 * c, 40 + 24.6 * s, 16)
+    flat(path, build, dict(red=dict(color='#e0263c', rough=.6), roof=dict(color='#a8183c', rough=.5), cream=dict(color='#ffe6c0', rough=.6), gold=GOLD, lamp=dict(color='#ffe08a', glow='#ffc050', power=1.1)), *DUSK, 24)
+
+
+def sails(path):
+    """As quatro pás do moinho, com treliça e lâmpadas (vira assets/scenes/life-mill.webp)."""
+    x0, z0 = HUB[0], 1823 - HUB[1]
+    def build(m):
+        for k in range(4):
+            a = tau * k / 4 + .5
+            u, v = (cos(a), sin(a)), (-sin(a), cos(a))
+            at = lambda r, w, y=0.: (x0 + u[0] * r + v[0] * w, y, z0 + u[1] * r + v[1] * w)
+            m['wood'].beam(at(0, 0), at(51, 0), 1.9, 1.3, 10)
+            for w in (3.6, 13.4):
+                m['wood'].beam(at(12, w), at(51, w), .9, .9, 8)
+            for i in range(8):
+                m['wood'].beam(at(12 + 39 * i / 7, 0), at(12 + 39 * i / 7, 13.4), .85, .85, 8)
+            m['cloth'].add([at(12, 3.6, 1.2), at(51, 3.6, 1.2), at(51, 13.4, 1.2), at(12, 13.4, 1.2)], [(0, 1, 2, 3)])
+            for i in range(6):
+                m['lamp'].ball(at(13 + 7.4 * i, 0, -2), 1.75, 12)
+        m['gold'].ball((x0, -3, z0), 5.4, 24)
+        m['lamp'].ball((x0, -8, z0), 2., 14)
+    x, y = HUB
+    moving(path, build, dict(wood=dict(color='#c81e38', rough=.5), cloth=dict(color='#ffd9c0', rough=.8), gold=GOLD, lamp=dict(color='#fff0b0', glow='#ffd060', power=1.3)), (x - 56, y - 56, x + 56, y + 56), *DUSK)
+
+
+def frame(path, on=True):
+    """Fachadas de pedra clara com sacadas, lanterna acesa e castanheira em flor; on acende todas as janelas."""
     reset()
     f = Frame('wall', 'trim', 'iron', 'glass', 'slate', 'gold', 'lamp', 'leaf', 'fresh', 'bloom', 'core')
     f.box('wall', -40, 50, 330, 1330, -60, 0)
@@ -109,6 +154,10 @@ def frame(path):
         light('POINT', (x, -80, 1823 - top - 60), (x, 0, 0), '#ffb95c', 26000, 12)
     f.shoot(path, dict(
         wall=dict(color='#f3cda0', rough=.8, mottle=.5, second='#d99a78', scale=.02), trim=dict(color='#ffd9a8', rough=.6), iron=dict(color='#2b2350', rough=.35, metal=.4),
-        glass=dict(color='#ff9d3c', rough=.2, glow='#ff9a2c', power=.8), slate=dict(color='#5b56a4', rough=.5, mottle=.6, second='#39357a', scale=.05), gold=GOLD,
+        glass=dict(color='#ffd66a', rough=.2, glow='#ffb038', power=.95) if on else dict(color='#54408c', rough=.15, glow='#5f4ab0', power=.12), slate=dict(color='#5b56a4', rough=.5, mottle=.6, second='#39357a', scale=.05), gold=GOLD,
         lamp=dict(color='#ffe6a0', glow='#ffc65a', power=1.1), core=dict(color='#14523c', rough=.9), leaf=dict(color='#2a9a58', rough=.55), fresh=dict(color='#86cf4c', rough=.55),
         bloom=dict(color='#ffb0d2', rough=.6)), sky=('#a58be8', '#ff8f78', .55), sun=('#ffdca8', 1.6))
+
+
+def frame_off(path):
+    frame(path, False)
