@@ -1,4 +1,4 @@
-// TESTE · slot dentro da roleta. Só arruma as peças da V-109 no formato novo; não decide giro, prêmio nem saldo.
+// TESTE · slot dentro da roleta. Só arruma as peças da prévia no formato novo; não decide giro, prêmio nem saldo.
 // Medidas em unidades do palco (453 de largura), a partir do centro da roda.
 import {gem,shield} from './royal-art.mjs';
 import {instalaVizinhas} from './vizinhas.mjs';
@@ -65,7 +65,7 @@ function abreNoGiro(fc,stage){
  fc.reelFrameBox=()=>{const b=caixa(),lado=2*R*ABERTA;return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};
 }
 
-// Conforme a altura da tela, a V-109 desce ou sobe a máquina alguns pontos. Aqui ela tem de ficar no centro da roda: mede e corrige.
+// Conforme a altura da tela, a prévia desce ou sobe a máquina alguns pontos. Aqui ela tem de ficar no centro da roda: mede e corrige.
 function centra(stage){
  const casa=stage.querySelectorAll('.park-reels>.park-reel-cell')[4],roda=stage.querySelector('.tr-placa');let ajuste=2.1;
  const mede=()=>{
@@ -81,7 +81,7 @@ export function installRoda(stage,fc){
  const wheel=stage.querySelector('.kr-wheel'),machine=wheel.querySelector('.park-wheel-machine');
  machine.querySelector('.park-wheel').insertAdjacentHTML('afterend',placa);
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
- wheel.insertAdjacentHTML('beforebegin',trilhos+'<img class="tr-nome" src="/assets/brand/king-rico-nome-v1.webp" alt="King Rico">');
+ wheel.insertAdjacentHTML('beforebegin',trilhos);
  stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);
  instalaVizinhas(stage);installAula(stage);telaCheia(stage);abreNoGiro(fc,stage);centra(stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.

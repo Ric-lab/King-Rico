@@ -17,7 +17,7 @@ export function proximaAula(park,p,data){
  return {...AULAS[n],...(n===0&&!(p.peaches>0)?{shots:1}:{}),...(n===1&&!(park.cedros>0)?{shields:1}:{})};
 }
 
-// Tela: a frase ocupa o lugar do letreiro, fora da slot e dos números.
+// Tela: a frase cobre só o visor, entre os contadores de onde saem a joia e o escudo.
 export function installAula(stage){
  let atual=null;
  window.KingRicoAula={ler:LER,
@@ -25,11 +25,10 @@ export function installAula(stage){
    this.some();if(!FRASES[n])return;
    const [src,texto]=FRASES[n],b=document.createElement('div'),i=document.createElement('img'),t=document.createElement('span');
    b.className='tr-aula';b.setAttribute('role','status');i.src=src;i.alt='';b.append(i,t);stage.append(b);t.textContent=texto;atual=b;
-   stage.classList.add('tr-ensina');
    b.animate([{scale:.7,opacity:0},{scale:1.05,opacity:1,offset:.6},{scale:1}],{duration:320,easing:'ease-out'});
   },
-  some(depois=0){
-   const b=atual;if(!b)return;
-   setTimeout(()=>{if(atual===b){atual=null;stage.classList.remove('tr-ensina');}b.animate([{opacity:1},{opacity:0}],{duration:220,fill:'both'}).finished.catch(()=>{}).then(()=>b.remove());},depois);
+  some(){
+   const b=atual;if(!b)return;atual=null;
+   b.animate([{opacity:1},{opacity:0}],{duration:220,fill:'both'}).finished.catch(()=>{}).then(()=>b.remove());
   }};
 }

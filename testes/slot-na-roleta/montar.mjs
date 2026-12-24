@@ -1,19 +1,19 @@
-// TESTE · monta a V-109 (commit fixo) com o formato "slot dentro da roleta".
+// TESTE · monta a prévia de 24/12/2026 (commit fixo) com o formato "slot dentro da roleta".
 // Trabalha numa cópia em work/slot-na-roleta/: não escreve na prévia, na oficial nem em dist/.
 //   node testes/slot-na-roleta/montar.mjs   ->   work/slot-na-roleta/site/
 import {execFileSync} from 'node:child_process';
 import {readFile,writeFile,rm,mkdir,cp,access,readdir} from 'node:fs/promises';
 import path from 'node:path';
-const V109='2737aeb35f9a849559b554d5d653afa17b05d20d';
+const BASE='8635cc2941de3ffaf276b81cae38bb6f0c979d26';
 const aqui=import.meta.dirname,raiz=path.resolve(aqui,'../..'),obra=path.join(raiz,'work/slot-na-roleta'),jogo=path.join(obra,'jogo'),site=path.join(obra,'site');
 const git=(...a)=>execFileSync('git',a,{cwd:raiz,encoding:'utf8',maxBuffer:1<<28});
 const existe=f=>access(f).then(()=>true,()=>false);
-try{git('cat-file','-e',V109);}catch{git('fetch','origin','preview');}
+try{git('cat-file','-e',BASE);}catch{git('fetch','origin','preview');}
 await mkdir(jogo,{recursive:true});
 for(const nome of await readdir(jogo))if(nome!=='node_modules')await rm(path.join(jogo,nome),{recursive:true,force:true});
-execFileSync('tar',['-x','-C',jogo],{input:execFileSync('git',['archive',V109],{cwd:raiz,maxBuffer:1<<30})});
+execFileSync('tar',['-x','-C',jogo],{input:execFileSync('git',['archive',BASE],{cwd:raiz,maxBuffer:1<<30})});
 if(!await existe(path.join(jogo,'node_modules')))execFileSync('npm',['ci','--ignore-scripts','--no-audit','--no-fund'],{cwd:jogo,stdio:'inherit'});
-// Cada troca tem de achar o texto exato da V-109: se não achar, para aqui em vez de montar algo errado.
+// Cada troca tem de achar o texto exato da base: se não achar, para aqui em vez de montar algo errado.
 async function troca(arquivo,...pares){
  const f=path.join(jogo,arquivo);let t=await readFile(f,'utf8');
  for(const [de,para] of pares){if(t.split(de).length<2)throw Error(`${arquivo}: não achei "${de}"`);t=t.replaceAll(de,para);}
@@ -21,7 +21,6 @@ async function troca(arquivo,...pares){
 }
 const P='prototypes/circus-preview/';
 for(const f of ['roda.mjs','vizinhas.mjs','aula.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
-await cp(path.join(aqui,'arte/cena.webp'),path.join(jogo,'assets/scenes/teste-roda.webp'));
 await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8'));
 await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage,fc);'],
  // Tremor da explosão: a roda treme junto com a slot.
@@ -32,19 +31,13 @@ await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles
  ['toque nos rolos: o King troca duas peças vizinhas e faz','a joia troca sozinha duas peças vizinhas e faz'],
  // Endereço completo: a mesma variável é lida por folhas de estilo de pastas diferentes.
  [`'url("'+gem+'")'`,`'url("'+new URL(gem,document.baseURI)+'")'`]);
-// Ordem dos vãos da imagem do dono. É só desenho: quem escolhe o multiplicador continua sendo a rodada.
-await troca(P+'royal-wheel.mjs',['POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1]','POCKETS=[1,2,5,10,1,2,5,10,1,2,5,10]'],['angle=landing(0,1,0)','angle=landing(0,0,0)'],['brake=null,index=1','brake=null,index=0']);
-// Sem o King em cena, a joia da troca acende no rubi do ponteiro e o facho desce dali.
-await troca(P+'royal-swap.mjs',["const r=(stage.querySelector('.park-mascot [data-k=body]')||stage.querySelector('.park-mascot')).getBoundingClientRect();return [r.x+r.width*HEAD[0],r.y+r.height*HEAD[1]];","const r=stage.querySelector('.park-wheel-pointer').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.4];"],
- // Troca automática (dono): as duas peças se mostram e a joia age sozinha. Tocar nelas só adianta.
+await troca(P+'royal-swap.mjs',// Troca automática (dono): as duas peças se mostram e a joia age sozinha. Tocar nelas só adianta.
  ['let live=null,busy=false;','let live=null,busy=false,forced=false,timer=0;'],['fc.state.feature||fc.state.auto||','fc.state.feature||fc.state.auto&&!forced||'],
  ['function offer(o){\n  hide();','function offer(o,force=false){\n  hide();forced=force;'],
  ["record(fc,'swap:offer',{cells:[o.a,o.b]});","record(fc,'swap:offer',{cells:[o.a,o.b]});\n  const go=()=>{if(live!==me||busy)return;if(blocked())timer=setTimeout(go,300);else use();};const aula=fc._cloudSpin?.outcome?.aula;if(aula)window.KingRicoAula?.mostra(aula);clearTimeout(timer);timer=setTimeout(go,950+(aula?window.KingRicoAula.ler:0));"],
- ["record(fc,'swap:land');","record(fc,'swap:land');window.KingRicoAula?.some(700);"],
+ ["record(fc,'swap:land');","record(fc,'swap:land');window.KingRicoAula?.some();"],
  ['setTimeout(()=>layer.remove(),320);live=null;busy=false;','setTimeout(()=>layer.remove(),320);live=null;busy=forced=false;'],
- ['Usar uma joia: o King troca duas peças vizinhas','A joia vai trocar estas duas peças. Toque para adiantar'],
- // O facho desce do ponteiro, no meio, em vez de vir da mão do King, à esquerda.
- ["{rotate:'188deg',opacity:0},{rotate:'176deg',opacity:1,offset:.12},{rotate:'126deg',opacity:1,offset:.78},{rotate:'112deg',opacity:0}","{rotate:'222deg',opacity:0},{rotate:'210deg',opacity:1,offset:.12},{rotate:'150deg',opacity:1,offset:.78},{rotate:'138deg',opacity:0}"]);
+ ['Usar uma joia: o King troca duas peças vizinhas','A joia vai trocar estas duas peças. Toque para adiantar']);
 // Escudo e joia voam maiores e pousam no tamanho da vaga; o escudo da defesa sai da vaga nesse mesmo tamanho.
 await troca('ui/park/motion.js',['scale(${(1.15-.55*e).toFixed(2)})','scale(${(1.4-.99*e).toFixed(2)})'],['translate(${tx-H}px,${ty-H}px) scale(.6)','translate(${tx-H}px,${ty-H}px) scale(.41)']);
 // Respingos do prêmio nas casas da slot aberta.
@@ -70,16 +63,15 @@ await troca('Fortune Circus.dc.html',['const r = 6, X = PAD + 1','const r = fram
  ['K(R - 6, B + 6, f(lead), 1),\n        K(R, B, f(lead) + (1 - f(lead)) * o1 * .15, 1), K(R, T, f(lead) + (1 - f(lead)) * o2, 1), K(CX + 8, T, .97, 1)','...volta(f(lead), .97)'],
  ["opacity: op });\n      if (late)","opacity: op }), volta = (a, b) => Array.from({ length: 13 }, (_, n) => { const g = Math.PI * (.04 + .94 * n / 12); return K(CX + s1 * Math.sin(g), (T + B) / 2 + s1 * Math.cos(g), a + (b - a) * n / 12, 1); });\n      if (late)"]);
 // Na aula do escudo, a frase aparece com o Tony na tela e o escudo só sai depois de dar tempo de ler.
-await troca('ui/park/defense.js',["document.body.append(scene);","document.body.append(scene);const espera=o.aula?window.KingRicoAula?.ler||0:0;if(espera)window.KingRicoAula.mostra(o.aula);"],['delay:500,','delay:500+espera,'],['later(impact,reduced?800:1600);later(finish,reduced?1250:2150);','later(impact,(reduced?800:1600)+espera);later(finish,(reduced?1250:2150)+espera);'],["scene.remove();","scene.remove();window.KingRicoAula?.some(700);"],
+await troca('ui/park/defense.js',["document.body.append(scene);","document.body.append(scene);const espera=o.aula?window.KingRicoAula?.ler||0:0;if(espera)window.KingRicoAula.mostra(o.aula);"],['delay:500,','delay:500+espera,'],['later(impact,reduced?800:1600);later(finish,reduced?1250:2150);','later(impact,(reduced?800:1600)+espera);later(finish,(reduced?1250:2150)+espera);'],["scene.remove();","scene.remove();window.KingRicoAula?.some();"],
  ['scale(${.6+.55*Math.sin(t*Math.PI/2)})','scale(${.36+.94*Math.sin(t*Math.PI/2)})']);
 // Tela cheia no primeiro toque, onde quer que ele caia (o presente do dia vem antes da slot), e não só em Android.
 await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button,.tr-tela-cheia']);
 // Começa com 5 escudos e 5 joias, para aprender a jogar (dono). Uma vez por jogador: depois é gastar e ganhar.
 await troca(P+'model.mjs',["records.get(ref).balanceUnits=saved.initialBalanceUnits??500000;}","records.get(ref).balanceUnits=saved.initialBalanceUnits??500000;}\n  if(!park.comecoCheio){park.comecoCheio=true;prepare(park,records.get(ref),{shields:5,shots:5},1000);}"],
  // Dois giros de aprendizado (dono): aula.mjs.
- ["import {directRound,","import {proximaAula} from './aula.mjs';\nimport {directRound,"],
- ["const base=parkRules.spinCost(park,data.bet),","const licao=proximaAula(park,p,data);if(licao)data={...data,force:licao};\n   const base=parkRules.spinCost(park,data.bet),"],
- ["p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);","if(licao)outcome.aula=park.aula;\n   p.settings.slotBetIdx=engine.BETS.indexOf(data.bet);"]);
+ ["import {createGameStore","import {proximaAula} from './aula.mjs';\nimport {createGameStore"],
+ ["({result}=playSpin(p,park,data,rng,prepare));","const licao=proximaAula(park,p,data);({result}=playSpin(p,park,licao?{...data,force:licao}:data,rng,prepare));if(licao)result.outcome.aula=park.aula;"]);
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
 // No 🎯, "Aulas do começo" enche os contadores e repete os dois giros.
 await troca(P+'test-picker.mjs',["const GROUPS=[","const GROUPS=[\n ['Aprendizado',1,[['aula','Aulas do começo',whole(gem)]]],"]);
