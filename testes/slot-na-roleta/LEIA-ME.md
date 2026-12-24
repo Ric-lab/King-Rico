@@ -29,10 +29,13 @@ python3 -m http.server 4181 -d work/slot-na-roleta/site
 
 ## Diferenças em relação à V-109
 
-- **King:** não aparece, como na imagem. Na troca, a joia acende no rubi do ponteiro.
+- **King:** não aparece, como na imagem. Na troca, a joia acende no rubi do ponteiro e o facho desce dali.
 - **Vãos da roleta:** ×1, ×2, ×5, ×10 repetidos três vezes, como na imagem. É só desenho: a rodada continua escolhendo o multiplicador, com as chances da V-109. Como o ×10 aparece mais do que sai, isso precisa ser decidido antes de virar jogo.
 - **Cores:** ×5 rosa e ×10 laranja, como na V-109 e nos letreiros MEGA e MAX. Na imagem estão trocadas.
 - **Fundo:** o mesmo em todos os níveis.
-- **Tamanho das casas:** cerca de 76 px num celular de 390 px, contra 111 px na V-109 (a primeira versão do teste tinha 64 px).
-- **Fora da placa (pedido do dono):** nome em cima da roda, escudos e joias nos dois cantos de baixo, visor entre a roda e o SPIN. A slot passa por cima do anel nos cantos; com a roda parada, ali é sempre divisória.
+- **Slot que abre:** parada, cabe dentro do círculo (casas de uns 67 px num celular de 390 px). Do toque no SPIN até a rodada acabar, cresce para uns 90 px, por cima da roda (`abreNoGiro` em `roda.mjs`). Na V-109 são 111 px, sempre.
+- **Troca sozinha (dono):** as duas peças se mostram por quase 1 s e a joia troca sem toque, também no giro automático. Na V-109 é preciso tocar, e no automático a joia fica guardada.
+- **Efeitos:** clarão, sol do MEGA e do MAX, tremor, cometas da moldura, brilho do prêmio, respingos, voo do escudo e da joia e defesa miram a roda e a slot aberta.
+- **Ponteiro:** pequeno, com a ponta no aro dourado, sem encostar no número.
+- **Fora da placa (pedido do dono):** nome em cima da roda, escudos e joias nos dois cantos de baixo, visor entre a roda e o SPIN.
 - **Tela cheia:** liga no primeiro toque em qualquer aparelho que ofereça, e há um botão para voltar a ela. Na V-109 é só em Android e só ao tocar no palco.

@@ -2,13 +2,13 @@
 // Medidas em unidades do palco (453 de largura), a partir do centro da roda.
 import {gem,shield} from './royal-art.mjs';
 
-const PLACA=159,ARCO=242;
+const PLACA=163,ARCO=242;
 // Placa dourada parada, por cima do disco que gira. Fica lisa: nome, visor e contadores moram fora dela.
-const placa=`<svg class="tr-placa" viewBox="-170 -170 340 340" aria-hidden="true"><defs>
+const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" aria-hidden="true"><defs>
  <linearGradient id="trAro" x2=".7" y2="1"><stop stop-color="#fff3b0"/><stop offset=".25" stop-color="#f6b73a"/><stop offset=".5" stop-color="#b9700f"/><stop offset=".75" stop-color="#ffdf7a"/><stop offset="1" stop-color="#a9610b"/></linearGradient>
  <radialGradient id="trOuro" cx=".42" cy=".3" r=".85"><stop stop-color="#ffe695"/><stop offset=".5" stop-color="#eeb748"/><stop offset="1" stop-color="#c98a22"/></radialGradient>
 </defs>
- <circle r="168" fill="#6d350a"/><circle r="166.5" fill="url(#trAro)"/><circle r="${PLACA+1}" fill="#7a3f0c"/><circle r="${PLACA}" fill="url(#trOuro)"/>
+ <circle r="172" fill="#6d350a"/><circle r="170.5" fill="url(#trAro)"/><circle r="${PLACA+1}" fill="#7a3f0c"/><circle r="${PLACA}" fill="url(#trOuro)"/>
  <circle r="${PLACA-4}" fill="none" stroke="#fff1b4" stroke-opacity=".55" stroke-width="1.2"/></svg>`;
 // Trilhos dos contadores: seguem a borda da roda por fora, nos dois cantos de baixo.
 const ponto=(lado,g)=>[lado*ARCO*Math.cos(g*Math.PI/180),ARCO*Math.sin(g*Math.PI/180)],GRAUS=[63.5,56,48.5,41,33.5];
@@ -25,12 +25,30 @@ function telaCheia(stage){
  window.KingRicoApp?.watch(s=>{b.hidden=s.fullscreen||s.displayFullscreen||!s.canFullscreen;});
 }
 
-export function installRoda(stage){
+// A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
+const FECHA=700,ABERTA=.82;
+function abreNoGiro(fc,stage){
+ const maquina=stage.querySelector('.kr-cabinet-impact');let livre=0;
+ const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
+ const ocupado=()=>{const s=fc.state;return s.spinning||s.queued||s.auto||s.feature||s.balPending>0||fc._spinQueued||fc._cloudRequest||fc._parkTicketsPlaying||fc._cedarDefending||fc.isCeleb()||stage.querySelector('.kr-offer');};
+ const vigia=setInterval(()=>{
+  if(ocupado())abre();
+  else if(!livre)livre=performance.now();
+  else if(performance.now()-livre>FECHA)stage.classList.remove('tr-aberta');
+ },80);
+ addEventListener('pagehide',()=>clearInterval(vigia),{once:true});
+ const gira=fc.spin;fc.spin=(...a)=>{const r=gira(...a);if(ocupado())abre();return r;};
+ // Cometas e brilho da moldura miram o tamanho aberto, mesmo que ela ainda esteja crescendo.
+ const caixa=fc.reelFrameBox.bind(fc);
+ fc.reelFrameBox=()=>{const b=caixa(),k=ABERTA/(parseFloat(getComputedStyle(maquina).scale)||ABERTA),x=b.x+b.width/2,y=b.y+b.height/2,w=Math.round(b.width*k),h=Math.round(b.height*k);return {x:x-w/2,y:y-h/2,width:w,height:h};};
+}
+
+export function installRoda(stage,fc){
  const wheel=stage.querySelector('.kr-wheel'),machine=wheel.querySelector('.park-wheel-machine');
  machine.querySelector('.park-wheel').insertAdjacentHTML('afterend',placa);
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  wheel.insertAdjacentHTML('beforebegin',trilhos+'<img class="tr-nome" src="/assets/brand/king-rico-nome-v1.webp" alt="King Rico">');
- telaCheia(stage);
+ telaCheia(stage);abreNoGiro(fc,stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.
  function arco(counter,src,lado){
   const alvo=counter.querySelector('img'),texto=counter.querySelector('b'),pecas=[];

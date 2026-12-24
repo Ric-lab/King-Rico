@@ -23,13 +23,32 @@ const P='prototypes/circus-preview/';
 await cp(path.join(aqui,'roda.mjs'),path.join(jogo,P,'roda.mjs'));
 await cp(path.join(aqui,'arte/cena.webp'),path.join(jogo,'assets/scenes/teste-roda.webp'));
 await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8'));
-await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage);'],
+await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage,fc);'],
+ // Tremor da explosão: a roda treme junto com a slot.
+ ["{duration:460,easing:'ease-out',composite:'add'});","{duration:460,easing:'ease-out',composite:'add'});\n  stage.querySelector('.kr-wheel').animate(hits,{duration:460,easing:'ease-out',composite:'add'});"],
+ // Troca sozinha também no giro automático: ela acontece antes do próximo giro.
+ ['if(waiting&&!fc.cloudBusy()','if(waiting&&!fc.state.auto&&!fc.cloudBusy()'],
+ ['begin:zero});',"begin:zero});\n const segue=fc.doSpin;fc.doSpin=(...a)=>{const x=waiting;if(fc.state.auto&&x&&x===fc._cloudSpin?.outcome&&!swap.busy){waiting=null;swap.offer(x.offer,true);if(swap.live)return;}return segue(...a);};"],
+ ['toque nos rolos: o King troca duas peças vizinhas e faz','a joia troca sozinha duas peças vizinhas e faz'],
  // Endereço completo: a mesma variável é lida por folhas de estilo de pastas diferentes.
  [`'url("'+gem+'")'`,`'url("'+new URL(gem,document.baseURI)+'")'`]);
 // Ordem dos vãos da imagem do dono. É só desenho: quem escolhe o multiplicador continua sendo a rodada.
 await troca(P+'royal-wheel.mjs',['POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1]','POCKETS=[1,2,5,10,1,2,5,10,1,2,5,10]'],['angle=landing(0,1,0)','angle=landing(0,0,0)'],['brake=null,index=1','brake=null,index=0']);
 // Sem o King em cena, a joia da troca acende no rubi do ponteiro e o facho desce dali.
-await troca(P+'royal-swap.mjs',["const r=(stage.querySelector('.park-mascot [data-k=body]')||stage.querySelector('.park-mascot')).getBoundingClientRect();return [r.x+r.width*HEAD[0],r.y+r.height*HEAD[1]];","const r=stage.querySelector('.park-wheel-pointer').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.4];"]);
+await troca(P+'royal-swap.mjs',["const r=(stage.querySelector('.park-mascot [data-k=body]')||stage.querySelector('.park-mascot')).getBoundingClientRect();return [r.x+r.width*HEAD[0],r.y+r.height*HEAD[1]];","const r=stage.querySelector('.park-wheel-pointer').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.4];"],
+ // Troca automática (dono): as duas peças se mostram e a joia age sozinha. Tocar nelas só adianta.
+ ['let live=null,busy=false;','let live=null,busy=false,forced=false,timer=0;'],['fc.state.feature||fc.state.auto||','fc.state.feature||fc.state.auto&&!forced||'],
+ ['function offer(o){\n  hide();','function offer(o,force=false){\n  hide();forced=force;'],
+ ["record(fc,'swap:offer',{cells:[o.a,o.b]});","record(fc,'swap:offer',{cells:[o.a,o.b]});\n  const go=()=>{if(live!==me||busy)return;if(blocked())timer=setTimeout(go,300);else use();};clearTimeout(timer);timer=setTimeout(go,950);"],
+ ['setTimeout(()=>layer.remove(),320);live=null;busy=false;','setTimeout(()=>layer.remove(),320);live=null;busy=forced=false;'],
+ ['Usar uma joia: o King troca duas peças vizinhas','A joia vai trocar estas duas peças. Toque para adiantar'],
+ // O facho desce do ponteiro, no meio, em vez de vir da mão do King, à esquerda.
+ ["{rotate:'188deg',opacity:0},{rotate:'176deg',opacity:1,offset:.12},{rotate:'126deg',opacity:1,offset:.78},{rotate:'112deg',opacity:0}","{rotate:'222deg',opacity:0},{rotate:'210deg',opacity:1,offset:.12},{rotate:'150deg',opacity:1,offset:.78},{rotate:'138deg',opacity:0}"]);
+// Escudo e joia voam maiores e pousam no tamanho da vaga; o escudo da defesa sai da vaga nesse mesmo tamanho.
+await troca('ui/park/motion.js',['scale(${(1.15-.55*e).toFixed(2)})','scale(${(1.4-.99*e).toFixed(2)})'],['translate(${tx-H}px,${ty-H}px) scale(.6)','translate(${tx-H}px,${ty-H}px) scale(.41)']);
+// Respingos do prêmio nas casas da slot aberta.
+await troca('ui/park/circus-aaa-fx.js',['return { x: 78 + col * 148, y: 260 + row * 134 };','return { x: 122.5 + col * 104, y: 330 + row * 104 };']);
+await troca('ui/park/defense.js',['scale(${.6+.55*Math.sin(t*Math.PI/2)})','scale(${.36+.94*Math.sin(t*Math.PI/2)})']);
 // Tela cheia no primeiro toque, onde quer que ele caia (o presente do dia vem antes da slot), e não só em Android.
 await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button,.tr-tela-cheia']);
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
