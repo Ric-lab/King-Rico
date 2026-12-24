@@ -27,7 +27,10 @@ python testes/slot-na-roleta/arte/pecas.py london eye frame                 # pe
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas london
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas luzes
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas carrossel   # depois de circus: pede pecas.py circus horse
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas bichos      # barcos, baleia, carpa, esguicho, pavão, ônibus e London Eye
 ```
+
+Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda palco mureta`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame baleia carpa esguicho`; great-wall `monument`; taj-mahal `pavao pavao_corpo`; london `frame horizon eye wheel bus`; moscow `matrioscas`. Com `HI=.5` sai um rascunho em poucos segundos.
 
 ## Arquivos
 
@@ -38,7 +41,9 @@ python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/art
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro de rubi, contadores em arco e botão de tela cheia |
 | `aula.mjs` | os dois giros de aprendizado e as frases |
+| `vida.mjs` | o que se mexe só aqui: barcos, baleia, carpas, pavão, ônibus e a bandeira do Arco |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
+| `arte/novas/` | peças que a prévia não tem, uma receita por lugar |
 | `arte/cenas/` | o que `fundos.py` gera e o jogo carrega: cenas, luzes, recortes e medidas |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos |
 
@@ -46,7 +51,16 @@ python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/art
 
 - **King (dono, 24/12):** espia por trás do topo da roda, no lugar do letreiro. A troca sai do cetro dele, como na prévia.
 - **Fundos próprios (dono, 24/12):** a roda redonda deixa mais fundo à vista que a máquina quadrada: os dois lados do King e os cantos de baixo. Nos nove lugares o monumento cresceu e foi para a direita, a segunda peça cresceu à esquerda, e o que se mexe acompanha cada uma pelos números de `GRUPOS`.
-- **Cada lugar no próprio chão (dono, 24/12):** nada se apoia em nuvem, e o Egito é a referência, porque usa a areia. Circo, Paris, Taj e Fuji descem em gramado; Muralha em colina lisa; Moscou em neve; Nova York, Londres e Fuji têm água com o reflexo da margem. Só entram peças e acabamento que já existiam (o minarete do Taj é um dos quatro do palácio).
+- **Chão do próprio lugar, sem verde sobrando (dono, 24/12):** nada se apoia em nuvem (o Egito é a referência, porque usa a areia) e gramado grande não entra. Quem ocupa o espaço é o que é típico do lugar:
+  - Circo: tenda de listras à esquerda, carrossel em cima do palco à direita e a mureta do picadeiro embaixo.
+  - Paris: prédios e o Arco do Triunfo com a bandeira, no lugar do moinho.
+  - Nova York: estátua redesenhada; dois barquinhos no rio, atrás, e dois embaixo.
+  - Monte Fuji: portal sem lanternas; carpas pulam e uma baleia aparece, sopra a água para cima e mergulha.
+  - Muralha: sobe pelos dois lados e passa atrás do King, em volta da roda.
+  - Taj Mahal: pavão abrindo o leque, no lugar da torre branca.
+  - Londres: as laterais são as torres da Tower Bridge, com a passarela no alto e o guarda-corpo embaixo; London Eye colorida e ônibus na avenida.
+  - Moscou: três matrioscas na neve.
+  - Egito: igual, aprovado como estava.
 - **+1.000 no canto de baixo:** saiu do lado direito do King para o monumento aparecer inteiro. Fica embaixo da roda, à direita; o botão de tela cheia, quando aparece, fica no canto da esquerda. É uma regra em `roda.css`, fácil de desfazer.
 - **Vãos da roleta:** os mesmos da prévia, com um ×10 só. A imagem do dono tinha três, e isso fazia o ×10 parecer mais comum do que é.
 - **Cores:** ×5 rosa e ×10 laranja, como na prévia e nos letreiros MEGA e MAX. Na imagem estão trocadas.

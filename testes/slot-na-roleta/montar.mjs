@@ -21,7 +21,7 @@ async function troca(arquivo,...pares){
  await writeFile(f,t);
 }
 const P='prototypes/circus-preview/';
-for(const f of ['roda.mjs','vizinhas.mjs','aula.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
+for(const f of ['roda.mjs','vizinhas.mjs','aula.mjs','vida.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
 await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8'));
 await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage,fc);'],
  // Tremor da explosão: a roda treme junto com a slot.
@@ -80,7 +80,7 @@ const lugares=await readFile(path.join(jogo,P,'places.mjs'),'utf8'),antigas=LUGA
 await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/roda-${id}.webp`]));
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 const vida=id=>`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
-await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {barcos,lago,pavao,onibus,bandeira} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
  ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
  // Carrossel maior: cavalos redesenhados no tamanho novo, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
  ['/assets/scenes/life-horse.webp','/assets/scenes/roda-horse.webp'],['/assets/scenes/life-carousel.webp','/assets/scenes/roda-carousel.webp'],
@@ -88,9 +88,20 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  ['const balloon=piece(frame,','const balloon=piece(esq,'],['const sand=piece(frame,','const sand=piece(esq,'],
  ["piece(frame,{x:40,y:176,w:200,h:114,art:'/assets/scenes/life-cover-egypt-v2.webp'})","coberta(tela,'egypt','/assets/scenes/roda-cover-egypt.webp')"],
  ['forever(piece(frame,{x:x-80,y:300','forever(piece(tela,{x:x-80,y:300'],['acted(piece(frame,{x:x-28,y:334','acted(piece(tela,{x:x-28,y:334'],
- ['forever(piece(frame,{x:94,y:182','forever(piece(esq,{x:94,y:182'],['#0000 60px,#000 260px,#000 716px,#0000 780px','#0000 270px,#000 386px,#000 651px,#0000 688px'],
- // No Taj, a lanterna da ponta sobe entre a coluna e o minarete.
- ['const flock=piece(frame,','const flock=piece(tela,'],['[92,30,24,.1,96]','[67,30,24,.1,96]'],['const lamp=piece(frame,','const lamp=piece(x<200?esq:tela,'],
+ // Paris sem moinho: o Arco do Triunfo tem uma bandeira no vão.
+ [`// As pás do moinho vermelho, longe, giram devagar; nas fachadas, as janelas acendem e apagam.
+ forever(piece(frame,{x:94,y:182,w:112,h:112,art:'/assets/scenes/life-mill.webp'}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],32000);`,`// Nas fachadas e nos prédios em volta do Arco, as janelas acendem e apagam.
+ bandeira({piece,forever,acted},tela,[157,403,33,66]);`],["art:['/assets/scenes/life-mill.webp',","art:["],['#0000 60px,#000 260px,#000 716px,#0000 780px','#0000 270px,#000 386px,#000 651px,#0000 688px'],
+ ['const flock=piece(frame,','const flock=piece(tela,'],
+ // Taj: as lanternas sobem por trás do pavão.
+ ['[92,30,24,.1,96],[158,22,31,.62,96]','[70,45,24,.1,150],[207,33,31,.62,150]'],['const lamp=piece(frame,','const lamp=piece(tela,'],
+ ["return windows(frame,'/assets/scenes/life-lights-taj-mahal.webp'","pavao({piece,forever,acted},piece(esq,{x:0,y:0,w:0,h:0}),'/assets/scenes/roda-fan.webp','/assets/scenes/roda-peacock.webp');\n return windows(frame,'/assets/scenes/life-lights-taj-mahal.webp'"],["art:['/assets/scenes/life-lantern.webp',","art:['/assets/scenes/life-lantern.webp','/assets/scenes/roda-fan.webp','/assets/scenes/roda-peacock.webp',"],
+ // Nova York: barquinhos no rio.
+ ["const stop=windows(frame,'/assets/scenes/life-lights-new-york.webp'","barcos({piece,forever,acted},frame,'/assets/scenes/roda-boat.webp','/assets/scenes/roda-ferry.webp');\n const stop=windows(frame,'/assets/scenes/life-lights-new-york.webp'"],["art:['/assets/scenes/life-lights-new-york.webp']","art:['/assets/scenes/life-lights-new-york.webp','/assets/scenes/roda-boat.webp','/assets/scenes/roda-ferry.webp']"],
+ // Fuji: carpas e baleia no lago.
+ ["return windows(frame,'/assets/scenes/life-lights-fuji.webp'","lago({piece,forever,acted},tela,'/assets/scenes/roda-koi.webp','/assets/scenes/roda-whale.webp','/assets/scenes/roda-spout.webp');\n return windows(frame,'/assets/scenes/life-lights-fuji.webp'"],["art:['/assets/scenes/life-smoke.webp',","art:['/assets/scenes/life-smoke.webp','/assets/scenes/roda-koi.webp','/assets/scenes/roda-whale.webp','/assets/scenes/roda-spout.webp',"],
+ // Londres: roda-gigante azul e vermelha, e o ônibus na avenida.
+ ['/assets/scenes/life-eye.webp','/assets/scenes/roda-eye.webp'],[' // O relógio do Big Ben anda'," onibus({piece,forever,acted},tela,'/assets/scenes/roda-bus.webp');\n // O relógio do Big Ben anda"],["art:['/assets/scenes/roda-eye.webp'","art:['/assets/scenes/roda-eye.webp','/assets/scenes/roda-bus.webp'"],
  ['const air=piece(frame,{x:40,y:174,w:188,h:176','const air=piece(esq,{x:40,y:174,w:188,h:188'],
  ["piece(frame,{x:40,y:174,w:188,h:176,art:'/assets/scenes/life-cover-london.webp'})","coberta(tela,'london','/assets/scenes/roda-cover-london.webp')"],
  ['forever(piece(frame,{x:x-13,y:254','forever(piece(esq,{x:x-13,y:254'],
@@ -98,7 +109,7 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  ['const air=piece(frame,{x:0,y:0,w:W,h:foot','const air=piece(tela,{x:0,y:0,w:W,h:foot'],
  ...['paris','fuji','taj-mahal','moscow'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
  ['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-egypt-v2.webp','/assets/scenes/roda-cover-egypt.webp'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
-for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
+for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|mill|eye))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
 // No 🎯, "Aulas do começo" enche os contadores e repete os dois giros.
 await troca(P+'test-picker.mjs',["const GROUPS=[","const GROUPS=[\n ['Aprendizado',1,[['aula','Aulas do começo',whole(gem)]]],"]);

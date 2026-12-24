@@ -4,7 +4,6 @@ ORIGEM=.../art-source/scenes SAIDA=/tmp/pecas python pecas.py fuji mountain pago
 A origem é a cópia da base que o montar.mjs cria em work/slot-na-roleta/jogo; nada nela é alterado.
 """
 import os
-import re
 import sys
 import time
 import types
@@ -14,7 +13,7 @@ origin, out = Path(os.environ['ORIGEM']), Path(os.environ['SAIDA'])
 sys.path.insert(0, str(origin))
 import kit
 
-HI = 1.5                                       # a paisagem cresce na composição: sai do Blender maior para não borrar
+HI = float(os.environ.get('HI', 1.5))                                       # a paisagem cresce na composição: sai do Blender maior para não borrar
 shoot, flat, only = kit.shoot, kit.flat, None
 
 
@@ -42,33 +41,36 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
-def flag(text):
-    """Londres: a bandeira sobe para o vão entre o canto e a roda, que cortava ela no meio."""
-    head, rest = text.split('    # estandarte com a cruz britânica\n')
-    body, tail = rest.split('    # bandeirinhas\n')
-    body = re.sub(r'\b(4[89]\d|62\d|75\d|77\d)\b', lambda m: str(int(m[1]) - 172), body)
-    return head + body + '    # bandeirinhas\n' + tail
-
-
-def minarete(text):
-    """Taj Mahal: um dos minaretes do próprio palácio, sozinho e mais perto, para o lado esquerdo do King."""
-    cut = lambda a, b: text[text.index(a):text.index(b)]
-    return text + '\n\ndef minaret(path):\n    reset()\n    white, gold = Mesh(), Mesh()\n' + cut('    def pavilion(', '    for sx in (-1, 1):\n        for sy in (-1, 1):\n            pavilion(') \
-        + '    white.box(-5.2, 5.2, -5.2, 5.2, -3, -.6)\n    white.box(-4.4, 4.4, -4.4, 4.4, -.6, .4)\n    for x in (0,):\n        for y in (0,):\n' + cut('            white.lathe([(3.3, 0)', '\n\n\ndef monument(') + '\n' \
-        + cut("    white.make('marmore'", "    shade.make(") + cut("    gold.make('ouro'", '    shoot(path, (1200, 900)') + '    shoot(path, (300, 1000), (0, -430, 10), (0, 0, 21.5), ortho=15, samples=32)\n'
+def abraco(text):
+    """Muralha: vem dos cantos de baixo, sobe pelos dois lados e passa atrás do King, em volta da roda; quase não sobra colina."""
+    head, tail = text.split('PATH = [')[0], text.split('LOOKOUT = (19, 1, 66)\n')[1]
+    tail = tail[tail.index('\n'):]
+    tail = once(tail, '1.25 * np.maximum(0, d - 6) ** .92', '2.4 * np.maximum(0, d - 3) ** .92')      # encosta mais em pé: aparece mais tijolo e menos verde
+    tail = once(once(tail, 'np.linspace(-190, 190, n + 1), np.linspace(-130, 130, n + 1)', 'np.linspace(-150, 150, n + 1), np.linspace(130, 740, n + 1)'),
+                'shoot(path, (1400, 900), (4, -470, 120), (6, 0, 40), lens=62, samples=32)', 'shoot(path, (863, 1823), (0, 0, ALTO), (0, 900, ALTO), lens=FOCO * 36 / 1823, rise=(CEU - 911.5) / 1823, samples=24)')
+    return head + '''FOCO, ALTO, CEU = 3000, 150, 200       # câmera: distância focal em pixels do quadro, altura em metros e linha do horizonte
+def onde(x, y, longe, sobe=0.):
+    """Ponto do quadro (x, y), a tantos metros de distância, em metros."""
+    return ((x - 431.5) * longe / FOCO, longe, ALTO - (y - CEU) * longe / FOCO + sobe)
+VOLTA = [onde(*q, -11) for q in ((431, 1300, 188), (250, 1285, 192), (120, 1200, 212), (72, 1040, 255), (62, 850, 315), (84, 640, 395), (120, 508, 455), (170, 420, 500), (300, 330, 540), (430, 255, 560),
+                                 (530, 212, 565), (612, 222, 560), (695, 300, 545), (766, 398, 505), (806, 512, 452), (822, 680, 385), (800, 880, 310), (790, 1040, 255), (742, 1200, 212), (612, 1285, 192))]
+PATH = VOLTA[-1:] + VOLTA + VOLTA[:3]
+LOOKOUT = onde(530, 176, 562)
+TOWERS = ((13, 13.8, 38), (8, 11, 25))
+''' + tail
 
 
 EDIT = {
-    'london': flag,
-    'taj-mahal': minarete,
-    # Lampiões e lanternas ficam no vão entre o canto e a roda.
+    'great-wall': abraco,
+    # Os lampiões ficam no vão entre o canto e a roda.
     'paris': lambda t: once(t, 'x, z, top = 79, 34, 268', 'x, z, top = 79, 34, 332'),
-    'fuji': lambda t: once(once(t, 'lantern(f, 92, 262, 1.)', 'lantern(f, 92, 326, 1.)'), 'y - 60 * s, z), (x, y, z), 1.1', 'y - 112 * s, z), (x, y, z), 1.1'),
+    'fuji': lambda t: t.replace('def frame(path, on=True):', 'def _frame(path, on=True):'),
 }
 name, parts = sys.argv[1], sys.argv[2:]
 code = (origin / f'{name.replace("-", "_")}.py').read_text()
 place = types.ModuleType(name)
-exec(compile(EDIT.get(name, str)(code), name, 'exec'), place.__dict__)
+new = Path(__file__).with_name('novas') / f'{name.replace("-", "_")}.py'       # peças que só o teste tem, escritas com as ferramentas do próprio lugar
+exec(compile(EDIT.get(name, str)(code) + ('\n\n' + new.read_text() if new.exists() else ''), name, 'exec'), place.__dict__)
 SPLIT = {'mountain': ('snow', 'rock'), 'pagoda': ('base', 'red', 'cream', 'tile', 'gold')}
 for p in parts:
     start, root = time.time(), p.removesuffix('_off')
