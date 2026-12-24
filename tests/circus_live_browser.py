@@ -88,7 +88,7 @@ with sync_playwright() as p:
   gem=play(park={'cedros':0,'peaches':2})
   if gem['y']:break
  # Paga em moedas ou rende um escudo, soma no mesmo giro, e a tela mostra exatamente o que a conta guardou.
- x,y=gem['x'],gem['y'];assert y and x['offer'] and (y['winUnits']>=1000 or y['cedarAward']==1),gem
+ x,y=gem['x'],gem['y'];assert y and x['offer'] and (x['winUnits']+y['winUnits']>=1000 or y['cedarAward']==1),gem
  assert abs(gem['saved']-gem['debited']-(x['winUnits']+y['winUnits'])/100)<.001 and gem['gems']==x['peaches']-1 and page.locator('.kr-aula').count()==0,gem
  assert gem['shields']==x['cedarAward']+y['cedarAward'] and gem['badge']==f"{gem['shields']}/5",gem
  page.screenshot(path='work/circus-live-swap.png')

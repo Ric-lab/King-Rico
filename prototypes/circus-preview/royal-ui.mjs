@@ -4,6 +4,8 @@ import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
 import {installSign,SIGN} from './royal-sign.mjs';
 import {installSwap} from './royal-swap.mjs';
+import {installGuard} from './royal-guard.mjs';
+import {installPower} from './royal-power.mjs';
 import {installBeam} from './royal-beam.mjs';
 import {installAula} from './aula.mjs';
 import {raise} from './cascade.mjs';
@@ -153,9 +155,9 @@ export function installRoyal(fc,cloud){
  };
  const ignite=installTrio({cells,reduced}),putSign=installSign(right,reduced),fest=installFest(reduced);
  fc._aula=installAula(stage);
- const beam=installBeam(stage),swap=fc._swap=installSwap(fc,{cloud,stage,cells,kit:ignite.kit,coins,beam,reduced});
- // O escudo em ação (defense.js): a joia da coroa acende e o raio azul varre os rolos até o escudo, como o verde do cetro.
- fc._parkCrown=target=>{fc.kingSet('happy');coins.cast(9/8);beam.shine('blue',target);record(fc,'defense:beam');};
+ const {middle}=ignite.kit,beam=installBeam(stage),power=installPower(fc,{stage,cells,kit:ignite.kit,coins,beam,reduced});
+ const swap=fc._swap=installSwap(fc,{cloud,stage,middle,power});
+ fc._parkGuard=installGuard(fc,{stage,middle,power,beam}); // Chamado por ui/park/defense.js.
  // Uma jogada só, do último rolo às moedas (pedido do dono): trincas, cascatas e a esmeralda somam no mesmo total,
  // o número da roleta multiplica tudo de uma vez e o saldo recebe uma vez, no fim.
  // `won` guarda o que a carteira já confirmou: se um efeito falhar no meio, o prêmio inteiro entra do mesmo jeito.
@@ -165,7 +167,7 @@ export function installRoyal(fc,cloud){
   if(x.offer){
    fc.setState({peaches:x.peaches},()=>fc._parkRefresh?.());
    let y;
-   await swap.play(x.offer,x.aula,done=>{
+   await swap.play(x.offer,x.aula===1,done=>{
     y=done;won.units+=y.cascade.units;won.win=Math.round((won.win+y.res.win)*100)/100;won.grid=y.cascade.grid;won.peaches=y.peaches;
     fc._parkShieldShown=y;
    });

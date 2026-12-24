@@ -40,7 +40,7 @@ with sync_playwright() as p:
   force(page,grid=LOSE,shots=0);spin();settled(page);page.wait_for_timeout(500);assert offer.count()==0
   # Com joia guardada as duas peças acendem, e todo o vidro dos rolos é o botão.
   force(page,grid=LOSE,shots=2,refill=refill(DONE));spin();use.wait_for(timeout=15000);page.wait_for_timeout(1500)
-  assert page.locator('.kr-offer .kr-green').count()==2 and page.locator('.kr-jewel img').is_visible()
+  assert page.locator('.kr-offer .kr-orb.kr-green').count()==2 and page.locator('.kr-jewel img').is_visible()
   glass=page.locator('.park-reel-window-back').bounding_box();tap=use.bounding_box()
   assert all(glass[k]<=tap[k] and tap[k]+tap[s]<=glass[k]+glass[s] and tap[s]>.93*glass[s] for k,s in (('x','width'),('y','height'))),('o botão é o vidro dos rolos, sem cobrir o King',tap,glass)
   page.screenshot(path=f'work/preview-swap-offer-{mode}.png')

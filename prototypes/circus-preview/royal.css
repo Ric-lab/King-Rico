@@ -144,8 +144,15 @@
  .kr-cast{position:fixed;z-index:9998;width:200px;height:200px;margin:-100px;zoom:1;pointer-events:none;border-radius:50%;
   background:radial-gradient(closest-side,#fff 0 16%,#c9ffdc 26%,#35ff9acc 44%,#35ff9a00 72%),repeating-conic-gradient(#b8ffd2 0 8deg,#b8ffd200 11deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 40%,#0000);mask:radial-gradient(closest-side,#000 40%,#0000)}
  .kr-sweep.kr-blue{background:conic-gradient(from -12deg,#1f9bff00 0deg,#5cc0ffd0 7deg,#f2fbff 11deg 13deg,#5cc0ffd0 19deg,#1f9bff60 34deg,#1f9bff00 52deg)}
- .park-defense-scene:is([data-phase=ray],[data-phase=impact]) .park-defense-flying{filter:drop-shadow(0 0 5px #e6f6ff) drop-shadow(0 0 14px #1f9bff)}
- .park-defense-scene .park-defense-impact{border-color:#e6f6ff;box-shadow:0 0 22px 4px #1f9bff,inset 0 0 18px #5cc0ff}
+ /* O escudo (royal-guard.mjs): a mesma cena, em azul. */
+ .kr-orb.kr-blue{box-shadow:0 0 16px 3px #35a8ffb8,0 3px 5px #00204a50;background:
+  radial-gradient(closest-side,#f8fdff 0 22%,#d4eeffc0 42%,#8dd0ff00 68%),
+  radial-gradient(closest-side,#0000 83%,#08347a 84% 86%,#0000 87%),
+  radial-gradient(closest-side,#0000 86%,#ffc52e 87% 93%,#ff9a14 98%),
+  repeating-conic-gradient(from 11.25deg,#1470e0 0 22.5deg,#74c0ff 22.5deg 45deg)}
+ .kr-spark.kr-blue{width:12px;height:12px;background:radial-gradient(#fff,#8dd0ff 45%,#1284f000 72%)}
+ .kr-jewel.kr-blue:before{background:radial-gradient(closest-side,#eefaff 30%,#6bbcffd9 58%,#2d95ff00)}
+ .kr-jewel.kr-blue img{filter:drop-shadow(0 4px 3px #061a3f90)}
  .kr-cast.kr-blue{background:radial-gradient(closest-side,#fff 0 16%,#c4e8ff 26%,#1f9bffd8 44%,#1f9bff00 72%),repeating-conic-gradient(#a9ddff 0 8deg,#a9ddff00 11deg 30deg)}
  /* Preview only. Same relative reduction on both cabinet axes (1.214 × 1.11).
     Keep the spin face and its hit area together, with mirrored side keys. */

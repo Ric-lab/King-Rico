@@ -1,4 +1,5 @@
 // Troca de peças com a joia: o King troca duas peças de lugar e completa uma trinca.
+// Se dá para trocar, ele troca; e a jogada toda devolve pelo menos a aposta.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -28,12 +29,19 @@ test('a melhor troca é a que mais vale',()=>{
  const cross=bestSwap([6,6,2,0,6,2,10,6,6],10);assert(cross.units>=6000,String(cross.units)); // Trincas que se cruzam contam como SUPER.
 });
 
-test('mil grades sem prêmio: a troca oferecida é entre vizinhas e devolve pelo menos a aposta ou rende um escudo',()=>{
- let seen=0,none=0,shields=0;
+// Há troca entre vizinhas que fecha trinca de dinheiro, ou de escudo com lugar, sem alinhar joia ou vilão à toa?
+const possible=(grid,room)=>PAIRS.some(([a,b])=>{
+ const n=grid.slice();[n[a],n[b]]=[n[b],n[a]];
+ const made=engine.ALL_LINES.filter(l=>n[l[0]]===n[l[1]]&&n[l[1]]===n[l[2]]).map(l=>n[l[0]]);
+ return grid[a]!==grid[b]&&made.length>0&&made.every(s=>engine.CASH.includes(s)||s===engine.SHIELD&&room);
+});
+test('mil grades sem prêmio: havendo troca possível, ela acontece, e a jogada devolve pelo menos a aposta ou rende um escudo',()=>{
+ let seen=0,none=0,shields=0,small=0;
  for(let i=0;i<5000&&seen<1000;i++){
   const grid=engine.roll(rng),res=engine.evaluate(grid,10);
   if(res.win||res.peach.length)continue;
   const x={grid,peaches:1,winUnits:0,res},offer=offerFor(x,10,'x',2);
+  assert.equal(!!offer,possible(grid,true),grid.join());
   if(!offer){none++;continue;}
   seen++;assert.notEqual(grid[offer.a],grid[offer.b]);assert(PAIRS.some(([a,b])=>a===offer.a&&b===offer.b));
   const {grid:next,round,cedarLines}=playSwap(offer,rng);
@@ -41,12 +49,14 @@ test('mil grades sem prêmio: a troca oferecida é entre vizinhas e devolve pelo
   assert.equal(next.filter((v,k)=>v!==grid[k]).length,2);
   if(cedarLines.length)shields++;
   if(cedarLines.length)assert.equal(round.steps[0].armor.length,cedarLines.length);
-  else assert(round.steps[0].lines.length&&round.units>=1000&&round.units<=20000,String(round.units));
+  else assert(round.steps[0].lines.length);
+  if(!cedarLines.length&&round.steps[0].units<1000)small++; // Trinca pequena: a cascata completa o resto.
+  assert(round.units>=1000&&round.units<=20000||cedarLines.length&&!round.units,String(round.units));
   assert.equal(engine.evaluate(round.grid,10).win,0);
   // Nunca alinha três joias ou vilões que não fariam nada.
   assert(engine.ALL_LINES.every(([p,q,r])=>next[p]!==next[q]||next[q]!==next[r]||[engine.SHIELD,...engine.CASH].includes(next[p])));
  }
- assert(seen>=1000&&none<seen&&shields>20,JSON.stringify({seen,none,shields}));
+ assert(seen>=1000&&none<seen&&shields>20&&small>100,JSON.stringify({seen,none,shields,small}));
 });
 
 const SHIELDS=[5,5,2,10,6,5,0,8,10]; // O escudo da direita sobe uma casa e fecha a linha de cima.
@@ -114,11 +124,12 @@ test('as casas ×N que a rodada acendeu continuam valendo na troca, até o ×10,
  // Do SUPER em diante as nove casas ficam marcadas. Sorteio comum, muitas rodadas.
  let marked=0;
  for(let i=0;i<4000;i++){
-  const grid=engine.roll(rng),x={grid,peaches:1,cascade:cascade(grid,10,rng,1)},offer=offerFor(x,10,'x',5),marks=marksAfter(x.cascade);
+  const grid=engine.roll(rng),round0=cascade(grid,10,rng,1),x={grid,peaches:1,cascade:round0,winUnits:round0.units},offer=offerFor(x,10,'x',5),marks=marksAfter(x.cascade);
   if(!offer)continue;
   assert.deepEqual(offer.marks,marks.some(m=>m>1)?marks:undefined);
-  const {round}=playSwap(offer,rng);assert.deepEqual(round.steps[0].marks,marks);
-  if(offer.marks){marked++;assert(round.steps[0].units>=1000);}
+  const {round,cedarLines}=playSwap(offer,rng);assert.deepEqual(round.steps[0].marks,marks);
+  assert(round.units+x.winUnits>=1000||cedarLines.length&&!round.units); // A jogada toda.
+  if(offer.marks)marked++;
  }
  assert(marked>300,String(marked));
  assert.deepEqual(marksAfter({steps:[{blast:{times:10},lines:[],marks:Array(9).fill(2)}]}),Array(9).fill(10));
@@ -126,10 +137,26 @@ test('as casas ×N que a rodada acendeu continuam valendo na troca, até o ×10,
  assert.equal(playSwap({grid:LOSE,a:7,b:8,bet:10,spinX:1,refill:[8,10,0]},rng).round.steps[0].units,4500);
  const teto=Array(9).fill(10);let best=0;
  for(let i=0;i<4000;i++){const o=bestSwap(Array.from({length:9},()=>engine.CASH[Math.floor(rng()*2)+3]),10,{spinX:10,marks:teto});best=Math.max(best,o?.units||0);}
- assert(best>100000&&best<=200000,String(best)); // Vinte apostas, com o ×10 da roleta.
+ assert(best>100000,String(best)); // Escolhe até vinte apostas, com o ×10 da roleta.
+ // Se só existir troca acima disso, vale a menor delas, em vez de a joia ficar parada.
+ const lit=[8,8,0,2,6,8,10,0,2],high=bestSwap(lit,10,{marks:teto});assert.deepEqual([high.a,high.b,high.units],[2,5,30000]);
+ assert.equal(playSwap({grid:lit,...high,bet:10,spinX:1,marks:teto},rng).round.steps[0].units,30000);
 });
 
-test('sem joia, com vilão ou com giro grátis ganho não há troca',async()=>{
+test('depois do escudo que barra um vilão a joia também troca, na mesma jogada',async()=>{
+ const m=createPreview({initialBalanceUnits:5000000},rng);let used=0;
+ for(let i=0;i<200;i++){
+  const villain=i%2?'tony':'tucker',r=await spin(m,{villain,shots:3,shields:2}),x=r.outcome;
+  assert.equal(x.defense.against,villain);assert.equal(r.park.cedros,1+(x.cedarAward||0));assert(x.winUnits>=1000);
+  assert.equal(!!x.offer,possible(x.cascade.grid,true),x.cascade.grid.join());
+  if(!x.offer)continue;
+  used++;const w=await m.run(act('swap',{spinId:x.offer.id}));assert.equal(w.player.peaches,2);
+  assert.equal(Math.round(w.player.balance*100),Math.round(r.player.balance*100)+w.outcome.winUnits);
+ }
+ assert(used>5,String(used));
+});
+
+test('sem joia, com vilão que ataca ou com giro grátis ganho não há troca',async()=>{
  const m=createPreview({initialBalanceUnits:500000},rng),none=async force=>assert.equal((await spin(m,force)).outcome.offer,undefined,JSON.stringify(force));
  await none({grid:LOSE,shots:0});
  await none({grid:AFTER(0),refill:FALL,shots:0});

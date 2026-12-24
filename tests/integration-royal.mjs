@@ -71,6 +71,23 @@ test('todas as cenas da prévia entram na conta, com o saldo certo e o recibo in
   }));
   for(const name of ['nada','bala','escudo','super','mega','tony','tucker','ray'])assert.ok(seen.has(name),`${name} não apareceu: ${[...seen]}`);
 });
+test('no mesmo giro o escudo barra o vilão e a joia ainda troca; trinca pequena devolve pelo menos a aposta',async()=>{
+  // Procura, em cópias, um sorteio que dê a rodada pedida; quem a aceita ou não é o banco.
+  const luck=i=>{let n=(i+1)*48271%2147483647;return()=>(n=n*16807%2147483647)/2147483647;};
+  const wanted=ok=>({...rounds,spin(p,s,data){
+    for(let i=0;i<4000;i++){const t=structuredClone(s),r=rounds.spin(structuredClone(p),t,data,luck(i));if(ok(r.result.outcome,t))return rounds.spin(p,s,data,luck(i));}
+    throw Error('Nenhuma rodada assim');
+  }});
+  for(const [next,ok]of [[{vilao:0},(x,s)=>x.defense&&s.offer],[{},(x,s)=>s.offer?.floor>0]]){
+    const c=await client(undefined,{rounds:wanted(ok)});
+    await seed(c,{balanceUnits:100000,peaches:3},base({cedros:3},next));
+    const r=await c.call(spin()),t=await c.call(request({action:'swap',spinId:r.outcome.offer.id})),paid=r.outcome.winUnits+t.outcome.winUnits;
+    near(t.player.balance,990+paid/100);assert.equal(t.player.peaches,2);
+    assert.ok(paid>=1000||t.outcome.cedarAward===1&&!paid,String(paid));
+    if('vilao' in next)assert.equal((await saved(c)).s.cedros,2+(r.outcome.cedarAward||0)+t.outcome.cedarAward);
+  }
+});
+
 test('garantido cobra cinco apostas; contador cheio dá um giro grátis, preso à aposta, em qualquer aparelho',async()=>{
   const name=randomUUID(),c=await client(name);
   await seed(c,{balanceUnits:100000},base());

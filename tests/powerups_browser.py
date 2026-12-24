@@ -36,19 +36,26 @@ with sync_playwright() as p:
   assert page.evaluate('__fc._cloudSpin.outcome.defense.against')==kind
   assert abs(page.evaluate('KingRicoCloud.player.balance')-(before-10+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100))<.001
   assert page.evaluate('KingRicoCloud.player.peaches')==3
-  page.screenshot(path='work/preview-shield-defense-'+kind+'.png')
-  # A joia da coroa acende e o raio azul varre os rolos até parar em cima do escudo, como o verde do cetro (pedido do dono).
-  page.wait_for_function('''()=>{const b=document.querySelector('.kr-sweep.kr-blue'),s=document.querySelector('.kr-cast.kr-blue');if(!b||!s)return false;
-   window.raio??=[];const k=document.querySelector('.park-mascot [data-k=body]').getBoundingClientRect(),v=__fc._cloudSpin.outcome.defense.cell,c=document.querySelectorAll('.park-reel-cell')[v].getBoundingClientRect(),x=parseFloat(b.style.left),y=parseFloat(b.style.top);
-   raio.push({coroa:Math.hypot(x-k.x-k.width*.5016,y-k.y-k.height*.1618),erro:Math.abs(((parseFloat(getComputedStyle(b).rotate)-Math.atan2(c.x+c.width/2-x,y-c.y-c.height/2)*180/Math.PI)%360+540)%360-180)});return raio.at(-1).erro<3;}''',timeout=5000)
-  beam=page.evaluate('raio.at(-1)');assert beam['coroa']<4,beam
+  # A mesma cena da esmeralda, em azul (pedido do dono): o vilão do meio acende, o escudo pulsa ao lado e salta para a coroa,
+  # o raio varre os rolos e as peças se cruzam. O risco vermelho já saiu.
+  page.wait_for_function('document.querySelectorAll(".kr-power>.kr-orb.kr-blue").length===1&&document.querySelector(".kr-jewel.kr-blue img")',timeout=3000)
+  page.wait_for_timeout(500);page.screenshot(path='work/preview-shield-defense-'+kind+'.png')
+  assert page.locator('.park-defense-line').evaluate('n=>getComputedStyle(n).opacity')=='0'
+  beam=page.wait_for_function('''()=>{const b=document.querySelector('.kr-sweep.kr-blue');if(!b||!document.querySelector('.kr-cast.kr-blue'))return false;
+   const k=document.querySelector('.park-mascot [data-k=body]').getBoundingClientRect();return [Math.hypot(parseFloat(b.style.left)-k.x-k.width*.5016,parseFloat(b.style.top)-k.y-k.height*.1618)];}''',timeout=5000).json_value()
+  assert beam[0]<4,('o raio sai da joia da coroa',beam)
   # O escudo quebra a trinca do vilão e fecha a do jogador: ela acende, paga pelo menos a aposta e a rodada segue.
-  page.locator('.park-defense-scene[data-phase=impact]').wait_for(timeout=5000)
-  assert page.locator('.park-key-count-shield b').text_content()=='1/5'
+  assert page.locator('.park-defense-scene').get_attribute('data-phase')=='impact' and page.locator('.park-key-count-shield b').text_content()=='1/5'
   page.locator('.park-defense-scene').wait_for(state='detached')
   page.wait_for_function('document.querySelectorAll(".kr-hot").length>=3',timeout=3000)
-  x=page.evaluate('__fc._cloudSpin.outcome');assert x['winUnits']>=1000 and x['defense']['cell'] in x['cascade']['steps'][0]['cells'] and not x.get('offer'),x
+  x=page.evaluate('__fc._cloudSpin.outcome');assert x['winUnits']>=1000 and x['defense']['cell'] in x['cascade']['steps'][0]['cells'],x
   assert page.locator('[data-tickets]').text_content()=='1/5'
+  at={m['type']:m['at'] for m in page.evaluate('__fc._parkMotionLog.filter(m=>m.type.startsWith("defense:"))')};took=at['defense:land']-at['defense:light']
+  assert 1900<took<3300,('o ritmo é o da esmeralda: .95 s aceso e 1,1 s de voo, raio e cruzamento',took)
+  # Depois do escudo a esmeralda também trabalha, se houver troca, e é tudo a mesma jogada.
+  settled(page);extra=page.evaluate('__fc._cloudSpin.outcome.swap?__fc._cloudSpin.outcome.winUnits:0')/100;assert bool(x.get('offer'))==bool(extra)
+  assert page.evaluate('[KingRicoCloud.player.balance,__fc.shownBalance(),KingRicoCloud.player.peaches]')==[before-10+x['winUnits']/100+extra]*2+[2 if extra else 3]
+  assert page.locator('.kr-power,.kr-out,.kr-jewel-fly').count()==0
  # Tucker sem joia para levar: não gasta escudo nem joga dado.
  settled(page);force(page,villain='tucker',shields=1,shots=0);page.locator('[data-spin-btn]').click()
  empty=page.get_by_role('dialog',name='Tucker levou bônus',exact=True);empty.wait_for(timeout=15000)

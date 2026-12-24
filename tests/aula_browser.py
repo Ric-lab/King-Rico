@@ -26,7 +26,7 @@ with sync_playwright() as p:
   page.goto(BASE+'/Preview/');ready();assert counts()==['5/5','5/5'],counts()
   start=page.evaluate('KingRicoCloud.player.balance')
   # 1ª: as duas peças acendem com a frase. Sem tocar em nada, a joia age depois de dar tempo de ler.
-  spin();frase(1);assert page.locator('.kr-offer .kr-green').count()==2 and page.evaluate('__fc._cloudSpin.outcome.winUnits')==0
+  spin();frase(1);assert page.locator('.kr-offer .kr-orb.kr-green').count()==2 and page.evaluate('__fc._cloudSpin.outcome.winUnits')==0
   offered=quando('swap:offer')
   if mode=='reduce':page.get_by_role('button',name='A joia vai trocar').click()  # Tocar nos rolos adianta a troca, não pula a lição.
   went=quando('swap:start')-offered;assert went<2600 if mode=='reduce' else 3100<went<4000,went
@@ -35,19 +35,20 @@ with sync_playwright() as p:
   page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001',arg=start-10+won,timeout=15000);assert counts()==['5/5','4/5'],counts()
   # 2ª: o Tony aparece com a frase, e o escudo só sai depois.
   spin();frase(2);assert page.locator('.park-defense-scene').get_attribute('data-phase')=='warning' and counts()[0]=='5/5'
-  aula.wait_for(state='detached',timeout=9000);settled(page)
   x=page.evaluate('__fc._cloudSpin.outcome');assert x['defense']['against']=='tony' and x['tony']['stolenUnits']==0 and x['winUnits']>=1000
-  assert counts()==['4/5','4/5'],counts()
+  aula.wait_for(state='detached',timeout=9000);page.wait_for_function('__fc._parkMotionLog.some(m=>m.type==="defense:land")',timeout=5000)
+  page.wait_for_timeout(600);assert aula.count()==0  # A frase do escudo não volta, nem se a esmeralda agir depois dele.
+  settled(page);depois=['4/5','3/5' if x.get('offer') else '4/5'];assert counts()==depois,counts()
   # Depois, só o sorteio, também depois de recarregar.
-  page.reload();ready();assert counts()==['4/5','4/5'],counts()
+  page.reload();ready();assert counts()==depois,counts()
   spin();page.wait_for_function('n=>__fc._cloudSpin&&!__fc._cloudSpin.outcome.aula',arg=0,timeout=15000)
   page.wait_for_timeout(2500);assert aula.count()==0;settled(page)
   if mode=='no-preference':
    # Pelo 🎯 as aulas voltam do começo, com os contadores cheios, e no automático também ensinam.
    page.wait_for_function('!document.querySelector(".kr-offer")',timeout=15000);settled(page);page.reload();ready()
    pick(page,'Aulas do começo');page.evaluate('__fc.setState({auto:true},()=>__fc.doSpin())')
-   frase(1);aula.wait_for(state='detached',timeout=9000);frase(2);page.evaluate('__fc.stopAuto()');aula.wait_for(state='detached',timeout=9000);settled(page)
-   assert counts()==['4/5','4/5'] and page.evaluate('KingRicoPark.state.aula')==2,counts()
+   frase(1);aula.wait_for(state='detached',timeout=9000);frase(2);troca=page.evaluate('!!__fc._cloudSpin.outcome.offer');page.evaluate('__fc.stopAuto()');aula.wait_for(state='detached',timeout=9000);settled(page)
+   assert counts()==['4/5','3/5' if troca else '4/5'] and page.evaluate('KingRicoPark.state.aula')==2,counts()
    assert page.locator('#kr-preview-pick').count()==0
   assert not errors,errors
   print(json.dumps({'mode':mode,'leitura':round(went)}),flush=True);page.context.close()

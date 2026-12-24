@@ -2,11 +2,19 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Escudo igual à esmeralda, e a esmeralda não fica mais parada · 24/12/2026 · Claude
+
+- **Pedido do dono:** o efeito do escudo tem de ser igual ao da esmeralda; e havia giros com joia guardada e troca possível em que nada acontecia.
+- **Efeito:** `royal-power.mjs` é novo e tem a cena inteira. `royal-swap.mjs` (verde) e `royal-guard.mjs` (azul) só dizem quais peças e qual ícone. Saíram o escudo voando até o vilão, o anel do impacto e a mira do raio azul.
+- **Troca parada:** a causa era a regra antiga de só trocar quando a trinca pagasse a aposta. Em 12 mil giros foram 858 trocas feitas e 271 possíveis ignoradas. Agora são zero. A trinca pequena é completada pela cascata (`floor` em `swap.mjs`), então a jogada nunca paga menos que a aposta.
+- **Vale nas duas versões** quando for à oficial: `offer.floor` não muda `firestore.rules`.
+- **Próximo passo:** o dono sentir no celular. No 🎯: "Barra o Tony", "Barra o Tucker" e o grupo da joia.
+
 ## Tudo uma jogada só, e raio azul da coroa · 24/12/2026 · Claude
 
 - **Pedido do dono:** a trinca pagava o saldo e só depois a esmeralda entrava; ele leu como bug. Agora trinca, cascata, esmeralda e o resto somam num TOTAL, e as moedas voam uma vez, no fim. E a joia da coroa solta um raio azul quando o escudo age.
 - **Casas ×N acesas contam na troca**, porque é a mesma jogada. Consequência: a troca paga em média 5,4 apostas, contra 3,8, e o retorno sobe uns 10 pontos. Teto de 20 apostas por troca, antes da roleta.
-- **`royal-beam.mjs` é novo:** os dois raios do King saem dali. O azul mira o escudo.
+- **`royal-beam.mjs` é novo:** os dois raios do King saem dali.
 - **SPIN não interrompe mais a joia**, porque o giro ainda está aberto. Tocar nos rolos adianta.
 - **Vale nas duas versões** quando for à oficial: a tela é a mesma e `offer.marks` não muda `firestore.rules`.
 

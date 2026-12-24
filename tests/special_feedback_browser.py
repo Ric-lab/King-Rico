@@ -51,10 +51,9 @@ with sync_playwright() as p:
   page.locator('.park-defense-scene[data-phase=warning]').wait_for(timeout=15000)
   assert page.locator('.park-defense-caption').count()==0
   assert page.evaluate('__fc.state.grid.filter(s=>s===12).length')==3
-  page.wait_for_timeout(1050);page.screenshot(path='work/special-clover-defense-flight.png')
+  page.wait_for_function('document.querySelector(".kr-jewel-fly")',timeout=5000);page.screenshot(path='work/special-clover-defense-flight.png')
   page.wait_for_function('__fc.state.grid.filter(s=>s===12).length===2',timeout=10000)
-  page.wait_for_timeout(140)
-  assert page.evaluate('__fc.state.grid.filter(s=>s===12).length')==2
+  assert page.locator('.kr-power>.kr-orb.kr-blue').count()>=1
   assert page.evaluate('KingRicoCloud.player.balance')==before-10+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100
   assert page.evaluate('__fc._cloudSpin.outcome.res.win')>0
   page.screenshot(path='work/special-clover-defense-replacement.png')

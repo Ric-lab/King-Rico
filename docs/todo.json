@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "t-slot-raio-azul-da-joia-d",
-      "title": "Slot · raio azul da joia da coroa quando o escudo age",
+      "title": "Slot · escudo com a mesma cena da esmeralda, em azul",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. A joia da coroa acende e o raio varre os rolos até o escudo, no instante em que ele barra o vilão. No 🎯: Barra o Tony e Barra o Tucker."
+      "notes": "Pedido do dono em 24/12. O vilão acende em azul com o escudo pulsando, o escudo salta para a joia da coroa, o raio varre os rolos e as peças se cruzam: mesmos passos e tempos da esmeralda. No 🎯: Barra o Tony e Barra o Tucker."
     },
     {
       "id": "t-slot-comeco-cheio-5-escu",
@@ -311,7 +311,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Dono, 24/12: as duas peças brilham quase 1 segundo e trocam sem toque; tocar nos rolos adianta. É tudo uma jogada só: trinca, cascata e esmeralda somam num TOTAL e o saldo recebe uma vez, no fim. Casas ×N acesas continuam valendo. No máximo 1 por giro. No 🎯: Troca de peças com a joia."
+      "notes": "Dono, 24/12: as duas peças brilham quase 1 segundo e trocam sem toque; tocar nos rolos adianta. É tudo uma jogada só: trinca, cascata e esmeralda somam num TOTAL e o saldo recebe uma vez, no fim. Casas ×N acesas continuam valendo. Se dá para trocar, ela troca, mesmo que a trinca seja pequena; a jogada toda devolve pelo menos a aposta. No máximo 1 por giro. No 🎯: Troca de peças com a joia."
     },
     {
       "id": "slot-relevo",

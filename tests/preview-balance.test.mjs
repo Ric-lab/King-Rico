@@ -31,12 +31,12 @@ for(const [kind,face,stock] of [['tony',12,{}],['tucker',13,{shots:3}],['ray',14
  model=restore(model);const again=await model.run(request);
  assert.ok(again.replayed);assert.deepEqual(again.outcome,x);assert.deepEqual(again.player,r.player);assert.deepEqual(again.park,r.park);
 });
-test('escudo contra Tony e Tucker: fecha trinca, segue na cascata, paga pelo menos a aposta e não abre troca',async()=>{
+test('escudo contra Tony e Tucker: fecha trinca, segue na cascata, paga pelo menos a aposta e só a troca gasta joia',async()=>{
  for(const villain of ['tony','tucker'])for(let i=0;i<60;i++){
   const {outcome:x,player,park}=await createPreview().run(spin({villain,shields:2,shots:3})),first=x.cascade.steps[0];
   assert.equal(first.lines.length,1);assert.ok(engine.ALL_LINES[first.lines[0]].includes(x.defense.cell));
   assert.ok(x.winUnits>=1000);assert.equal(x.winUnits,x.cascade.baseUnits*x.cascade.spinX);assert.equal(x.res.win,x.winUnits/100);
-  assert.equal(player.balance,4990+x.winUnits/100);assert.equal(player.peaches,3);assert.equal(park.cedros,1);assert.equal(x.offer,undefined);
+  assert.equal(player.balance,4990+x.winUnits/100);assert.equal(player.peaches,3);assert.equal(park.cedros,1+(x.cedarAward||0));
   assert.equal(engine.evaluate(x.cascade.grid,10).win,0);
  }
 });
