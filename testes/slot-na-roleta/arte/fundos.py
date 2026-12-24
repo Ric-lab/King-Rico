@@ -50,6 +50,9 @@ def cola(img, arquivo, x, y, w):
     """Cola um recorte inteiro no quadro, com o canto em (x, y) e largura w, exatamente no lugar pedido."""
     a = np.array(Image.open(arquivo).convert('RGBA')).astype('float32') / 255
     a[..., :3] *= a[..., 3:]
+    n = int(a.shape[1] / w)
+    if n > 2:                                                           # peça muito maior que o lugar: primeiro a média de n × n pontos, para não serrilhar
+        a = a[:a.shape[0] // n * n, :a.shape[1] // n * n].reshape(a.shape[0] // n, n, a.shape[1] // n, n, 4).mean((1, 3))
     q = w / a.shape[1]
     a = cv2.warpAffine(a, np.array([[q, 0, x + (q - 1) / 2], [0, q, y + (q - 1) / 2]], 'float32'), img.shape[1::-1], flags=cv2.INTER_LINEAR).clip(0, 1)
     return over(img, (a[..., :3] / np.maximum(a[..., 3:], 1e-4)).clip(0, 1), a[..., 3])
@@ -153,7 +156,7 @@ def circus(png, d, e):
 
 
 TRILHA = [(0, 432), (170, 410), (330, 418), (520, 440), (700, 408), (863, 378)]
-ESFINGE = (.92, 610, 216, 166, 396)                                     # menor que as duas pirâmides, sentada na areia do lado esquerdo
+ESFINGE = (140, 386, 1.2)                                               # onde ela fica: x, pé e tamanho (pontos do quadro por medida da peça); ao fundo, menor que as duas pirâmides
 
 
 def egypt(png, d, e):
@@ -164,8 +167,10 @@ def egypt(png, d, e):
     img = over(img, *moved(png, 'piramides', d))
     img = over(img, rgb('#ff9f66'), smooth(200, 330, yy) * .34)
     img = chao(img, ([(0, 338), (190, 346), (330, 330), (470, 312), (600, 302), (740, 304), (863, 316)], '#ffd489', '#e8843e', 130, 1))
-    img = monte(img, 170, 404, 112, 12, ['#a8483c', '#a8483c'], .5, 4)
-    img = over(img, *moved(png, 'esfinge', ESFINGE))
+    x, pe, s = ESFINGE
+    img = monte(img, x + 62, pe + 10, 62 * s, 7, ['#a8483c', '#a8483c'], .5, 4)
+    img = cola(img, png('esfinge'), x - 78 * s, pe - 90 * s, 156 * s)
+    img = chao(img, ([(0, pe + 17), (60, pe + 13), (x, pe + 11), (240, pe + 15), (330, pe + 28), (430, pe + 50), (863, pe + 60)], '#ffcb7c', '#e58c4a', 120, 3))      # a duna da frente cobre o pé da base
     img = png.away(img)                                                 # a caravana atravessa a tela aqui, na crista da segunda duna
     img = chao(img, (TRILHA, '#ffc06e', '#dd6f44', 190, 5), ([(0, 520), (150, 548), (330, 600), (520, 600), (720, 540), (863, 498)], '#ffc878', '#d8683e', 190, 9))
     img = liso(img, 620, 760, (330, '#ffb968'), (700, '#ffc87c'), (1300, '#ffb872'))

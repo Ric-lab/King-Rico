@@ -123,13 +123,16 @@ def bandeira(text):
 
 
 def separa(text):
-    """Egito: as duas pirâmides e a Esfinge viram peças separadas. Ela vai para a esquerda, menor que as duas."""
+    """Egito: as duas pirâmides viram uma peça e a Esfinge outra (novas/egypt.py). Dela saem os olhos brancos e pretos, a sobrancelha grossa e a boca laranja."""
+    fora = [k for k in text.split('\n') if any(c in k for c in ("'#1b1430'", "'#ffffff', .2 * s", "'#d9784e'"))]
+    assert len(fora) == 5, fora
+    text = text.replace('\n'.join(fora) + '\n', '')
+    text = once(once(text, 'P(0, -17, 59), (12.6 * s, 11 * s, 15.6 * s)', 'P(0, -18, 59.3), (13.4 * s, 12 * s, 15.6 * s)'), 'P(0, -22, 49.5), (8.4 * s, 7 * s, 6 * s)', 'P(0, -22, 49.5), (9.2 * s, 7.4 * s, 6.2 * s)')
     linhas = text[text.index('def monument(path):'):text.index('\n\n\nWALK')].split('\n')
     def so(nome, *fora):
         return '\n\n\n' + '\n'.join(k for k in linhas if not any(f in k for f in fora)).replace('def monument', f'def {nome}').replace('m[n].make(', 'm[n].v and m[n].make(')
     piramides = so('piramides', "m['base'].box", '604 - 66.6', 'Clay()', 'sphinx(c', 'c.mesh(', "painted('esfinge'")
-    return text + once(piramides, "pyramid('far', 436, 1000, 232, 128, 96, 20, .85)", "pyramid('far', *LONGE, 20, .85)") \
-        + once(so('esfinge', "pyramid('stone'", "pyramid('far'"), "    ambient('#8f86f0'", "    gira(604, 330, VIRA)\n    ambient('#8f86f0'")
+    return text + once(piramides, "pyramid('far', 436, 1000, 232, 128, 96, 20, .85)", "pyramid('far', *LONGE, 20, .85)")
 
 
 EDIT = {
