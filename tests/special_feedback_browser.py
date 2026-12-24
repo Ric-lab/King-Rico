@@ -36,11 +36,12 @@ with sync_playwright() as p:
   print('clover gold/celebration/count PASS',flush=True)
  if stage in ['all','wheel']:
   # Shields and emeralds in the same spin leave together, each one to its own counter; one credit each.
-  ready();force(page,grid=[5,5,5,11,11,11,10,0,2]);page.locator('[data-spin-btn]').click()
+  # As peças que caem não deixam nenhuma troca possível: a joia ganha fica guardada.
+  ready();force(page,grid=[5,5,5,11,11,11,10,0,2],refill=[2,6,0,6,0,2]);page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="tickets:done")',timeout=20000)
   settled(page)
   page.wait_for_function('["[data-tickets]",".park-key-count-wheel b"].every(s=>document.querySelector(s).textContent==="1/5")',timeout=3000)
-  assert page.evaluate('__fc._cloudSpin.outcome.winUnits')==0
+  assert page.evaluate('__fc._cloudSpin.outcome.winUnits')==0 and page.evaluate('__fc.state.grid.join()')=='6,6,2,2,0,0,10,0,2'
   assert page.evaluate('__fc.state.grid.filter(s=>s===11||s===5).length')==0
   print('combined emerald/shield celebration PASS',flush=True)
 

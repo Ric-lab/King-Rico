@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 import {bestSwap,offerFor,playSwap,PAIRS,STOCK} from '../prototypes/circus-preview/swap.mjs';
+import {cascade,marksAfter} from '../prototypes/circus-preview/cascade.mjs';
 
 let seed=5;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -97,7 +98,8 @@ test('a troca vale depois de trinca, cascata, escudo ou joia, sobre a grade em q
   assert.equal(x.winUnits>0,wins);assert.deepEqual(x.cascade.grid,LOSE);assert.deepEqual([x.offer.a,x.offer.b],[7,8]);
   assert.equal(r.player.peaches,symbol===11?3:2);assert.equal(r.park.cedros,symbol===5?1:0);
   const w=await m.run(act('swap',{spinId:x.offer.id}));
-  assert.equal(w.player.peaches,r.player.peaches-1);assert(w.outcome.winUnits>=9000,String(w.outcome.winUnits)); // Baús na diagonal, ainda com o ×2 da roleta.
+  // Baús na diagonal, ainda com o ×2 da roleta. A trinca de antes deixou a casa de cima em ×2, e ela vale na troca: é a mesma jogada.
+  assert.equal(w.player.peaches,r.player.peaches-1);assert.equal(w.outcome.cascade.steps[0].units,wins?9000:4500);assert(w.outcome.winUnits>=2*w.outcome.cascade.steps[0].units);
   assert.equal(Math.round(w.player.balance*100),Math.round(r.player.balance*100)+w.outcome.winUnits);
   // Ainda há joia guardada, mas a deste giro já foi.
   assert(w.player.peaches>0);assert.equal(w.outcome.offer,undefined);assert.equal(w.park.offer,undefined);
@@ -106,6 +108,25 @@ test('a troca vale depois de trinca, cascata, escudo ou joia, sobre a grade em q
  // Cascata de dois passos: a oferta olha para a última grade, não para a que caiu do giro.
  const r=await spin(m,{grid:[0,0,0,10,8,6,2,8,10],refill:[6,6,6,8,2,0],shots:1}),x=r.outcome;
  assert.equal(x.cascade.steps.length,2);assert.deepEqual(x.cascade.grid,LOSE);assert.deepEqual([x.offer.a,x.offer.b],[7,8]);
+});
+
+test('as casas ×N que a rodada acendeu continuam valendo na troca, até o ×10, sem a joia virar prêmio de festa',()=>{
+ // Do SUPER em diante as nove casas ficam marcadas. Sorteio comum, muitas rodadas.
+ let marked=0;
+ for(let i=0;i<4000;i++){
+  const grid=engine.roll(rng),x={grid,peaches:1,cascade:cascade(grid,10,rng,1)},offer=offerFor(x,10,'x',5),marks=marksAfter(x.cascade);
+  if(!offer)continue;
+  assert.deepEqual(offer.marks,marks.some(m=>m>1)?marks:undefined);
+  const {round}=playSwap(offer,rng);assert.deepEqual(round.steps[0].marks,marks);
+  if(offer.marks){marked++;assert(round.steps[0].units>=1000);}
+ }
+ assert(marked>300,String(marked));
+ assert.deepEqual(marksAfter({steps:[{blast:{times:10},lines:[],marks:Array(9).fill(2)}]}),Array(9).fill(10));
+ // Oferta guardada antes desta regra, sem as casas: paga o valor simples.
+ assert.equal(playSwap({grid:LOSE,a:7,b:8,bet:10,spinX:1,refill:[8,10,0]},rng).round.steps[0].units,4500);
+ const teto=Array(9).fill(10);let best=0;
+ for(let i=0;i<4000;i++){const o=bestSwap(Array.from({length:9},()=>engine.CASH[Math.floor(rng()*2)+3]),10,{spinX:10,marks:teto});best=Math.max(best,o?.units||0);}
+ assert(best>100000&&best<=200000,String(best)); // Vinte apostas, com o ×10 da roleta.
 });
 
 test('sem joia, com vilão ou com giro grátis ganho não há troca',async()=>{

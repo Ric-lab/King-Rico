@@ -25,8 +25,9 @@ const trios=(grid,symbol)=>lines.filter(l=>l.every(c=>grid[c]===symbol));
 const draw=rng=>cash[Math.floor(rng()*cash.length)];
 // Escudo e joia só contam na grade que caiu do giro, e saem da tela como as outras: caem peças novas e a rodada segue.
 // `encore` nulo deixa a queda como vier: é o caso das rodadas com as peças já combinadas.
-export function cascade(start,bet,rng,spinX,encore=ENCORE){
- const {steps,grid,units}=fall(start.slice(),Array(9).fill(1),0,bet,rng,encore);
+// `marks` são as casas ×N que a rodada já deixou acesas: a troca com a joia continua delas (swap.mjs).
+export function cascade(start,bet,rng,spinX,encore=ENCORE,marks=Array(9).fill(1)){
+ const {steps,grid,units}=fall(start.slice(),marks.slice(),0,bet,rng,encore);
  return {steps,grid,spinX,baseUnits:units,units:units*spinX};
 }
 function fall(grid,marks,n,bet,rng,encore){
@@ -79,6 +80,12 @@ function fall(grid,marks,n,bet,rng,encore){
  }
  if(engine.evaluate(grid,bet).win)throw Error('Cascata sem término');
  return {steps,grid,units:sum};
+}
+// Quanto cada casa vale quando a rodada para. Escudo e joia não marcam casa.
+export function marksAfter(round){
+ const s=round?.steps.at(-1);if(!s)return Array(9).fill(1);
+ const lit=s.blast?null:s.lines.flatMap(i=>lines[i]);
+ return s.marks.map((m,i)=>!lit||lit.includes(i)?raise(m,s.blast?.times):m);
 }
 export function settle(x,round,spinX){
  round.spinX=spinX;round.units=round.baseUnits*spinX;

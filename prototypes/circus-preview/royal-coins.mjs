@@ -144,7 +144,8 @@ export function installCoins(fc,from,reduced){
   // Troca com a joia: convite baixinho, a joia subindo, o cetro disparando e as peças batendo no lugar.
   offer(){coin(2,.045);coin(4,.045,.09);},
   swap(){play('w',whoosh,.1);[0,2,3].forEach((i,k)=>coin(i,.07,k*.1));},
-  cast(){BELLS.forEach((hz,i)=>play('b'+i,bell(i),.06,i*.03,3/2));play('w',whoosh,.16,.02,1.35);[0,2,4].forEach((i,j)=>chime(i,.05,.1+j*.05));},
+  // O raio do King: agudo na joia do cetro, um tom mais cheio na da coroa.
+  cast(rate=3/2){BELLS.forEach((hz,i)=>play('b'+i,bell(i),.06,i*.03,rate));play('w',whoosh,.16,.02,1.35);[0,2,4].forEach((i,j)=>chime(i,.05,.1+j*.05));},
   land(){play('t',thump,.22);coin(4,.07);},
   dive:()=>play('w',whoosh,.13),multiplier,warm(){if(!warming)warm();},hit(multiplied){play('t',thump,multiplied?.2:.12);if(multiplied)chime(2,.07);}};
 }

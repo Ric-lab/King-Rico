@@ -61,20 +61,22 @@ with sync_playwright() as p:
  save('',{'balanceUnits':1234550,'peaches':3,'peachBank':{'count':3,'units':3000}});save('/park/state',old);reload()
  page.wait_for_function('document.querySelector(".kr-level b").textContent==="8"')
  assert page.evaluate('[__fc.shownBalance(),document.querySelector(".park-key-count-shield b").textContent,document.querySelector(".park-key-count-wheel b").textContent]')==[12345.5,'2/5','3/5']
- # Escolhe a próxima cena pelo salvo do diretor e confere tela contra conta. Com a janela aberta por cima, a joia espera a conferência.
+ # Escolhe a próxima cena pelo salvo do diretor e confere tela contra conta. x é o giro; y, a troca que aconteceu dentro dele.
  def play(balance=1000000,park={},**next_):
   save('',{'balanceUnits':balance,**({'peaches':park.pop('peaches')} if 'peaches' in park else {})})
   save('/park/state',{**park,'director':{'phase':'desce','anchor':balance-20000,'last':balance,'dry':0,'next':{'bala':99,'escudo':99,'vilao':99,'festa':99,'super':99,'mega':999,**next_}}})
-  reload();page.evaluate('document.body.insertAdjacentHTML("beforeend",\'<div id="janela" role="dialog" style="position:fixed;left:0;top:0;width:2px;height:2px"></div>\')')
-  page.wait_for_function(livre);rev=page.evaluate('KingRicoCloud.player.revision')
-  page.locator('[data-spin-btn]').click();page.wait_for_function('r=>KingRicoCloud.player.revision>r',arg=rev,timeout=15000)
+  reload()
+  page.wait_for_function(livre)
+  page.locator('[data-spin-btn]').click();page.wait_for_function('__fc._cloudSpin?.outcome',timeout=15000)
   deadline=60
+  # A tela mostra o que a conta guardou só no fim da jogada, com a esmeralda dentro dela.
+  spun=page.evaluate('({x:__fc._cloudSpin.outcome,debited:__fc._cloudSpin.balanceDebited})');assert not spun['x'].get('swap'),spun
   while not page.evaluate(livre) and deadline>0:
    for name in ('JOGAR DADO','CONTINUAR'):
     button=page.get_by_role('button',name=name,exact=True)
     if button.count() and button.first.is_enabled():button.first.click()
    page.wait_for_timeout(500);deadline-=.5
-  out=page.evaluate('({x:__fc._cloudSpin.outcome,shown:__fc.shownBalance(),saved:KingRicoCloud.player.balance,gems:KingRicoCloud.player.peaches,shields:KingRicoCloud.park.cedros,offer:!!KingRicoCloud.park.offer})')
+  out=page.evaluate('({y:__fc._cloudSpin.outcome.swap?__fc._cloudSpin.outcome:null,badge:document.querySelector(".park-key-count-shield b").textContent,shown:__fc.shownBalance(),saved:KingRicoCloud.player.balance,gems:KingRicoCloud.player.peaches,shields:KingRicoCloud.park.cedros||0})')|spun
   assert deadline>0,out;assert abs(out['shown']-out['saved'])<.001,out
   return out
  blast=play(super=0);assert blast['x']['cascade']['steps'][0] and any(s['blast'] for s in blast['x']['cascade']['steps']),blast['x']
@@ -84,15 +86,11 @@ with sync_playwright() as p:
  # A joia guardada troca duas peças sozinha e paga na conta. As aulas do começo são só da prévia.
  for _ in range(12):
   gem=play(park={'cedros':0,'peaches':2})
-  if gem['offer']:break
- page.get_by_role('button',name='A joia vai trocar').wait_for(timeout=8000);page.wait_for_timeout(1300);assert page.evaluate('KingRicoCloud.player.peaches')==2 and page.locator('.kr-aula').count()==0
- page.evaluate('document.getElementById("janela").remove()')
- page.wait_for_function('KingRicoCloud.player.peaches===1',timeout=8000);page.wait_for_timeout(1500);page.wait_for_function(livre,timeout=30000)
- # Paga em moedas ou rende um escudo, e a tela mostra exatamente o que a conta guardou.
- done=page.evaluate('({x:__fc._cloudSpin.outcome,shown:__fc.shownBalance(),saved:KingRicoCloud.player.balance,shields:KingRicoCloud.park.cedros||0,badge:document.querySelector(".park-key-count-shield b").textContent})')
- assert done['x']['swap'] and (done['x']['winUnits']>=1000 or done['x']['cedarAward']==1),done
- assert abs(done['shown']-done['saved'])<.001 and abs(done['saved']-gem['saved']-done['x']['winUnits']/100)<.001,(gem['saved'],done)
- assert done['shields']==(gem['shields'] or 0)+done['x']['cedarAward'] and done['badge']==f"{done['shields']}/5",done
+  if gem['y']:break
+ # Paga em moedas ou rende um escudo, soma no mesmo giro, e a tela mostra exatamente o que a conta guardou.
+ x,y=gem['x'],gem['y'];assert y and x['offer'] and (y['winUnits']>=1000 or y['cedarAward']==1),gem
+ assert abs(gem['saved']-gem['debited']-(x['winUnits']+y['winUnits'])/100)<.001 and gem['gems']==x['peaches']-1 and page.locator('.kr-aula').count()==0,gem
+ assert gem['shields']==x['cedarAward']+y['cedarAward'] and gem['badge']==f"{gem['shields']}/5",gem
  page.screenshot(path='work/circus-live-swap.png')
  # A guarded fifth wheel opens full screen, spins once and pays the confirmed prize.
  wheel=str(uuid.uuid4())

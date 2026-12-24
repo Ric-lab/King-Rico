@@ -77,6 +77,11 @@ export function installTrio({cells,reduced}){
   layer.append(light);return light;
  }
 
+ // O selo ×N da casa, por cima do medalhão que a cobre.
+ function tag(i,layer){
+  const cell=cells[i];if(!cell.dataset.boost)return;
+  const node=piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop,i%3],layer);node.textContent=node.dataset.boost=cell.dataset.boost;
+ }
  const PAPER=['#ff3f9e','#ffd21f','#27c4ff','#8b45ff','#3ddc84','#ff7a1a'];
  function confetti(winners,power=1){
   const box=document.createElement('div'),each=Math.max(4,Math.floor(36*power/winners.length));let k=0;
@@ -125,7 +130,7 @@ export function installTrio({cells,reduced}){
    part.light=light;
    run(part.flash,[{opacity:1,scale:.8},{opacity:1,scale:1,offset:.38},{opacity:0,scale:1.02}],210);
    run(part.ring,[{opacity:0,scale:.86},{opacity:1,scale:.96,offset:.16},{opacity:.85,scale:1,offset:.42},{opacity:0,scale:1.02}],560);
-   if(cell.dataset.boost){const tag=piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop,part.i%3],layer);tag.textContent=tag.dataset.boost=cell.dataset.boost;}
+   tag(part.i,layer);
    run(light,[{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],230,{fill:'both'});
   }
   fit();front.append(layer);
@@ -222,5 +227,5 @@ export function installTrio({cells,reduced}){
    await later(CLEAR);
   }
  }
- return Object.assign(ignite,{kit:{middle,piece,lift,front,fit,run}});
+ return Object.assign(ignite,{kit:{middle,piece,lift,front,fit,run,tag}});
 }

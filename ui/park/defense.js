@@ -29,6 +29,8 @@ export function installDefense(fc,rails){
   };
   const finish=()=>{if(ended)return;impact();ended=true;timers.forEach(clearTimeout);animations.forEach(a=>a.cancel());scene.remove();fc._aula?.some();fc._cedarDefending=false;fc._celebHold=false;fc.syncCeleb();fc.setState({...(goes?{}:{auto:wasAuto}),grid:o.grid.slice()});then();};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // O escudo chega na frente do vilão, a joia da coroa do King acende e o raio azul varre os rolos até o impacto (royal-ui.mjs).
+  const ray=!reduced&&target&&fc._parkCrown;if(ray)later(()=>{scene.dataset.phase='ray';try{ray([target.x+target.width/2,target.y+target.height/2]);}catch(e){console.error(e);}},1250+ler);
   if(source&&target)try{
    const sx=source.x+source.width/2-32,sy=source.y+source.height/2-32,tx=target.x+target.width/2-32,ty=target.y+target.height/2-32,frames=[];
    // Continuous arc with a gentle turn, rather than a spinning sticker.
@@ -36,7 +38,7 @@ export function installDefense(fc,rails){
     const t=i/40,x=(1-t)*(1-t)*sx+2*(1-t)*t*(sx+tx)/2+t*t*tx,y=(1-t)*(1-t)*sy+2*(1-t)*t*(Math.min(sy,ty)-65)+t*t*ty;
     frames.push({transform:`translate(${x}px,${y}px) scale(${.6+.55*Math.sin(t*Math.PI/2)}) rotate(${-12+24*t}deg)`,opacity:Math.min(1,t*10),offset:t});
    }
-   animations.push(fly.animate(frames,{delay:500+ler,duration:reduced?300:1100,easing:'cubic-bezier(.3,0,.3,1)',fill:'both'}));
+   animations.push(fly.animate(frames,{delay:500+ler,duration:reduced?300:ray?760:1100,easing:'cubic-bezier(.3,0,.3,1)',fill:'both'}));
   }catch{}
   later(impact,(reduced?800:1600)+ler);later(finish,(reduced?1250:2150)+ler);window.addEventListener('pagehide',finish,{once:true});
  };

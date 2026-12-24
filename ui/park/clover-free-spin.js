@@ -1,7 +1,5 @@
 import {record} from './motion.js';
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6],[0,3,6],[1,4,7],[2,5,8]];
-// Uma janela aberta por cima do jogo (ajuda, presente do dia, carta do vilão): quem age sozinho espera ela fechar.
-export const dialogOpen=()=>[...document.querySelectorAll('[role=dialog]')].some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
 // Credit and the pending free wager belong to saved state; the flight only presents them.
 export function installCloverFreeSpin(fc){
  const bet=fc.bet.bind(fc);fc.bet=()=>window.KingRicoPark.state.cloverFreeBetUnits/100||bet();
@@ -18,7 +16,7 @@ export function installCloverFreeSpin(fc){
  };
  let giftReady=false;
  const giftPending=()=>{const cloud=window.KingRicoCloud;if(!cloud.player||cloud.dailyRewardActive)return true;if(giftReady)return false;const day=cloud.dayKey?.(),waiting=day!=null&&cloud.player.bonus?.day!==String(day).replace(/^(....)(..)(..)$/,'$1-$2-$3');if(!waiting)giftReady=true;return waiting;};
- const blocked=()=>giftPending()||document.hidden||fc.state.menu||fc.state.pays||dialogOpen();
+ const blocked=()=>giftPending()||document.hidden||fc.state.menu||fc.state.pays||[...document.querySelectorAll('[role=dialog]')].some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
  let nextAttempt=0,cleanup=()=>{};
  function fly(){
   const token=window.KingRicoPark.state.cloverFreeSpinId;if(!token)return;

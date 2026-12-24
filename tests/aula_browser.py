@@ -28,7 +28,7 @@ with sync_playwright() as p:
   # 1ª: as duas peças acendem com a frase. Sem tocar em nada, a joia age depois de dar tempo de ler.
   spin();frase(1);assert page.locator('.kr-offer .kr-green').count()==2 and page.evaluate('__fc._cloudSpin.outcome.winUnits')==0
   offered=quando('swap:offer')
-  if mode=='reduce':spin()  # O SPIN no meio da lição adianta a troca, não a pula.
+  if mode=='reduce':page.get_by_role('button',name='A joia vai trocar').click()  # Tocar nos rolos adianta a troca, não pula a lição.
   went=quando('swap:start')-offered;assert went<2600 if mode=='reduce' else 3100<went<4000,went
   aula.wait_for(state='detached',timeout=5000);settled(page)
   won=page.evaluate('__fc._cloudSpin.outcome.winUnits')/100;assert won>=45

@@ -37,6 +37,11 @@ with sync_playwright() as p:
   assert abs(page.evaluate('KingRicoCloud.player.balance')-(before-10+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100))<.001
   assert page.evaluate('KingRicoCloud.player.peaches')==3
   page.screenshot(path='work/preview-shield-defense-'+kind+'.png')
+  # A joia da coroa acende e o raio azul varre os rolos até parar em cima do escudo, como o verde do cetro (pedido do dono).
+  page.wait_for_function('''()=>{const b=document.querySelector('.kr-sweep.kr-blue'),s=document.querySelector('.kr-cast.kr-blue');if(!b||!s)return false;
+   window.raio??=[];const k=document.querySelector('.park-mascot [data-k=body]').getBoundingClientRect(),v=__fc._cloudSpin.outcome.defense.cell,c=document.querySelectorAll('.park-reel-cell')[v].getBoundingClientRect(),x=parseFloat(b.style.left),y=parseFloat(b.style.top);
+   raio.push({coroa:Math.hypot(x-k.x-k.width*.5016,y-k.y-k.height*.1618),erro:Math.abs(((parseFloat(getComputedStyle(b).rotate)-Math.atan2(c.x+c.width/2-x,y-c.y-c.height/2)*180/Math.PI)%360+540)%360-180)});return raio.at(-1).erro<3;}''',timeout=5000)
+  beam=page.evaluate('raio.at(-1)');assert beam['coroa']<4,beam
   # O escudo quebra a trinca do vilão e fecha a do jogador: ela acende, paga pelo menos a aposta e a rodada segue.
   page.locator('.park-defense-scene[data-phase=impact]').wait_for(timeout=5000)
   assert page.locator('.park-key-count-shield b').text_content()=='1/5'

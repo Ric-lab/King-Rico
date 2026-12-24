@@ -140,9 +140,11 @@ with sync_playwright() as p:
    stock=page.evaluate('KingRicoCloud.player.peaches');assert stock<5,stock
    picker.get_by_role('button',name='Ganhar joia',exact=True).click();page.locator('[data-spin-btn]').click()
    page.wait_for_function('document.querySelector(".kr-factor output>span").textContent==="0"',timeout=5000)
-   page.wait_for_function('n=>KingRicoCloud.player.peaches===n',arg=stock+1);settled(page)
-   page.wait_for_function('t=>document.querySelector(".park-key-count-wheel b").textContent===t',arg=f'{stock+1}/5',timeout=3000)
-   assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1
+   page.wait_for_function('n=>KingRicoCloud.player.peaches===n',arg=stock+1);assert page.evaluate('__fc._cloudSpin.outcome.res.peach.length')==1
+   # A joia ganha pousa no contador e, se houver troca boa, já sai dele na mesma jogada.
+   page.wait_for_function('t=>document.querySelector(".park-key-count-wheel b").textContent===t',arg=f'{stock+1}/5',timeout=15000)
+   settled(page);used=page.evaluate('!!__fc._cloudSpin.outcome.swap')
+   page.wait_for_function('t=>document.querySelector(".park-key-count-wheel b").textContent===t',arg=f'{stock+1-used}/5',timeout=3000)
    assert page.evaluate('KingRicoPark.state.wheel===null')
   assert not errors and not missing,(errors,missing)
   print(json.dumps({'phone':[w,h],'joinedPrize':True,'alignedDrums':True,'spinTop':round(spin['y']),'errors':errors}),flush=True)

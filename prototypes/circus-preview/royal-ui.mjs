@@ -4,6 +4,7 @@ import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
 import {installSign,SIGN} from './royal-sign.mjs';
 import {installSwap} from './royal-swap.mjs';
+import {installBeam} from './royal-beam.mjs';
 import {installAula} from './aula.mjs';
 import {raise} from './cascade.mjs';
 import {installFest} from './royal-fest.mjs';
@@ -94,18 +95,11 @@ export function installRoyal(fc,cloud){
 
  sure.className='kr-royal kr-sure';sure.type='button';
  stage.append(factor,sure);
- let swap,waiting=null; // Troca à espera de a rodada acabar: prêmio contado e moedas no saldo.
  function refresh(){
-  syncLevel();swap?.sync();
+  syncLevel();
   const free=!!cloud.park?.cloverFreeSpinId;
   // Contou o prêmio e a rodada acabou: o número da roleta para de piscar e o visor volta à cor neutra.
-  if(!fc.state.spinning&&!fc.state.balPending&&!swap?.busy&&!fc.isCeleb()){
-   wheel.calm();factor.removeAttribute('data-win');
-   if(waiting&&!fc.state.auto&&!fc.cloudBusy()&&!fc._parkTicketsPlaying&&!fc.state.menu&&!fc.state.pays){
-    const x=waiting;waiting=null;
-    if(x===fc._cloudSpin?.outcome)setTimeout(()=>swap.offer(x.offer),120);
-   }
-  }
+  if(!fc.state.spinning&&!fc.state.balPending&&!fc.isCeleb()){wheel.calm();factor.removeAttribute('data-win');}
   const demo=!!document.getElementById('kr-preview-pick');
   if(demo)cloud.sure=false;
   sure.disabled=!!(demo||fc.state.spinning||fc.state.auto||fc.state.queued||fc.state.feature||fc.isCeleb()||free);
@@ -152,27 +146,45 @@ export function installRoyal(fc,cloud){
  const clear=()=>{stage.classList.remove('kr-trio-zoom');cells.forEach(c=>{c.classList.remove('kr-mark','kr-hot','kr-out');delete c.dataset.boost;});};
  const start=fc.reelsStart.bind(fc);
  fc.reelsStart=(...args)=>{
-  waiting=null;coins.warm();swap.hide();clear();zero();
+  coins.warm();clear();zero();
   // Gira em todo giro comum, também com vilão: parada, ela entregaria a surpresa.
   if(!fc.state.feature)wheel.start();
   return start(...args);
  };
  const ignite=installTrio({cells,reduced}),putSign=installSign(right,reduced),fest=installFest(reduced);
  fc._aula=installAula(stage);
- swap=installSwap(fc,{cloud,stage,cells,kit:ignite.kit,coins,reduced,begin:zero});
- // No automático a troca entra antes do giro seguinte. O prêmio dela chama o próximo giro, como em qualquer rodada.
- // Escudo ainda voando: motion.js segura o giro e chama de novo quando ele pousar.
- const segue=fc.doSpin;
- fc.doSpin=(...args)=>{
-  const x=waiting;
-  if(fc.state.auto&&x&&x===fc._cloudSpin?.outcome&&!swap.busy&&!fc._parkTicketsPlaying){waiting=null;swap.offer(x.offer);if(swap.live)return;}
-  return segue(...args);
- };
- async function show(round,x){
+ const beam=installBeam(stage),swap=fc._swap=installSwap(fc,{cloud,stage,cells,kit:ignite.kit,coins,beam,reduced});
+ // O escudo em ação (defense.js): a joia da coroa acende e o raio azul varre os rolos até o escudo, como o verde do cetro.
+ fc._parkCrown=target=>{fc.kingSet('happy');coins.cast(9/8);beam.shine('blue',target);record(fc,'defense:beam');};
+ // Uma jogada só, do último rolo às moedas (pedido do dono): trincas, cascatas e a esmeralda somam no mesmo total,
+ // o número da roleta multiplica tudo de uma vez e o saldo recebe uma vez, no fim.
+ // `won` guarda o que a carteira já confirmou: se um efeito falhar no meio, o prêmio inteiro entra do mesmo jeito.
+ async function play(x,won){
+  const roll=async y=>{const from=won.steps;won.steps+=y.cascade.steps.length;await show(y.cascade,y,from);};
+  await roll(x);
+  if(x.offer){
+   fc.setState({peaches:x.peaches},()=>fc._parkRefresh?.());
+   let y;
+   await swap.play(x.offer,x.aula,done=>{
+    y=done;won.units+=y.cascade.units;won.win=Math.round((won.win+y.res.win)*100)/100;won.grid=y.cascade.grid;won.peaches=y.peaches;
+    fc._parkShieldShown=y;
+   });
+   if(y)await roll(y);
+  }
+  if(!won.units)return display('Prêmio','0');
+  if(x.cascade.spinX>1){wheel.win();await wheel.fly(cells[4],right,coins.multiplier(x.cascade.spinX));}
+  // O número bateu no visor: total, última luz, som e moedas no mesmo instante.
+  display('TOTAL',money(won.units/100));
+  factor.dataset.paid='';
+  animate(right,[{scale:.85},{scale:1.14},{scale:1}],460);
+  strike(x.cascade.spinX>1);
+ }
+ // Mostra as trincas de uma cascata. `from` é quantas a jogada já mostrou: depois da esmeralda a contagem e o som continuam subindo.
+ async function show(round,x,from){
   const pace=fc.state.turbo ? .58 : 1;
-  let sum=0,depth=0;
+  let depth=from;
   for(const s of round.steps){
-   depth++;sum+=s.units;
+   depth++;
    fc.kingSet(depth>1?'cheer':'happy');
    // O visor mostra o valor simples até o ×N do SUPER, MEGA ou MAX cair nele.
    const times=s.blast?.times,sign=SIGN[times];
@@ -222,16 +234,7 @@ export function installRoyal(fc,cloud){
     if(i!==src)animate(cells[i].firstElementChild,[{translate:'0 '+((src-i)/3*128)+'px',opacity:src<0?0:1},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0'}],520*pace,s.blast?i%3*70:0);
    });
    await Promise.all([wait(reduced()?160:520*pace+(s.blast?140:0)),landed,doubled]);
-   sound(fc,300+depth*40,.07);await wait((depth<round.steps.length?320:90)*pace);
-  }
-  if(!sum)display('Prêmio','0');
-  if(sum){
-   if(round.spinX>1){wheel.win();await wheel.fly(cells[4],right,coins.multiplier(round.spinX));}
-   // O número bateu no visor: total, última luz, som e moedas no mesmo instante.
-   display('TOTAL',money(round.units/100));
-   factor.dataset.paid='';
-   animate(right,[{scale:.85},{scale:1.14},{scale:1}],460);
-   strike(round.spinX>1);
+   sound(fc,300+depth*40,.07);await wait((s!==round.steps.at(-1)?320:90)*pace);
   }
  }
  // Uma batida só: todas as lâmpadas e um clarão atrás da máquina. Substitui as piscadas nas trincas.
@@ -278,18 +281,19 @@ export function installRoyal(fc,cloud){
  const reveal=(res,...args)=>{
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
   const stopped=wheel.stop(r?.spinX||1);
-  waiting=x?.offer?x:null;
-  struck=cash=false;fc._payLead=r?.steps.length?0:undefined;
+  struck=cash=false;fc._payLead=undefined;
   if(r&&!r.steps.length)display('Prêmio','0');
-  if(!r?.steps.length){
+  if(!r||!r.steps.length&&!x.offer){
    payout(res,...args);
    return;
   }
   fc._parkShieldShown=x; // O escudo é festejado aqui, dentro da rodada.
-  stopped.then(()=>show(r,x)).catch(console.error).finally(()=>{
-   clear();fc.setState({grid:r.grid.slice(),peaches:x.peaches});
-   payout({...res,peach:[],lines:[],cells:[]},...args);
-   if(!r.units)fc.kingSet('happy'); // Ganhou escudo ou joia: não é giro perdido, o King não fica triste.
+  const won={steps:0,units:r.units,win:res.win,grid:r.grid,peaches:x.peaches};
+  stopped.then(()=>play(x,won)).catch(console.error).finally(()=>{
+   clear();fc.setState({grid:won.grid.slice(),peaches:won.peaches});
+   if(won.steps)fc._payLead=0;
+   payout({...res,win:won.win,peach:[],lines:[],cells:[]},...args);
+   if(won.steps&&!won.units)fc.kingSet('happy'); // Ganhou escudo ou joia: não é giro perdido, o King não fica triste.
   });
  };
  // Vilão barrado: o escudo quebra a trinca dele e põe a peça que fecha a do jogador. Daí em diante é uma rodada comum.
@@ -297,4 +301,4 @@ export function installRoyal(fc,cloud){
 }
 
 export const bonusInfo={label:'Joias de troca',title:'Joias de troca',icon:gem,image:gem,
- text:['Três joias em linha guardam uma. Cabem 5. Com as 5 cheias, outra trinca dá um giro grátis.','Quando a rodada terminar, com prêmio ou sem, a joia troca sozinha duas peças vizinhas e faz mais uma trinca. Pode render até um escudo. Vale uma joia por giro.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};
+ text:['Três joias em linha guardam uma. Cabem 5. Com as 5 cheias, outra trinca dá um giro grátis.','No fim das trincas, com prêmio ou sem, a joia troca sozinha duas peças vizinhas e faz mais uma. O prêmio soma na mesma jogada. Pode render até um escudo. Vale uma joia por giro.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};

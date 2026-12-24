@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-slot-raio-azul-da-joia-d",
+      "title": "Slot · raio azul da joia da coroa quando o escudo age",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 24/12. A joia da coroa acende e o raio varre os rolos até o escudo, no instante em que ele barra o vilão. No 🎯: Barra o Tony e Barra o Tucker."
+    },
+    {
       "id": "t-slot-comeco-cheio-5-escu",
       "title": "Slot · começo cheio (5 escudos e 5 joias) e duas aulas nos primeiros giros",
       "status": "preview",
@@ -301,7 +311,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Dono, 24/12: as duas peças brilham quase 1 segundo e trocam sem toque. Tocar adianta; girar antes guarda a joia. No máximo 1 por giro, também depois de prêmio. No 🎯: Troca de peças com a joia."
+      "notes": "Dono, 24/12: as duas peças brilham quase 1 segundo e trocam sem toque; tocar nos rolos adianta. É tudo uma jogada só: trinca, cascata e esmeralda somam num TOTAL e o saldo recebe uma vez, no fim. Casas ×N acesas continuam valendo. No máximo 1 por giro. No 🎯: Troca de peças com a joia."
     },
     {
       "id": "slot-relevo",

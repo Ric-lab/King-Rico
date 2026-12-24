@@ -2,6 +2,14 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Tudo uma jogada só, e raio azul da coroa · 24/12/2026 · Claude
+
+- **Pedido do dono:** a trinca pagava o saldo e só depois a esmeralda entrava; ele leu como bug. Agora trinca, cascata, esmeralda e o resto somam num TOTAL, e as moedas voam uma vez, no fim. E a joia da coroa solta um raio azul quando o escudo age.
+- **Casas ×N acesas contam na troca**, porque é a mesma jogada. Consequência: a troca paga em média 5,4 apostas, contra 3,8, e o retorno sobe uns 10 pontos. Teto de 20 apostas por troca, antes da roleta.
+- **`royal-beam.mjs` é novo:** os dois raios do King saem dali. O azul mira o escudo.
+- **SPIN não interrompe mais a joia**, porque o giro ainda está aberto. Tocar nos rolos adianta.
+- **Vale nas duas versões** quando for à oficial: a tela é a mesma e `offer.marks` não muda `firestore.rules`.
+
 ## A joia troca sozinha, começo cheio e duas aulas · 24/12/2026 · Claude
 
 - **Pedido do dono:** trazer do teste da roleta (outro repositório) as três ideias que deram vantagem na simulação, mantendo o visual de hoje.
