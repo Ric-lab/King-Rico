@@ -117,8 +117,8 @@ for(const {file,game,title,archived} of routes) {
 <meta name="apple-mobile-web-app-title" content="Fortune Circus">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="/assets/app/icon-v2-192.png">
-<link rel="apple-touch-icon" href="/assets/app/apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" href="/assets/app/icon-v3-192.png">
+<link rel="apple-touch-icon" href="/assets/app/apple-touch-icon-v3.png">
 <link rel="preload" as="image" href="/assets/brand/loading-king-rico-v2.webp" fetchpriority="high">
 <style data-kr-loading-style>${loadingStyles}
 .kr-boot-scene{background-image:url('data:image/webp;base64,${loadingPreview}');background-size:cover;background-position:center}

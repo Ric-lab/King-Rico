@@ -24,6 +24,7 @@
 | Capa, diamante, coroa, moeda | `assets/symbols-v7.png` |
 | Base do SPIN com SURE WIN | `scripts/spin-base-sure.py` (gera as duas artes, apagada e acesa) |
 | Tela de carregamento | `art-source/loading/` (palco vazio e o King do jogo por cima) |
+| Ícone do aplicativo e capa antes de abrir | `art-source/app/icone.py` (o rosto do King do jogo; arte nova sempre com número novo no nome) |
 | Cenários da volta ao mundo | `art-source/scenes/` (Blender e código; medidas da área visível no README de lá) |
 | Tony, Tucker, Ray | `docs/concepts/{tony-tiger,tucker-toucan,ray-raccoon}/` |
 

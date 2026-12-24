@@ -97,7 +97,8 @@ def over(rgb, a, top, ta):
     return np.where(out > 1e-3, (top * ta + rgb * a[..., None] * (1 - ta)) / np.maximum(out, 1e-3), top), out[..., 0]
 
 
-def king(name, twin):
+def king(name, twin, cajado=True):
+    """`cajado=False` devolve o King de mãos vazias, para recortes só do rosto (ícone do aplicativo)."""
     hx, hy, s, foot = HAND.get(name, STAND)
     rgb, a = clean(cell(name))
     u, v = (xx - hx) / s, (yy - hy) / s
@@ -165,7 +166,7 @@ def king(name, twin):
     m = np.float32([[k * K, 0, (hx + GRIP - mid * k) * K], [0, k * K, (foot - end * k) * K]])
     pre = staff.astype(np.float32); pre[..., :3] *= pre[..., 3:] / 255
     pre = cv2.warpAffine(cv2.GaussianBlur(pre, (0, 0), .45 / (k * K)), m, (1280, 1280), flags=cv2.INTER_AREA)
-    sa = pre[..., 3] / 255
+    sa = pre[..., 3] / 255 * cajado
     st = pre[..., :3] / np.maximum(sa[..., None], 1e-3)
 
     # Sombra do cajado no corpo e dos dedos no cajado: é o que prende um no outro.

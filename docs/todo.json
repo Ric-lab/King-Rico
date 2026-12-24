@@ -35,13 +35,13 @@
     },
     {
       "id": "carregamento-king-atual",
-      "title": "Tela de carregamento com o King Rico atual e o cajado",
+      "title": "King Rico atual na abertura: carregamento, ícone do aplicativo e capa do celular",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Mesmo palco e letreiro, com o King de hoje acenando. O ícone do aplicativo ainda é o King azul: falta o dono decidir."
+      "notes": "Pedido do dono em 24/12. Carregamento com o King de hoje acenando com o cajado; ícone e capa que o celular mostra antes de abrir com o rosto dele. Quem já instalou recebe a troca pelo Chrome, ou apaga o ícone e instala de novo. A oficial ainda tem o King azul nos dois até a próxima publicação."
     },
     {
       "id": "p-oficial-v116",
