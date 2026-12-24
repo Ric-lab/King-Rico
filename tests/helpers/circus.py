@@ -28,6 +28,9 @@ def force(page,**scene):
 def edit_save(page,code):
     """Mexe no salvo de teste (s = salvo, park, p = jogador); recarregue a página depois."""
     page.evaluate('''([key,code])=>{const s=JSON.parse(localStorage.getItem(key)),p=s.records.find(([k])=>k==='players/preview')[1];new Function('s','park','p',code)(s,s.park,p);localStorage.setItem(key,JSON.stringify(s));}''',[SAVE,code])
+def veterano(page):
+    """Antes de abrir: jogador que já passou pelo começo cheio e pelas aulas, com os contadores em zero."""
+    page.add_init_script("try{if(!localStorage.getItem('%s'))localStorage.setItem('%s',JSON.stringify({records:[],park:{spins:0,wheel:null,comecoCheio:true,aula:2}}));}catch{}"%(SAVE,SAVE))
 def pick(page,label):
     page.evaluate('KingRicoPreviewPicker()')
     # Botão sem figura leva um sinal antes do nome.

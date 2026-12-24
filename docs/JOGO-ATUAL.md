@@ -46,7 +46,9 @@ Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` esc
 
 - **Vilões:** trinca abre a mesa e o jogador lança o dado 3D, que diz quanto se perde ([guia](VILOES-DADO.md)). O escudo barra o Tony e o Tucker, nunca o Ray. Ele troca o vilão do meio pela peça que fecha uma trinca, e a rodada segue como as outras, com roleta e cascata: paga pelo menos a aposta.
 - **Sure Win (Garantido):** custa cinco apostas e garante uma combinação de dinheiro, sem garantir lucro. O nome é entalhado no ouro da base do botão e acende em verde quando ligado.
-- **Troca de peças:** a rodada terminou, com prêmio ou sem, mesmo depois de trincas e cascatas, e há joia guardada: duas peças vizinhas acendem em verde, com a joia entre elas. Só vale na horizontal ou na vertical, com a casa ao lado, como num swipe. Um toque nos rolos, e só neles, gasta uma joia: o King passa o cetro, as peças trocam de lugar e a trinca paga, com cascata e SUPER se houver. A troca também pode fechar três escudos e render um. Uma joia por giro, no máximo. Com vilão ou giro grátis ganho a oferta não aparece. Nunca se gasta sozinha: girar de novo guarda a joia, e no AUTO a oferta não aparece.
+- **Troca de peças:** a rodada terminou, com prêmio ou sem, mesmo depois de trincas e cascatas, e há joia guardada: duas peças vizinhas acendem em verde, com a joia entre elas. Só vale na horizontal ou na vertical, com a casa ao lado, como num swipe. Elas brilham por quase um segundo e a joia age sozinha, também no automático (dono, 24/12): o King passa o cetro, as peças trocam de lugar e a trinca paga, com cascata e SUPER se houver. Um toque nos rolos, e só neles, adianta. A troca também pode fechar três escudos e render um. Uma joia por giro, no máximo. Com vilão ou giro grátis ganho a oferta não aparece. Girar antes de a joia agir guarda a joia.
+- **Começo cheio:** na primeira vez o jogador já tem 5 escudos e 5 joias, uma vez só (dono, 24/12). Por enquanto só na prévia.
+- **Aulas do começo:** os dois primeiros giros são montados para ensinar, uma vez por jogador (dono, 24/12). No 1º a troca vem pronta, com a frase "A esmeralda troca duas peças e faz a trinca!". No 2º o Tony aparece e o escudo barra, com "O escudo barra o Tony e salva suas moedas!". Cena do 🎯, giro grátis e Garantido passam na frente, e a aula espera. Para rever: ⚙ → 🎯 → "Aulas do começo". Por enquanto só na prévia.
 - **Good Luck:** desligado a pedido do dono em 23/12. As trincas não enchem barra nem abrem rodada. Religar é trocar `LUCK_ON` para `true` em `cascade.mjs`.
 - **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Cada nível abre um lugar da volta ao mundo: Circo Real, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Moscou. Depois recomeça no circo. Cada um tem um movimento leve no fundo; quem pede menos movimento no celular vê a cena parada.
 - **Presente do dia:** raspadinha, com o nome KING RICO no alto. **+1.000:** botão redondo embaixo da engrenagem, com anúncio simulado de 30 s.
@@ -75,6 +77,7 @@ Violeta, com o cajado de esmeralda já desenhado na mão em cada pose: a esmeral
 | Ritmo de prêmios e vilões | `director.mjs` |
 | Regra da troca: pares vizinhos, prêmio, escudo, limite | `swap.mjs` |
 | Tela da troca: oferta, cetro, feixe, peças cruzando | `royal-swap.mjs` |
+| Começo cheio e as duas aulas: giros, frases e tempo de leitura | `aula.mjs` |
 | Saldo, níveis, recibos, pagamento da troca | `model.mjs` |
 | Carteira local da prévia | `browser-wallet.mjs` |
 | Seletor 🎯 | `test-picker.mjs` |
@@ -95,6 +98,7 @@ Violeta, com o cajado de esmeralda já desenhado na mão em cada pose: a esmeral
 |---|---|---|
 | Saldo e contadores | moedas de teste no aparelho (`model.mjs`) | Firestore, por `cloud/rodada.mjs` e `cloud/store.mjs`, conferido em `firestore.rules` |
 | Seletor 🎯 e aviso PRÉVIA | tem | não tem |
+| Começo cheio e aulas do começo | tem | ainda não: pede `rodada.mjs`, `store.mjs` e `firestore.rules` |
 | Compilação | `npm run build:preview` | `npm run build:production` |
 
 Mudou uma regra do jogo? Mexa em `round.mjs`, `director.mjs`, `cascade.mjs` ou `swap.mjs` e as duas mudam juntas. **Se a rodada passar a gravar um campo novo, ganhar um contador ou pagar de outro jeito, `firestore.rules` precisa aceitar** (`royalSpin`, `royalSwap`, `royalPark`), senão a oficial recusa o giro. `npm run test:rules` mostra.

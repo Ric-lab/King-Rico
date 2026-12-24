@@ -4,6 +4,7 @@ import {LUCK_GOAL} from './cascade.mjs';
 import {playOffer,playSpin,updateLevel} from './round.mjs';
 import {randomUUID} from 'node:crypto';
 import {Timestamp} from 'firebase/firestore';
+import {COMECO,proximaAula} from './aula.mjs';
 import {createGameStore,publicPlayer} from '../../cloud/store.mjs';
 import parkRules from '../../cloud/park.cjs';
 
@@ -44,6 +45,7 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
  const once=new Map(saved.once||[]);
  async function run(data){
   if(!records.has(ref)){await call({action:'bootstrap',requestId:randomUUID()});records.get(ref).balanceUnits=saved.initialBalanceUnits??500000;}
+  if(!park.comecoCheio){park.comecoCheio=true;prepare(park,records.get(ref),COMECO,1000);}
   // Preview only: every page load offers a fresh scratch card and test credit.
   // The production store/calendar remain unchanged; repeated claims within the
   // same visit still use the normal saved daily guard and immutable receipt.
@@ -57,7 +59,9 @@ export function createPreview(saved={},rng=Math.random,clock=Date.now){
    if(park.cloverFreeSpinId)fail('Conclua a rodada antes de trocar o saldo.');
    p.balanceUnits=data.balanceUnits;p.revision++;result={};
   }else if(data.action==='spin'&&data.game==='circus'){
-   ({result}=playSpin(p,park,data,rng,prepare));p.revision++;
+   const aula=proximaAula(park,p,data);
+   ({result}=playSpin(p,park,aula?{...data,force:aula}:data,rng,prepare));p.revision++;
+   if(aula)result.outcome.aula=park.aula;
   }else if(data.action==='swap'){
    ({result}=playOffer(p,park,data,rng));p.revision++;
   }else if(['settings','recharge','bonus'].includes(data.action))result=await call(data);

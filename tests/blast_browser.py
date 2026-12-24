@@ -1,6 +1,6 @@
 """SUPER (5 ou 6 ligadas) paga ×2, MEGA (7 ou 8) ×5 e MAX (as 9) ×10: estouram a grade inteira, o letreiro aparece, o visor multiplica, caem nove novas e o saldo confere. Duas linhas iguais lado a lado são só duas trincas."""
 from helpers.daily_reward import collect_daily
-from helpers.circus import PAYS,LINE_MULTS,LINES,force,paid,pick,settled
+from helpers.circus import PAYS,LINE_MULTS,LINES,force,paid,pick,settled,veterano
 from playwright.sync_api import sync_playwright
 import os
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
@@ -13,6 +13,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  for (w,h),shapes,motion in [((412,915),SHAPES,'no-preference'),((360,640),['L','quadro','as nove'],'no-preference'),((412,915),['X','U'],'reduce')]:
   page=b.new_page(viewport={'width':w,'height':h},reduced_motion=motion);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  veterano(page)
   page.goto(BASE+'/Preview/');page.wait_for_function('window.__fc?._parkHook&&document.querySelector(".kr-factor")');collect_daily(page);settled(page)
   # Where the drawing sits in each square cell of the lettering, from the centre, in cells.
   page.evaluate("""async()=>{window.qaArt={};for(const [times,name] of [[2,'super'],[5,'mega'],[10,'max']]){

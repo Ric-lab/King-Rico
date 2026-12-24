@@ -40,12 +40,14 @@ async function execute(data){
  const spin=data.action==='spin'&&data.game==='circus',mode=forced;
  // KingRicoForce monta um único giro nos testes: {grid,refill,spinX,villain,shields,shots,luck}.
  if(spin){const force=globalThis.KingRicoForce||SCENES[mode]||firstScene;if(force)data.force=force;}
+ // Aulas de novo: volta ao primeiro giro, com os contadores cheios.
+ if(spin&&mode==='aula'&&saved?.park){saved.park.aula=0;delete saved.park.comecoCheio;}
  const model=createPreview(saved||{});
  try{
   const result=await model.run(data);
   if(data.force){globalThis.KingRicoForce=firstScene=null;}
-  // Contador cheio monta uma vez: o próximo giro é o grátis que ele acabou de abrir.
-  if(spin&&(mode==='full-clover'||mode==='full-gem')){forced=null;badge();}
+  // Contador cheio monta uma vez: o próximo giro é o grátis que ele acabou de abrir. As aulas seguem sozinhas no giro seguinte.
+  if(spin&&['aula','full-clover','full-gem'].includes(mode)){forced=null;badge();}
   persist(model.exportState());
   return new Response(JSON.stringify(result),{status:200,headers:{'Content-Type':'application/json'}});
  }catch(e){return new Response(JSON.stringify({error:e.message}),{status:400,headers:{'Content-Type':'application/json'}});}

@@ -1,5 +1,5 @@
 from helpers.daily_reward import collect_daily
-from helpers.circus import force
+from helpers.circus import force,veterano
 import os,json
 from playwright.sync_api import sync_playwright
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
@@ -9,6 +9,7 @@ with sync_playwright() as p:
  for mode in ['no-preference','reduce']:
   ctx=b.new_context(viewport={'width':390 if mode=='no-preference' else 320,'height':844},reduced_motion=mode)
   page=ctx.new_page();errors=[];missing=[]
+  veterano(page)
   def force_attack():
    # This scenario tests interruption between impacts, so require a nonzero
    # attack with several impacts explicitly. A random next spin may legitimately be zero or no Tony.

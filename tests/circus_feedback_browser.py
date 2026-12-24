@@ -1,12 +1,13 @@
 """First blocked haptic, coalesced scratch samples and successive cosmetic pours."""
 import json,os
 from playwright.sync_api import sync_playwright
-from helpers.circus import force,settled
+from helpers.circus import force,settled,veterano
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
 os.makedirs('work',exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
  page=b.new_page(viewport={'width':390,'height':844});errors=[];missing=[]
+ veterano(page)
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
  page.add_init_script('''window.hapticQA={unlocked:false,blocked:0,played:0};Object.defineProperty(navigator,'vibrate',{value:()=>{if(!hapticQA.unlocked){hapticQA.blocked++;return false;}hapticQA.played++;return true;}});document.addEventListener('pointerup',()=>hapticQA.unlocked=true,{capture:true});window.reads=0;const read=CanvasRenderingContext2D.prototype.getImageData;CanvasRenderingContext2D.prototype.getImageData=function(...args){if(this.canvas.closest('.park-daily-grid'))reads++;return read.apply(this,args);};''')

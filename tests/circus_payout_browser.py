@@ -1,6 +1,6 @@
 """Eight paid lines pay the approved table, light their own medallions and produce painted, finite coin flights."""
 from helpers.daily_reward import collect_daily
-from helpers.circus import LINES,LINE_MULTS,PAYS,force,settled
+from helpers.circus import LINES,LINE_MULTS,PAYS,force,settled,veterano
 from playwright.sync_api import sync_playwright
 import os
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178');os.makedirs('work',exist_ok=True)
@@ -8,6 +8,7 @@ REEL_ONLY=os.environ.get('KING_RICO_REEL_ONLY')=='1'
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  page=b.new_page(viewport={'width':390,'height':844});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ veterano(page)
  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  page.evaluate('''()=>{
   window.coinQA={frames:0,painted:false,invalid:0};const create=__fc.coinCanvas.bind(__fc);__fc.fxRef.current.querySelectorAll('canvas[data-coin-flight]').forEach(n=>n.remove());__fc._cf=null;

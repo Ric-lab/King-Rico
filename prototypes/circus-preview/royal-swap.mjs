@@ -1,11 +1,15 @@
 // Troca de peças: a rodada terminou, com prêmio ou sem, e há joia guardada. As duas peças que fazem a trinca acendem em verde,
-// com a joia pulsando entre elas. Um toque nos rolos, e só neles, e o King usa o cetro: elas trocam de lugar.
-// A carteira (swap.mjs) já escolheu e pagou a troca; aqui só se mostra. Girar de novo guarda a joia.
+// com a joia pulsando entre elas, e quase um segundo depois o King usa o cetro sozinho: elas trocam de lugar (pedido do dono).
+// Um toque nos rolos, e só neles, adianta. No automático é igual. Girar antes disso guarda a joia.
+// A carteira (swap.mjs) já escolheu a troca; aqui só se mostra.
 import {gem} from './royal-art.mjs';
 import {record} from '../../ui/park/motion.js';
+import {dialogOpen} from '../../ui/park/clover-free-spin.js';
 
 // Milissegundos, sempre em tempo real, também no turbo: é o momento em que o jogador mandou no jogo.
 const FLY=380,SWEEP=430,HIT=130,CROSS=560,REST=150;
+// O tempo de o olho achar as duas peças acesas antes de a joia agir.
+const GLOW=950;
 // Ponta do cetro no desenho do King (400 × 400), nas poses em pé.
 const HEAD=[.2200,.3312];
 // A joia fica no meio das duas vizinhas, em casas.
@@ -14,18 +18,19 @@ export const spot=(a,b)=>[(a%3+b%3)/2,(Math.floor(a/3)+Math.floor(b/3))/2];
 export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced,begin}){
  const {middle,piece,lift,front,fit,run}=kit,later=ms=>new Promise(resolve=>setTimeout(resolve,ms)),end={fill:'both'};
  const counter=()=>stage.querySelector('.park-key-count-wheel');
- let live=null,busy=false;
+ let live=null,busy=false,timer=0;
  const at=([x,y])=>{const o=middle(0),w=middle(8);return [o[0]+(w[0]-o[0])*x/2,o[1]+(w[1]-o[1])*y/2,1];};
- const blocked=()=>fc.state.spinning||fc.state.queued||fc._spinQueued||fc._cloudRequest||fc.state.feature||fc.state.auto||fc.state.menu||fc.state.pays;
+ const blocked=()=>fc.state.spinning||fc.state.queued||fc._spinQueued||fc._cloudRequest||fc.state.feature||fc.state.menu||fc.state.pays;
 
  function hide(){
   if(!live||busy)return;
+  clearTimeout(timer);fc._aula?.some();
   live.layer.remove();for(const {i} of live.parts)cells[i].classList.remove('kr-out');
   live=null;
  }
  function offer(o){
   hide();if(busy||blocked())return;
-  const layer=document.createElement('div'),me={o,layer};layer.className='kr-trio kr-offer';
+  const layer=document.createElement('div'),me={o,layer,aula:fc._cloudSpin?.outcome?.aula};layer.className='kr-trio kr-offer';
   const g=at(spot(o.a,o.b));
   me.parts=[o.a,o.b].map((i,k)=>{
    const orb=piece('kr-orb kr-green',middle(i),layer),light=lift(i,layer,()=>{if(live===me)cells[i].classList.add('kr-out');});
@@ -36,7 +41,7 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced,begin}){
    return {i,orb,light};
   });
   // Todo o vidro dos rolos é o botão; a joia só mostra onde olhar. Arrastar o dedo, como em jogo de trocar peças, também vale.
-  const all=document.createElement('button');all.type='button';all.className='kr-swap';all.setAttribute('aria-label','Usar uma joia: o King troca duas peças vizinhas');
+  const all=document.createElement('button');all.type='button';all.className='kr-swap';all.setAttribute('aria-label','A joia vai trocar estas duas peças. Toque para adiantar');
   // As nove casas e nada mais: a camada dos rolos vai do saldo ao SPIN e deixava o King e o cetro tocáveis.
   const [x0,y0]=middle(0),[x8,y8]=middle(8),w=(x8-x0)/2,h=(y8-y0)/2;
   all.style.cssText=`left:${x0-w/2}px;top:${y0-h/2}px;width:${w*3}px;height:${h*3}px`;
@@ -47,6 +52,10 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced,begin}){
   run(jewel,[{scale:.25,opacity:0},{scale:1.22,opacity:1,offset:.6},{scale:1}],320);
   me.jewel=jewel;live=me;fit();front.append(layer);
   coins.offer();fc.kingSet('happy');record(fc,'swap:offer',{cells:[o.a,o.b]});
+  // Com uma janela aberta por cima, ou o jogo em segundo plano, a joia espera o jogador voltar.
+  const go=()=>{if(live!==me||busy)return;if(blocked()||document.hidden||dialogOpen())timer=setTimeout(go,300);else use();};
+  if(me.aula)fc._aula.mostra(me.aula);
+  timer=setTimeout(go,GLOW+(me.aula?fc._aula.ler:0));
  }
  // O King pode montar depois desta tela (celular lento), então é procurado na hora. Guardar a referência travava a troca.
  function head(){
@@ -68,7 +77,7 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced,begin}){
   busy=true;const {o,layer,parts,jewel}=live,still=reduced();let reply;
   fc._cloudRequest=true;fc.setState({spinning:true,winCells:[],winLines:[],winDim:false,winCalm:true});
   try{reply=await cloud.swap(o.id);}
-  catch(e){busy=false;hide();fc._cloudRequest=false;fc.setState({spinning:false});cloud.error(e);return;}
+  catch(e){busy=false;hide();fc._cloudRequest=false;fc.setState({spinning:false,auto:false});cloud.error(e);return;}
   fc._cloudRequest=false;fc._cloudSpin=reply;
   begin(); // O visor volta a zero: o que a troca pagar é um prêmio novo.
   const x=reply.outcome,scale=stage.getBoundingClientRect().width/stage.offsetWidth||1;
@@ -116,7 +125,7 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced,begin}){
    await later(CROSS);
    coins.land();fc.hap?.('lastStop');for(const i of [o.a,o.b])sparks(middle(i),layer);
   }catch(e){console.error(e);document.querySelector('.kr-jewel-fly')?.remove();} // A joia já foi gasta: se o efeito falhar, a troca pousa e paga do mesmo jeito.
-  record(fc,'swap:land');fc.setState({grid:x.grid.slice()});
+  record(fc,'swap:land');fc._aula?.some();fc.setState({grid:x.grid.slice()});
   await new Promise(resolve=>{requestAnimationFrame(()=>requestAnimationFrame(resolve));setTimeout(resolve,120);});
   // A peça bate, amassa e assenta enquanto o medalhão verde se apaga por baixo dela.
   for(const {i,light,orb} of parts){
@@ -130,6 +139,12 @@ export function installSwap(fc,{cloud,stage,cells,kit,coins,reduced,begin}){
   // Daqui em diante é uma trinca comum: medalhões, cascata, visor e moedas.
   fc.payout(x.res,reply.bet);
  }
- const spin=fc.spin;fc.spin=(...args)=>{if(busy)return;const r=spin(...args);if(fc._spinQueued||fc.state.auto)hide();return r;};
+ const spin=fc.spin;
+ fc.spin=(...args)=>{
+  if(busy)return;
+  // Na aula o SPIN adianta a troca, para ninguém pular a lição sem querer.
+  if(live?.aula&&!fc._autoStoppedOnDown&&!fc._holdFired&&!blocked())return void use();
+  const r=spin(...args);if(fc._spinQueued)hide();return r;
+ };
  return {offer,hide,use,get live(){return !!live;},get busy(){return busy;},sync(){if(live&&!busy&&blocked()&&!fc.state.menu&&!fc.state.pays)hide();}};
 }

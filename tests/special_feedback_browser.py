@@ -1,6 +1,6 @@
 """Special symbols: shield party, emerald plus shield in turn, defence, villain visits, Good Luck and the free spin."""
 from helpers.daily_reward import collect_daily
-from helpers.circus import LINES,LINE_MULTS,PAYS,edit_save,force,paid,pick,settled
+from helpers.circus import LINES,LINE_MULTS,PAYS,edit_save,force,paid,pick,settled,veterano
 from playwright.sync_api import sync_playwright
 import os,json
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
@@ -8,6 +8,7 @@ stage=os.environ.get('KING_RICO_SPECIAL_STAGE','all');os.makedirs('work',exist_o
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  page=b.new_page(viewport={'width':390,'height':844});errors=[];missing=[]
+ veterano(page)
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
  def ready(demo='off',reset=True):

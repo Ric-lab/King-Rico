@@ -1,6 +1,6 @@
 """Shields and the swap gem counter: help, picker, collection, Tony/Tucker blocked, Ray stealing and Good Luck."""
 from helpers.daily_reward import collect_daily
-from helpers.circus import force,pick,settled
+from helpers.circus import force,pick,settled,veterano
 from playwright.sync_api import sync_playwright
 import os,json
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
@@ -8,12 +8,13 @@ os.makedirs('work',exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
  page=b.new_page(viewport={'width':390,'height':844});errors=[];missing=[]
+ veterano(page)
  page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  page.locator('.park-key-count-shield').click();page.get_by_role('dialog',name='Escudos de defesa').wait_for();page.get_by_role('button',name='ENTENDI').click()
  page.get_by_role('button',name='Joias de troca',exact=True).click()
  help=page.get_by_role('dialog',name='Joias de troca',exact=True)
- assert 'Cabem 5' in help.inner_text() and 'troca duas peças' in help.inner_text(),help.inner_text()
+ assert 'Cabem 5' in help.inner_text() and 'troca sozinha duas peças' in help.inner_text(),help.inner_text()
  page.screenshot(path='work/preview-gem-counter-help.png');help.get_by_role('button',name='ENTENDI').click()
  assert page.locator('.park-key-count-wheel b').text_content()=='0/5'
  page.evaluate('KingRicoPreviewPicker()');picker=page.locator('#kr-preview-picker');picker.wait_for();text=picker.inner_text()

@@ -15,6 +15,8 @@ export function installDefense(fc,rails){
   const scene=document.createElement('div');scene.className='park-defense-scene is-replacement';scene.dataset.phase='warning';
   scene.innerHTML='<svg class="park-defense-line" aria-hidden="true"></svg><img class="park-defense-flying" src="/assets/symbols/shield-defense-blue-cross-v1.webp" alt=""><i class="park-defense-impact"></i>';
   document.body.append(scene);
+  // Na aula do escudo a frase entra com o Tony na tela, e o escudo só sai depois de dar tempo de ler.
+  const ler=o.aula?fc._aula?.ler||0:0;if(ler)fc._aula.mostra(o.aula);
   const svg=scene.querySelector('svg'),fly=scene.querySelector('img'),cells=before.flatMap((v,i)=>v===({tony:12,tucker:13,ray:14}[event.against])?[i]:[]);
   const box=i=>document.querySelector('[data-sym="'+i+'"]')?.getBoundingClientRect(),boxes=cells.map(box).filter(Boolean),target=box(cell),source=shieldTarget(fc._parkVisibleTickets-1)?.getBoundingClientRect();
   svg.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);
@@ -25,7 +27,7 @@ export function installDefense(fc,rails){
    fc.setState({grid:o.grid.slice(),...(goes?{}:{winCells:res.cells,winLines:res.lines,winDim:res.win>0})});
    try{fc.bell(1046.5,.4,.09);fc.buzz?.([65]);animations.push(fly.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'}),fly.animate([{transform:'scale(1)'},{transform:'scale(1.35)'}],{duration:420,fill:'forwards',composite:'add'}));const sym=document.querySelector('[data-sym="'+cell+'"]');if(sym)animations.push(sym.animate([{filter:'brightness(2)',transform:'scale(.65)'},{filter:'brightness(1.2)',transform:'scale(1.08)',offset:.65},{filter:'brightness(1)',transform:'scale(1)'}],{duration:460,easing:'ease-out'}));}catch{}
   };
-  const finish=()=>{if(ended)return;impact();ended=true;timers.forEach(clearTimeout);animations.forEach(a=>a.cancel());scene.remove();fc._cedarDefending=false;fc._celebHold=false;fc.syncCeleb();fc.setState({...(goes?{}:{auto:wasAuto}),grid:o.grid.slice()});then();};
+  const finish=()=>{if(ended)return;impact();ended=true;timers.forEach(clearTimeout);animations.forEach(a=>a.cancel());scene.remove();fc._aula?.some();fc._cedarDefending=false;fc._celebHold=false;fc.syncCeleb();fc.setState({...(goes?{}:{auto:wasAuto}),grid:o.grid.slice()});then();};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(source&&target)try{
    const sx=source.x+source.width/2-32,sy=source.y+source.height/2-32,tx=target.x+target.width/2-32,ty=target.y+target.height/2-32,frames=[];
@@ -34,9 +36,9 @@ export function installDefense(fc,rails){
     const t=i/40,x=(1-t)*(1-t)*sx+2*(1-t)*t*(sx+tx)/2+t*t*tx,y=(1-t)*(1-t)*sy+2*(1-t)*t*(Math.min(sy,ty)-65)+t*t*ty;
     frames.push({transform:`translate(${x}px,${y}px) scale(${.6+.55*Math.sin(t*Math.PI/2)}) rotate(${-12+24*t}deg)`,opacity:Math.min(1,t*10),offset:t});
    }
-   animations.push(fly.animate(frames,{delay:500,duration:reduced?300:1100,easing:'cubic-bezier(.3,0,.3,1)',fill:'both'}));
+   animations.push(fly.animate(frames,{delay:500+ler,duration:reduced?300:1100,easing:'cubic-bezier(.3,0,.3,1)',fill:'both'}));
   }catch{}
-  later(impact,reduced?800:1600);later(finish,reduced?1250:2150);window.addEventListener('pagehide',finish,{once:true});
+  later(impact,(reduced?800:1600)+ler);later(finish,(reduced?1250:2150)+ler);window.addEventListener('pagehide',finish,{once:true});
  };
  fc.payout=(res,...args)=>fc._parkDefend(res,()=>payout(res,...args));
 }

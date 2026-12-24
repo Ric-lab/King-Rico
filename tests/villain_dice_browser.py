@@ -1,6 +1,6 @@
 """Saved 0–5 dice: face, visual loss, no extra charge, cancellation and animation fallback."""
 from helpers.daily_reward import collect_daily
-from helpers.circus import force
+from helpers.circus import force,veterano
 from playwright.sync_api import sync_playwright
 import os,json
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178');os.makedirs('work',exist_ok=True)
@@ -12,6 +12,7 @@ with sync_playwright() as p:
   for kind in ([os.environ.get('KING_RICO_DICE_KIND','tony')] if smoke else ['tony','tucker','ray']):
    ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion=mode)
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   veterano(page)
    page.add_init_script('''window.dicePhases=[];new MutationObserver(rs=>{const now=document.querySelector('.park-villain-dice');if(now&&['result','returning'].includes(now.dataset.phase))window.diceShown={...now.dataset,...now.querySelector('.park-dice-tray')?.dataset};for(const r of rs){if(r.target.classList?.contains('park-villain-dice'))dicePhases.push(r.target.dataset.phase);for(const n of r.addedNodes||[])if(n.classList?.contains('park-villain-dice'))dicePhases.push(n.dataset.phase);for(const n of r.removedNodes||[])if(n.classList?.contains('park-villain-dice'))dicePhases.push('closed');}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-phase']});''')
    page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
    page.wait_for_function('!__fc.cloudBusy()&&!__fc.state.balPending')
@@ -71,6 +72,7 @@ with sync_playwright() as p:
   b.close();print('Three.js villain story: PASS');raise SystemExit(0)
  # Exercise all six faces with keyboard/button launch, plus WebGL failure and abort.
  ctx=b.new_context(viewport={'width':320,'height':740});page=ctx.new_page()
+ veterano(page)
  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  page.evaluate('''async()=>{window.dieModule=await import('/ui/park/villain-dice.js');window.dieStart=value=>{
   window.dieAbort=new AbortController();window.dieDone=false;window.dieModule.playVillainDie(__fc,{dice:{version:1,value},stolenUnits:value*100},'tony',dieAbort.signal).then(()=>window.dieDone=true);

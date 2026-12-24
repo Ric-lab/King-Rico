@@ -2,6 +2,14 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## A joia troca sozinha, começo cheio e duas aulas · 24/12/2026 · Claude
+
+- **Pedido do dono:** trazer do teste da roleta (outro repositório) as três ideias que deram vantagem na simulação, mantendo o visual de hoje.
+- **Troca sozinha:** as duas peças brilham 950 ms e a joia age, também no automático. Tocar adianta; o SPIN antes disso guarda a joia. Substitui o "nunca se gasta sozinha". Vale na tela das duas versões, então chega à oficial quando ele mandar publicar lá.
+- **Começo cheio e aulas:** `aula.mjs`, só na carteira da prévia. Uma vez por jogador; quem já jogava a prévia também recebe uma vez.
+- **Falta para a oficial:** conta nova nasce com zero joias em `firestore.rules`, e `park` só aceita chaves conhecidas. Levar as aulas pede `cloud/rodada.mjs`, `cloud/store.mjs`, regras e `npm run test:rules`.
+- **Testes:** quem precisa de contadores em zero ou de giros só do sorteio começa como `veterano` (`tests/helpers/`).
+
 ## Torre grande da Muralha sobre o verde, e colunas novas no Egito · 24/12/2026 · Claude
 
 - **Muralha, colina:** um verde só, liso, a pedido do dono. Foram recusados grama de folhinhas, flores, árvores e enfeites pequenos (lanterna, pagode, bambu). Não voltar a texturizar nem enfeitar.

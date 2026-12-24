@@ -4,6 +4,7 @@ import {installCoins} from './royal-coins.mjs';
 import {installTrio} from './royal-trio.mjs';
 import {installSign,SIGN} from './royal-sign.mjs';
 import {installSwap} from './royal-swap.mjs';
+import {installAula} from './aula.mjs';
 import {raise} from './cascade.mjs';
 import {installFest} from './royal-fest.mjs';
 import {installGrid} from './royal-grid.mjs';
@@ -100,9 +101,9 @@ export function installRoyal(fc,cloud){
   // Contou o prêmio e a rodada acabou: o número da roleta para de piscar e o visor volta à cor neutra.
   if(!fc.state.spinning&&!fc.state.balPending&&!swap?.busy&&!fc.isCeleb()){
    wheel.calm();factor.removeAttribute('data-win');
-   if(waiting&&!fc.cloudBusy()&&!fc._parkTicketsPlaying&&!fc.state.menu&&!fc.state.pays){
+   if(waiting&&!fc.state.auto&&!fc.cloudBusy()&&!fc._parkTicketsPlaying&&!fc.state.menu&&!fc.state.pays){
     const x=waiting;waiting=null;
-    if(x===fc._cloudSpin?.outcome&&!fc.state.auto)setTimeout(()=>swap.offer(x.offer),120);
+    if(x===fc._cloudSpin?.outcome)setTimeout(()=>swap.offer(x.offer),120);
    }
   }
   const demo=!!document.getElementById('kr-preview-pick');
@@ -157,7 +158,16 @@ export function installRoyal(fc,cloud){
   return start(...args);
  };
  const ignite=installTrio({cells,reduced}),putSign=installSign(right,reduced),fest=installFest(reduced);
+ fc._aula=installAula(stage);
  swap=installSwap(fc,{cloud,stage,cells,kit:ignite.kit,coins,reduced,begin:zero});
+ // No automático a troca entra antes do giro seguinte. O prêmio dela chama o próximo giro, como em qualquer rodada.
+ // Escudo ainda voando: motion.js segura o giro e chama de novo quando ele pousar.
+ const segue=fc.doSpin;
+ fc.doSpin=(...args)=>{
+  const x=waiting;
+  if(fc.state.auto&&x&&x===fc._cloudSpin?.outcome&&!swap.busy&&!fc._parkTicketsPlaying){waiting=null;swap.offer(x.offer);if(swap.live)return;}
+  return segue(...args);
+ };
  async function show(round,x){
   const pace=fc.state.turbo ? .58 : 1;
   let sum=0,depth=0;
@@ -287,4 +297,4 @@ export function installRoyal(fc,cloud){
 }
 
 export const bonusInfo={label:'Joias de troca',title:'Joias de troca',icon:gem,image:gem,
- text:['Três joias em linha guardam uma. Cabem 5. Com as 5 cheias, outra trinca dá um giro grátis.','Quando a rodada terminar, com prêmio ou sem, toque nos rolos: o King troca duas peças vizinhas e faz mais uma trinca. Pode render até um escudo. Vale uma joia por giro.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};
+ text:['Três joias em linha guardam uma. Cabem 5. Com as 5 cheias, outra trinca dá um giro grátis.','Quando a rodada terminar, com prêmio ou sem, a joia troca sozinha duas peças vizinhas e faz mais uma trinca. Pode render até um escudo. Vale uma joia por giro.','Garantido custa 5× a aposta e garante uma trinca. O prêmio pode ser menor que o custo.']};

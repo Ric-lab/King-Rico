@@ -12,7 +12,7 @@ TESTS = [name + '_browser.py' for name in (
     'reel_fit', 'reel_motion', 'reel_cue', 'circus_symbols', 'spin_press', 'circus_layout',
     'royal_lines', 'royal_grid', 'circus_payout', 'blast', 'circus_feedback', 'preview_motion', 'special_feedback',
     'powerups', 'swap', 'shield_wallet', 'villain_dice', 'tony',
-    'daily_reward', 'scratch_first_touch', 'circus_recharge',
+    'daily_reward', 'scratch_first_touch', 'circus_recharge', 'aula',
 )]
 
 # Rough seconds on the GitHub runner, only to balance the shards. Unknown tests count as 30.
@@ -21,7 +21,7 @@ SECONDS = {
     'preview_motion': 68, 'circus_payout': 54, 'blast': 100, 'daily_reward': 42, 'shield_wallet': 41, 'swap': 60,
     'circus_recharge': 39, 'royal_lines': 25, 'royal_grid': 45, 'circus_layout': 34,
     'circus_feedback': 40, 'spin_press': 20, 'circus_symbols': 15, 'scenery': 12,
-    'preview_balance': 11, 'reel_motion': 10, 'scratch_first_touch': 10, 'mobile_fullscreen': 4,
+    'aula': 75, 'preview_balance': 11, 'reel_motion': 10, 'scratch_first_touch': 10, 'mobile_fullscreen': 4,
 }
 
 # These compare milliseconds between animations. A second browser on the same machine delays them.

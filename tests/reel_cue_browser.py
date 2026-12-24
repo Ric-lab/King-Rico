@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
-from helpers.circus import force
+from helpers.circus import force,veterano
 
 base = os.environ.get('KING_RICO_TEST_URL', 'http://127.0.0.1:4178').rstrip('/')
 with sync_playwright() as pw:
@@ -13,6 +13,7 @@ with sync_playwright() as pw:
             page = browser.new_page(viewport={'width':1366,'height':768} if desktop else {'width':390,'height':844},
                                     is_mobile=not desktop,has_touch=not desktop,
                                     reduced_motion='no-preference' if desktop else 'reduce')
+            veterano(page)
             page.goto(base+'/Preview/?demo=off')
             frame = page.locator('iframe').element_handle().content_frame() if desktop else page.main_frame
             collect_daily(frame)

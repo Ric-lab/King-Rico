@@ -2,12 +2,13 @@
 import os,json
 from playwright.sync_api import sync_playwright
 from helpers.daily_reward import collect_daily
-from helpers.circus import force
+from helpers.circus import force,veterano
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
 os.makedirs('work',exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
  page=b.new_page(viewport={'width':390,'height':844});errors=[]
+ veterano(page)
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/circus?demo=off');page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  grid=[10,2,0,6,8,2,0,10,6]

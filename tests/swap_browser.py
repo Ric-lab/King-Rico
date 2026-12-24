@@ -1,22 +1,26 @@
-"""Troca de peças: a trinca de joias guarda uma; no giro sem prêmio um toque nos rolos faz o King trocar duas vizinhas e pagar a trinca ou um escudo, uma vez só."""
+"""Troca de peças: a trinca de joias guarda uma; no fim da rodada duas vizinhas acendem e a joia as troca sozinha, também no automático, e paga a trinca ou um escudo, uma vez só. Um toque nos rolos adianta."""
 from helpers.daily_reward import collect_daily
-from helpers.circus import edit_save,force,pick,refill,settled
+from helpers.circus import edit_save,force,pick,refill,settled,veterano
 from playwright.sync_api import sync_playwright
-import os,json
+import os,sys,json
 BASE=os.environ.get('KING_RICO_TEST_URL','http://127.0.0.1:4178')
 os.makedirs('work',exist_ok=True)
 LOSE=[8,2,0,10,8,6,2,8,10];DONE=[8,2,0,10,8,6,2,10,8]  # Baús na diagonal: troca 7 com 8, paga 45 na aposta 10.
 OLD="{id:'velho',roundId:'velho',prizeVersion:4,economyVersion:6,baseUnits:1000,pockets:[10,2,4,2,6,4,2,8,4,2,6,4,2],shots:3,result:null}"
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('KING_RICO_CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
- for mode in ['no-preference','reduce']:
+ for mode in sys.argv[1:] or ['no-preference','reduce']:
   page=b.new_context(viewport={'width':412,'height':785},reduced_motion=mode).new_page();errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   def ready():page.wait_for_function('window.__fc?._parkHook&&document.querySelector(".kr-factor")');collect_daily(page);settled(page)
   spin=lambda:page.locator('[data-spin-btn]').click()
-  offer=page.locator('.kr-offer');use=page.get_by_role('button',name='Usar uma joia')
+  offer=page.locator('.kr-offer');use=page.get_by_role('button',name='A joia vai trocar')
   counter=lambda n:page.wait_for_function('t=>document.querySelector(".park-key-count-wheel b").textContent===t',arg=f'{n}/5',timeout=3000)
-  page.goto(BASE+'/Preview/');ready()
+  # Com uma janela aberta por cima a joia espera: é assim que o teste olha a oferta com calma.
+  def hold(on):page.evaluate('''on=>{document.getElementById('janela')?.remove();if(on)document.body.insertAdjacentHTML('beforeend','<div id="janela" role="dialog" style="position:fixed;left:0;top:0;width:2px;height:2px"></div>');}''',on)
+  glow=lambda n:page.evaluate('n=>{const l=__fc._parkMotionLog.filter(m=>m.type.startsWith("swap:")).slice(n),at=t=>l.find(m=>m.type===t)?.at;return at("swap:start")-at("swap:offer");}',n)
+  swaps=lambda:page.evaluate('__fc._parkMotionLog.filter(m=>m.type.startsWith("swap:")).length')
+  veterano(page);page.goto(BASE+'/Preview/');ready();hold(True)
   # A trinca de joias guarda uma, com um pouso só no contador.
   page.evaluate("""()=>{const f=__fc,hap=f.hap.bind(f);f._testLanding=[];f._testArrival=[];
    for(const [name,wanted]of [['bell',[1760,.4,.07,.04]],['pluck',[880,.06,.25]]]){const original=f[name].bind(f);f[name]=(...args)=>{if(JSON.stringify(args)===JSON.stringify(wanted))f._testArrival.push({name,at:performance.now()});return original(...args);};}
@@ -35,7 +39,7 @@ with sync_playwright() as p:
   # Giro sem prêmio e sem joia: nada aparece.
   force(page,grid=LOSE,shots=0);spin();settled(page);page.wait_for_timeout(500);assert offer.count()==0
   # Com joia guardada as duas peças acendem, e todo o vidro dos rolos é o botão.
-  force(page,grid=LOSE,shots=2,refill=refill(DONE));spin();use.wait_for(timeout=15000);page.wait_for_timeout(500)
+  force(page,grid=LOSE,shots=2,refill=refill(DONE));spin();use.wait_for(timeout=15000);page.wait_for_timeout(1500)
   assert page.locator('.kr-offer .kr-green').count()==2 and page.locator('.kr-jewel img').is_visible()
   glass=page.locator('.park-reel-window-back').bounding_box();tap=use.bounding_box()
   assert all(glass[k]<=tap[k] and tap[k]+tap[s]<=glass[k]+glass[s] and tap[s]>.93*glass[s] for k,s in (('x','width'),('y','height'))),('o botão é o vidro dos rolos, sem cobrir o King',tap,glass)
@@ -58,13 +62,20 @@ with sync_playwright() as p:
   settled(page);page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001',arg=before+45,timeout=15000)
   assert page.evaluate('[KingRicoCloud.player.balance,KingRicoCloud.player.peaches]')==[before+45,1]
   assert offer.count()==0 and page.locator('.kr-out').count()==0,'uma troca por giro'
-  # Girar de novo ignora a troca e guarda a joia.
+  # Girar antes de a joia agir guarda a joia: quem tem pressa continua mandando.
   force(page,grid=LOSE,shots=2);spin();use.wait_for(timeout=15000);old=page.evaluate('KingRicoPark.state.offer.id')
   force(page,grid=[0,2,6,8,10,0,2,6,8],shots=2);spin();offer.wait_for(state='detached',timeout=2000);settled(page)
   assert page.evaluate('KingRicoCloud.player.peaches')==2
   assert page.evaluate('id=>KingRicoCloud.swap(id).then(()=>"pagou",e=>e.message)',old)!='pagou'
+  # Sem tocar em nada: as duas brilham quase um segundo e a joia troca sozinha, uma vez.
+  hold(False);n=swaps();force(page,grid=LOSE,shots=2,refill=refill(DONE));before=page.evaluate('__fc.balance()');spin()
+  page.wait_for_function('n=>__fc._parkMotionLog.filter(m=>m.type.startsWith("swap:")).slice(n).some(m=>m.type==="swap:land")',arg=n,timeout=20000)
+  assert 900<glow(n)<1500,glow(n)
+  settled(page);page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001',arg=before-10+45,timeout=15000);counter(1);page.wait_for_timeout(1300)
+  assert page.evaluate('[KingRicoCloud.player.balance,KingRicoCloud.player.peaches]')==[before-10+45,1] and offer.count()==0
+  hold(True)
   # Recarregar no meio também não gasta. Arrastar o dedo sobre os rolos vale como toque.
-  page.reload();ready();assert offer.count()==0 and page.evaluate('KingRicoCloud.player.peaches')==2
+  force(page,grid=LOSE,shots=2);spin();use.wait_for(timeout=15000);page.reload();ready();hold(True);assert offer.count()==0 and page.evaluate('KingRicoCloud.player.peaches')==2
   force(page,grid=LOSE,shots=5,refill=refill(DONE));spin();use.wait_for(timeout=15000);before=page.evaluate('__fc.balance()')
   # Celular lento: sem o King montado o efeito falha, mas a troca pousa e paga. Já travou o jogo uma vez.
   page.evaluate('''()=>{const m=document.querySelector('.park-mascot');m.querySelector('[data-k=body]').dataset.k='tarde';m.getBoundingClientRect=()=>{throw new Error('King ainda não montou');};}''')
@@ -90,11 +101,14 @@ with sync_playwright() as p:
   assert page.evaluate('[KingRicoPark.state.cedros,KingRicoCloud.player.peaches,__fc.balance(),KingRicoCloud.player.balance]')==[3,4]+[before+page.evaluate('__fc._cloudSpin.outcome.winUnits')/100]*2
   assert page.evaluate('__fc.state.grid.filter(s=>s===5).length')==0
   page.evaluate('document.getElementById("kr-preview-pick").click()');page.get_by_role('button',name='Sorteio normal').click()
-  # No automático a joia não se gasta sozinha nem interrompe.
-  force(page,grid=LOSE,shots=3);page.evaluate('__fc.setState({auto:true},()=>__fc.doSpin())')
-  page.wait_for_function('__fc._cloudSpin?.outcome.offer&&!__fc.state.spinning',timeout=15000);page.wait_for_timeout(400)
-  assert offer.count()==0;page.evaluate('__fc.stopAuto()');settled(page)
-  assert page.evaluate('KingRicoCloud.player.peaches')>=2  # 3 guardadas; o Tucker pode visitar no giro seguinte.
+  # No automático também: a joia troca, o prêmio entra e o giro seguinte vem sozinho.
+  hold(False);n=swaps();force(page,grid=LOSE,shots=3,refill=refill(DONE));before=page.evaluate('__fc.balance()')
+  page.evaluate('__fc.setState({auto:true},()=>__fc.doSpin())')
+  page.wait_for_function('n=>__fc._parkMotionLog.filter(m=>m.type.startsWith("swap:")).slice(n).some(m=>m.type==="swap:land")',arg=n,timeout=20000)
+  assert 900<glow(n)<1500,glow(n)
+  force(page,grid=[0,2,6,8,10,0,2,6,8]);page.wait_for_function('v=>__fc.state.auto&&__fc.state.spinning&&Math.abs(KingRicoCloud.player.balance-v)<.001',arg=before-10+45-10,timeout=20000)
+  page.evaluate('__fc.stopAuto()');settled(page);page.wait_for_function('v=>Math.abs(__fc.balance()-v)<.001',arg=before-20+45,timeout=15000)
+  assert page.evaluate('KingRicoCloud.player.peaches')==2 and offer.count()==0
   # Quem tinha um cofrinho aberto recebe o prêmio dele, uma vez, e o jogo segue livre.
   hook=lambda:page.wait_for_function('window.__fc?._parkHook&&KingRicoCloud.player')
   edit_save(page,'p.balanceUnits=500000;s.park.wheel='+OLD);page.reload();hook()  # Antes do presente do dia, que também soma.

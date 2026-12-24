@@ -1,5 +1,5 @@
 from helpers.daily_reward import collect_daily
-from helpers.circus import force
+from helpers.circus import force,veterano
 """One UI controller, SPIN rim, liquid charge and shields landing one at a time.
 Run after npm run build:preview, against a static/Hosting server via KING_RICO_TEST_URL.
 """
@@ -12,6 +12,7 @@ with sync_playwright() as p:
  for mode in ['no-preference','reduce']:
   context=b.new_context(viewport={'width':390,'height':844},reduced_motion=mode)
   page=context.new_page();errors=[];missing=[]
+  veterano(page)
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
   page.add_init_script('''window.motionQA=[];const animate=Element.prototype.animate;Element.prototype.animate=function(k,o){motionQA.push({cls:this.className,duration:o.duration});return animate.call(this,k,o)};''')

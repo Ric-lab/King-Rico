@@ -61,11 +61,12 @@ with sync_playwright() as p:
  save('',{'balanceUnits':1234550,'peaches':3,'peachBank':{'count':3,'units':3000}});save('/park/state',old);reload()
  page.wait_for_function('document.querySelector(".kr-level b").textContent==="8"')
  assert page.evaluate('[__fc.shownBalance(),document.querySelector(".park-key-count-shield b").textContent,document.querySelector(".park-key-count-wheel b").textContent]')==[12345.5,'2/5','3/5']
- # Escolhe a próxima cena pelo salvo do diretor e confere tela contra conta.
+ # Escolhe a próxima cena pelo salvo do diretor e confere tela contra conta. Com a janela aberta por cima, a joia espera a conferência.
  def play(balance=1000000,park={},**next_):
   save('',{'balanceUnits':balance,**({'peaches':park.pop('peaches')} if 'peaches' in park else {})})
   save('/park/state',{**park,'director':{'phase':'desce','anchor':balance-20000,'last':balance,'dry':0,'next':{'bala':99,'escudo':99,'vilao':99,'festa':99,'super':99,'mega':999,**next_}}})
-  reload();page.wait_for_function(livre);rev=page.evaluate('KingRicoCloud.player.revision')
+  reload();page.evaluate('document.body.insertAdjacentHTML("beforeend",\'<div id="janela" role="dialog" style="position:fixed;left:0;top:0;width:2px;height:2px"></div>\')')
+  page.wait_for_function(livre);rev=page.evaluate('KingRicoCloud.player.revision')
   page.locator('[data-spin-btn]').click();page.wait_for_function('r=>KingRicoCloud.player.revision>r',arg=rev,timeout=15000)
   deadline=60
   while not page.evaluate(livre) and deadline>0:
@@ -80,13 +81,18 @@ with sync_playwright() as p:
  shield=play(park={'cedros':2,'peaches':0},vilao=0);assert shield['x'].get('defense') or shield['x'].get('ray'),shield['x']
  # Sem escudo nem joia só o Tony vem, e leva o número do dado em apostas.
  thief=play(park={'cedros':0,'peaches':0},vilao=0);assert thief['x']['tony']['stolenUnits']==1000*thief['x']['tony']['dice']['value'],thief['x']
- # A joia guardada troca duas peças e paga na conta.
+ # A joia guardada troca duas peças sozinha e paga na conta. As aulas do começo são só da prévia.
  for _ in range(12):
   gem=play(park={'cedros':0,'peaches':2})
   if gem['offer']:break
- use=page.get_by_role('button',name='Usar uma joia');use.wait_for(timeout=8000);page.wait_for_timeout(500);use.click()
+ page.get_by_role('button',name='A joia vai trocar').wait_for(timeout=8000);page.wait_for_timeout(1300);assert page.evaluate('KingRicoCloud.player.peaches')==2 and page.locator('.kr-aula').count()==0
+ page.evaluate('document.getElementById("janela").remove()')
  page.wait_for_function('KingRicoCloud.player.peaches===1',timeout=8000);page.wait_for_timeout(1500);page.wait_for_function(livre,timeout=30000)
- assert abs(page.evaluate('__fc.shownBalance()-KingRicoCloud.player.balance'))<.001 and page.evaluate('KingRicoCloud.player.balance')>gem['saved']
+ # Paga em moedas ou rende um escudo, e a tela mostra exatamente o que a conta guardou.
+ done=page.evaluate('({x:__fc._cloudSpin.outcome,shown:__fc.shownBalance(),saved:KingRicoCloud.player.balance,shields:KingRicoCloud.park.cedros||0,badge:document.querySelector(".park-key-count-shield b").textContent})')
+ assert done['x']['swap'] and (done['x']['winUnits']>=1000 or done['x']['cedarAward']==1),done
+ assert abs(done['shown']-done['saved'])<.001 and abs(done['saved']-gem['saved']-done['x']['winUnits']/100)<.001,(gem['saved'],done)
+ assert done['shields']==(gem['shields'] or 0)+done['x']['cedarAward'] and done['badge']==f"{done['shields']}/5",done
  page.screenshot(path='work/circus-live-swap.png')
  # A guarded fifth wheel opens full screen, spins once and pays the confirmed prize.
  wheel=str(uuid.uuid4())

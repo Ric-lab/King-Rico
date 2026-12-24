@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
+import {veterano} from './helpers/veterano.mjs';
 import {MEGA,MAX} from '../prototypes/circus-preview/cascade.mjs';
 import {EVERY,MOOD,PRIZE,mood,untilBlast} from '../prototypes/circus-preview/director.mjs';
 
@@ -14,7 +15,7 @@ const blasted=x=>x.cascade.steps.some(s=>s.blast);
 test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
  const seen=new Set(),stake=1000;
  for(let game=0;game<4;game++){
-  let m=createPreview({initialBalanceUnits:500000},rng),dry=0,sinceVillain=99,calm=0,calm7=0;
+  let m=createPreview(veterano(),rng),dry=0,sinceVillain=99,calm=0,calm7=0;
   for(let i=0;i<250;i++){
    const r=await spin(m),x=r.outcome,scene=x.scene,villain=x.tony||x.tucker||x.ray;
    seen.add(scene);
@@ -52,7 +53,7 @@ test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
 });
 
 test('MAX: nove iguais pagam ×10, em mais ou menos uma de cada quatro festas; salvo com nome antigo continua',async()=>{
- const count={festa:0,max:0},old=createPreview({initialBalanceUnits:500000},rng);
+ const count={festa:0,max:0},old=createPreview(veterano(),rng);
  await spin(old);
  const save=structuredClone(old.exportState());Object.assign(save.park.director.next,{explosao:-3,setima:-3});delete save.park.director.next.super;delete save.park.director.next.mega;
  let m=createPreview(save,rng);
