@@ -26,10 +26,46 @@ def oasis(path):
     flat(path, build, dict(trunk=dict(color='#a86632', rough=.8), leaf=dict(color='#2fa566', rough=.6, mottle=.5, second='#157a5c', scale=.05)), ('#a8e0e8', '#ffb070', .55), [((-500, -300, 300), '#ffe2a0', 2.6)], 24)
 
 
+def margin(path):
+    """Papiros e lótus na beira do Nilo, só do lado esquerdo: a composição espelha."""
+    def build(m):
+        rnd = random.Random(12)
+        def papyrus(x, y, h, lean, s=1.):
+            pts = [(x + lean * h * t ** 2, 60, U(y) + h * t) for t in (k / 8 for k in range(9))]
+            for a, b in zip(pts, pts[1:]):
+                m['stem'].beam(a, b, 1.7 * s, 1.5 * s, 8)
+            cx, cy, cz = pts[-1]
+            for k in range(26):                                       # cabeleira em leque
+                a = pi * (.04 + .92 * k / 25)
+                r = 21 * s * rnd.uniform(.85, 1.1)
+                tip = (cx + r * cos(a), cy - rnd.uniform(-6, 9), cz + r * sin(a) * .8 + 1)
+                m['fan' if k % 3 else 'fan2'].beam((cx, cy, cz), tip, .95 * s, .5 * s, 6)
+                m['bud'].ball(tip, 1.25 * s, 8)
+        def lotus(x, y, s):
+            for k, (dx, dy) in enumerate(((-15, 3), (13, 5), (0, 9))):  # folhas deitadas na água
+                pts = [(x + s * (dx + 13 * cos(tau * i / 24)), 40 - k, U(y + s * dy) + s * 4 * sin(tau * i / 24)) for i in range(24)]
+                m['pad'].add(pts, [tuple(range(24))])
+            for ring_, count, r, h in ((0, 7, 13, 11), (1, 5, 8, 16)):
+                for k in range(count):
+                    a = pi * (k + .5) / count
+                    tip = (x + s * r * 1.15 * cos(a), 20 - ring_ * 6, U(y) + s * h * (.35 + .75 * sin(a)))
+                    mid = (x + s * r * .75 * cos(a), 16 - ring_ * 6, U(y) + s * h * .38)
+                    m['petal' if ring_ else 'petal2'].beam((x, 20 - ring_ * 6, U(y) + 1), mid, 1.2 * s, 3.7 * s, 10)
+                    m['petal' if ring_ else 'petal2'].beam(mid, tip, 3.7 * s, .4 * s, 10)
+            m['bud'].ball((x, 4, U(y) + 5 * s), 2.6 * s, 12)
+        for y0 in (505, 770, 1035, 1290):
+            for x, h, lean, q in ((60, 66, -.06, .8), (72, 104, .05, 1.05), (92, 78, .2, .92), (50, 92, .02, 1.), (112, 54, .3, .78)):
+                papyrus(x, y0 + rnd.uniform(-4, 5), h, lean, q)
+        for x, y, q in ((112, 470, .9), (84, 545, 1.15), (76, 655, 1.1), (92, 825, 1.1), (74, 925, 1.1), (88, 1095, 1.1), (76, 1190, 1.1)):
+            lotus(x, y, q)
+    flat(path, build, dict(stem=dict(color='#3f9e4c', rough=.55), fan=dict(color='#7fc64a', rough=.55), fan2=dict(color='#3fa455', rough=.55), bud=dict(color='#ffd23f', rough=.5), pad=dict(color='#2f9d5e', rough=.5, mottle=.4, second='#1b7d5c', scale=.05),
+                           petal=dict(color='#ffc2dc', rough=.5), petal2=dict(color='#ff7fb2', rough=.5)), ('#c8f0f0', '#ffd09a', .6), [((-420, -420, 330), '#ffe6b0', 2.4)], 24)
+
+
 def frame(path):
-    """Colunas de papiro em arenito dourado, com capitel de lótus azul e palmas no canto."""
+    """Colunas de templo em calcário claro, pintadas: faixas de lápis e turquesa com folhas de lótus."""
     reset()
-    f = Frame('stone', 'gold', 'blue', 'leaf', 'leaf2', 'rib')
+    f = Frame('stone', 'gold', 'blue', 'aqua', 'red', 'leaf', 'leaf2', 'rib')
     def petals(name, count, y0, y1, r0, r1, z, w, phase=0.):
         for k in range(count):
             a = tau * (k + phase) / count
@@ -40,28 +76,46 @@ def frame(path):
                 bx = 22 if side == 0 else f.W - 22
                 q = 1 if side == 0 else -1
                 rows = []
-                for i in range(9):
-                    t = i / 8
+                for i in range(11):
+                    t = i / 10
                     r, h = r0 + (r1 - r0) * t ** 1.8 + z, f.H - (y0 + (y1 - y0) * t)
                     half = w * sin(pi * min(1, .3 + t * .7)) ** .8
                     rows += [(bx + q * (r * c + half * k_ * s), r * s - half * k_ * c, h) for k_ in (-1, 0, 1)]
-                f.m[name].add(rows, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(8) for j in range(2)], True)
-    shaft = lambda a, h: 1 + .085 * abs(cos(a * 5)) ** .7                 # feixe de talos
-    f.lathe('stone', 22, 0, [(27, 196), (28, 420), (30, 900), (31, 1240)], 80, True, shaft)
-    f.lathe('stone', 22, 0, [(46, 108), (56, 112), (50, 128), (34, 168), (28, 200)], 40)
-    petals('gold', 12, 204, 112, 28, 58, 1, 11)
-    petals('blue', 12, 204, 122, 28, 52, 4, 9, .5)
-    petals('gold', 24, 204, 164, 28, 35, 5, 4, .25)
-    f.box('stone', -60, 72, 78, 112, -50, 42)
-    f.box('gold', -60, 75, 74, 82, -50, 46)
-    for y in (206, 500, 800, 1100):                                  # anéis: ouro, azul, ouro
-        for k, c in enumerate(('gold', 'blue', 'gold')):
-            f.lathe(c, 22, 0, [(33, y + k * 11), (36, y + k * 11 + 2), (36, y + k * 11 + 8), (33, y + k * 11 + 10)], 40)
-    f.lathe('stone', 22, 0, [(34, 1236), (50, 1250), (54, 1272), (50, 1282)], 40)
-    f.box('stone', -60, 82, 1280, 1342, -60, 56)
-    f.box('gold', -60, 84, 1278, 1286, -60, 59)
+                f.m[name].add(rows, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(10) for j in range(2)], True)
+    f.lathe('stone', 22, 0, [(30, 190), (31, 1250)], 64)
+    f.lathe('stone', 22, 0, [(47, 108), (58, 112), (52, 128), (36, 166), (30, 198)], 48)      # capitel em campânula
+    petals('gold', 12, 206, 111, 31, 57, 1, 12)
+    petals('blue', 12, 204, 118, 31, 54, 3.5, 9)
+    petals('aqua', 12, 206, 132, 31, 47, 4.5, 8, .5)
+    petals('gold', 24, 206, 170, 31, 37, 6, 4, .25)
+    f.box('stone', -60, 74, 74, 112, -50, 44)
+    f.box('gold', -60, 77, 70, 78, -50, 48)
+    f.box('blue', -60, 76, 84, 98, -50, 46)
+    for x in range(-34, 76, 12):
+        f.box('gold', x, x + 4, 84, 98, -50, 47)
+    def ring(name, y, h, r=34.5):
+        f.lathe(name, 22, 0, [(r - 2, y), (r, y + 1.2), (r, y + h - 1.2), (r - 2, y + h)], 48)
+    for y in (206, 408, 610, 812, 1014):                             # faixas pintadas com folhas para cima e para baixo
+        if y > 206:
+            petals('gold', 12, y + 2, y - 84, 31, 31, 1.2, 10)
+            petals('blue', 12, y + 2, y - 76, 31, 31, 2.4, 7.4)
+            petals('aqua', 12, y + 2, y - 46, 31, 31, 3, 6.6, .5)
+        at = y
+        for name, h in (('gold', 5), ('aqua', 11), ('gold', 4), ('red', 9), ('gold', 4), ('blue', 11), ('gold', 5)):
+            ring(name, at, h, 36 if name == 'gold' else 34.5)
+            at += h
+        petals('gold', 16, at - 2, at + 40, 31, 31, 1.2, 7.6)
+        petals('aqua', 16, at - 2, at + 34, 31, 31, 2.4, 5.4)
+    petals('gold', 12, 1244, 1160, 31, 31, 1.2, 10)
+    petals('blue', 12, 1244, 1168, 31, 31, 2.4, 7.4)
+    petals('aqua', 12, 1244, 1198, 31, 31, 3, 6.6, .5)
+    f.lathe('gold', 22, 0, [(34, 1236), (38, 1240), (38, 1248), (34, 1252)], 48)
+    f.lathe('stone', 22, 0, [(36, 1250), (52, 1262), (54, 1276), (50, 1284)], 48)
+    f.box('stone', -60, 80, 1282, 1342, -60, 56)
+    f.box('gold', -60, 82, 1280, 1287, -60, 59)
+    f.box('blue', -60, 81, 1294, 1308, -60, 57)
     for i, (x, y, a, size, z, w) in enumerate(((-30, -20, .1, 300, 60, .07), (-30, -14, .24, 270, 66, .075), (-30, -8, .42, 220, 72, .08), (-30, -18, -.02, 340, 56, .065), (-30, 0, .64, 160, 78, .09))):
         broad_leaf(f, 'leaf' if i % 2 else 'leaf2', x, y, a, size, z, w, .55, .42)
-    f.shoot(path, dict(stone=dict(color='#f6b85c', rough=.75, mottle=.45, second='#d98a3a', scale=.02), gold=GOLD, blue=dict(color='#17479c', rough=.4),
+    f.shoot(path, dict(stone=dict(color='#fff0cf', rough=.7, mottle=.35, second='#f0d09a', scale=.02), gold=GOLD, blue=dict(color='#1f4fc4', rough=.4), aqua=dict(color='#1fb8b0', rough=.4), red=dict(color='#e04a34', rough=.45),
                        leaf=dict(color='#2fae5c', rough=.5), leaf2=dict(color='#128052', rough=.5), rib=dict(color='#8fd65a', rough=.5)),
-            sky=('#8fd0e8', '#ffb066', .52), sun=('#ffe2a0', 1.6))
+            sky=('#a8d8f0', '#ffc88a', .55), sun=('#ffe8b8', 1.5))

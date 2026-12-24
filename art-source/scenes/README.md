@@ -5,8 +5,8 @@ Cada lugar é montado de peças do Blender (monumento, moldura, nuvens) com céu
 | Arquivo | O que faz |
 |---|---|
 | `kit.py` | Malhas, materiais, luz, `flat` (monumento de frente, sem perspectiva, em pixels do quadro) e a classe `Frame` (moldura em pixels do quadro 863 × 1823, espelhada para a direita) |
-| `circus.py`, `egypt.py`, `paris.py`, `new_york.py`, `fuji.py`, `great_wall.py`, `taj_mahal.py`, `london.py`, `holland.py` | O monumento, a moldura e as peças próprias de cada lugar (roda-gigante, pás do moinho, lanterna, `skyline`, `sierras`) |
-| `life.py` | As pecinhas que se mexem no jogo (`assets/scenes/life-*.webp`) |
+| `circus.py`, `egypt.py`, `paris.py`, `new_york.py`, `fuji.py`, `great_wall.py`, `taj_mahal.py`, `london.py`, `machu_picchu.py` | O monumento, a moldura e as peças próprias de cada lugar (`gallery`, `margin`, `eye`, `citadel`, `sierras`, `skyline`, lanterna) e os personagens que se mexem (`trapeze`, `monk`, `llama`) |
+| `life.py` | As pecinhas que se mexem no jogo (`assets/scenes/life-*.webp`). Personagem sai do Blender em um PNG por pose (`strip` e `figure` em `kit.py`) e vira uma folha de quadros |
 | `clouds.webp` | Nuvens pintadas do primeiro Egito, fonte das nuvens de todos os céus |
 | `bank.py` | O banco de nuvens, usado por todos |
 | `run.py` | Renderiza as peças em PNG transparente |
@@ -15,9 +15,9 @@ Cada lugar é montado de peças do Blender (monumento, moldura, nuvens) com céu
 ```bash
 # Python com bpy (Blender 5) para as peças; Python com numpy, opencv e Pillow para juntar
 SAIDA=/tmp/pecas python run.py bank cloud
-SAIDA=/tmp/pecas python run.py holland monument sails frame
-python3 compose.py holland /tmp/pecas ../../assets/scenes/royal-holland.webp
-python3 life.py /tmp/pecas ../../assets/scenes   # depois do circo: a lona sai do cenário pronto
+SAIDA=/tmp/pecas python run.py machu-picchu peaks citadel frame llama
+python3 compose.py machu-picchu /tmp/pecas ../../assets/scenes/royal-machu-picchu.webp
+python3 life.py /tmp/pecas ../../assets/scenes
 ```
 
 ## Lugar novo
@@ -28,8 +28,8 @@ python3 life.py /tmp/pecas ../../assets/scenes   # depois do circo: a lona sai d
    - o pé do monumento some num banco de nuvens (ou numa duna, num campo);
    - laterais de uma cor só, com ritmo; no canto, no máximo folhas, flores ou bandeirinhas;
    - piso escuro e vivo de uma cor só, com desenho e anéis dourados.
-   - **O dono recusou:** paisagem 3D em perspectiva cheia de coisinhas (circo, Egito, Taj e Rio da V-112), interior listrado, mistura de estilos.
-2. Escolher **um movimento, e só um**, que faça sentido ali, e pôr em `prototypes/circus-preview/place-life.mjs`. Devagar, no alto, atrás da máquina, só com `transform` e `opacity` (canvas apenas nos fogos). Nada de piscar, nada passando por cima do saldo ou dos rolos.
+   - **O dono recusou:** paisagem 3D em perspectiva cheia de coisinhas (circo, Egito, Taj e Rio da V-112), interior listrado, mistura de estilos, circo visto de fora (V-112 e V-113), área grande de uma cor só onde o jogador enxerga (a areia lisa do Egito, o céu vazio de Londres).
+2. Escolher **um movimento, e só um**, que faça sentido ali, e pôr em `prototypes/circus-preview/place-life.mjs`. Devagar, no alto, atrás da máquina, só com `transform` e `opacity` (canvas apenas nos fogos; personagem pequeno troca de quadro com `acted`). Nada de piscar, nada passando por cima do saldo ou dos rolos. Exceção pedida pelo dono: a Muralha tem os pássaros e o monge.
 3. Pôr a linha em `PLACES` (`prototypes/circus-preview/places.mjs`), na ordem da viagem. O teste `tests/places.test.mjs` cobra a imagem.
 4. Conferir em 390 × 844 e 360 × 640, pelo 🎯.
 

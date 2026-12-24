@@ -226,9 +226,14 @@ def fuji(png):
     img = ramp([(0, '#3aa6ee'), (100, '#86cdf6'), (200, '#ffd6dc'), (300, '#ffc0b0'), (600, '#ffe0c0'), (1300, '#ffd0c0')], yy)
     img = lay_clouds(img, [(-60, -60, 980, 420, True, .9), (-160, 240, 1100, 520, False, .6), (-40, 700, 900, 620, True, .6)], '#fffaf2', '#ffb0c8')
     img = over(img, *layer(png, 'monument'))
+    img = lit(img, (640, 110, 716, 300), '#ffb84a', 5, .55)
     img = bank(img, png, 180, 214, 760, '#fffaf4', '#ffb6cc')
     img = bank(img, png, -260, 226, 760, '#fff2ee', '#f7a9c6', .95, True)
+    for x in (92, 771):                                                # clarão das lanternas
+        img = gleam(img, x, 293, 62, '#ffd07a', .75)
     img = over(img, *layer(png, 'frame'))
+    for x in (92, 771):
+        img = gleam(img, x, 294, 13, '#fff0a0', .9)
     return floor(img, 1322, '#6e0f1c', '#c4262c', scales(.3), glow='#ffb0a0', vein=0)
 
 
@@ -270,29 +275,13 @@ def checker(size=.3):
 def london(png):
     img = ramp([(0, '#1f6fd8'), (110, '#5aa9f0'), (210, '#b5dcf6'), (310, '#ffe6b8'), (600, '#ffe9c8'), (1300, '#ffe0b4')], yy)
     img = lay_clouds(img, [(-60, -70, 980, 420, False, 1.), (-160, 200, 1100, 520, True, .8), (-40, 700, 900, 620, False, .6)], '#ffffff', '#c9d2f4')
+    wheel, a = layer(png, 'eye')
+    img = over(img, over(wheel, rgb('#5f86d6'), .55), a * (1 - smooth(300, 345, yy)))   # ao longe, no azul do céu
     img = place(img, png('monument'), 420, 472, 430, ('#ffe8c0', 310, 360, .4))
     img = bank(img, png, 160, 236, 780, '#ffffff', '#bcd0f2')
     img = bank(img, png, -270, 262, 740, '#fffaf0', '#c4cdf0', .95, True)
     img = over(img, *layer(png, 'frame'))
     return floor(img, 1322, '#1c2a5e', '#c9cbe6', checker(), glow='#fff0d0', shine=.25, vein=.05)
-
-
-def herringbone(size=.13):
-    """Tijolo em espinha de peixe, como nas ruas da Holanda."""
-    def f(u, v):
-        t = np.radians(45)
-        a, b = (u * np.cos(t) + v * np.sin(t)) / size, (v * np.cos(t) - u * np.sin(t)) / size
-        i, j = np.floor(a), np.floor(b)
-        k = (i - j) % 4
-        fa, fb = a - i, b - j
-        px = np.maximum(np.gradient(u, axis=1), 1e-6)
-        ends = [np.where(k == 0, fa, 9), np.where(k == 1, 1 - fa, 9), np.where(k == 2, 1 - fb, 9), np.where(k == 3, fb, 9)]
-        side = np.where(k < 2, np.minimum(fb, 1 - fb), np.minimum(fa, 1 - fa))
-        d = np.minimum(side, np.minimum.reduce(ends)) * size
-        ident = np.where(k == 0, i * 31 + j * 17, np.where(k == 1, (i - 1) * 31 + j * 17, np.where(k == 2, i * 13 + j * 29 + 7, i * 13 + (j - 1) * 29 + 7)))
-        r = np.random.default_rng(3).random(997)
-        return np.clip((.0035 - d) / px + .5, 0, 1), .15 + .7 * r[ident.astype(int) % 997]
-    return f
 
 
 def orb(img, x, y, r, core, halo, spread, mottle=0.):
@@ -313,32 +302,13 @@ def hill(img, points, light, shade, depth, seed=1):
     return over(img, color, np.clip(yy - line[None] + .5, 0, 1))
 
 
-def tulips(img, top, bottom, colors, leaf, seed=4):
-    """Campo de tulipas em faixas: miúdas longe, maiores perto."""
-    S, r = 2, np.random.default_rng(seed)
-    big = cv2.resize((np.clip(img, 0, 1) * 255).astype('uint8'), (W * S, H * S))
-    y, k = float(top), 0
-    big[round(top * S):round((bottom + 40) * S)] = (rgb(leaf) * 255).astype('uint8')
-    while y < bottom:
-        size = 2.2 + 6.2 * (y - top) / (bottom - top)
-        c = rgb(colors[k % len(colors)])
-        for row in range(4):
-            for x in np.arange(-size, W + size, size * 1.5):
-                px, py = x + r.uniform(-.4, .4) * size + (row % 2) * size * .75, y + row * size * .8 + r.uniform(-.25, .25) * size
-                tone = c * r.uniform(.86, 1.0) + (1 - c) * r.uniform(0, .16)
-                cv2.ellipse(big, (round(px * S), round(py * S)), (round(size * .62 * S), round(size * .85 * S)), 0, 0, 360, tuple(int(v) for v in np.clip(tone, 0, 1) * 255), -1, cv2.LINE_AA)
-        y += size * 4.1
-        k += 1
-    small = cv2.resize(big, (W, H), interpolation=cv2.INTER_AREA).astype(float) / 255
-    return over(img, small, np.clip(yy - top + .5, 0, 1) * (1 - smooth(bottom - 30, bottom + 30, yy)))
-
-
 def taj_mahal(png):
     img = ramp([(0, '#122a86'), (90, '#2457b4'), (180, '#4f8fd0'), (270, '#ffc9a8'), (420, '#ffdcb4'), (1300, '#ffd2a6')], yy)
     img = stars(img, 190)
     img = orb(img, 590, 104, 98, '#fff0c4', '#8fb8ff', 80, .07)
     img = lay_clouds(img, [(-60, 40, 980, 420, True, .55), (-40, 700, 900, 620, False, .5)], '#ffe3d6', '#7f8fdc')
     img = place(img, png('monument'), 200, 590, 226, ('#ffe6e0', 180, 220, .5))
+    img = lit(img, (520, 140, 660, 226), '#ffb84a', 5, .5)
     img = bank(img, png, 400, 138, 760, '#fff0e2', '#b79ad8', 1., True)
     img = bank(img, png, 40, 148, 760, '#ffeade', '#ae98dc', .95)
     img = over(img, *layer(png, 'frame'))
@@ -358,57 +328,142 @@ def lotus(size=.4):
     return f
 
 
+def gleam(img, x, y, r, color, power):
+    """Halo de luz somado à cena, como em volta de uma lanterna acesa."""
+    return over(img, rgb(color), np.exp(-(np.hypot(xx - x, yy - y) / r) ** 1.6) * power)
+
+
+def lit(img, box, color, spread, power):
+    """Halo em volta das janelas acesas (tudo que é amarelo vivo dentro da caixa x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = box
+    a = img[y0:y1, x0:x1]
+    m = np.zeros((H, W), 'float32')
+    m[y0:y1, x0:x1] = (a[..., 0] > .88) & (a[..., 1] > .55) & (a[..., 1] < .9) & (a[..., 2] < .5)
+    halo = np.clip(cv2.GaussianBlur(m, (0, 0), spread) * 1.6 + cv2.GaussianBlur(m, (0, 0), spread * 2.6), 0, 1)
+    return over(img, rgb(color), halo * power * (1 - m))
+
+
+def ripples(img, top, light, seed=2):
+    """Marolas: riscos claros deitados, finos ao longe e largos perto."""
+    n = np.zeros((H, W))
+    for size, y0, y1, hard in ((26, top, top + 90, .6), (46, top + 40, top + 260, .62), (80, top + 180, H, .64)):
+        big = noise((H * 5, W), size, seed + size, 3)
+        big = cv2.resize(big.astype('float32'), (W, H), interpolation=cv2.INTER_AREA)
+        n = np.maximum(n, smooth(hard, hard + .1, big) * smooth(y0 - 20, y0 + 30, yy) * (1 - smooth(y1, y1 + 60, yy)))
+    return over(img, rgb(light), n * smooth(top, top + 12, yy) * .55)
+
+
 def egypt(png):
     img = ramp([(0, '#0f8fae'), (60, '#2bb3b8'), (125, '#f6d27a'), (190, '#ffbe5c'), (330, '#ffc878'), (1300, '#ffd08a')], yy)
     img = orb(img, 531, 118, 46, '#fff6cf', '#ffd45e', 60)
-    img = lay_clouds(img, [(-60, -90, 980, 420, True, .7), (-40, 700, 900, 620, False, .5)], '#ffe9b8', '#ff9d6a')
+    img = lay_clouds(img, [(-60, -90, 980, 420, True, .7)], '#ffe9b8', '#ff9d6a')
     img = over(img, *layer(png, 'monument'))
     img = over(img, rgb('#ffcf7a'), smooth(120, 214, yy) * .5)
     img = hill(img, [(0, 236), (200, 238), (400, 212), (560, 184), (740, 178), (863, 190)], '#ffd98c', '#e79a4a', 120)
-    img = over(img, *layer(png, 'oasis'))
-    img = hill(img, [(0, 352), (150, 362), (430, 330), (863, 318)], '#ffdf9a', '#f0ae62', 120, 5)
-    img = over(img, rgb('#ffd08a'), smooth(330, 470, yy))
+    palms, pa = layer(png, 'oasis')
+    img = over(img, palms, pa)
+    img = hill(img, [(0, 352), (150, 362), (430, 330), (863, 318)], '#ffdf9a', '#f0ae62', 90, 5)
+    img = hill(img, [(0, 384), (170, 392), (430, 366), (863, 356)], '#b4d85a', '#3f9e4c', 26, 8)
+    shore = np.interp(np.arange(W), (0, 170, 430, 863), (403, 411, 386, 376)) + 2.2 * np.sin(np.arange(W) / 17.)      # o Nilo começa aqui
+    water = ramp([(376, '#ffe3a0'), (400, '#9fe0c0'), (450, '#35bdb8'), (620, '#1b98ac'), (1322, '#117a96')], yy)
+    water = ripples(water, 392, '#d8fff0')
+    img = over(img, water, np.clip(yy - shore[None] + .5, 0, 1))
+    img = over(img, rgb('#fff2c0'), np.exp(-((yy - shore[None] - 1.5) / 1.6) ** 2) * .8)
+    reeds, ra = layer(png, 'margin')
+    for turn in (1, -1):
+        img = over(img, reeds[:, ::turn], ra[:, ::turn])
+    quay = ramp([(1284, '#fff0c8'), (1296, '#f0cf96'), (1322, '#c99a5c')], yy)                 # cais de pedra
+    img = over(img, quay, smooth(1283, 1285, yy))
+    img = over(img, rgb('#ffc23a'), smooth(1286, 1287, yy) * (1 - smooth(1291, 1292, yy)))
     img = over(img, *layer(png, 'frame'))
     return floor(img, 1322, '#062f45', '#17809a', lotus(), glow='#ffe0a0', shine=.3, vein=.06)
 
 
-def ringside(rays=20, star=.6):
-    """Tapete do picadeiro em raios, com a estrela no centro."""
+def harlequin(size=.34):
+    """Losangos de arlequim, com um botão de ouro velho em cada encontro."""
     def f(u, v):
-        r, a = np.hypot(u, v), np.arctan2(v, u)
+        a, b = u / size, v / size * .72
+        p, q = a + b, a - b
         px = np.maximum(np.gradient(u, axis=1), 1e-6)
-        k = (a / (2 * np.pi) * rays) % 1
-        t = np.abs(((a - np.pi / 2) / (2 * np.pi) * 5 + .5) % 1 - .5) * 2 * np.pi / 5      # ângulo até a ponta mais perto
-        p1 = star * .46 * np.array([np.cos(np.pi / 5), np.sin(np.pi / 5)])
-        n = np.array([p1[1], star - p1[0]])
-        edge = n[0] * star / np.maximum(n[0] * np.cos(t) + n[1] * np.sin(t), 1e-6)
-        inside = np.clip((edge - r) / px + .5, 0, 1)
-        return np.clip((.007 - np.abs(edge - r)) / px + .5, 0, 1) * .8, np.where(k < .5, .12, .42) * (1 - inside) + .95 * inside
+        d = np.minimum(np.abs(p - np.round(p)), np.abs(q - np.round(q))) * size * .7
+        dot = np.hypot(p - np.round(p), q - np.round(q)) * size
+        odd = (np.floor(p) + np.floor(q)) % 2 == 0
+        return np.clip((.0035 - d) / px + .5, 0, 1), np.where(dot < .03, 1.2, np.where(odd, .85, .22))
     return f
 
 
 def circus(png):
-    img = ramp([(0, '#5a22b8'), (90, '#b83ab0'), (190, '#ff7f86'), (320, '#ffd09a'), (1300, '#ffd09a')], yy)
-    a = np.arctan2(yy - 190, xx - 590)                                 # raios de sol, bem leves
-    ray = smooth(-.12, .12, np.sin(a * 13)) * (1 - smooth(150, 420, yy)) * smooth(40, 150, np.hypot(xx - 590, yy - 190))
-    img = over(img, rgb('#ffb0d8'), ray * .28)
-    img = lay_clouds(img, [(-60, 40, 980, 420, False, .6), (-40, 700, 900, 620, True, .5)], '#ffe8e0', '#ff96a8')
-    img = place(img, png('monument'), 226, 604, 234)
-    img = bank(img, png, 400, 150, 760, '#ffeae2', '#ff98aa', 1., True)
-    img = bank(img, png, 40, 156, 760, '#ffe8e0', '#ff96a8', .95)
+    """Dentro da lona: gomos em dois tons vizinhos descendo de um ponto só, do anil à luz quente do picadeiro."""
+    ax, ay, n = 614, -420, 40
+    r, a = np.hypot(xx - ax, yy - ay), np.arctan2(xx - ax, yy - ay)
+    img = ramp([(400, '#2a1a86'), (500, '#5a2cb4'), (590, '#a63cb4'), (670, '#ff6f96'), (760, '#ffb070'), (1000, '#ff9c74')], r)
+    k = a / (2 * np.pi) * n
+    part = k - np.floor(k)
+    img = over(img, rgb('#ffc4f0'), np.where(np.floor(k) % 2 == 0, .24, 0) * smooth(0, .02, np.minimum(part, 1 - part)))
+    img = over(img, rgb('#1a0f5c'), (np.abs(part - .5) * 2) ** 3 * .3)                 # barriga de cada gomo
+    for x0, x1, w in ((330, 470, 46), (900, 560, 60)):                                  # canhões de luz
+        t = (yy + 60) / 420
+        cone = np.exp(-(((xx - (x0 + (x1 - x0) * t)) / (10 + w * t)) ** 2) * 1.6)
+        img = over(img, rgb('#fff0d0'), cone * (1 - smooth(230, 420, yy)) * .2)
+    seam = np.abs(k - np.round(k)) / n * 2 * np.pi * r
+    img = over(img, rgb('#ffd98a'), np.exp(-(seam / 1.1) ** 2) * .55)
+    for i in range(-14, 15):                                                            # lâmpadas nas costuras
+        if i % 2:
+            continue
+        for d in range(430, 1100, 30):
+            x, y = ax + d * np.sin(i / n * 2 * np.pi), ay + d * np.cos(i / n * 2 * np.pi)
+            if -20 < x < W + 20 and -20 < y < 300:
+                img = gleam(img, x, y, 9, '#ffc860', .6)
+                img = over(img, rgb('#fff6d0'), np.clip(3.1 - np.hypot(xx - x, yy - y) + .5, 0, 1))
+    img = gleam(img, 614, 190, 190, '#ffd890', .55)
+    stage, sa = layer(png, 'monument')
+    room = smooth(.86, .95, stage[..., 0]) * smooth(.66, .72, stage[..., 1]) * (1 - smooth(.42, .5, stage[..., 2])) * (np.abs(xx - 614) < 78)     # luz do palco, mais forte no meio
+    d = np.hypot((xx - 614) / 74, (yy - 178) / 120)
+    img = over(img, over(stage, ramp([(0, '#fffbe0'), (.45, '#ffe07a'), (1, '#ff9a34')], np.clip(d, 0, 1)), room), sa)
+    img = gleam(img, 614, 168, 70, '#fff6d0', .3)
+    back = ramp([(0, '#ff9a78'), (.35, '#c8489c'), (1, '#5a1f8c')], ((yy - 398) % 302) / 302)      # penumbra dos camarotes
+    line = 300 + 9 * np.abs(np.sin(xx / 863 * np.pi * 12))                              # barra da lona em ondas
+    img = over(img, back, smooth(-1, 1, yy - line))
+    img = over(img, rgb('#ffb040'), np.exp(-((yy - line) / 4.) ** 2))
+    img = over(img, rgb('#fff0b0'), np.exp(-((yy - line + 1) / 1.4) ** 2) * .8)
+    img = over(img, *layer(png, 'gallery'))
     img = over(img, *layer(png, 'frame'))
-    return floor(img, 1322, '#5a0a1c', '#c4262f', ringside(), glow='#ffc890', shine=.3, vein=0)
+    return floor(img, 1322, '#4a0a30', '#b81f48', harlequin(), glow='#ffc890', shine=.3, vein=0)
 
 
-def holland(png):
-    img = ramp([(0, '#1f9fd0'), (90, '#5cc6dc'), (180, '#b8e6dc'), (270, '#fff0c8'), (420, '#ffe8c0'), (1300, '#ffe2b8')], yy)
-    img = lay_clouds(img, [(-60, -60, 980, 420, True, .9), (-40, 700, 900, 620, False, .6)], '#ffffff', '#ffd0b8')
-    img = over(img, *layer(png, 'monument'))
-    img = tulips(img, 250, 330, ('#ff3f58', '#ffc42e', '#ff8a4a'), '#5aa84e')
-    img = bank(img, png, 180, 262, 760, '#fffaf0', '#ffc8a8')
-    img = bank(img, png, -260, 284, 760, '#fff6e8', '#ffc4a4', .95, True)
+def chakana(size=.42):
+    """Cruz andina em degraus, uma por laje."""
+    def f(u, v):
+        a, b = u / size % 1 - .5, v / size % 1 - .5
+        px = np.maximum(np.gradient(u, axis=1), 1e-6)
+        p, q = np.abs(a), np.abs(b)
+        def steps(k):                                      # distância com sinal até o contorno em degraus
+            return np.minimum.reduce([np.maximum(p - .39 * k, q - .13 * k), np.maximum(p - .26 * k, q - .26 * k), np.maximum(p - .13 * k, q - .39 * k)])
+        cross, core = steps(1), np.hypot(a, b) - .075
+        d = np.minimum(np.minimum(np.abs(cross), np.abs(core)), .5 - np.maximum(p, q)) * size
+        return np.clip((.0035 - d) / px + .5, 0, 1), np.where(core < 0, .15, np.where(cross < 0, .92, .34))
+    return f
+
+
+def machu_picchu(png):
+    img = ramp([(0, '#2f62e0'), (80, '#6fa4f6'), (160, '#c8d4fa'), (240, '#ffe0b4'), (420, '#ffe6b4'), (1300, '#ffdca8')], yy)
+    img = over(img, rgb('#fff0b4'), np.exp(-(((xx - 640) / 250) ** 2 + ((yy - 90) / 130) ** 2)) * .85)
+    a = np.arctan2(yy - 96, xx - 640)                                                   # raios do sol atrás do pico
+    ray = smooth(-.2, .5, np.sin(a * 11 + .6)) * smooth(40, 120, np.hypot(xx - 640, yy - 96)) * (1 - smooth(180, 460, np.hypot(xx - 640, yy - 96)))
+    img = over(img, rgb('#fff4c8'), ray * .34)
+    img = lay_clouds(img, [(-60, -60, 980, 420, False, .8)], '#ffffff', '#ffc8b0')
+    img = over(img, *layer(png, 'peaks'))
+    img = over(img, rgb('#e4dcff'), smooth(120, 260, yy) * .5)
+    img = bank(img, png, 330, 108, 560, '#ffffff', '#d8c8f0', .85)
+    img = over(img, *layer(png, 'citadel'))
+    img = over(img, rgb('#ffe6b4'), smooth(300, 420, yy) * .7)
+    img = bank(img, png, 200, 262, 760, '#fff8ea', '#ffcba0')
+    img = bank(img, png, -300, 352, 760, '#fff8ea', '#ffc99c', 1., True)
     img = over(img, *layer(png, 'frame'))
-    return floor(img, 1322, '#7a2c18', '#d8743e', herringbone(), glow='#ffe0b0', shine=.28, vein=0)
+    for y in (380, 610, 840, 1070):                                    # brilho do sol de ouro em cada nicho
+        for x in (26, W - 26):
+            img = gleam(img, x, y, 30, '#ffd070', .4)
+    return floor(img, 1322, '#6e2a12', '#d8803a', chakana(), glow='#ffe6b0', shine=.28, vein=0)
 
 
 def layer(png, part):

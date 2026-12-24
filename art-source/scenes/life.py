@@ -20,13 +20,6 @@ def save(im, name, size=None):
     print(name, im.size, (out / f'life-{name}.webp').stat().st_size)
 
 
-def haze(im, color, power):
-    """Puxa a peça para a cor do céu, para ficar atrás do monumento."""
-    a = np.array(im.convert('RGBA')).astype(float)
-    a[..., :3] = a[..., :3] * (1 - power) + np.array([int(color[i:i + 2], 16) for i in (1, 3, 5)]) * power
-    return Image.fromarray(a.astype('uint8'))
-
-
 def camels(frames=8, w=64, h=48, s=8):
     """Camelo de perfil andando para a esquerda, em quadros lado a lado."""
     sheet = Image.new('RGBA', (w * frames, h))
@@ -69,21 +62,18 @@ def smoke(size=120):
     save(Image.fromarray(a.clip(0, 255).astype('uint8')), 'smoke')
 
 
-save(haze(Image.open(src / 'circus-wheel.png'), '#d060b0', .18), 'wheel', (352, 352))
-save(Image.open(src / 'holland-sails.png'), 'sails', (420, 420))
+def sheet(name, piece, count, size):
+    """Quadros do Blender (peça-00.png, peça-01.png...) lado a lado."""
+    out_ = Image.new('RGBA', (size[0] * count, size[1]))
+    for k in range(count):
+        out_.paste(Image.open(src / f'{piece}-{k:02d}.png').resize(size, Image.LANCZOS), (size[0] * k, 0))
+    save(out_, name)
+
+
 im = Image.open(src / 'taj-mahal-lantern.png')
 save(im.crop(im.getbbox()), 'lantern', (54, 76))
 camels()
 smoke()
-# A lona de novo, recortada do próprio cenário pronto: a roda gira atrás dela sem emenda.
-scene = Image.open(out / 'royal-circus-v3.webp').convert('RGB')
-m = Image.open(src / 'circus-monument.png')
-m = m.crop(m.getbbox())
-m = m.resize((round(m.width * 226 / m.height), 226), Image.LANCZOS)
-x, y = 604 - m.width // 2, 234 - 226
-box = (x, y, 604, y + 196)
-tent = scene.crop(box).convert('RGBA')
-alpha = np.array(m.split()[3].crop((0, 0, box[2] - x, 196))).astype(float) * np.clip((196 - np.arange(196)[:, None]) / 14, 0, 1)
-tent.putalpha(Image.fromarray(alpha.astype('uint8')))
-save(tent, 'tent')
-print('lona em', box)
+sheet('trapeze', 'circus-trapeze', 7, (152, 152))
+sheet('monk', 'great-wall-monk', 19, (121, 110))
+sheet('llama', 'machu-picchu-llama', 12, (128, 128))

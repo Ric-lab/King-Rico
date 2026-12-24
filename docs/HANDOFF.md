@@ -2,6 +2,17 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Circo por dentro, Machu Picchu e retoques nos aprovados · 24/12/2026 · Claude
+
+- **O dono aprovou** Paris, Nova York, Fuji, Muralha, Taj e Londres. Paris e Nova York não mudaram; nos outros quatro só entrou o que ele pediu, e o resto da imagem saiu igual do mesmo código.
+- **Circo Real, agora por dentro:** boca de cena de ouro com a coroa, lona do anil ao pêssego com lâmpadas nas costuras, camarotes com plateia, mastros torcidos. Movimento: trapezista.
+- **Egito:** o Nilo entra no lugar da areia lisa, com papiros e lótus, e as colunas viraram calcário pintado de lápis e turquesa. Camelos e pirâmides ficaram.
+- **Machu Picchu no lugar da Holanda:** Huayna Picchu, terraços, casas incas, muros com o sol de ouro e pano andino. Movimento: lhama que mastiga e olha para o jogador.
+- **Muralha:** um dragão chinês em cada torre, no lugar das lanternas, e um monge treinando kung fu num mirante plano. Os pássaros ficaram.
+- **Fuji:** pagode e lanternas acesos. **Taj:** algumas janelas e a porta acesas. **Londres:** London Eye clarinha no céu da esquerda.
+- **Como o personagem se mexe:** folha de quadros com roteiro `[quadro, milissegundos]` (`acted`, em `place-life.mjs`).
+- **Oficial:** sem mudança.
+
 ## Cenários no estilo aprovado, Holanda no lugar do Rio e um movimento por lugar · 24/12/2026 · Claude
 
 - **Por que mudou:** o dono recusou circo, Egito, Taj e Rio da V-112 (paisagem 3D em perspectiva, cheia de coisinhas). A leitura de que faltava "paisagem inteira" estava errada. O que ele aprova parece ilustração: um monumento de frente, céu com clima, nuvens no pé, laterais de uma cor só. A receita está em [art-source/scenes](../art-source/scenes/README.md).

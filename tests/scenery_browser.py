@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     scene=page.locator('.park-circus-scene')
     assert scene.get_attribute('data-place') in (None,'circus')
     for name,place in [('Egito','egypt'),('Paris','paris'),('Nova York','new-york'),('Monte Fuji','fuji'),('Muralha','great-wall'),
-                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Holanda','holland'),('Circo Real','circus')]:
+                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Machu Picchu','machu-picchu'),('Circo Real','circus')]:
         page.evaluate('KingRicoPreviewPicker()')
         page.get_by_role('button',name=name,exact=True).click()
         page.wait_for_function('p=>document.querySelector(".park-circus-scene").dataset.place===p',arg=place)
@@ -45,8 +45,8 @@ with sync_playwright() as pw:
     assert page.locator('[data-cameo-test],.park-aaa-cameo-canvas').count()==0
     # Quem pede menos movimento no celular vê a mesma cena, parada.
     page.emulate_media(reduced_motion='reduce')
-    page.get_by_role('button',name='Holanda',exact=True).click()
-    page.wait_for_function('document.querySelector(".kr-life:last-child")?.dataset.life==="holland"')
+    page.get_by_role('button',name='Machu Picchu',exact=True).click()
+    page.wait_for_function('document.querySelector(".kr-life:last-child")?.dataset.life==="machu-picchu"')
     assert page.locator('.kr-life:last-child').evaluate('e=>e.getAnimations({subtree:true}).every(a=>a.playState==="paused")')
     assert not errors,errors
     browser.close()

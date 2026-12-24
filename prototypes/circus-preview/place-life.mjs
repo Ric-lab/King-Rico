@@ -11,12 +11,22 @@ function piece(parent,{x,y,w,h,art,css=''}){
  return node;
 }
 const forever=(node,frames,duration,more)=>node.animate(frames,{duration,iterations:Infinity,easing:'linear',...more});
-const spin=(node,duration)=>forever(node,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],duration);
+// Folha de quadros lado a lado: roteiro é uma lista [quadro, milissegundos] que se repete.
+function acted(node,count,script,more){
+ const total=script.reduce((sum,[,ms])=>sum+ms,0),at=k=>`${(k/(count-1)*100).toFixed(4)}% 0`;
+ node.style.backgroundSize=`${count*100}% 100%`;
+ let past=0;
+ const frames=script.map(([k,ms])=>{const offset=past/total;past+=ms;return {backgroundPosition:at(k),offset,easing:'steps(1,end)'};});
+ return forever(node,[...frames,{backgroundPosition:at(script[0][0]),offset:1}],total,more);
+}
 
 function circus(frame){
- // Roda-gigante atrás da lona; o pedaço da lona por cima é recorte do próprio cenário.
- spin(piece(frame,{x:364,y:24,w:176,h:176,art:'/assets/scenes/life-wheel.webp'}),52000);
- piece(frame,{x:465,y:8,w:139,h:196,art:'/assets/scenes/life-tent.webp'});
+ // Trapezista: vai e vem devagar, e as pernas chegam um pouco antes do corpo.
+ const time=4200,parts=24,swing=q=>Math.cos(q/parts*Math.PI*2);
+ const pivot=piece(frame,{x:462,y:-150,w:0,h:0});
+ for(const x of [-19.8,18])piece(pivot,{x,y:0,w:1.8,h:200,css:'background:#ffe6b0;'});
+ acted(piece(pivot,{x:-59,y:196,w:118,h:118,art:'/assets/scenes/life-trapeze.webp'}),7,Array.from({length:parts},(_,q)=>[Math.round(3+3*swing(q+2)),time/parts]));
+ forever(pivot,Array.from({length:parts+1},(_,q)=>({transform:`rotate(${(-12*swing(q)).toFixed(3)}deg)`,offset:q/parts})),time);
 }
 
 function egypt(frame){
@@ -50,8 +60,11 @@ function fuji(frame){
   {transform:'translate(98px,-64px) scale(1.55)',opacity:0,offset:1}],10500,{delay:-k*2100});
 }
 
+// Guarda, dois socos, garça e chute, com pausa em cada golpe.
+const KATA=Array.from({length:19},(_,k)=>[k,({0:900,3:460,6:460,10:1100,13:420})[k]||85]);
 function greatWall(frame){
- // Um bando pequeno cruza o céu de vez em quando.
+ // Monge treinando no mirante, a pedido do dono; ao fundo, um bando pequeno cruza o céu de vez em quando.
+ acted(piece(frame,{x:446,y:63,w:98,h:89,art:'/assets/scenes/life-monk.webp'}),19,KATA);
  const flock=piece(frame,{x:0,y:0,w:0,h:0});
  for(const [k,[x,y,s]] of [[0,0,1],[30,-13,.86],[34,14,.9],[62,-24,.74],[68,27,.78]].entries()){
   const bird=piece(flock,{x,y,w:30*s,h:15*s,css:'background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 30 15\'%3E%3Cpath d=\'M1 5.500Q8-1 15 8.500Q22-1 29 5.500Q21.500 3.500 15 13Q8.500 3.500 1 5.500Z\' fill=\'%23493a78\'/%3E%3C/svg%3E") center/100% 100%;'});
@@ -81,8 +94,10 @@ function london(frame){
  forever(hour,[{transform:'rotate(300deg)'},{transform:'rotate(660deg)'}],21600*12);
 }
 
-function holland(frame){
- spin(piece(frame,{x:485.5,y:-4.5,w:209,h:209,art:'/assets/scenes/life-sails.webp'}),24000);
+// Mastiga, olha para o jogador, mexe a orelha, volta e abaixa o pescoço.
+const GRAZE=[[0,1500],[1,170],[2,170],[3,170],[1,170],[2,170],[3,170],[0,900],[4,110],[5,110],[6,110],[7,1300],[8,190],[7,220],[8,190],[7,900],[9,190],[7,190],[9,190],[7,700],[6,110],[5,110],[4,110],[0,900],[10,220],[11,1400],[10,220]];
+function machuPicchu(frame){
+ acted(piece(frame,{x:437,y:79,w:81,h:81,art:'/assets/scenes/life-llama.webp'}),12,GRAZE);
 }
 
 // Fogos de verdade: sobem, estouram e caem, um de cada vez, longe da estátua.
@@ -143,15 +158,15 @@ function newYork(frame){
 }
 
 export const LIFE={
- circus:{build:circus,art:['/assets/scenes/life-wheel.webp','/assets/scenes/life-tent.webp']},
+ circus:{build:circus,art:['/assets/scenes/life-trapeze.webp']},
  egypt:{build:egypt,art:['/assets/scenes/life-camel.webp']},
  paris:{build:paris,art:[]},
  'new-york':{build:newYork,art:[]},
  fuji:{build:fuji,art:['/assets/scenes/life-smoke.webp']},
- 'great-wall':{build:greatWall,art:[]},
+ 'great-wall':{build:greatWall,art:['/assets/scenes/life-monk.webp']},
  'taj-mahal':{build:tajMahal,art:['/assets/scenes/life-lantern.webp']},
  london:{build:london,art:[]},
- holland:{build:holland,art:['/assets/scenes/life-sails.webp']}};
+ 'machu-picchu':{build:machuPicchu,art:['/assets/scenes/life-llama.webp']}};
 
 export function installLife(ambient){
  let layer=null,stop=null;

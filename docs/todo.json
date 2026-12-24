@@ -11,7 +11,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Circo: roda-gigante. Egito: camelos. Paris: farol na torre. Nova York: fogos. Fuji: fumaça. Muralha: pássaros. Taj: lanternas. Londres: ponteiros. Holanda: moinho."
+      "notes": "Pedido do dono em 24/12. Circo: trapezista. Egito: camelos. Paris: farol na torre. Nova York: fogos. Fuji: fumaça. Muralha: monge de kung fu e pássaros. Taj: lanternas. Londres: ponteiros. Machu Picchu: lhama."
     },
     {
       "id": "t-slot-bis-70-dos-super-me",
@@ -35,13 +35,13 @@
     },
     {
       "id": "slot-cenarios-2",
-      "title": "Slot · Circo, Egito e Taj no estilo aprovado, e Holanda no lugar do Rio",
+      "title": "Slot · Circo por dentro, Egito com o Nilo e Machu Picchu no lugar da Holanda",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Voltou a receita de Paris, Nova York, Fuji e Londres: um monumento de frente, céu com clima, nuvens no pé, laterais de uma cor só. Para ver: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Também: dragões e monge na Muralha, luzes no Fuji e no Taj, London Eye em Londres. Paris e Nova York sem mudança. Para ver: ⚙, 🎯, grupo Fundo."
     },
     {
       "id": "slot-volta-ao-mundo",
@@ -51,7 +51,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Holanda. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Machu Picchu. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
     },
     {
       "id": "slot-teclas-paralelas",

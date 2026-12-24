@@ -1,7 +1,7 @@
 """Peças de modelagem e render dos cenários da volta ao mundo (Blender como módulo Python: pip install bpy)."""
 import math
 import random
-from math import cos, pi, sin, sqrt, tau
+from math import radians, cos, pi, sin, sqrt, tau
 
 import bpy
 from mathutils import Vector, noise
@@ -233,6 +233,15 @@ class Frame:
             pts = [(x if s == 0 else self.W - x, self.H - y) for x, y in points]
             self.m[name].prism(pts if s else pts[::-1], -z1, -z0)
 
+    def put(self, name, verts, faces, smooth=True):
+        """Malha pronta em (x, y, z) do quadro, com o espelho da direita."""
+        for s in self.sides:
+            self.m[name].add([(x if s == 0 else self.W - x, -z, self.H - y) for x, y, z in verts], faces, smooth)
+
+    def ball(self, name, x, y, z, r, seg=20):
+        for s in self.sides:
+            self.m[name].ball((x if s == 0 else self.W - x, -z, self.H - y), r, seg)
+
     def foliage(self, clumps, leaves, core, leaf=6., each=120, seed=3, petal=False, reach=105):
         """Copa em tufos: clumps é (x, y, raio, z); leaves é uma lista (malha, peso)."""
         rnd = random.Random(seed)
@@ -405,3 +414,84 @@ def broad_leaf(f, name, x, y, a, size, z, wide=.3, droop=.5, right=1.):
             rows.append([(cx + nx * w * k * wave_, -z - 16 * sin(pi * t) + 9 * abs(k), cy + ny * w * k * wave_) for k in (-1, -.5, 0, .5, 1)])
         f.m[name].add([p for r in rows for p in r], [(i * 5 + k, i * 5 + k + 1, i * 5 + k + 6, i * 5 + k + 5) for i in range(n) for k in range(4)], True)
         f.m['rib'].beam((x0, -z - 3, f.H - y), rows[-2][2], size * .014, size * .006, 6)
+
+
+def mix(a, b, t):
+    """Meio do caminho entre duas poses (dicionários de ângulos e deslocamentos)."""
+    t = t * t * (3 - 2 * t)
+    lerp = lambda p, q: tuple(lerp(i, j) for i, j in zip(p, q)) if isinstance(p, tuple) else p + (q - p) * t
+    return {k: lerp(a[k], b[k]) for k in a}
+
+
+def figure(m, pose, s=1., x=0., z=0., stand=True, face=1):
+    """Pessoa de perfil em três quartos, virada para face (1 direita, -1 esquerda), no plano y = 0.
+
+    pose: hip (deslocamento x), lean (tronco), head, e arm0/arm1, leg0/leg1 = (de cima, de baixo). 0 aponta para baixo,
+    90 para a frente, 180 para cima. O 0 é o membro de perto. m usa as malhas skin, top, trim, leg, wrap, shoe, dark e hair.
+    """
+    way = lambda a: (face * sin(radians(a)), -cos(radians(a)))
+    step = lambda p, a, d: (p[0] + way(a)[0] * d, p[1] + way(a)[1] * d)
+    hip = (0., 0.)
+    neck = step(hip, 180 - pose['lean'], 2.55)
+    legs = []
+    for k in (0, 1):
+        a, b = pose[f'leg{k}']
+        knee = step(hip, a, 1.95)
+        legs.append((knee, step(knee, b, 1.95), b))
+    dx = x + pose['hip'] * s * face
+    dz = z - (min(min(q[1] for q in leg[:2]) for leg in legs) - .42) * s if stand else z - neck[1] * s
+    P = lambda p, y=0.: (dx + p[0] * s, y * s, dz + p[1] * s)
+    for k, y in ((1, .62), (0, -.62)):
+        knee, foot, b = legs[k]
+        hipk = (0, .05)
+        m['leg'].beam(P(hipk, y * .8), P(knee, y), .82 * s, .66 * s, 14)
+        m['leg'].ball(P(knee, y), .66 * s, 14)
+        mid = step(knee, b, 1.05)
+        m['leg'].beam(P(knee, y), P(mid, y), .66 * s, .6 * s, 14)
+        m['wrap'].beam(P(mid, y), P(foot, y), .46 * s, .36 * s, 12)
+        toe = step(foot, b + 82, .85)
+        m['shoe'].beam(P(foot, y), P(toe, y), .42 * s, .3 * s, 12)
+        m['shoe'].ball(P(foot, y), .43 * s, 12)
+        m['shoe'].ball(P(toe, y), .3 * s, 12)
+    low, chest = step(hip, 180 - pose['lean'], -.35), step(hip, 180 - pose['lean'], 1.95)
+    m['top'].beam(P(low), P(step(hip, 180 - pose['lean'], .6)), .98 * s, .86 * s, 18)
+    m['top'].beam(P(step(hip, 180 - pose['lean'], .6)), P(chest), .86 * s, 1.08 * s, 18)
+    m['top'].ball(P(chest), 1.08 * s, 18)
+    m['trim'].beam(P(step(hip, 180 - pose['lean'], .35)), P(step(hip, 180 - pose['lean'], .78)), .96 * s, .94 * s, 18)
+    m['skin'].beam(P(chest), P(step(neck, 180 - pose['head'], .5)), .42 * s, .4 * s, 12)
+    c = step(neck, 180 - pose['head'], 1.42)
+    m['skin'].ball(P(c), 1.12 * s, 24)
+    m['skin'].ball(P((c[0] + face * 1.06, c[1] - .22), -.2), .24 * s, 10)
+    m['skin'].ball(P((c[0] - face * .12, c[1] - .12), -1.06), .3 * s, 10)
+    for q in (.42, .86):
+        r = sqrt(max(0, 1.1 ** 2 - q * q))
+        m['dark'].ball(P((c[0] + face * q, c[1] + .1), -r * .98), .15 * s, 10)
+    for k, y in ((1, 1.0), (0, -1.0)):
+        a, b = pose[f'arm{k}']
+        sh = step(neck, 180 - pose['lean'], -.62)
+        el = step(sh, a, 1.5)
+        hand = step(el, b, 1.45)
+        m['top'].ball(P(sh, y), .56 * s, 14)
+        m['top'].beam(P(sh, y), P(el, y), .54 * s, .5 * s, 12)
+        m['top'].ball(P(el, y), .5 * s, 12)
+        m['top'].beam(P(el, y), P(step(el, b, .75), y), .5 * s, .62 * s, 12)
+        m['skin'].beam(P(el, y), P(hand, y), .33 * s, .28 * s, 12)
+        m['skin'].ball(P(hand, y), .42 * s, 14)
+    return P, c, neck
+
+
+def strip(path, build, poses, materials, size, wide, at, to, sky, suns, samples=20):
+    """Quadros de uma animação: um PNG por pose (path-00.png, path-01.png...)."""
+    from pathlib import Path
+    path = Path(path)
+    for k, pose in enumerate(poses):
+        reset()
+        m = {n: Mesh() for n in materials}
+        build(m, pose)
+        for n, mat in materials.items():
+            if m[n].v:
+                m[n].make(n, material(n, **mat))
+        ambient(*sky)
+        for spot, color, power in suns:
+            light('SUN', spot, (0, 0, 0), color, power, .06)
+        shoot(path.with_name(f'{path.stem}-{k:02d}.png'), size, at, to, ortho=wide, samples=samples)

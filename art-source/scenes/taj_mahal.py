@@ -10,7 +10,7 @@ def arch(w, h, spring=.52, n=14, x=0., z=0.):
 ONION = [(.80, 0), (.90, .08), (.985, .2), (1, .34), (.965, .5), (.86, .68), (.68, .85), (.46, 1.0), (.26, 1.12), (.12, 1.22), (.05, 1.32)]
 
 
-def palace(white, shade, inlay, gold):
+def palace(white, shade, inlay, gold, lit):
     """Taj Mahal em metros: cúpula, pavilhões, portais e quatro minaretes."""
     white.box(-48, 48, -48, 48, -7, 0)
     white.box(-49, 49, -49, 49, -1, .4)
@@ -19,7 +19,7 @@ def palace(white, shade, inlay, gold):
     outline = [(-k, -c), (k, -c), (c, -k), (c, k), (k, c), (-k, c), (-c, k), (-c, -k)]
     white.add([(x, y, z) for z in (0, 23) for x, y in outline], [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)] + [tuple(range(8, 16))])
     white.add([(x * 1.02, y * 1.02, z) for z in (22.6, 24.4) for x, y in outline], [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)] + [tuple(range(8, 16))])
-    def niche(x, y0, w, h, z=.6, turn=0):
+    def niche(x, y0, w, h, z=.6, turn=0, on=False):
         """Portal: moldura branca, faixa bordada e nicho escuro em arco."""
         parts = [Mesh() for _ in range(3)]
         parts[0].box(x - w * 1.34, x + w * 1.34, y0 - .7, y0 + 1, z - .6, z + h * 1.2)
@@ -27,17 +27,17 @@ def palace(white, shade, inlay, gold):
         parts[0].prism([(x - w * 1.12, z), (x + w * 1.12, z), (x + w * 1.12, z + h * 1.07), (x - w * 1.12, z + h * 1.07)], y0 - 1.1, y0 - .6)
         parts[1].prism(arch(w * .93, h, x=x, z=z), y0 - 1.25, y0 - .6)
         a = turn
-        for src, dst in zip(parts, (white, shade, inlay)):
+        for src, dst in zip(parts, (white, lit if on else shade, inlay)):
             dst.add([(p[0] * cos(a) - p[1] * sin(a), p[0] * sin(a) + p[1] * cos(a), p[2]) for p in src.v], src.f)
     for t in (0, pi / 2, -pi / 2):
         white.box(*((-10.5, 10.5, -c - 1.6, -c + 2, 0, 29) if t == 0 else (c - 2, c + 1.6, -10.5, 10.5, 0, 29) if t > 0 else (-c - 1.6, -c + 2, -10.5, 10.5, 0, 29)))
         niche(0, -c - 1.7, 7.2, 21, turn=t)
         for s in (-1, 1):
             for z in (.6, 12):
-                niche(s * 14.6, -c - .1, 2.6, 8.4, z, t)
+                niche(s * 14.6, -c - .1, 2.6, 8.4, z, t, z > 1 or s > 0)
     for t in (pi / 4, -pi / 4, 3 * pi / 4, -3 * pi / 4):
         for z in (.6, 12):
-            niche(0, -(c + k) / sqrt(2) - .1, 3.2, 8.4, z, t)
+            niche(0, -(c + k) / sqrt(2) - .1, 3.2, 8.4, z, t, z < 1 or t < 0)
     for sx in (-1, 1):                                                # pináculos nos cantos dos portais
         for sy in (-1, 1):
             for a, b in ((10.5, c + 1.2), (c + 1.2, 10.5), (k, c), (c, k)):
@@ -68,8 +68,10 @@ def palace(white, shade, inlay, gold):
 def monument(path):
     """O palácio de frente, sob a lua: mármore claro com sombra lilás."""
     reset()
-    white, shade, inlay, gold = Mesh(), Mesh(), Mesh(), Mesh()
-    palace(white, shade, inlay, gold)
+    white, shade, inlay, gold, lit = (Mesh() for _ in range(5))
+    palace(white, shade, inlay, gold, lit)
+    lit.prism(arch(2.7, 9.5, x=0, z=.6), -30.4, -29.9)                # porta acesa dentro do portal
+    lit.make('acesa', material('acesa', '#5a2c08', .6, glow='#ffb03a', power=.95))
     white.make('marmore', material('marmore', '#fffaf2', .5, mottle=.25, second='#f4e2ea', scale=.12))
     shade.make('nicho', material('nicho', '#7f6fb8', .8))
     inlay.make('embutido', material('embutido', '#ffb45e', .5, glow='#ff9a3c', power=.25))

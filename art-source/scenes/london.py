@@ -103,6 +103,30 @@ def monument(path):
     shoot(path, (1000, 1000), (-74, -430, 30), (-50, 0, 62), lens=112, samples=40)
 
 
+def eye(path):
+    """London Eye de frente, para o céu vazio da esquerda: a composição a deixa clara, ao longe."""
+    def build(m):
+        cx, cz, R, y = 134, 1823 - 268, 80, 200
+        at = lambda r, a, d=0: (cx + r * cos(a), y + d, cz + r * sin(a))
+        for r, d, w in ((R, -6, 1.1), (R, 6, 1.1), (R - 7, 0, .9)):
+            for i in range(96):
+                m['white'].beam(at(r, tau * i / 96, d), at(r, tau * (i + 1) / 96, d), w, w, 6)
+        for i in range(64):
+            a, b = tau * i / 64, tau * (i + 1) / 64
+            m['white'].beam(at(R - 7, a), at(R, (a + b) / 2, -6), .55, .55, 5)
+            m['white'].beam(at(R - 7, b), at(R, (a + b) / 2, -6), .55, .55, 5)
+        for i in range(32):
+            m['white'].beam(at(3, tau * i / 32), at(R - 7, tau * i / 32), .34, .34, 5)
+        for i in range(28):                                            # cabines de vidro
+            x, _, z = at(R + 6, tau * i / 28)
+            m['glass'].add([(x + 4.6 * cos(p) * cos(q), y - 9 + 3 * sin(q), z + 3.1 * sin(p) * cos(q)) for q in (-1.2, -.6, 0, .6, 1.2) for p in (tau * k / 14 for k in range(14))],
+                           [(j * 14 + k, j * 14 + (k + 1) % 14, (j + 1) * 14 + (k + 1) % 14, (j + 1) * 14 + k) for j in range(4) for k in range(14)] + [tuple(range(14)), tuple(range(56, 70))], True)
+        m['white'].beam((cx, y - 14, cz), (cx, y + 14, cz), 4.4, 4.4, 20)
+        for s in (-1, 1):
+            m['white'].beam((cx, y - 16, cz), (cx + s * 46, y - 40, 1823 - 440), 2.1, 2.6, 12)
+    flat(path, build, dict(white=dict(color='#f4f6ff', rough=.45), glass=dict(color='#8fb8f0', rough=.2, glow='#a8ccff', power=.25)), ('#cfe0ff', '#ffe0b8', .7), [((-400, -420, 330), '#fff0d0', 1.9)], 24)
+
+
 def frame(path):
     """Pilares góticos de pedra clara com estandartes e bandeirinhas."""
     reset()
