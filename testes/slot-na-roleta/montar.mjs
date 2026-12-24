@@ -2,9 +2,10 @@
 // Trabalha numa cópia em work/slot-na-roleta/: não escreve na prévia, na oficial nem em dist/.
 //   node testes/slot-na-roleta/montar.mjs   ->   work/slot-na-roleta/site/
 import {execFileSync} from 'node:child_process';
-import {readFile,writeFile,rm,mkdir,cp,access,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {readFile,writeFile,rm,mkdir,cp,access,readdir,rename} from 'node:fs/promises';
 import path from 'node:path';
-const BASE='8635cc2941de3ffaf276b81cae38bb6f0c979d26';
+const BASE='bd7bcdd3a1ca8ad85805ef3962d8191b21cd01d1';
 const aqui=import.meta.dirname,raiz=path.resolve(aqui,'../..'),obra=path.join(raiz,'work/slot-na-roleta'),jogo=path.join(obra,'jogo'),site=path.join(obra,'site');
 const git=(...a)=>execFileSync('git',a,{cwd:raiz,encoding:'utf8',maxBuffer:1<<28});
 const existe=f=>access(f).then(()=>true,()=>false);
@@ -81,19 +82,23 @@ await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 const vida=id=>`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
 await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
  ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
+ // Carrossel maior: cavalos redesenhados no tamanho novo, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
+ ['/assets/scenes/life-horse.webp','/assets/scenes/roda-horse.webp'],['/assets/scenes/life-carousel.webp','/assets/scenes/roda-carousel.webp'],
+ ['acted(horse,48,Array.from({length:48},(_,q)=>[(48-q)%48,time/48]),{delay:delay-time/96});',"horse.style.backgroundSize='2400% 200%';\n  forever(horse,Array.from({length:49},(_,q)=>{const k=(48-q)%48;return {backgroundPosition:`${(k%24/23*100).toFixed(4)}% ${k>23?100:0}%`,offset:q/48,easing:'steps(1,end)'};}),time,{delay:delay-time/96});"],
  ['const balloon=piece(frame,','const balloon=piece(esq,'],['const sand=piece(frame,','const sand=piece(esq,'],
- ["piece(frame,{x:40,y:176,w:200,h:114,art:'/assets/scenes/life-cover-egypt.webp'})","coberta(tela,'egypt','/assets/scenes/roda-cover-egypt.webp')"],
+ ["piece(frame,{x:40,y:176,w:200,h:114,art:'/assets/scenes/life-cover-egypt-v2.webp'})","coberta(tela,'egypt','/assets/scenes/roda-cover-egypt.webp')"],
  ['forever(piece(frame,{x:x-80,y:300','forever(piece(tela,{x:x-80,y:300'],['acted(piece(frame,{x:x-28,y:334','acted(piece(tela,{x:x-28,y:334'],
- ['forever(piece(frame,{x:94,y:182','forever(piece(esq,{x:94,y:182'],['#0000 60px,#000 260px,#000 716px,#0000 780px','#0000 246px,#000 375px,#000 669px,#0000 711px'],
- ['const flock=piece(frame,','const flock=piece(tela,'],['const lamp=piece(frame,','const lamp=piece(x<200?esq:tela,'],
+ ['forever(piece(frame,{x:94,y:182','forever(piece(esq,{x:94,y:182'],['#0000 60px,#000 260px,#000 716px,#0000 780px','#0000 270px,#000 386px,#000 651px,#0000 688px'],
+ // No Taj, a lanterna da ponta sobe entre a coluna e o minarete.
+ ['const flock=piece(frame,','const flock=piece(tela,'],['[92,30,24,.1,96]','[67,30,24,.1,96]'],['const lamp=piece(frame,','const lamp=piece(x<200?esq:tela,'],
  ['const air=piece(frame,{x:40,y:174,w:188,h:176','const air=piece(esq,{x:40,y:174,w:188,h:188'],
  ["piece(frame,{x:40,y:174,w:188,h:176,art:'/assets/scenes/life-cover-london.webp'})","coberta(tela,'london','/assets/scenes/roda-cover-london.webp')"],
  ['forever(piece(frame,{x:x-13,y:254','forever(piece(esq,{x:x-13,y:254'],
  ["piece(frame,{x:76,y:234,w:104,h:68,art:'/assets/scenes/life-cover-moscow.webp'})","coberta(tela,'moscow','/assets/scenes/roda-cover-moscow.webp')"],
  ['const air=piece(frame,{x:0,y:0,w:W,h:foot','const air=piece(tela,{x:0,y:0,w:W,h:foot'],
  ...['paris','fuji','taj-mahal','moscow'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
- ['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
-for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*)\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
+ ['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-egypt-v2.webp','/assets/scenes/roda-cover-egypt.webp'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
+for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
 // No 🎯, "Aulas do começo" enche os contadores e repete os dois giros.
 await troca(P+'test-picker.mjs',["const GROUPS=[","const GROUPS=[\n ['Aprendizado',1,[['aula','Aulas do começo',whole(gem)]]],"]);
@@ -108,6 +113,12 @@ for(const nome of await readdir(site))if(!fica.has(nome))await rm(path.join(site
 await rm(path.join(site,'index.html'),{force:true});
 await cp(path.join(site,'Fortune Circus.dc.html'),path.join(site,'index.html'));await rm(path.join(site,'Fortune Circus.dc.html'));
 const pagina=await readFile(path.join(site,'index.html'),'utf8');
+// O nome de cada fundo leva o selo do próprio conteúdo: quem já abriu o teste não mistura arte antiga, guardada no celular, com código novo.
+const selos={};
+for(const f of await readdir(path.join(site,cenas)))if(/^roda-.*\.webp$/.test(f)){
+ const n=f.slice(0,-5);selos[n]=n+'-'+createHash('sha1').update(await readFile(path.join(site,cenas,f))).digest('hex').slice(0,6);
+ await rename(path.join(site,cenas,f),path.join(site,cenas,selos[n]+'.webp'));
+}
 for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
  // Fora do pacote: fontes que já entraram em cloud/client.js, mestres em PNG com versão WebP e textos.
  const inteiro=path.join(e.parentPath,e.name),nome=path.relative(site,inteiro);
@@ -115,7 +126,7 @@ for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
  if(!e.isFile()||!/\.(html|js|css)$/.test(e.name))continue;
  const f=path.join(e.parentPath,e.name),nivel=path.relative(site,e.parentPath).split(path.sep).filter(Boolean).length,volta=e.name.endsWith('.css')&&nivel?'../'.repeat(nivel):'./';
  const de=await readFile(f,'utf8');
- let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/');
+ let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/').replace(/(assets\/scenes\/)(roda-[a-z-]+)\.webp/g,(tudo,p,n)=>selos[n]?p+selos[n]+'.webp':tudo);
  // import() resolve a partir do arquivo que chama, não da página.
  if(e.name==='client.js')para=para.replaceAll('"./ui/park/villain-dice-three.js','"'+'../'.repeat(nivel)+'ui/park/villain-dice-three.js');
  if(e.name==='index.html')para=para.replace(/<title>[^<]*<\/title>/,'').replace(/<head>/,'<head>\n<title>TESTE · King Rico: slot na roleta</title>\n<meta name="robots" content="noindex">\n<meta name="claude:search" content="Teste do King Rico: caça-níquel de 3 por 3 montado dentro de uma roleta dourada de multiplicadores, com fundo egípcio ao pôr do sol. Joga-se com moedas fictícias, tocando no botão roxo; escudos ficam à esquerda e joias de troca à direita.">');

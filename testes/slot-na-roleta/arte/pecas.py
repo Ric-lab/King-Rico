@@ -50,9 +50,18 @@ def flag(text):
     return head + body + '    # bandeirinhas\n' + tail
 
 
+def minarete(text):
+    """Taj Mahal: um dos minaretes do próprio palácio, sozinho e mais perto, para o lado esquerdo do King."""
+    cut = lambda a, b: text[text.index(a):text.index(b)]
+    return text + '\n\ndef minaret(path):\n    reset()\n    white, gold = Mesh(), Mesh()\n' + cut('    def pavilion(', '    for sx in (-1, 1):\n        for sy in (-1, 1):\n            pavilion(') \
+        + '    white.box(-5.2, 5.2, -5.2, 5.2, -3, -.6)\n    white.box(-4.4, 4.4, -4.4, 4.4, -.6, .4)\n    for x in (0,):\n        for y in (0,):\n' + cut('            white.lathe([(3.3, 0)', '\n\n\ndef monument(') + '\n' \
+        + cut("    white.make('marmore'", "    shade.make(") + cut("    gold.make('ouro'", '    shoot(path, (1200, 900)') + '    shoot(path, (300, 1000), (0, -430, 10), (0, 0, 21.5), ortho=15, samples=32)\n'
+
+
 EDIT = {
     'london': flag,
-    # Lampiões e lanternas descem para sair de baixo do botão +1.000.
+    'taj-mahal': minarete,
+    # Lampiões e lanternas ficam no vão entre o canto e a roda.
     'paris': lambda t: once(t, 'x, z, top = 79, 34, 268', 'x, z, top = 79, 34, 332'),
     'fuji': lambda t: once(once(t, 'lantern(f, 92, 262, 1.)', 'lantern(f, 92, 326, 1.)'), 'y - 60 * s, z), (x, y, z), 1.1', 'y - 112 * s, z), (x, y, z), 1.1'),
 }

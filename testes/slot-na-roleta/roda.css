@@ -65,8 +65,11 @@
 .park-circus-stage:has(.kr-wheel) .park-machine-lights{display:none}
 @media(prefers-reduced-motion:no-preference){.park-circus-stage[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:trMoldura .58s ease-in-out 2}}
 @keyframes trMoldura{50%{filter:brightness(1.25) drop-shadow(0 0 14px #ffc338)}}
+/* O +1.000 desce para o canto livre embaixo da roda: o lado direito do King fica inteiro para o monumento. A tela cheia, quando aparece, vai no outro canto.
+   A conta desfaz a escala própria do HUD: em tela curta ele anda junto com a roda, sem descer para cima do +. */
+.park-circus-stage:has(.kr-wheel) .kr-hud-ad.kr-hud-ad{top:calc((681px - var(--kr-hud-offset,0px))/var(--kr-hud-ratio,1))!important}
 /* Tela cheia */
-.tr-tela-cheia{position:absolute;z-index:70;left:14px;top:104px;width:58px;height:58px;padding:13px;border:4px solid #ffcf5c;border-radius:50%;background:linear-gradient(#9b45f0,#5a1cae);box-shadow:0 0 0 1px #6d350a,0 3px 5px #2a0a3c80;cursor:pointer}
+.tr-tela-cheia{position:absolute;z-index:70;left:11px;top:692px;width:58px;height:58px;padding:13px;border:4px solid #ffcf5c;border-radius:50%;background:linear-gradient(#9b45f0,#5a1cae);box-shadow:0 0 0 1px #6d350a,0 3px 5px #2a0a3c80;cursor:pointer}
 .tr-tela-cheia[hidden]{display:none}.tr-tela-cheia svg{display:block;width:100%;height:100%}
 .park-circus-stage .tr-contador.tr-contador b{position:absolute;opacity:0}
 .park-circus-stage .tr-contador.tr-contador :is(i,img){position:absolute;margin:-13px 0 0 -13px!important;width:26px!important;height:26px!important}

@@ -2,7 +2,7 @@
 
 > **É só um teste, pedido pelo dono em 23/12/2026.** Não é a prévia, não é a oficial e não é tarefa aprovada. Nenhuma IA deve levar isto para `preview` ou `main` do jogo sem o dono pedir.
 
-O jogo é a prévia de 24/12/2026 (commit `8635cc2`), com as mesmas regras, peças, bis, vilões, troca, SURE WIN, lugares por nível, saldo de teste e efeitos. A primeira versão do teste partia da V-109. Muda só o formato: os rolos ficam dentro da roleta, como em [arte/referencia-do-dono.webp](arte/referencia-do-dono.webp). Resultado: [como-ficou.webp](como-ficou.webp).
+O jogo é a prévia de 24/12/2026 (commit `bd7bcdd`, já com as colunas novas do Egito e a torre grande da Muralha), com as mesmas regras, peças, bis, vilões, troca, SURE WIN, lugares por nível, saldo de teste e efeitos. A primeira versão do teste partia da V-109. Muda só o formato: os rolos ficam dentro da roleta, como em [arte/referencia-do-dono.webp](arte/referencia-do-dono.webp). Resultado: [como-ficou.webp](como-ficou.webp).
 
 ## Isolamento
 
@@ -26,6 +26,7 @@ python $ORIGEM/run.py bank cloud && python $ORIGEM/run.py london monument   # ta
 python testes/slot-na-roleta/arte/pecas.py london eye frame                 # peças de cada lugar: ver fundos.py
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas london
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas luzes
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas carrossel   # depois de circus: pede pecas.py circus horse
 ```
 
 ## Arquivos
@@ -44,7 +45,9 @@ python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/art
 ## Diferenças em relação à prévia
 
 - **King (dono, 24/12):** espia por trás do topo da roda, no lugar do letreiro. A troca sai do cetro dele, como na prévia.
-- **Fundos próprios (dono, 24/12):** com a roda e o King no meio, a paisagem só aparece à esquerda do King, entre ele e o +1.000 e nos cantos da roda. Os nove lugares foram recompostos para esses vãos: monumento maior e à direita, segunda peça maior à esquerda, nuvens (ou dunas) nos ombros e no pé da roda, bandeiras de Londres e sedas da Muralha terminando antes dela, lampiões e lanternas abaixo do +1.000. O que se mexe acompanha a peça pelos números de `GRUPOS`.
+- **Fundos próprios (dono, 24/12):** a roda redonda deixa mais fundo à vista que a máquina quadrada: os dois lados do King e os cantos de baixo. Nos nove lugares o monumento cresceu e foi para a direita, a segunda peça cresceu à esquerda, e o que se mexe acompanha cada uma pelos números de `GRUPOS`.
+- **Cada lugar no próprio chão (dono, 24/12):** nada se apoia em nuvem, e o Egito é a referência, porque usa a areia. Circo, Paris, Taj e Fuji descem em gramado; Muralha em colina lisa; Moscou em neve; Nova York, Londres e Fuji têm água com o reflexo da margem. Só entram peças e acabamento que já existiam (o minarete do Taj é um dos quatro do palácio).
+- **+1.000 no canto de baixo:** saiu do lado direito do King para o monumento aparecer inteiro. Fica embaixo da roda, à direita; o botão de tela cheia, quando aparece, fica no canto da esquerda. É uma regra em `roda.css`, fácil de desfazer.
 - **Vãos da roleta:** os mesmos da prévia, com um ×10 só. A imagem do dono tinha três, e isso fazia o ×10 parecer mais comum do que é.
 - **Cores:** ×5 rosa e ×10 laranja, como na prévia e nos letreiros MEGA e MAX. Na imagem estão trocadas.
 - **O miolo é a slot (dono):** o centro da roda é dividido em três fitas verticais de largura igual, sem quadrado. As nove peças que valem cabem inteiras no círculo.
