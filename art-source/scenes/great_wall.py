@@ -1,6 +1,8 @@
 from clay import *
 from kit import *
 
+import numpy as np
+
 # Traçado da muralha em metros: vem de perto de quem olha, faz a curva e sobe até a torre.
 PATH = [(-150, -40, -6), (-112, -46, 2), (-78, -40, 10), (-52, -22, 12), (-36, 2, 18), (-14, 14, 30), (12, 8, 44), (34, -4, 57), (52, -4, 62), (74, 8, 52), (96, 26, 44), (122, 40, 50), (150, 60, 66)]
 LOOKOUT = (19, 1, 66)
@@ -18,10 +20,9 @@ def trace(n=18):
 
 
 def monument(path):
-    """Muralha grande, com ameias e torres de telhado dourado, sobre colinas lisas."""
+    """Muralha grande, com ameias e torres de telhado dourado, sobre uma colina lisa de um verde só."""
     reset()
-    rnd = random.Random(8)
-    stone, walk, hill, pine, gold, red, dark = (Mesh() for _ in range(7))
+    stone, walk, hill, gold, red, dark = (Mesh() for _ in range(6))
     line = trace()
     half, tall = 5.6, 11.
     def slab(m, a, b, w0, w1, z0, z1):
@@ -71,24 +72,17 @@ def monument(path):
         red.box(x - w * .72, x + w * .72, y - w * .72, y + w * .72, z + h + 9.4, z + h + 11)
         roof(gold, x, y, z + h + 11, w * 1.16, w * .2, 9.5, 4.2)
         gold.beam((x - w * .34, y, z + h + 20.6), (x + w * .34, y, z + h + 20.6), .8, .8, 8)
-    n = 190                                                          # colinas: caem suaves a partir da muralha
-    grid = [(-190 + 380 * i / n, -130 + 260 * j / n) for j in range(n + 1) for i in range(n + 1)]
-    pts = []
-    for x, y in grid:
-        near = min(line, key=lambda p: (p.x - x) ** 2 + (p.y - y) ** 2)
-        d = sqrt((near.x - x) ** 2 + (near.y - y) ** 2)
-        g = min(1, d / 26)
-        z = near.z + 1.5 - 1.25 * max(0, d - 6) ** .92 + g * (15 * noise.noise(Vector((x / 34, y / 34, 1))) + 6 * noise.noise(Vector((x / 14, y / 14, 5))))
-        pts.append((x, y, z))
-        if d > 11 and -120 < y < 40 and rnd.random() < .011 + .03 * max(0, noise.noise(Vector((x / 22, y / 22, 9)))):
-            h = rnd.uniform(6.5, 11)
-            for k in range(3):                                       # pinheiros em três saias
-                pine.lathe([(h * (.3 - .075 * k), 0), (.02, h * .52)], x, y, 9, z=z + h * (.1 + .24 * k), smooth=False)
-    hill.add(pts, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)], True)
+    n, p = 220, np.array([tuple(q) for q in line])                   # colina: um verde só, liso, que cai macio a partir da muralha
+    x, y = np.meshgrid(np.linspace(-190, 190, n + 1), np.linspace(-130, 130, n + 1))
+    d2 = (x[..., None] - p[:, 0]) ** 2 + (y[..., None] - p[:, 1]) ** 2
+    w = 1 / (d2 + 40) ** 2.2                                         # mistura os trechos vizinhos: sem degrau na curva
+    d = np.sqrt(d2.min(-1))
+    swell = np.array([[noise.noise(Vector((u / 46, v / 46, 1))) for u, v in zip(*r)] for r in zip(x, y)])
+    z = (w * p[:, 2]).sum(-1) / w.sum(-1) + 1.5 - 1.25 * np.maximum(0, d - 6) ** .92 + np.minimum(1, d / 26) * 13 * swell
+    hill.add(np.dstack([x, y, z]).reshape(-1, 3).tolist(), [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)], True)
     stone.make('pedra', material('pedra', '#f0cf9c', .8, second='#d9ae78', brick=(4.4, 1.9), joint='#a9794f'))
     walk.make('topo', material('topo', '#ffe9c0', .8))
-    hill.make('colina', material('colina', '#5fb544', .9, mottle=.8, second='#2f8f55', scale=.03))
-    pine.make('pinheiro', material('pinheiro', '#1f7a4c', .85, mottle=.7, second='#3c9a45', scale=.06))
+    hill.make('colina', material('colina', '#62b548', .95))
     gold.make('telha', material('telha', '#ffb21f', .35, .35))
     red.make('coluna', material('coluna', '#e02c1c', .4))
     dark.make('vao', material('vao', '#6b3a3a', .9))

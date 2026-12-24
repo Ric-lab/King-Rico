@@ -2,6 +2,12 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Muralha: colina de um verde só e monge menor · 24/12/2026 · Claude
+
+- **Pedido do dono:** monge ainda menor e grama melhor. Uma grama de folhinhas, com flores e árvores, foi recusada antes de ficar pronta: "faz só um verde liso".
+- **Colina:** um material só, sem manchas, sem pinheiros e sem o degrau que aparecia na curva (`great_wall.py`). Não voltar a texturizar.
+- **Monge:** 40 × 48 no quadro (era 60 × 72), com os pés no mirante. Mesma folha de quadros.
+
 ## Carregamento com o King atual, luzes calmas e uma peça à esquerda em cada lugar · 24/12/2026 · Claude
 
 - **Pedido do dono:** trocar o King azul do carregamento; em Circo, Egito, Paris e Moscou, algo discreto e com movimento sutil à esquerda, como em Londres; luzes mais naturais em todos; Muralha com monge menor e lateral nova; a roda de Londres girando.

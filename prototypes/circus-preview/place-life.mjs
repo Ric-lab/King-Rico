@@ -112,7 +112,7 @@ function fuji(frame){
 const KATA=Array.from({length:19},(_,k)=>[k,({0:900,4:420,6:480,9:1050,11:170,14:380,17:190})[k]||85]);
 function greatWall(frame){
  // Monge treinando no mirante, longe e pequeno, a pedido do dono; ao fundo, um bando pequeno cruza o céu de vez em quando.
- acted(piece(frame,{x:455,y:78,w:60,h:72,art:'/assets/scenes/life-monk-v3.webp'}),19,KATA);
+ acted(piece(frame,{x:465,y:102,w:40,h:48,art:'/assets/scenes/life-monk-v3.webp'}),19,KATA);
  const flock=piece(frame,{x:0,y:0,w:0,h:0});
  for(const [k,[x,y,s]] of [[0,0,1],[30,-13,.86],[34,14,.9],[62,-24,.74],[68,27,.78]].entries()){
   const bird=piece(flock,{x,y,w:30*s,h:15*s,css:'background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 30 15\'%3E%3Cpath d=\'M1 5.500Q8-1 15 8.500Q22-1 29 5.500Q21.500 3.500 15 13Q8.500 3.500 1 5.500Z\' fill=\'%23493a78\'/%3E%3C/svg%3E") center/100% 100%;'});

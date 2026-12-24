@@ -41,6 +41,7 @@ Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park
 | Circo por dentro com plateia, Egito com o Nilo e Machu Picchu (V-114), com trapezista, camelo, lhama e o primeiro monge; versões anteriores de Nova York, Fuji, Muralha e Taj Mahal, com todas as luzes acesas | `assets/scenes/royal-{circus-v4,egypt-v4,machu-picchu,new-york-v2,fuji-v2,great-wall-v3,taj-mahal-v5}.webp`, `assets/scenes/life-{trapeze,camel,llama,monk}.webp` | Pedido do dono em 24/12: Moscou no lugar de Machu Picchu, dragões e monge refeitos, luzes que apagam e acendem uma a uma, circo e Egito bem melhores |
 | King azul da tela de carregamento | `assets/brand/loading-king-rico{,-preview}.webp` | Pedido do dono em 24/12: entrou o King Rico atual, com o cajado |
 | Dragões esculpidos nas torres da Muralha e o monge grande; versões anteriores de Circo, Egito, Paris, Londres e Moscou, sem peça que se mexe à esquerda | `assets/scenes/royal-{great-wall-v4,circus-v5,egypt-v5,paris,london-v3,moscow}.webp`, `assets/scenes/life-monk-v2.webp` | Pedido do dono em 24/12: decoração lateral nova na Muralha, monge menor e algo discreto com movimento em cada lugar |
+| Muralha com a colina manchada e cheia de pinheiros (V-118) | `assets/scenes/royal-great-wall-v5.webp` | Pedido do dono em 24/12: colina de um verde só, liso |
 | Axo Treasure, outro jogo, feito pelo Antigravity/Gemini em 11/12 | `antigravity-edition/` | Guardado a pedido do dono em 23/12. Era publicado em `/Axo-Treasure` |
 | O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
 
