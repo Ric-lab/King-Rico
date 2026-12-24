@@ -2,6 +2,7 @@
 // Medidas em unidades do palco (453 de largura), a partir do centro da roda.
 import {gem,shield} from './royal-art.mjs';
 import {instalaVizinhas} from './vizinhas.mjs';
+import {installAula} from './aula.mjs';
 
 const R=166,ARCO=242,GOMO=R/3;
 // O miolo parado é o papel da slot: um círculo dividido em três fitas de largura igual.
@@ -82,7 +83,7 @@ export function installRoda(stage,fc){
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  wheel.insertAdjacentHTML('beforebegin',trilhos+'<img class="tr-nome" src="/assets/brand/king-rico-nome-v1.webp" alt="King Rico">');
  stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);
- instalaVizinhas(stage);telaCheia(stage);abreNoGiro(fc,stage);centra(stage);
+ instalaVizinhas(stage);installAula(stage);telaCheia(stage);abreNoGiro(fc,stage);centra(stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.
  function arco(counter,src,lado){
   const alvo=counter.querySelector('img'),texto=counter.querySelector('b'),pecas=[];

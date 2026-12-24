@@ -26,6 +26,7 @@ python3 -m http.server 4181 -d work/slot-na-roleta/site
 | `vizinhas.mjs` | pedaços de peça nas pontas das fitas |
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, nome, ponteiro de rubi, contadores em arco e botão de tela cheia |
+| `aula.mjs` | os dois giros de aprendizado e as frases |
 | `montar.mjs` | copia a V-109, aplica as trocas e gera o site com caminhos relativos |
 | `arte/cena.webp` | fundo, feito por `arte/cena.py` com o `royal-egypt` da V-109 e o céu da imagem do dono |
 
@@ -39,6 +40,7 @@ python3 -m http.server 4181 -d work/slot-na-roleta/site
 - **Cinco peças por fita (dono):** três valem e, em cada ponta, aparece um pedaço de outra, na sombra; na fita do meio aparece menos. `vizinhas.mjs` escolhe: nunca repete peça da linha vizinha nem entre as três fitas, e evita a mesma cor na própria fita. Não conta para prêmio. No SUPER, MEGA e MAX os seis pedaços explodem com a grade e os novos caem junto com as peças.
 - **Tranco no giro (dono):** no SPIN a roda avança e, um instante depois, só o miolo salta para a frente e assenta (`pulso` em `roda.mjs`). Até a rodada acabar, a roda fica 8% maior e o miolo mais 8% por cima dela, sem cobrir número. O anel dos números é mais largo que na primeira versão.
 - **Começa cheio (dono):** 5 escudos e 5 joias no primeiro acesso, para aprender a jogar. É uma vez por jogador.
+- **Dois giros de aprendizado (dono):** o 1º giro tem uma troca pronta e o 2º traz o Tony contra o escudo, cada um com uma frase no lugar do letreiro (`aula.mjs`). Uma vez por jogador; para rever, 🎯 no menu e "Aulas do começo".
 - **Troca sozinha (dono):** as duas peças se mostram por quase 1 s e a joia troca sem toque, também no giro automático. Na V-109 é preciso tocar, e no automático a joia fica guardada.
 - **Efeitos:** clarão, sol do MEGA e do MAX, tremor, cometas da moldura, brilho do prêmio, respingos, voo do escudo e da joia e defesa miram a roda e a slot aberta.
 - **Ponteiro:** pequeno, com a ponta no aro dourado, sem encostar no número.
