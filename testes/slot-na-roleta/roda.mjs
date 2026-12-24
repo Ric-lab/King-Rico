@@ -33,7 +33,8 @@ function telaCheia(stage){
 }
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
-const FECHA=700,ABERTA=1.06;
+// MIOLO: quanto a slot encolheu para a faixa dos números ficar mais larga. ABERTA: roda 1,08 vezes miolo 1,08 (roda.css).
+const FECHA=700,MIOLO=.94,ABERTA=1.08*1.08*MIOLO;
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
@@ -45,6 +46,19 @@ function abreNoGiro(fc,stage){
  },80);
  addEventListener('pagehide',()=>clearInterval(vigia),{once:true});
  const gira=fc.spin;fc.spin=(...a)=>{const r=gira(...a);if(ocupado())abre();return r;};
+ // Tranco do giro (dono): a roda inteira avança e, um instante depois, só o miolo salta para a frente e assenta.
+ const roda=stage.querySelector('.kr-wheel'),miolo=[stage.querySelector('.kr-cabinet-impact'),stage.querySelector('.tr-placa')];let ultimo=-1e4;
+ const s=(...v)=>v.map(([k,offset,easing])=>({transform:`scale(${k})`,offset,easing}));
+ function pulso(){
+  if(performance.now()-ultimo<600||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  ultimo=performance.now();
+  const fora='cubic-bezier(.15,.8,.3,1)',volta='cubic-bezier(.45,0,.3,1)';
+  roda.animate(s([1,0,fora],[1.09,.3,volta],[.985,.72,volta],[1,1]),{duration:620,composite:'add'});
+  // A slot acompanha o avanço da roda e soma o salto dela, 110 ms depois.
+  miolo[0].animate(s([1,0,fora],[1.09,.3,volta],[.985,.72,volta],[1,1]),{duration:620,composite:'add'});
+  for(const n of miolo)n.animate(s([1,0,fora],[1.13,.34,volta],[.975,.74,volta],[1,1]),{duration:680,delay:110,composite:'add'});
+ }
+ const efeito=fc.spinFx;fc.spinFx=(...a)=>{if(a[0]!=='prebuild')pulso();return efeito.apply(fc,a);};
  // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo.
  const caixa=fc.reelFrameBox.bind(fc);
  fc.reelFrameBox=()=>{const b=caixa(),lado=2*R*ABERTA;return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};

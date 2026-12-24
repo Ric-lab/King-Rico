@@ -18,7 +18,7 @@ export function vizinhas(linha,ponta){
   for(let i=0;i<3;i++){if(c[i]===cor[i])nota+=4;if(i<2&&c[i]===c[i+1])nota+=3;for(const j of [i-1,i+1])if(cor[j]&&c[i]===cor[j])nota+=1;}
   if(nota<menor){menor=nota;melhor=trio;}
  });
- guarda.set(chave,melhor);return melhor;
+ melhor=Object.freeze(melhor.slice());guarda.set(chave,melhor);return melhor;
 }
 export const pontas=grade=>[vizinhas(grade.slice(0,3),0),vizinhas(grade.slice(6,9),1)];
 
@@ -35,7 +35,7 @@ export function instalaVizinhas(stage){
  // Pela internet o arquivo dos rolos pode chegar depois deste: espera por ele.
  if(!T){setTimeout(instalaVizinhas,60,stage);return;}
  const casas=[...rolos.querySelectorAll('.park-reel-cell')],le=()=>casas.map(c=>+c.querySelector('[data-sym]').dataset.reelSymbol);
- const mostra=pontas(le()),pecas=[[],[]];let espera=0,estourou=false;
+ const mostra=pontas(le()).map(p=>[...p]),pecas=[[],[]];let espera=0,estourou=false;
  function pinta(ponta,c,suave){
   const {peca}=pecas[ponta][c],s=mostra[ponta][c];if(peca.dataset.reelSymbol===String(s))return;
   peca.dataset.reelSymbol=peca.dataset.symbol=s;peca.className='park-tape-symbol'+(CLASSE[s]||'');peca.style.backgroundPositionX=s<12?s/11*100+'%':'';

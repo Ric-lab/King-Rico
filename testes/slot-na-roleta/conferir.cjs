@@ -10,14 +10,15 @@ async function tela(b,w,h){
  await p.evaluate(()=>{window.__q=e=>{const s=document.querySelector('.park-circus-stage'),o=s.getBoundingClientRect(),z=o.width/s.offsetWidth,r=(typeof e==='string'?s.querySelector(e):e).getBoundingClientRect();return [(r.x+r.width/2-o.x)/z-226.5,(r.y+r.height/2-o.y)/z-434,r.width/z,r.height/z];};});
  for(const aberta of [false,true]){
   if(aberta){await p.evaluate(()=>{window.__auto=true;document.querySelector('.park-circus-stage').classList.add('tr-aberta');const c=DOMTokenList.prototype.remove;DOMTokenList.prototype.remove=function(...a){if(window.__auto&&a[0]==='tr-aberta')return;return c.apply(this,a);};});await p.waitForTimeout(600);}
-  const m=await p.evaluate(()=>({placa:__q('.tr-placa'),aro:__q('.tr-aro'),ponta:__q('.park-wheel-pointer'),casas:[...document.querySelectorAll('.park-reels>.park-reel-cell')].map(__q),fitas:[0,1,2].map(i=>__q('.park-reel-fx-column.park-reel-shell-'+i)),pedacos:[...document.querySelectorAll('.tr-espia .park-tape-symbol')].map(__q),moldura:__fc.reelFrameBox(),visor:__q('.kr-factor'),nome:__q('.tr-nome')}));
-  const z=aberta?1.06:1,T=t+(aberta?' aberta':' parada'),f=v=>v.map(n=>n.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
+  const m=await p.evaluate(()=>({numero:Math.min(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>{const q=__q(n);return Math.hypot(q[0],q[1])})),placa:__q('.tr-placa'),aro:__q('.tr-aro'),ponta:__q('.park-wheel-pointer'),casas:[...document.querySelectorAll('.park-reels>.park-reel-cell')].map(__q),fitas:[0,1,2].map(i=>__q('.park-reel-fx-column.park-reel-shell-'+i)),pedacos:[...document.querySelectorAll('.tr-espia .park-tape-symbol')].map(__q),moldura:__fc.reelFrameBox(),visor:__q('.kr-factor'),nome:__q('.tr-nome')}));
+  const zr=aberta?1.08:1,z=.94*zr*zr,T=t+(aberta?' aberta':' parada'),f=v=>v.map(n=>n.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
   diz(T,'aro no centro da roda',perto(m.aro[0],m.placa[0])&&perto(m.aro[1],m.placa[1])&&perto(m.aro[2],332*z,1.5)&&perto(m.aro[3],332*z,1.5),f(m.aro));
   diz(T,'peça do meio no centro da roda',perto(m.casas[4][0],0)&&perto(m.casas[4][1],0),f(m.casas[4].slice(0,2)));
   diz(T,'colunas e linhas simétricas',[0,3,6].every(i=>perto(-m.casas[i][0],m.casas[i+2][0]))&&[0,1,2].every(i=>perto(-m.casas[i][1],m.casas[i+6][1])),f([m.casas[0][0],m.casas[2][0],m.casas[0][1],m.casas[6][1]]));
   diz(T,'três fitas iguais',m.fitas.every((c,i)=>perto(c[2],332/3*z,1)&&perto(c[0],(i-1)*332/3*z,1)),f(m.fitas.map(c=>c[2])));
-  diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.06,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
-  diz(T,'visor e nome fora da roda',m.visor[1]-m.visor[3]/2>=219*z-14&&m.nome[1]+m.nome[3]/2<=m.ponta[1]-m.ponta[3]/2+3,f([m.visor[1]-m.visor[3]/2,m.nome[1]+m.nome[3]/2,m.ponta[1]-m.ponta[3]/2]));
+  diz(T,'miolo não cobre os números',m.numero-13*zr>=172*z-1,f([m.numero-13*zr,172*z]));
+  diz(T,'cometas correm o aro',perto(m.moldura.width,332*.94*1.08*1.08,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
+  diz(T,'visor e nome fora da roda',m.visor[1]-m.visor[3]/2>=219*zr-14&&m.nome[1]+m.nome[3]/2<=m.ponta[1]-m.ponta[3]/2+3,f([m.visor[1]-m.visor[3]/2,m.nome[1]+m.nome[3]/2,m.ponta[1]-m.ponta[3]/2]));
  }
  // Giros de verdade: luz do prêmio em cima da peça e pedaços sempre diferentes das peças vizinhas.
  await p.evaluate(()=>{window.__auto=false;window.__r={luz:0,desvio:0,grades:new Set(),repete:0,pulo:0,giros:0};const s=document.querySelector('.park-circus-stage'),R=window.__r,cel=[...s.querySelectorAll('.park-reels>.park-reel-cell')];
