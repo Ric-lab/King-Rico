@@ -2,11 +2,13 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
-## Muralha: colina de um verde só e monge menor · 24/12/2026 · Claude
+## Torre grande da Muralha sobre o verde, e colunas novas no Egito · 24/12/2026 · Claude
 
-- **Pedido do dono:** monge ainda menor e grama melhor. Uma grama de folhinhas, com flores e árvores, foi recusada antes de ficar pronta: "faz só um verde liso".
-- **Colina:** um material só, sem manchas, sem pinheiros e sem o degrau que aparecia na curva (`great_wall.py`). Não voltar a texturizar.
+- **Muralha, colina:** um verde só, liso, a pedido do dono. Foram recusados grama de folhinhas, flores, árvores e enfeites pequenos (lanterna, pagode, bambu). Não voltar a texturizar nem enfeitar.
+- **Muralha, torre:** a torre grande ficou maior e foi para a direita, ocupando o verde entre a roleta e os botões. A terceira torre, que ficava escondida atrás da engrenagem, saiu. O traçado está em `PATH` e `TOWERS` (`great_wall.py`).
 - **Monge:** 40 × 48 no quadro (era 60 × 72), com os pés no mirante. Mesma folha de quadros.
+- **Egito, laterais:** colunas de alabastro canelado, anéis de ouro e turquesa, capitel de folhas e buganvília em espiral (`frame` em `egypt.py`). **Sem hieróglifo, ankh, olho ou outro símbolo egípcio**, a pedido do dono. A Esfinge, as pirâmides, a caravana e as palmeiras ficam.
+- **Mudou a coluna, muda a capa:** `life-cover-egypt-v2.webp` é recortada do cenário pronto; rodar `life.py ... covers` depois do `compose.py`.
 
 ## Carregamento com o King atual, luzes calmas e uma peça à esquerda em cada lugar · 24/12/2026 · Claude
 

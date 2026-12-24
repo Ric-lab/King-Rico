@@ -3,11 +3,11 @@ import {LIFE,installLife} from './place-life.mjs';
 // Caminhos por extenso: o empacotador do Pages e a busca por arte órfã leem estes textos.
 export const PLACES=[
  {id:'circus',name:'Circo Real',art:'/assets/scenes/royal-circus-v6.webp'},
- {id:'egypt',name:'Egito',art:'/assets/scenes/royal-egypt-v6.webp'},
+ {id:'egypt',name:'Egito',art:'/assets/scenes/royal-egypt-v7.webp'},
  {id:'paris',name:'Paris',art:'/assets/scenes/royal-paris-v2.webp'},
  {id:'new-york',name:'Nova York',art:'/assets/scenes/royal-new-york-v3.webp'},
  {id:'fuji',name:'Monte Fuji',art:'/assets/scenes/royal-fuji-v3.webp'},
- {id:'great-wall',name:'Muralha',art:'/assets/scenes/royal-great-wall-v6.webp'},
+ {id:'great-wall',name:'Muralha',art:'/assets/scenes/royal-great-wall-v7.webp'},
  {id:'taj-mahal',name:'Taj Mahal',art:'/assets/scenes/royal-taj-mahal-v6.webp'},
  {id:'london',name:'Londres',art:'/assets/scenes/royal-london-v4.webp'},
  {id:'moscow',name:'Moscou',art:'/assets/scenes/royal-moscow-v2.webp'}];

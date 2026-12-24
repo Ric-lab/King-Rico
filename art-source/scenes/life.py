@@ -170,15 +170,15 @@ def hazed(piece, name, size, haze, k, crop=None, count=None, quality=88):
     save(out_, name, quality=quality)
 
 
-COVER = {'london': (40, 174, 228, 350), 'egypt': (40, 176, 240, 290), 'moscow': (76, 234, 180, 302)}
+COVER = {'london': ('cover-london', (40, 174, 228, 350)), 'egypt': ('cover-egypt-v2', (40, 176, 240, 290)), 'moscow': ('cover-moscow', (76, 234, 180, 302))}
 
 
 def covers():
     """O que passa na frente da peça que se mexe (nuvem, duna, moldura, arco): recorte da própria cena, com transparência."""
-    for city, box in COVER.items():
+    for city, (name, box) in COVER.items():
         rgb_ = Image.open(src / f'{city}.webp').convert('RGB').crop(box)
         rgb_.putalpha(Image.open(src / f'{city}-seen.png').crop(box).point(lambda v: 255 - v))
-        save(rgb_, f'cover-{city}', quality=92)
+        save(rgb_, name, quality=92)
 
 
 def snow(w=432, h=456):

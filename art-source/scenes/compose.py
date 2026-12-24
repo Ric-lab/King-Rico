@@ -249,7 +249,7 @@ def great_wall(png):
     far, a = layer(png, 'sierras')
     img = over(img, far, a * (1 - smooth(300, 420, yy)))
     img = over(img, rgb('#fff0d2'), smooth(90, 330, yy) * .55)
-    img = place(img, png('monument'), 494, 452, 504, ('#fff0d0', 300, 425, .5))
+    img = place(img, png('monument'), 480, 452, 504, ('#fff0d0', 300, 425, .5))
     img = bank(img, png, 190, 300, 760, '#fff8ea', '#ffd0a4')
     img = bank(img, png, -260, 312, 760, '#fff8ea', '#fac79c', 1., True)
     img = over(img, *layer(png, 'frame'))

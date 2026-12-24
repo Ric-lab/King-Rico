@@ -72,7 +72,7 @@ function egypt(frame){
  const train=piece(sand,{x:0,y:0,w:0,h:0});
  for(let k=0;k<5;k++)acted(piece(train,{x:198-gap*k,y:6,w:77.5,h:80,art:'/assets/scenes/life-caravan.webp'}),32,Array.from({length:16},(_,q)=>[k%2*16+(q+k%2*7)%16,step/16]));
  forever(train,[{transform:'translateX(0)'},{transform:`translateX(${gap*2}px)`}],step*6);
- piece(frame,{x:40,y:176,w:200,h:114,art:'/assets/scenes/life-cover-egypt.webp'});
+ piece(frame,{x:40,y:176,w:200,h:114,art:'/assets/scenes/life-cover-egypt-v2.webp'});
  // Archotes acesos nas colunas e, de vez em quando, um brilho na ponta de ouro da pirâmide.
  for(const [x,delay] of [[84,0],[779,-430]]){
   forever(piece(frame,{x:x-80,y:300,w:160,h:160,css:'background:radial-gradient(circle,#ffb84a8c,#ff8a2a40 40%,#ff7a1a00 70%);'}),[{opacity:.7,transform:'scale(.94)'},{opacity:1,transform:'scale(1.05)'},{opacity:.78,transform:'scale(.98)'},{opacity:.7,transform:'scale(.94)'}],1300,{delay});
@@ -222,7 +222,7 @@ function newYork(frame){
 
 export const LIFE={
  circus:{build:circus,art:['/assets/scenes/life-horse.webp','/assets/scenes/life-carousel.webp','/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp']},
- egypt:{build:egypt,art:['/assets/scenes/life-flame.webp','/assets/scenes/life-caravan.webp','/assets/scenes/life-cover-egypt.webp']},
+ egypt:{build:egypt,art:['/assets/scenes/life-flame.webp','/assets/scenes/life-caravan.webp','/assets/scenes/life-cover-egypt-v2.webp']},
  paris:{build:paris,art:['/assets/scenes/life-mill.webp','/assets/scenes/life-lights-paris.webp']},
  'new-york':{build:newYork,art:['/assets/scenes/life-lights-new-york.webp']},
  fuji:{build:fuji,art:['/assets/scenes/life-smoke.webp','/assets/scenes/life-lights-fuji.webp']},

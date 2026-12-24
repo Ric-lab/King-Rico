@@ -4,9 +4,9 @@ from kit import *
 import numpy as np
 
 # Traçado da muralha em metros: vem de perto de quem olha, faz a curva e sobe até a torre.
-PATH = [(-150, -40, -6), (-112, -46, 2), (-78, -40, 10), (-52, -22, 12), (-36, 2, 18), (-14, 14, 30), (12, 8, 44), (34, -4, 57), (52, -4, 62), (74, 8, 52), (96, 26, 44), (122, 40, 50), (150, 60, 66)]
+PATH = [(-150, -40, -6), (-112, -46, 2), (-78, -40, 10), (-52, -22, 12), (-36, 2, 18), (-14, 14, 30), (12, 8, 44), (42, -4, 49), (74, -10, 45), (100, 10, 36), (126, 34, 38), (150, 60, 50)]
 LOOKOUT = (19, 1, 66)
-TOWERS = ((8, 11.5, 25), (2, 9.5, 18), (11, 9, 17))
+TOWERS = ((8, 13.8, 38), (2, 9.5, 18))                               # a torre grande fica no meio do verde, entre a roleta e os botões da direita
 
 
 def trace(n=18):
@@ -52,7 +52,7 @@ def monument(path):
     walk.box(x - 10.4, x + 10.4, y - 9.4, y + 9.4, z - 1, z)
     for i, w, h in TOWERS:
         x, y, z = PATH[i]
-        stone.box(x - w, x + w, y - w, y + w, z - 16, z + h, .92)
+        stone.box(x - w, x + w, y - w, y + w, z - 30, z + h, .92)
         walk.box(x - w * 1.02, x + w * 1.02, y - w * 1.02, y + w * 1.02, z + h, z + h + 1.6)
         for s in range(4):
             def at(u, v, _s=s):

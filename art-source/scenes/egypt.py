@@ -164,85 +164,74 @@ def camel(path):
 
 
 def frame(path):
-    """Colunas de templo em arenito, com papiros e hieróglifos em relevo, archotes altos e folhas de tamareira."""
+    """Colunas de alabastro canelado com anéis de ouro e turquesa, uma trepadeira florida subindo em espiral, archotes e folhas de tamareira.
+
+    Sem hieróglifo, ankh, olho ou outro símbolo egípcio: pedido do dono."""
     reset()
-    f = Frame('stone', 'carve', 'gold', 'lapis', 'teal', 'bronze', 'coal', 'leaf', 'fresh', 'rib', 'date')
+    f = Frame('stone', 'gold', 'lapis', 'teal', 'bronze', 'coal', 'leaf', 'fresh', 'rib', 'date', 'bloom', 'blush', 'vine')
     cx, z0 = 2, 0
-    ribs = lambda a, h: 1 + .055 * abs(cos(a * 5)) ** .7                                      # feixe de talos de papiro
-    f.lathe('stone', cx, z0, [(43, 330), (44, 372), (45.5, 900), (47, 1236)], 120, True, ribs)
-    petal = lambda a, h: 1 + .07 * abs(cos(a * 8)) ** .5
-    f.lathe('stone', cx, z0, [(72, 214), (71, 219), (63, 238), (53, 266), (46, 296), (43.5, 330)], 160, True, petal)     # capitel aberto em flor
-    f.lathe('gold', cx, z0, [(70, 210), (74.5, 212.5), (74.5, 217), (70, 220)], 64)
-    for k in range(-1, 9):                                                                    # pétalas pontudas subindo pelo capitel
-        a = -pi / 2 + (k - 3.5) * .4
-        for q, nm, d in ((1., 'lapis', .8), (.66, 'gold', 1.6), (.34, 'teal', 2.4)):
+    flute = lambda a, h: 1 - .05 * abs(cos(a * 9)) ** 1.6                                     # caneluras fundas, de quina macia
+    f.lathe('stone', cx, z0, [(42, 330), (43, 372), (44.5, 900), (46, 1236)], 216, True, flute)
+    bell = [(74, 208), (72, 222), (62, 246), (52, 274), (45.5, 302), (43, 332)]
+    f.lathe('stone', cx, z0, bell, 96)                                                        # capitel em sino, com duas voltas de folhas de ouro
+    for row, (top, foot, n, w, nm) in enumerate(((218, 331, 14, .215, 'gold'), (266, 331, 14, .19, 'teal'))):
+        for k in range(n):
+            a = tau * (k + .5 * row) / n
+            if cos(a) < -.3:
+                continue
             rows = []
-            for i in range(9):
-                t = i / 8
-                y = 324 - 74 * t * (.35 + .65 * q)
-                r = np.interp(y, [214, 219, 238, 266, 296, 330], [72, 71, 63, 53, 46, 43.5]) * 1.05 + d
-                w = .17 * q * (1 - t ** 1.6)
-                rows += [(cx + r * cos(a + w * s), y, z0 - r * sin(a + w * s)) for s in (-1, 0, 1)]
-            f.put(nm, rows, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(8) for j in range(2)])
-    f.box('stone', -40, 58, 184, 210, -50, 50)                                                  # ábaco e arquitrave com cornija
-    f.box('stone', -40, 66, 128, 170, -60, 54)
-    for k, x in enumerate(range(-6, 64, 12)):                                                 # friso de discos e plumas
-        f.box('teal' if k % 2 else 'lapis', x, x + 7, 134, 164, 50, 56.5)
-    f.box('gold', -40, 69, 168, 174, -60, 58)
-    for k in range(7):                                                                        # cornija em garganta
-        t = k / 6
-        f.box('stone', -40, 66 + 15 * t ** 2.2, 126 - 5 * k - 5, 126 - 5 * k, -60, 54 + 15 * t ** 2.2)
-    for x in range(-2, 74, 9):
-        f.box('gold' if (x // 9) % 2 else 'carve', x, x + 5, 97, 124, 54, 63)
-    f.box('gold', -40, 83, 88, 93, -60, 71)
-    band = lambda y, r=49.5: [f.lathe('gold', cx, z0, [(r - 2, y), (r + 1.6, y + 2), (r + 1.6, y + 6), (r - 2, y + 8)], 64), f.lathe('lapis', cx, z0, [(r - 2, y + 9), (r + .4, y + 10), (r + .4, y + 17), (r - 2, y + 18)], 64), f.lathe('gold', cx, z0, [(r - 2, y + 19), (r + 1.6, y + 21), (r + 1.6, y + 25), (r - 2, y + 27)], 64)]
+            for i in range(17):
+                t = i / 16
+                y = foot - (foot - top) * t
+                r = np.interp(y, [q for _, q in bell], [q for q, _ in bell]) + 1.4 + 1.8 * row + 5 * t ** 5
+                half = w * min(1, .5 + .75 * t) * sqrt(max(0, 1 - max(0, (t - .7) / .3) ** 2)) + .002        # folha larga, de ponta redonda
+                rows += [(cx + (r + 4 * (1 - abs(s))) * sin(a + half * s), y, z0 + (r + 4 * (1 - abs(s))) * cos(a + half * s)) for s in (-1, -.5, 0, .5, 1)]
+            f.put(nm, rows, [(i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5) for i in range(16) for j in range(4)])
+    f.lathe('gold', cx, z0, [(72, 200), (77, 203), (77, 209), (72, 212)], 64)
+    f.box('stone', -40, 60, 176, 202, -50, 52)                                                # ábaco e arquitrave lisos, com frisos de ouro e pedras redondas
+    f.box('stone', -40, 68, 122, 170, -60, 56)
+    f.box('gold', -40, 71, 168, 175, -60, 60)
+    f.box('gold', -40, 71, 122, 127, -60, 60)
+    for k, x in enumerate(range(0, 66, 16)):
+        f.ball('gold', x, 148, 53, 8.4)
+        f.ball('lapis' if k % 2 else 'teal', x, 148, 57.5, 6.4)
+    for k in range(6):
+        t = k / 5
+        f.box('stone', -40, 68 + 14 * t ** 2, 118 - 5 * k, 123 - 5 * k, -60, 56 + 14 * t ** 2)
+    f.box('gold', -40, 85, 86, 93, -60, 73)
+    def band(y, r):                                                                           # anel: ouro, turquesa com contas de ouro, ouro
+        for d in (0, 24):
+            f.lathe('gold', cx, z0, [(r - 3, y + d), (r + 2.4, y + d + 1.5), (r + 3.4, y + d + 4), (r + 2.4, y + d + 6.5), (r - 3, y + d + 8)], 72)
+        f.lathe('teal', cx, z0, [(r - 3, y + 7), (r + .6, y + 8), (r + .6, y + 24), (r - 3, y + 25)], 72)
+        for k in range(-4, 5):
+            f.ball('gold', cx + (r + 1.2) * sin(k * .36), y + 16, z0 + (r + 1.2) * cos(k * .36), 4.2, 14)
     for y in (330, 548, 766, 984, 1202):
-        band(y, 47.5 + (y - 330) * .0035)
-    zf = 50
-    def ring(nm, x, y, rx, ry, w, a0=0., a1=tau, n=22):
-        pts = [(x + rx * cos(a0 + (a1 - a0) * i / n), y + ry * sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
-        for p, q in zip(pts, pts[1:]):
-            f.beam(nm, (*p, zf), (*q, zf), w, w, 8)
-    for k, y in enumerate((462, 680, 898, 1116)):                                             # cartuchos com hieróglifos
-        x = 25
-        for yy_ in (y - 52, y + 52):
-            pass
-        ring('gold', x, y - 34, 15.5, 15.5, 2., pi, tau)
-        ring('gold', x, y + 34, 15.5, 15.5, 2., 0, pi)
-        for s in (-1, 1):
-            f.beam('gold', (x + s * 15.5, y - 34, zf), (x + s * 15.5, y + 34, zf), 2., 2., 8)
-        f.beam('gold', (x - 17, y + 54, zf), (x + 17, y + 54, zf), 2.4, 2.4, 8)
-        if k % 2 == 0:                                                                        # ankh, sol e água
-            ring('lapis', x, y - 27, 5.4, 8., 2.1)
-            f.beam('lapis', (x, y - 18, zf), (x, y + 8, zf), 2.3, 2.6, 8)
-            f.beam('lapis', (x - 9, y - 13, zf), (x + 9, y - 13, zf), 2.3, 2.3, 8)
-            for j in (0, 1):
-                pts = [(x - 10 + 5 * i, y + 21 + j * 9 + (3 if i % 2 else -3)) for i in range(5)]
-                for p, q in zip(pts, pts[1:]):
-                    f.beam('teal', (*p, zf), (*q, zf), 1.7, 1.7, 8)
-        else:                                                                                 # olho de Hórus, disco solar e pluma
-            f.ball('gold', x, y - 31, zf - 1, 6.6)
-            ring('lapis', x, y - 6, 10, 5.4, 1.8)
-            f.ball('lapis', x, y - 6, zf, 3.6)
-            f.beam('lapis', (x - 11, y - 15, zf), (x + 11, y - 14, zf), 1.7, 1.7, 8)
-            f.beam('lapis', (x - 2, y, zf), (x - 5, y + 11, zf), 1.7, 1.2, 8)
-            for i in range(6):
-                t = i / 5
-                f.beam('teal', (x, y + 18 + 20 * t, zf), (x + 8 * (1 - .4 * abs(t - .4)), y + 14 + 20 * t, zf), 1.5, 1., 8)
-                f.beam('teal', (x, y + 18 + 20 * t, zf), (x - 8 * (1 - .4 * abs(t - .4)), y + 14 + 20 * t, zf), 1.5, 1., 8)
-            f.beam('teal', (x, y + 12, zf), (x, y + 43, zf), 1.5, 1.5, 8)
-    f.lathe('stone', cx, z0, [(50, 1230), (60, 1236), (62, 1262), (56, 1274)], 64)
-    f.box('stone', -40, 68, 1270, 1340, -50, 60)
-    f.box('gold', -40, 70, 1288, 1293, -50, 62)
-    x, z = 84, 62                                                                             # archote de bronze
-    f.lathe('bronze', x, z, [(3, 452), (3.4, 900), (3.8, 1200), (8, 1226), (6, 1240), (15, 1272), (16, 1300), (20, 1306), (20, 1340)])
-    f.lathe('bronze', x, z, [(23, 414), (24.5, 416), (24, 422), (19, 436), (9, 449), (4, 456)], 40)
+        band(y, 45 + (y - 330) * .0035)
+    f.lathe('stone', cx, z0, [(48, 1234), (58, 1240), (61, 1254), (58, 1266), (52, 1272)], 72)
+    f.box('stone', -40, 68, 1272, 1340, -50, 60)
+    f.box('gold', -40, 70.5, 1286, 1292, -50, 62.5)
+    rnd, green, pink = random.Random(5), [], []                                               # trepadeira: ramo em espiral, folhas e cachos de flor
+    path_ = [(cx + (48.5 + 1.5 * sin(9 * q)) * sin(q), 1236 - 886 * t, z0 + 48.5 * cos(q)) for t, q in ((i / 420, 1.2 + tau * 4.05 * i / 420) for i in range(421))]
+    for p, q in zip(path_, path_[1:]):
+        f.beam('vine', p, q, 2.3, 2.3, 8)
+    for i in range(3, 418, 4):
+        x, y, z = path_[i]
+        if z < -14:
+            continue
+        full = .75 + .45 * sin(i * .11) ** 2                                                  # cheia em uns trechos, rala em outros
+        green.append((x + rnd.uniform(-4, 4), y + rnd.uniform(-8, 8), rnd.uniform(7, 9.5) * full, z + 1))
+        if rnd.random() < .8:
+            pink.append((x + rnd.uniform(-6, 6), y + rnd.uniform(-11, 11), rnd.uniform(6.5, 9.5) * full, z + 6))
+    f.foliage(green, [('leaf', 3), ('fresh', 4)], 'leaf', leaf=6.8, each=190, seed=6)
+    f.foliage(pink, [('bloom', 4), ('blush', 4)], 'bloom', leaf=5., each=250, seed=7, petal=True)
+    x, z = 84, -30                                                                            # archote: taça redonda de latão em haste fina, atrás da coluna para não sujá-la de sombra
+    f.lathe('bronze', x, z, [(3.2, 452), (3.4, 900), (3.8, 1290), (7, 1304), (17, 1318), (21, 1326), (21, 1340)])
+    f.lathe('bronze', x, z, [(23, 413), (25, 416), (25.5, 424), (23, 434), (17, 443), (9, 449), (5, 453), (3, 460)], 48)
     f.lathe('coal', x, z, [(.1, 412), (14, 412.6), (22.6, 415)], 32)
-    for y in (412, 455, 640, 860, 1080):
-        r = 24.6 if y == 412 else 3.4
-        f.lathe('gold', x, z, [(r, y), (r + 2.6, y + 2), (r + 2.6, y + 6), (r, y + 8)], 40)
+    for y, r in ((410, 24.6), (426, 25.2), (450, 5.), (640, 3.4), (860, 3.4), (1080, 3.4)):
+        f.lathe('gold', x, z, [(r, y), (r + 2.4, y + 1.6), (r + 2.4, y + 4.6), (r, y + 6.2)], 48)
     for s in (0, 1):
-        light('POINT', (x if s == 0 else 863 - x, -z - 40, 1823 - 380), (x, 0, 0), '#ff9a3c', 46000, 14)
+        light('POINT', (x if s == 0 else 863 - x, -102, 1823 - 380), (x, 0, 0), '#ff9a3c', 46000, 14)
     rnd = random.Random(12)
     def frond(x, y, a, size, droop, z, right=1.):
         """Folha de tamareira: folíolos finos dos dois lados da nervura, em arco."""
@@ -271,7 +260,7 @@ def frame(path):
     for k in range(26):
         a, t = rnd.uniform(-.2, 1.), rnd.random()
         f.ball('date', 6 + 34 * t + rnd.uniform(-7, 7), 40 + 40 * t + rnd.uniform(-8, 10), 128 + rnd.uniform(-4, 6), rnd.uniform(4., 5.4), 14)
-    f.shoot(path, dict(stone=dict(color='#f0b070', rough=.8, mottle=.4, second='#d98a4c', scale=.03), carve=dict(color='#d98f52', rough=.8), gold=GOLD, lapis=dict(color='#2348c0', rough=.35),
-                       teal=dict(color='#13998e', rough=.4), bronze=dict(color='#a8641e', rough=.3, metal=.7, glow='#ff8a1a', power=.05), coal=dict(color='#ff8a1a', rough=.6, glow='#ff7a10', power=1.),
+    f.shoot(path, dict(stone=dict(color='#fff0d4', rough=.5, mottle=.35, second='#f3cf9c', scale=.03), gold=GOLD, lapis=dict(color='#2348c0', rough=.35),
+                       teal=dict(color='#16b3a6', rough=.3), bloom=dict(color='#f0308c', rough=.6), blush=dict(color='#ff86bc', rough=.6), vine=dict(color='#5e7a34', rough=.7), bronze=dict(color='#d08a2e', rough=.28, metal=.75, glow='#ff8a1a', power=.05), coal=dict(color='#ff8a1a', rough=.6, glow='#ff7a10', power=1.),
                        leaf=dict(color='#2f9a52', rough=.45), fresh=dict(color='#62b848', rough=.45), rib=dict(color='#8fae4a', rough=.5), date=dict(color='#d9601c', rough=.3)),
-            sky=('#a79cf4', '#ff9a72', .55), sun=('#ffdca8', 1.55))
+            sky=('#c9c2ff', '#ffd9b0', .72), sun=('#ffe9c8', 1.7))

@@ -42,6 +42,7 @@ Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park
 | King azul da tela de carregamento | `assets/brand/loading-king-rico{,-preview}.webp` | Pedido do dono em 24/12: entrou o King Rico atual, com o cajado |
 | Dragões esculpidos nas torres da Muralha e o monge grande; versões anteriores de Circo, Egito, Paris, Londres e Moscou, sem peça que se mexe à esquerda | `assets/scenes/royal-{great-wall-v4,circus-v5,egypt-v5,paris,london-v3,moscow}.webp`, `assets/scenes/life-monk-v2.webp` | Pedido do dono em 24/12: decoração lateral nova na Muralha, monge menor e algo discreto com movimento em cada lugar |
 | Muralha com a colina manchada e cheia de pinheiros (V-118) | `assets/scenes/royal-great-wall-v5.webp` | Pedido do dono em 24/12: colina de um verde só, liso |
+| Muralha com a torre longe do verde (V-119) e Egito com colunas de hieróglifos | `assets/scenes/royal-{great-wall-v6,egypt-v6}.webp`, `assets/scenes/life-cover-egypt.webp` | Pedido do dono em 24/12: torre da direita ocupando o verde; laterais do Egito mais bonitas e sem símbolos egípcios |
 | Axo Treasure, outro jogo, feito pelo Antigravity/Gemini em 11/12 | `antigravity-edition/` | Guardado a pedido do dono em 23/12. Era publicado em `/Axo-Treasure` |
 | O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
 
