@@ -4,7 +4,7 @@ import random
 from math import cos, pi, sin, sqrt, tau
 
 import bpy
-from mathutils import Vector
+from mathutils import Vector, noise
 
 
 class Mesh:
@@ -86,8 +86,8 @@ def srgb(h):
     return tuple((v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for v in c) + (1,)
 
 
-def material(name, color, rough=.55, metal=0., glow=None, power=0., mottle=0., scale=1., bump=0., second=None):
-    """Principled com manchas suaves (mottle) entre color e second, e relevo opcional."""
+def material(name, color, rough=.55, metal=0., glow=None, power=0., mottle=0., scale=1., bump=0., second=None, brick=None, joint='#000000'):
+    """Principled com manchas suaves (mottle) entre color e second, relevo opcional, ou tijolos: brick = (largura, altura) e joint a cor da junta."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     t = m.node_tree
@@ -98,6 +98,23 @@ def material(name, color, rough=.55, metal=0., glow=None, power=0., mottle=0., s
     if glow:
         p.inputs['Emission Color'].default_value = srgb(glow)
         p.inputs['Emission Strength'].default_value = power
+    if brick:
+        at, sep, along, flat_uv, b, rise = (t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'SeparateXYZ', 'Math', 'CombineXYZ', 'TexBrick', 'Bump'))
+        t.links.new(at.outputs['Object'], sep.inputs[0])
+        t.links.new(sep.outputs['X'], along.inputs[0])
+        t.links.new(sep.outputs['Y'], along.inputs[1])
+        t.links.new(along.outputs[0], flat_uv.inputs['X'])
+        t.links.new(sep.outputs['Z'], flat_uv.inputs['Y'])
+        t.links.new(flat_uv.outputs[0], b.inputs['Vector'])
+        for k, v in (('Color1', srgb(color)), ('Color2', srgb(second or color)), ('Mortar', srgb(joint)), ('Scale', 1.), ('Brick Width', brick[0]), ('Row Height', brick[1]),
+                     ('Mortar Size', brick[1] * .055), ('Mortar Smooth', .4), ('Bias', 0.)):
+            b.inputs[k].default_value = v
+        t.links.new(b.outputs['Color'], p.inputs['Base Color'])
+        rise.inputs['Strength'].default_value, rise.inputs['Distance'].default_value = .6, brick[1] * .12
+        rise.invert = True
+        t.links.new(b.outputs['Fac'], rise.inputs['Height'])
+        t.links.new(rise.outputs[0], p.inputs['Normal'])
+        return m
     if mottle or bump:
         at = t.nodes.new('ShaderNodeTexCoord')
         n = t.nodes.new('ShaderNodeTexNoise')
@@ -157,8 +174,8 @@ def ambient(top, bottom, power=1.):
     t.links.new(mix.outputs[2], bg.inputs['Color'])
 
 
-def shoot(path, size, at=None, to=None, lens=60, ortho=None, samples=48):
-    """Fotografa com fundo transparente. ortho = largura do quadro em unidades (câmera sem perspectiva)."""
+def shoot(path, size, at=None, to=None, lens=60, ortho=None, samples=48, rise=0.):
+    """Fotografa com fundo transparente. ortho = largura do quadro em unidades (câmera sem perspectiva); rise desloca o horizonte sem entortar as verticais."""
     s = bpy.context.scene
     data = bpy.data.cameras.new('c')
     cam = bpy.data.objects.new('c', data)
@@ -171,7 +188,7 @@ def shoot(path, size, at=None, to=None, lens=60, ortho=None, samples=48):
         data.type = 'ORTHO'
         data.ortho_scale = ortho * max(1, size[1] / size[0])
     else:
-        data.lens = lens
+        data.lens, data.shift_y = lens, rise
     r = s.render
     r.engine = 'CYCLES'
     s.cycles.samples, s.cycles.use_denoising = samples, True
@@ -293,3 +310,22 @@ def flat(path, build, materials, sky, suns, samples=24):
     for at, color, power in suns:
         light('SUN', at, (0, 0, 0), color, power, .06)
     shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=samples)
+
+
+def sierra(m, x0, x1, y, depth, foot, crest, rough, seed, nx=260, ny=70):
+    """Serra em pixels do quadro: crest(x) dá a altura do cume, rough o tamanho das quebras."""
+    off = Vector((seed * 13.7, seed * 5.1, seed * 2.3))
+    def ridged(x, d):
+        v, amp, f = 0, 1., 1 / 95
+        for k in range(6):
+            v += amp * (1 - abs(noise.noise(Vector((x * f, d * f * 1.6, 0)) + off * (k + 1))) * 2.1)
+            amp, f = amp * .5, f * 2.05
+        return v / 1.9 - .5
+    pts = []
+    for j in range(ny + 1):
+        t = j / ny
+        for i in range(nx + 1):
+            x = x0 + (x1 - x0) * i / nx
+            body = 1 - abs(2 * t - 1) ** 1.25
+            pts.append((x, y - depth / 2 + depth * t, foot + crest(x) * body + rough * ridged(x, t * depth) * (.25 + .75 * body)))
+    m.add(pts, [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)], True)

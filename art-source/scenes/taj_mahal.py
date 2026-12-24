@@ -65,6 +65,23 @@ def monument(path):
             for z in (11, 22, 34):
                 white.lathe([(2.8, z - 1), (4.1, z), (4.1, z + .9), (2.7, z + 1)], x, y, 28)
             pavilion(x, y, 35, .66)
+    red, leaf, hedge, pool = (Mesh() for _ in range(4))                # terraço de arenito, espelho d'água e ciprestes
+    red.box(-62, 62, -58, 54, -15, -7)
+    red.box(-64, 64, -60, 56, -8.2, -6.8)
+    for i in range(25):
+        red.box(-61.5 + i * 5, -59 + i * 5, -58.6, -58, -14, -9)
+    hedge.box(-70, 70, -120, 60, -17, -15)
+    pool.box(-5, 5, -118, -60, -15.2, -14.6)
+    for s in (-1, 1):
+        white.box(*sorted((s * 5, s * 7)), -118, -60, -15.2, -14.2)
+        for k in range(6):
+            leaf.lathe([(.4, 0), (2.4, 1.6), (3., 4.5), (2.3, 10), (1.1, 14.5), (.05, 17)], s * 11.5, -64 - k * 10, 14, z=-15)
+        for x, y in ((56, -50), (60, -30), (57, 40), (68, -66), (76, -52)):
+            leaf.lathe([(.5, 0), (3.4, 2.2), (4.1, 6), (3.1, 13), (1.5, 19), (.05, 22)], s * x, y, 14, z=-15 if x > 62 else -7)
+    red.make('arenito', material('arenito', '#e8765a', .75, mottle=.4, second='#c9523f', scale=.15))
+    hedge.make('gramado', material('gramado', '#6fbf4a', .9, mottle=.5, second='#3f9a50', scale=.08))
+    leaf.make('cipreste', material('cipreste', '#2f9460', .85, mottle=.5, second='#1f7450', scale=.3))
+    pool.make('agua', material('agua', '#5fd0e8', .12, .1, '#46b8e0', .2))
     white.make('marmore', material('marmore', '#fffaf4', .5, mottle=.3, second='#f8dfd4', scale=.12))
     shade.make('nicho', material('nicho', '#c98aa6', .8))
     inlay.make('embutido', material('embutido', '#e0935a', .5))
@@ -72,7 +89,7 @@ def monument(path):
     ambient('#d9d2ff', '#ffdcc8', .74)
     light('SUN', (-260, -240, 150), (0, 0, 30), '#fff0d6', 2.7, .04)
     light('SUN', (260, -60, 90), (0, 0, 30), '#ff8fb6', .9, .05)
-    shoot(path, (1160, 720), (-26, -330, 12), (0, 0, 30), lens=84, samples=40)
+    shoot(path, (1200, 900), (-30, -330, 58), (0, 0, 22), lens=84, samples=40)
 
 
 def frame(path):

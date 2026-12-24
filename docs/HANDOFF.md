@@ -2,9 +2,18 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Circo novo, Muralha refeita, Taj inteiro e Roma no lugar de Pisa · 24/12/2026 · Claude
+
+- **Circo Real:** por dentro da lona, em gomos vermelhos e creme com cordões de luz, coroa pendurada na cumeeira, mastros listrados, cortina roxa e picadeiro em raios. Era a tenda azul (`royal-ring`).
+- **Muralha:** piso igual. Laterais em torre de tijolo com lanternas; ao fundo, serras em camadas e a muralha grande com duas torres.
+- **Taj Mahal:** o palácio inteiro, com terraço e ciprestes, acima da roleta. Piso de mármore creme com estrelas turquesa; o rosa foi recusado.
+- **Roma:** Coliseu, colinas, aqueduto e pinheiros no lugar de Pisa. Piso, colunas e limoeiros são os mesmos.
+- **Regra que ficou:** o monumento cabe inteiro acima da roleta. Medidas em [art-source/scenes](../art-source/scenes/README.md).
+- **Oficial:** sem mudança.
+
 ## Volta ao mundo e teclas paralelas ao SPIN · 24/12/2026 · Claude
 
-- **Cenários:** sete lugares novos (Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Pisa) somados ao circo e ao Egito. Cada nível abre o próximo e, depois de Pisa, recomeça. Lista e troca suave em `prototypes/circus-preview/places.mjs`; o próximo lugar é baixado antes, e sem internet a tela fica no atual. No 🎯, grupo Fundo, todos podem ser escolhidos.
+- **Cenários:** sete lugares novos (Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Pisa, depois trocada por Roma) somados ao circo e ao Egito. Cada nível abre o próximo e, depois do último, recomeça. Lista e troca suave em `prototypes/circus-preview/places.mjs`; o próximo lugar é baixado antes, e sem internet a tela fica no atual. No 🎯, grupo Fundo, todos podem ser escolhidos.
 - **Arte:** feita no Blender e por código em `art-source/scenes/` (receita, medidas da área visível e como acrescentar um lugar no README de lá). Nenhum crédito gasto.
 - **− e +:** o lado de dentro corre paralelo ao lado do SPIN, com folga igual de cima a baixo. O dono recusou a versão "aberta". Arte `bet-key-*-v7.svg`, inclinação em `LEAN` (`scripts/bet-keys.py`). O recorte de toque em `royal.css` segue a mesma linha, para o toque no canto do SPIN não cair na tecla.
 - **Testes:** `places.test.mjs` novo; `scenery_browser.py` percorre os nove lugares.

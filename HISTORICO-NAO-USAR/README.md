@@ -34,6 +34,7 @@ Cada arquivo manteve o caminho que tinha no projeto. `HISTORICO-NAO-USAR/ui/park
 | Teclas − e + azuis chapadas (v1 e v4) e o ponteiro creme da roleta | `assets/machine/bet-key-*`, `assets/circus/wheel-marker-v1.svg` | Recusados pelo dono em 23/12. As teclas agora têm o acabamento do SPIN, e o ponteiro foi refeito |
 | SPIN roxo claro (tampa, lateral e brilho em camadas), teclas v5 com o sinal de frente e ponteiro de safira | `assets/machine/spin-king-*-purple-*`, `assets/machine/spin-{cap,side}-gloss-aaa-v1.svg`, `assets/machine/bet-key-*-v5.svg`, `assets/circus/wheel-gem-v1.svg` | Pedido do dono em 23/12: roxo mais vibrante, sinais deitados como o número e ponteiro todo dourado |
 | Teclas − e + v6, com a lateral que não acompanhava o SPIN | `assets/machine/bet-key-*-v6.svg` | Pedido do dono em 24/12: o lado da tecla corre paralelo ao do botão |
+| Primeiros cenários do circo (tenda azul), Muralha, Taj Mahal e Pisa | `assets/scenes/royal-{ring,great-wall,taj-mahal,pisa}.webp` | Pedido do dono em 24/12: circo repensado, Muralha com laterais e fundo novos, Taj inteiro com piso claro, Roma no lugar de Pisa |
 | Axo Treasure, outro jogo, feito pelo Antigravity/Gemini em 11/12 | `antigravity-edition/` | Guardado a pedido do dono em 23/12. Era publicado em `/Axo-Treasure` |
 | O que já estava em `archive/` | `guardado-antes-de-23-12/` | Mesma regra |
 

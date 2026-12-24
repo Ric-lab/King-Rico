@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "slot-cenarios-2",
+      "title": "Slot · circo novo, Muralha refeita, Taj inteiro e Roma no lugar de Pisa",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 24/12. Piso da Muralha e piso e laterais de Pisa ficaram. Para ver: ⚙, 🎯, grupo Fundo."
+    },
+    {
       "id": "slot-volta-ao-mundo",
       "title": "Slot · volta ao mundo: um lugar novo a cada nível",
       "status": "preview",
@@ -11,7 +21,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Pisa. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Roma. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
     },
     {
       "id": "slot-teclas-paralelas",

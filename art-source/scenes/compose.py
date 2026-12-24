@@ -260,12 +260,14 @@ def fuji(png):
 
 
 def great_wall(png):
-    img = ramp([(0, '#2f9fe0'), (110, '#8fd4ea'), (210, '#ffe9b0'), (330, '#ffd38a'), (1300, '#ffe0a8')], yy)
-    img = over(img, rgb('#fff3b8'), np.exp(-(((xx - 400) / 200) ** 2 + ((yy - 120) / 90) ** 2)) * .85)
-    img = lay_clouds(img, [(-60, -60, 980, 420, False, .85), (-160, 240, 1100, 520, True, .6)], '#fffbe8', '#ffc98a')
-    img = place(img, png('monument'), 380, 452, 452, ('#ffe2a0', 270, 375, .5))
-    img = bank(img, png, 200, 250, 760, '#fff8e2', '#ffc890')
-    img = bank(img, png, -260, 246, 760, '#fff6e0', '#f8c08a', 1., True)
+    img = ramp([(0, '#2f8fe6'), (90, '#7cc6f2'), (190, '#ffe9c4'), (320, '#ffdca8'), (1300, '#ffe6bc')], yy)
+    img = lay_clouds(img, [(-60, -70, 980, 420, True, 1.), (-160, 240, 1100, 520, True, .5)], '#ffffff', '#ffd3b4')
+    far, a = layer(png, 'sierras')
+    img = over(img, far, a * (1 - smooth(300, 420, yy)))
+    img = over(img, rgb('#fff0d2'), smooth(90, 330, yy) * .55)
+    img = place(img, png('monument'), 494, 452, 504, ('#fff0d0', 300, 425, .5))
+    img = bank(img, png, 190, 300, 760, '#fff8ea', '#ffd0a4')
+    img = bank(img, png, -260, 312, 760, '#fff8ea', '#fac79c', 1., True)
     img = over(img, *layer(png, 'frame'))
     return floor(img, 1322, '#0b4a3c', '#1f9070', octagons(), glow='#ffe6a0', vein=.05)
 
@@ -278,7 +280,7 @@ def star8(size=.42):
         star = np.minimum(np.maximum(a, b), (a + b) / 1.4142)
         d = np.abs(star - .335) * size
         core = np.abs(star - .15) * size
-        return np.clip((.006 - np.minimum(d, core + .001)) / px + .5, 0, 1), np.where(star < .15, .2, np.where(star < .335, .95, .5))
+        return np.clip((.0035 - np.minimum(d, core + .001)) / px + .5, 0, 1), np.where(star < .15, .12, np.where(star < .335, .95, .5))
     return f
 
 
@@ -314,11 +316,11 @@ def taj_mahal(png):
     img = ramp([(0, '#6d7be8'), (90, '#b79af0'), (180, '#ffb3cf'), (290, '#ffd2a8'), (600, '#ffe6c4'), (1300, '#ffd6bc')], yy)
     img = over(img, rgb('#fff0c0'), np.exp(-(((xx - 560) / 250) ** 2 + ((yy - 190) / 100) ** 2)) * .8)
     img = lay_clouds(img, [(-60, -50, 980, 420, True, .7), (-160, 240, 1100, 520, False, .6), (-40, 700, 900, 620, True, .6)], '#fff6e6', '#f49ac8')
-    img = place(img, png('monument'), 268, 556, 292)
-    img = bank(img, png, 190, 232, 740, '#fff6ea', '#ffa9c8')
-    img = bank(img, png, -260, 220, 720, '#fff0e6', '#f3a0cb', .95, True)
+    img = place(img, png('monument'), 236, 578, 244)
+    img = bank(img, png, 200, 166, 760, '#fff6ea', '#ffa9c8')
+    img = bank(img, png, -260, 250, 720, '#fff0e6', '#f3a0cb', .95, True)
     img = over(img, *layer(png, 'frame'))
-    return floor(img, 1322, '#8a3f6e', '#e6a9b4', star8(), glow='#fff0d8', shine=.25, vein=.08)
+    return floor(img, 1322, '#27a6a6', '#fff3e0', star8(), glow='#fff6e0', shine=.2, vein=.05)
 
 
 def london(png):
@@ -331,14 +333,46 @@ def london(png):
     return floor(img, 1322, '#1c2a5e', '#c9cbe6', checker(), glow='#fff0d0', shine=.25, vein=.05)
 
 
-def pisa(png):
+def rome(png):
     img = ramp([(0, '#1f93e6'), (110, '#62c1f4'), (210, '#c2ecf4'), (310, '#fff0c4'), (600, '#fff0d0'), (1300, '#ffe6b8')], yy)
     img = lay_clouds(img, [(-60, -60, 980, 420, True, 1.), (-160, 210, 1100, 520, False, .8), (-40, 700, 900, 620, True, .6)], '#ffffff', '#ffd7c0')
-    img = place(img, png('monument'), 268, 540, 300)
-    img = bank(img, png, 180, 206, 760, '#ffffff', '#ffd9b8')
-    img = bank(img, png, -260, 232, 740, '#fffaf0', '#f6cdb8', .95, True)
+    img = over(img, *layer(png, 'hills'))
+    img = place(img, png('monument'), 200, 562, 240)
+    near, a = layer(png, 'pines')
+    img = over(img, near, a * (1 - smooth(350, 460, yy)))
+    img = bank(img, png, 180, 330, 760, '#ffffff', '#ffd9b8')
+    img = bank(img, png, -260, 340, 740, '#fffaf0', '#f6cdb8', .95, True)
     img = over(img, *layer(png, 'frame'))
     return floor(img, 1322, '#8a3418', '#e08048', herringbone(), glow='#ffe6b0', shine=.25, vein=0)
+
+
+def sunburst(rays=16, star=.5):
+    """Estrela de cinco pontas no centro e raios de picadeiro em volta."""
+    def f(u, v):
+        r, a = np.hypot(u, v), np.arctan2(v, u)
+        k = (a / (2 * np.pi) * rays) % 1
+        ray = np.where(k < .5, .12, .82)
+        t = np.abs(((a - np.pi / 2) / (2 * np.pi) * 5 + .5) % 1 - .5) * 2      # 0 na ponta, 1 no vale
+        p0, p1 = np.array([star, 0]), star * .42 * np.array([np.cos(np.pi / 5), np.sin(np.pi / 5)])
+        th = t * np.pi / 5
+        n = np.array([p1[1], p0[0] - p1[0]])
+        edge = n @ p0 / np.maximum(n[0] * np.cos(th) + n[1] * np.sin(th), 1e-6)
+        px = np.maximum(np.gradient(u, axis=1), 1e-6)
+        inside = np.clip((edge - r) / px + .5, 0, 1)
+        d = np.minimum(np.abs(k - .5), np.minimum(k, 1 - k)) / rays * 2 * np.pi * r
+        seam = np.where(r > edge, np.clip((.003 - d) / px + .5, 0, 1), 0)
+        return np.maximum(seam, np.clip((.006 - np.abs(edge - r)) / px + .5, 0, 1)), ray * (1 - inside) + inside * .95
+    return f
+
+
+def circus(png):
+    tent, a = layer(png, 'tent')
+    img = over(np.zeros((H, W, 3)) + rgb('#5a1a8a'), tent, a)
+    img = cv2.GaussianBlur(img, (0, 0), 1.3)                                  # a lona fica um passo atrás da máquina
+    img = over(img, rgb('#ffe6b0'), np.exp(-(((xx - 590) / 210) ** 2 + ((yy - 70) / 130) ** 2)) * .35)
+    img = place(img, png('monument'), 292, 598, 204)
+    img = over(img, *layer(png, 'frame'))
+    return floor(img, 1322, '#a01830', '#e86a4a', sunburst(), glow='#ffe0a8', shine=.35, vein=0)
 
 
 def layer(png, part):

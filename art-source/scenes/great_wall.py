@@ -1,11 +1,12 @@
 from kit import *
-from fuji import lantern
 
-PATH = [(-150, 40, 30), (-118, 16, 34), (-92, 6, 24), (-66, 14, 20), (-42, 2, 30), (-20, -10, 40), (4, -4, 50), (26, 8, 64), (46, 6, 82), (62, 2, 92), (84, 14, 84), (110, 34, 72), (150, 60, 78)]
+# Traçado da muralha em metros: vem de perto de quem olha, faz a curva e sobe até a torre.
+PATH = [(-150, -40, -6), (-112, -46, 2), (-78, -40, 10), (-52, -22, 12), (-36, 2, 18), (-14, 14, 30), (12, 8, 44), (34, -4, 57), (52, -4, 62), (74, 8, 52), (96, 26, 44), (122, 40, 50), (150, 60, 66)]
+TOWERS = ((8, 11.5, 25), (2, 9.5, 18), (11, 9, 17))
 
 
-def curve(n=16):
-    """Catmull-Rom pelo traçado da muralha."""
+def curve(n=18):
+    """Catmull-Rom pelo traçado."""
     p = [Vector(q) for q in PATH]
     out = []
     for i in range(1, len(p) - 2):
@@ -15,105 +16,127 @@ def curve(n=16):
 
 
 def monument(path):
-    """Muralha subindo a serra até a torre de vigia."""
+    """Muralha grande, com ameias e torres de telhado dourado, sobre colinas lisas."""
     reset()
     rnd = random.Random(8)
-    stone, top, hill, tree, gold, roofs, dark = (Mesh() for _ in range(7))
+    stone, walk, hill, pine, gold, red, dark = (Mesh() for _ in range(7))
     line = curve()
-    for a, b in zip(line, line[1:]):
+    half, tall = 5.6, 11.
+    def slab(m, a, b, w0, w1, z0, z1):
         d = b - a
         side = Vector((-d.y, d.x, 0)).normalized()
         q = lambda p, s, z: p + side * s + Vector((0, 0, z))
-        for m, w, z0, z1 in ((stone, 3.6, -9, 6.2), (top, 4, 6.2, 6.9)):
-            m.add([q(a, -w, z0), q(b, -w, z0), q(b, w, z0), q(a, w, z0), q(a, -w, z1), q(b, -w, z1), q(b, w, z1), q(a, w, z1)],
-                  [(0, 1, 5, 4), (2, 3, 7, 6), (4, 5, 6, 7), (1, 2, 6, 5), (3, 0, 4, 7)])
-        for s in (-3.7, 3.7):                                        # ameias
-            c0, c1 = a + d * .12, a + d * .62
-            for o0, o1 in ((-.45, .45),):
-                stone.add([q(c0, s + o0, 6.5), q(c1, s + o0, 6.5), q(c1, s + o1, 6.5), q(c0, s + o1, 6.5), q(c0, s + o0, 9.3), q(c1, s + o0, 9.3), q(c1, s + o1, 9.3), q(c0, s + o1, 9.3)],
-                          [(0, 1, 5, 4), (2, 3, 7, 6), (4, 5, 6, 7), (1, 2, 6, 5), (3, 0, 4, 7)])
-    def watch(p, w, h, hat=True):
-        x, y, z = p
-        stone.box(x - w, x + w, y - w, y + w, z - 12, z + h, .93)
-        top.box(x - w * 1.02, x + w * 1.02, y - w * 1.02, y + w * 1.02, z + h, z + h + 1.2)
+        m.add([q(a, w0, z0), q(b, w0, z0), q(b, w1, z0), q(a, w1, z0), q(a, w0, z1), q(b, w0, z1), q(b, w1, z1), q(a, w1, z1)],
+              [(0, 1, 5, 4), (2, 3, 7, 6), (4, 5, 6, 7), (1, 2, 6, 5), (3, 0, 4, 7)])
+    for a, b in zip(line, line[1:]):
+        slab(stone, a, b, -half, half, -14, tall)
+        slab(walk, a, b, -half + .9, half - .9, tall, tall + .3)
+        for s in (-1, 1):
+            slab(stone, a, b, *sorted((s * (half - .9), s * (half + .5))), tall - .8, tall + 1.6)
+    run, step = 0., 5.2                                              # ameias a cada 5,2 m, medidas ao longo da curva
+    for a, b in zip(line, line[1:]):
+        d = b - a
+        size = d.length
+        t = (-run) % step
+        while t < size:
+            c0, c1 = a + d * (t / size), a + d * ((t + step * .56) / size)
+            for s in (-1, 1):
+                slab(stone, c0, c1, *sorted((s * (half - .8), s * (half + .6))), tall + 1.6, tall + 4.8)
+            t += step
+        run += size
+    for i, w, h in TOWERS:
+        x, y, z = PATH[i]
+        stone.box(x - w, x + w, y - w, y + w, z - 16, z + h, .92)
+        walk.box(x - w * 1.02, x + w * 1.02, y - w * 1.02, y + w * 1.02, z + h, z + h + 1.6)
         for s in range(4):
-            for k in range(-3, 4):
-                u, v = k * w / 3.4, -w * .98
-                for _ in range(s):
+            def at(u, v, _s=s):
+                for _ in range(_s):
                     u, v = -v, u
-                stone.box(u + x - w * .1, u + x + w * .1, v + y - w * .1, v + y + w * .1, z + h + 1.2, z + h + 4.4)
+                return x + u, y + v
+            for k in range(-2, 3):
+                px, py = at(k * w * .46, -w * .95)
+                stone.box(px - w * .14, px + w * .14, py - w * .14, py + w * .14, z + h + 1.6, z + h + 5.4)
             for k in (-1, 0, 1):
-                u, v = k * w * .52, -w * .975
-                for _ in range(s):
-                    u, v = -v, u
-                dark.lathe([(w * .13, 0), (w * .13, h * .24), (w * .09, h * .33), (.01, h * .37)], u + x, v + y, 12, z=z + h * .46)
-        if hat:
-            for sx in (-1, 0, 1):
-                for sy in (-1, 1):
-                    roofs.beam((x + sx * w * .5, y + sy * w * .5, z + h), (x + sx * w * .5, y + sy * w * .5, z + h + 8), .7, .7, 8)
-            stone.box(x - w * .42, x + w * .42, y - w * .42, y + w * .42, z + h, z + h + 8)
-            roof(gold, x, y, z + h + 7.6, w * .95, w * .12, 7.5, 3)
-    watch(PATH[8], 11, 21)
-    watch(PATH[1], 9, 17)
-    watch(PATH[5], 7.5, 14, False)
-    n = 150                                                          # serra: cai a partir da muralha
-    grid = [(-190 + 380 * i / n, -110 + 240 * j / n) for j in range(n + 1) for i in range(n + 1)]
+                px, py = at(k * w * .56, -w * .945)
+                dark.lathe([(w * .15, 0), (w * .15, h * .2), (w * .11, h * .29), (.01, h * .33)], px, py, 14, z=z + h * .5)
+            for a, b in ((-.6, -.6), (0, -.6)):
+                px, py = at(a * w, b * w)
+                red.beam((px, py, z + h), (px, py, z + h + 11), .95, .95, 10)
+        stone.box(x - w * .42, x + w * .42, y - w * .42, y + w * .42, z + h, z + h + 10)
+        red.box(x - w * .72, x + w * .72, y - w * .72, y + w * .72, z + h + 9.4, z + h + 11)
+        roof(gold, x, y, z + h + 11, w * 1.16, w * .2, 9.5, 4.2)
+        gold.beam((x - w * .34, y, z + h + 20.6), (x + w * .34, y, z + h + 20.6), .8, .8, 8)
+    n = 190                                                          # colinas: caem suaves a partir da muralha
+    grid = [(-190 + 380 * i / n, -130 + 260 * j / n) for j in range(n + 1) for i in range(n + 1)]
     pts = []
     for x, y in grid:
         near = min(line, key=lambda p: (p.x - x) ** 2 + (p.y - y) ** 2)
         d = sqrt((near.x - x) ** 2 + (near.y - y) ** 2)
-        z = near.z + 1 - .62 * max(0, d - 3) ** 1.03 + (3.4 * sin(x * .21 + y * .1) + 2.6 * sin(y * .27 - x * .08) + 1.5 * sin(x * .6 + y * .5)) * min(1, d / 16)
+        g = min(1, d / 26)
+        z = near.z + 1.5 - 1.25 * max(0, d - 6) ** .92 + g * (15 * noise.noise(Vector((x / 34, y / 34, 1))) + 6 * noise.noise(Vector((x / 14, y / 14, 5))))
         pts.append((x, y, z))
-        if d > 7 and rnd.random() < .5 and -90 < y < 60:
-            r = rnd.uniform(1.6, 3.3)
-            tree.ball((x + rnd.uniform(-1, 1), y + rnd.uniform(-1, 1), z + r * .5), r, 8, 1.15)
+        if d > 11 and -120 < y < 40 and rnd.random() < .011 + .03 * max(0, noise.noise(Vector((x / 22, y / 22, 9)))):
+            h = rnd.uniform(6.5, 11)
+            for k in range(3):                                       # pinheiros em três saias
+                pine.lathe([(h * (.3 - .075 * k), 0), (.02, h * .52)], x, y, 9, z=z + h * (.1 + .24 * k), smooth=False)
     hill.add(pts, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)], True)
-    stone.make('pedra', material('pedra', '#e6bd84', .8, mottle=.55, second='#b98560', scale=.3))
-    top.make('topo', material('topo', '#ffdfa8', .8))
-    hill.make('serra', material('serra', '#4f9a3c', .9, mottle=.7, second='#2a6b45', scale=.06))
-    tree.make('mata', material('mata', '#3f9b42', .85, mottle=1, second='#c7b53a', scale=.045))
-    gold.make('telha', material('telha', '#f0a51f', .4, .2))
-    roofs.make('coluna', material('coluna', '#d8321f', .4))
-    dark.make('vao', material('vao', '#5a3040', .9))
-    ambient('#9fd0ff', '#ffd9a0', .6)
-    light('SUN', (-260, -180, 210), (0, 0, 40), '#ffe0a0', 3.4, .04)
-    shoot(path, (1400, 760), (10, -520, 118), (8, 0, 52), lens=55, samples=32)
+    stone.make('pedra', material('pedra', '#f0cf9c', .8, second='#d9ae78', brick=(4.4, 1.9), joint='#a9794f'))
+    walk.make('topo', material('topo', '#ffe9c0', .8))
+    hill.make('colina', material('colina', '#5fb544', .9, mottle=.8, second='#2f8f55', scale=.03))
+    pine.make('pinheiro', material('pinheiro', '#1f7a4c', .85, mottle=.7, second='#3c9a45', scale=.06))
+    gold.make('telha', material('telha', '#ffb21f', .35, .35))
+    red.make('coluna', material('coluna', '#e02c1c', .4))
+    dark.make('vao', material('vao', '#6b3a3a', .9))
+    ambient('#a8dcff', '#ffe6bc', .62)
+    light('SUN', (-240, -210, 230), (0, 0, 40), '#ffedc4', 3.1, .04)
+    shoot(path, (1400, 900), (4, -470, 120), (6, 0, 40), lens=62, samples=32)
+
+
+def sierras(path):
+    """Serras em três distâncias, azuis longe e verdes perto."""
+    U = lambda y: 1823 - y
+    bump = lambda x, c, w: math.exp(-((x - c) / w) ** 2)
+    def build(m):
+        sierra(m['far'], -60, 923, 700, 160, U(330), lambda x: 150 + 105 * bump(x, 470, 85) + 80 * bump(x, 700, 90) + 60 * bump(x, 120, 110), 46, 3)
+        sierra(m['mid'], -60, 923, 380, 170, U(380), lambda x: 130 + 90 * bump(x, 60, 100) + 95 * bump(x, 760, 80) + 50 * bump(x, 400, 90), 44, 8)
+        sierra(m['near'], -60, 923, 80, 170, U(430), lambda x: 120 + 70 * bump(x, 150, 120) + 60 * bump(x, 860, 130), 34, 5)
+    flat(path, build, dict(far=dict(color='#9cc4f4', rough=.95), mid=dict(color='#63b6c4', rough=.95), near=dict(color='#4fae7c', rough=.95, mottle=.5, second='#2f8f74', scale=.02)),
+         ('#cfe4ff', '#ffe2c0', .68), [((-420, -260, 420), '#fff0d0', 2.1)], 24)
+
+
+def lantern(f, x, y, s=1., z=44, cord=60):
+    """Lanterna de papel com franja."""
+    f.beam('dark', (x, y - cord * s, z), (x, y, z), 1.1)
+    f.lathe('gold', x, z, [(9 * s, y), (10.5 * s, y + 3), (10.5 * s, y + 7 * s)], 24)
+    f.lathe('paper', x, z, [(q * s, y + (6 + 48 * k / 16) * s) for k, q in ((k, 21.5 * sin(pi * (.17 + .66 * k / 16)) + (.7 if k % 2 else 0)) for k in range(17))], 32)
+    f.lathe('gold', x, z, [(10.5 * s, y + 53 * s), (10.5 * s, y + 57 * s), (7 * s, y + 60 * s)], 24)
+    f.beam('gold', (x, y + 59 * s, z), (x, y + 86 * s, z), 2.4 * s, 3.8 * s, 10)
 
 
 def frame(path):
-    """Pavilhão imperial: colunas vermelhas, viga pintada, beiral dourado e lanternas."""
+    """Torres de tijolo da própria muralha, com ameias e fileiras de lanternas."""
     reset()
-    f = Frame('red', 'dark', 'gold', 'paper', 'stone', 'jade', 'blue', 'tile')
-    f.lathe('red', 24, 0, [(27, 150), (28, 700), (29, 1236)], 48)
-    for y in (330, 640, 950):                                        # nuvens douradas em faixa
-        f.lathe('gold', 24, 0, [(28, y - 26), (30.5, y - 23), (30.5, y - 19), (28.6, y - 17)], 48)
-        f.lathe('jade', 24, 0, [(29.4, y - 17), (29.8, y + 17)], 48)
-        f.lathe('gold', 24, 0, [(28.6, y + 17), (30.5, y + 19), (30.5, y + 23), (28, y + 26)], 48)
-        for k in range(12):
-            a = tau * k / 12
-            f.beam('gold', (24 + 30 * cos(a), y - 9, 30 * sin(a)), (24 + 30 * cos(a + .26), y + 9, 30 * sin(a + .26)), 1.8)
-    f.lathe('gold', 24, 0, [(29, 1230), (34, 1236), (35, 1250), (30, 1258)], 48)
-    f.lathe('stone', 24, 0, [(33, 1256), (44, 1266), (46, 1284), (36, 1296)], 48)
-    f.box('stone', -40, 78, 1294, 1342, -60, 50)
-    f.box('blue', -40, 150, 176, 206, -24, 24)                       # viga pintada
-    f.box('gold', -40, 152, 172, 177, -26, 26)
-    f.box('gold', -40, 152, 205, 210, -26, 26)
-    for x in range(-10, 150, 26):
-        f.poly('jade', [(x, 191), (x + 10, 181), (x + 20, 191), (x + 10, 201)], 22, 27)
-        f.poly('gold', [(x + 6, 191), (x + 10, 187), (x + 14, 191), (x + 10, 195)], 26, 29)
-    for x in range(-6, 156, 24):                                     # mãos-francesas
-        for k, w in enumerate((7, 11, 16)):
-            f.box(('jade', 'blue', 'red')[k], x - w * .6, x + w * .6, 164 - k * 12, 174 - k * 12, -10, 14 + k * 12)
-    for k in range(26):                                              # beiral: telhas em leque com a ponta erguida
-        x = -14 + k * 8.4
-        t = max(0, x) / 200
-        y1 = 136 - 46 * t ** 2.6
-        f.beam('tile', (x, y1, 62 + 10 * t), (x - 6, y1 - 118 + 34 * t, -30), 4.6, 4.2, 10)
-        f.lathe('gold', x, 63 + 10 * t, [(.4, y1 - 5), (4.8, y1 - 3), (5.4, y1 + 1), (4.8, y1 + 5), (.4, y1 + 7)], 12)
-    f.box('gold', -40, 0, 132, 140, 40, 60)
-    lantern(f, 94, 262, 1.05)
-    for x in (94, 769):
-        light('POINT', (x, -110, 1823 - 300), (x, 0, 0), '#ff9a5c', 16000, 12)
-    f.shoot(path, dict(red=dict(color='#d42a18', rough=.3), dark=dict(color='#3a1420', rough=.4), gold=GOLD, paper=dict(color='#ff3a22', rough=.5, glow='#ff3a10', power=.6),
-                       stone=dict(color='#e9d2b0', rough=.85, mottle=.5, second='#bf9a7a', scale=.03), jade=dict(color='#12a47c', rough=.4), blue=dict(color='#1f58c8', rough=.45),
-                       tile=dict(color='#f2a21c', rough=.3, metal=.25)), sky=('#a8c8ff', '#ffc98a', .55), sun=('#ffe6b8', 1.55))
+    f = Frame('brick', 'cap', 'gold', 'paper', 'dark')
+    f.box('brick', -60, 50, 100, 1262, -70, 0)
+    f.box('brick', -60, 58, 1180, 1330, -70, 16)
+    f.box('cap', -60, 61, 1172, 1184, -70, 20)
+    f.box('brick', -60, 66, 1290, 1342, -70, 26)
+    for k, x in enumerate((60, 68, 76)):                              # mísulas do parapeito
+        f.box('cap', -60, x, 118 - k * 13, 132 - k * 13, -70, 8 + k * 9)
+    f.box('brick', -60, 80, 44, 92, -70, 30)
+    f.box('cap', -60, 84, 40, 48, -70, 34)
+    for x0 in (-44, 0, 44):                                           # ameias
+        f.box('brick', x0, x0 + 30, 6, 41, -20, 30)
+        f.box('cap', x0 - 3, x0 + 33, 0, 8, -23, 33)
+
+
+    lantern(f, 118, 262, 1.02, 60, 128)
+    f.beam('dark', (70, 116, 50), (118, 132, 60), 3.2, 2.6, 10)
+    f.beam('gold', (26, 214, 30), (26, 236, 30), 7, 7, 16)
+    for k, y in enumerate(range(300, 1130, 143)):                     # fileira de lanternas pela torre
+        lantern(f, 26, y, 1.08, 36, 58)
+    for x in (118, 745):
+        light('POINT', (x, -150, 1823 - 296), (x, 0, 0), '#ff9a5c', 14000, 12)
+    f.shoot(path, dict(brick=dict(color='#f7dcb0', rough=.85, second='#e2b683', brick=(54, 27), joint='#b98a5e'), cap=dict(color='#ffe2ae', rough=.7), gold=GOLD,
+                       paper=dict(color='#ff2f1c', rough=.45, glow='#ff3a08', power=.8), dark=dict(color='#6a2a22', rough=.5)),
+            sky=('#b8d8ff', '#ffd6a0', .58), sun=('#fff0cc', 1.5))

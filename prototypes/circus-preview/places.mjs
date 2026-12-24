@@ -1,15 +1,15 @@
 // Volta ao mundo: cada nível abre um lugar. Depois do último, a viagem recomeça no circo.
 // Caminhos por extenso: o empacotador do Pages e a busca por arte órfã leem estes textos.
 export const PLACES=[
- {id:'circus',name:'Circo Real',art:'/assets/scenes/royal-ring.webp'},
+ {id:'circus',name:'Circo Real',art:'/assets/scenes/royal-circus.webp'},
  {id:'egypt',name:'Egito',art:'/assets/scenes/royal-egypt.webp'},
  {id:'paris',name:'Paris',art:'/assets/scenes/royal-paris.webp'},
  {id:'new-york',name:'Nova York',art:'/assets/scenes/royal-new-york.webp'},
  {id:'fuji',name:'Monte Fuji',art:'/assets/scenes/royal-fuji.webp'},
- {id:'great-wall',name:'Muralha',art:'/assets/scenes/royal-great-wall.webp'},
- {id:'taj-mahal',name:'Taj Mahal',art:'/assets/scenes/royal-taj-mahal.webp'},
+ {id:'great-wall',name:'Muralha',art:'/assets/scenes/royal-great-wall-v2.webp'},
+ {id:'taj-mahal',name:'Taj Mahal',art:'/assets/scenes/royal-taj-mahal-v2.webp'},
  {id:'london',name:'Londres',art:'/assets/scenes/royal-london.webp'},
- {id:'pisa',name:'Pisa',art:'/assets/scenes/royal-pisa.webp'}];
+ {id:'rome',name:'Roma',art:'/assets/scenes/royal-rome.webp'}];
 export const placeAt=level=>PLACES[(Math.max(1,Math.floor(level)||1)-1)%PLACES.length];
 
 // Troca com a imagem já carregada: o lugar novo aparece por cima do antigo, sem piscar.
