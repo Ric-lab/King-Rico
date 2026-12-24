@@ -30,6 +30,8 @@ await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles
 await troca(P+'royal-wheel.mjs',['POCKETS=[10,1,2,1,5,1,2,1,5,1,2,1]','POCKETS=[1,2,5,10,1,2,5,10,1,2,5,10]'],['angle=landing(0,1,0)','angle=landing(0,0,0)'],['brake=null,index=1','brake=null,index=0']);
 // Sem o King em cena, a joia da troca acende no rubi do ponteiro e o facho desce dali.
 await troca(P+'royal-swap.mjs',["const r=(stage.querySelector('.park-mascot [data-k=body]')||stage.querySelector('.park-mascot')).getBoundingClientRect();return [r.x+r.width*HEAD[0],r.y+r.height*HEAD[1]];","const r=stage.querySelector('.park-wheel-pointer').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.4];"]);
+// Tela cheia no primeiro toque, onde quer que ele caia (o presente do dia vem antes da slot), e não só em Android.
+await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button,.tr-tela-cheia']);
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
 await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
 await troca(P+'wallet-client.js',["'kingRico.cascata.pending'","'kingRico.teste.slotNaRoleta.pending'"]);

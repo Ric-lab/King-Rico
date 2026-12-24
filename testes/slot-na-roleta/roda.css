@@ -3,35 +3,41 @@
 .park-circus-stage:has(.kr-wheel){--tr-x:226.5px;--tr-y:434px;--tr-r:221px;--kr-rim:221px;--kr-wheel-size:1;--kr-hub:0px}
 /* Fundo */
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient,.park-circus-scene:has(.kr-wheel) .park-circus-ambient::before{background-image:url('/assets/scenes/teste-roda.webp')!important}
-/* O King não está na imagem deste formato: o nome dele é gravado na placa. */
+/* O King não está na imagem deste formato: fica o nome dele, em cima da roda. */
 .park-circus-stage:has(.kr-wheel) .park-mascot{visibility:hidden}
 /* Roda */
 .park-circus-stage .kr-wheel.kr-wheel{left:var(--tr-x);top:var(--tr-y);width:0;height:0;overflow:visible;scale:none}
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{left:0;top:0;transform:translate(-50%,-50%)}
-.kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-.888 - .5em);font-size:37px}
+.kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-.899 - .5em);font-size:35px}
 .kr-wheel.kr-wheel .is-drawn>b{scale:1.14}
 .tr-placa{position:absolute;z-index:3;left:50%;top:50%;width:340px;height:340px;margin:-170px;filter:drop-shadow(0 0 5px #2a0a3ca0)}
 .kr-wheel.kr-wheel .park-wheel-pointer{left:calc(50% - 20px);top:-16px;width:40px;height:35px;background:none;z-index:4}
 .tr-ponteiro{display:block;width:100%;height:100%}
-/* Rolos: a máquina inteira encolhe para dentro da placa, com efeitos, medalhões e tudo. */
-.park-circus-stage:has(.kr-wheel) .kr-cabinet-impact{--tr-k:.583;transform-origin:226.5px 476.7px;scale:var(--tr-k);translate:0 calc(var(--tr-y) - 476.7px)}
+/* Rolos: a máquina inteira encolhe junto, com efeitos, medalhões e tudo. Ela passa por cima do anel nos quatro cantos:
+   com a roda parada, 45 graus é sempre divisória, então nenhum multiplicador fica tapado. */
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important}
+.park-circus-stage:has(.kr-wheel) .kr-cabinet-impact{--tr-k:.69;transform-origin:226.5px 476.7px;scale:var(--tr-k);translate:0 calc(var(--tr-y) - 476.7px)}
 .park-circus-stage:has(.kr-wheel) .kr-grid-back,.park-circus-stage:has(.kr-wheel) .kr-grid .kr-rim{display:none}
-.park-circus-stage:has(.kr-wheel) .park-reel-window-back{border-radius:9px;box-shadow:0 0 0 3px #7a3f0c,0 0 0 9px #ffdc78,0 0 0 11px #8a4a0e,inset 0 0 14px #b9700f66}
+.park-circus-stage:has(.kr-wheel) .park-reel-window-back{border-radius:12px;box-shadow:0 0 0 2px #7a3f0c,0 0 0 8px #ffdc78,0 0 0 10px #8a4a0e,0 3px 12px 8px #2a0a3c80,inset 0 0 14px #b9700f66}
 /* Casa menor pede peça maior dentro dela: público idoso. */
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.24}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.18}
-/* Visor */
-.park-circus-stage .kr-factor.kr-factor{top:calc(var(--tr-y) + 122px);left:var(--tr-x);width:146px;height:37px;border:0;background:none;box-shadow:none}
-.kr-factor.kr-factor:before,.kr-factor.kr-factor:after{width:100%;left:0;transform:none;top:0;bottom:0;border-radius:19px}
-.kr-factor.kr-factor output{transform:translate(-50%,-50%) scale(.72)}
-/* Contadores em arco */
-.park-circus-stage:has(.kr-wheel) .park-key-count.park-key-count.tr-contador{top:calc(var(--tr-y) - 72px)!important;width:48px!important;height:144px!important;display:block!important;scale:none}
-.park-circus-stage:has(.kr-wheel) .park-key-count-shield.tr-contador.tr-contador{left:calc(var(--tr-x) - 156px)!important}
-.park-circus-stage:has(.kr-wheel) .park-key-count-wheel.tr-contador.tr-contador{left:calc(var(--tr-x) + 108px)!important}
+/* Nome, visor e contadores: todos fora da placa */
+.tr-nome{position:absolute;z-index:6;left:calc(var(--tr-x) - 118px);top:131px;width:236px;height:auto;pointer-events:none;filter:drop-shadow(0 3px 3px #2a0a3c80)}
+.tr-trilhos{position:absolute;z-index:6;left:0;top:calc(var(--tr-y) + 90px);width:453px;height:160px;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 3px #2a0a3c80)}
+.park-circus-stage .kr-factor.kr-factor{top:calc(var(--tr-y) + 234px);left:var(--tr-x);width:176px;height:50px;border:0;background:none;box-shadow:none}
+.kr-factor.kr-factor:before,.kr-factor.kr-factor:after{width:100%;left:0;transform:none;top:0;bottom:0;border-radius:25px}
+.kr-factor.kr-factor output{left:calc(50% - 100px);top:calc(50% - 26px);transform:scale(.9)}
+.park-circus-stage:has(.kr-wheel) .park-key-count.park-key-count.tr-contador{top:calc(var(--tr-y) + 100px)!important;width:140px!important;height:145px!important;display:block!important;scale:none}
+.park-circus-stage:has(.kr-wheel) .park-key-count-shield.tr-contador.tr-contador{left:0!important}
+.park-circus-stage:has(.kr-wheel) .park-key-count-wheel.tr-contador.tr-contador{left:313px!important}
+/* Tela cheia */
+.tr-tela-cheia{position:absolute;z-index:70;left:14px;top:104px;width:58px;height:58px;padding:13px;border:4px solid #ffcf5c;border-radius:50%;background:linear-gradient(#9b45f0,#5a1cae);box-shadow:0 0 0 1px #6d350a,0 3px 5px #2a0a3c80;cursor:pointer}
+.tr-tela-cheia[hidden]{display:none}.tr-tela-cheia svg{display:block;width:100%;height:100%}
 .park-circus-stage .tr-contador.tr-contador b{position:absolute;opacity:0}
-.park-circus-stage .tr-contador.tr-contador :is(i,img){position:absolute;margin:60px 0 0 12px!important;width:24px!important;height:24px!important}
+.park-circus-stage .tr-contador.tr-contador :is(i,img){position:absolute;margin:-13px 0 0 -13px!important;width:26px!important;height:26px!important}
 .park-circus-stage .tr-contador.tr-contador img{opacity:0}
-.tr-contador i{background:center/contain no-repeat;filter:grayscale(1) brightness(.62) sepia(.6);opacity:.55;transition:opacity .2s}
-.tr-contador i.tr-cheia{filter:drop-shadow(0 2px 1px #5b2a0699);opacity:1}
+.tr-contador i{background:center/contain no-repeat;filter:grayscale(1) brightness(.9);opacity:.38;transition:opacity .2s}
+.tr-contador i.tr-cheia{filter:drop-shadow(0 1px 1px #0a0424);opacity:1}
 /* Aviso permanente de que isto é um teste. */
 .tr-aviso{position:fixed;left:0;right:0;bottom:0;z-index:99999;pointer-events:none;background:#b3123f;color:#fff;text-align:center;font:800 11px/16px 'Baloo 2',sans-serif}
