@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "p-oficial-v116",
+      "title": "Oficial com o jogo da prévia (conta Google)",
+      "status": "preview",
+      "category": "Economia & Regras",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://king-rico.web.app",
+      "notes": "24/12, pedido do dono. Mesma rodada da prévia no saldo do Firestore, com garantido, troca de peças, lugares e diretor. Conta antiga mantém saldo, escudos e presente do dia; roletas guardadas viram joias. Para voltar atrás, só o site, nunca as regras (docs/FIREBASE.md)."
+    },
+    {
       "id": "t-slot-um-movimento-em-cad",
       "title": "Slot · movimento em cada lugar e janelas que apagam e acendem uma por vez",
       "status": "preview",

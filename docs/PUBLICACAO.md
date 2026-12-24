@@ -49,6 +49,8 @@ As páginas publicadas estão em `site/routes.json`. Preservar os caminhos antig
 o menu compartilhado, a sessão Google e o saldo ao incorporar exports de design.
 Só o Circus é jogo; os endereços antigos redirecionam para ele.
 
+Voltar de versão: reponha o site anterior e deixe as regras como estão. O motivo está em [Firebase](FIREBASE.md).
+
 `npm run deploy:hosting` é um atalho **somente de Hosting**, para um terminal já
 autenticado. Ele não publica regras; o caminho normal completo é o workflow.
 Índices Firestore também não fazem parte dessa publicação automática.

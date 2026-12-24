@@ -5,16 +5,16 @@ import { getFirestore, doc, getDoc, runTransaction, onSnapshot, connectFirestore
 import { createGameStore, publicPlayer } from './store.mjs';
 import { createTelemetry } from './telemetry.mjs';
 import { createSettingsBuffer } from './settings-buffer.mjs';
-import engine from './engine.cjs';
 import parkEngine from './park.cjs';
 import lottery from './rtp-oficial.cjs';
+import * as rounds from './rodada.mjs';
 
 const config = window.KING_RICO_FIREBASE || { enabled: false };
 const watchers = new Set(), SKEY = 'fortuneCircus.slot.v3';
 let resolveReady, selectedConsent, lastInteraction = Date.now();
 let confirmedPlayer=null,settingsBuffer;
 const Cloud = window.KingRicoCloud = {
-  enabled: config.enabled === true, player: null, uid: null,park:parkEngine.publicState(),
+  enabled: config.enabled === true, player: null, uid: null,park:rounds.view(),
   ready: new Promise(resolve => { resolveReady = resolve; }),
   watch(handler) { watchers.add(handler); if (Cloud.player) handler({...Cloud.player,settings:settingsBuffer?.overlay(Cloud.player.settings)||Cloud.player.settings}); return () => watchers.delete(handler); },
   dayKey() {
@@ -27,11 +27,11 @@ const storage = {
   get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
-function acceptPark(state){if(state&&(!Cloud.park||state.revision>=Cloud.park.revision))Cloud.park=parkEngine.publicState(state);}
+function acceptPark(state,player=confirmedPlayer){if(state&&(!Cloud.park||state.revision>=Cloud.park.revision))Cloud.park=rounds.view(state,player);}
 function accept(player,park) {
   if (!player || !Cloud.uid) return;
   if (confirmedPlayer && player.revision < confirmedPlayer.revision) return;
-  acceptPark(park);confirmedPlayer=player;
+  acceptPark(park||Cloud.park,player);confirmedPlayer=player;
   Cloud.player = player;
   Cloud.syncTelemetry?.(player);
   const old = localStorage.getItem(SKEY);
@@ -74,7 +74,7 @@ else {
   async function call(data) {
     const uid = auth.currentUser?.uid;
     if (!uid || uid !== Cloud.uid) throw Object.assign(new Error('Disconnected'),{code:'auth/disconnected'});
-    const response = await createGameStore(db,uid,{lottery})(data);
+    const response = await createGameStore(db,uid,{lottery,rounds})(data);
     if (auth.currentUser?.uid !== uid) throw Object.assign(new Error('Account changed'),{code:'auth/changed'});
     accept(response.player,response.park);
     if (!response.replayed) {
@@ -102,7 +102,8 @@ else {
       throw error;
     }
   }
-  Cloud.spin = (game, bet) => mutate({action:'spin',game,bet,park:true,slotVersion:engine.SLOT_VERSION,...(Cloud.park?.cloverFreeSpinId?{freeSpinId:Cloud.park.cloverFreeSpinId}:{})});
+  Cloud.spin = (game, bet) => mutate({action:'spin',game,bet,park:true,slotVersion:rounds.VERSION,...(Cloud.sure?{sure:true}:{}),...(Cloud.park?.cloverFreeSpinId?{freeSpinId:Cloud.park.cloverFreeSpinId}:{})});
+  Cloud.swap = spinId => mutate({action:'swap',spinId});
   Cloud.parkBonus = wheelId => mutate({action:'parkBonus',wheelId});
   Cloud.parkBonusClose = wheelId => mutate({action:'parkBonusClose',wheelId});
   Cloud.royalComplete = roundId => mutate({action:'royalComplete',roundId,quit:false});
@@ -237,7 +238,7 @@ else {
   }
   let unsubscribe,unsubscribePark,generation=0;
   async function connect(user) {
-    const current=++generation; unsubscribe?.();unsubscribePark?.(); settingsBuffer.reset();confirmedPlayer=null;Cloud.park=parkEngine.publicState(); telemetry.clear();
+    const current=++generation; unsubscribe?.();unsubscribePark?.(); settingsBuffer.reset();confirmedPlayer=null;Cloud.park=rounds.view(); telemetry.clear();
     Cloud.uid=user?.uid || null; Cloud.player=null; telemetry.sync(null,null);
     if (!user) { showLogin(); return; }
     startLoading('Carregando seu saldo…');

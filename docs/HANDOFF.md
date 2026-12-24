@@ -2,6 +2,17 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## O jogo da prévia na conta Google: oficial igual à prévia · 24/12/2026 · Claude
+
+- **Pedido do dono:** publicar na prévia e na oficial. Copiar a `preview` na `main` não bastava: a tela nova era ligada só pela carteira de teste, e a oficial sairia com o fundo antigo, sem a tecla − e com a roleta velha.
+- **Rodada única:** `prototypes/circus-preview/round.mjs` faz o giro e a troca para as duas. Mudou a regra, muda nas duas.
+- **Conta Google:** `cloud/rodada.mjs` (versão 10) e `cloud/store.mjs`. Garantido, troca de peças, cascata, roleta do King, lugares por nível e diretor valem no saldo do Firestore.
+- **Regras do banco:** `royalSpin`, `royalSwap` e `royalPark` em `firestore.rules`. Só acrescentam; tudo o que era aceito continua.
+- **Conta que já existia:** saldo, escudos e presente do dia iguais. Roletas guardadas (0 a 4) viram joias de troca. Roleta aberta ainda paga. A barra do Good Luck some da tela e o número fica guardado.
+- **Saem do site oficial, como já tinham saído da prévia:** a Factory e o Penalty. O progresso das contas continua no banco.
+- **Voltar atrás:** só o site, nunca as regras. Ver [Firebase](FIREBASE.md).
+- **Testes:** `integration-royal.mjs` (regras reais: doze cenas, giro grátis em dois aparelhos, 14 rodadas forjadas recusadas, conta antiga), `circus_live_browser.py` (oficial no navegador com conta fictícia) e `store.test.mjs`.
+
 ## Moscou, circo e Egito novos, dragões esculpidos e luzes uma a uma · 24/12/2026 · Claude
 
 - **Paris e Londres:** sem mudança. O dono chamou Londres de perfeito.
@@ -12,7 +23,7 @@ Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md]
 - **Luzes:** a V-114 deixou tudo aceso, e não era isso. Agora uma janela por vez apaga ou acende: pagode e lanternas do Fuji, Taj Mahal, prédios laterais de Nova York e Moscou. A cena sai apagada do `compose.py`; as luzes são recortes (`place-lights.mjs`, gerado).
 - **Taj Mahal:** voltaram as laterais de mármore claro com flores, e o arco recortado. Noite, lua e piso ficaram.
 - **Testes:** `places.test.mjs` (cada luz cabe na folha e no quadro) e `scenery_browser.py` (no Fuji muda uma por vez, nunca todas acesas).
-- **Oficial:** o dono pediu para publicar também na oficial depois desta. Ver o painel.
+- **Oficial:** ver a nota acima.
 
 ## Circo por dentro, Machu Picchu e retoques nos aprovados · 24/12/2026 · Claude
 

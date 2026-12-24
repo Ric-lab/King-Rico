@@ -5,6 +5,7 @@ import {Timestamp} from 'firebase/firestore';
 import {createGameStore,dayIndex} from '../cloud/store.mjs';
 import park from '../cloud/park.cjs';
 import lottery from '../cloud/rtp-oficial.cjs';
+import * as rounds from '../cloud/rodada.mjs';
 
 // Runs the real transaction callback, serialized like successful Firestore commits.
 // These tests do not execute Security Rules; integration.mjs does that separately.
@@ -186,4 +187,35 @@ test('sem o sorteio da versão oficial, a carteira não gira nem abre prêmio; j
  const full=memory().client('velho');await full(request({action:'bootstrap'}));
  for(const action of ['fingo','neck','race','claw','parkEntry'])await assert.rejects(full(request({action,game:action,bet:10})),{code:'king-rico/invalid-argument'});
  await assert.rejects(full(spinRequest({game:'wheel'})),{code:'king-rico/invalid-argument'});await assert.rejects(full(spinRequest({slotVersion:7})),{code:'king-rico/invalid-argument'});
+});
+
+// Versão 10: a slot da prévia na conta Google (cloud/rodada.mjs). As regras do banco são conferidas em integration-royal.mjs.
+test('versão 10 guarda a cascata como texto, devolve inteira e a troca vale uma vez',async()=>{
+  let seed=11;const m=memory(()=>(seed=seed*16807%2147483647)/2147483647,{lottery,rounds}),call=m.client('atual');
+  await call(request({action:'bootstrap'}));
+  const player=()=>m.records.get('players/atual'),state=()=>m.records.get('players/atual/park/state');
+  player().balanceUnits=1000000;let swaps=0;
+  for(let i=0;i<120;i++){
+    m.advance(800);
+    const free=state()?.cloverFreeSpinId,data=spinRequest({slotVersion:10,...(free?{freeSpinId:free}:{})}),before=player().balanceUnits,r=await call(data);
+    const saved=m.records.get('players/atual/operations/'+data.requestId);
+    if(saved.result.outcome.cascade)assert.equal(typeof saved.result.outcome.cascade,'string');
+    assert.deepEqual((await call(data)).outcome,r.outcome);
+    assert.equal(player().balanceUnits,before-(free?0:1000)+r.outcome.winUnits-(r.outcome.tony?.stolenUnits||0));
+    assert.ok(player().peaches<=5&&state().cedros<=5);
+    if(!r.park.offer)continue;
+    const swap=request({action:'swap',spinId:r.park.offer.id}),t=await call(swap);swaps++;
+    assert.equal(t.player.peaches,r.player.peaches-1);assert.equal((await call(swap)).replayed,true);
+    await assert.rejects(call(request({action:'swap',spinId:r.park.offer.id})),{code:'king-rico/round-conflict'});
+  }
+  assert.ok(swaps>0,'nenhuma troca apareceu');
+  // O que é só de teste na prévia não passa: giro montado, versão velha nesta carteira, pedido solto.
+  for(const bad of [{force:{villain:'tony'}},{slotVersion:9},{sure:1}])await assert.rejects(call(spinRequest({slotVersion:10,...bad})),{code:'king-rico/invalid-argument'});
+  await assert.rejects(m.client('atual')(request({action:'swap',spinId:'x'})),{code:'king-rico/invalid-argument'});
+});
+test('a conta mostra o nível do saldo antes do primeiro giro, sem baixar depois nem mostrar o Good Luck',()=>{
+  const state={...park.fresh(),cedros:2,spins:7},shown=rounds.view(state,{balance:12345.5});
+  assert.deepEqual([shown.coinLevel,shown.nextLevelCoins,shown.cedros,shown.spins],[8,13000,2,0]);
+  assert.equal(rounds.view({...state,coinLevel:8},{balance:10}).coinLevel,8);
+  assert.equal(state.spins,7);
 });

@@ -10,9 +10,15 @@ Ao trocar de tela ou reabrir o navegador com uma sessão salva, o jogo recupera 
 
 ## Limite de proteção
 
-`cloud/engine.cjs` calcula o sorteio no navegador. Transações do Firestore salvam o resultado inteiro antes da animação, com um ID que recupera pedidos repetidos. As regras restringem acesso à própria conta, saldo inicial, tipos, apostas, limites de prêmio, histórico imutável e bônus por dia do servidor.
+A rodada é a da prévia (`prototypes/circus-preview/round.mjs`, com o diretor), calculada no navegador; `cloud/rodada.mjs` a prepara para o banco como versão 10. Transações do Firestore salvam o resultado inteiro antes da animação, com um ID que recupera pedidos repetidos. As regras restringem acesso à própria conta, saldo inicial, tipos, apostas, limites de prêmio, histórico imutável e bônus por dia do servidor.
 
 As regras não conseguem provar que um sorteio do navegador foi honesto. Um cliente modificado pode escolher vitórias dentro dos limites. Esta arquitetura atende o cassino social com moedas virtuais; não deve servir como uma economia de prêmios de valor. Um sorteio confiável exigiria backend confiável, como Cloud Functions (que exige Blaze), ou um serviço externo. Nenhum desses serviços é necessário para ativar esta versão Spark.
+
+Na versão 10 as regras conferem: aposta e débito (comum, garantido ou grátis), prêmio até 2.000 apostas, saldo igual ao recibo, joias e escudos só pelo que caiu, uma troca por rodada oferecida, Tony até cinco apostas, 700 ms entre giros e níveis que nunca descem. O maior prêmio em 598.800 giros simulados foi 204 apostas.
+
+O Firestore aceita 1.000 verificações por gravação e as rodadas antigas (versão 9) passam perto disso. Ao mexer em `parkWrite`, `financial` ou `operationLedgers`, rode `npm run test:rules` e mantenha o giro como primeiro caso.
+
+**Para voltar atrás, volte só o site, nunca as regras.** Conta que já jogou a versão 10 tem campos (`director`, `offer`, `coinLevel`) que as regras anteriores recusam. A V-26 com as regras novas foi testada e joga normalmente.
 
 ## Projeto e configuração
 
@@ -57,6 +63,8 @@ O primeiro uso baixa o JAR oficial do Firestore de `storage.googleapis.com`; ess
 - `players/{uid}`: saldo em centésimos inteiros de moeda, joias guardadas (`peaches`), ajustes/apostas, bônus, consentimento, revisão e datas de servidor.
 - Rodadas de jogos aposentados (`neckRound`, `fingoRound` e outras): os jogos saíram do ar, mas os dados das contas reais e as regras que os protegem continuam. Não apagar.
 - `players/{uid}/operations/{requestId}`: parâmetros, versão das regras e resultado do pedido financeiro, incluindo a Rodada Especial inteira. Uma repetição retorna o mesmo registro; parâmetros diferentes com o mesmo ID são recusados. Alteração e exclusão pelo cliente são negadas.
+- `players/{uid}/park/state`: escudos (`cedros`), giro grátis, memória do diretor (`director`), troca oferecida (`offer`) e nível (`coinLevel`). Os campos `tickets`, `spins`, `economyV6` e `royal` são de versões anteriores e ficam guardados.
+- A cascata vai no recibo como texto, porque o Firestore não aceita lista dentro de lista.
 - GA4: eventos consentidos, sem documentos de eventos no Firestore. Ver [ANALYTICS.md](ANALYTICS.md).
 
 Conta nova recebe 1.000 moedas. O saldo antigo do aparelho fica em `kingRico.legacyBackup`, sem importação automática. O pedido é salvo localmente antes do envio; uma resposta perdida é recuperada com o mesmo ID no próximo acesso. Sem conexão, a versão de nuvem aguarda confirmação e não inicia a animação nem aplica um crédito local. Fechar uma Rodada Especial perde a animação; seu prêmio inteiro já foi persistido. Mudanças de outro aparelho são aplicadas quando termina a animação atual.

@@ -2,7 +2,7 @@
 
 **Este é o único texto que descreve o jogo de hoje.** Se outro guia disser diferente, vale este. Se este divergir do código da `preview`, vale o código, e quem notou corrige aqui no mesmo commit. O que não está aqui é antigo e fica em [HISTORICO-NAO-USAR](../HISTORICO-NAO-USAR/README.md), que nenhuma IA usa como referência.
 
-Teste: https://ric-lab.github.io/King-Rico/Preview (moedas fictícias, branch `preview`). O site oficial, na `main`, ainda é a V-26: sem cascata, sem diretor e com a arte anterior.
+Teste: https://ric-lab.github.io/King-Rico/Preview (moedas fictícias, branch `preview`). O site oficial (https://king-rico.web.app, branch `main`, conta Google) é o mesmo jogo e recebe a versão que o dono mandar publicar.
 
 ## O que é
 
@@ -89,17 +89,19 @@ Violeta, com o cajado de esmeralda já desenhado na mão em cada pose: a esmeral
 
 ## Prévia e versão oficial
 
-Prévia e oficial usam o mesmo motor de slot (`cloud/engine.cjs`, `cloud/villains.cjs`, `cloud/park.cjs`) e a mesma tela. O que muda:
+É o mesmo jogo: mesma tela, mesmas regras, mesma rodada (`prototypes/circus-preview/round.mjs`). O que muda:
 
 | | Prévia | Oficial (conta Google) |
 |---|---|---|
-| Quem escolhe o giro | `prototypes/circus-preview/director.mjs` | `cloud/rtp-oficial.cjs`, com meta de retorno |
-| Joias | ficam guardadas, até 5, para a troca de peças | a quinta abre a roleta de tela cheia de `ui/park/oficial/` |
-| Saldo | moedas de teste no aparelho | Firestore, protegido por `firestore.rules` |
+| Saldo e contadores | moedas de teste no aparelho (`model.mjs`) | Firestore, por `cloud/rodada.mjs` e `cloud/store.mjs`, conferido em `firestore.rules` |
+| Seletor 🎯 e aviso PRÉVIA | tem | não tem |
+| Compilação | `npm run build:preview` | `npm run build:production` |
 
-**`cloud/rtp-oficial.cjs` e `ui/park/oficial/` não são referência para a prévia e não entram no pacote dela.** Ficam porque a oficial guarda saldo de contas reais e o diretor só pode mexer com moedas de teste. Saem quando o dono decidir a regra da oficial.
+Mudou uma regra do jogo? Mexa em `round.mjs`, `director.mjs`, `cascade.mjs` ou `swap.mjs` e as duas mudam juntas. **Se a rodada passar a gravar um campo novo, ganhar um contador ou pagar de outro jeito, `firestore.rules` precisa aceitar** (`royalSpin`, `royalSwap`, `royalPark`), senão a oficial recusa o giro. `npm run test:rules` mostra.
 
-`firestore.rules` ainda aceita e protege rodadas de jogos aposentados: existem contas com esse histórico. Não apagar. A `preview` só cria rodadas da versão atual; mudança nas partes antigas das regras precisa ser testada na `main`, que ainda joga com elas.
+`cloud/rtp-oficial.cjs` e o resto de `ui/park/oficial/` só atendem o que ficou de versões anteriores: aba antiga ainda aberta, roleta de tela cheia por girar e Royal Rico por fechar. Não são referência para nada novo.
+
+`firestore.rules` ainda aceita e protege rodadas de jogos aposentados: existem contas com esse histórico. Não apagar. Só as rodadas da versão atual são criadas; as partes antigas atendem abas antigas e a volta de versão.
 
 Nomes herdados que hoje significam a slot: `.park-*`, `_parkHook`, `KingRicoPark`, `peaches` (joias), `cedros` (escudos).
 

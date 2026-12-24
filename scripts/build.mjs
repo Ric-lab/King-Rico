@@ -82,7 +82,7 @@ if(production) {
   await writeFile(menuFile,menu);
 }
 await build({entryPoints:['games/villain-dice/scene.js'],outfile:path.join(destination,'ui/park/villain-dice-three.js'),bundle:true,format:'esm',target:'es2022',minify:true,plugins:[{name:'dice-shared-three',setup(b){b.onResolve({filter:/^three$/},()=>({path:'../../runtime/three.module.js',external:true}));}}]});
-await build({entryPoints:['ui/park/oficial/index.js'],outfile:path.join(destination,'ui/park/client.js'),bundle:true,format:'iife',target:'es2022',minify:true});
+await build({entryPoints:['ui/park/oficial/index.js'],outfile:path.join(destination,'ui/park/client.js'),bundle:true,format:'iife',target:'es2022',minify:true,loader:{'.css':'text'}});
 const preview=process.argv.includes('--preview') && emulator;
 await cp('assets',path.join(destination,'assets'),{recursive:true,filter:src=>{
   const file=path.relative(root,src).split(path.sep).join('/');

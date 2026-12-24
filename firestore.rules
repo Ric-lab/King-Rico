@@ -830,7 +830,7 @@ service cloud.firestore {
       return first ? (o.result.outcome.get('parkVersion',0) == 1 && get(parkPath(request.auth.uid)).data.passes[o.game].method == 'ticket' ? 0 : o.result.outcome.betUnits) : 0;
     }
     function parkShape(s) {
-      return s.keys().hasOnly('version,revision,lastOperationId,playerRevision,tickets,spins,wheel,passes,economy,cycleWagerUnits,cedros,economyV6,cloverFreeBetUnits,cloverFreeSpinId,royal'.split(','))
+      return s.keys().hasOnly('version,revision,lastOperationId,playerRevision,tickets,spins,wheel,passes,economy,cycleWagerUnits,cedros,economyV6,cloverFreeBetUnits,cloverFreeSpinId,royal,director,offer,coinLevel'.split(','))
         && s.version == 1 && s.revision is int && s.revision >= 1 && s.revision <= 1000000000
         && s.playerRevision is int && s.lastOperationId is string
         && s.get('cedros',0) is int && s.get('cedros',0)>=0 && s.get('cedros',0)<=5
@@ -1145,8 +1145,65 @@ service cloud.firestore {
         // A previously absent operation must be created in this atomic request.
         // /operations/{id}.create validates its full envelope exactly once.
         && p.lastOperationId == s.lastOperationId && !exists(path)
-        && (o.action == 'royalComplete'?royalComplete(s,b,o):o.action == 'fingo' ? parkGameState(s,b,o) : o.action == 'parkEntry' ? parkEntryState(s,b,p,o) : o.action == 'parkBonus' ? parkBonusState(s,b,o)
-          : o.action == 'parkBonusClose' ? parkCloseState(s,b) : o.action == 'spin' ? (o.result.outcome.get('slotVersion',1)>=6?v6Spin(s,b,o,p):parkSpinState(s,b,o)) : parkGameState(s,b,o));
+        && (o.action == 'spin' ? (o.result.outcome.get('slotVersion',1)>=6?(o.result.outcome.slotVersion==10?royalPark(s,b,o,p):v6Spin(s,b,o,p)):parkSpinState(s,b,o)) : o.action == 'swap' ? royalPark(s,b,o,p) : o.action == 'royalComplete'?royalComplete(s,b,o):o.action == 'fingo' ? parkGameState(s,b,o) : o.action == 'parkEntry' ? parkEntryState(s,b,p,o) : o.action == 'parkBonus' ? parkBonusState(s,b,o)
+          : o.action == 'parkBonusClose' ? parkCloseState(s,b) : parkGameState(s,b,o));
+    }
+
+    // Versão 10: a slot da prévia (cloud/rodada.mjs). O navegador escolhe a rodada, com cascata, roleta e troca de peças.
+    // Aqui se confere o que protege a conta: aposta, débito, teto do prêmio, contadores, recibo e intervalo entre giros.
+    function royalStakes() { return [100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000]; }
+    function royalResult(p,old,o,stake) {
+      let r=o.result; let x=r.outcome;
+      return r.keys().hasOnly(['game','bet','balanceBefore','balanceDebited','outcome','baseBalance'])
+        && o.game=='circus' && r.game=='circus' && o.selected==-1 && r.bet==stake / 100.0
+        && x.slotVersion==10 && x.parkVersion==1 && x.winUnits==o.winUnits && o.winUnits<=stake*2000
+        && x.grid.size()==9 && x.grid.hasOnly([0,2,5,6,8,10,11,12,13,14]) && (!('cascade' in x) || x.cascade is string && x.cascade.size()<=20000)
+        && r.balanceBefore==old.balanceUnits / 100.0 && r.balanceDebited==(old.balanceUnits-o.betUnits) / 100.0
+        && r.baseBalance==p.balanceUnits / 100.0
+        && p.balanceUnits is int && p.balanceUnits>=0 && p.balanceUnits<=1000000000000
+        && p.peaches is int && p.peaches>=0 && p.peaches<=5 && x.peaches==p.peaches
+        && p.peachBank=={'count':p.peaches,'units':p.peaches*stake};
+    }
+    function royalSpin(p,old,o) {
+      let x=o.result.outcome; let index=p.settings.slotBetIdx; let stake=royalStakes()[index];
+      let b=parkBefore(request.auth.uid); let free=b.get('cloverFreeBetUnits',0);
+      let loss=x.get('tony',{}).get('stolenUnits',0);
+      return index is int && index>=0 && index<=12 && royalResult(p,old,o,stake)
+        && p.settings.diff(old.settings).affectedKeys().hasOnly(['slotBetIdx'])
+        && p.diff(old).affectedKeys().hasOnly(['balanceUnits','peaches','peachBank','settings','lastSpinAt','firstSpinAt','revision','updatedAt','lastOperationId'])
+        // Giro comum, garantido (cinco apostas) ou grátis, preso à aposta que o gerou.
+        && (free>0 ? o.betUnits==0 && free==stake && x.freeSpin==true : o.betUnits in [stake,stake*5] && !('freeSpin' in x))
+        && old.balanceUnits>=o.betUnits
+        // Tony leva no máximo cinco apostas, nunca mais que o saldo, e o escudo impede.
+        && loss is int && loss>=0 && loss<=stake*5 && (loss==0 || x.get('defense',null)==null)
+        && p.balanceUnits==old.balanceUnits-o.betUnits+o.winUnits-loss
+        // Uma rodada guarda as joias que caíram em linha. Só o Tucker leva.
+        && p.peaches<=old.peaches+x.res.peach.size() && (p.peaches>=old.peaches || x.get('tucker',null)!=null)
+        && p.lastSpinAt==request.time && p.firstSpinAt==(old.firstSpinAt==null?request.time:old.firstSpinAt)
+        && (old.lastSpinAt==null || request.time>=old.lastSpinAt+duration.value(700,'ms'));
+    }
+    // A troca gasta uma joia, uma vez, sobre a rodada que a ofereceu.
+    function royalSwap(p,old,o) {
+      let b=parkBefore(request.auth.uid);
+      return 'offer' in b && b.offer.id==o.result.outcome.offerId && royalResult(p,old,o,int(b.offer.bet*100+0.5)) && o.betUnits==0
+        && p.diff(old).affectedKeys().hasOnly(['balanceUnits','peaches','peachBank','revision','updatedAt','lastOperationId'])
+        && old.peaches>=1 && p.peaches==old.peaches-1 && p.balanceUnits==old.balanceUnits+o.winUnits;
+    }
+    function royalPark(s,b,o,p) {
+      let x=o.result.outcome; let spin=o.action=='spin'; let stake=int(o.result.bet*100+0.5);
+      let shields=s.get('cedros',0); let had=b.get('cedros',0); let lines=x.get('cedarLines',[]).size();
+      return b.wheel==null && s.wheel==null && !('royal' in s)
+        && s.diff(b).affectedKeys().hasOnly('version,revision,playerRevision,lastOperationId,spins,cycleWagerUnits,cedros,cloverFreeBetUnits,cloverFreeSpinId,director,offer,coinLevel'.split(','))
+        && (!spin || s.director is map) && s.coinLevel is int && s.coinLevel>=b.get('coinLevel',1)
+        // Escudo entra pelas trincas dele e sai na defesa ou com o Ray.
+        && (x.get('defense',null)!=null ? had>=1 && shields==had-1
+          : x.get('ray',null)!=null ? shields==had-x.ray.stolen && x.ray.stolen>=0
+          : shields==had+x.cedarAward && x.cedarAward>=0 && x.cedarAward<=lines)
+        // Contador cheio: a trinca vira um giro grátis, uma vez.
+        && (x.get('freeSpinAward',false) ? spin && s.cloverFreeBetUnits==stake && s.cloverFreeSpinId==s.lastOperationId
+            && (had==5 && lines>0 || p.peaches==5 && x.res.peach.size()>0)
+          : !('cloverFreeBetUnits' in s) && !('cloverFreeSpinId' in s))
+        && (!('offer' in s) || spin && s.offer.id==s.lastOperationId && s.offer.bet==o.result.bet && p.peaches>0);
     }
 
     // Every financial park write creates an immutable operation in the same batch.
@@ -1155,7 +1212,8 @@ service cloud.firestore {
       let b=parkBefore(uid); let s=getAfter(parkPath(uid)).data; let x=o.result.get('outcome',{});
       let old=get(/databases/$(database)/documents/players/$(uid)).data;
       let v=x.get('slotVersion',1);
-      return royalPayload(s,b,o,x)
+      return v==10 && o.action in ['spin','swap'] // royalPark já conferiu os contadores.
+        || royalPayload(s,b,o,x)
         && circusEconomyWrite(s,b,o,x,v) && economyV6Write(s,b,o,x,v)
         && (o.action!='spin' ? true : v>=6 ? (x.get('defense',null)!=null
             ? s.wheel==null && v6Defense(x,x.get('tony',null)!=null?'tony':'tucker',o,v>=7)
@@ -1191,7 +1249,7 @@ service cloud.firestore {
         && p.lastOperationId != old.lastOperationId && !exists(path)
         && (o.rulesVersion in ['2026-10-20-spark-v4','2026-10-22-balance-v5','2026-10-23-guided-v6','2026-10-23-ladder-v7','2026-10-26-session-v8','2026-10-27-fingo-card-v9','2026-10-27-fingo-double-v10','2026-10-28-fingo-free-v11'] ? !('player' in o.result) : legacyFinancialPlayer(p,o))
         && (!usesPark(o) || parkLinked(uid,p))
-        && (action == 'fingo' ? fingo(p,old,o) : action == 'spin' ? spin(p,old,o) : action in ['royalComplete','parkEntry','parkBonus','parkBonusClose'] ? parkMoney(uid,p,old,o) : action == 'bridge' ? bridge(p,old,o) : action == 'race' ? race(p,old,o) : action == 'claw' ? claw(p,old,o) : action == 'twentyOne' ? twentyOne(p,old,o) : action == 'flying' ? flying(p,old,o) : action == 'bounce' ? bounce(p, old, o) : action == 'clown' ? clown(p, old, o) : action == 'penalty' ? penalty(p, old, o) : action == 'neck' ? neck(p, old, o) : (action == 'recharge' ? recharge(p, old, o) : spin(p, old, o) || bonus(p, old, o)));
+        && (action == 'spin' ? (o.result.outcome.get('slotVersion',1)==10 ? royalSpin(p,old,o) : spin(p,old,o)) : action == 'swap' ? royalSwap(p,old,o) : action == 'fingo' ? fingo(p,old,o) : action in ['royalComplete','parkEntry','parkBonus','parkBonusClose'] ? parkMoney(uid,p,old,o) : action == 'bridge' ? bridge(p,old,o) : action == 'race' ? race(p,old,o) : action == 'claw' ? claw(p,old,o) : action == 'twentyOne' ? twentyOne(p,old,o) : action == 'flying' ? flying(p,old,o) : action == 'bounce' ? bounce(p, old, o) : action == 'clown' ? clown(p, old, o) : action == 'penalty' ? penalty(p, old, o) : action == 'neck' ? neck(p, old, o) : (action == 'recharge' ? recharge(p, old, o) : spin(p, old, o) || bonus(p, old, o)));
     }
     function forgeBefore(uid){
       let path=/databases/$(database)/documents/players/$(uid)/factory/state;
