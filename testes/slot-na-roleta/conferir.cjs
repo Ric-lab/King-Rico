@@ -25,6 +25,7 @@ async function tela(b,w,h){
    const cs=cel.map(__q);
    for(const o of s.querySelectorAll('.kr-trio .kr-orb')){const c=__q(o);if(c[2]<20)continue;R.luz++;R.desvio=Math.max(R.desvio,Math.min(...cs.map(k=>Math.hypot(k[0]-c[0],k[1]-c[1]))));}
    if(cel.some(c=>c.dataset.physicalMoving||c.classList.contains('kr-out'))||s.querySelector('.kr-trio')){R.ant='';return;}
+   if([...s.querySelectorAll('.tr-espia')].some(n=>n.style.visibility==='hidden'))R.repete++;
    const g=cel.map(c=>+c.querySelector('[data-sym]').dataset.reelSymbol),v=[0,1].map(q=>[...s.querySelectorAll('.tr-espia[data-ponta="'+q+'"] .park-tape-symbol')].map(n=>+n.dataset.reelSymbol)),k=g+'|'+v;
    if(k!==R.ant){R.ant=k;R.desde=performance.now();return;}
    if(performance.now()-R.desde<450||R.grades.has(k))return;R.grades.add(k);

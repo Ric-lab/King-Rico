@@ -36,7 +36,7 @@ python3 -m http.server 4181 -d work/slot-na-roleta/site
 - **Cores:** ×5 rosa e ×10 laranja, como na V-109 e nos letreiros MEGA e MAX. Na imagem estão trocadas.
 - **Fundo:** o mesmo em todos os níveis.
 - **O miolo é a slot (dono):** o centro da roda é dividido em três fitas verticais de largura igual, sem quadrado. As nove peças que valem cabem inteiras no círculo.
-- **Cinco peças por fita (dono):** três valem e, em cada ponta, aparece um pedaço de outra, na sombra; na fita do meio aparece menos. `vizinhas.mjs` escolhe: nunca repete peça da linha vizinha nem entre as três fitas, e evita a mesma cor na própria fita. Não conta para prêmio.
+- **Cinco peças por fita (dono):** três valem e, em cada ponta, aparece um pedaço de outra, na sombra; na fita do meio aparece menos. `vizinhas.mjs` escolhe: nunca repete peça da linha vizinha nem entre as três fitas, e evita a mesma cor na própria fita. Não conta para prêmio. No SUPER, MEGA e MAX os seis pedaços explodem com a grade e os novos caem junto com as peças.
 - **Cresce no giro:** do toque no SPIN até a rodada acabar, roda e slot crescem 6% juntas (`abreNoGiro` em `roda.mjs`), sem cobrir número nenhum.
 - **Troca sozinha (dono):** as duas peças se mostram por quase 1 s e a joia troca sem toque, também no giro automático. Na V-109 é preciso tocar, e no automático a joia fica guardada.
 - **Efeitos:** clarão, sol do MEGA e do MAX, tremor, cometas da moldura, brilho do prêmio, respingos, voo do escudo e da joia e defesa miram a roda e a slot aberta.

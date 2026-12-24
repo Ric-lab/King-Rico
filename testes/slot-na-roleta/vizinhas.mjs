@@ -35,7 +35,7 @@ export function instalaVizinhas(stage){
  // Pela internet o arquivo dos rolos pode chegar depois deste: espera por ele.
  if(!T){setTimeout(instalaVizinhas,60,stage);return;}
  const casas=[...rolos.querySelectorAll('.park-reel-cell')],le=()=>casas.map(c=>+c.querySelector('[data-sym]').dataset.reelSymbol);
- const mostra=pontas(le()),pecas=[[],[]];let espera=0;
+ const mostra=pontas(le()),pecas=[[],[]];let espera=0,estourou=false;
  function pinta(ponta,c,suave){
   const {peca}=pecas[ponta][c],s=mostra[ponta][c];if(peca.dataset.reelSymbol===String(s))return;
   peca.dataset.reelSymbol=peca.dataset.symbol=s;peca.className='park-tape-symbol'+(CLASSE[s]||'');peca.style.backgroundPositionX=s<12?s/11*100+'%':'';
@@ -47,18 +47,30 @@ export function instalaVizinhas(stage){
   host.className='park-physical-reel tr-espia';host.dataset.column=c;host.dataset.ponta=ponta;host.setAttribute('aria-hidden','true');
   filme.className='park-physical-film';filme.style.transform='translate3d(0,64px,0)';tira.className='park-tape-cell';tira.style.top=(ponta?3:-1)*T.PITCH+'px';peca.style.top='2px';
   poe(tira,peca,c,ponta);tira.append(peca);filme.append(tira);host.append(filme);rolos.append(host);
-  pecas[ponta][c]={host,peca};pinta(ponta,c);
+  pecas[ponta][c]={host,tira,peca};pinta(ponta,c);
  }
  const some=()=>{for(const ponta of [0,1])for(let c=0;c<3;c++)pecas[ponta][c].host.hidden=casas[ponta*6+c].dataset.physicalMoving==='true';};
  // Parou tudo: confere com a grade que está na tela (cascata e troca mudam peça sem girar a fita).
  const confere=()=>{
   if(casas.some(c=>c.dataset.physicalMoving==='true')||casas.some(c=>c.classList.contains('kr-out'))){espera=setTimeout(confere,60);return;}
-  const novo=pontas(le());for(const p of [0,1])for(let c=0;c<3;c++){mostra[p][c]=novo[p][c];pinta(p,c,true);}
+  const novo=pontas(le());for(const p of [0,1])for(let c=0;c<3;c++){mostra[p][c]=novo[p][c];pinta(p,c,!estourou);}
+  if(estourou)volta();
  };
+ // Depois da explosão os pedaços novos caem junto com as nove peças, no mesmo tempo e na mesma ordem das fitas.
+ function volta(){
+  estourou=false;
+  for(const ponta of [0,1])for(let c=0;c<3;c++){
+   const {host,peca}=pecas[ponta][c];host.style.visibility='';
+   peca.animate([{translate:'0 -128px',opacity:0},{translate:'0 7px',offset:.78,opacity:1},{translate:'0 0',opacity:1}],{duration:520,delay:c*70,easing:'ease-out',fill:'backwards'});
+  }
+ }
  const vigia=new MutationObserver(()=>{some();clearTimeout(espera);confere();});
  for(const casa of casas)vigia.observe(casa,{attributes:true,subtree:true,attributeFilter:['data-physical-moving','data-reel-symbol','class']});
  // A fita sai mostrando a peça que já estava na ponta e chega com a que vai ficar: nada pisca nem muda de lugar.
  window.KingRicoVizinhas={poe,
+  // Explosão da grade: entrega onde está cada pedaço, no espaço dos rolos, e some com ele. Quem faz voar é royal-trio.mjs.
+  alvos:()=>pecas.flat().map(({host,tira,peca})=>({peca,x:host.offsetLeft+tira.offsetLeft+peca.offsetLeft,y:host.offsetTop+64+tira.offsetTop+peca.offsetTop,w:peca.offsetWidth,h:peca.offsetHeight,k:parseFloat(getComputedStyle(tira).scale)||1})),
+  estoura(){estourou=true;for(const {host} of pecas.flat())host.style.visibility='hidden';},
   sai:(c,ponta)=>+pecas[ponta][c].peca.dataset.reelSymbol,
   chega(c,ponta,grade){const s=pontas(grade)[ponta][c];mostra[ponta][c]=s;queueMicrotask(()=>pinta(ponta,c));return s;}};
 }
