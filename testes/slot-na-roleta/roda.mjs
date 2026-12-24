@@ -52,7 +52,8 @@ function abreNoGiro(fc,stage){
 // É a mesma vizinha que o rolo mostra ao parar e ao sair, então nada pisca. Não conta para prêmio.
 function espia(stage){
  const rolos=stage.querySelector('.park-reels'),T=window.KingRicoReelTape,casas=[...rolos.querySelectorAll('.park-reel-cell')];
- if(!T)return;
+ // Pela internet o arquivo dos rolos pode chegar depois deste: espera por ele.
+ if(!T){setTimeout(espia,60,stage);return;}
  for(const [casa,passo,topo] of [[casas[1],-1,-T.PITCH],[casas[7],1,3*T.PITCH]]){
   const host=document.createElement('div'),filme=document.createElement('div'),tira=document.createElement('div'),peca=document.createElement('div');
   host.className='park-physical-reel tr-espia';host.dataset.column=1;host.setAttribute('aria-hidden','true');
