@@ -10,10 +10,8 @@ def arch(w, h, spring=.52, n=14, x=0., z=0.):
 ONION = [(.80, 0), (.90, .08), (.985, .2), (1, .34), (.965, .5), (.86, .68), (.68, .85), (.46, 1.0), (.26, 1.12), (.12, 1.22), (.05, 1.32)]
 
 
-def monument(path):
+def palace(white, shade, inlay, gold):
     """Taj Mahal em metros: cúpula, pavilhões, portais e quatro minaretes."""
-    reset()
-    white, shade, inlay, gold = Mesh(), Mesh(), Mesh(), Mesh()
     white.box(-48, 48, -48, 48, -7, 0)
     white.box(-49, 49, -49, 49, -1, .4)
     c = 27                                                            # corpo com cantos cortados
@@ -65,31 +63,84 @@ def monument(path):
             for z in (11, 22, 34):
                 white.lathe([(2.8, z - 1), (4.1, z), (4.1, z + .9), (2.7, z + 1)], x, y, 28)
             pavilion(x, y, 35, .66)
-    red, leaf, hedge, pool = (Mesh() for _ in range(4))                # terraço de arenito, espelho d'água e ciprestes
-    red.box(-62, 62, -58, 54, -15, -7)
-    red.box(-64, 64, -60, 56, -8.2, -6.8)
-    for i in range(25):
-        red.box(-61.5 + i * 5, -59 + i * 5, -58.6, -58, -14, -9)
-    hedge.box(-70, 70, -120, 60, -17, -15)
-    pool.box(-5, 5, -118, -60, -15.2, -14.6)
+
+
+def dome_house(red, white, dark, gold, x, y, z, s, turn=0.):
+    """Portão de arenito com nichos e três cúpulas brancas, como as construções vermelhas dos lados do Taj."""
+    put = lambda m, src: m.add([(x + (p[0] * cos(turn) - p[1] * sin(turn)) * s, y + (p[0] * sin(turn) + p[1] * cos(turn)) * s, z + p[2] * s) for p in src.v], src.f, True if src is domes else False)
+    body, trim, hole, domes, tips = (Mesh() for _ in range(5))
+    body.box(-19, 19, -8, 8, 0, 15)
+    body.box(-7.6, 7.6, -9.6, 8, 0, 20)
+    trim.box(-19.6, 19.6, -8.6, 8.6, 14.4, 15.8)
+    trim.box(-8.2, 8.2, -10.2, 8.6, 19.4, 20.8)
+    for cx, w, h, y0 in ((0, 4.9, 15.5, -9.6), (-13.2, 3.2, 10.4, -8), (13.2, 3.2, 10.4, -8)):
+        trim.prism([(cx - w * 1.24, .4), (cx + w * 1.24, .4), (cx + w * 1.24, h * 1.13), (cx - w * 1.24, h * 1.13)], y0 - .35, y0)
+        body.prism([(cx - w * 1.12, .4), (cx + w * 1.12, .4), (cx + w * 1.12, h * 1.07), (cx - w * 1.12, h * 1.07)], y0 - .6, y0)
+        hole.prism(arch(w * .9, h, x=cx, z=.4), y0 - .8, y0)
+    for cx, cz, r in ((0, 20.8, 5.4), (-13, 15.8, 4.1), (13, 15.8, 4.1)):
+        domes.lathe([(r * .8, 0), (r * .8, r * .35), (r * .92, r * .38)] + [(q * r, r * .38 + h * r * 1.2) for q, h in ONION], cx, 0, 32, z=cz)
+        tips.lathe([(r * .16, 0), (r * .05, r * .25), (r * .1, r * .42), (.02, r * .75)], cx, 0, 10, z=cz + r * 1.9)
+    for m, src in ((red, body), (white, trim), (dark, hole), (white, domes), (gold, tips)):
+        put(m, src)
+
+
+def land(path):
+    """O palácio inteiro no fim do jardim, com espelho d'água, alamedas, portão vermelho e o rio atrás."""
+    reset()
+    view = Land((-68, -335, 34), 790, 100)
+    white, shade, inlay, gold, red, dark, leaf, deep, lawn, water, path_, bloom, trunk, frond, far, river = (Mesh() for _ in range(16))
+    palace(white, shade, inlay, gold)
+    red.box(-74, 74, -66, 60, -15, -7)
+    white.box(-75, 75, -67, 61, -8, -6.8)
+    for i in range(29):
+        dark.prism(arch(1.9, 5, x=-70 + i * 5, z=-14), -66.5, -65.8)
+    flat_ = lambda m, x0, x1, y0, y1, z: m.box(x0, x1, y0, y1, z - .5, z)
+    flat_(lawn, -900, 900, -330, 90, -15)
+    flat_(river, -1500, 1500, 90, 420, -15.2)
+    flat_(path_, -17, 17, -330, -66, -14.7)
+    flat_(water, -6, 6, -322, -72, -14.2)
     for s in (-1, 1):
-        white.box(*sorted((s * 5, s * 7)), -118, -60, -15.2, -14.2)
-        for k in range(6):
-            leaf.lathe([(.4, 0), (2.4, 1.6), (3., 4.5), (2.3, 10), (1.1, 14.5), (.05, 17)], s * 11.5, -64 - k * 10, 14, z=-15)
-        for x, y in ((56, -50), (60, -30), (57, 40), (68, -66), (76, -52)):
-            leaf.lathe([(.5, 0), (3.4, 2.2), (4.1, 6), (3.1, 13), (1.5, 19), (.05, 22)], s * x, y, 14, z=-15 if x > 62 else -7)
-    red.make('arenito', material('arenito', '#e8765a', .75, mottle=.4, second='#c9523f', scale=.15))
-    hedge.make('gramado', material('gramado', '#6fbf4a', .9, mottle=.5, second='#3f9a50', scale=.08))
-    leaf.make('cipreste', material('cipreste', '#2f9460', .85, mottle=.5, second='#1f7450', scale=.3))
-    pool.make('agua', material('agua', '#5fd0e8', .12, .1, '#46b8e0', .2))
-    white.make('marmore', material('marmore', '#fffaf4', .5, mottle=.3, second='#f8dfd4', scale=.12))
-    shade.make('nicho', material('nicho', '#c98aa6', .8))
-    inlay.make('embutido', material('embutido', '#e0935a', .5))
-    gold.make('ouro', material('ouro', '#ffbf3a', .25, .85, '#ffa51f', .15))
-    ambient('#d9d2ff', '#ffdcc8', .74)
-    light('SUN', (-260, -240, 150), (0, 0, 30), '#fff0d6', 2.7, .04)
-    light('SUN', (260, -60, 90), (0, 0, 30), '#ff8fb6', .9, .05)
-    shoot(path, (1200, 900), (-30, -330, 58), (0, 0, 22), lens=84, samples=40)
+        flat_(white, *sorted((s * 6, s * 8)), -323, -71, -13.8)
+        flat_(path_, *sorted((s * 74, s * 84)), -330, -66, -14.7)
+    for y in (-130, -205, -270):
+        flat_(path_, -420, 420, y - 4, y + 4, -14.6)
+    flat_(white, -8, 8, -73, -71, -13.8)
+    rnd = random.Random(5)
+    def cypress(x, y, h):
+        leaf.lathe([(.03 * h, 0), (.15 * h, .1 * h), (.185 * h, .28 * h), (.14 * h, .58 * h), (.07 * h, .84 * h), (.003, h)], x, y, 14, z=-15)
+    for s in (-1, 1):
+        for k in range(15):
+            cypress(s * 13, -76 - k * 15.5, 11)
+            for q in (0, 1):
+                bloom.ball((s * (20.5 + q * 2.4), -80 - k * 15.5 + q * 5, -14.2), 1.5, 8)
+        for k in range(9):
+            cypress(s * 80, -74 - k * 23, 15)
+    for _ in range(150):                                              # arvoredo redondo dos lados
+        x, y = rnd.choice((-1, 1)) * rnd.uniform(94, 330), rnd.uniform(-190, 60)
+        if abs(x + 128) < 34 and y < -110:
+            continue
+        r = rnd.uniform(5, 9)
+        for _ in range(4):
+            deep.ball((x + rnd.uniform(-1, 1) * r * .7, y + rnd.uniform(-1, 1) * r * .7, -15 + r * rnd.uniform(.8, 1.5)), r * rnd.uniform(.6, .85), 10)
+    dome_house(red, white, dark, gold, view.x(136, 134), view.y(134), -15, .8, -.2)
+    dome_house(red, white, dark, gold, 158, -10, -15, 1.5, .1)
+    dome_house(red, white, dark, gold, -158, -10, -15, 1.5, -.1)
+    for px, d, h, s in ((72, 168, 25, 3), (212, 150, 22, 5), (800, 150, 26, 4), (770, 118, 22, 8), (840, 104, 22, 2)):
+        palm(trunk, frond, view.x(px, d), view.y(d), -15, h, s, wide=.95)
+    n = 90                                                            # margem do outro lado do rio e serras baixas
+    far.add([(-1500 + 3000 * i / n, 420 + 700 * j, -15 + j * (34 + 26 * noise.noise(Vector((i / 7, 3, 1))) + 12 * noise.noise(Vector((i / 2.4, 8, 1))))) for j in (0, 1) for i in range(n + 1)],
+            [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], True)
+    for name, m, mat in (('marmore', white, dict(color='#fffdf8', rough=.42, mottle=.22, second='#f6e2dc', scale=.12)), ('nicho', shade, dict(color='#b884b4', rough=.8)),
+                         ('embutido', inlay, dict(color='#e39a4e', rough=.5)), ('ouro', gold, dict(color='#ffc02e', rough=.25, metal=.8, glow='#ffa51f', power=.2)),
+                         ('arenito', red, dict(color='#e2543c', rough=.75, mottle=.4, second='#c23c30', scale=.15)), ('vao', dark, dict(color='#7c2430', rough=.9)),
+                         ('cipreste', leaf, dict(color='#1f8f56', rough=.85, mottle=.5, second='#14693f', scale=.3)), ('copa', deep, dict(color='#3da648', rough=.9, mottle=.7, second='#1f7d46', scale=.12)),
+                         ('gramado', lawn, dict(color='#7ccc3e', rough=.95, mottle=.6, second='#4fae3c', scale=.03)), ('agua', water, dict(color='#39b6ea', rough=.06, metal=.35)),
+                         ('caminho', path_, dict(color='#f3b98a', rough=.9)), ('flor', bloom, dict(color='#ff3f86', rough=.6)), ('tronco', trunk, dict(color='#b07a48', rough=.9)),
+                         ('palma', frond, dict(color='#3fae3a', rough=.7, mottle=.6, second='#1f8a3e', scale=.2)), ('margem', far, dict(color='#8fc4c8', rough=1.)), ('rio', river, dict(color='#4fb6e2', rough=.25))):
+        m.make(name, material(name, **mat))
+    ambient('#a9d4ff', '#ffe2c4', .66)
+    light('SUN', (-260, -250, 190), (0, 0, 20), '#fff0d2', 3., .03)
+    view.shoot(path, 36)
 
 
 def frame(path):

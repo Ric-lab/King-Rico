@@ -329,3 +329,130 @@ def sierra(m, x0, x1, y, depth, foot, crest, rough, seed, nx=260, ny=70):
             body = 1 - abs(2 * t - 1) ** 1.25
             pts.append((x, y - depth / 2 + depth * t, foot + crest(x) * body + rough * ridged(x, t * depth) * (.25 + .75 * body)))
     m.add(pts, [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)], True)
+
+
+class Land:
+    """Paisagem inteira atrás da máquina: 863 × 470 pixels do quadro, câmera reta com o horizonte onde o cenário pede.
+
+    eye é a câmera, focal a lente em pixels do quadro e horizon a altura do horizonte. x() e deep() convertem um ponto da
+    tela em posição no chão, para cada prédio cair na janela que o jogador enxerga (medidas no README)."""
+    W, H = 863, 470
+
+    def __init__(self, eye, focal, horizon):
+        self.eye, self.focal, self.horizon = Vector(eye), focal, horizon
+
+    def x(self, px, depth):
+        return self.eye.x + (px - self.W / 2) * depth / self.focal
+
+    def y(self, depth):
+        return self.eye.y + depth
+
+    def deep(self, py, z=0.):
+        """Distância em que uma altura z aparece na linha py."""
+        return self.focal * (self.eye.z - z) / (py - self.horizon)
+
+    def z(self, py, depth):
+        return self.eye.z - (py - self.horizon) * depth / self.focal
+
+    def shoot(self, path, samples=32, scale=1.6):
+        e = self.eye
+        shoot(path, (round(self.W * scale), round(self.H * scale)), e, e + Vector((0, 100, 0)), lens=self.focal / self.W * 36, samples=samples,
+              rise=-(self.H / 2 - self.horizon) / self.W)
+
+
+def fused(mesh, name, mat, voxel, smooth=6):
+    """Junta as peças em uma escultura só, com as emendas alisadas."""
+    ob = mesh.make(name, mat)
+    m = ob.modifiers.new('r', 'REMESH')
+    m.mode, m.voxel_size, m.use_smooth_shade = 'VOXEL', voxel, True
+    if smooth:
+        s = ob.modifiers.new('s', 'SMOOTH')
+        s.factor, s.iterations = .5, smooth
+    return ob
+
+
+def blob(m, c, r, turn=0., sides=20):
+    """Elipsoide com três raios, girado em z."""
+    x, y, z = c
+    a, b, h = r
+    k = sides // 2
+    verts = []
+    for i in range(k + 1):
+        t = pi * i / k
+        for j in range(sides):
+            q = tau * j / sides
+            u, v = a * sin(t) * cos(q), b * sin(t) * sin(q)
+            verts.append((x + u * cos(turn) - v * sin(turn), y + u * sin(turn) + v * cos(turn), z - h * cos(t)))
+    m.add(verts, [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j) for i in range(k) for j in range(sides)], True)
+
+
+def gores(meshes, profile, n, x=0., y=0., z=0., steps=5, sag=0., turn=0.):
+    """Lona em gomos: cada gomo vai para uma malha da lista, em rodízio. sag afunda o pano entre as costuras."""
+    for g in range(n):
+        m, verts = meshes[g % len(meshes)], []
+        for r, h in profile:
+            for i in range(steps + 1):
+                t = i / steps
+                a = turn + tau * (g + t) / n
+                q = r * (1 - sag * sin(pi * t))
+                verts.append((x + q * cos(a), y + q * sin(a), z + h))
+        w = steps + 1
+        m.add(verts, [(k * w + i, k * w + i + 1, (k + 1) * w + i + 1, (k + 1) * w + i) for k in range(len(profile) - 1) for i in range(steps)], True)
+
+
+def ground(m, land, near, far, height, nx=170, ny=110, wide=1.25):
+    """Chão que acompanha a câmera: malha fina perto e larga longe. height(x, y) dá o relevo."""
+    pts = []
+    for j in range(ny + 1):
+        d = near * (far / near) ** (j / ny)
+        for i in range(nx + 1):
+            x, y = land.x(land.W / 2 + (i / nx - .5) * land.W * wide, d), land.y(d)
+            pts.append((x, y, height(x, y)))
+    m.add(pts, [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)], True)
+
+
+def palm(trunk, leaf, x, y, z, h, seed=1, lean=.12, fronds=13, wide=1.):
+    """Palmeira: tronco curvo e folhas com pontas caídas."""
+    r = random.Random(seed)
+    a = r.random() * tau
+    tip = Vector((x + h * lean * cos(a), y + h * lean * sin(a), z + h))
+    last = Vector((x, y, z))
+    for k in range(1, 9):
+        t = k / 8
+        p = Vector((x + h * lean * cos(a) * t * t, y + h * lean * sin(a) * t * t, z + h * t))
+        trunk.beam(last, p, h * (.05 - .022 * (t - .125)), h * (.046 - .022 * t), 9)
+        last = p
+    for k in range(fronds):
+        b, up = tau * k / fronds + r.uniform(-.2, .2), r.uniform(.1, .75)
+        size = h * .5 * r.uniform(.85, 1.1) * wide
+        rib = []
+        for i in range(9):
+            t = i / 8
+            rib.append(tip + Vector((cos(b) * size * t, sin(b) * size * t, size * (up * t - (.75 + up * .7) * t * t))))
+        side = Vector((-sin(b), cos(b), 0))
+        for i in range(8):
+            t = (i + .5) / 8
+            w = size * .2 * sin(pi * min(1, t * .85 + .14)) ** .7
+            for s in (-1, 1):
+                p, q = rib[i], rib[i + 1]
+                leaf.add([p, q, q + side * s * w * .9 + (q - p) * .5 - Vector((0, 0, w * .55)), p + side * s * w + (q - p) * .5 - Vector((0, 0, w * .55))], [(0, 1, 2, 3)])
+
+
+def broad_leaf(f, name, x, y, a, size, z, wide=.3, droop=.5, right=1.):
+    """Folha larga (bananeira) em pixels do quadro: sai de x,y no ângulo a, com nervura funda e ponta caída.
+
+    right encurta a folha da direita, que não pode tapar o monumento."""
+    n, full = 14, size
+    for s in (0, 1):
+        q, size = (1, full) if s == 0 else (-1, full * right)
+        x0 = x if s == 0 else f.W - x
+        rows = []
+        for i in range(n + 1):
+            t = i / n
+            cx, cy = x0 + q * cos(a) * size * t, f.H - (y + sin(a) * size * t + droop * size * .4 * t * t)
+            w = size * wide * sin(pi * min(1, t * .9 + .09)) ** .62 * (1 - t ** 7)
+            nx, ny = sin(a + droop * t * .7) * q, cos(a + droop * t * .7)
+            wave_ = 1 + .07 * sin(i * 2.6)
+            rows.append([(cx + nx * w * k * wave_, -z - 16 * sin(pi * t) + 9 * abs(k), cy + ny * w * k * wave_) for k in (-1, -.5, 0, .5, 1)])
+        f.m[name].add([p for r in rows for p in r], [(i * 5 + k, i * 5 + k + 1, i * 5 + k + 6, i * 5 + k + 5) for i in range(n) for k in range(4)], True)
+        f.m['rib'].beam((x0, -z - 3, f.H - y), rows[-2][2], size * .014, size * .006, 6)

@@ -17,16 +17,25 @@ export function blastOf(grid,won){
 }
 // Quanto a casa passa a valer depois de premiar: ×2, ×4, ×8. MEGA deixa a casa em ×5, e dali ela dobra para ×10; MAX deixa em ×10.
 export const raise=(mark,times=SUPER)=>times===MAX?10:mark>=8?mark:mark===5?10:times===MEGA?5:mark*2;
+// Bis (dono, 24/12): em 70% das vezes, o SUPER, o MEGA ou o MAX é seguido de mais uma trinca, para a rodada não ir da
+// explosão ao nada. É um agrado, não outro prêmio máximo: vem uma vez por rodada, começa com uma trinca só e tudo que
+// paga depois da explosão vale, no máximo, o mesmo que ela.
+export const ENCORE=.7;
 const trios=(grid,symbol)=>lines.filter(l=>l.every(c=>grid[c]===symbol));
+const draw=rng=>cash[Math.floor(rng()*cash.length)];
 // Escudo e joia só contam na grade que caiu do giro, e saem da tela como as outras: caem peças novas e a rodada segue.
-export function cascade(start,bet,rng,spinX){
- const marks=Array(9).fill(1),steps=[];
- let grid=start.slice(),baseUnits=0;
- for(let n=0;n<32;n++){
+// `encore` nulo deixa a queda como vier: é o caso das rodadas com as peças já combinadas.
+export function cascade(start,bet,rng,spinX,encore=ENCORE){
+ const {steps,grid,units}=fall(start.slice(),Array(9).fill(1),0,bet,rng,encore);
+ return {steps,grid,spinX,baseUnits:units,units:units*spinX};
+}
+function fall(grid,marks,n,bet,rng,encore){
+ const steps=[];let sum=0;
+ for(;n<32;n++){
   const result=engine.evaluate(grid,bet);
   const ammo=n?[]:trios(grid,engine.SHOT),armor=n?[]:trios(grid,engine.SHIELD);
   result.cells=[...new Set([...result.cells,...ammo.flat(),...armor.flat()])];
-  if(!result.cells.length)return {steps,grid,spinX,baseUnits,units:baseUnits*spinX};
+  if(!result.cells.length)return {steps,grid,units:sum};
   let tenths=0;
   for(const i of result.lines){
    const line=lines[i],pay=engine.SYMBOLS[grid[line[0]]].pay;
@@ -34,7 +43,7 @@ export function cascade(start,bet,rng,spinX){
   }
   const next=[],from=[],blast=blastOf(grid,result.lines);
   const units=Math.round(engine.units(bet)*tenths*(blast?.times||1)/10);
-  baseUnits+=units;
+  sum+=units;
   // Na explosão saem as nove peças e todas as casas ficam marcadas, não só as da trinca.
   const gone=blast?grid.map((_,i)=>i):result.cells;
   const shown=marks.slice();
@@ -53,11 +62,23 @@ export function cascade(start,bet,rng,spinX){
      next[dst]=cash[(offset+j)%cash.length];
    }
   }
-  steps.push({ammo,armor,cells:result.cells,lines:result.lines,units,marks:shown,blast,from,next});
-  grid=next;
+  const step={ammo,armor,cells:result.cells,lines:result.lines,units,marks:shown,blast,from,next};
+  steps.push(step);
+  if(blast&&encore!=null&&n<31){
+   const wanted=rng()<encore?1:0;
+   for(let i=0;i<600;i++){
+    if(engine.evaluate(step.next,bet).lines.length===wanted){
+     const rest=fall(step.next,marks.slice(),n+1,bet,rng,null);
+     if(rest.units<=units)return {steps:[...steps,...rest.steps],grid:rest.grid,units:sum+rest.units};
+    }
+    step.next=Array.from({length:9},()=>draw(rng));
+   }
+   encore=null; // Sorteio viciado de teste: segue como caiu.
+  }
+  grid=step.next;
  }
  if(engine.evaluate(grid,bet).win)throw Error('Cascata sem término');
- return {steps,grid,spinX,baseUnits,units:baseUnits*spinX};
+ return {steps,grid,units:sum};
 }
 export function settle(x,round,spinX){
  round.spinX=spinX;round.units=round.baseUnits*spinX;

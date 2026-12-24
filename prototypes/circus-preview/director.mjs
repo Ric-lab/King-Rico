@@ -7,8 +7,8 @@ import villains from '../../cloud/villains.cjs';
 import {cascade,settle,SUPER,MEGA,MAX} from './cascade.mjs';
 import {STOCK} from './swap.mjs';
 
-// Prêmio de cada cena, em apostas. Todo prêmio devolve pelo menos a aposta.
-export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[1.5,12],mega:[5,20],max:[45,80]};
+// Prêmio de cada cena, em apostas, até a explosão. Todo prêmio devolve pelo menos a aposta; o bis vem por cima.
+export const PRIZE={pequeno:[1,2],medio:[2,6],grande:[6,20],festa:[20,45],super:[1.5,9],mega:[5,20],max:[45,80]};
 // Peso de cada cena por momento, e quantos giros vazios seguidos ele aceita.
 export const MOOD={
  ajuda:{nada:38,pequeno:28,medio:26,grande:8,seca:2},
@@ -70,6 +70,12 @@ export function chooseScene(d,p,park,{now,free,guaranteed},rng){
 }
 const BLAST={super:SUPER,mega:MEGA,max:MAX};
 const VILLAINS=['tony','tucker','ray'],has=(round,times)=>round?.steps.some(s=>s.blast?.times===times);
+// O que a rodada paga até a primeira explosão. A faixa da cena vale para essa parte: se o bis entrasse na conta,
+// as rodadas com bis passariam do limite e seriam as descartadas.
+export function untilBlast(round){
+ const i=round.steps.findIndex(s=>s.blast);
+ return i<0?round.baseUnits:round.steps.slice(0,i+1).reduce((n,s)=>n+s.units,0);
+}
 function candidate(p,park,data,rng,scene){
  const state=structuredClone(park);
  const villain=VILLAINS.includes(scene)?()=>({kind:scene}):null;
@@ -100,9 +106,9 @@ function fits({x},scene,stake,rng,bet){
   return true;
  }
  if(!x.res.win)return false;
- const [low,high]=PRIZE[scene],round=cascade(x.grid,bet,rng,1);
- if(BLAST[scene]&&!has(round,BLAST[scene]))return false;
- const factors=[1,2,5,10].filter(n=>round.baseUnits*n>=stake*low&&round.baseUnits*n<stake*high);
+ const [low,high]=PRIZE[scene],round=cascade(x.grid,bet,rng,1),units=untilBlast(round);
+ if(BLAST[scene]&&round.steps.find(s=>s.blast)?.blast.times!==BLAST[scene])return false;
+ const factors=[1,2,5,10].filter(n=>units*n>=stake*low&&units*n<stake*high);
  if(!factors.length)return false;
  settle(x,round,factors[Math.floor(rng()*factors.length)]);
  return true;
@@ -149,7 +155,7 @@ export function forcedRound(p,park,data,rng){
  const x=parkRules.spin(p,park,data.bet,data.requestId,rng,{ready:grid,stock:true,villain:villain?()=>({kind:villain}):null});
  const next=()=>queue.shift()??rng();
  if(villain)defended(x,data.bet,next,spinX);
- else settle(x,cascade(x.grid,data.bet,next,1),spinX||1);
+ else settle(x,cascade(x.grid,data.bet,next,1,refill.length?null:undefined),spinX||1);
  x.scene='montado';
  return x;
 }

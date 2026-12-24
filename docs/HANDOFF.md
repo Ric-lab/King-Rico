@@ -2,6 +2,19 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Circo e Egito do zero, Rio no lugar de Roma, número do SPIN e bis · 24/12/2026 · Claude
+
+- **Cenários:** o dono aprovou só a Muralha. O que ela tinha e os outros não: uma paisagem inteira. Agora circo, Egito, Taj Mahal e Rio são assim, cada um numa cena só do Blender (`Land` em `art-source/scenes/kit.py`).
+  - **Circo Real:** parque ao ar livre, lona gigante com coroa, roda-gigante, balões; laterais de letreiro com estrelas e lâmpadas; piso cor de mel com estrela.
+  - **Egito:** pirâmides com ponta de ouro, esfinge, oásis com obelisco; colunas com ankh e escaravelho; piso turquesa.
+  - **Taj Mahal:** jardim, espelho d'água, ciprestes, portal vermelho e rio. Laterais e piso ficaram.
+  - **Rio:** Cristo no Corcovado, Pão de Açúcar com bondinho, praia; laterais de azulejo da Escadaria Selarón; calçadão de Copacabana no piso.
+- **Número do SPIN:** mesma receita dos símbolos − e + (creme cheio, corte escuro em cima, fio de luz embaixo) e maior, com tamanho pelo número de algarismos, também no preço do SURE WIN. `ui/park/spin-v7.css`.
+- **Bis:** 70% dos SUPER, MEGA e MAX são seguidos de mais uma trinca. Regra, teto e medidas em [rolos-slot](skills/rolos-slot.md).
+- **Troca com a joia:** o dono perguntou se deve ser automática. Nada mudou; a recomendação é manter na mão do jogador.
+- **Testes:** `cascade.test.mjs` (frequência e teto do bis), `director.test.mjs` (faixa até a explosão), `scenery_browser.py` (Rio).
+- **Oficial:** sem mudança.
+
 ## Circo novo, Muralha refeita, Taj inteiro e Roma no lugar de Pisa · 24/12/2026 · Claude
 
 - **Circo Real:** por dentro da lona, em gomos vermelhos e creme com cordões de luz, coroa pendurada na cumeeira, mastros listrados, cortina roxa e picadeiro em raios. Era a tenda azul (`royal-ring`).

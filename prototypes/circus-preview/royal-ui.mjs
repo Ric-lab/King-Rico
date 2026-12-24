@@ -110,7 +110,10 @@ export function installRoyal(fc,cloud){
   sure.disabled=!!(demo||fc.state.spinning||fc.state.auto||fc.state.queued||fc.state.feature||fc.isCeleb()||free);
   sure.setAttribute('aria-pressed',String(!!cloud.sure&&!free));
   stage.classList.toggle('kr-paid',!!cloud.sure&&!free);
-  for(const n of stage.querySelectorAll('.park-spin-label'))if(n.dataset.price!==money(fc.bet()*5))n.dataset.price=money(fc.bet()*5);
+  const price=money(fc.bet()*5);
+  for(const n of stage.querySelectorAll('.park-spin-label'))if(n.dataset.price!==price){
+   n.dataset.price=price;n.style.setProperty('--price',(price.length<=3?72:price.length<=5?61:50)+'px');
+  }
   const label=free?'GIRO GRÁTIS':money(fc.bet()*5)+' MOEDAS';
   const hint='Garantido · '+label;
   if(sure.title!==hint){sure.title=hint;sure.setAttribute('aria-label',hint)}

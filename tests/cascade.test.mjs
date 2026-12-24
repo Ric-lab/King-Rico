@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
-import {blastOf,cascade,raise,SUPER,MEGA,MAX,chargeLuck,LUCK_ON} from '../prototypes/circus-preview/cascade.mjs';
+import {ENCORE,blastOf,cascade,raise,SUPER,MEGA,MAX,chargeLuck,LUCK_ON} from '../prototypes/circus-preview/cascade.mjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 let seed=123;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -50,6 +50,22 @@ for(const [cells,times] of [[[0,2,4,6,8],SUPER],[[0,2,3,4,5,6,8],MEGA],[[0,1,2,3
  assert.equal(first.units,(times===MAX?1:times)*engine.units(engine.evaluate(shape(cells),10).win)); // Multiplica uma vez só; as nove iguais já vêm ×10 do motor.
  if(second)assert(second.marks.every(m=>m===times));
 }
+// Bis: em 70% das explosões vem mais uma trinca, uma só; o que paga depois nunca passa do valor da explosão.
+for(const cells of [[0,2,4,6,8],[0,2,3,4,5,6,8],[0,1,2,3,4,5,6,7,8]]){
+ let more=0;const N=1500;
+ for(let n=0;n<N;n++){
+  const {steps,grid,baseUnits}=cascade(shape(cells),10,rng,1),tail=steps.slice(1).reduce((s,x)=>s+x.units,0);
+  assert.equal(baseUnits,steps[0].units+tail);assert(tail<=steps[0].units);assert.equal(engine.evaluate(grid,10).win,0);
+  steps[0].next.forEach(s=>assert(engine.CASH.includes(s)));
+  if(steps[1]){more++;assert.equal(steps[1].lines.length,1);}
+ }
+ assert(Math.abs(more/N-ENCORE)<.045,String(more/N));
+ assert.equal(cascade(shape(cells),10,rng,1,0).steps.length,1);
+ assert(cascade(shape(cells),10,rng,1,1).steps.length>1);
+}
+// Peças combinadas (seletor e testes) caem como foram escritas, sem o sorteio do bis.
+{const fall=[2,2,2,0,8,10,6,8,0],q=fall.slice(),set=cascade(shape([0,2,4,6,8]),10,()=>((engine.CASH.indexOf(q.shift()??0)+.5)/engine.CASH.length),1,null);
+assert.equal(set.steps[0].next.filter(s=>s===2).length,3);}
 assert.equal(engine.evaluate(cross.grid,10).win,0);
 let model=createPreview({initialBalanceUnits:10000000},rng);
 const action=(action,extra)=>({action,requestId:randomUUID(),...extra});

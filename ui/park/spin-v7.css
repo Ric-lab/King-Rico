@@ -276,30 +276,25 @@
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-side-wash{
   background:rgba(214,110,255,.18);
 }
-/* Valor maior, esculpido na face superior do SPIN e iluminado por dentro (luz dourada quente). */
+/* Valor do SPIN com a mesma receita dos símbolos − e + (scripts/bet-keys.py, top): creme cheio e grosso, corte escuro
+   nítido em cima, fio de luz embaixo e brilho curto. Deitado na tampa. */
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label{
-  inset:2px 20px 10px!important;height:auto!important;
+  --ink:#fff6d8;--cut:#26044f;--line:#4a0f93;--shine:#ecc4ff;--glow:#ffd976cc;
+  inset:4px 20px 8px!important;height:auto!important;letter-spacing:.03em!important;
   color:#fffaf0;
-  -webkit-text-fill-color:#fff8dc;
-  -webkit-text-stroke:2.2px #3b0c70;
-  paint-order:stroke fill;
+  -webkit-text-fill-color:var(--ink);
+  -webkit-text-stroke:.055em var(--ink);
   transform:perspective(220px) rotateX(33deg) scaleY(.94);
   transform-origin:50% 50%;
   text-shadow:
-    0 -1.8px 0 rgba(26,4,54,.92),
-    0 1.6px 0 rgba(235,196,255,.88),
-    0 0 6px rgba(255,245,190,.96),
-    0 0 12px rgba(255,212,96,.78);
+    1px 0 0 var(--line),-1px 0 0 var(--line),0 .8px 0 var(--line),
+    0 -1.4px 0 var(--cut),.8px -2.8px 0 var(--cut),-.8px -2.8px 0 var(--cut),
+    0 2.3px 0 var(--shine),
+    0 0 6px var(--glow);
 }
 .park-circus-stage [data-spin-btn][data-spin-btn] .park-spin-label-lit{
+  --ink:#fffdf2;--cut:#3d0c80;--line:#6a20bd;--shine:#ffe9ff;--glow:#ffe58a;
   color:#fffef5;
-  -webkit-text-fill-color:#ffffff;
-  -webkit-text-stroke:2px #4a1288;
-  text-shadow:
-    0 -1.8px 0 rgba(26,4,54,.84),
-    0 1.6px 0 rgba(255,244,210,.96),
-    0 0 8px rgba(255,250,214,1),
-    0 0 14px rgba(255,218,108,.92);
 }
 /* Pulso no contorno do SPIN ainda mais forte e marcante. */
 .park-circus-stage [data-spin-btn] .park-spin-rim-pulse{

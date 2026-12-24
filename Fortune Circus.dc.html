@@ -1685,7 +1685,7 @@ class Component extends DCLogic {
       reelMoving: s.spinning || !!this._rs ? 'true' : 'false',
       balanceSize: (() => { const l = this.shownBalance().toLocaleString('pt-BR', { maximumFractionDigits: 2 }).length; return (l <= 6 ? 19 : l <= 8 ? 16.5 : 14) + 'px'; })(),
       walletProps:{value: this.shownBalance().toLocaleString('pt-BR',{maximumFractionDigits:2}),external:!!(this._cfRun||s.winDim)}, balanceText: this.shownBalance().toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
-      ...(() => { const b = this.bet(), t = b.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); return { betText: t, betSize: (t.length <= 5 ? 56 : 44) + 'px' }; })(),
+      ...(() => { const b = this.bet(), t = b.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); return { betText: t, betSize: (t.length <= 2 ? 80 : t.length <= 3 ? 72 : t.length <= 5 ? 61 : 50) + 'px' }; })(),
       winText: s.displayWin > 0 ? this.money(s.displayWin) : '',
       winPresenter: s.displayWin > 0 && !s.spinning && !s.queued && !feat ? 'true' : 'false',
       winPresenterSize: (this.money(s.displayWin || 0).length <= 8 ? 32 : this.money(s.displayWin || 0).length <= 11 ? 28 : 26) + 'px',

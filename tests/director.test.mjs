@@ -4,12 +4,13 @@ import {randomUUID} from 'node:crypto';
 import engine from '../cloud/engine.cjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 import {MEGA,MAX} from '../prototypes/circus-preview/cascade.mjs';
-import {EVERY,MOOD,PRIZE,mood} from '../prototypes/circus-preview/director.mjs';
+import {EVERY,MOOD,PRIZE,mood,untilBlast} from '../prototypes/circus-preview/director.mjs';
 
 let seed=77;
 const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const act=(action,extra)=>({action,requestId:randomUUID(),...extra});
 const spin=(m,extra)=>m.run(act('spin',{game:'circus',bet:10,freeSpinId:m.state().cloverFreeSpinId,...extra}));
+const blasted=x=>x.cascade.steps.some(s=>s.blast);
 test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
  const seen=new Set(),stake=1000;
  for(let game=0;game<4;game++){
@@ -21,7 +22,13 @@ test('cada giro entrega a cena escolhida, com saldo certo',async()=>{
    assert.equal(m.state().director.last,Math.round(r.player.balance*100));
    if(scene==='nada')assert.equal(x.winUnits,0);
    // Ganhar sempre devolve pelo menos a aposta (a trinca que o escudo fecha também).
-   if(PRIZE[scene]&&!x.feature)assert(x.winUnits>=stake*PRIZE[scene][0]&&x.winUnits<stake*PRIZE[scene][1]);
+   // A faixa da cena vale até a explosão; o bis que vem depois soma, no máximo, outro tanto.
+   if(PRIZE[scene]&&!x.feature){
+    const main=untilBlast(x.cascade)*x.cascade.spinX;
+    assert(main>=stake*PRIZE[scene][0]&&main<stake*PRIZE[scene][1]);
+    assert(x.winUnits>=main&&x.winUnits<=main*2);
+    if(!blasted(x))assert.equal(x.winUnits,main);
+   }
    if(['tony','tucker','ray'].includes(scene)){assert(x[scene]);assert(sinceVillain>=5);sinceVillain=0;}
    else{assert(!villain);sinceVillain++;}
    if(x.defense)assert(x.winUnits>=stake&&x.cascade.steps.length);
@@ -54,7 +61,7 @@ test('MAX: nove iguais pagam ×10, em mais ou menos uma de cada quatro festas; s
   m=createPreview(s,rng);
   const x=(await spin(m)).outcome;
   if(x.scene in count)count[x.scene]++;
-  if(x.scene==='max'){const first=x.cascade.steps[0];assert.equal(first.blast.times,MAX);assert.equal(first.units,x.grid[0]===10?45000:75000);assert(x.winUnits>=45000&&x.winUnits<80000);}
+  if(x.scene==='max'){const first=x.cascade.steps[0];assert.equal(first.blast.times,MAX);assert.equal(first.units,x.grid[0]===10?45000:75000);assert(x.winUnits>=first.units&&x.winUnits<=first.units*2);}
  }
  assert(count.max>50&&count.max<150&&count.festa>200,JSON.stringify(count));
  assert.deepEqual(Object.keys(m.state().director.next).sort(),Object.keys(EVERY).sort());

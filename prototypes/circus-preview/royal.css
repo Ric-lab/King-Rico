@@ -114,7 +114,7 @@
   background:linear-gradient(#ff2f8a00,#ff2f8a 26%,#ffb31c 38%,#fff3b0 50%,#ffb31c 62%,#ff2f8a 74%,#ff2f8a00)}
  .kr-beam b{position:absolute;inset:2px auto 2px 0;width:78px;border-radius:9px;background:linear-gradient(90deg,#fff0,#fff 65%,#fff0);transform:translateX(-90px)}
  .kr-paid .park-spin-label{visibility:hidden}
- .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae}
+ .kr-paid .park-spin-label:not(.park-spin-label-lit):after{content:attr(data-price);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;color:#fff7ae;font-size:var(--price)}
  .kr-sure:disabled{filter:saturate(.74) brightness(.93)}
  .park-circus-stage:has([data-overlay="pays"]) .kr-royal{display:none}
  .kr-mark:after{content:attr(data-boost);position:absolute;right:5px;top:6px;border-radius:14px;padding:4px 7px;font:900 19px/1 'Baloo 2',sans-serif;background:#571781;color:#ffef92;box-shadow:inset 0 0 0 2px #fbc830}
@@ -191,9 +191,9 @@
 .park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
 .park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::after{display:none}
-.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#8a2446 var(--kr-place-old,url('/assets/scenes/royal-circus.webp')) center / 100% 100% no-repeat!important}
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#f2c27a var(--kr-place-old,url('/assets/scenes/royal-circus-v2.webp')) center / 100% 100% no-repeat!important}
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::before{
- content:'';position:absolute;inset:0;background:var(--kr-place,url('/assets/scenes/royal-circus.webp')) center / 100% 100% no-repeat;pointer-events:none}
+ content:'';position:absolute;inset:0;background:var(--kr-place,url('/assets/scenes/royal-circus-v2.webp')) center / 100% 100% no-repeat;pointer-events:none}
 /* Lugar novo por cima do antigo (places.mjs). */
 .park-circus-ambient[data-enter]::before{animation:krPlace .65s ease-in-out}
 @keyframes krPlace{from{opacity:0}}

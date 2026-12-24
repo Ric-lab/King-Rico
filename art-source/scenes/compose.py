@@ -1,7 +1,7 @@
 """Junta as peças do Blender com céu, nuvens e piso, e grava o cenário pronto.
 
 Uso: python3 compose.py cidade pasta-das-peças destino.webp
-As nuvens são as pintadas em royal-egypt.webp, recortadas pela cor e tingidas com a luz de cada lugar.
+As nuvens são as pintadas em clouds.webp (céu do primeiro cenário do Egito), recortadas pela cor e tingidas com a luz de cada lugar.
 """
 import sys
 from pathlib import Path
@@ -11,7 +11,6 @@ import numpy as np
 from PIL import Image
 
 W, H = 863, 1823
-ROOT = Path(__file__).resolve().parents[2]
 rgb = lambda h: np.array([int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)], float) / 255
 yy, xx = np.mgrid[0:H, 0:W].astype(float)
 smooth = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
@@ -38,8 +37,8 @@ def noise(shape, cell, seed, octaves=5):
 
 
 def clouds():
-    """Matéria e luz das nuvens pintadas do Egito (parte limpa do céu, entre as colunas)."""
-    e = np.array(Image.open(ROOT / 'assets/scenes/royal-egypt.webp').convert('RGB')).astype(float)[232:930, 78:785] / 255
+    """Matéria e luz das nuvens pintadas."""
+    e = np.array(Image.open(Path(__file__).with_name('clouds.webp')).convert('RGB')).astype(float) / 255
     warm = e[..., 0] - np.median(e[..., 0], 1, keepdims=True)          # o céu é turquesa: o vermelho só sobe na nuvem
     return np.clip(warm / .42, 0, 1) ** .8, np.clip(e.mean(2), 0, 1)
 
@@ -294,35 +293,6 @@ def checker(size=.3):
     return f
 
 
-def herringbone(size=.13):
-    """Tijolo toscano em espinha de peixe."""
-    def f(u, v):
-        t = np.radians(45)
-        a, b = (u * np.cos(t) + v * np.sin(t)) / size, (v * np.cos(t) - u * np.sin(t)) / size
-        i, j = np.floor(a), np.floor(b)
-        k = (i - j) % 4
-        fa, fb = a - i, b - j
-        px = np.maximum(np.gradient(u, axis=1), 1e-6)
-        ends = [np.where(k == 0, fa, 9), np.where(k == 1, 1 - fa, 9), np.where(k == 2, 1 - fb, 9), np.where(k == 3, fb, 9)]
-        side = np.where(k < 2, np.minimum(fb, 1 - fb), np.minimum(fa, 1 - fa))
-        d = np.minimum(side, np.minimum.reduce(ends)) * size
-        ident = np.where(k == 0, i * 31 + j * 17, np.where(k == 1, (i - 1) * 31 + j * 17, np.where(k == 2, i * 13 + j * 29 + 7, i * 13 + (j - 1) * 29 + 7)))
-        r = np.random.default_rng(3).random(997)
-        return np.clip((.0035 - d) / px + .5, 0, 1), .15 + .7 * r[ident.astype(int) % 997]
-    return f
-
-
-def taj_mahal(png):
-    img = ramp([(0, '#6d7be8'), (90, '#b79af0'), (180, '#ffb3cf'), (290, '#ffd2a8'), (600, '#ffe6c4'), (1300, '#ffd6bc')], yy)
-    img = over(img, rgb('#fff0c0'), np.exp(-(((xx - 560) / 250) ** 2 + ((yy - 190) / 100) ** 2)) * .8)
-    img = lay_clouds(img, [(-60, -50, 980, 420, True, .7), (-160, 240, 1100, 520, False, .6), (-40, 700, 900, 620, True, .6)], '#fff6e6', '#f49ac8')
-    img = place(img, png('monument'), 236, 578, 244)
-    img = bank(img, png, 200, 166, 760, '#fff6ea', '#ffa9c8')
-    img = bank(img, png, -260, 250, 720, '#fff0e6', '#f3a0cb', .95, True)
-    img = over(img, *layer(png, 'frame'))
-    return floor(img, 1322, '#27a6a6', '#fff3e0', star8(), glow='#fff6e0', shine=.2, vein=.05)
-
-
 def london(png):
     img = ramp([(0, '#1f6fd8'), (110, '#5aa9f0'), (210, '#b5dcf6'), (310, '#ffe6b8'), (600, '#ffe9c8'), (1300, '#ffe0b4')], yy)
     img = lay_clouds(img, [(-60, -70, 980, 420, False, 1.), (-160, 200, 1100, 520, True, .8), (-40, 700, 900, 620, False, .6)], '#ffffff', '#c9d2f4')
@@ -333,46 +303,96 @@ def london(png):
     return floor(img, 1322, '#1c2a5e', '#c9cbe6', checker(), glow='#fff0d0', shine=.25, vein=.05)
 
 
-def rome(png):
-    img = ramp([(0, '#1f93e6'), (110, '#62c1f4'), (210, '#c2ecf4'), (310, '#fff0c4'), (600, '#fff0d0'), (1300, '#ffe6b8')], yy)
-    img = lay_clouds(img, [(-60, -60, 980, 420, True, 1.), (-160, 210, 1100, 520, False, .8), (-40, 700, 900, 620, True, .6)], '#ffffff', '#ffd7c0')
-    img = over(img, *layer(png, 'hills'))
-    img = place(img, png('monument'), 200, 562, 240)
-    near, a = layer(png, 'pines')
-    img = over(img, near, a * (1 - smooth(350, 460, yy)))
-    img = bank(img, png, 180, 330, 760, '#ffffff', '#ffd9b8')
-    img = bank(img, png, -260, 340, 740, '#fffaf0', '#f6cdb8', .95, True)
+def scenery(img, png, haze, start, power):
+    """Paisagem inteira (peça land), com bruma da distância e o chão se desfazendo antes da máquina."""
+    im = np.array(Image.open(png('land')).convert('RGBA').resize((W, 470), Image.LANCZOS)).astype(float) / 255
+    a = np.zeros((H, W, 4))
+    a[:470] = im
+    fade = 1 - smooth(385, 466, yy)
+    color = over(a[..., :3], rgb(haze), np.exp(-((yy - start) / 34) ** 2) * power)
+    return over(img, color, a[..., 3] * fade)
+
+
+def taj_mahal(png):
+    img = ramp([(0, '#1f7fe0'), (60, '#58b2f2'), (125, '#bfe4f4'), (175, '#ffe6bd'), (420, '#ffe4b4'), (1300, '#ffe0c0')], yy)
+    img = over(img, rgb('#fff3cf'), np.exp(-(((xx - 590) / 210) ** 2 + ((yy - 110) / 80) ** 2)) * .55)
+    img = lay_clouds(img, [(-60, -80, 980, 420, True, 1.), (120, -170, 900, 380, False, .8)], '#ffffff', '#ffc9d6')
+    img = scenery(img, png, '#ffe9cc', 150, .16)
+    img = bank(img, png, 180, 372, 760, '#fffaf0', '#ffc9c0')
+    img = bank(img, png, -260, 384, 760, '#fff8ee', '#f8c0bc', 1., True)
     img = over(img, *layer(png, 'frame'))
-    return floor(img, 1322, '#8a3418', '#e08048', herringbone(), glow='#ffe6b0', shine=.25, vein=0)
+    return floor(img, 1322, '#27a6a6', '#fff3e0', star8(), glow='#fff6e0', shine=.2, vein=.05)
 
 
-def sunburst(rays=16, star=.5):
-    """Estrela de cinco pontas no centro e raios de picadeiro em volta."""
+def boardwalk(size=.36, wave=1.05):
+    """Calçadão de Copacabana: ondas claras e escuras de pedra portuguesa."""
+    def f(u, v):
+        px = np.maximum(np.gradient(u, axis=1), 1e-6)
+        d = np.sin(2 * np.pi * (v / size + .30 * np.sin(2 * np.pi * u / wave)))
+        return np.zeros_like(u), smooth(-1, 1, d / (2 * np.pi / size * px * 1.6 + .02)) * .96
+    return f
+
+
+def rio(png):
+    img = ramp([(0, '#1b7fe4'), (90, '#58b6f4'), (180, '#bfe8f6'), (250, '#fff0cf'), (420, '#ffeec6'), (1300, '#ffe9bd')], yy)
+    img = lay_clouds(img, [(-60, -90, 980, 420, False, 1.), (-120, -40, 700, 300, True, .7)], '#ffffff', '#ffdcc8')
+    img = scenery(img, png, '#fff1d8', 236, .12)
+    img = bank(img, png, 180, 372, 760, '#ffffff', '#ffe0b8')
+    img = bank(img, png, -260, 388, 760, '#fffaf0', '#f8d8b4', 1., True)
+    img = over(img, *layer(png, 'frame'))
+    return floor(img, 1322, '#17305e', '#fff4dc', boardwalk(), glow='#fff0c8', shine=.2, vein=0)
+
+
+def lotus(size=.4):
+    """Triângulos e losangos encaixados, como nas faixas pintadas dos templos."""
+    def f(u, v):
+        a, b = u / size, v / size
+        px = np.maximum(np.gradient(u, axis=1), 1e-6)
+        row = np.floor(b)
+        p, q = np.abs((a + row * .5) % 1 - .5) * 2, b - row        # 0 no meio do triângulo, 1 na divisa
+        up = q < 1 - p
+        d = np.minimum(np.abs(q - (1 - p)) * .447, np.minimum(q, 1 - q)) * size
+        inner = np.where(up, np.minimum((1 - p - q) * .447, q), np.minimum((q - 1 + p) * .447, 1 - q))
+        gem = inner > .13
+        return np.clip((.0045 - np.minimum(d, np.abs(inner - .13) * size + .002)) / px + .5, 0, 1), np.where(gem, .95, np.where(up, .42, .12))
+    return f
+
+
+def egypt(png):
+    img = ramp([(0, '#1592cf'), (55, '#36b4dc'), (110, '#a6e0d6'), (150, '#ffe3a2'), (330, '#ffd890'), (1300, '#ffdf9e')], yy)
+    img = over(img, rgb('#fff6c8'), np.exp(-(((xx - 560) / 170) ** 2 + ((yy - 120) / 60) ** 2)) * .6)
+    img = lay_clouds(img, [(-60, -90, 980, 420, True, .9)], '#fffdf0', '#ffd2a0')
+    img = scenery(img, png, '#ffe2a4', 152, .3)
+    img = bank(img, png, 180, 380, 760, '#fff3d0', '#f6c274', .9)
+    img = bank(img, png, -260, 392, 760, '#fff0c8', '#f2b968', .9, True)
+    img = over(img, *layer(png, 'frame'))
+    return floor(img, 1322, '#0b5f74', '#27c0b8', lotus(), glow='#ffe6a0', shine=.3, vein=.05)
+
+
+def ringside(rays=20, star=.6):
+    """Areia do picadeiro em raios suaves, com a estrela no centro."""
     def f(u, v):
         r, a = np.hypot(u, v), np.arctan2(v, u)
-        k = (a / (2 * np.pi) * rays) % 1
-        ray = np.where(k < .5, .12, .82)
-        t = np.abs(((a - np.pi / 2) / (2 * np.pi) * 5 + .5) % 1 - .5) * 2      # 0 na ponta, 1 no vale
-        p0, p1 = np.array([star, 0]), star * .42 * np.array([np.cos(np.pi / 5), np.sin(np.pi / 5)])
-        th = t * np.pi / 5
-        n = np.array([p1[1], p0[0] - p1[0]])
-        edge = n @ p0 / np.maximum(n[0] * np.cos(th) + n[1] * np.sin(th), 1e-6)
         px = np.maximum(np.gradient(u, axis=1), 1e-6)
+        k = (a / (2 * np.pi) * rays) % 1
+        tone = np.where(k < .5, .38, .62)
+        t = np.abs(((a - np.pi / 2) / (2 * np.pi) * 5 + .5) % 1 - .5) * 2 * np.pi / 5      # ângulo até a ponta mais perto
+        p1 = star * .46 * np.array([np.cos(np.pi / 5), np.sin(np.pi / 5)])
+        n = np.array([p1[1], star - p1[0]])
+        edge = n[0] * star / np.maximum(n[0] * np.cos(t) + n[1] * np.sin(t), 1e-6)
         inside = np.clip((edge - r) / px + .5, 0, 1)
-        d = np.minimum(np.abs(k - .5), np.minimum(k, 1 - k)) / rays * 2 * np.pi * r
-        seam = np.where(r > edge, np.clip((.003 - d) / px + .5, 0, 1), 0)
-        return np.maximum(seam, np.clip((.006 - np.abs(edge - r)) / px + .5, 0, 1)), ray * (1 - inside) + inside * .95
+        return np.clip((.007 - np.abs(edge - r)) / px + .5, 0, 1) * .8, tone * (1 - inside) + inside
     return f
 
 
 def circus(png):
-    tent, a = layer(png, 'tent')
-    img = over(np.zeros((H, W, 3)) + rgb('#5a1a8a'), tent, a)
-    img = cv2.GaussianBlur(img, (0, 0), 1.3)                                  # a lona fica um passo atrás da máquina
-    img = over(img, rgb('#ffe6b0'), np.exp(-(((xx - 590) / 210) ** 2 + ((yy - 70) / 130) ** 2)) * .35)
-    img = place(img, png('monument'), 292, 598, 204)
+    img = ramp([(0, '#1f86ea'), (70, '#5cb8f6'), (125, '#c4eaf6'), (175, '#fff0c8'), (420, '#f4f0b4'), (1300, '#ffeec0')], yy)
+    img = lay_clouds(img, [(-60, -90, 980, 420, False, 1.), (100, -150, 900, 380, True, .8)], '#ffffff', '#ffd6e2')
+    img = scenery(img, png, '#fff2d0', 136, .15)
+    img = bank(img, png, 180, 376, 760, '#ffffff', '#ffd9c4')
+    img = bank(img, png, -260, 390, 760, '#fffaf0', '#f8d0c0', 1., True)
     img = over(img, *layer(png, 'frame'))
-    return floor(img, 1322, '#a01830', '#e86a4a', sunburst(), glow='#ffe0a8', shine=.35, vein=0)
+    return floor(img, 1322, '#c4581a', '#ffb93c', ringside(), glow='#ffe9a8', shine=.35, vein=0, gold=('#6a1410', '#e0342c', '#ffb4a0'))
 
 
 def layer(png, part):

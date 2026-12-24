@@ -41,7 +41,7 @@ export function playSwap({grid,a,b,bet,spinX,refill=[]},rng){
  const start=swapped(grid,a,b),queue=refill.map(s=>(engine.CASH.indexOf(s)+.5)/engine.CASH.length),next=()=>queue.shift()??rng();
  let round=null;
  for(let i=0;i<TRIES;i++){
-  const one=cascade(start,bet,next,spinX);
+  const one=cascade(start,bet,next,spinX,refill.length?null:undefined);
   if(!round||one.units<round.units)round=one;
   if(round.units<=engine.units(bet)*spinX*HIGH)break;
  }

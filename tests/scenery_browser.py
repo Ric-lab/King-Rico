@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     scene=page.locator('.park-circus-scene')
     assert scene.get_attribute('data-place') in (None,'circus')
     for name,place in [('Egito','egypt'),('Paris','paris'),('Nova York','new-york'),('Monte Fuji','fuji'),('Muralha','great-wall'),
-                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Roma','rome'),('Circo Real','circus')]:
+                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Rio','rio'),('Circo Real','circus')]:
         page.evaluate('KingRicoPreviewPicker()')
         page.get_by_role('button',name=name,exact=True).click()
         page.wait_for_function('p=>document.querySelector(".park-circus-scene").dataset.place===p',arg=place)
