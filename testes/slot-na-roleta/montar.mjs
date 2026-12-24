@@ -20,7 +20,7 @@ async function troca(arquivo,...pares){
  await writeFile(f,t);
 }
 const P='prototypes/circus-preview/';
-await cp(path.join(aqui,'roda.mjs'),path.join(jogo,P,'roda.mjs'));
+for(const f of ['roda.mjs','vizinhas.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
 await cp(path.join(aqui,'arte/cena.webp'),path.join(jogo,'assets/scenes/teste-roda.webp'));
 await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8'));
 await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage,fc);'],
@@ -48,6 +48,16 @@ await troca(P+'royal-swap.mjs',["const r=(stage.querySelector('.park-mascot [dat
 await troca('ui/park/motion.js',['scale(${(1.15-.55*e).toFixed(2)})','scale(${(1.4-.99*e).toFixed(2)})'],['translate(${tx-H}px,${ty-H}px) scale(.6)','translate(${tx-H}px,${ty-H}px) scale(.41)']);
 // Respingos do prêmio nas casas da slot aberta.
 await troca('ui/park/circus-aaa-fx.js',['return { x: 78 + col * 148, y: 260 + row * 134 };','return { x: 123.5 + col * 103, y: 349 + row * 85 };']);
+// Peças das pontas da fita: quem escolhe é vizinhas.mjs. O recorte do giro parcial acompanha o círculo, mais alto e mais largo que a janela antiga.
+await troca('ui/park/reel-tape.js',
+ ['symbol=neighbor(from[column],-1)','symbol=root.KingRicoVizinhas?.sai(column,0)??neighbor(from[column],-1)'],
+ ['symbol=neighbor(from[column+6],1)','symbol=root.KingRicoVizinhas?.sai(column,1)??neighbor(from[column+6],1)'],
+ ['symbol=neighbor(target[column],-1)','symbol=root.KingRicoVizinhas?.chega(column,0,target)??neighbor(target[column],-1)'],
+ ['symbol=neighbor(target[column+6],1)','symbol=root.KingRicoVizinhas?.chega(column,1,target)??neighbor(target[column+6],1)'],
+ // A fita já nasce no lugar: sem isto, o primeiro quadro do giro a mostrava meia casa acima.
+ ["view.append(film);host.append(view,detail,tiger);","tiger.style.transform=detail.style.transform=film.style.transform='translate3d(0,64px,0)';view.append(film);host.append(view,detail,tiger);"],
+ ["tile.append(art);","const fim=-Math.round(stop/PITCH);if(item.index===-1||item.index===fim-1)root.KingRicoVizinhas?.poe(tile,art,column,0);if(item.index===3||item.index===fim+3)root.KingRicoVizinhas?.poe(tile,art,column,1);\n     tile.append(art);"],
+ ["'M0 '+(top===0?0:top+4)+'H126V'+(bottom===HEIGHT?HEIGHT:bottom-4)+'H0Z'","'M-30 '+(top===0?-30:top+4)+'H156V'+(bottom===HEIGHT?HEIGHT+30:bottom-4)+'H-30Z'"]);
 // Brilho e cometas da moldura: agora correm um círculo.
 await troca('Fortune Circus.dc.html',['const r = 6, X = PAD + 1','const r = frame.width / 2 - 1, X = PAD + 1'],
  ['K(CX + 30, B, .04, 1), K(R, B, o1, 1), K(R, T, o2, 1), K(CX + 8, T, .97, 1)','...volta(.04, .97)'],

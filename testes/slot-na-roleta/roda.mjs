@@ -1,6 +1,7 @@
 // TESTE · slot dentro da roleta. Só arruma as peças da V-109 no formato novo; não decide giro, prêmio nem saldo.
 // Medidas em unidades do palco (453 de largura), a partir do centro da roda.
 import {gem,shield} from './royal-art.mjs';
+import {instalaVizinhas} from './vizinhas.mjs';
 
 const R=166,ARCO=242,GOMO=R/3;
 // O miolo parado é o papel da slot: um círculo dividido em três fitas de largura igual.
@@ -13,8 +14,9 @@ const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" aria-hidden="true
 // Aro e sombra da borda ficam por cima das fitas: a peça que passa some atrás do aro.
 const aro=`<svg class="tr-aro" viewBox="${-R} ${-R} ${2*R} ${2*R}" preserveAspectRatio="none" aria-hidden="true"><defs>
  <linearGradient id="trAro" x2=".7" y2="1"><stop stop-color="#fff3b0"/><stop offset=".25" stop-color="#f6b73a"/><stop offset=".5" stop-color="#b9700f"/><stop offset=".75" stop-color="#ffdf7a"/><stop offset="1" stop-color="#a9610b"/></linearGradient>
- <radialGradient id="trSombra" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"><stop offset=".86" stop-color="#7a3f0c" stop-opacity="0"/><stop offset="1" stop-color="#7a3f0c" stop-opacity=".5"/></radialGradient></defs>
- <circle r="${R}" fill="url(#trSombra)"/><circle r="${R+2.5}" fill="none" stroke="#6d350a" stroke-width="8"/><circle r="${R+2.5}" fill="none" stroke="url(#trAro)" stroke-width="5.5"/></svg>`;
+ <radialGradient id="trSombra" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"><stop offset=".86" stop-color="#7a3f0c" stop-opacity="0"/><stop offset="1" stop-color="#7a3f0c" stop-opacity=".5"/></radialGradient>
+ <linearGradient id="trFundo" gradientUnits="userSpaceOnUse" x1="0" y1="${-R}" x2="0" y2="${R}"><stop stop-color="#5a2a08" stop-opacity=".5"/><stop offset=".09" stop-color="#7a3f0c" stop-opacity=".22"/><stop offset=".17" stop-color="#7a3f0c" stop-opacity="0"/><stop offset=".83" stop-color="#7a3f0c" stop-opacity="0"/><stop offset=".91" stop-color="#7a3f0c" stop-opacity=".22"/><stop offset="1" stop-color="#5a2a08" stop-opacity=".5"/></linearGradient></defs>
+ <circle r="${R}" fill="url(#trFundo)"/><circle r="${R}" fill="url(#trSombra)"/><circle r="${R+2.5}" fill="none" stroke="#6d350a" stroke-width="8"/><circle r="${R+2.5}" fill="none" stroke="url(#trAro)" stroke-width="5.5"/></svg>`;
 // Trilhos dos contadores: seguem a borda da roda por fora, nos dois cantos de baixo.
 const ponto=(lado,g)=>[lado*ARCO*Math.cos(g*Math.PI/180),ARCO*Math.sin(g*Math.PI/180)],GRAUS=[63.5,56,48.5,41,33.5];
 const risco=lado=>{const [a,b]=ponto(lado,65.5),[c,d]=ponto(lado,31.5);return `M${a} ${b}A${ARCO} ${ARCO} 0 0 ${lado>0?0:1} ${c} ${d}`;};
@@ -48,26 +50,16 @@ function abreNoGiro(fc,stage){
  fc.reelFrameBox=()=>{const b=caixa(),lado=2*R*ABERTA;return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};
 }
 
-// Na fita do meio o círculo é mais alto que três peças: aparece um pedaço da vizinha de cima e da de baixo.
-// É a mesma vizinha que o rolo mostra ao parar e ao sair, então nada pisca. Não conta para prêmio.
-function espia(stage){
- const rolos=stage.querySelector('.park-reels'),T=window.KingRicoReelTape,casas=[...rolos.querySelectorAll('.park-reel-cell')];
- // Pela internet o arquivo dos rolos pode chegar depois deste: espera por ele.
- if(!T){setTimeout(espia,60,stage);return;}
- for(const [casa,passo,topo] of [[casas[1],-1,-T.PITCH],[casas[7],1,3*T.PITCH]]){
-  const host=document.createElement('div'),filme=document.createElement('div'),tira=document.createElement('div'),peca=document.createElement('div');
-  host.className='park-physical-reel tr-espia';host.dataset.column=1;host.setAttribute('aria-hidden','true');
-  filme.className='park-physical-film';filme.style.transform='translate3d(0,64px,0)';tira.className='park-tape-cell';tira.style.top=topo+'px';peca.style.top='2px';
-  tira.append(peca);filme.append(tira);host.append(filme);rolos.append(host);
-  const dona=casa.querySelector('[data-sym]');
-  const pinta=()=>{
-   host.hidden=casa.dataset.physicalMoving==='true';
-   const s=T.neighbor(+dona.dataset.reelSymbol,passo);if(peca.dataset.reelSymbol===String(s))return;
-   peca.dataset.reelSymbol=peca.dataset.symbol=s;peca.className='park-tape-symbol'+({12:' is-tony',13:' is-tucker',14:' is-ray'}[s]||'');
-   peca.style.visibility=s<0?'hidden':'';peca.style.backgroundPositionX=s<12?s/11*100+'%':'';
-  };
-  new MutationObserver(pinta).observe(casa,{attributes:true,subtree:true,attributeFilter:['data-physical-moving','data-reel-symbol']});pinta();
- }
+// Conforme a altura da tela, a V-109 desce ou sobe a máquina alguns pontos. Aqui ela tem de ficar no centro da roda: mede e corrige.
+function centra(stage){
+ const casa=stage.querySelectorAll('.park-reels>.park-reel-cell')[4],roda=stage.querySelector('.tr-placa');let ajuste=2.1;
+ const mede=()=>{
+  if(stage.classList.contains('tr-aberta')||!casa.offsetWidth)return;
+  const t=stage.getBoundingClientRect(),a=casa.getBoundingClientRect(),b=roda.getBoundingClientRect(),erro=(a.y+a.height/2-b.y-b.height/2)*stage.offsetWidth/t.width;
+  if(Math.abs(erro)<.15)return;
+  ajuste+=erro;stage.style.setProperty('--tr-ajuste',ajuste.toFixed(2)+'px');
+ };
+ mede();const relogio=setInterval(mede,250);addEventListener('pagehide',()=>clearInterval(relogio),{once:true});
 }
 
 export function installRoda(stage,fc){
@@ -76,7 +68,7 @@ export function installRoda(stage,fc){
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  wheel.insertAdjacentHTML('beforebegin',trilhos+'<img class="tr-nome" src="/assets/brand/king-rico-nome-v1.webp" alt="King Rico">');
  stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);
- espia(stage);telaCheia(stage);abreNoGiro(fc,stage);
+ instalaVizinhas(stage);telaCheia(stage);abreNoGiro(fc,stage);centra(stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.
  function arco(counter,src,lado){
   const alvo=counter.querySelector('img'),texto=counter.querySelector('b'),pecas=[];

@@ -25,12 +25,12 @@
 .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.06;--tr-desce:15px}
 .park-circus-stage:has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .34s cubic-bezier(.3,1.5,.5,1)}
 .park-circus-stage:not(.tr-aberta):has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .42s cubic-bezier(.4,0,.2,1)}
-.park-circus-stage:has(.kr-wheel) .kr-cabinet-impact{transform-origin:226.5px 476.7px;scale:calc(var(--tr-k)*var(--tr-z));translate:0 calc(var(--tr-y) - 476.7px)}
+.park-circus-stage:has(.kr-wheel) .kr-cabinet-impact{transform-origin:226.5px 476.7px;scale:calc(var(--tr-k)*var(--tr-z));translate:.2px calc(var(--tr-y) - 476.7px - var(--tr-ajuste,2.1px)*var(--tr-z))}
 .park-circus-stage:has(.kr-wheel) :is(.kr-grid,.park-reel-window-back,.park-reel-separator){display:none}
 .park-circus-stage:has(.kr-wheel) .park-reel-shell{background:none!important}
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{--kr-x0:0px!important;--kr-x1:0px!important;--kr-x2:0px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:11px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:317px!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:8px!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:320px!important}
 .park-circus-stage:has(.kr-wheel) :is(.park-reels,.park-reel-effects){clip-path:ellipse(262px 267px at 227px 475.5px)}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame{left:50%!important;top:474.6px!important;width:var(--tr-lado)!important;height:var(--tr-alto)!important;margin:calc(var(--tr-alto)/-2) 0 0 calc(var(--tr-lado)/-2)!important;border:0!important;transform:none!important;--tr-lado:509px;--tr-alto:556px}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame>div:has(>img){display:none}
@@ -47,6 +47,11 @@
 /* Casa menor pede peça maior dentro dela: público idoso. */
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.2}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.15}
+.park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="8"],[data-reel-symbol="13"])[data-reel-symbol]{--kr-big:1.15}
+/* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
+.park-circus-stage:has(.kr-wheel) .park-reels>.park-reel-cell{overflow:visible!important}
+/* Capa, coroa, Tony e Ray são 10% mais largos na arte: aqui ficam da largura dos outros, sem encostar na divisa nem no aro. */
+.park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="10"],[data-reel-symbol="6"],[data-reel-symbol="12"],[data-reel-symbol="14"])[data-reel-symbol]{--kr-big:1.12}
 /* Nome, visor e contadores: todos fora da placa */
 .tr-nome{position:absolute;z-index:6;left:calc(var(--tr-x) - 118px);top:calc(131px - var(--tr-desce));transition:top .34s;width:236px;height:auto;pointer-events:none;filter:drop-shadow(0 3px 3px #2a0a3c80)}
 .tr-trilhos{position:absolute;z-index:6;left:0;top:calc(var(--tr-y) + 90px + var(--tr-desce));transition:top .34s;width:453px;height:160px;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 3px #2a0a3c80)}
