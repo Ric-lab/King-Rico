@@ -4,6 +4,7 @@ ORIGEM=.../art-source/scenes SAIDA=/tmp/pecas python pecas.py fuji mountain pago
 A origem é a cópia da base que o montar.mjs cria em work/slot-na-roleta/jogo; nada nela é alterado.
 """
 import os
+import re
 import sys
 import time
 import types
@@ -41,6 +42,46 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
+MATA = """    mata = {n: Mesh() for n in ('tronco', 'verde', 'limao', 'laranja', 'vermelha', 'amarela', 'rosa')}      # árvores de outono no gramado de dentro
+    cores = {'verde': '#3fae58', 'limao': '#a4d640', 'laranja': '#ff8a24', 'vermelha': '#e8482c', 'amarela': '#ffc62e', 'rosa': '#ff8fb8'}
+    volta = p[:, :2]
+    prox = np.roll(volta, -1, 0)
+    sorte = random.Random(12)
+    def dentro(u, v):
+        corta = (volta[:, 1] > v) != (prox[:, 1] > v)
+        with np.errstate(divide='ignore', invalid='ignore'):
+            return bool((corta & (u < (prox[:, 0] - volta[:, 0]) * (v - volta[:, 1]) / (prox[:, 1] - volta[:, 1]) + volta[:, 0])).sum() % 2)
+    postas = []
+    for vez in range(52000):                                             # primeiro as árvores; depois arbustos floridos nos vãos e no pé do muro
+        moita = vez > 26000
+        j, i = sorte.randrange(n + 1), sorte.randrange(n + 1)
+        u, v, h, longe = x[j, i], y[j, i], z[j, i], d[j, i]
+        r = sorte.uniform(.9, 1.5) if moita else sorte.uniform(2.1, 3.9)
+        if longe < (3.4 if moita else 4.2) + r or longe > 62 or v < 300 or not dentro(u, v) or any((u - a) ** 2 + (v - b) ** 2 < (r + q) ** 2 * 1.1 for a, b, q in postas):
+            continue
+        postas.append((u, v, r))
+        if moita:
+            cor = sorte.choice(('rosa', 'amarela', 'vermelha', 'laranja', 'rosa', 'limao'))
+            for k in range(3):
+                mata[cor].ball((u + r * .7 * cos(k * 2.1), v + r * .7 * sin(k * 2.1), h + r * .45), r * .8, 12)
+            continue
+        turma = noise.noise(Vector((u / 17, v / 17, 5))) + sorte.uniform(-.22, .22)          # cores vizinhas parecidas: manchas, e não confete
+        cor = 'verde' if turma < -.2 else 'limao' if turma < -.04 else 'amarela' if turma < .08 else 'laranja' if turma < .24 else 'vermelha' if turma < .36 else 'rosa'
+        mata['tronco'].beam((u, v, h - 1), (u, v, h + r * 1.1), r * .16, r * .12, 6)
+        if cor == 'verde' and sorte.random() < .6:                       # pinheiro em três cones
+            for k in range(3):
+                mata[cor].lathe([(r * (1 - .24 * k), 0), (r * .1, r * 1.5)], u, v, 14, z=h + r * (.7 + .85 * k))
+            continue
+        mata[cor].ball((u, v, h + r * 1.75), r, 16)
+        for k in range(3):
+            a = sorte.random() * tau
+            mata[cor].ball((u + r * .62 * cos(a), v + r * .62 * sin(a), h + r * (1.35 + .5 * sorte.random())), r * .68, 14)
+    for nome, m in mata.items():
+        if m.v:
+            m.make(nome, material(nome, '#8a5a3a', .8) if nome == 'tronco' else material(nome, cores[nome], .75, glow=cores[nome], power=.12))
+"""
+
+
 def abraco(text):
     """Muralha: vem dos cantos de baixo, sobe pelos dois lados e passa atrás do King, em volta da roda; quase não sobra colina."""
     head, tail = text.split('PATH = [')[0], text.split('LOOKOUT = (19, 1, 66)\n')[1]
@@ -48,6 +89,8 @@ def abraco(text):
     tail = once(tail, '1.25 * np.maximum(0, d - 6) ** .92', '2.4 * np.maximum(0, d - 3) ** .92')      # encosta mais em pé: aparece mais tijolo e menos verde
     tail = once(once(tail, 'np.linspace(-190, 190, n + 1), np.linspace(-130, 130, n + 1)', 'np.linspace(-150, 150, n + 1), np.linspace(130, 740, n + 1)'),
                 'shoot(path, (1400, 900), (4, -470, 120), (6, 0, 40), lens=62, samples=32)', 'shoot(path, (863, 1823), (0, 0, ALTO), (0, 900, ALTO), lens=FOCO * 36 / 1823, rise=(CEU - 911.5) / 1823, samples=24)')
+    tail = once(tail, "    stone.make('pedra'", MATA + "    stone.make('pedra'")
+    tail = once(tail, "material('colina', '#62b548', .95)", "material('colina', '#6fbc48', .95, glow='#5fb040', power=.12, mottle=.7, second='#a8d452', scale=.035)")      # verde vivo, em dois tons
     return head + '''FOCO, ALTO, CEU = 3000, 150, 200       # câmera: distância focal em pixels do quadro, altura em metros e linha do horizonte
 def onde(x, y, longe, sobe=0.):
     """Ponto do quadro (x, y), a tantos metros de distância, em metros."""
@@ -60,7 +103,18 @@ TOWERS = ((13, 13.8, 38), (8, 11, 25))
 ''' + tail
 
 
+def bandeira(text):
+    """Londres é a da prévia. A bandeira sobe para o vão entre o canto e a roda, que cortava ela no meio, e as quinas do
+    Big Ben deixam de ter duas faces no mesmo lugar, que viravam risco preto (aqui a torre aparece até o pé)."""
+    text = once(once(text, "u + (.75 if k in (0, 8) else .28), 0, 57,", "u + (.75 if k == 0 else 0 if k == 8 else .28), 0, 57,"), 'bar(stone, -w - 1, w + 1, 57, 75, 0, 1)', 'bar(stone, -w - 1, w, 57, 75, 0, 1)')
+    head, rest = text.split('    # estandarte com a cruz britânica\n')
+    body, tail = rest.split('    # bandeirinhas\n')
+    body = re.sub(r'\b(4[89]\d|62\d|75\d|77\d)\b', lambda m: str(int(m[1]) - 172), body)
+    return head + body + '    # bandeirinhas\n' + tail
+
+
 EDIT = {
+    'london': bandeira,
     'great-wall': abraco,
     # Os lampiões ficam no vão entre o canto e a roda.
     'paris': lambda t: once(t, 'x, z, top = 79, 34, 268', 'x, z, top = 79, 34, 332'),

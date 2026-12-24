@@ -1,57 +1,53 @@
-def matrioscas(path):
-    """Três matrioscas na neve, da menor para a maior: lenço, rosto, avental florido e barra de ouro, pintados na própria peça."""
-    import numpy as np
-    from clay import curve, painted
+def pinheiro(path):
+    """O pinheiro de Ano-Novo da Praça Vermelha: cinco saias de galhos com neve em cima, bolas, luzinhas e estrela de ouro."""
+    from pathlib import Path
+    import json
     reset()
-    U = lambda y: 1823 - y
-    tinta = lambda h: np.array(srgb(h)[:3])
-    prof = np.array([p for p in curve([(.001, 0, 0), (.17, .0, 0), (.212, .022, 0), (.262, .14, 0), (.288, .29, 0), (.268, .43, 0), (.214, .55, 0), (.19, .605, 0), (.2, .68, 0), (.206, .77, 0), (.182, .87, 0), (.126, .95, 0), (.05, .992, 0), (.001, 1., 0)], 26)])[:, :2]
-    n = 420
-    a = np.arange(n) / n * tau
-    for x, foot, h, vestido, lenco, ponto, flor in ((655, 442, 74, '#1f9d6a', '#ff5fa0', '#fff0d0', '#ffb21f'), (702, 484, 102, '#2458d8', '#ffb21f', '#e0202e', '#ff5f8a'), (764, 540, 146, '#e01f34', '#ffc32e', '#d8182e', '#ff4f7a')):
-        r, z = prof[:, :1], prof[:, 1:2]
-        X, Z = r * np.cos(a)[None] / .288, z + 0 * a[None]
-        frente = (np.sin(a) < .15)[None] * np.ones_like(X)
-        cor = np.ones((*X.shape, 3)) * tinta(vestido)
-        def pinta(d, c):                                             # d é a distância com sinal: positiva dentro da forma
-            nonlocal cor
-            k = np.clip(d / .012 + .5, 0, 1)[..., None] * frente[..., None]
-            cor = cor * (1 - k) + tinta(c) * k
-        oval = lambda cx, cz, rx, rz: (1 - np.hypot((X - cx) / rx, (Z - cz) / rz)) * min(rx, rz)
-        k = np.clip((Z - (.5 + .07 * np.abs(X))) / .008 + .5, 0, 1)[..., None]            # lenço: cabeça e ombros
-        cor = cor * (1 - k) + tinta(lenco) * k
-        for i in range(-6, 7):                                       # bolinhas do lenço
-            for j in range(9):
-                pinta(oval(i * .19 + (j % 2) * .095, .545 + j * .055, .036, .0135), ponto)
-        pinta(oval(0, .772, .545, .138), '#ffd23e')                  # rosto
-        pinta(oval(0, .772, .505, .126), '#7a3f1c')
-        pinta(oval(0, .756, .47, .112), '#ffe2c8')
-        pinta(oval(-.2, .866, .27, .055), '#7a3f1c'); pinta(oval(.2, .866, .27, .055), '#7a3f1c')
-        for s in (-1, 1):
-            pinta(oval(s * .29, .727, .1, .03), '#ff9a94')
-            pinta(oval(s * .175, .775, .068, .027), '#fffaf2'); pinta(oval(s * .17, .774, .05, .0245), '#3a2a6a'); pinta(oval(s * .155, .784, .018, .008), '#ffffff')
-            pinta(.0065 - np.abs(Z - (.822 - .55 * (np.abs(X) - .19) ** 2)) - np.clip(np.abs(np.abs(X) - .185) - .07, 0, 1) - (X * s < 0), '#7a3f1c')
-            pinta(oval(s * .06, .709, .034, .0095), '#e0283c')
-        pinta(oval(0, .741, .03, .011), '#f2b795'); pinta(oval(0, .705, .085, .0125), '#e0283c')
-        for s in (-1, 1):                                            # nó do lenço
-            pinta(oval(s * .13, .53, .15, .03), lenco); pinta(oval(s * .16, .53, .09, .014), ponto)
-        pinta(oval(0, .53, .055, .024), ponto)
-        pinta(oval(0, .27, .73, .2), '#ffd23e'); pinta(oval(0, .27, .68, .186), '#fff3dc')                      # avental
-        for cx, cz, q in ((0, .3, 1.), (-.34, .235, .72), (.34, .235, .72), (-.24, .37, .5), (.24, .37, .5)):
-            for t in (-.9, .9, 2.4, -2.4):
-                pinta(oval(cx + .2 * q * np.sin(t), cz + .055 * q * np.cos(t), .085 * q, .026 * q), '#2f9d58')
-            for i in range(5):
-                pinta(oval(cx + .085 * q * np.sin(tau * i / 5), cz + .0245 * q * np.cos(tau * i / 5), .085 * q, .0245 * q), flor)
-            pinta(oval(cx, cz, .062 * q, .018 * q), '#ffe066')
-        k = np.clip((.062 - Z) / .004 + .5, 0, 1)[..., None]
-        cor = cor * (1 - k) + tinta('#3a1a5a') * k
-        k = np.clip((.008 - np.abs(Z - .068)) / .004 + .5, 0, 1)[..., None]
-        cor = cor * (1 - k) + tinta('#ffc638') * k
-        v = np.stack([x + h * r * np.cos(a)[None], 40 + h * r * np.sin(a)[None], U(foot) + h * Z], -1).reshape(-1, 3)
-        i, j = np.meshgrid(np.arange(len(prof) - 1), np.arange(n), indexing='ij')
-        f = np.stack([i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j], -1).reshape(-1, 4)
-        painted(f'boneca{x}', v, f, cor.reshape(-1, 3), rough=.22, coat=.6)
+    m = {n: Mesh() for n in ('verde', 'fundo', 'neve', 'ouro', 'vermelha', 'azul', 'tronco', 'luz')}
+    n, dobras = 176, 11
+    andares = [(1.95, .55, 2.35), (1.62, 1.55, 2.15), (1.28, 2.5, 1.95), (.93, 3.4, 1.7), (.58, 4.2, 1.5)]          # raio, altura da barra e tamanho de cada saia
+    luzes = []
+    for k, (r, z, h) in enumerate(andares):
+        gira = k * .29
+        onda = lambda a, q=1.: 1 + .1 * q * cos((a + gira) * dobras)                            # pontas de galho em volta da barra
+        def saia(nome, de, ate, folga, barra):
+            rows = []
+            for i in range(9):
+                t = de + (ate - de) * i / 8
+                raio = r * (1 - t) ** .86 + .03
+                for j in range(n):
+                    a = tau * j / n
+                    q = raio * onda(a, 1 - t) + folga
+                    rows.append((q * cos(a), q * sin(a), z + h * t - .16 * (1 - t) ** 3 * (1 + cos((a + gira) * dobras)) + folga * .9 + (barra(a) if i == 0 else 0)))
+            m[nome].add(rows, [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(8) for j in range(n)], True)
+        saia('verde', 0, 1, 0, lambda a: 0)
+        m['fundo'].add([(r * onda(tau * j / n) * .98 * cos(tau * j / n), r * onda(tau * j / n) * .98 * sin(tau * j / n), z - .02 - .16 * (1 + cos((tau * j / n + gira) * dobras))) for j in range(n)] + [(0, 0, z + .5)], [(n, (j + 1) % n, j) for j in range(n)])
+        saia('neve', (.15, .16, .17, .19, .42)[k], .97, .05, lambda a, s=k: -.1 - .07 * wave(a, 31 + s, 2, 7))
+        for j in range(dobras):                                                                 # uma bola em cada ponta
+            a = tau * j / dobras - gira
+            c, s = cos(a), sin(a)
+            if s < .35:
+                q = r * 1.1
+                m[('vermelha', 'ouro', 'azul')[(j + k) % 3]].ball((q * c, q * s, z - .42), .17, 20)
+            b = a + pi / dobras
+            c, s = cos(b), sin(b)
+            if s < .1:
+                t = .075
+                q = r * (1 - t) ** .86 * (1 - .1 * (1 - t)) + .1
+                p = (q * c, q * s, z + h * t)
+                m['luz'].ball(p, .095, 14)
+                luzes.append((p[0], p[2], (j + k) % 3))
+    m['tronco'].beam((0, 0, -.3), (0, 0, .8), .3, .26, 16)
+    topo = 6.05
+    pts = [(q * sin(pi * i / 5), topo + q * cos(pi * i / 5)) for i, q in ((i, .5 if i % 2 == 0 else .22) for i in range(10))]
+    for d in (-.17, .17):
+        m['ouro'].add([(a, 0, b) for a, b in pts] + [(0, d, topo)], [(10, (i + 1) % 10, i) if d < 0 else (10, i, (i + 1) % 10) for i in range(10)])
+    for nome, look in dict(verde=dict(color='#1f8a5c', rough=.6, mottle=.5, second='#0f6a58', scale=2.4), fundo=dict(color='#0d5648', rough=.8), neve=dict(color='#ffffff', rough=.6), ouro=GOLD, vermelha=dict(color='#e8202e', rough=.18),
+                           azul=dict(color='#2f62e6', rough=.18), tronco=dict(color='#6a4030', rough=.8), luz=dict(color='#fff2c8', rough=.3, glow='#ffd884', power=.9)).items():
+        m[nome].make(nome, material(nome, **look))
     ambient('#b9c4ff', '#ffc6d0', .75)
     light('SUN', (-420, -460, 420), (0, 0, 0), '#fff0dc', 2.3, .08)
     light('SUN', (420, -200, 160), (0, 0, 0), '#ff9fc8', .7, .08)
-    shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=24)
+    wide, alto, meio = 4.9, 7.2, 3.1
+    Path(path).with_suffix('.json').write_text(json.dumps([(round(.5 + x / wide, 4), round(.5 - (z - meio) / alto, 4), k) for x, z, k in luzes]))      # lugar de cada luz no recorte (0 a 1)
+    shoot(path, (735, 1080), (0, -60, meio), (0, 0, meio), ortho=wide, samples=32)

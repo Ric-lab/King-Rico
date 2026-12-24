@@ -27,10 +27,10 @@ python testes/slot-na-roleta/arte/pecas.py london eye frame                 # pe
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas london
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas luzes
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas carrossel   # depois de circus: pede pecas.py circus horse
-python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas bichos      # barcos, baleia, carpa, esguicho, pavão, ônibus e London Eye
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas enfeites    # barquinhos, peixe do Fuji e caravana (pede run.py egypt camel)
 ```
 
-Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda palco mureta`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame baleia carpa esguicho`; great-wall `monument`; taj-mahal `pavao pavao_corpo`; london `frame horizon eye wheel bus`; moscow `matrioscas`. Com `HI=.5` sai um rascunho em poucos segundos.
+Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda palco`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa`; great-wall `monument`; taj-mahal `quiosque cipreste`; moscow `pinheiro`. Londres usa só peças da prévia (`frame eye monument`), com dois retoques em `pecas.py`. Com `HI=.5` sai um rascunho em poucos segundos.
 
 ## Arquivos
 
@@ -41,7 +41,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro de rubi, contadores em arco e botão de tela cheia |
 | `aula.mjs` | os dois giros de aprendizado e as frases |
-| `vida.mjs` | o que se mexe só aqui: barcos, baleia, carpas, pavão, ônibus e a bandeira do Arco |
+| `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, os peixes do Fuji e as luzinhas de Moscou |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
 | `arte/novas/` | peças que a prévia não tem, uma receita por lugar |
 | `arte/cenas/` | o que `fundos.py` gera e o jogo carrega: cenas, luzes, recortes e medidas |
@@ -51,16 +51,17 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
 
 - **King (dono, 24/12):** espia por trás do topo da roda, no lugar do letreiro. A troca sai do cetro dele, como na prévia.
 - **Fundos próprios (dono, 24/12):** a roda redonda deixa mais fundo à vista que a máquina quadrada: os dois lados do King e os cantos de baixo. Nos nove lugares o monumento cresceu e foi para a direita, a segunda peça cresceu à esquerda, e o que se mexe acompanha cada uma pelos números de `GRUPOS`.
-- **Chão do próprio lugar, sem verde sobrando (dono, 24/12):** nada se apoia em nuvem (o Egito é a referência, porque usa a areia) e gramado grande não entra. Quem ocupa o espaço é o que é típico do lugar:
-  - Circo: tenda de listras à esquerda, carrossel em cima do palco à direita e a mureta do picadeiro embaixo.
-  - Paris: prédios e o Arco do Triunfo com a bandeira, no lugar do moinho.
-  - Nova York: estátua redesenhada; dois barquinhos no rio, atrás, e dois embaixo.
-  - Monte Fuji: portal sem lanternas; carpas pulam e uma baleia aparece, sopra a água para cima e mergulha.
-  - Muralha: sobe pelos dois lados e passa atrás do King, em volta da roda.
-  - Taj Mahal: pavão abrindo o leque, no lugar da torre branca.
-  - Londres: as laterais são as torres da Tower Bridge, com a passarela no alto e o guarda-corpo embaixo; London Eye colorida e ônibus na avenida.
-  - Moscou: três matrioscas na neve.
-  - Egito: igual, aprovado como estava.
+- **O piso vai até atrás da máquina (dono, 24/12):** embaixo da roda só aparece o piso do jogo, na mesma cor, nos nove lugares (`piso` em `fundos.py`). Água, areia e grama ficam do King para cima.
+- **Regras do dono para as cenas (24/12):** toda peça pisa num chão visível, nunca em nuvem nem em gramado grande; construção de traço simples no lugar de bicho ou boneco complicado; figura viva só pequena e longe; partir do que já está bom na prévia.
+  - Circo: lona vermelha e creme à esquerda, da família do carrossel, em cima de um estrado redondo como o dele. O lado direito ficou igual.
+  - Egito: um grupo de quatro atravessa a tela da esquerda para a direita, atrás do King, e o deserto descansa uns 15 s antes do próximo.
+  - Paris: Arco do Triunfo de frente para o King, sem bandeira, e uma rua com calçada, meio-fio e faixa embaixo do Arco e da torre.
+  - Nova York: só os dois barquinhos do rio; os de baixo da máquina saíram.
+  - Monte Fuji: o pagode na colina, como na segunda versão; dois peixes pequenos pulam do lado direito. Sem baleia e sem lanternas.
+  - Muralha: árvores e arbustos coloridos no gramado de dentro, e o monge com 58% do tamanho, com os pés no mesmo lugar.
+  - Taj Mahal: quiosque de arenito com guirlandas à esquerda; à direita, jardim em linhas retas com espelho d'água, passeio e ciprestes. Sem pavão.
+  - Londres: moldura, London Eye, Parlamento e Big Ben da prévia; no lugar da nuvem, o cais e o Tâmisa. Sem ponte, ônibus nem roda colorida.
+  - Moscou: um pinheiro de Ano-Novo pequeno na neve, com luzinhas. Sem matrioscas.
 - **+1.000 no canto de baixo:** saiu do lado direito do King para o monumento aparecer inteiro. Fica embaixo da roda, à direita; o botão de tela cheia, quando aparece, fica no canto da esquerda. É uma regra em `roda.css`, fácil de desfazer.
 - **Vãos da roleta:** os mesmos da prévia, com um ×10 só. A imagem do dono tinha três, e isso fazia o ×10 parecer mais comum do que é.
 - **Cores:** ×5 rosa e ×10 laranja, como na prévia e nos letreiros MEGA e MAX. Na imagem estão trocadas.

@@ -2,7 +2,7 @@ U = lambda y: 1823 - y
 
 
 def arco(path):
-    """Arco do Triunfo em metros: vão grande na frente, vão menor do lado, relevos, friso e ático com escudos."""
+    """Arco do Triunfo em metros, de frente para o King: vão grande na frente, vão menor do lado, relevos, friso e ático com escudos."""
     reset()
     stone, trim, relief = (Mesh() for _ in range(3))
     L, D, H = 22.4, 11., 49.5                                            # meia largura, meia fundura e altura
@@ -15,11 +15,11 @@ def arco(path):
         for (p, q), (u, v) in zip(zip(arc, arc[1:]), zip(out, out[1:])):
             m.add([put(*p, d0), put(*q, d0), put(*v, d0), put(*u, d0)], [(0, 1, 2, 3)])
             m.add([put(*p, d0), put(*q, d0), put(*q, d1), put(*p, d1)], [(0, 1, 2, 3)])                      # intradorso
-    front, side = (lambda u, z, d: (u, -D + d, z)), (lambda u, z, d: (L - d, u, z))
+    front, side = (lambda u, z, d: (u, -D + d, z)), (lambda u, z, d: (d - L, u, z))
     face(stone, L, a, spring, 34, front, 0, 2 * D)
     face(stone, D, b, low, 34, side, 0, L - a)
-    stone.box(-L, -a, D - .4, D, 0, 34); stone.box(a, L, D - .4, D, 0, 34)
-    stone.box(-L, -L + .4, -D, D, 0, 34)
+    stone.box(.2 - L, -a, D - .6, D - .2, 0, 33.8); stone.box(a, L - .2, D - .6, D - .2, 0, 33.8)      # paredes de trás, um dedo para dentro das de frente
+    stone.box(L - .6, L - .2, .2 - D, D - .2, 0, 33.8)
     for r, w, d in ((a + .55, .55, -.35), (a + 1.6, .28, -.25)):           # moldura do arco
         pts = [front(-r * cos(pi * i / 36), spring + r * sin(pi * i / 36), d) for i in range(37)]
         for p, q in zip(pts, pts[1:]):
@@ -48,22 +48,22 @@ def arco(path):
     for k in range(-9, 10):                                              # friso
         relief.ball((k * 2.45, -D - .15, 36.4), .82, 10)
         if abs(k) < 5:
-            relief.ball((L + .15, k * 2.3, 36.4), .82, 10)
+            relief.ball((-L - .15, k * 2.3, 36.4), .82, 10)
     for k in range(-5, 6):                                               # escudos do ático
         x = k * 3.9
         trim.ball((x, -D + .1, 43.6), 1.35, 18)
         stone.box(x + 1.75, x + 2.15, -D - .1, -D + .5, 40, 47.6)
         if abs(k) < 3:
-            trim.ball((L - .1, k * 3.9, 43.6), 1.35, 18)
+            trim.ball((.1 - L, k * 3.9, 43.6), 1.35, 18)
     look = dict(rough=.75, mottle=.45, scale=.18)
     stone.make('pedra', material('pedra', '#fbe6c4', second='#e8c296', **look))
     trim.make('moldura', material('moldura', '#fff2d8', .7))
     relief.make('relevo', material('relevo', '#f4d6a8', .75))
     ambient('#a99cf0', '#ffb8a0', .5)
-    light('SUN', (-420, -330, 260), (0, 0, 20), '#ffe4b8', 3.3, .03)
-    light('SUN', (300, -120, 90), (0, 0, 20), '#ff9fc0', .6, .05)
+    light('SUN', (420, -330, 260), (0, 0, 20), '#ffe4b8', 3.3, .03)
+    light('SUN', (-300, -120, 90), (0, 0, 20), '#ff9fc0', .7, .05)
     light('POINT', (0, 0, 16), (0, 0, 0), '#ffae5a', 4200, 3)
-    shoot(path, (760, 760), (120, -330, 9), (0, 0, 24.6), lens=190, samples=32)
+    shoot(path, (760, 760), (-172, -306, 9), (0, 0, 24.6), lens=190, samples=32)
 
 
 def city(path, on=True):
