@@ -71,6 +71,8 @@ await troca('Fortune Circus.dc.html',['const r = 6, X = PAD + 1','const r = fram
 await troca('ui/park/defense.js',['scale(${.6+.55*Math.sin(t*Math.PI/2)})','scale(${.36+.94*Math.sin(t*Math.PI/2)})']);
 // Tela cheia no primeiro toque, onde quer que ele caia (o presente do dia vem antes da slot), e não só em Android.
 await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button,.tr-tela-cheia']);
+// Começa com 5 escudos e 5 joias, para aprender a jogar (dono). Uma vez por jogador: depois é gastar e ganhar.
+await troca(P+'model.mjs',["records.get(ref).balanceUnits=saved.initialBalanceUnits??500000;}","records.get(ref).balanceUnits=saved.initialBalanceUnits??500000;}\n  if(!park.comecoCheio){park.comecoCheio=true;prepare(park,records.get(ref),{shields:5,shots:5},1000);}"]);
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
 await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
 await troca(P+'wallet-client.js',["'kingRico.cascata.pending'","'kingRico.teste.slotNaRoleta.pending'"]);

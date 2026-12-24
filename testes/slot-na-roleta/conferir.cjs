@@ -24,7 +24,10 @@ async function tela(b,w,h){
  await p.evaluate(()=>{window.__auto=false;window.__r={luz:0,desvio:0,grades:new Set(),repete:0,pulo:0,giros:0};const s=document.querySelector('.park-circus-stage'),R=window.__r,cel=[...s.querySelectorAll('.park-reels>.park-reel-cell')];
   setInterval(()=>{
    const cs=cel.map(__q);
-   for(const o of s.querySelectorAll('.kr-trio .kr-orb')){const c=__q(o);if(c[2]<20)continue;R.luz++;R.desvio=Math.max(R.desvio,Math.min(...cs.map(k=>Math.hypot(k[0]-c[0],k[1]-c[1]))));}
+   for(const o of s.querySelectorAll('.kr-trio .kr-orb')){const c=__q(o);if(c[2]<20)continue;const d=Math.min(...cs.map(k=>Math.hypot(k[0]-c[0],k[1]-c[1])));
+    // O círculo verde da troca anda de uma casa à outra; só a partida e a chegada têm de bater.
+    if(o.classList.contains('kr-green')){R.verde=(R.verde||0)+1;if(d<1.5)R.verdeCerto=(R.verdeCerto||0)+1;continue;}
+    R.luz++;R.desvio=Math.max(R.desvio,d);}
    if(cel.some(c=>c.dataset.physicalMoving||c.classList.contains('kr-out'))||s.querySelector('.kr-trio')){R.ant='';return;}
    if([...s.querySelectorAll('.tr-espia')].some(n=>n.style.visibility==='hidden'))R.repete++;
    const g=cel.map(c=>+c.querySelector('[data-sym]').dataset.reelSymbol),v=[0,1].map(q=>[...s.querySelectorAll('.tr-espia[data-ponta="'+q+'"] .park-tape-symbol')].map(n=>+n.dataset.reelSymbol)),k=g+'|'+v;
@@ -35,6 +38,7 @@ async function tela(b,w,h){
  await p.waitForTimeout(28000);
  const r=await p.evaluate(()=>({...__r,grades:__r.grades.size}));
  diz(t,'pedaços nunca repetem a linha vizinha',r.grades>2&&!r.repete,r.grades+' grades, '+r.repete+' repetidas '+(r.quais||''));
+ diz(t,'círculo da troca sai e chega na casa',!r.verde||r.verdeCerto/r.verde>.5,(r.verdeCerto||0)+' de '+(r.verde||0)+' medidas no centro da casa');
  diz(t,'luz do prêmio em cima da peça',r.desvio<1.5,r.luz+' medidas, maior desvio '+r.desvio.toFixed(2));
 }
 (async()=>{const b=await chromium.launch();await Promise.all([[390,844],[360,640],[430,932],[768,1024]].map(([w,h])=>tela(b,w,h)));await b.close();console.log(erros.length?erros.length+' ERRO(S)':'TUDO CERTO');process.exit(erros.length?1:0);})().catch(e=>{console.log(e);process.exit(1);});
