@@ -34,11 +34,12 @@ export function bestSwap(grid,bet,{spinX=1,room=0,marks=PLAIN}={}){
  }
  return best;
 }
-// Vale sobre a grade em que a rodada terminou, depois das trincas e cascatas dela, também quando o escudo barrou um vilão.
-// Vilão que atacou, Good Luck e giro grátis ganho seguem sozinhos: ali a joia fica guardada. `shields` são os que o jogador já tem.
+// Vale sobre a grade em que a rodada terminou, depois das trincas e cascatas dela, também quando o escudo barrou um vilão
+// ou quando o giro ganhou outro grátis (dono, 24/12): a troca fecha este, e o grátis sai em seguida.
+// Vilão que atacou e Good Luck seguem sozinhos: ali a joia fica guardada. `shields` são os que o jogador já tem.
 // `floor` é quanto falta para a jogada toda devolver a aposta: a trinca da troca pode ser pequena, o total não.
 export function offerFor(x,bet,id,shields=5){
- if(!x.peaches||x.feature||x.freeSpinAward||!x.defense&&(x.tony||x.tucker||x.ray))return null;
+ if(!x.peaches||x.feature||!x.defense&&(x.tony||x.tucker||x.ray))return null;
  const grid=x.cascade?.grid||x.grid,spinX=x.cascade?.spinX||1,marks=marksAfter(x.cascade),best=bestSwap(grid,bet,{spinX,room:5-shields,marks}),floor=engine.units(bet)-x.winUnits;
  return best&&{id,bet,a:best.a,b:best.b,grid:grid.slice(),spinX,...(floor>0?{floor}:{}),...(marks.some(m=>m>1)?{marks}:{})};
 }

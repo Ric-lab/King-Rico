@@ -283,6 +283,7 @@ export function installRoyal(fc,cloud){
  const reveal=(res,...args)=>{
   const x=fc._cloudSpin?.outcome,r=x?.cascade;
   const stopped=wheel.stop(r?.spinX||1);
+  fc._parkFreeFrom=x?.freeSpinAward?x:null; // A troca põe outro recibo no lugar deste, e o voo do giro grátis precisa saber de onde ele veio.
   struck=cash=false;fc._payLead=undefined;
   if(r&&!r.steps.length)display('Prêmio','0');
   if(!r||!r.steps.length&&!x.offer){

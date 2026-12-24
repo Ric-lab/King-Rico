@@ -2,6 +2,15 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Esmeralda também no giro que ganha outro grátis · 24/12/2026 · Claude
+
+- **Pedido do dono:** "Quando deu giro grátis pode usar esmeralda, não tem por que não poder".
+- **Jogo:** saiu a trava em `offerFor` (`swap.mjs`). A troca fecha o giro que ganhou, com TOTAL e moedas, e o grátis sai em seguida, com a mesma aposta. No próprio giro grátis a troca já valia.
+- **Banco:** `royalPark` recusava qualquer troca com giro grátis guardado. Agora a troca só não pode criar, apagar nem mexer nele. **Muda `firestore.rules`**, então quando for à oficial as regras vão junto (a `main` publica as duas coisas). Só acrescenta: tudo o que era aceito continua.
+- **Continua sem troca:** vilão que ataca. Uma joia por giro.
+- **Conferir no celular:** 🎯 → "Joias cheias" e "Escudos cheios", que agora sempre deixam uma troca possível.
+- **Achado, sem mexer:** no jogo comum o giro grátis quase não sai mais, 4 em 48 mil giros. Ele depende do contador cheio, e a joia que se gasta sozinha não deixa encher; quando ela ficava guardada, era 1 a cada 42. Proposta esperando o dono: SUPER, MEGA e MAX também darem um giro grátis (pede `royalPark`, que hoje só aceita contador cheio).
+
 ## Escudo igual à esmeralda, e a esmeralda não fica mais parada · 24/12/2026 · Claude
 
 - **Pedido do dono:** o efeito do escudo tem de ser igual ao da esmeralda; e havia giros com joia guardada e troca possível em que nada acontecia.

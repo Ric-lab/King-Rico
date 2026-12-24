@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-slot-giro-gratis-quase-n",
+      "title": "Slot · giro grátis quase não sai mais: escolher como ele volta",
+      "status": "todo",
+      "category": "Economia & Regras",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Medido em 24/12: 4 giros grátis em 48 mil giros. Ele só sai com o contador cheio (5 de 5), e desde que a esmeralda se gasta sozinha o contador quase nunca enche; antes, com quem guardava, era 1 a cada 42. Proposta do Claude: todo SUPER, MEGA e MAX dá também um giro grátis. Espera o dono."
+    },
+    {
       "id": "t-slot-raio-azul-da-joia-d",
       "title": "Slot · escudo com a mesma cena da esmeralda, em azul",
       "status": "preview",
@@ -311,7 +321,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Dono, 24/12: as duas peças brilham quase 1 segundo e trocam sem toque; tocar nos rolos adianta. É tudo uma jogada só: trinca, cascata e esmeralda somam num TOTAL e o saldo recebe uma vez, no fim. Casas ×N acesas continuam valendo. Se dá para trocar, ela troca, mesmo que a trinca seja pequena; a jogada toda devolve pelo menos a aposta. No máximo 1 por giro. No 🎯: Troca de peças com a joia."
+      "notes": "Dono, 24/12: as duas peças brilham quase 1 segundo e trocam sem toque; tocar nos rolos adianta. É tudo uma jogada só: trinca, cascata e esmeralda somam num TOTAL e o saldo recebe uma vez, no fim. Casas ×N acesas continuam valendo. Se dá para trocar, ela troca, mesmo que a trinca seja pequena e também no giro que ganhou outro grátis; a jogada toda devolve pelo menos a aposta. No máximo 1 por giro. No 🎯: Troca de peças com a joia, Joias cheias e Escudos cheios."
     },
     {
       "id": "slot-relevo",

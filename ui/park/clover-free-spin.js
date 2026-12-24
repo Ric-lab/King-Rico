@@ -22,7 +22,7 @@ export function installCloverFreeSpin(fc){
   const token=window.KingRicoPark.state.cloverFreeSpinId;if(!token)return;
   fc._parkFreeCloverFlying=true;record(fc,'free-clover:start',{token});
   // Na prévia a trinca já saiu dos rolos e pousou no contador cheio: é de lá que o giro grátis parte.
-  const x=fc._cloudSpin?.outcome,jewel=!!x?.res?.peach?.length&&(!x.cedarLines?.length||x.cedarAward>0),cell=x?.cascade?null:LINES[x?.cedarLines?.[0]]?.[1];
+  const x=fc._parkFreeFrom||fc._cloudSpin?.outcome,jewel=!!x?.res?.peach?.length&&(!x.cedarLines?.length||x.cedarAward>0),cell=x?.cascade?null:LINES[x?.cedarLines?.[0]]?.[1];
   const source=(jewel&&document.querySelector('.park-key-count-wheel img')||document.querySelector('[data-sym="'+cell+'"]')||document.querySelector('.park-key-count-shield img')||document.querySelector('.park-pocket .park-ticket-wallet-art'))?.getBoundingClientRect();
   const button=document.querySelector('[data-spin-btn]'),target=button?.getBoundingClientRect();
   const el=document.createElement('img');el.className='park-free-clover-flight';el.src=jewel?'/assets/symbols/gem-swap-emerald-v1.webp':'/assets/symbols/shield-defense-blue-cross-v1.webp';el.alt='';document.body.append(el);

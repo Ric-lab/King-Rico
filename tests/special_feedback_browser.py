@@ -145,13 +145,15 @@ with sync_playwright() as p:
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpin',timeout=15000)
   assert page.evaluate('__fc._cloudSpin.balanceBefore===__fc._cloudSpin.balanceDebited')
   print('full-clover preview picker preset PASS',flush=True)
-  # Cinco joias guardadas: a trinca delas dá um giro grátis, e quem voa para o SPIN é a joia.
+  # Cinco joias guardadas: a trinca delas dá um giro grátis. Uma troca fecha este giro, e só então a joia voa para o SPIN.
   ready('full-gem');page.locator('[data-spin-btn]').click()
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpinAward',timeout=15000)
+  page.wait_for_function('__fc._parkMotionLog?.some(x=>x.type==="swap:land")',timeout=20000)
   page.wait_for_selector('.park-free-clover-flight[src*="gem-swap"]',state='attached',timeout=15000)
   page.wait_for_function('__fc._cloudSpin?.outcome?.freeSpin',timeout=15000)
-  assert page.evaluate('__fc._cloudSpin.balanceBefore===__fc._cloudSpin.balanceDebited&&KingRicoCloud.player.peaches===5&&!KingRicoPark.state.cloverFreeSpinId')
-  print('five stored gems give a free spin PASS',flush=True)
+  assert page.evaluate('__fc._cloudSpin.balanceBefore===__fc._cloudSpin.balanceDebited&&KingRicoCloud.player.peaches===4&&!KingRicoPark.state.cloverFreeSpinId')
+  order=page.evaluate('__fc._parkMotionLog.map(x=>x.type)');assert order.index('swap:land')<order.index('free-clover:start'),order
+  print('five stored gems give a free spin, after the swap of this one PASS',flush=True)
  if stage in ['all','highlights']:
   ready('cape');page.locator('[data-spin-btn]').click()
   page.wait_for_function('document.querySelectorAll(".kr-trio>.kr-orb").length===3',timeout=15000);settled(page)

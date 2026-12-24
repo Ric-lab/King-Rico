@@ -71,20 +71,25 @@ test('todas as cenas da prévia entram na conta, com o saldo certo e o recibo in
   }));
   for(const name of ['nada','bala','escudo','super','mega','tony','tucker','ray'])assert.ok(seen.has(name),`${name} não apareceu: ${[...seen]}`);
 });
-test('no mesmo giro o escudo barra o vilão e a joia ainda troca; trinca pequena devolve pelo menos a aposta',async()=>{
+test('no mesmo giro a joia ainda troca depois do escudo que barra ou do giro grátis ganho; trinca pequena devolve pelo menos a aposta',async()=>{
   // Procura, em cópias, um sorteio que dê a rodada pedida; quem a aceita ou não é o banco.
   const luck=i=>{let n=(i+1)*48271%2147483647;return()=>(n=n*16807%2147483647)/2147483647;};
   const wanted=ok=>({...rounds,spin(p,s,data){
     for(let i=0;i<4000;i++){const t=structuredClone(s),r=rounds.spin(structuredClone(p),t,data,luck(i));if(ok(r.result.outcome,t))return rounds.spin(p,s,data,luck(i));}
     throw Error('Nenhuma rodada assim');
   }});
-  for(const [next,ok]of [[{vilao:0},(x,s)=>x.defense&&s.offer],[{},(x,s)=>s.offer?.floor>0]]){
+  for(const [next,ok]of [[{vilao:0},(x,s)=>x.defense&&s.offer],[{},(x,s)=>s.offer?.floor>0],[{escudo:0},(x,s)=>x.freeSpinAward&&s.offer]]){
     const c=await client(undefined,{rounds:wanted(ok)});
-    await seed(c,{balanceUnits:100000,peaches:3},base({cedros:3},next));
+    await seed(c,{balanceUnits:100000,peaches:3},base({cedros:'escudo' in next?5:3},next));
     const r=await c.call(spin()),t=await c.call(request({action:'swap',spinId:r.outcome.offer.id})),paid=r.outcome.winUnits+t.outcome.winUnits;
     near(t.player.balance,990+paid/100);assert.equal(t.player.peaches,2);
     assert.ok(paid>=1000||t.outcome.cedarAward===1&&!paid,String(paid));
     if('vilao' in next)assert.equal((await saved(c)).s.cedros,2+(r.outcome.cedarAward||0)+t.outcome.cedarAward);
+    if(!r.outcome.freeSpinAward)continue;
+    // A troca não gasta o giro grátis, e ele sai uma vez.
+    assert.equal(t.park.cloverFreeSpinId,r.park.cloverFreeSpinId);assert.equal(t.park.cloverFreeBetUnits,1000);
+    await seed(c,{});const f=await createGameStore(c.db,c.uid,{lottery,rounds,rng:fixed()})(spin({freeSpinId:r.park.cloverFreeSpinId}));
+    assert.equal(f.outcome.freeSpin,true);near(f.balanceDebited,t.player.balance);
   }
 });
 
@@ -190,6 +195,12 @@ test('troca forjada é recusada: sem joia, sem oferta ou repetida',async()=>{
   await seed(c,{peaches:2,peachBank:{count:2,units:2000}},base({offer}));
   const ok=await raw(ask());assert.equal(ok.player.peaches,1);
   await assert.rejects(raw(ask()),{code:'permission-denied'});
+  // Nem cria, nem apaga, nem aumenta um giro grátis.
+  const gift={cloverFreeBetUnits:1000,cloverFreeSpinId:randomUUID()};
+  for(const [had,change]of [[{},s=>Object.assign(s,gift)],[gift,s=>{delete s.cloverFreeBetUnits;delete s.cloverFreeSpinId;}],[gift,s=>{s.cloverFreeBetUnits=100000;}]]){
+    const bent=createGameStore(c.db,c.uid,{rounds:{...rounds,swap:(p,s,data)=>{const r=rounds.swap(p,s,data);change(s);return r;}},rng:fixed()});
+    await seed(c,{peaches:2,peachBank:{count:2,units:2000}},base({offer,...had}));await assert.rejects(bent(ask()),{code:'permission-denied'});
+  }
 });
 test('a rodada da conta é a mesma da prévia',()=>{
   const seq=()=>{let n=7;return()=>(n=n*16807%2147483647)/2147483647;},wallet=()=>({balanceUnits:500000,peaches:2,settings:{}});

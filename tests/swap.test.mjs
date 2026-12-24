@@ -156,13 +156,34 @@ test('depois do escudo que barra um vilão a joia também troca, na mesma jogada
  assert(used>5,String(used));
 });
 
-test('sem joia, com vilão que ataca ou com giro grátis ganho não há troca',async()=>{
+test('sem joia ou com vilão que ataca não há troca',async()=>{
  const m=createPreview({initialBalanceUnits:500000},rng),none=async force=>assert.equal((await spin(m,force)).outcome.offer,undefined,JSON.stringify(force));
  await none({grid:LOSE,shots:0});
  await none({grid:AFTER(0),refill:FALL,shots:0});
- const cheio=await spin(m,{grid:AFTER(11),refill:FALL,shots:5});assert(cheio.outcome.freeSpinAward);assert.equal(cheio.outcome.offer,undefined);await spin(m);
  for(const villain of ['tony','tucker','ray'])await none({villain,shots:3,shields:0});
  await assert.rejects(m.run(act('swap',{spinId:randomUUID()})),/já passou/);
+});
+
+test('giro que ganha outro grátis também troca, e o grátis continua guardado, com a mesma aposta',async()=>{
+ // Pelo escudo cheio e pela joia cheia.
+ for(const [symbol,force]of [[5,{shields:5,shots:2}],[11,{shots:5}]]){
+  let m=createPreview({initialBalanceUnits:500000},rng);
+  const r=await spin(m,{grid:AFTER(symbol),refill:FALL,...force}),x=r.outcome,token=r.park.cloverFreeSpinId;
+  assert(x.freeSpinAward&&token);assert.deepEqual([x.offer.a,x.offer.b],[7,8]);
+  const w=await m.run(act('swap',{spinId:x.offer.id}));
+  assert.equal(w.player.peaches,r.player.peaches-1);assert(w.outcome.winUnits+x.winUnits>=1000);
+  assert.equal(Math.round(w.player.balance*100),Math.round(r.player.balance*100)+w.outcome.winUnits);
+  assert.equal(w.park.cloverFreeSpinId,token);assert.equal(w.park.cloverFreeBetUnits,1000);
+  m=restore(m);const free=await spin(m);
+  assert(free.outcome.freeSpin);assert.equal(free.balanceDebited,w.player.balance);assert.notEqual(free.park.cloverFreeSpinId,token);
+ }
+ // No sorteio comum, com os dois contadores cheios, sempre que dá.
+ const m=createPreview({initialBalanceUnits:50000000},rng);let ganhos=0,trocas=0;
+ for(let i=0;i<600;i++){
+  const x=(await spin(m,{grid:i%2?AFTER(5):GEMS,shields:5,shots:5})).outcome;if(!x.freeSpinAward)continue;
+  ganhos++;assert.equal(!!x.offer,possible(x.cascade.grid,false),x.cascade.grid.join());if(x.offer){trocas++;await m.run(act('swap',{spinId:x.offer.id}));}
+ }
+ assert(ganhos===600&&trocas>200,JSON.stringify({ganhos,trocas}));
 });
 
 test('a trinca de joias guarda uma, até cinco; cheio, ela dá um giro grátis, como o escudo',async()=>{

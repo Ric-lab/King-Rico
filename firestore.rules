@@ -1199,10 +1199,11 @@ service cloud.firestore {
         && (x.get('defense',null)!=null ? had>=1 && shields==had-1
           : x.get('ray',null)!=null ? shields==had-x.ray.stolen && x.ray.stolen>=0
           : shields==had+x.cedarAward && x.cedarAward>=0 && x.cedarAward<=lines)
-        // Contador cheio: a trinca vira um giro grátis, uma vez.
+        // Contador cheio: a trinca vira um giro grátis, uma vez. A troca do mesmo giro não o cria nem o gasta.
         && (x.get('freeSpinAward',false) ? spin && s.cloverFreeBetUnits==stake && s.cloverFreeSpinId==s.lastOperationId
             && (had==5 && lines>0 || p.peaches==5 && x.res.peach.size()>0)
-          : !('cloverFreeBetUnits' in s) && !('cloverFreeSpinId' in s))
+          : spin ? !('cloverFreeBetUnits' in s) && !('cloverFreeSpinId' in s)
+          : !s.diff(b).affectedKeys().hasAny(['cloverFreeBetUnits','cloverFreeSpinId']))
         && (!('offer' in s) || spin && s.offer.id==s.lastOperationId && s.offer.bet==o.result.bet && p.peaches>0);
     }
 
