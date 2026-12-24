@@ -2,14 +2,19 @@
 // Medidas em unidades do palco (453 de largura), a partir do centro da roda.
 import {gem,shield} from './royal-art.mjs';
 
-const PLACA=163,ARCO=242;
-// Placa dourada parada, por cima do disco que gira. Fica lisa: nome, visor e contadores moram fora dela.
+const R=166,ARCO=242,GOMO=R/3;
+// O miolo parado é o papel da slot: um círculo dividido em três fitas de largura igual.
+const fita=i=>`<rect x="${-R+2*GOMO*i}" y="${-R}" width="${2*GOMO}" height="${2*R}" fill="url(#trFita)"/>`;
+const divisa=x=>`<path d="M${x} ${-R}V${R}" stroke="#8a4a0e" stroke-width="6"/><path d="M${x} ${-R}V${R}" stroke="#ffd257" stroke-width="4"/><path d="M${x-.6} ${-R}V${R}" stroke="#fffbd3" stroke-width="1.3"/>`;
 const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" aria-hidden="true"><defs>
+ <linearGradient id="trFita"><stop stop-color="#ecd9ae"/><stop offset=".16" stop-color="#fff6e2"/><stop offset=".5" stop-color="#fffdf6"/><stop offset=".84" stop-color="#fff6e2"/><stop offset="1" stop-color="#ecd9ae"/></linearGradient>
+ <clipPath id="trMiolo"><circle r="${R+1}"/></clipPath></defs>
+ <circle r="172" fill="#6d350a"/><g clip-path="url(#trMiolo)">${[0,1,2].map(fita).join('')}${divisa(-GOMO)}${divisa(GOMO)}</g></svg>`;
+// Aro e sombra da borda ficam por cima das fitas: a peça que passa some atrás do aro.
+const aro=`<svg class="tr-aro" viewBox="${-R} ${-R} ${2*R} ${2*R}" preserveAspectRatio="none" aria-hidden="true"><defs>
  <linearGradient id="trAro" x2=".7" y2="1"><stop stop-color="#fff3b0"/><stop offset=".25" stop-color="#f6b73a"/><stop offset=".5" stop-color="#b9700f"/><stop offset=".75" stop-color="#ffdf7a"/><stop offset="1" stop-color="#a9610b"/></linearGradient>
- <radialGradient id="trOuro" cx=".42" cy=".3" r=".85"><stop stop-color="#ffe695"/><stop offset=".5" stop-color="#eeb748"/><stop offset="1" stop-color="#c98a22"/></radialGradient>
-</defs>
- <circle r="172" fill="#6d350a"/><circle r="170.5" fill="url(#trAro)"/><circle r="${PLACA+1}" fill="#7a3f0c"/><circle r="${PLACA}" fill="url(#trOuro)"/>
- <circle r="${PLACA-4}" fill="none" stroke="#fff1b4" stroke-opacity=".55" stroke-width="1.2"/></svg>`;
+ <radialGradient id="trSombra" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"><stop offset=".86" stop-color="#7a3f0c" stop-opacity="0"/><stop offset="1" stop-color="#7a3f0c" stop-opacity=".5"/></radialGradient></defs>
+ <circle r="${R}" fill="url(#trSombra)"/><circle r="${R+2.5}" fill="none" stroke="#6d350a" stroke-width="8"/><circle r="${R+2.5}" fill="none" stroke="url(#trAro)" stroke-width="5.5"/></svg>`;
 // Trilhos dos contadores: seguem a borda da roda por fora, nos dois cantos de baixo.
 const ponto=(lado,g)=>[lado*ARCO*Math.cos(g*Math.PI/180),ARCO*Math.sin(g*Math.PI/180)],GRAUS=[63.5,56,48.5,41,33.5];
 const risco=lado=>{const [a,b]=ponto(lado,65.5),[c,d]=ponto(lado,31.5);return `M${a} ${b}A${ARCO} ${ARCO} 0 0 ${lado>0?0:1} ${c} ${d}`;};
@@ -26,9 +31,9 @@ function telaCheia(stage){
 }
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
-const FECHA=700,ABERTA=.82;
+const FECHA=700,ABERTA=1.06;
 function abreNoGiro(fc,stage){
- const maquina=stage.querySelector('.kr-cabinet-impact');let livre=0;
+ let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
  const ocupado=()=>{const s=fc.state;return s.spinning||s.queued||s.auto||s.feature||s.balPending>0||fc._spinQueued||fc._cloudRequest||fc._parkTicketsPlaying||fc._cedarDefending||fc.isCeleb()||stage.querySelector('.kr-offer');};
  const vigia=setInterval(()=>{
@@ -38,9 +43,30 @@ function abreNoGiro(fc,stage){
  },80);
  addEventListener('pagehide',()=>clearInterval(vigia),{once:true});
  const gira=fc.spin;fc.spin=(...a)=>{const r=gira(...a);if(ocupado())abre();return r;};
- // Cometas e brilho da moldura miram o tamanho aberto, mesmo que ela ainda esteja crescendo.
+ // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo.
  const caixa=fc.reelFrameBox.bind(fc);
- fc.reelFrameBox=()=>{const b=caixa(),k=ABERTA/(parseFloat(getComputedStyle(maquina).scale)||ABERTA),x=b.x+b.width/2,y=b.y+b.height/2,w=Math.round(b.width*k),h=Math.round(b.height*k);return {x:x-w/2,y:y-h/2,width:w,height:h};};
+ fc.reelFrameBox=()=>{const b=caixa(),lado=2*R*ABERTA;return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};
+}
+
+// Na fita do meio o círculo é mais alto que três peças: aparece um pedaço da vizinha de cima e da de baixo.
+// É a mesma vizinha que o rolo mostra ao parar e ao sair, então nada pisca. Não conta para prêmio.
+function espia(stage){
+ const rolos=stage.querySelector('.park-reels'),T=window.KingRicoReelTape,casas=[...rolos.querySelectorAll('.park-reel-cell')];
+ if(!T)return;
+ for(const [casa,passo,topo] of [[casas[1],-1,-T.PITCH],[casas[7],1,3*T.PITCH]]){
+  const host=document.createElement('div'),filme=document.createElement('div'),tira=document.createElement('div'),peca=document.createElement('div');
+  host.className='park-physical-reel tr-espia';host.dataset.column=1;host.setAttribute('aria-hidden','true');
+  filme.className='park-physical-film';filme.style.transform='translate3d(0,64px,0)';tira.className='park-tape-cell';tira.style.top=topo+'px';peca.style.top='2px';
+  tira.append(peca);filme.append(tira);host.append(filme);rolos.append(host);
+  const dona=casa.querySelector('[data-sym]');
+  const pinta=()=>{
+   host.hidden=casa.dataset.physicalMoving==='true';
+   const s=T.neighbor(+dona.dataset.reelSymbol,passo);if(peca.dataset.reelSymbol===String(s))return;
+   peca.dataset.reelSymbol=peca.dataset.symbol=s;peca.className='park-tape-symbol'+({12:' is-tony',13:' is-tucker',14:' is-ray'}[s]||'');
+   peca.style.visibility=s<0?'hidden':'';peca.style.backgroundPositionX=s<12?s/11*100+'%':'';
+  };
+  new MutationObserver(pinta).observe(casa,{attributes:true,subtree:true,attributeFilter:['data-physical-moving','data-reel-symbol']});pinta();
+ }
 }
 
 export function installRoda(stage,fc){
@@ -48,7 +74,8 @@ export function installRoda(stage,fc){
  machine.querySelector('.park-wheel').insertAdjacentHTML('afterend',placa);
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  wheel.insertAdjacentHTML('beforebegin',trilhos+'<img class="tr-nome" src="/assets/brand/king-rico-nome-v1.webp" alt="King Rico">');
- telaCheia(stage);abreNoGiro(fc,stage);
+ stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);
+ espia(stage);telaCheia(stage);abreNoGiro(fc,stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.
  function arco(counter,src,lado){
   const alvo=counter.querySelector('img'),texto=counter.querySelector('b'),pecas=[];

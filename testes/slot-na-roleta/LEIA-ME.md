@@ -33,7 +33,8 @@ python3 -m http.server 4181 -d work/slot-na-roleta/site
 - **Vãos da roleta:** ×1, ×2, ×5, ×10 repetidos três vezes, como na imagem. É só desenho: a rodada continua escolhendo o multiplicador, com as chances da V-109. Como o ×10 aparece mais do que sai, isso precisa ser decidido antes de virar jogo.
 - **Cores:** ×5 rosa e ×10 laranja, como na V-109 e nos letreiros MEGA e MAX. Na imagem estão trocadas.
 - **Fundo:** o mesmo em todos os níveis.
-- **Slot que abre:** parada, cabe dentro do círculo (casas de uns 67 px num celular de 390 px). Do toque no SPIN até a rodada acabar, cresce para uns 90 px, por cima da roda (`abreNoGiro` em `roda.mjs`). Na V-109 são 111 px, sempre.
+- **O miolo é a slot (dono):** o centro da roda é dividido em três fitas verticais de largura igual, sem quadrado. As nove peças cabem inteiras no círculo. Na fita do meio aparece um pedaço da vizinha de cima e da de baixo; não conta para prêmio.
+- **Cresce no giro:** do toque no SPIN até a rodada acabar, roda e slot crescem 6% juntas (`abreNoGiro` em `roda.mjs`), sem cobrir número nenhum.
 - **Troca sozinha (dono):** as duas peças se mostram por quase 1 s e a joia troca sem toque, também no giro automático. Na V-109 é preciso tocar, e no automático a joia fica guardada.
 - **Efeitos:** clarão, sol do MEGA e do MAX, tremor, cometas da moldura, brilho do prêmio, respingos, voo do escudo e da joia e defesa miram a roda e a slot aberta.
 - **Ponteiro:** pequeno, com a ponta no aro dourado, sem encostar no número.
