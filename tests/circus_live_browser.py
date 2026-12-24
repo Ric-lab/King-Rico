@@ -81,7 +81,7 @@ with sync_playwright() as p:
  # Sem escudo nem joia só o Tony vem, e leva o número do dado em apostas.
  thief=play(park={'cedros':0,'peaches':0},vilao=0);assert thief['x']['tony']['stolenUnits']==1000*thief['x']['tony']['dice']['value'],thief['x']
  # A joia guardada troca duas peças e paga na conta.
- for _ in range(6):
+ for _ in range(12):
   gem=play(park={'cedros':0,'peaches':2})
   if gem['offer']:break
  use=page.get_by_role('button',name='Usar uma joia');use.wait_for(timeout=8000);page.wait_for_timeout(500);use.click()

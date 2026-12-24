@@ -14,16 +14,19 @@ import lottery from '../cloud/rtp-oficial.cjs';
 import * as rounds from '../cloud/rodada.mjs';
 import {playSpin} from '../prototypes/circus-preview/round.mjs';
 const apps=[];let environment;
+// Sorteio fixo por conta: o teste joga sempre as mesmas rodadas. KING_RICO_TEST_SEED experimenta outras.
+let seeds=Number(process.env.KING_RICO_TEST_SEED||1)*1000;
+const fixed=()=>{let n=++seeds*48271%2147483647;return()=>(n=n*16807%2147483647)/2147483647;};
 before(async()=>{environment=await initializeTestEnvironment({projectId:'demo-king-rico',firestore:{host:'127.0.0.1',port:8085,rules:await readFile('firestore.rules','utf8')}});});
 after(async()=>{await Promise.all(apps.map(deleteApp));await environment?.cleanup();});
 const request=data=>({requestId:randomUUID(),...data});
 const spin=(extra={})=>request({action:'spin',game:'circus',park:true,slotVersion:10,bet:10,...extra});
-async function client(identity=randomUUID(),dependencies={rounds}){
+async function client(identity=randomUUID(),dependencies={rounds},rng=fixed()){
   const app=initializeApp({apiKey:'demo-key',projectId:'demo-king-rico',appId:'demo-app'},'royal-'+randomUUID());apps.push(app);
   const auth=getAuth(app);connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
   const signed=await signInWithCredential(auth,GoogleAuthProvider.credential(JSON.stringify({sub:identity,email:`${identity}@example.test`,email_verified:true})));
   const db=getFirestore(app);connectFirestoreEmulator(db,'127.0.0.1',8085);
-  const c={uid:signed.user.uid,db,call:createGameStore(db,signed.user.uid,{lottery,...dependencies})};
+  const c={uid:signed.user.uid,db,call:createGameStore(db,signed.user.uid,{lottery,rng,...dependencies})};
   await c.call(request({action:'bootstrap'}));
   return c;
 }
@@ -44,12 +47,12 @@ test('todas as cenas da prévia entram na conta, com o saldo certo e o recibo in
   const scenes=[
     ['nada',{},{}],['bala',{},{bala:0}],['bala com 4',{peaches:4},{bala:0}],['bala cheia',{peaches:5},{bala:0}],
     ['escudo',{},{escudo:0}],['escudo cheio',{},{escudo:0},{cedros:5}],['super',{},{super:0}],['mega',{},{mega:0}],['festa',{},{festa:0},{},'sobe'],
-    ['tony',{},{vilao:0}],['vilão com joias',{peaches:3},{vilao:0}],['vilão com escudos',{peaches:2},{vilao:0},{cedros:3}],
+    ['tony',{},{vilao:0}],['vilão com joias',{peaches:3},{vilao:0}],['vilão com escudos',{peaches:2},{vilao:0},{cedros:3}],['ray',{},{vilao:0},{cedros:4}],
   ];
   const seen=new Set();
-  await Promise.all(scenes.map(async([name,player,next,state={},phase='desce'])=>{
-    const c=await client();
-    for(let i=0;i<6;i++){
+  await Promise.all(scenes.map(([...scene])=>[...scene,fixed()]).map(async scene=>{
+    const rng=scene.pop(),[name,player,next,state={},phase='desce']=scene,c=await client(undefined,undefined,rng);
+    for(let i=0;i<('vilao' in next?12:6);i++){
       await seed(c,{balanceUnits:100000,peaches:0,...player},{...base(state,next),director:{...director(100000,next),phase}});
       const data=spin({bet:[10,2.5,50][i%3]}),r=await c.call(data),x=r.outcome;
       seen.add(x.scene);
@@ -116,11 +119,12 @@ test('recarga e presente do dia continuam com cinco joias guardadas',async()=>{
   await c.call(request({action:'settings',settings:{sfxLvl:1}}));
   assert.equal((await saved(c)).p.peaches,5);
 });
+const forge=fixed();
 // Grava uma rodada fora do jogo, mexida por `change`. Sem mexer, as regras têm de aceitar.
 async function commit(c,change=()=>{},{next,sure,player={},state={}}={}){
   await seed(c,{balanceUnits:100000,peaches:1,...player},base(state,next));
   const {p:old,s}=await saved(c),id=randomUUID(),p=structuredClone({...old,createdAt:null,updatedAt:null}),revision=s.revision;
-  const {cost,result}=rounds.spin(p,s,{bet:10,requestId:id,...(sure?{sure}:{})});
+  const {cost,result}=rounds.spin(p,s,{bet:10,requestId:id,...(sure?{sure}:{})},forge);
   Object.assign(p,{createdAt:old.createdAt,updatedAt:serverTimestamp(),lastSpinAt:serverTimestamp(),firstSpinAt:old.firstSpinAt||serverTimestamp(),revision:old.revision+1,lastOperationId:id});
   Object.assign(s,{lastOperationId:id,revision:revision+1,playerRevision:p.revision});
   const op={action:'spin',game:'circus',selected:-1,fingerprint:'rodada-de-teste',betUnits:cost,winUnits:result.outcome.winUnits,result:{...result,outcome:{...result.outcome,cascade:JSON.stringify(result.outcome.cascade||null)}},createdAt:serverTimestamp(),rulesVersion:engine.RULES_VERSION};
@@ -153,7 +157,7 @@ test('rodada forjada é recusada',async()=>{
   // Dois giros em menos de 700 ms.
   const quick=await client();await seed(quick,{balanceUnits:100000},base());
   await quick.call(spin());
-  const again=createGameStore(quick.db,quick.uid,{lottery,rounds,now:()=>Date.now()+5000});
+  const again=createGameStore(quick.db,quick.uid,{lottery,rounds,rng:fixed(),now:()=>Date.now()+5000});
   await assert.rejects(again(spin()),{code:'permission-denied'});
   // Outra pessoa não grava aqui.
   const other=await client();
@@ -162,8 +166,8 @@ test('rodada forjada é recusada',async()=>{
 test('troca forjada é recusada: sem joia, sem oferta ou repetida',async()=>{
   const c=await client(),offer={id:randomUUID(),bet:10,a:3,b:4,grid:[8,2,0,10,8,6,2,8,10],spinX:1};
   // Sem conferência no navegador: só as regras seguram.
-  const forge={...rounds,swap:(p,s,data)=>{const real=s.offer;s.offer=offer;p.peaches=Math.max(1,p.peaches);const r=rounds.swap(p,s,{...data,spinId:offer.id});s.offer=real;delete s.offer;return r;}};
-  const raw=createGameStore(c.db,c.uid,{rounds:forge}),ask=()=>request({action:'swap',spinId:offer.id});
+  const loose={...rounds,swap:(p,s,data)=>{const real=s.offer;s.offer=offer;p.peaches=Math.max(1,p.peaches);const r=rounds.swap(p,s,{...data,spinId:offer.id});s.offer=real;delete s.offer;return r;}};
+  const raw=createGameStore(c.db,c.uid,{rounds:loose,rng:fixed()}),ask=()=>request({action:'swap',spinId:offer.id});
   await seed(c,{peaches:0},base({offer}));await assert.rejects(raw(ask()),{code:'permission-denied'});
   await seed(c,{peaches:2},base());await assert.rejects(raw(ask()),{code:'permission-denied'});
   await seed(c,{peaches:2,peachBank:{count:2,units:2000}},base({offer}));
