@@ -72,6 +72,28 @@ await troca(P+'model.mjs',["records.get(ref).balanceUnits=saved.initialBalanceUn
  // Dois giros de aprendizado (dono): aula.mjs.
  ["import {createGameStore","import {proximaAula} from './aula.mjs';\nimport {createGameStore"],
  ["({result}=playSpin(p,park,data,rng,prepare));","const licao=proximaAula(park,p,data);({result}=playSpin(p,park,licao?{...data,force:licao}:data,rng,prepare));if(licao)result.outcome.aula=park.aula;"]);
+// Fundos recompostos para a roda (arte/fundos.py): nove cenas, luzes e recortes próprios. O que se mexe acompanha o lado em que está.
+const LUGARES=['circus','egypt','paris','new-york','fuji','great-wall','taj-mahal','london','moscow'],cenas='assets/scenes/';
+for(const f of await readdir(path.join(aqui,'arte/cenas')))await cp(path.join(aqui,'arte/cenas',f),path.join(jogo,f.endsWith('.mjs')?P+(f==='luzes.mjs'?'place-lights.mjs':f):cenas+f));
+const lugares=await readFile(path.join(jogo,P,'places.mjs'),'utf8'),antigas=LUGARES.map(id=>lugares.match(new RegExp(`/assets/scenes/royal-${id}-v\\d+\\.webp`))[0]);
+await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/roda-${id}.webp`]));
+await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
+const vida=id=>`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
+await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+ ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
+ ['const balloon=piece(frame,','const balloon=piece(esq,'],['const sand=piece(frame,','const sand=piece(esq,'],
+ ["piece(frame,{x:40,y:176,w:200,h:114,art:'/assets/scenes/life-cover-egypt.webp'})","coberta(tela,'egypt','/assets/scenes/roda-cover-egypt.webp')"],
+ ['forever(piece(frame,{x:x-80,y:300','forever(piece(tela,{x:x-80,y:300'],['acted(piece(frame,{x:x-28,y:334','acted(piece(tela,{x:x-28,y:334'],
+ ['forever(piece(frame,{x:94,y:182','forever(piece(esq,{x:94,y:182'],['#0000 60px,#000 260px,#000 716px,#0000 780px','#0000 246px,#000 375px,#000 669px,#0000 711px'],
+ ['const flock=piece(frame,','const flock=piece(tela,'],['const lamp=piece(frame,','const lamp=piece(x<200?esq:tela,'],
+ ['const air=piece(frame,{x:40,y:174,w:188,h:176','const air=piece(esq,{x:40,y:174,w:188,h:188'],
+ ["piece(frame,{x:40,y:174,w:188,h:176,art:'/assets/scenes/life-cover-london.webp'})","coberta(tela,'london','/assets/scenes/roda-cover-london.webp')"],
+ ['forever(piece(frame,{x:x-13,y:254','forever(piece(esq,{x:x-13,y:254'],
+ ["piece(frame,{x:76,y:234,w:104,h:68,art:'/assets/scenes/life-cover-moscow.webp'})","coberta(tela,'moscow','/assets/scenes/roda-cover-moscow.webp')"],
+ ['const air=piece(frame,{x:0,y:0,w:W,h:foot','const air=piece(tela,{x:0,y:0,w:W,h:foot'],
+ ...['paris','fuji','taj-mahal','moscow'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
+ ['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
+for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*)\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
 // No 🎯, "Aulas do começo" enche os contadores e repete os dois giros.
 await troca(P+'test-picker.mjs',["const GROUPS=[","const GROUPS=[\n ['Aprendizado',1,[['aula','Aulas do começo',whole(gem)]]],"]);

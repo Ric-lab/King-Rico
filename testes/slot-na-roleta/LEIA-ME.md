@@ -18,6 +18,16 @@ node testes/slot-na-roleta/montar.mjs
 python3 -m http.server 4181 -d work/slot-na-roleta/site
 ```
 
+Refazer um fundo (Python com bpy, numpy, opencv, pillow, scipy e scikit-image; `montar.mjs` antes, porque a receita vem da base):
+
+```
+export ORIGEM=$PWD/work/slot-na-roleta/jogo/art-source/scenes SAIDA=/tmp/pecas
+python $ORIGEM/run.py bank cloud && python $ORIGEM/run.py london monument   # também paris e new-york: monument
+python testes/slot-na-roleta/arte/pecas.py london eye frame                 # peças de cada lugar: ver fundos.py
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas london
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas luzes
+```
+
 ## Arquivos
 
 | Arquivo | O que é |
@@ -27,11 +37,14 @@ python3 -m http.server 4181 -d work/slot-na-roleta/site
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro de rubi, contadores em arco e botão de tela cheia |
 | `aula.mjs` | os dois giros de aprendizado e as frases |
+| `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
+| `arte/cenas/` | o que `fundos.py` gera e o jogo carrega: cenas, luzes, recortes e medidas |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos |
 
 ## Diferenças em relação à prévia
 
 - **King (dono, 24/12):** espia por trás do topo da roda, no lugar do letreiro. A troca sai do cetro dele, como na prévia.
+- **Fundos próprios (dono, 24/12):** com a roda e o King no meio, a paisagem só aparece à esquerda do King, entre ele e o +1.000 e nos cantos da roda. Os nove lugares foram recompostos para esses vãos: monumento maior e à direita, segunda peça maior à esquerda, nuvens (ou dunas) nos ombros e no pé da roda, bandeiras de Londres e sedas da Muralha terminando antes dela, lampiões e lanternas abaixo do +1.000. O que se mexe acompanha a peça pelos números de `GRUPOS`.
 - **Vãos da roleta:** os mesmos da prévia, com um ×10 só. A imagem do dono tinha três, e isso fazia o ×10 parecer mais comum do que é.
 - **Cores:** ×5 rosa e ×10 laranja, como na prévia e nos letreiros MEGA e MAX. Na imagem estão trocadas.
 - **O miolo é a slot (dono):** o centro da roda é dividido em três fitas verticais de largura igual, sem quadrado. As nove peças que valem cabem inteiras no círculo.
