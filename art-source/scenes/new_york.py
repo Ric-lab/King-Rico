@@ -95,11 +95,10 @@ def skyline(path):
         ('#6a5ce0', '#ff8f7a', .55), [((-300, -400, 260), '#ffb48a', 1.7), ((400, -200, 160), '#ff6fb0', .9)])
 
 
-def frame(path):
-    """Arranha-céus art déco dos dois lados, coroados de ouro."""
+def frame(path, on=True):
+    """Arranha-céus art déco dos dois lados, coroados de ouro; on acende todas as janelas."""
     reset()
     f = Frame('stone', 'rib', 'gold', 'lit', 'dim', 'base')
-    rnd = random.Random(5)
     f.box('stone', -40, 52, 250, 1330, -60, 0)
     for k, (w, top) in enumerate(((44, 206), (34, 168), (22, 134))):
         f.box('stone', -40, w, top, 256, -60, -6 - k * 6)
@@ -111,7 +110,7 @@ def frame(path):
     for x in (13.5, 38.5):
         for r in range(26):
             y = 280 + r * 38
-            f.box('lit' if rnd.random() < .72 else 'dim', x - 6.5, x + 6.5, y, y + 25, 0, 2)
+            f.box('lit' if on else 'dim', x - 6.5, x + 6.5, y, y + 25, 0, 2)
             f.box('rib', x - 9, x + 9, y + 27, y + 36, 0, 4)
             f.poly('gold', [(x, y + 28), (x + 3.4, y + 31.5), (x, y + 35), (x - 3.4, y + 31.5)], 3, 6)
     for y in (520, 824, 1128):
@@ -124,3 +123,7 @@ def frame(path):
     f.shoot(path, dict(stone=dict(color='#c98f86', rough=.7, mottle=.5, second='#9a6a92', scale=.02), rib=dict(color='#eebfa0', rough=.6), gold=GOLD,
                        lit=dict(color='#ffcf70', rough=.3, glow='#ff9e30', power=.7), dim=dict(color='#5a3f96', rough=.2, glow='#6a45b0', power=.18), base=dict(color='#5a3f86', rough=.4)),
             sky=('#8f86f0', '#ff8f88', .5), sun=('#ffd0a8', 1.5))
+
+
+def frame_off(path):
+    frame(path, False)

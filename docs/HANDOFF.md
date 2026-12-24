@@ -2,6 +2,18 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Moscou, circo e Egito novos, dragões esculpidos e luzes uma a uma · 24/12/2026 · Claude
+
+- **Paris e Londres:** sem mudança. O dono chamou Londres de perfeito.
+- **Moscou no lugar de Machu Picchu:** Catedral de São Basílio, torres de tijolo com neve, pinheiros. Movimento: neve mansa e janelas.
+- **Circo Real do zero:** carrossel com coroa sobre as nuvens, lonas ao longe, mastros torcidos, veludo nos cantos. Seis cavalos dão a volta (folha de 48 rumos) e as lâmpadas correm em três levas.
+- **Egito do zero:** Esfinge na frente da grande pirâmide de blocos, fim de tarde violeta e laranja, colunas de arenito com hieróglifos, archotes acesos.
+- **Muralha:** dragões de jade enrolados nas torres e monge novo, maior, com socos, garça e voadora. Feitos com `clay.py` (argila digital); tubos e bolinhas foram recusados.
+- **Luzes:** a V-114 deixou tudo aceso, e não era isso. Agora uma janela por vez apaga ou acende: pagode e lanternas do Fuji, Taj Mahal, prédios laterais de Nova York e Moscou. A cena sai apagada do `compose.py`; as luzes são recortes (`place-lights.mjs`, gerado).
+- **Taj Mahal:** voltaram as laterais de mármore claro com flores, e o arco recortado. Noite, lua e piso ficaram.
+- **Testes:** `places.test.mjs` (cada luz cabe na folha e no quadro) e `scenery_browser.py` (no Fuji muda uma por vez, nunca todas acesas).
+- **Oficial:** o dono pediu para publicar também na oficial depois desta. Ver o painel.
+
 ## Circo por dentro, Machu Picchu e retoques nos aprovados · 24/12/2026 · Claude
 
 - **O dono aprovou** Paris, Nova York, Fuji, Muralha, Taj e Londres. Paris e Nova York não mudaram; nos outros quatro só entrou o que ele pediu, e o resto da imagem saiu igual do mesmo código.

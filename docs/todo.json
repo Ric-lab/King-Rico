@@ -5,13 +5,13 @@
   "items": [
     {
       "id": "t-slot-um-movimento-em-cad",
-      "title": "Slot · um movimento em cada lugar do mundo",
+      "title": "Slot · movimento em cada lugar e janelas que apagam e acendem uma por vez",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Circo: trapezista. Egito: camelos. Paris: farol na torre. Nova York: fogos. Fuji: fumaça. Muralha: monge de kung fu e pássaros. Taj: lanternas. Londres: ponteiros. Machu Picchu: lhama."
+      "notes": "Pedido do dono em 24/12. Circo: carrossel e lâmpadas. Egito: archotes. Paris: farol na torre. Nova York: fogos e janelas dos lados. Fuji: fumaça, pagode e lanternas. Muralha: monge de kung fu e pássaros. Taj: lanternas e janelas. Londres: ponteiros. Moscou: neve e janelas."
     },
     {
       "id": "t-slot-bis-70-dos-super-me",
@@ -35,13 +35,13 @@
     },
     {
       "id": "slot-cenarios-2",
-      "title": "Slot · Circo por dentro, Egito com o Nilo e Machu Picchu no lugar da Holanda",
+      "title": "Slot · Moscou, circo com carrossel, Egito com a Esfinge, dragões e monge novos",
       "status": "preview",
       "category": "Visual & Ritmo",
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Também: dragões e monge na Muralha, luzes no Fuji e no Taj, London Eye em Londres. Paris e Nova York sem mudança. Para ver: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Moscou no lugar de Machu Picchu; Taj com o mármore florido de volta; circo e Egito refeitos do zero. Londres e Paris sem mudança. Para ver: ⚙, 🎯, grupo Fundo."
     },
     {
       "id": "slot-volta-ao-mundo",
@@ -51,7 +51,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Machu Picchu. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Moscou. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
     },
     {
       "id": "slot-teclas-paralelas",

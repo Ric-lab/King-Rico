@@ -1,121 +1,206 @@
+from clay import *
 from kit import *
 
 U = lambda y: 1823 - y
+SAND, WARM, LAPIS, GILT = '#f2c078', '#d99a58', '#2a4fc4', '#ffc638'
+
+
+def sphinx(c, cx, cy, foot, s):
+    """Esfinge restaurada, de frente: toucado listrado de ouro e lápis, patas estendidas para quem olha."""
+    P = lambda x, y, z: (cx + x * s, cy + y * s, U(foot) + z * s)
+    both = lambda f: [f(q) for q in (-1, 1)]
+    c.tube([P(0, 40, 24), P(0, 12, 26)], [25 * s, 23 * s], SAND, 6 * s)                       # corpo
+    both(lambda q: c.ball(P(q * 27, 26, 15), (11 * s, 20 * s, 17 * s), SAND, 5 * s))                                  # ancas
+    both(lambda q: c.tube([P(q * 17.5, -4, 26), P(q * 18.5, -20, 13), P(q * 19, -44, 7.6), P(q * 19, -60, 7)], [9.5 * s, 9 * s, 8.2 * s, 8.2 * s], SAND, 4 * s))    # patas
+    for k in (-1, 0, 1):
+        both(lambda q: c.ball(P(q * 19 + k * 5.2, -67, 5.6), (3.4 * s, 5 * s, 4.6 * s), '#ffd79a', 1.4 * s))
+        both(lambda q: c.ball(P(q * 19 + k * 5.2, -71.6, 4), 1.5 * s, GILT, .4 * s))
+    c.ball(P(0, -8, 26), (18 * s, 11 * s, 22 * s), SAND, 5 * s)                                                     # peito
+    for k in range(5):                                                                                               # colar em faixas
+        r = 10 + k * 3.3
+        c.tube([P(r * cos(a) * .92, -27.5 + abs(cos(a)) * 7 + k * .2, 42 + r * sin(a) * .95) for a in (radians(d) for d in range(188, 353, 18))], [1.75 * s] * 3, GILT if k % 2 == 0 else (LAPIS if k == 1 else '#16a59a'), .3 * s, n=4)
+    # toucado (nemes): capuz, abas largas e duas faixas sobre o peito
+    c.ball(P(0, -8, 64), (19.5 * s, 18 * s, 18 * s), GILT, 2 * s)
+    both(lambda q: c.tube([P(q * 13, -9, 70), P(q * 23, -8, 58), P(q * 26, -7, 46), P(q * 21, -10, 37)], [9 * s, 10 * s, 8.4 * s, 5 * s], GILT, 4 * s, flat=.8))
+    both(lambda q: c.tube([P(q * 13.5, -18, 48), P(q * 12.6, -26, 36), P(q * 11.6, -28.4, 24)], [5.4 * s, 5 * s, 4.4 * s], GILT, 2 * s, flat=.7))
+    # rosto
+    skin = '#f7c98c'
+    c.ball(P(0, -17, 59), (12.6 * s, 11 * s, 15.6 * s), skin, 1.4 * s)
+    c.ball(P(0, -22, 49.5), (8.4 * s, 7 * s, 6 * s), skin, 3 * s)
+    c.cone(P(0, -27.6, 62), P(0, -30.6, 55.8), 1.7 * s, 2.6 * s, skin, 1.4 * s)
+    both(lambda q: c.ball(P(q * 1.9, -29.2, 55), 1.7 * s, skin, .8 * s))
+    both(lambda q: c.ball(P(q * 13.6, -13, 59), (2.6 * s, 3 * s, 5 * s), skin, 1 * s))
+    both(lambda q: c.ball(P(q * 5.3, -26.2, 61.4), (4.1 * s, 2.3 * s, 2.9 * s), '#ffffff', .2 * s))
+    both(lambda q: c.ball(P(q * 5.1, -28., 61.4), (2.2 * s, 1.3 * s, 2.6 * s), '#1b1430', .1 * s))
+    both(lambda q: c.tube([P(q * 1.8, -27.6, 61.6), P(q * 5.3, -27.8, 64.2), P(q * 9.4, -24.8, 61.4), P(q * 13, -20.6, 60.6)], [.7 * s, .95 * s, .8 * s, .6 * s], '#1b1430', .1 * s, n=5))
+    both(lambda q: c.tube([P(q * 2, -27.7, 66.4), P(q * 5.8, -27.2, 68.4), P(q * 10, -23.6, 66.4)], [.8 * s, 1.05 * s, .6 * s], '#1b1430', .1 * s, n=5))
+    c.tube([P(-4.2, -26.8, 50.7), P(0, -28.9, 50.), P(4.2, -26.8, 50.7)], [.9 * s, 1.9 * s, .9 * s], '#d9784e', .6 * s, n=5)
+    c.tube([P(0, -27, 44.6), P(0, -28.4, 38), P(0, -30.6, 31.6)], [2.7 * s, 3. * s, 3.7 * s], LAPIS, .4 * s, n=5)                       # barba postiça
+    for z in (41.8, 38.4, 35):
+        c.cone(P(-1.8, -28.4, z), P(1.8, -28.4, z), 2. * s, 2. * s, GILT, .2 * s)
+    c.tube([P(-15.4, -15.5, 66), P(-10, -23.6, 71.6), P(0, -27.6, 73.2), P(10, -23.6, 71.6), P(15.4, -15.5, 66)], [2 * s, 2.2 * s, 2.3 * s, 2.2 * s, 2 * s], '#ffd860', .5 * s, n=6)
+    c.tube([P(0, -27.6, 73), P(0, -31, 77), P(0, -29.4, 82)], [2 * s, 2.5 * s, 2.7 * s], '#16a59a', .6 * s, n=5)                       # serpente
+    c.ball(P(0, -31.6, 83.4), 2.5 * s, GILT, .6 * s)
+
+
+def striped(v, tone, cx, cy, foot, s):
+    """Pinta as listras de lápis no toucado de ouro."""
+    gold, lap = np.array(srgb(GILT)[:3]), np.array(srgb(LAPIS)[:3])
+    p = (v - (cx, cy, U(foot))) / s
+    on = (np.abs(tone - gold).sum(1) < .02) & (p[:, 2] > 21) & (p[:, 2] < 83) & (p[:, 1] < 12)
+    fan = np.where(np.abs(p[:, 0]) > 15, p[:, 2] * 1.0 + np.abs(p[:, 0]) * .5, p[:, 2] + np.abs(p[:, 0]) * .28)
+    band = (fan / 4.7) % 1
+    mix_ = np.clip((np.abs(band - .5) - .22) / .05, 0, 1) * on
+    return tone * (1 - mix_[:, None]) + lap * mix_[:, None]
 
 
 def monument(path):
-    """Duas pirâmides de frente, com fiadas de pedra e ponta de ouro: o sol nasce entre elas."""
-    def build(m):
-        def pyramid(cx, cy, foot, tall, half, turn, n):
-            for k in range(n):
-                a, b = half * (1 - k / n) + .9, half * (1 - (k + 1) / n) + .9
-                z0, z1 = U(foot) + tall * k / n, U(foot) + tall * (k + 1) / n
-                ring = lambda r, z: [(cx + r * sqrt(2) * cos(turn + tau * i / 4), cy + r * sqrt(2) * sin(turn + tau * i / 4), z) for i in range(4)]
-                m['gold' if k >= n * .86 else 'stone'].add(ring(a, z0) + ring(b + .9, z1), [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4, 5, 6, 7)])
-        pyramid(645, 700, 212, 188, 138, -.38, 27)
-        pyramid(438, 1100, 212, 124, 100, -.38, 19)
-    flat(path, build, dict(stone=dict(color='#ffc266', rough=.85, mottle=.3, second='#f2a24a', scale=.02), gold=dict(color='#ffd447', rough=.3, metal=.5, glow='#ffb01f', power=.5)),
-         ('#8fc4e8', '#ff9a5a', .34), [((-500, -300, 260), '#ffe6a8', 3.4)], 32)
-
-
-def oasis(path):
-    """Duas tamareiras para o vão da esquerda."""
-    def build(m):
-        palm(m['trunk'], m['leaf'], 112, 300, U(372), 132, 4, .1, 13, 1.1)
-        palm(m['trunk'], m['leaf'], 168, 320, U(366), 92, 7, -.08, 12, 1.1)
-    flat(path, build, dict(trunk=dict(color='#a86632', rough=.8), leaf=dict(color='#2fa566', rough=.6, mottle=.5, second='#157a5c', scale=.05)), ('#a8e0e8', '#ffb070', .55), [((-500, -300, 300), '#ffe2a0', 2.6)], 24)
-
-
-def margin(path):
-    """Papiros e lótus na beira do Nilo, só do lado esquerdo: a composição espelha."""
-    def build(m):
-        rnd = random.Random(12)
-        def papyrus(x, y, h, lean, s=1.):
-            pts = [(x + lean * h * t ** 2, 60, U(y) + h * t) for t in (k / 8 for k in range(9))]
-            for a, b in zip(pts, pts[1:]):
-                m['stem'].beam(a, b, 1.7 * s, 1.5 * s, 8)
-            cx, cy, cz = pts[-1]
-            for k in range(26):                                       # cabeleira em leque
-                a = pi * (.04 + .92 * k / 25)
-                r = 21 * s * rnd.uniform(.85, 1.1)
-                tip = (cx + r * cos(a), cy - rnd.uniform(-6, 9), cz + r * sin(a) * .8 + 1)
-                m['fan' if k % 3 else 'fan2'].beam((cx, cy, cz), tip, .95 * s, .5 * s, 6)
-                m['bud'].ball(tip, 1.25 * s, 8)
-        def lotus(x, y, s):
-            for k, (dx, dy) in enumerate(((-15, 3), (13, 5), (0, 9))):  # folhas deitadas na água
-                pts = [(x + s * (dx + 13 * cos(tau * i / 24)), 40 - k, U(y + s * dy) + s * 4 * sin(tau * i / 24)) for i in range(24)]
-                m['pad'].add(pts, [tuple(range(24))])
-            for ring_, count, r, h in ((0, 7, 13, 11), (1, 5, 8, 16)):
-                for k in range(count):
-                    a = pi * (k + .5) / count
-                    tip = (x + s * r * 1.15 * cos(a), 20 - ring_ * 6, U(y) + s * h * (.35 + .75 * sin(a)))
-                    mid = (x + s * r * .75 * cos(a), 16 - ring_ * 6, U(y) + s * h * .38)
-                    m['petal' if ring_ else 'petal2'].beam((x, 20 - ring_ * 6, U(y) + 1), mid, 1.2 * s, 3.7 * s, 10)
-                    m['petal' if ring_ else 'petal2'].beam(mid, tip, 3.7 * s, .4 * s, 10)
-            m['bud'].ball((x, 4, U(y) + 5 * s), 2.6 * s, 12)
-        for y0 in (505, 770, 1035, 1290):
-            for x, h, lean, q in ((60, 66, -.06, .8), (72, 104, .05, 1.05), (92, 78, .2, .92), (50, 92, .02, 1.), (112, 54, .3, .78)):
-                papyrus(x, y0 + rnd.uniform(-4, 5), h, lean, q)
-        for x, y, q in ((112, 470, .9), (84, 545, 1.15), (76, 655, 1.1), (92, 825, 1.1), (74, 925, 1.1), (88, 1095, 1.1), (76, 1190, 1.1)):
-            lotus(x, y, q)
-    flat(path, build, dict(stem=dict(color='#3f9e4c', rough=.55), fan=dict(color='#7fc64a', rough=.55), fan2=dict(color='#3fa455', rough=.55), bud=dict(color='#ffd23f', rough=.5), pad=dict(color='#2f9d5e', rough=.5, mottle=.4, second='#1b7d5c', scale=.05),
-                           petal=dict(color='#ffc2dc', rough=.5), petal2=dict(color='#ff7fb2', rough=.5)), ('#c8f0f0', '#ffd09a', .6), [((-420, -420, 330), '#ffe6b0', 2.4)], 24)
+    """Grande pirâmide de blocos com ponta de ouro, uma menor ao longe e a Esfinge na frente."""
+    reset()
+    m = {n: Mesh() for n in ('stone', 'far', 'gold', 'base')}
+    rnd = random.Random(3)
+    def pyramid(name, cx, cy, foot, tall, half, rows, tip):
+        for k in range(rows):                                        # fiadas de pedra, cada bloco com a sua medida
+            z0, z1 = U(foot) + tall * k / rows, U(foot) + tall * (k + 1) / rows
+            r = half * (1 - k / rows) + .8
+            if k >= rows * tip:
+                m['gold'].box(cx - r, cx + r, cy - r, cy + r, z0, z1, max(0, (r - half / rows) / r))
+                continue
+            m[name].box(cx - r + 1.4, cx + r - 1.4, cy - r + 1.4, cy + r - 1.4, z0, z1)
+            wide = tall / rows * 2.1
+            n = max(1, round(2 * r / wide))
+            cuts = [-r] + [-r + 2 * r * (i + (.5 if k % 2 else 0) + rnd.uniform(-.12, .12)) / n for i in range(1, n)] + [r]
+            for a, b in zip(cuts, cuts[1:]):
+                push = rnd.uniform(0, 1.1)
+                m[name].box(cx + a + .35, cx + b - .35, cy - r - push, cy - r + 2, z0 + .35, z1 - .1)
+    turn = 0
+    pyramid('stone', 604, 700, 232, 212, 150, 30, .86)
+    pyramid('far', 436, 1000, 232, 128, 96, 20, .85)
+    m['base'].box(604 - 62, 604 + 62, 202, 420, U(330), U(216))
+    m['base'].box(604 - 66, 604 + 66, 196, 420, U(224), U(216))
+    m['gold'].box(604 - 66.6, 604 + 66.6, 195, 420, U(221.6), U(219))
+    for n, look in dict(stone=dict(color='#ffb861', rough=.85, mottle=.55, second='#e8893e', scale=.05), far=dict(color='#f79a68', rough=.9, mottle=.4, second='#d9705c', scale=.05),
+                        gold=dict(color='#ffd447', rough=.25, metal=.6, glow='#ffb01f', power=.55), base=dict(color='#ffcf8e', rough=.8, second='#eeb06a', brick=(16, 8), joint='#c98648')).items():
+        m[n].make(n, material(n, **look))
+    c = Clay()
+    sphinx(c, 604, 330, 216, 1.5)
+    v, f, tone = c.mesh(.8)
+    painted('esfinge', v, f, striped(v, tone, 604, 330, 216, 1.5), rough=.5, coat=.1)
+    ambient('#8f86f0', '#ff9a70', .5)
+    light('SUN', (-520, -420, 300), (0, 0, 0), '#ffdca0', 3.1, .04)
+    light('SUN', (420, -260, 200), (0, 0, 0), '#ff7fb4', .9, .06)
+    shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=32)
 
 
 def frame(path):
-    """Colunas de templo em calcário claro, pintadas: faixas de lápis e turquesa com folhas de lótus."""
+    """Colunas de templo em arenito, com papiros e hieróglifos em relevo, archotes altos e folhas de tamareira."""
     reset()
-    f = Frame('stone', 'gold', 'blue', 'aqua', 'red', 'leaf', 'leaf2', 'rib')
-    def petals(name, count, y0, y1, r0, r1, z, w, phase=0.):
-        for k in range(count):
-            a = tau * (k + phase) / count
-            c, s = cos(a), sin(a)
-            if s > .35:
-                continue
-            for side in (0, 1):
-                bx = 22 if side == 0 else f.W - 22
-                q = 1 if side == 0 else -1
-                rows = []
-                for i in range(11):
-                    t = i / 10
-                    r, h = r0 + (r1 - r0) * t ** 1.8 + z, f.H - (y0 + (y1 - y0) * t)
-                    half = w * sin(pi * min(1, .3 + t * .7)) ** .8
-                    rows += [(bx + q * (r * c + half * k_ * s), r * s - half * k_ * c, h) for k_ in (-1, 0, 1)]
-                f.m[name].add(rows, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(10) for j in range(2)], True)
-    f.lathe('stone', 22, 0, [(30, 190), (31, 1250)], 64)
-    f.lathe('stone', 22, 0, [(47, 108), (58, 112), (52, 128), (36, 166), (30, 198)], 48)      # capitel em campânula
-    petals('gold', 12, 206, 111, 31, 57, 1, 12)
-    petals('blue', 12, 204, 118, 31, 54, 3.5, 9)
-    petals('aqua', 12, 206, 132, 31, 47, 4.5, 8, .5)
-    petals('gold', 24, 206, 170, 31, 37, 6, 4, .25)
-    f.box('stone', -60, 74, 74, 112, -50, 44)
-    f.box('gold', -60, 77, 70, 78, -50, 48)
-    f.box('blue', -60, 76, 84, 98, -50, 46)
-    for x in range(-34, 76, 12):
-        f.box('gold', x, x + 4, 84, 98, -50, 47)
-    def ring(name, y, h, r=34.5):
-        f.lathe(name, 22, 0, [(r - 2, y), (r, y + 1.2), (r, y + h - 1.2), (r - 2, y + h)], 48)
-    for y in (206, 408, 610, 812, 1014):                             # faixas pintadas com folhas para cima e para baixo
-        if y > 206:
-            petals('gold', 12, y + 2, y - 84, 31, 31, 1.2, 10)
-            petals('blue', 12, y + 2, y - 76, 31, 31, 2.4, 7.4)
-            petals('aqua', 12, y + 2, y - 46, 31, 31, 3, 6.6, .5)
-        at = y
-        for name, h in (('gold', 5), ('aqua', 11), ('gold', 4), ('red', 9), ('gold', 4), ('blue', 11), ('gold', 5)):
-            ring(name, at, h, 36 if name == 'gold' else 34.5)
-            at += h
-        petals('gold', 16, at - 2, at + 40, 31, 31, 1.2, 7.6)
-        petals('aqua', 16, at - 2, at + 34, 31, 31, 2.4, 5.4)
-    petals('gold', 12, 1244, 1160, 31, 31, 1.2, 10)
-    petals('blue', 12, 1244, 1168, 31, 31, 2.4, 7.4)
-    petals('aqua', 12, 1244, 1198, 31, 31, 3, 6.6, .5)
-    f.lathe('gold', 22, 0, [(34, 1236), (38, 1240), (38, 1248), (34, 1252)], 48)
-    f.lathe('stone', 22, 0, [(36, 1250), (52, 1262), (54, 1276), (50, 1284)], 48)
-    f.box('stone', -60, 80, 1282, 1342, -60, 56)
-    f.box('gold', -60, 82, 1280, 1287, -60, 59)
-    f.box('blue', -60, 81, 1294, 1308, -60, 57)
-    for i, (x, y, a, size, z, w) in enumerate(((-30, -20, .1, 300, 60, .07), (-30, -14, .24, 270, 66, .075), (-30, -8, .42, 220, 72, .08), (-30, -18, -.02, 340, 56, .065), (-30, 0, .64, 160, 78, .09))):
-        broad_leaf(f, 'leaf' if i % 2 else 'leaf2', x, y, a, size, z, w, .55, .42)
-    f.shoot(path, dict(stone=dict(color='#fff0cf', rough=.7, mottle=.35, second='#f0d09a', scale=.02), gold=GOLD, blue=dict(color='#1f4fc4', rough=.4), aqua=dict(color='#1fb8b0', rough=.4), red=dict(color='#e04a34', rough=.45),
-                       leaf=dict(color='#2fae5c', rough=.5), leaf2=dict(color='#128052', rough=.5), rib=dict(color='#8fd65a', rough=.5)),
-            sky=('#a8d8f0', '#ffc88a', .55), sun=('#ffe8b8', 1.5))
+    f = Frame('stone', 'carve', 'gold', 'lapis', 'teal', 'bronze', 'coal', 'leaf', 'fresh', 'rib', 'date')
+    cx, z0 = 2, 0
+    ribs = lambda a, h: 1 + .055 * abs(cos(a * 5)) ** .7                                      # feixe de talos de papiro
+    f.lathe('stone', cx, z0, [(43, 330), (44, 372), (45.5, 900), (47, 1236)], 120, True, ribs)
+    petal = lambda a, h: 1 + .07 * abs(cos(a * 8)) ** .5
+    f.lathe('stone', cx, z0, [(72, 214), (71, 219), (63, 238), (53, 266), (46, 296), (43.5, 330)], 160, True, petal)     # capitel aberto em flor
+    f.lathe('gold', cx, z0, [(70, 210), (74.5, 212.5), (74.5, 217), (70, 220)], 64)
+    for k in range(-1, 9):                                                                    # pétalas pontudas subindo pelo capitel
+        a = -pi / 2 + (k - 3.5) * .4
+        for q, nm, d in ((1., 'lapis', .8), (.66, 'gold', 1.6), (.34, 'teal', 2.4)):
+            rows = []
+            for i in range(9):
+                t = i / 8
+                y = 324 - 74 * t * (.35 + .65 * q)
+                r = np.interp(y, [214, 219, 238, 266, 296, 330], [72, 71, 63, 53, 46, 43.5]) * 1.05 + d
+                w = .17 * q * (1 - t ** 1.6)
+                rows += [(cx + r * cos(a + w * s), y, z0 - r * sin(a + w * s)) for s in (-1, 0, 1)]
+            f.put(nm, rows, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(8) for j in range(2)])
+    f.box('stone', -40, 58, 184, 210, -50, 50)                                                  # ábaco e arquitrave com cornija
+    f.box('stone', -40, 66, 128, 170, -60, 54)
+    for k, x in enumerate(range(-6, 64, 12)):                                                 # friso de discos e plumas
+        f.box('teal' if k % 2 else 'lapis', x, x + 7, 134, 164, 50, 56.5)
+    f.box('gold', -40, 69, 168, 174, -60, 58)
+    for k in range(7):                                                                        # cornija em garganta
+        t = k / 6
+        f.box('stone', -40, 66 + 15 * t ** 2.2, 126 - 5 * k - 5, 126 - 5 * k, -60, 54 + 15 * t ** 2.2)
+    for x in range(-2, 74, 9):
+        f.box('gold' if (x // 9) % 2 else 'carve', x, x + 5, 97, 124, 54, 63)
+    f.box('gold', -40, 83, 88, 93, -60, 71)
+    band = lambda y, r=49.5: [f.lathe('gold', cx, z0, [(r - 2, y), (r + 1.6, y + 2), (r + 1.6, y + 6), (r - 2, y + 8)], 64), f.lathe('lapis', cx, z0, [(r - 2, y + 9), (r + .4, y + 10), (r + .4, y + 17), (r - 2, y + 18)], 64), f.lathe('gold', cx, z0, [(r - 2, y + 19), (r + 1.6, y + 21), (r + 1.6, y + 25), (r - 2, y + 27)], 64)]
+    for y in (330, 548, 766, 984, 1202):
+        band(y, 47.5 + (y - 330) * .0035)
+    zf = 50
+    def ring(nm, x, y, rx, ry, w, a0=0., a1=tau, n=22):
+        pts = [(x + rx * cos(a0 + (a1 - a0) * i / n), y + ry * sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+        for p, q in zip(pts, pts[1:]):
+            f.beam(nm, (*p, zf), (*q, zf), w, w, 8)
+    for k, y in enumerate((462, 680, 898, 1116)):                                             # cartuchos com hieróglifos
+        x = 25
+        for yy_ in (y - 52, y + 52):
+            pass
+        ring('gold', x, y - 34, 15.5, 15.5, 2., pi, tau)
+        ring('gold', x, y + 34, 15.5, 15.5, 2., 0, pi)
+        for s in (-1, 1):
+            f.beam('gold', (x + s * 15.5, y - 34, zf), (x + s * 15.5, y + 34, zf), 2., 2., 8)
+        f.beam('gold', (x - 17, y + 54, zf), (x + 17, y + 54, zf), 2.4, 2.4, 8)
+        if k % 2 == 0:                                                                        # ankh, sol e água
+            ring('lapis', x, y - 27, 5.4, 8., 2.1)
+            f.beam('lapis', (x, y - 18, zf), (x, y + 8, zf), 2.3, 2.6, 8)
+            f.beam('lapis', (x - 9, y - 13, zf), (x + 9, y - 13, zf), 2.3, 2.3, 8)
+            for j in (0, 1):
+                pts = [(x - 10 + 5 * i, y + 21 + j * 9 + (3 if i % 2 else -3)) for i in range(5)]
+                for p, q in zip(pts, pts[1:]):
+                    f.beam('teal', (*p, zf), (*q, zf), 1.7, 1.7, 8)
+        else:                                                                                 # olho de Hórus, disco solar e pluma
+            f.ball('gold', x, y - 31, zf - 1, 6.6)
+            ring('lapis', x, y - 6, 10, 5.4, 1.8)
+            f.ball('lapis', x, y - 6, zf, 3.6)
+            f.beam('lapis', (x - 11, y - 15, zf), (x + 11, y - 14, zf), 1.7, 1.7, 8)
+            f.beam('lapis', (x - 2, y, zf), (x - 5, y + 11, zf), 1.7, 1.2, 8)
+            for i in range(6):
+                t = i / 5
+                f.beam('teal', (x, y + 18 + 20 * t, zf), (x + 8 * (1 - .4 * abs(t - .4)), y + 14 + 20 * t, zf), 1.5, 1., 8)
+                f.beam('teal', (x, y + 18 + 20 * t, zf), (x - 8 * (1 - .4 * abs(t - .4)), y + 14 + 20 * t, zf), 1.5, 1., 8)
+            f.beam('teal', (x, y + 12, zf), (x, y + 43, zf), 1.5, 1.5, 8)
+    f.lathe('stone', cx, z0, [(50, 1230), (60, 1236), (62, 1262), (56, 1274)], 64)
+    f.box('stone', -40, 68, 1270, 1340, -50, 60)
+    f.box('gold', -40, 70, 1288, 1293, -50, 62)
+    x, z = 84, 62                                                                             # archote de bronze
+    f.lathe('bronze', x, z, [(3, 452), (3.4, 900), (3.8, 1200), (8, 1226), (6, 1240), (15, 1272), (16, 1300), (20, 1306), (20, 1340)])
+    f.lathe('bronze', x, z, [(23, 414), (24.5, 416), (24, 422), (19, 436), (9, 449), (4, 456)], 40)
+    f.lathe('coal', x, z, [(.1, 412), (14, 412.6), (22.6, 415)], 32)
+    for y in (412, 455, 640, 860, 1080):
+        r = 24.6 if y == 412 else 3.4
+        f.lathe('gold', x, z, [(r, y), (r + 2.6, y + 2), (r + 2.6, y + 6), (r, y + 8)], 40)
+    for s in (0, 1):
+        light('POINT', (x if s == 0 else 863 - x, -z - 40, 1823 - 380), (x, 0, 0), '#ff9a3c', 46000, 14)
+    rnd = random.Random(12)
+    def frond(x, y, a, size, droop, z, right=1.):
+        """Folha de tamareira: folíolos finos dos dois lados da nervura, em arco."""
+        n = 30
+        for s in (0, 1):
+            k = 1 if s == 0 else right
+            pts = [Vector((x + cos(a) * size * k * t, y + sin(a) * size * k * t + droop * size * k * t * t, z + 14 * sin(pi * t))) for t in (i / n for i in range(n + 1))]
+            flip = lambda p: (p.x if s == 0 else f.W - p.x, -p.z, f.H - p.y)
+            for i, (p, q) in enumerate(zip(pts, pts[1:])):
+                t = i / n
+                f.m['rib'].beam(flip(p), flip(q), 1.9 * (1 - t) + .5, None, 6)
+                if t < .08:
+                    continue
+                d = (q - p).normalized()
+                w = Vector((-d.y, d.x, 0))
+                for e in (-1, 1):
+                    for j in (0, .5):
+                        o = p + (q - p) * j
+                        long = size * k * .27 * sin(pi * min(1, t * .8 + .2)) ** .8 * rnd.uniform(.88, 1.1)
+                        tip = o + d * long * .62 + w * e * long * .74 + Vector((0, long * .24, -4))
+                        mid = o + (tip - o) * .45 + Vector((0, -1.2, 3))
+                        side = Vector((-(tip - o).y, (tip - o).x, 0)).normalized() * 1.7
+                        f.m['leaf' if rnd.random() < .6 else 'fresh'].add([flip(v) for v in (o, mid + side, tip, mid - side)], [(0, 1, 2, 3)])
+    for q in ((-14, 10, .02, 200, .22, 110, .62), (-16, 26, .34, 170, .3, 116, .7), (-10, -6, -.2, 190, .5, 100, .7), (-16, 40, .72, 128, .3, 122, .85), (-20, 0, .16, 240, .12, 92, .5)):
+        frond(*q)
+    for k in range(26):
+        a, t = rnd.uniform(-.2, 1.), rnd.random()
+        f.ball('date', 6 + 34 * t + rnd.uniform(-7, 7), 40 + 40 * t + rnd.uniform(-8, 10), 128 + rnd.uniform(-4, 6), rnd.uniform(4., 5.4), 14)
+    f.shoot(path, dict(stone=dict(color='#f0b070', rough=.8, mottle=.4, second='#d98a4c', scale=.03), carve=dict(color='#d98f52', rough=.8), gold=GOLD, lapis=dict(color='#2348c0', rough=.35),
+                       teal=dict(color='#13998e', rough=.4), bronze=dict(color='#a8641e', rough=.3, metal=.7, glow='#ff8a1a', power=.05), coal=dict(color='#ff8a1a', rough=.6, glow='#ff7a10', power=1.),
+                       leaf=dict(color='#2f9a52', rough=.45), fresh=dict(color='#62b848', rough=.45), rib=dict(color='#8fae4a', rough=.5), date=dict(color='#d9601c', rough=.3)),
+            sky=('#a79cf4', '#ff9a72', .55), sun=('#ffdca8', 1.55))

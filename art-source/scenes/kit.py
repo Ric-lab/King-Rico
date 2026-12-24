@@ -1,5 +1,6 @@
 """Peças de modelagem e render dos cenários da volta ao mundo (Blender como módulo Python: pip install bpy)."""
 import math
+import os
 import random
 from math import radians, cos, pi, sin, sqrt, tau
 
@@ -237,6 +238,13 @@ class Frame:
         """Malha pronta em (x, y, z) do quadro, com o espelho da direita."""
         for s in self.sides:
             self.m[name].add([(x if s == 0 else self.W - x, -z, self.H - y) for x, y, z in verts], faces, smooth)
+
+    def clay(self, verts, faces, tone, **look):
+        """Escultura pintada (clay.py), já nas medidas do Blender, com o espelho da direita."""
+        from clay import painted
+        flip = verts * (-1, 1, 1) + (self.W, 0, 0)
+        painted('argila', verts, faces, tone, **look)
+        painted('argila', flip, faces[:, ::-1], tone, **look)
 
     def ball(self, name, x, y, z, r, seg=20):
         for s in self.sides:
@@ -480,11 +488,12 @@ def figure(m, pose, s=1., x=0., z=0., stand=True, face=1):
     return P, c, neck
 
 
-def strip(path, build, poses, materials, size, wide, at, to, sky, suns, samples=20):
+def strip(path, build, poses, materials, size, wide, at, to, sky, suns, samples=20, only=None):
     """Quadros de uma animação: um PNG por pose (path-00.png, path-01.png...)."""
     from pathlib import Path
     path = Path(path)
-    for k, pose in enumerate(poses):
+    only = only or os.environ.get('QUADROS')                          # QUADROS=0:5 refaz só um pedaço
+    for k, pose in list(enumerate(poses))[slice(*(int(i) if i else None for i in only.split(':'))) if only else slice(None)]:
         reset()
         m = {n: Mesh() for n in materials}
         build(m, pose)

@@ -3,8 +3,8 @@ from kit import *
 U = lambda y: 1823 - y
 
 
-def monument(path):
-    """Monte Fuji com neve e o pagode vermelho de cinco andares."""
+def monument(path, on=True):
+    """Monte Fuji com neve e o pagode vermelho de cinco andares; on acende as janelas."""
     def build(m):
         cx, cy, foot, tall, wide, n, k = 505, 700, U(330), 262, 560, 220, 70
         def height(t, a):
@@ -35,7 +35,7 @@ def monument(path):
         m['gold'].ball((x, y, U(43)), 2.8, 12)
     flat(path, build, dict(
         snow=dict(color='#fff4fa', rough=.7), rock=dict(color='#5f86d8', rough=.85, mottle=.5, second='#8f7fd0', scale=.02), base=dict(color='#cdb9c8', rough=.8),
-        red=dict(color='#e23a24', rough=.45), cream=dict(color='#5a2c08', rough=.6, glow='#ffc24e', power=1.15), tile=dict(color='#2f5f7c', rough=.45), gold=GOLD),
+        red=dict(color='#e23a24', rough=.45), cream=dict(color='#5a2c08', rough=.6, glow='#ffc24e', power=1.15) if on else dict(color='#5b2440', rough=.35), tile=dict(color='#2f5f7c', rough=.45), gold=GOLD),
         ('#a9b8ff', '#ffb0c0', .62), [((-420, -330, 420), '#ffe2c4', 2.5), ((420, -120, 160), '#ff9ac0', .8)], 32)
 
 
@@ -49,8 +49,8 @@ def lantern(f, x, y, s=1.):
     f.beam('gold', (x, y + 59 * s, z), (x, y + 86 * s, z), 2.4 * s, 3.6 * s, 10)
 
 
-def frame(path):
-    """Colunas de torii em vermelhão, cerejeiras e lanternas."""
+def frame(path, on=True):
+    """Colunas de torii em vermelhão, cerejeiras e lanternas; on acende as lanternas."""
     reset()
     f = Frame('red', 'dark', 'gold', 'paper', 'stone', 'core', 'pink', 'pale', 'rose', 'bark')
     f.lathe('red', 24, 0, [(27, 150), (28, 700), (30, 1206)], 48)
@@ -69,9 +69,17 @@ def frame(path):
         f.beam('bark', a, b, r, r * .6, 8)
     f.foliage(CORNER, [('pink', 6), ('pale', 5), ('rose', 2)], 'core', leaf=7.4, each=150, petal=True)
     lantern(f, 92, 262, 1.)
-    for x in (92, 771):
+    for x in (92, 771) if on else ():
         light('POINT', (x, -110, 1823 - 300), (x, 0, 0), '#ff9a5c', 16000, 12)
-    f.shoot(path, dict(red=dict(color='#e8361c', rough=.32), dark=dict(color='#2a1b34', rough=.35), gold=GOLD, paper=dict(color='#ff7a34', rough=.5, glow='#ff8426', power=.95),
+    f.shoot(path, dict(red=dict(color='#e8361c', rough=.32), dark=dict(color='#2a1b34', rough=.35), gold=GOLD, paper=dict(color='#ff7a34', rough=.5, glow='#ff8426', power=.95) if on else dict(color='#d8502e', rough=.6),
                        stone=dict(color='#c7b6c9', rough=.85, mottle=.5, second='#98869f', scale=.03), core=dict(color='#d95f95', rough=.9), pink=dict(color='#ff9cc4', rough=.6),
                        pale=dict(color='#ffe0ec', rough=.6), rose=dict(color='#f4659c', rough=.6), bark=dict(color='#5c3340', rough=.8)),
             sky=('#b6b4ff', '#ffb8b0', .55), sun=('#ffe6c8', 1.55))
+
+
+def monument_off(path):
+    monument(path, False)
+
+
+def frame_off(path):
+    frame(path, False)

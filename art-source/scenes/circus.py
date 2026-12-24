@@ -1,194 +1,284 @@
+import json
+from pathlib import Path
+
+from clay import *
 from kit import *
 
 U = lambda y: 1823 - y
-BRIGHT = dict(color='#ffc93c', rough=.26, metal=.55, glow='#ffab1e', power=.2)          # ouro sob luz de picadeiro
+CX, CY, ROOF, DECK = 604, 400, 112, 102                              # eixo do carrossel, raio do telhado e do estrado
+RED, CREAM, GILT = '#e8203a', '#fff0d4', '#ffc638'
+
+
+def turned(name, profile, x, y, colors, gores=16, puff=.03, sag=0., twist=0., n=320, ring=.0, rough=.35):
+    """Sólido de revolução pintado em gomos: profile é (raio, altura) de baixo para cima."""
+    a, b, g = (np.array(srgb(c)[:3]) for c in (*colors, GILT))
+    prof = np.array([p for p in curve([(r, z, 0) for r, z in profile], 90)])[:, :2]
+    k = len(prof)
+    A = np.arange(n) / n * tau
+    w = (A[None] * gores / tau + twist * np.linspace(0, 1, k)[:, None]) % 2
+    part = w % 1
+    r = prof[:, :1] * (1 + puff * np.sin(pi * part) ** .7)
+    z = prof[:, 1:2] - sag * np.sin(pi * part) * np.sin(pi * np.linspace(0, 1, k))[:, None]
+    tone = np.where((w < 1)[..., None], a, b)
+    if ring:
+        tone = np.where((np.minimum(part, 1 - part) < ring)[..., None], g, tone)
+    v = np.stack([x + r * np.cos(A)[None], y + r * np.sin(A)[None], z + 0 * A[None]], -1).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(k - 1), np.arange(n), indexing='ij')
+    f = np.stack([i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j], -1).reshape(-1, 4)
+    painted(name, v, f, tone.reshape(-1, 3), rough=rough, coat=.2)
+
+
+def crown(m, x, y, z, s):
+    """Coroa do King: aro, cinco pontas com pérola, veludo e safira."""
+    m['gold'].lathe([(8 * s, z), (8.8 * s, z + .6 * s), (8.8 * s, z + 3.4 * s), (8 * s, z + 4 * s)], x, y, 40)
+    m['velvet'].ball((x, y, z + 4 * s), 7.2 * s, 24)
+    for k in range(8):
+        a = tau * (k + .5) / 8
+        c, q = cos(a), sin(a)
+        base = [(x + 8.2 * s * cos(a + d), y + 8.2 * s * sin(a + d), z + 3 * s) for d in (-.36, .36)]
+        tip = (x + 11 * s * c, y + 11 * s * q, z + 13 * s)
+        inner = (x + 7 * s * c, y + 7 * s * q, z + 5 * s)
+        m['gold'].add([base[0], base[1], tip, inner], [(0, 1, 2), (1, 3, 2), (3, 0, 2)])
+        m['gold'].ball(tip, 1.7 * s, 12)
+    m['gem'].ball((x, y - 8.9 * s, z + 2.2 * s), 1.6 * s, 14)
 
 
 def monument(path):
-    """Boca de cena de frente: arco de ouro com lâmpadas, veludo recolhido e a coroa do King no alto."""
-    def build(m):
-        cx, spring = 614, 142
-        def arc(r, n=48):
-            return [(cx + r * cos(pi * i / n), U(spring) + r * sin(pi * i / n)) for i in range(n + 1)]
-        def band(name, r0, r1, y0, y1, foot=330):
-            a, b = ([(cx + r, U(foot))] + arc(r) + [(cx - r, U(foot))] for r in (r0, r1))
-            n = len(a)
-            v = [(x, y, z) for y in (y1, y0) for line in (a, b) for x, z in line]
-            q = lambda s, t, i: s * 2 * n + t * n + i
-            faces = []
-            for i in range(n - 1):
-                faces += [(q(1, 0, i), q(1, 1, i), q(1, 1, i + 1), q(1, 0, i + 1)), (q(0, 1, i), q(0, 1, i + 1), q(1, 1, i + 1), q(1, 1, i)), (q(0, 0, i + 1), q(0, 0, i), q(1, 0, i), q(1, 0, i + 1))]
-            m[name].add(v, faces)
-        def bead(name, r, y, w, foot=330):
-            pts = [(cx + r, y, U(foot))] + [(x, y, z) for x, z in arc(r)] + [(cx - r, y, U(foot))]
-            for a, b in zip(pts, pts[1:]):
-                m[name].beam(a, b, w, w, 10)
-        band('red', 79, 100, 380, 420)
-        band('gold', 98, 106, 372, 420)
-        band('gold', 74, 81, 372, 420)
-        bead('gold', 106, 374, 2.6)
-        bead('gold', 75, 372, 2.2)
-        for k in range(17):                                           # lâmpadas do arco
-            a = pi * k / 16
-            m['bulb'].ball((cx + 89.5 * cos(a), 374, U(spring) + 89.5 * sin(a)), 4.1, 16)
-        for s in (-1, 1):
-            for y in range(168, 330, 20):
-                m['bulb'].ball((cx + s * 89.5, 374, U(y)), 4.1, 16)
-        m['glow'].add([(x, 470, z) for x, z in [(cx - 80, U(330)), (cx + 80, U(330))] + arc(80)], [tuple(range(51))])
-        for s in (-1, 1):                                             # veludo recolhido dos dois lados
-            n, k = 44, 44
-            rows = []
-            for j in range(k + 1):
-                y = 60 + 270 * j / k
-                edge = sqrt(max(0, 79 ** 2 - max(0, spring - y) ** 2))
-                t = (y - 60) / 270
-                pull = 4 + 58 * sin(pi / 2 * min(1, max(0, y - 66) / 150)) ** 1.5 - (10 * max(0, (y - 216) / 114) if y > 216 else 0)
-                inner = min(edge, pull)
-                for i in range(n + 1):
-                    q = i / n
-                    x = edge + (inner - edge) * q
-                    rows.append((cx + s * x, 440 - 6 * abs(sin(q * 15 + t * 1.4)) - 8 * q, U(y)))
-            m['velvet'].add(rows, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)], True)
-            hem = [rows[j * (n + 1) + n] for j in range(k + 1)]
-            for a, b in zip(hem, hem[1:]):
-                m['gold'].beam((a[0], a[1] - 2, a[2]), (b[0], b[1] - 2, b[2]), 1.9, 1.9, 8)
-            m['gold'].beam((cx + s * 80, 424, U(212)), (cx + s * 56, 420, U(219)), 3, 3, 10)
-        for k in range(5):                                            # bambolina em ondas com franja
-            c = cx - 60 + 30 * k
-            top = lambda x: U(spring) + sqrt(max(0, 78 ** 2 - (x - cx) ** 2))
-            line = []
-            for i in range(17):
-                x = c - 16 + 32 * i / 16
-                line.append((x, U(96) - 11 * sin(pi * i / 16) + (0 if abs(k - 2) < 2 else -10)))
-            v = [(x, 418 - 3 * sin(pi * i / 16), z) for i, (x, z) in enumerate(line)] + [(x, 422, max(z + 1, top(x))) for x, z in line]
-            m['velvet'].add(v, [(i, i + 1, 18 + i, 17 + i) for i in range(16)], True)
-            for (x0, z0), (x1, z1) in zip(line, line[1:]):
-                m['gold'].beam((x0, 412, z0), (x1, 412, z1), 1.8, 1.8, 8)
-                m['gold'].beam((x0, 412, z0), (x0, 412, z0 - 6), .8, .5, 6)
-        z = U(33)                                                     # coroa sobre o arco
-        m['gold'].lathe([(23, 0), (25, 2), (25, 7), (23, 9)], cx, 372, 40, z=z)
-        m['velvet'].lathe([(21, 8), (19, 17), (12, 23), (.5, 25)], cx, 372, 32, z=z)
+    """Carrossel real de frente: telhado listrado, coroa, espelhos e lâmpadas; os cavalos entram no jogo, girando."""
+    reset()
+    m = {n: Mesh() for n in ('gold', 'velvet', 'gem', 'cream', 'mirror', 'panel', 'blue')}
+    turned('telhado', [(ROOF, U(94)), (92, U(84)), (62, U(68)), (36, U(50)), (21, U(38)), (17, U(33))], CX, CY, (RED, CREAM), 24, .025, 2.2, ring=.035)
+    turned('cupula', [(14, U(33)), (17.5, U(29)), (17, U(24)), (11, U(18.5)), (5, U(16))], CX, CY, ('#2a55e0', CREAM), 12, .05, ring=.05)
+    m['gold'].lathe([(18, U(35)), (20, U(34)), (20, U(31.6)), (17, U(30.6))], CX, CY, 48)
+    crown(m, CX, CY, U(17.5), .92)
+    # sanefa: painéis creme e azuis com molduras de ouro
+    r = ROOF + 1.5
+    m['gold'].lathe([(r - 4, U(96)), (r + 2, U(95.4)), (r + 2, U(92)), (r - 6, U(90.6))], CX, CY, 96)
+    m['cream'].lathe([(r - 1, U(112)), (r - 1, U(95))], CX, CY, 96)
+    for k in range(24):
+        a = tau * (k + .5) / 24
+        if sin(a) > .2:
+            continue
+        c, s = cos(a), sin(a)
+        P = lambda u, v, d: (CX + (r + d) * c - u * s, CY + (r + d) * s + u * c, U(v))
+        m['blue' if k % 2 else 'velvet'].add([P(u, v, .4) for u, v in ((-11, 97.4), (11, 97.4), (11, 110), (-11, 110))], [(0, 1, 2, 3)])
+        m['gold'].add([P(u, v, 1.2) for u, v in ((-4.6, 103.7), (0, 98.8), (4.6, 103.7), (0, 108.6))], [(0, 1, 2, 3)])
+        for u in (-14.2, 14.2):
+            m['gold'].beam(P(u, 97, .8), P(u, 111, .8), .8, .8, 8)
+        half = [(-14.6, 112)] + [(-14.6 * cos(pi * i / 10), 112 + 9 * sin(pi * i / 10)) for i in range(11)] + [(14.6, 112)]     # recortes em meia-lua
+        m['velvet' if k % 2 else 'cream'].add([P(u, v, -1.4) for u, v in half], [tuple(range(len(half)))])
+        for (u, v), (p, q) in zip(half[1:-1], half[2:-1]):
+            m['gold'].beam(P(u, v, -1.2), P(p, q, -1.2), .9, .9, 6)
+    m['gold'].lathe([(r - 3, U(114)), (r + 1.6, U(113.4)), (r + 1.6, U(110.6)), (r - 3, U(110))], CX, CY, 96)
+    # miolo: espelhos com luz quente e colunas de ouro
+    m['panel'].lathe([(30, U(186)), (30, U(110))], CX, CY, 12, smooth=False)
+    for k in range(12):
+        a = tau * (k + .5) / 12
+        c, s = cos(a), sin(a)
+        if s > .3:
+            continue
+        P = lambda u, v, d: (CX + (29 + d) * c - u * s, CY + (29 + d) * s + u * c, U(v))
+        shape = [(-4.6, 172), (4.6, 172)] + [(4.6 * cos(pi * i / 10), 134 - 7 * sin(pi * i / 10)) for i in range(11)]
+        m['gold'].add([P(u * 1.3, 153 + (v - 153) * 1.07, .6) for u, v in shape], [tuple(range(len(shape)))])
+        m['mirror'].add([P(u, v, 1.4) for u, v in shape], [tuple(range(len(shape)))])
+        b = tau * k / 12
+        m['gold'].beam((CX + 30.4 * cos(b), CY + 30.4 * sin(b), U(186)), (CX + 30.4 * cos(b), CY + 30.4 * sin(b), U(110)), 1.4, 1.4, 10)
+    # estrado
+    d = DECK
+    m['gold'].lathe([(d - 6, U(189)), (d + 1, U(188)), (d + 1, U(185)), (0, U(184.4))], CX, CY, 96)
+    m['velvet'].lathe([(d - 1, U(204)), (d - 1, U(188))], CX, CY, 96)
+    m['gold'].lathe([(d + 2, U(207)), (d + 6, U(206)), (d + 6, U(203)), (d - 2, U(202))], CX, CY, 96)
+    m['cream'].lathe([(d + 5, U(330)), (d + 5, U(206))], CX, CY, 96)
+    for k in range(30):
+        a = tau * (k + .5) / 30
+        c, s = cos(a), sin(a)
+        if s > .2:
+            continue
+        P = lambda u, v: (CX + d * c - u * s, CY + d * s + u * c, U(v))
+        m['gold'].add([P(-7, 196), P(0, 190.6), P(7, 196), P(0, 201.4)], [(0, 1, 2, 3)])
+    # lâmpadas: o jogo acende uma de cada três por vez (life.py lê esta lista)
+    bulbs = []
+    for k in range(48):
+        a = tau * (k + .5) / 48
+        for rr, y in ((r + 3.4, 93.8), (r + 3, 112), (d + 7, 204.6)):
+            if sin(a) < -.12:
+                bulbs.append((CX + rr * cos(a), y, k % 3, 2.5))
+    for k in range(24):                                              # costuras do telhado
+        a = tau * k / 24
+        if sin(a) < -.1:
+            for j, (rr, y) in enumerate(((93, 82.6), (70, 71.6), (49, 58.6), (31, 45.4))):
+                bulbs.append((CX + rr * 1.01 * cos(a), y, (j + k // 1) % 3, 2.))
+    m2 = Mesh()
+    for x, y, _, q in bulbs:
+        dx = x - CX
+        m2.ball((x, CY - sqrt(max(0, 120 ** 2 - dx * dx)) - 6, U(y)), q, 14)
+    m2.make('lampada', material('lampada', '#fff2c8', .3, glow='#ffd884', power=.55))
+    bpy.data.objects['lampada'].visible_shadow = False
+    Path(path).with_name('circus-bulbs.json').write_text(json.dumps(bulbs))
+    for n, look in dict(gold=GOLD, velvet=dict(color='#d3142f', rough=.45), gem=dict(color='#2a78ff', rough=.1), cream=dict(color='#fff0d8', rough=.5), panel=dict(color='#7a1f86', rough=.5),
+                        mirror=dict(color='#ffd27a', rough=.2, glow='#ffc25a', power=.7), blue=dict(color='#2750d8', rough=.4)).items():
+        m[n].make(n, material(n, **look))
+    ambient('#b3a6ff', '#ffb09a', .6)
+    light('SUN', (-460, -520, 380), (0, 0, 0), '#ffe8c4', 2.5, .06)
+    light('SUN', (420, -200, 200), (0, 0, 0), '#ff8fd0', .8, .06)
+    shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=32)
+
+
+def tents(path):
+    """Ao longe, as lonas do circo na bruma: gomos em dois tons, bandeira e luz na entrada."""
+    reset()
+    m = {n: Mesh() for n in ('gold', 'flag')}
+    for x, foot, w, h, tones in ((474, 236, 74, 92, ('#c2409c', '#f09ac0')), (742, 236, 84, 108, ('#7a3fc0', '#c99af0')), (372, 240, 60, 66, ('#8a48c8', '#d8a4ea')), (838, 238, 60, 74, ('#d0508e', '#f6a8b8'))):
+        z = lambda q: U(foot) + h * q
+        turned('lona', [(w, z(.0)), (w, z(.38)), (w * 1.05, z(.42)), (w * .62, z(.60)), (w * .3, z(.78)), (w * .07, z(.95)), (w * .03, z(1.))], x, 900, tones, 20, .03, 1.5, rough=.7)
+        for k in range(20):
+            a = tau * (k + .5) / 20
+            if sin(a) < 0:
+                m['gold'].ball((x + w * 1.07 * cos(a), 900 + w * 1.07 * sin(a), z(.41)), 1.9, 10)
+        m['gold'].beam((x, 900, z(.98)), (x, 900, z(1.2)), .8, .6, 8)
+        m['flag'].add([(x, 899, z(1.2)), (x + 13, 899, z(1.155)), (x, 899, z(1.1))], [(0, 1, 2)])
+    m['gold'].make('gold', material('gold', '#fff0b8', .4, glow='#ffd070', power=.9))
+    m['flag'].make('flag', material('flag', '#ffc638', .5))
+    ambient('#b99cff', '#ff9ac0', .7)
+    light('SUN', (-460, -520, 380), (0, 0, 0), '#ffdcc4', 2., .1)
+    shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=24)
+
+
+HEADINGS = 48
+
+
+def horse(path):
+    """Cavalo de carrossel em galope, visto de 48 rumos (uma volta inteira); o rumo 0 olha para a direita."""
+    white, mane, red, blue, gold, hoof = '#fffaf2', '#ffb43a', '#e8203a', '#2750d8', GILT, '#5a3a6a'
+    c = Clay()
+    P = lambda x, y, z: (x, y, z)
+    c.tube([P(-5.4, 0, 10.6), P(-1.5, 0, 9.8), P(2.6, 0, 10.2), P(5.2, 0, 11.4)], [3.5, 3.3, 3.4, 3.4], white, 1.6)       # tronco
+    c.ball(P(-5.8, 0, 10.8), (3.4, 3.3, 3.6), white, 1.6)
+    c.tube([P(5.4, 0, 12.4), P(8.2, 0, 15.6), P(9.4, 0, 19)], [3.2, 2.5, 2.], white, 1.2)                             # pescoço
+    c.tube([P(9.2, 0, 19.6), P(11.8, 0, 18.4), P(14.2, 0, 16.2)], [2.2, 1.8, 1.35], white, .8)                          # cabeça baixa, focinho
+    for s in (-1, 1):
+        c.cone(P(8.6, s * 1.1, 20.8), P(8.4, s * 1.5, 23.4), .75, .22, white, .25)
+        c.ball(P(11., s * 1.62, 19.2), .52, '#2a1a3a', .05)
+        c.ball(P(14.7, s * .8, 16.2), .28, '#c98a9a', .05)
+    for k in range(7):                                                                                                 # crina em mechas
+        t = k / 6
+        a = (9.6 - 5.6 * t ** 1.3 - .6, 0, 21.6 - 8.4 * t)
+        c.tube([a, (a[0] - 2., .5 * (-1) ** k, a[2] - .3), (a[0] - 3.4, .9 * (-1) ** k, a[2] - 2.2)], [1.25, 1.05, .35], mane, .5, n=5)
+    c.tube([P(9.8, 0, 21.4), P(11.6, 0, 21.4), P(12.2, 0, 20)], [1., .8, .3], mane, .4, n=5)
+    c.tube([P(-8.6, 0, 13), P(-12, 0, 13.8), P(-14, 0, 10.4), P(-15.6, 0, 6.8), P(-17.4, 0, 6)], [1.3, 1.9, 2., 1.5, .4], mane, .8)    # cauda
+    legs = [((5.6, 1.8, 9.2), (10.2, 1.9, 8.6), (10.4, 1.9, 4.6)), ((5.2, -1.8, 9.), (9., -1.9, 6.2), (6.2, -1.9, 3.4)),
+            ((-6, 1.9, 9), (-9.8, 2., 6.), (-13.2, 2., 3.2)), ((-5.4, -1.9, 9), (-7., -2., 4.8), (-11., -2., 2.4))]
+    for h, k, e in legs:
+        c.tube([h, k, e], [2.1, 1.25, .95], white, .7, n=8)
+        d = np.subtract(e, k) / np.linalg.norm(np.subtract(e, k))
+        c.cone(tuple(np.add(e, d * -.3)), tuple(np.add(e, d * 1.4)), 1.05, 1.4, hoof, .1)
+        c.cone(tuple(np.add(e, d * -1.2)), tuple(np.add(e, d * -.4)), 1.2, 1.2, gold, .1)
+    c.tube([P(-2.8, 0, 13.4), P(0, 0, 12.6), P(3, 0, 13.6)], [1.7, 2.3, 1.5], red, .4)                                    # sela, manta e peitoral
+    for s in (-1, 1):
+        c.ball(P(-.2, s * 2.7, 10.6), (3.6, 1.1, 3.4), blue, .3)
+        c.ball(P(-.2, s * 3.5, 10.6), (1.7, .5, 1.7), gold, .2)
+        for k in range(6):
+            c.ball(P(-3.2 + 1.2 * k, s * 3.3, 7.7 + .16 * (k - 2.5) ** 2), .55, gold, .1)
+    for k in range(9):
+        a = pi * k / 8
+        c.ball(P(5.8 + 1.9 * sin(a), 3.5 * cos(a), 12.4 - 1.5 * sin(a)), .7, red if k % 2 else gold, .15)
+    for a, b in ((P(10.4, 0, 17.4), 1.95), (P(13, 0, 15.6), 1.5)):
         for k in range(10):
-            a = tau * k / 10 + pi / 2
-            x, y = cx + 23 * cos(a), 372 + 23 * sin(a)
-            m['gold'].beam((x, y, z + 6), (cx + 26 * cos(a), 372 + 26 * sin(a), z + 24), 5, 1, 10)
-            m['bulb'].ball((cx + 26 * cos(a), 372 + 26 * sin(a), z + 26), 2.6, 12)
-        for x in (-12, 0, 12):
-            m['gem' if x else 'gem2'].ball((cx + x, 372 - sqrt(25 ** 2 - x * x), z + 4.6), 2.6 if x else 3.4, 14)
-    flat(path, build, dict(gold=BRIGHT, red=dict(color='#c8102e', rough=.4), velvet=dict(color='#e01c38', rough=.6, mottle=.25, second='#b80f2a', scale=.04), bulb=dict(color='#5a3c10', rough=.4, glow='#fff0b0', power=1.),
-                           glow=dict(color='#3a1c08', rough=1., glow='#ffc860', power=.95), gem=dict(color='#2f7af0', rough=.2), gem2=dict(color='#19b46a', rough=.2)),
-         ('#e0b8ff', '#ff9a78', .55), [((-300, -520, 380), '#ffecc8', 2.4)], 32)
-
-
-def gallery(path):
-    """Camarotes em volta do picadeiro: plateia na penumbra, parapeito de ouro e panos vermelhos."""
-    def build(m):
-        rnd = random.Random(21)
-        for y0 in (398, 700, 1002):
-            for row, (dy, back, look) in enumerate(((-32, 60, 'far'), (-10, 30, 'near'))):   # plateia
-                x = -30 + row * 14
-                while x < 900:
-                    r = rnd.uniform(9.5, 12)
-                    y = y0 + dy + rnd.uniform(-4, 4)
-                    m[look].ball((x, back, U(y)), r, 18)
-                    m[look].ball((x, back + 2, U(y + 25)), r * 1.55, 18)
-                    kind = rnd.random()
-                    if kind < .16:                                    # cartola
-                        m[look].box(x - 7, x + 7, back - 6, back + 6, U(y - 5), U(y - 25))
-                        m[look].box(x - 12, x + 12, back - 9, back + 9, U(y - 5), U(y - 9))
-                    elif kind < .34:                                  # coque
-                        m[look].ball((x, back, U(y - 13)), r * .5, 12)
-                    x += rnd.uniform(27, 35)
-            m['red'].box(-40, 903, 6, 20, U(y0 + 66), U(y0 + 8))
-            for h, y, d in ((9, y0, 12), (5, y0 + 12, 7), (8, y0 + 60, 10), (4, y0 + 71, 5)):
-                m['gold'].box(-40, 903, -d, 20, U(y + h), U(y))
-            for k in range(13):                                       # panos em meia-lua com franja
-                c = -36 + 72 * k
-                rows, n = [], 18
-                for j in range(9):
-                    for i in range(n + 1):
-                        q = i / n * 2 - 1
-                        deep = 44 * sqrt(max(0, 1 - q * q)) * j / 8
-                        rows.append((c + 36 * q, -2 - 5 * sin(pi * j / 8 * 3.5) ** 2 * (1 - q * q) - 3 * (1 - q * q), U(y0 + 15 + deep)))
-                m['cloth'].add(rows, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(8) for i in range(n)], True)
-                hem = rows[-(n + 1):]
-                for a, b in zip(hem, hem[1:]):
-                    m['gold'].beam((a[0], -9, a[2]), (b[0], -9, b[2]), 2, 2, 8)
-                m['gold'].ball((c + 36, -9, U(y0 + 18)), 5.5, 16)
-                m['bulb'].ball((c, -14, U(y0 + 4)), 4.2, 14)
-                m['bulb'].ball((c + 36, -14, U(y0 + 4)), 4.2, 14)
-    flat(path, build, dict(gold=BRIGHT, red=dict(color='#8a0f3a', rough=.6), cloth=dict(color='#e0203a', rough=.55, mottle=.2, second='#b8142e', scale=.03), bulb=dict(color='#5a3c10', rough=.4, glow='#fff0b0', power=1.),
-                           far=dict(color='#a24aa8', rough=.9), near=dict(color='#6a2a90', rough=.9)),
-         ('#d0a0ff', '#ff9a7a', .6), [((-300, -520, 420), '#ffe2b8', 2.1)], 20)
-
-
-SWING = [dict(hip=0., lean=0., head=0., arm0=(180., 180.), arm1=(180., 180.), leg0=(a, b), leg1=(c, d)) for a, b, c, d in
-         ((-34., -62., -22., -50.), (-24., -40., -14., -34.), (-10., -18., -4., -14.), (6., 0., 12., 4.), (24., 16., 32., 22.), (44., 30., 52., 38.), (62., 48., 70., 56.))]
-
-
-def trapeze(path):
-    """Trapezista na barra, um PNG por posição das pernas (vira assets/scenes/life-trapeze.webp)."""
-    def build(m, pose):
-        P, c, neck = figure(m, pose, 1., 0, 0, False, 1)
-        m['hair'].ball(P((c[0] - .12, c[1] + .2), .12), 1.2, 20)
-        m['skin'].ball(P((c[0] + .3, c[1] - .12), -.2), .98, 20)
-        for q in (.5, .92):
-            m['dark'].ball(P((c[0] + q, c[1] - .02), -1.0 + q * .28), .15, 10)
-        m['hair'].ball(P((c[0] - .95, c[1] + 1.05)), .52, 14)          # coque
-        m['gold'].beam((-2.3, 0, 2.35), (2.3, 0, 2.35), .26, .26, 12)
-        for x in (-2.1, 2.1):
-            m['gold'].ball((x, 0, 2.35), .42, 12)
-            m['rope'].beam((x, 0, 2.35), (x * .86, 0, 22), .13, .13, 8)
-    strip(path, build, SWING, dict(skin=dict(color='#f6c096', rough=.55), top=dict(color='#12c4d6', rough=.4), trim=dict(color='#ffc92e', rough=.4), leg=dict(color='#fff6ea', rough=.5), wrap=dict(color='#fff6ea', rough=.5),
-                                   shoe=dict(color='#e01c38', rough=.45), dark=dict(color='#2a1622', rough=.4), hair=dict(color='#6a2a1c', rough=.5), gold=BRIGHT, rope=dict(color='#ffe6b0', rough=.6)),
-          (200, 200), 13, (0, -60, -2.8), (0, 0, -2.8), ('#d8c8ff', '#ffc0a0', .7), [((-20, -50, 50), '#fff0d0', 2.5)], 16)
+            q = tau * k / 10
+            c.ball((a[0] + .4 * b * cos(q), b * sin(q) * .98, a[2] + 1.3 + b * .85 * cos(q)), .34, red, .15)
+    c.tube([P(9.4, 0, 21.8), P(9.2, 0, 25), P(7.6, 0, 27)], [.8, 1.25, .5], blue, .3, n=6)                               # penacho
+    v, f, tone = c.mesh(.24)
+    def build(m, k):
+        a = -tau * k / HEADINGS
+        ca, sa = cos(a), sin(a)
+        w = np.stack([v[:, 0] * ca - v[:, 1] * sa, v[:, 0] * sa + v[:, 1] * ca, v[:, 2]], 1)
+        painted('cavalo', w, f, tone, rough=.28, coat=.4)
+        m['pole'].lathe([(.62, -40), (.62, 60)], 0, 0, 16)
+        for z in range(-40, 60, 3):
+            m['pole'].lathe([(.6, z), (.95, z + .8), (.6, z + 1.6)], 0, 0, 16)
+    strip(path, build, list(range(HEADINGS)), dict(pole=GOLD), (176, 264), 40, (0, -80, 13), (0, 0, 13), ('#cdbcff', '#ffc0a0', .62), [((-46, -52, 38), '#fff0d4', 2.4)], 16)
 
 
 def frame(path):
-    """Mastros de latão torcido sobre veludo, com babado de franja nos cantos de cima."""
+    """Mastros torcidos em vermelho e creme com fio de ouro, capitéis com lâmpadas e veludo recolhido no alto."""
     reset()
-    f = Frame('velvet', 'gold', 'brass', 'bulb', 'deep')
-    fold = lambda x: 7 * abs(sin(x * .13 + .5)) ** .8
-    rows = [(-30 + 82 * i / 40, 40 + 1290 * j / 50, -20 + fold(-30 + 82 * i / 40 + 2 * sin(j * .4))) for j in range(51) for i in range(41)]
-    f.put('velvet', rows, [(j * 41 + i, j * 41 + i + 1, (j + 1) * 41 + i + 1, (j + 1) * 41 + i) for j in range(50) for i in range(40)])
-    for y in range(40, 1330, 12):
-        f.ball('gold', 53, y, -8, 4, 10)
-    for s in (0, 1):                                                  # mastro torcido
-        cx, n, k = 30 if s == 0 else f.W - 30, 40, 420
-        q = 1 if s == 0 else -1
-        v = []
-        for j in range(k + 1):
-            y = 190 + 1060 * j / k
-            for i in range(n):
-                a = tau * i / n
-                r = 14.5 * (1 + .17 * cos(3 * (a * q + y * .031)))
-                v.append((cx + r * cos(a), -16 + r * sin(a), f.H - y))
-        f.m['brass'].add(v, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(k) for i in range(n)], True)
-    for y in (396, 698, 1000):                                        # anéis na altura dos camarotes
-        f.lathe('gold', 30, 16, [(16, y - 12), (22, y - 8), (18, y), (25, y + 8), (25, y + 22), (18, y + 30), (22, y + 38), (16, y + 42)], 40)
-        f.ball('bulb', 30, y + 15, 42, 7, 20)
-    f.lathe('gold', 30, 16, [(18, 1236), (26, 1244), (26, 1256), (20, 1262), (32, 1284)], 40)
-    f.box('deep', -40, 70, 1284, 1342, -60, 50)
-    f.box('gold', -40, 73, 1280, 1289, -60, 53)
-    f.lathe('gold', 30, 16, [(24, 150), (28, 156), (18, 166), (24, 176), (18, 190), (15, 200)], 40)
-    for s in (0, 1):                                                  # babado: na direita não tapa a boca de cena
-        X = lambda x: x if s == 0 else f.W - x
-        wide, deep = (230, 140) if s == 0 else (120, 118)
-        n, k = 90, 18
-        swag, hem = [], []
-        for j in range(k + 1):
-            t = j / k
-            for i in range(n + 1):
-                q = i / n
-                x = -30 + (wide + 30) * q
-                y = -14 + (deep + 14) * (1 - q ** 1.5) * t * (1 - .1 * sin(pi * q))
-                swag.append((X(x), -44 - 9 * abs(sin(t * 8.5 + q * 1.4)) - 8 * (1 - q), f.H - y))
-                if j == k:
-                    hem.append((X(x), -58, f.H - y))
-        f.m['velvet'].add(swag, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)], True)
-        for a, b in zip(hem, hem[1:]):
-            f.m['gold'].beam(a, b, 3, 3, 8)
-        for a in hem[::3]:
-            f.m['gold'].beam(a, (a[0], a[1], a[2] - 14), 1.7, 1.1, 6)
-    f.shoot(path, dict(velvet=dict(color='#c4122e', rough=.6, mottle=.25, second='#980c28', scale=.03), gold=BRIGHT, brass=dict(color='#ffd24a', rough=.3, metal=.25, glow='#ffb428', power=.22), bulb=dict(color='#5a3c10', rough=.4, glow='#fff0b0', power=1.),
-                       deep=dict(color='#7a0c2c', rough=.5)), sky=('#d8a8ff', '#ff9a7a', .55), sun=('#ffe6c0', 1.8))
+    f = Frame('gold', 'velvet', 'bulb', 'cream', 'blue')
+    a, b, g = (np.array(srgb(c)[:3]) for c in ('#e01b38', '#fff0d6', GILT))
+    n, k, top, foot, cx = 150, 900, 330, 1240, 10
+    y = np.linspace(foot, top, k)
+    A = np.arange(n) / n * tau
+    w = (A[None] / tau * 2 + (foot - y)[:, None] / 74) % 2                                    # duas fitas subindo em espiral
+    part = w % 1
+    r = 34 + 5.2 * np.sin(pi * part) ** .6
+    seam = np.minimum(part, 1 - part) < .055
+    tone = np.where(seam[..., None], g, np.where((w < 1)[..., None], a, b))
+    r = np.where(seam, 36.5, r)
+    v = np.stack([cx + r * np.cos(A)[None], r * np.sin(A)[None], (f.H - y)[:, None] + 0 * A[None]], -1).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(k - 1), np.arange(n), indexing='ij')
+    f.clay(v, np.stack([i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j], -1).reshape(-1, 4), tone.reshape(-1, 3), rough=.3, coat=.35)
+    def ring(y, r=41, h=10):
+        f.lathe('gold', cx, 0, [(r - 4, y), (r + 2, y + 1.5), (r + 3.5, y + h / 2), (r + 2, y + h - 1.5), (r - 4, y + h)], 64)
+    f.lathe('blue', cx, 0, [(62, 262), (60, 270), (48, 296), (41, 318), (40, 332)], 64)                    # capitel
+    f.lathe('gold', cx, 0, [(56, 250), (66, 253), (67, 258), (66, 263), (56, 266)], 64)
+    ring(326, 42, 12)
+    for q in range(16):                                                                       # folhas de acanto no capitel
+        t = -pi / 2 + (q - 7.5) * tau / 16
+        rows = []
+        for i in range(9):
+            u = i / 8
+            yy_ = 326 - 58 * u
+            rr = np.interp(yy_, [262, 270, 296, 318, 332], [62, 60, 48, 41, 40]) + 1.4 + 7 * u ** 4
+            wide = .155 * sin(pi * min(1, .25 + u * .75)) ** .7
+            rows += [(cx + rr * cos(t + wide * s), yy_, -rr * sin(t + wide * s) + (1.6 if s == 0 else 0)) for s in (-1, 0, 1)]
+        f.put('gold', rows, [(i * 3 + e, i * 3 + e + 1, i * 3 + e + 4, i * 3 + e + 3) for i in range(8) for e in range(2)])
+    f.box('cream', -40, 72, 224, 250, -60, 60)
+    f.box('gold', -40, 77, 216, 224, -60, 65)
+    f.box('gold', -40, 75, 247, 251, -60, 63)
+    for x in (4, 26, 48, 66):
+        f.ball('bulb', x, 236, 64, 6., 20)
+    for yy_ in (560, 790, 1020):                                                              # anéis com lâmpadas
+        ring(yy_, 43, 26)
+        f.lathe('blue', cx, 0, [(46.5, yy_ + 6), (47.4, yy_ + 13), (46.5, yy_ + 20)], 64)
+        for q in range(7):
+            t = -pi / 2 + (q - 3) * .36
+            f.ball('bulb', cx + 48 * cos(t), yy_ + 13, -48 * sin(t), 4.6, 18)
+    ring(1232, 44, 12)
+    f.box('velvet', -40, 60, 1244, 1340, -60, 56)
+    f.box('gold', -40, 64, 1244, 1252, -60, 60)
+    f.box('gold', -40, 66, 1306, 1314, -60, 62)
+    f.poly('gold', [(24, 1258), (42, 1279), (24, 1300), (6, 1279)], 55, 59)
+    f.poly('blue', [(24, 1265), (36, 1279), (24, 1293), (12, 1279)], 58, 61)
+    # veludo: cortina recolhida no canto, presa por cordão, com franja de ouro
+    N, M = 90, 60
+    def cloth(points, fold, depth, z, seed):
+        """Pano entre duas curvas (de dentro e de fora), com pregas que nascem na presilha."""
+        rows = []
+        for j in range(M + 1):
+            t = j / M
+            for i in range(N + 1):
+                q = i / N
+                (x0, y0), (x1, y1) = points(q, 0), points(q, 1)
+                sag = 26 * sin(pi * q) * t
+                x, y_ = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag
+                u = t * fold + seed
+                rows.append((x, y_, z + depth * (.35 + .65 * sin(pi * min(1, q * 1.05))) * abs(sin(u * pi)) ** .55))
+        f.put('velvet', rows, [(j * (N + 1) + i, j * (N + 1) + i + 1, (j + 1) * (N + 1) + i + 1, (j + 1) * (N + 1) + i) for j in range(M) for i in range(N)])
+        edge = [rows[M * (N + 1) + i] for i in range(N + 1)]
+        for p, q in zip(edge, edge[1:]):
+            f.beam('gold', p, q, 2.4, 2.4, 8)
+        for i in range(0, N + 1, 1):
+            p = edge[i]
+            f.beam('gold', p, (p[0], p[1] + 9, p[2]), 1., 1.4, 6)
+    # do presilho (52,196) o pano sobe em leque até a borda de cima
+    cloth(lambda q, t: ((-24 + (250 - 0) * (1 - q) ** 1.25 * t * .92 + 26 * (1 - q) * (1 - t) - 0, -26 + (212 if t == 0 else 196) * q ** (.95 if t else 1.) + (0 if t == 0 else 0))), 7, 15, 74, 0)
+    for s in (0,):
+        for q in range(3):
+            f.beam('gold', (-30, 172 + q * 6, 92), (22 + q * 2, 176 + q * 6, 94), 3.4, 3.4, 10)
+        f.ball('gold', 20, 186, 100, 9.5, 24)
+        f.lathe('gold', 20, 100, [(3, 194), (8, 200), (8.6, 206), (6.4, 210)], 24)
+        for q in range(14):
+            t = tau * q / 14
+            f.beam('gold', (20 + 6 * cos(t), 208, 100 + 6 * sin(t)), (20 + 10 * cos(t), 240, 100 + 10 * sin(t)), 1.8, 1.5, 6)
+    f.shoot(path, dict(gold=GOLD, velvet=dict(color='#cf1230', rough=.55, mottle=.15, second='#9c0c2c', scale=.06), bulb=dict(color='#fff2c8', rough=.3, glow='#ffd070', power=1.),
+                       cream=dict(color='#fff0d8', rough=.5), blue=dict(color='#2346c8', rough=.35)),
+            sky=('#b9a6ff', '#ffab92', .58), sun=('#ffe6c4', 1.5))

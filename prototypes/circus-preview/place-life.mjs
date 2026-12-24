@@ -1,6 +1,7 @@
-// Um movimento por lugar, e só um: devagar, atrás da máquina, sem disputar atenção com os rolos.
+// Movimento de cada lugar: devagar, atrás da máquina, sem disputar atenção com os rolos.
 // Tudo é medido no quadro da arte (863 × 1823) e estica junto com ela.
 // Caminhos por extenso: o empacotador do Pages e a busca por arte órfã leem estes textos.
+import {LIGHTS} from './place-lights.mjs';
 const W=863,H=1823;
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -20,23 +21,49 @@ function acted(node,count,script,more){
  return forever(node,[...frames,{backgroundPosition:at(script[0][0]),offset:1}],total,more);
 }
 
+// Janelas e lanternas: parte começa acesa e, de tempo em tempo, uma só apaga ou acende.
+function windows(frame,art,{size:[w,h],list},every,share=.6){
+ const lamps=list.map(([u,v,lw,lh,x,y])=>piece(frame,{x,y,w:lw,h:lh,art,css:`background-size:${w}px ${h}px;background-position:${-u}px ${-v}px;will-change:auto;transition:opacity .7s ease;`}));
+ const order=lamps.map((_,i)=>i).sort(()=>Math.random()-.5),full=Math.round(lamps.length*share);
+ const lit=order.slice(0,full),dark=order.slice(full);
+ for(const i of dark)lamps[i].style.opacity=0;
+ if(still())return ()=>{};
+ let timer=0;
+ // Quem acabou de mudar vai para o fim da fila: a mesma janela não fica piscando.
+ const change=()=>{
+  const off=lit.length>=full,[from,to]=off?[lit,dark]:[dark,lit],i=from.splice(Math.floor(Math.random()*Math.ceil(from.length*.7)),1)[0];
+  lamps[i].style.opacity=off?0:1;to.push(i);
+  timer=setTimeout(change,every*(.7+Math.random()*.6));
+ };
+ timer=setTimeout(change,every);
+ return ()=>clearTimeout(timer);
+}
+
 function circus(frame){
- // Trapezista: vai e vem devagar, e as pernas chegam um pouco antes do corpo.
- const time=4200,parts=24,swing=q=>Math.cos(q/parts*Math.PI*2);
- const pivot=piece(frame,{x:462,y:-150,w:0,h:0});
- for(const x of [-19.8,18])piece(pivot,{x,y:0,w:1.8,h:200,css:'background:#ffe6b0;'});
- acted(piece(pivot,{x:-59,y:196,w:118,h:118,art:'/assets/scenes/life-trapeze.webp'}),7,Array.from({length:parts},(_,q)=>[Math.round(3+3*swing(q+2)),time/parts]));
- forever(pivot,Array.from({length:parts+1},(_,q)=>({transform:`rotate(${(-12*swing(q)).toFixed(3)}deg)`,offset:q/parts})),time);
+ // Carrossel: seis cavalos dão a volta (48 rumos), passam por trás do miolo, e as lâmpadas acendem em três levas.
+ const time=15000,parts=24,box=piece(frame,{x:484,y:108,w:240,h:78,css:'overflow:hidden;'});
+ const cover=(x,y,w,h,v,z)=>piece(box,{x,y,w,h,art:'/assets/scenes/life-carousel.webp',css:`background-size:240px 96px;background-position:0 ${-v}px;z-index:${z};`});
+ cover(0,0,240,15,0,9);cover(86,2,68,76,18,5);
+ const lap=Array.from({length:parts+1},(_,q)=>({transform:`translateX(${(78*Math.sin(q/parts*Math.PI*2)).toFixed(2)}px)`,offset:q/parts}));
+ for(let k=0;k<6;k++){
+  const delay=-k*time/6,seat=piece(box,{x:84,y:0,w:72,h:78});
+  forever(seat,lap,time,{delay});
+  forever(seat,[{zIndex:7,offset:0},{zIndex:7,offset:.25},{zIndex:2,offset:.25},{zIndex:2,offset:.75},{zIndex:7,offset:.75},{zIndex:7,offset:1}],time,{delay});
+  const horse=piece(seat,{x:0,y:4,w:72,h:90,art:'/assets/scenes/life-horse.webp'});
+  acted(horse,48,Array.from({length:48},(_,q)=>[(48-q)%48,time/48]),{delay:delay-time/96});
+  forever(horse,[{transform:'translateY(-4px)'},{transform:'translateY(5px)'}],1250,{easing:'ease-in-out',direction:'alternate',delay:k%2*-1250});
+ }
+ acted(piece(frame,{x:480,y:36,w:248,h:178,art:'/assets/scenes/life-bulbs.webp'}),3,[[0,520],[1,520],[2,520]]);
 }
 
 function egypt(frame){
- // Três camelos seguem a crista da duna, da direita para a esquerda.
- const crest=[[800,181],[740,178],[650,179],[560,184],[480,197],[400,212],[330,219]];
- for(let k=0;k<3;k++){
-  const camel=piece(frame,{x:-29,y:-43,w:58,h:44,art:'/assets/scenes/life-camel.webp',css:'background-size:800% 100%;'});
-  forever(camel,crest.map(([x,y])=>({transform:`translate(${x}px,${y}px)`,offset:(800-x)/470})),46000,{delay:-9000-k*6200});
-  forever(camel,[{backgroundPosition:'0% 0'},{backgroundPosition:'114.2857% 0'}],1500,{easing:'steps(8)',delay:-k*430});
+ // Archotes acesos nas colunas e, de vez em quando, um brilho na ponta de ouro da pirâmide.
+ for(const [x,delay] of [[84,0],[779,-430]]){
+  forever(piece(frame,{x:x-80,y:300,w:160,h:160,css:'background:radial-gradient(circle,#ffb84a8c,#ff8a2a40 40%,#ff7a1a00 70%);'}),[{opacity:.7,transform:'scale(.94)'},{opacity:1,transform:'scale(1.05)'},{opacity:.78,transform:'scale(.98)'},{opacity:.7,transform:'scale(.94)'}],1300,{delay});
+  acted(piece(frame,{x:x-28,y:334,w:56,h:88,art:'/assets/scenes/life-flame.webp'}),12,Array.from({length:12},(_,k)=>[k,85]),{delay});
  }
+ forever(piece(frame,{x:604-34,y:22-34,w:68,h:68,css:'background:radial-gradient(circle,#fffbe0 0 7%,#ffe9a090 14%,#ffe08a00 46%),linear-gradient(#fff6cc00,#fff6cce6 50%,#fff6cc00) center/3px 100% no-repeat,linear-gradient(90deg,#fff6cc00,#fff6cce6 50%,#fff6cc00) center/100% 3px no-repeat;'}),
+  [{opacity:0,transform:'scale(.3) rotate(0deg)',offset:0},{opacity:1,transform:'scale(1) rotate(28deg)',offset:.12},{opacity:0,transform:'scale(.4) rotate(60deg)',offset:.26},{opacity:0,transform:'scale(.3) rotate(0deg)',offset:1}],5600);
 }
 
 function paris(frame){
@@ -58,13 +85,14 @@ function fuji(frame){
   {transform:'translate(5px,-6px) scale(.5)',opacity:1,offset:.16},
   {transform:'translate(36px,-36px) scale(1)',opacity:.8,offset:.55},
   {transform:'translate(98px,-64px) scale(1.55)',opacity:0,offset:1}],10500,{delay:-k*2100});
+ return windows(frame,'/assets/scenes/life-lights-fuji.webp',LIGHTS.fuji,750,.65);
 }
 
-// Guarda, dois socos, garça e chute, com pausa em cada golpe.
-const KATA=Array.from({length:19},(_,k)=>[k,({0:900,3:460,6:460,10:1100,13:420})[k]||85]);
+// Guarda, dois socos, garça e voadora, com pausa em cada golpe.
+const KATA=Array.from({length:19},(_,k)=>[k,({0:900,4:420,6:480,9:1050,11:170,14:380,17:190})[k]||85]);
 function greatWall(frame){
  // Monge treinando no mirante, a pedido do dono; ao fundo, um bando pequeno cruza o céu de vez em quando.
- acted(piece(frame,{x:446,y:63,w:98,h:89,art:'/assets/scenes/life-monk.webp'}),19,KATA);
+ acted(piece(frame,{x:446,y:22,w:108,h:130,art:'/assets/scenes/life-monk-v2.webp'}),19,KATA);
  const flock=piece(frame,{x:0,y:0,w:0,h:0});
  for(const [k,[x,y,s]] of [[0,0,1],[30,-13,.86],[34,14,.9],[62,-24,.74],[68,27,.78]].entries()){
   const bird=piece(flock,{x,y,w:30*s,h:15*s,css:'background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 30 15\'%3E%3Cpath d=\'M1 5.500Q8-1 15 8.500Q22-1 29 5.500Q21.500 3.500 15 13Q8.500 3.500 1 5.500Z\' fill=\'%23493a78\'/%3E%3C/svg%3E") center/100% 100%;'});
@@ -80,6 +108,7 @@ function tajMahal(frame){
   piece(lamp,{x:-size*.8,y:-size*.6,w:size*2.6,h:size*2.6,css:'border-radius:50%;background:radial-gradient(circle,#ffc45a80,#ff9a3000 66%);'});
   forever(lamp,Array.from({length:9},(_,i)=>{const t=i/8;return {transform:`translate(${(9*Math.sin(t*9+x)).toFixed(1)}px,${(330+(end-330)*t).toFixed(1)}px) rotate(${(4*Math.cos(t*9+x)).toFixed(1)}deg)`,opacity:i===0||i===8?0:1,offset:t};}),time*1000,{delay:-start*time*1000});
  }
+ return windows(frame,'/assets/scenes/life-lights-taj-mahal.webp',LIGHTS['taj-mahal'],900,.58);
 }
 
 function london(frame){
@@ -94,15 +123,21 @@ function london(frame){
  forever(hour,[{transform:'rotate(300deg)'},{transform:'rotate(660deg)'}],21600*12);
 }
 
-// Mastiga, olha para o jogador, mexe a orelha, volta e abaixa o pescoço.
-const GRAZE=[[0,1500],[1,170],[2,170],[3,170],[1,170],[2,170],[3,170],[0,900],[4,110],[5,110],[6,110],[7,1300],[8,190],[7,220],[8,190],[7,900],[9,190],[7,190],[9,190],[7,700],[6,110],[5,110],[4,110],[0,900],[10,220],[11,1400],[10,220]];
-function machuPicchu(frame){
- acted(piece(frame,{x:437,y:79,w:81,h:81,art:'/assets/scenes/life-llama.webp'}),12,GRAZE);
+function moscow(frame){
+ // Neve mansa em duas distâncias, que para no piso, e as janelas da catedral e das torres.
+ const stop=windows(frame,'/assets/scenes/life-lights-moscow.webp',LIGHTS.moscow,700,.6);
+ for(const [wide,tall,time,sway,opacity,foot] of [[288,304,21000,9,.7,520],[432,456,17000,-16,.95,1322]]){          // a de longe, só no céu
+  const air=piece(frame,{x:0,y:0,w:W,h:foot,css:'overflow:hidden;'});
+  const flakes=piece(air,{x:-40,y:-tall,w:W+80,h:foot+tall,art:'/assets/scenes/life-snow.webp',css:`background-size:${wide}px ${tall}px;background-repeat:repeat;background-position:0 0;opacity:${opacity};`});
+  forever(flakes,Array.from({length:9},(_,i)=>({transform:`translate(${(sway*Math.sin(i/8*Math.PI*2)).toFixed(1)}px,${(tall*i/8).toFixed(1)}px)`,offset:i/8})),time);
+ }
+ return stop;
 }
 
 // Fogos de verdade: sobem, estouram e caem, um de cada vez, longe da estátua.
 export const BURSTS=[[492,62,58,'#ffb52e','#fff0a8'],[150,40,60,'#ff4f9a','#ffc4dc'],[742,40,50,'#38d6ff','#d4f8ff'],[352,36,52,'#7dff8a','#e4ffd8'],[500,92,50,'#c46bff','#f0d4ff'],[96,130,46,'#ffb52e','#fff0a8']];
 function newYork(frame){
+ const stop=windows(frame,'/assets/scenes/life-lights-new-york.webp',LIGHTS['new-york'],300,.62);
  const canvas=document.createElement('canvas');
  canvas.width=W;canvas.height=300;canvas.style.cssText='position:absolute;left:0;top:0';
  frame.append(canvas);
@@ -154,19 +189,19 @@ function newYork(frame){
  }
  if(still()){shoot(-RISE-700);shoot(-RISE-700);paint(0);}
  else raf=requestAnimationFrame(tick);
- return ()=>cancelAnimationFrame(raf);
+ return ()=>{stop();cancelAnimationFrame(raf);};
 }
 
 export const LIFE={
- circus:{build:circus,art:['/assets/scenes/life-trapeze.webp']},
- egypt:{build:egypt,art:['/assets/scenes/life-camel.webp']},
+ circus:{build:circus,art:['/assets/scenes/life-horse.webp','/assets/scenes/life-carousel.webp','/assets/scenes/life-bulbs.webp']},
+ egypt:{build:egypt,art:['/assets/scenes/life-flame.webp']},
  paris:{build:paris,art:[]},
- 'new-york':{build:newYork,art:[]},
- fuji:{build:fuji,art:['/assets/scenes/life-smoke.webp']},
- 'great-wall':{build:greatWall,art:['/assets/scenes/life-monk.webp']},
- 'taj-mahal':{build:tajMahal,art:['/assets/scenes/life-lantern.webp']},
+ 'new-york':{build:newYork,art:['/assets/scenes/life-lights-new-york.webp']},
+ fuji:{build:fuji,art:['/assets/scenes/life-smoke.webp','/assets/scenes/life-lights-fuji.webp']},
+ 'great-wall':{build:greatWall,art:['/assets/scenes/life-monk-v2.webp']},
+ 'taj-mahal':{build:tajMahal,art:['/assets/scenes/life-lantern.webp','/assets/scenes/life-lights-taj-mahal.webp']},
  london:{build:london,art:[]},
- 'machu-picchu':{build:machuPicchu,art:['/assets/scenes/life-llama.webp']}};
+ moscow:{build:moscow,art:['/assets/scenes/life-snow.webp','/assets/scenes/life-lights-moscow.webp']}};
 
 export function installLife(ambient){
  let layer=null,stop=null;

@@ -65,13 +65,13 @@ def palace(white, shade, inlay, gold, lit):
             pavilion(x, y, 35, .66)
 
 
-def monument(path):
-    """O palácio de frente, sob a lua: mármore claro com sombra lilás."""
+def monument(path, on=True):
+    """O palácio de frente, sob a lua: mármore claro com sombra lilás; on acende as janelas."""
     reset()
     white, shade, inlay, gold, lit = (Mesh() for _ in range(5))
     palace(white, shade, inlay, gold, lit)
     lit.prism(arch(2.7, 9.5, x=0, z=.6), -30.4, -29.9)                # porta acesa dentro do portal
-    lit.make('acesa', material('acesa', '#5a2c08', .6, glow='#ffb03a', power=.95))
+    lit.make('acesa', material('acesa', '#5a2c08', .6, glow='#ffb03a', power=.95) if on else material('apagada', '#6f5fb0', .7))
     white.make('marmore', material('marmore', '#fffaf2', .5, mottle=.25, second='#f4e2ea', scale=.12))
     shade.make('nicho', material('nicho', '#7f6fb8', .8))
     inlay.make('embutido', material('embutido', '#ffb45e', .5, glow='#ff9a3c', power=.25))
@@ -98,35 +98,47 @@ def lantern(path):
 
 
 def frame(path):
-    """Colunas de arenito vermelho com nichos rendados acesos, e cravos-de-defunto nos cantos."""
+    """Colunas de mármore com flores embutidas e arco rendado nos cantos."""
     reset()
-    f = Frame('stone', 'white', 'gold', 'lit', 'core', 'leaf', 'bloom', 'sunny')
-    f.box('stone', -40, 50, 150, 1330, -60, 0)
-    f.box('white', 46, 54, 150, 1262, -60, 9)
-    cx, w, tall, step = 22, 17, 122, 173
-    for y in range(214, 1200, step):
-        def niche(name, grow, z0, z1):
-            f.poly(name, [(cx + x, y + tall - z) for x, z in arch(w + grow, tall + grow * 2, .62, z=-grow)][::-1], z0, z1)
-        niche('white', 6, -4, 5)
-        niche('lit', 0, 4, 7)
-        for k in range(-1, 6):                                       # renda de pedra na frente da luz
-            for q in (-1, 1):
-                y0 = y + 36 + k * 17
-                a, b = max(y0, y + 34), min(y0 + 34, y + tall)
-                if b - a > 6:
-                    at = lambda v: cx + q * (-17 + (v - y0))
-                    f.beam('stone', (at(a), a, 9), (at(b), b, 9), 1.5, 1.5, 6)
-        f.box('white', -40, 47, y + tall + 14, y + tall + 18, -20, 4)
-        f.box('white', -40, 47, y + tall + 33, y + tall + 37, -20, 4)
-        for k in range(-1, 2):
-            f.poly('gold', [(cx + k * 21 - 10, y + tall + 25.5), (cx + k * 21, y + tall + 20), (cx + k * 21 + 10, y + tall + 25.5), (cx + k * 21, y + tall + 31)], -4, 4)
-    f.box('white', -40, 64, 150, 164, -60, 16)
-    f.box('stone', -40, 58, 164, 188, -60, 10)
-    f.box('white', -40, 58, 188, 194, -60, 13)
-    f.box('white', -40, 60, 1262, 1272, -60, 16)
-    f.box('stone', -40, 66, 1272, 1342, -60, 22)
-    f.box('gold', -40, 68, 1284, 1289, -60, 25)
-    f.foliage(CORNER, [('bloom', 5), ('sunny', 4), ('leaf', 2)], 'core', leaf=9.5, petal=True)
-    f.shoot(path, dict(stone=dict(color='#cf5a3a', rough=.75, mottle=.5, second='#a83c30', scale=.03), white=dict(color='#ffe9d2', rough=.6), gold=GOLD, lit=dict(color='#ffc25a', rough=.4, glow='#ffab3a', power=1.),
-                       core=dict(color='#a63c10', rough=.9), leaf=dict(color='#2f9a58', rough=.55), bloom=dict(color='#ff8a1c', rough=.55), sunny=dict(color='#ffc42e', rough=.55)),
-            sky=('#9fa8f0', '#ff9f78', .55), sun=('#ffe2b4', 1.45))
+    f = Frame('white', 'gold', 'red', 'green', 'blue', 'inner')
+    f.lathe('white', 24, 0, [(26, 170), (27, 700), (28, 1230)], 8, False)
+    for y in range(300, 1200, 100):                                    # ramos de flor em pedra colorida
+        f.beam('green', (24, y + 34, 27), (24, y - 8, 27), 1.5)
+        for s in (-1, 1):
+            f.poly('green', [(24, y + 22), (24 + s * 13, y + 6), (24 + s * 12, y + 14), (24, y + 28)] if s > 0 else [(24, y + 28), (12, y + 14), (11, y + 6), (24, y + 22)], 25, 28)
+        for k in range(8):
+            a = tau * k / 8
+            f.poly('red' if y % 200 else 'blue', [(24 + 11 * cos(a - .32), y - 14 + 11 * sin(a - .32)), (24 + 13.5 * cos(a), y - 14 + 13.5 * sin(a)), (24 + 11 * cos(a + .32), y - 14 + 11 * sin(a + .32)), (24, y - 14)], 25, 29)
+        f.lathe('gold', 24, 27, [(.2, y - 18), (4, y - 16), (4, y - 12), (.2, y - 10)], 12)
+        f.box('gold', -40, 50, y + 46, y + 50, -20, 28.5)
+    for y, r in ((180, 32), (216, 30), (1206, 33)):
+        f.lathe('gold', 24, 0, [(27, y), (r, y + 3), (r, y + 9), (27, y + 12)], 8, False)
+    f.lathe('white', 24, 0, [(44, 132), (44, 150), (36, 158), (30, 180)], 8, False)
+    f.lathe('white', 24, 0, [(30, 1226), (44, 1246), (46, 1268), (38, 1280)], 8, False)
+    f.box('white', -40, 74, 1278, 1342, -60, 50)
+    f.box('gold', -40, 76, 1276, 1283, -60, 53)
+    f.box('gold', -40, 76, 1312, 1316, -60, 53)
+    # arco de lóbulos: da coluna sobe até perto do centro do quadro
+    def lobes(shift, cut):
+        pts = []
+        n = 7
+        for k in range(n):
+            for i in range(9):
+                t = (k + i / 9) / n
+                bx, by = 64 + 226 * t ** 1.7, 176 - 178 * sin(pi / 2 * t) ** .9
+                bump = 11 * sin(pi * i / 9)
+                pts.append((bx - bump * .75 + shift, by - bump * .65 + shift * .8))
+        return [(-40, -40), (300 - cut, -40)] + pts[::-1] + [(-40, 178)]
+    f.poly('gold', lobes(5, 0), -10, 16)
+    f.poly('white', lobes(0, 6), -12, 22)
+    for x, y, r in ((44, 56, 30), (112, 20, 17), (20, 128, 13)):          # rosetas
+        for k in range(12):
+            a = tau * k / 12
+            f.poly('red' if k % 2 else 'green', [(x + r * .82 * cos(a - .22), y + r * .82 * sin(a - .22)), (x + r * cos(a), y + r * sin(a)), (x + r * .82 * cos(a + .22), y + r * .82 * sin(a + .22)), (x + r * .3 * cos(a), y + r * .3 * sin(a))], 20, 24.5)
+        f.lathe('gold', x, 22, [(.2, y - r * .3), (r * .3, y - r * .12), (r * .3, y + r * .12), (.2, y + r * .3)], 20)
+    f.shoot(path, dict(white=dict(color='#fffaf2', rough=.45, mottle=.4, second='#f3dcd6', scale=.02), gold=GOLD, red=dict(color='#d8254a', rough=.35), green=dict(color='#139a6a', rough=.4),
+                       blue=dict(color='#2a62d8', rough=.35), inner=dict(color='#c98aa6')), sky=('#d6d0ff', '#ffdccc', .66), sun=('#fff0d8', 1.45))
+
+
+def monument_off(path):
+    monument(path, False)

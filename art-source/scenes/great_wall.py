@@ -1,5 +1,6 @@
 from math import hypot
 
+from clay import *
 from kit import *
 
 # Traçado da muralha em metros: vem de perto de quem olha, faz a curva e sobe até a torre.
@@ -8,7 +9,7 @@ LOOKOUT = (19, 1, 66)
 TOWERS = ((8, 11.5, 25), (2, 9.5, 18), (11, 9, 17))
 
 
-def curve(n=18):
+def trace(n=18):
     """Catmull-Rom pelo traçado."""
     p = [Vector(q) for q in PATH]
     out = []
@@ -23,7 +24,7 @@ def monument(path):
     reset()
     rnd = random.Random(8)
     stone, walk, hill, pine, gold, red, dark = (Mesh() for _ in range(7))
-    line = curve()
+    line = trace()
     half, tall = 5.6, 11.
     def slab(m, a, b, w0, w1, z0, z1):
         d = b - a
@@ -110,102 +111,139 @@ def sierras(path):
          ('#cfe4ff', '#ffe2c0', .68), [((-420, -260, 420), '#fff0d0', 2.1)], 24)
 
 
-def sweep(points, radius, sides=28, pattern=None):
-    """Tubo ao longo de pontos (x, y, z) do quadro. pattern(comprimento, ângulo, raio) dá o relevo da escama."""
-    pts = [Vector(p) for p in points]
-    verts, run, frames = [], 0., []
+JADE, DEEP, YOLK, FIRE, SUN_ = '#12a06c', '#07705a', '#ffc02c', '#ec3a1c', '#ffb52a'
+
+
+def head(c, o=(0, 0, 0), s=1.):
+    """Cabeça de dragão chinês olhando para +x; +z é cima e -y é quem olha."""
+    P=lambda x,y,z:(o[0]+x*s,o[1]+y*s,o[2]+z*s)
+    both=lambda f:[f(q) for q in (-1,1)]
+    # juba em chamas, atrás de tudo
+    for x,z,dx,dz,w,k in ((-20,34,-34,26,10,0),(-28,22,-48,14,12,1),(-32,6,-56,-2,12,0),(-32,-10,-52,-20,12,1),(-26,-26,-42,-36,11,0),(-14,-36,-26,-44,10,1)):
+        for y in (-13,13):
+            c.tube([P(x+18,y,z*.7),P(x,y*1.3,z),P(x+dx*.55,y*1.5,z+dz*.35-3),P(x+dx,y*1.3,z+dz+4)],[w*s,w*1.02*s,w*.6*s,1.2*s],FIRE if k else '#ff6a1c',4*s,SUN_,.8)
+    c.tube([P(-60,0,-34),P(-30,0,-12),P(-4,0,0)],[27*s,27*s,25*s],JADE,8*s)
+    c.ball(P(0,0,6),(27*s,24*s,25*s),JADE,8*s)
+    both(lambda q:c.ball(P(-6,q*17,-9),15*s,JADE,8*s))
+    c.tube([P(6,0,8),P(30,0,6),P(54,0,8)],[22*s,17.5*s,14.5*s],JADE,8*s)
+    c.ball(P(58,0,12),(12*s,16*s,11*s),JADE,6*s)
+    both(lambda q:c.ball(P(62,q*9,15),8.5*s,'#2cc890',4*s))
+    both(lambda q:c.ball(P(69,q*11,16),3.6*s,'#5a1420',1*s,cut=True))
+    # lábios de ouro
+    both(lambda q:c.tube([P(-2,q*17,-8),P(16,q*17,-4),P(38,q*15,-5),P(56,q*14,-1),P(68,q*7,1)],[4*s,5.4*s,5*s,5*s,4*s],YOLK,2*s))
+    c.cone(P(68,-7,1),P(68,7,1),4*s,4*s,YOLK,2*s)
+    # queixo aberto
+    c.tube([P(-8,0,-18),P(14,0,-31),P(42,0,-38)],[16*s,12*s,8.5*s],JADE,6*s)
+    both(lambda q:c.tube([P(-2,q*15,-10),P(12,q*13,-23),P(32,q*10,-30),P(48,q*5,-33)],[4*s,4.6*s,4.4*s,4*s],YOLK,2*s))
+    c.tube([P(0,0,-8),P(20,0,-14),P(46,0,-16)],[13*s,11*s,6*s],'#8c1226',1*s,flat=.95)
+    c.tube([P(8,-3,-18),P(28,-3,-22),P(48,-3,-21),P(60,-3,-14)],[7*s,7*s,5.4*s,2.4*s],'#ff6f7c',1*s,'#ff9aa0')
+    for x,z,d,r in ((61,-1,13,4),(48,-5,8,3.2),(38,-7,7,3),(28,-7,7,3)):
+        both(lambda q:c.cone(P(x,q*(12 if x<60 else 9),z),P(x-1,q*(11 if x<60 else 8),z-d),r*s,.6*s,'#fff8e8',.5*s))
+    for x,z,d,r in ((44,-30,12,3.6),(32,-28,7,2.8),(22,-25,7,2.8)):
+        both(lambda q:c.cone(P(x,q*7.5,z),P(x,q*7.5,z+d),r*s,.6*s,'#fff8e8',.5*s))
+    # olhos
+    both(lambda q:c.ball(P(21,q*15.5,19),9.6*s,'#ffffff',.8*s))
+    both(lambda q:c.ball(P(25,q*21.6,19),5.6*s,'#e8281c',.4*s))
+    both(lambda q:c.ball(P(26,q*25,19.4),3.5*s,'#1c0f14',.3*s))
+    both(lambda q:c.ball(P(24,q*27,22.4),1.6*s,'#ffffff',.2*s))
+    both(lambda q:c.tube([P(36,q*13,24),P(22,q*17,32),P(4,q*18,37),P(-14,q*20,48)],[4*s,6*s,5.4*s,1.*s],FIRE,2*s,SUN_))
+    # barba e bigodes
+    for x,z,dx,dz in ((40,-42,4,-22),(28,-41,-6,-26),(14,-37,-14,-24)):
+        c.tube([P(x,0,z+4),P(x+dx*.2,0,z+dz*.5),P(x+dx,0,z+dz)],[6*s,5*s,1*s],FIRE,3*s,SUN_)
+    both(lambda q:c.tube([P(60,q*13,10),P(78,q*20,20),P(86,q*24,40),P(74,q*26,54),P(64,q*26,48)],[3.4*s,3.*s,2.6*s,2.*s,1.4*s],YOLK,1.5*s))
+    # chifres de veado
+    both(lambda q:c.tube([P(-2,q*11,26),P(-18,q*15,44),P(-34,q*19,58),P(-56,q*22,66)],[6.4*s,5.6*s,4.6*s,1.6*s],'#ffb01f',3*s,'#ffe89a'))
+    both(lambda q:c.tube([P(-20,q*16,46),P(-22,q*19,60),P(-14,q*21,74)],[4.6*s,3.8*s,1.4*s],'#ffb01f',2*s,'#ffe89a'))
+    # orelhas
+    both(lambda q:c.tube([P(-14,q*20,16),P(-28,q*30,24),P(-44,q*34,24)],[6*s,7.4*s,1.6*s],'#2cc890',3*s,JADE,.7))
+
+
+def serpent(way, girth, n, sides=56):
+    """Corpo de dragão ao longo de way(t): escamas em meia-lua nas costas e placas de ouro na barriga. Devolve malha pintada e os eixos."""
+    pts = [Vector(way(i / n)) for i in range(n + 1)]
+    out = Vector((0, -1, 0))                                         # para quem olha
+    jade, deep, light, yolk, amber = (np.array(srgb(k)[:3]) for k in (JADE, DEEP, '#5fe0a4', '#ffd05a', '#e88a1c'))
+    verts, tone, axes, run = [], [], [], 0.
     for i, p in enumerate(pts):
-        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-        side = d.cross(Vector((0, 0, 1))).normalized()               # no plano da parede
-        up = side.cross(d).normalized()                              # para quem olha
-        if i:
-            run += (p - pts[i - 1]).length
-        r = radius(i / (len(pts) - 1))
-        frames.append((p, d, side, up, r))
+        d = (pts[min(i + 1, n)] - pts[max(i - 1, 0)]).normalized()
+        run += (p - pts[i - 1]).length if i else 0
+        belly = Vector((0, 0, -1)) - d * -d.z                        # a barriga olha para baixo
+        belly = (belly.normalized() * .8 + out * .25).normalized()
+        belly = (belly - d * belly.dot(d)).normalized()
+        side = d.cross(belly).normalized()
+        r = girth(i / n)
+        axes.append((p, d, belly, side, r))
         for k in range(sides):
             a = tau * k / sides
-            q = r + (pattern(run, a, r) if pattern else 0)
-            verts.append(p + side * q * cos(a) + up * q * sin(a))
-    faces = [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k) for i in range(len(pts) - 1) for k in range(sides)]
-    return verts, faces, frames
+            u, v, up, tint = run / 11., a / tau * 14, 0., deep
+            if cos(a) > .5:                                          # placas
+                q = (run / 9.) % 1
+                up, tint = .08 * sin(pi * q) ** .5, amber + (yolk - amber) * sin(pi * q) ** .4
+            else:
+                for j in (1, 0):
+                    row = math.floor(u) - j
+                    across, along = (v + (row % 2) * .5) % 1 - .5, u - row
+                    e = hypot(across * 2.05, max(0, along - .5) * 1.3)
+                    if e < 1:
+                        up = .05 + .09 * along
+                        tint = deep + (jade - deep) * min(1, .25 + along * .75)
+                        if e > .7 and along > .5:
+                            tint = tint + (light - tint) * .75
+            q = r * (1 + up)
+            verts.append(p + belly * q * cos(a) + side * q * sin(a))
+            tone.append(tint)
+    faces = [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k) for i in range(n) for k in range(sides)]
+    return np.array(verts), np.array(faces), np.array(tone), axes
 
 
-def dragon(f, x0=23, top=462, foot=1262):
-    """Dragão chinês que sobe a torre em curvas, com a cabeça virada para dentro da tela."""
-    n = 620
-    def way(t):                                                      # t = 0 na cabeça, 1 na cauda
-        reach = max(0, 1 - t / .06)                                  # o pescoço sai da torre
-        return (x0 + 20 * min(1, .3 + t * 6) * sin(t * tau * 3.4 + pi) + 30 * reach ** 1.4, top + (foot - top) * t - 10 * reach, 17 + 14 * reach)
-    girth = lambda t: 14.5 * min(1, .74 + t * 4) * (1 - .88 * max(0, (t - .72) / .28) ** 1.5)
-    def scale(run, a, r):                                            # escamas em meia-lua, desencontradas
-        u, v, best = run / 9.5, a / tau * 12, 0
-        for k in (0, 1):
-            row = math.floor(u) - k
-            across, along = (v + (row % 2) * .5) % 1 - .5, u - row
-            if hypot(across * 2.1, max(0, along - .45) * 1.15) < 1:
-                best = max(best, .25 + along * .5)
-        return 2.6 * best * r / 14
-    verts, faces, frames = sweep([way(i / n) for i in range(n + 1)], girth, 30, scale)
-    f.put('scale', verts, faces)
-    def blade(name, a, b, bend, w, turns=8):                         # chama: larga na raiz, ponta fina
-        a, b, bend = Vector(a), Vector(b), Vector(bend)
-        path = [a.lerp(b, t) + bend * 2 * t * (1 - t) for t in (i / turns for i in range(turns + 1))]
-        f.put(name, *sweep(path, lambda t: w * (1 - t) ** .8 + .25, 10)[:2])
-    for i in range(16, n - 10, 10):                                  # crista nas costas
-        p, d, side, up, r = frames[i]
-        root = p - side * r * .8 + up * r * .35
-        blade('mane', root, root - side * r * .95 + d * r * .9, (0, 0, 2), r * .34, 5)
-    for i in range(8, n - 50, 8):                                    # placas da barriga
-        a, b = (q[0] + q[2] * q[4] * .82 + q[3] * q[4] * .55 for q in (frames[i], frames[i + 6]))
-        f.beam('gold', a, b, frames[i][4] * .3, frames[i + 6][4] * .24, 8)
-    p, d, side, up, r = frames[-1]
-    for q in (-.7, 0, .7):                                           # ponta da cauda em chama
-        blade('mane', p, p + d * 34 + side * q * 26, side * q * 12, 4.5)
-    for i, s in ((96, 1), (250, -1), (400, 1)):                      # patas agarradas na torre
-        p, d, side, up, r = frames[i]
-        knee = p + side * s * r * 1.5 + up * r * .5 + d * 4
-        paw = knee + d * 22 - side * s * 6 + up * 2
-        f.beam('scale', p + up * r * .5, knee, r * .55, r * .42, 14)
-        f.ball('scale', *knee, r * .44, 14)
-        f.beam('scale', knee, paw, r * .4, r * .3, 14)
-        f.ball('scale', *paw, r * .4, 14)
-        for q in (-1, 0, 1, 2):
-            blade('gold', paw, paw + d * 13 + side * q * 6.5, side * q * 3, 2.7, 5)
-    p = frames[0][0]                                                 # cabeça de perfil, a partir do fim do pescoço
-    at = lambda x, y, z=0.: (p.x + 10 + x, p.y - 10 + y, p.z + 6 + z)
-    f.ball('scale', *at(0, 0), 19, 26)
-    f.ball('scale', *at(9, -4, 3), 16.5, 24)
-    f.beam('scale', at(8, 0, 2), at(43, 5, 2), 14.5, 9.5, 24)        # focinho
-    f.ball('scale', *at(43, 3, 3), 10.5, 22)
-    f.ball('scale', *at(48, -3, 6), 6.2, 16)
-    f.beam('gold', at(10, 9, 9), at(47, 12, 7), 3.6, 2.8, 12)        # lábio de cima
-    f.beam('scale', at(0, 13, 0), at(34, 27, 0), 9.5, 6, 20)         # queixo
-    f.ball('scale', *at(34, 26, 0), 6.6, 18)
-    f.beam('gold', at(2, 15, 7), at(35, 24, 5), 2.8, 2.4, 12)
-    f.beam('mouth', at(4, 9, 3), at(33, 18, 3), 7, 3.4, 16)
-    f.beam('tongue', at(12, 14, 7), at(38, 17, 7), 3.6, 2, 12)
-    for x, y, big in ((22, 14, 6), (30, 14.5, 5), (41, 14.5, 9)):
-        f.beam('tooth', at(x, y - 3, 8), at(x + .5, y + big, 8), 2.3, .3, 8)
-    for x, y in ((17, 18), (25, 22), (32, 23)):
-        f.beam('tooth', at(x, y + 2, 7), at(x, y - 5, 7), 1.9, .3, 8)
-    f.ball('dark', *at(51, -4, 11), 2., 10)
-    f.ball('tooth', *at(16, -10, 16), 7.2, 18)                       # olho
-    f.ball('dark', *at(18.5, -9.6, 21.6), 3.5, 14)
-    f.ball('tooth', *at(19.8, -11.6, 24.6), 1.1, 8)
-    blade('gold', at(27, -11, 14), at(-2, -23, 14), (2, -7, 0), 5)   # sobrancelha
-    for lift, z in ((0, 6), (-5, -8)):                               # chifres
-        blade('gold', at(-2, -14 + lift, z), at(-44, -50 + lift, z), (4, -12, 0), 5.4)
-        blade('gold', at(-17, -31 + lift, z), at(-20, -54 + lift, z), (-5, 0, 0), 3.4, 6)
-    for k, (x, y, dx, dy, w) in enumerate(((-6, -12, -34, -14, 7), (-10, -4, -42, -2, 8), (-12, 5, -42, 12, 8), (-9, 14, -32, 26, 7.5), (-2, 20, -16, 36, 6.5), (8, 25, -2, 30, 5), (17, 28, 4, 24, 4.4))):
-        blade('mane' if k % 2 else 'gold', at(x, y, -2 - k % 2 * 3), at(x + dx, y + dy, -2), (-4, -9 if k < 4 else 3, 0), w)
-    blade('gold', at(45, 6, 11), at(64, -44, 12), (30, -2, 0), 2.1, 14)      # bigodes
-    blade('gold', at(42, 9, 11), at(62, 44, 12), (26, 2, 0), 2.1, 14)
+def dragon(f, cx=22, top=455, pitch=226, turns=3.55):
+    """Dragão chinês enroscado na torre, com a cabeça virada para dentro da tela."""
+    H = f.H
+    first = curve([(20, -40, H - 398), (2, -46, H - 424), (-13, -34, H - 446), (cx - 35, -4, H - top - 14)], 20)
+    def way(t):
+        if t < .06:
+            q = t / .06 * (len(first) - 1)
+            i = min(int(q), len(first) - 2)
+            return first[i] + (first[i + 1] - first[i]) * (q - i)
+        a = (t - .06) / .94 * turns * tau + .06
+        return (cx - 35 * cos(a), -37 * sin(a), H - top - 14 - pitch * a / tau)
+    girth = lambda t: 18.5 * min(1, .92 + t) * (1 - .9 * max(0, (t - .84) / .16) ** 1.6)
+    verts, faces, tone, axes = serpent(way, girth, 1500)
+    f.clay(verts, faces, tone)
+    c = Clay()
+    for i in range(40, 1490, 17):                                    # crista de fogo nas costas
+        p, d, belly, side, r = axes[i]
+        if p.y > 6:
+            continue
+        root = p - belly * r * .85
+        c.tube([root, root - belly * r * .55 + d * r * .25, root - belly * r * .95 + d * r * .95], [r * .42, r * .3, r * .06], FIRE, 1.5, SUN_, n=4)
+    p, d, belly, side, r = axes[-1]
+    for q in (-1, -.35, .35, 1):                                     # ponta da cauda
+        c.tube([p - d * 8, p + d * 16 + belly * q * 13, p + d * 38 + belly * q * 17], [6, 6, 1], FIRE, 3, SUN_, n=6)
+    f.clay(*c.mesh(1.3))
+    for i, lift in ((215, 1), (620, 1), (1025, 1)):                  # patas agarradas na torre
+        p, d, belly, side, r = axes[i]
+        c = Clay()
+        o = Vector((0, -1, 0))
+        knee = p + belly * r * 1.25 + o * r * .7 - d * 6
+        paw = knee + Vector((-4, -4, -26))
+        c.tube([p + o * r * .5, (p + knee) / 2 + o * 4, knee], [r * .62, r * .55, r * .46], JADE, 4, n=5)
+        c.cone(knee, paw, r * .44, r * .4, JADE, 4)
+        c.ball(paw, r * .5, '#2cc890', 4)
+        for q in (-1.5, -.5, .5, 1.5):
+            c.tube([paw + Vector((q * 4, -3, -2)), paw + Vector((q * 7.5, -7, -10)), paw + Vector((q * 8, -4, -20))], [4.2, 3.6, .7], '#2cc890', 1.5, YOLK, n=5)
+        for q in (0, 1):
+            c.tube([knee + Vector((2, 0, 2)), knee + Vector((10, 0, 8 - q * 9)), knee + Vector((20, 0, 14 - q * 14))], [5, 4, .8], FIRE, 2, SUN_, n=5)
+        f.clay(*c.mesh(1.))
+    c = Clay()
+    head(c, (57, -52, H - 392), .86)
+    f.clay(*c.mesh(.8))
 
 
 def frame(path):
     """Torres de tijolo da própria muralha, com ameias e um dragão subindo em cada uma."""
     reset()
-    f = Frame('brick', 'cap', 'gold', 'dark', 'scale', 'mane', 'mouth', 'tongue', 'tooth')
+    f = Frame('brick', 'cap', 'gold')
     f.box('brick', -60, 50, 100, 1262, -70, 0)
     f.box('brick', -60, 58, 1180, 1330, -70, 16)
     f.box('cap', -60, 61, 1172, 1184, -70, 20)
@@ -218,26 +256,97 @@ def frame(path):
         f.box('brick', x0, x0 + 30, 6, 41, -20, 30)
         f.box('cap', x0 - 3, x0 + 33, 0, 8, -23, 33)
     dragon(f)
-    f.shoot(path, dict(brick=dict(color='#f7dcb0', rough=.85, second='#e2b683', brick=(54, 27), joint='#b98a5e'), cap=dict(color='#ffe2ae', rough=.7), gold=GOLD,
-                       scale=dict(color='#e8261c', rough=.38, mottle=.4, second='#b4121e', scale=.03), mane=dict(color='#ff8a1c', rough=.5), mouth=dict(color='#7a0e1e', rough=.6),
-                       tongue=dict(color='#ff6a78', rough=.45), tooth=dict(color='#fff6e4', rough=.35), dark=dict(color='#2a1622', rough=.3)),
+    f.shoot(path, dict(brick=dict(color='#f7dcb0', rough=.85, second='#e2b683', brick=(54, 27), joint='#b98a5e'), cap=dict(color='#ffe2ae', rough=.7), gold=GOLD),
             sky=('#b8d8ff', '#ffd6a0', .58), sun=('#fff0cc', 1.5))
 
 
-GUARD = dict(hip=0., lean=4., head=0., arm0=(38., 118.), arm1=(62., 128.), leg0=(-42., -8.), leg1=(52., 6.))
-PUNCH = dict(hip=.5, lean=12., head=0., arm0=(88., 90.), arm1=(-18., 78.), leg0=(-52., -26.), leg1=(62., 4.))
-CROSS = dict(hip=.2, lean=6., head=0., arm0=(-20., 74.), arm1=(92., 94.), leg0=(-46., -14.), leg1=(56., 6.))
-CRANE = dict(hip=.2, lean=-4., head=0., arm0=(128., 166.), arm1=(-122., -160.), leg0=(-3., -3.), leg1=(92., 8.))
-KICK = dict(hip=-.1, lean=-30., head=12., arm0=(-44., -20.), arm1=(40., 112.), leg0=(-4., -8.), leg1=(116., 112.))
-KUNG_FU = [GUARD] + [mix(GUARD, PUNCH, t) for t in (.35, .75)] + [PUNCH] + [mix(PUNCH, CROSS, t) for t in (.3, .7)] + [CROSS] + [mix(CROSS, CRANE, t) for t in (.25, .5, .75)] + [CRANE] \
-    + [mix(CRANE, KICK, t) for t in (.35, .75)] + [KICK] + [mix(KICK, CRANE, t) for t in (.3, .65)] + [mix(CRANE, GUARD, t) for t in (.25, .5, .75)]
+def pose(hip=0., lift=0., lean=0., head=0., sash=30., yell=0., arms=((0, 0), (0, 0)), legs=((0, 0), (0, 0))):
+    """Pose do monge em graus: 0 aponta para baixo, 90 para a frente, 180 para cima. O primeiro membro é o de perto."""
+    return dict(hip=hip, lift=lift, lean=lean, head=head, sash=sash, yell=yell, arm0=arms[0], arm1=arms[1], leg0=legs[0], leg1=legs[1])
+
+
+GUARD = pose(0., 0., 4., 0., 24., 0., ((44., 128.), (70., 122.)), ((-50., -6.), (56., 4.)))
+BREATH = pose(0., .12, 2., 0., 30., 0., ((40., 124.), (66., 118.)), ((-47., -7.), (53., 5.)))
+COIL = pose(-.7, 0., -8., 2., -10., 0., ((-58., 62.), (80., 100.)), ((-40., 4.), (66., 22.)))
+PUNCH = pose(1.1, 0., 16., -4., 74., 1., ((91., 90.), (-34., 74.)), ((-58., -40.), (66., 2.)))
+CROSS = pose(.7, 0., 8., -2., 60., 1., ((-40., 70.), (96., 94.)), ((-50., -22.), (60., 6.)))
+CRANE = pose(.1, 0., -3., 0., 20., 0., ((122., 172.), (-118., -168.)), ((-2., -4.), (96., -4.)))
+CROUCH = pose(-.2, 0., 24., -10., 10., 0., ((-40., -12.), (-52., -20.)), ((62., -48.), (76., -34.)))
+RISE = pose(.4, 2.2, 6., -4., -30., 0., ((60., 110.), (120., 150.)), ((-24., -62.), (70., 4.)))
+FLY = pose(1.2, 3.1, -34., 26., -64., 1., ((-52., -24.), (52., 118.)), ((58., -40.), (101., 98.)))
+FALL = pose(1.4, 1.6, -4., 4., -80., 0., ((70., 110.), (-70., -100.)), ((-20., -40.), (48., 10.)))
+KUNG_FU = [GUARD, BREATH, COIL, mix(COIL, PUNCH, .5), PUNCH, mix(PUNCH, CROSS, .5), CROSS, mix(CROSS, CRANE, .35), mix(CRANE, CROSS, .28), CRANE,
+           mix(CRANE, CROUCH, .5), CROUCH, RISE, mix(RISE, FLY, .55), FLY, mix(FLY, FALL, .5), FALL, CROUCH | dict(sash=-60.), mix(CROUCH, GUARD, .6)]
 
 
 def monk(path):
-    """Monge treinando kung fu na muralha, um PNG por pose (vira assets/scenes/life-monk.webp)."""
-    def build(m, pose):
-        P, c, neck = figure(m, pose, 1., 0, 0, True, -1)
-        m['trim'].beam(P((.55, .4), -.75), P((1.15, -1.0 + .25 * sin(pose['lean'])), -.9), .2, .3, 8)     # ponta da faixa
-    strip(path, build, KUNG_FU, dict(skin=dict(color='#f2b98a', rough=.55), top=dict(color='#ff8a1c', rough=.6), trim=dict(color='#a8182a', rough=.5), leg=dict(color='#ffa02e', rough=.65), wrap=dict(color='#fff0d8', rough=.7),
-                                     shoe=dict(color='#4a2a3a', rough=.5), dark=dict(color='#2a1622', rough=.4), hair=dict(color='#2a1622')),
-          (220, 200), 13.2, (0, -60, 5.2), (0, 0, 5.2), ('#cfe2ff', '#ffd8a8', .62), [((-30, -50, 60), '#fff0cc', 2.7)], 16)
+    """Monge Shaolin treinando kung fu na muralha, um PNG por pose (vira assets/scenes/life-monk.webp)."""
+    robe, pants, sash, skin, wrap, shoe, dark = '#ff8412', '#ffd042', '#d3142c', '#f7bf90', '#fffaf0', '#4a2c4a', '#22131c'
+    face = -1
+    way = lambda a: (face * sin(radians(a)), -cos(radians(a)))
+    step = lambda p, a, d: (p[0] + way(a)[0] * d, p[1] + way(a)[1] * d)
+    def build(scene, q):
+        c = Clay()
+        up = 180 - q['lean']
+        hip, neck = (0., 0.), step((0., 0.), up, 2.5)
+        legs = []
+        for k in (0, 1):
+            knee = step(hip, q[f'leg{k}'][0], 2.15)
+            legs.append((knee, step(knee, q[f'leg{k}'][1], 2.25)))
+        dx, dz = q['hip'] * face, q['lift'] - min(min(p[1] for p in leg) for leg in legs) + .5
+        P = lambda p, y=0.: (p[0] + dx, y, p[1] + dz)
+        for k, y in ((1, .72), (0, -.72)):                            # calça larga, polaina e sapatilha
+            knee, foot = legs[k]
+            turn = q[f'leg{k}'][1]
+            c.tube([P((0, .1), y * .7), P(step(hip, q[f'leg{k}'][0], 1.1), y), P(knee, y), P(step(knee, turn, .75), y)], [.92, .9, .76, .74], pants, .4, n=5)
+            c.cone(P(step(knee, turn, .85), y), P(foot, y), .56, .46, wrap, .08)
+            for h in (1.12, 1.46, 1.8):
+                c.ball(P(step(knee, turn, h), y), (.6, .6, .1), '#e8c79a', .05, turn=np.array([[cos(radians(turn)), 0, face * sin(radians(turn))], [0, 1, 0], [-face * sin(radians(turn)), 0, cos(radians(turn))]]))
+            toe = step(foot, turn + 80, .95)
+            c.cone(P(foot, y), P(toe, y), .54, .42, shoe, .2)
+        c.tube([P(step(hip, up, -.5)), P(step(hip, up, .5)), P(step(hip, up, 1.6)), P(step(hip, up, 2.1))], [1.18, 1.02, 1.2, 1.02], robe, .4, n=6)
+        c.cone(P(step(hip, up, .32)), P(step(hip, up, .8)), 1.17, 1.13, sash, .06)
+        knot = step(step(hip, up, .55), up + 90, .95)
+        c.ball(P(knot, -.55), .42, sash, .15)
+        for j, (lag, size) in enumerate(((0, 3.1), (-24, 2.5))):      # pontas da faixa ao vento
+            a = -q['sash'] + lag
+            m1, m2 = step(knot, a * .5, size * .5), step(step(knot, a * .5, size * .5), a, size * .6)
+            c.tube([P(knot, -.6 - j * .1), P(m1, -.8 - j * .1), P(m2, -.7 - j * .1)], [.26, .34, .3], sash, .1, flat=.5, n=5)
+        a0, a1 = step(neck, up, -.5), step(hip, up, .8)               # gola cruzada
+        c.tube([P((a0[0] - face * .4, a0[1] + .3), -.75), P(step(hip, up, 1.7), -1.2), P((a1[0] + face * .5, a1[1]), -1.12)], [.17, .19, .17], '#c9182c', .05, n=5)
+        c.cone(P(step(neck, up, -.4)), P(step(neck, up, .5)), .55, .5, skin, .2)
+        o = step(neck, 180 - q['head'], 1.62)
+        c.ball(P(o), (1.5, 1.42, 1.5), skin, .15)
+        for k in range(13):                                           # colar de contas
+            t = tau * k / 13
+            c.ball(P((neck[0] + 1.02 * cos(t) + face * .1, neck[1] - .18 - .32 * max(0, -sin(t)) + .1), 1.02 * sin(t)), .24, '#8a3a18', .02)
+        look = Vector((face * .74, -.68, 0)).normalized()             # rosto em três quartos
+        side = Vector((-look.y, look.x, 0))
+        def F(u, v, r=1.):
+            w = (look * sqrt(max(0, 1 - u * u - v * v)) + side * u + Vector((0, 0, v))) * 1.47 * r
+            return (o[0] + dx + w.x, w.y, o[1] + dz + w.z)
+        c.ball(F(0, -.1, 1.05), .24, '#f0ab78', .12)
+        for u in (-1, 1):
+            c.ball(F(u * .36, .06, .97), (.24, .24, .34), dark, .02)
+            c.ball(F(u * .36 - .05, .16, 1.11), .09, '#ffffff', .01)
+            c.tube([F(u * .14, .3 - .05 * q['yell'], 1.02), F(u * .36, .42, 1.02), F(u * .58, .36, 1.02)], [.1, .13, .06], dark, .02, n=4)
+            c.ball(F(u * .56, -.2, .95), .26, '#ff9a78', .1)
+            c.ball(P((o[0] + side.x * u * 1.42, o[1] - .05), side.y * u * 1.42), .36, skin, .1)
+            for v in (.68, .8):
+                c.ball(F(u * .12, v, 1.0), .085, '#c98a5a', .02)
+        if q['yell'] > .5:
+            c.ball(F(0, -.42, .95), (.3, .3, .26), '#7a1220', .03)
+        else:
+            c.tube([F(-.18, -.38, 1.), F(0, -.45, 1.), F(.2, -.36, 1.)], [.05, .07, .05], '#8a3020', .01, n=4)
+        for k, y in ((1, 1.12), (0, -1.12)):                          # manga larga e punho fechado
+            a, b = q[f'arm{k}']
+            sh = step(neck, up, -.62)
+            el = step(sh, a, 1.6)
+            hand = step(el, b, 1.95)
+            c.tube([P(sh, y * .85), P(step(sh, a, .85), y), P(el, y), P(step(el, b, .85), y)], [.72, .62, .58, .66], robe, .3, n=5)
+            c.cone(P(step(el, b, .86), y), P(step(el, b, 1.0), y), .68, .67, sash, .03)
+            c.cone(P(el, y), P(hand, y), .4, .36, skin, .1)
+            c.ball(P(hand, y), .6, skin, .1)
+            c.cone(P(step(hand, b + 60, .34), y - .3), P(step(hand, b, .4), y - .36), .2, .18, '#f0ab78', .06)
+        painted('monge', *c.mesh(.085), rough=.42, coat=.2)
+    strip(path, build, KUNG_FU, {}, (264, 240), 15.4, (0, -60, 6.1), (0, 0, 6.1), ('#cfe2ff', '#ffd8a8', .62), [((-30, -50, 60), '#fff0cc', 2.5)], 16)

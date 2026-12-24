@@ -1,6 +1,6 @@
 """Peças que se mexem na frente do cenário (assets/scenes/life-*.webp). O movimento mora em prototypes/circus-preview/place-life.mjs.
 
-python3 life.py pasta-das-peças pasta-de-saída
+python3 life.py pasta-das-peças pasta-de-saída [peça ...]
 """
 import sys
 from math import cos, pi, sin, tau
@@ -13,40 +13,11 @@ from PIL import Image
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 
 
-def save(im, name, size=None):
+def save(im, name, size=None, quality=86):
     if size:
         im = im.resize(size, Image.LANCZOS)
-    im.save(out / f'life-{name}.webp', quality=88, method=6)
+    im.save(out / f'life-{name}.webp', quality=quality, method=6)
     print(name, im.size, (out / f'life-{name}.webp').stat().st_size)
-
-
-def camels(frames=8, w=64, h=48, s=8):
-    """Camelo de perfil andando para a esquerda, em quadros lado a lado."""
-    sheet = Image.new('RGBA', (w * frames, h))
-    body, far, cloth, trim = (126, 66, 30, 255), (98, 50, 26, 255), (214, 44, 48, 255), (255, 196, 60, 255)
-    for k in range(frames):
-        big = np.zeros((h * s, w * s, 4), 'uint8')
-        p = lambda x, y: (round(x * s), round(y * s))
-        line = lambda pts, t, c: [cv2.line(big, p(*a), p(*b), c, round(t * s), cv2.LINE_AA) for a, b in zip(pts, pts[1:])]
-        oval = lambda x, y, rx, ry, a, c: cv2.ellipse(big, p(x, y), p(rx, ry), a, 0, 360, c, -1, cv2.LINE_AA)
-        t = tau * k / frames
-        dip = .5 * sin(2 * t)
-        for x, phase, c in ((25, pi, far), (41, .5 * pi, far), (23, 0, body), (43, 1.5 * pi, body)):
-            q = t + phase                                            # passo: pé no chão vai para trás, no ar volta dobrado
-            foot, lift = 5 * cos(q), max(0, -sin(q)) * 3.4
-            line([(x, 27 + dip), (x + foot * .45 - lift * .5, 36), (x + foot, 45.6 - lift)], 2.5, c)
-            oval(x + foot - .6, 45.6 - lift, 1.9, 1.1, 0, c)
-        oval(33, 24 + dip, 13, 6.4, 0, body)
-        oval(34, 17 + dip, 6.2, 6, 0, body)
-        nod = .8 * sin(2 * t + .6)
-        line([(22, 24 + dip), (15.5, 25 + dip), (12, 19 + dip), (11, 11 + nod)], 4.4, body)
-        oval(8.4, 10.4 + nod, 4.4, 2.5, -8, body)
-        line([(12, 8.6 + nod), (12.6, 6.6 + nod)], 1.3, body)
-        line([(45, 22 + dip), (48, 28 + dip)], 1.4, body)
-        cv2.fillPoly(big, [np.array([p(28, 17 + dip), p(31, 11.6 + dip), p(37, 11.6 + dip), p(40, 17 + dip), p(41, 25 + dip), p(27, 25 + dip)])], cloth, cv2.LINE_AA)
-        line([(27.4, 25 + dip), (40.6, 25 + dip)], 1.4, trim)
-        sheet.paste(Image.fromarray(big).resize((w, h), Image.LANCZOS), (w * k, 0))
-    save(sheet, 'camel')
 
 
 def smoke(size=120):
@@ -62,18 +33,147 @@ def smoke(size=120):
     save(Image.fromarray(a.clip(0, 255).astype('uint8')), 'smoke')
 
 
-def sheet(name, piece, count, size):
-    """Quadros do Blender (peça-00.png, peça-01.png...) lado a lado."""
+def sheet(name, piece, count, size, crop=None):
+    """Quadros do Blender (peça-00.png, peça-01.png...) lado a lado; crop tira a sobra em volta."""
     out_ = Image.new('RGBA', (size[0] * count, size[1]))
     for k in range(count):
-        out_.paste(Image.open(src / f'{piece}-{k:02d}.png').resize(size, Image.LANCZOS), (size[0] * k, 0))
+        out_.paste(Image.open(src / f'{piece}-{k:02d}.png').crop(crop).resize(size, Image.LANCZOS), (size[0] * k, 0))
     save(out_, name)
 
 
-im = Image.open(src / 'taj-mahal-lantern.png')
-save(im.crop(im.getbbox()), 'lantern', (54, 76))
-camels()
-smoke()
-sheet('trapeze', 'circus-trapeze', 7, (152, 152))
-sheet('monk', 'great-wall-monk', 19, (121, 110))
-sheet('llama', 'machu-picchu-llama', 12, (128, 128))
+def lights(*places):
+    """Recorta cada janela acesa (cena acesa menos cena apagada) e grava a folha de luzes e a tabela que o jogo lê."""
+    from scipy import ndimage as nd
+    rows = []
+    for place in places:
+        on, off = (np.array(Image.open(src / f'{place}-{k}.png').convert('RGB')).astype(float) / 255 for k in ('acesa', 'apagada'))
+        diff = np.abs(on - off).max(2)
+        core = nd.binary_opening(diff > .5)
+        if place == 'fuji':                                          # lanternas de papel acendem mais suave que janela
+            core[200:380, :200] = diff[200:380, :200] > .28
+            core[200:380, 720:] = diff[200:380, 720:] > .28
+        if place == 'moscow':                                        # janela alta tem caixilho: junta os vidros
+            for part in (np.s_[:, :60], np.s_[:, 803:]):
+                core[part] = nd.binary_closing(np.pad(diff[part] > .26, 8), iterations=5)[8:-8, 8:-8]
+        label, count = nd.label(core)
+        area = nd.sum(core, label, range(1, count + 1))
+        for k in np.flatnonzero(area < 26) + 1:
+            label[label == k] = 0
+        far, (iy, ix) = nd.distance_transform_edt(label == 0, return_indices=True)
+        owner = label[iy, ix]
+        pieces = []
+        for k in np.flatnonzero(area >= 26) + 1:
+            ys, xs = np.nonzero(label == k)
+            reach = min(48, max(6, .9 * min(np.ptp(ys), np.ptp(xs))))    # até onde vai o clarão dessa luz
+            fall = np.clip((reach - far) / (reach * .8), 0, 1) * (owner == k)
+            a = np.clip(diff / .4, 0, 1) * fall
+            ys, xs = np.nonzero(a > .02)
+            box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+            al = a[box][..., None]
+            color = np.clip((on[box] - off[box] * (1 - al)) / np.maximum(al, 1e-3), 0, 1)
+            pieces.append((int(xs.min()), int(ys.min()), np.dstack([color, al])))
+        pieces.sort(key=lambda q: -q[2].shape[0])
+        wide, x, y, tall, spots, seen = 256, 0, 0, 0, [], []
+        for px, py, a in pieces:
+            h, w = a.shape[:2]
+            twin = None                                              # janela igual na mesma coluna usa o mesmo recorte
+            for q in seen:
+                if abs(q[4] - px) < 2 and abs(q[2] - w) < 3 and abs(q[3] - h) < 3:
+                    u, v = min(h, q[3]), min(w, q[2])
+                    if np.abs(q[5][:u, :v] - a[:u, :v]).mean() < .06:
+                        twin = q
+            if twin:
+                spots.append((*twin[:4], px, py))
+                continue
+            seen.append((x if x + w <= wide else 0, y if x + w <= wide else y + tall + 1, w, h, px, a))
+            if x + w > wide:
+                x, y, tall = 0, y + tall + 1, 0
+            spots.append((x, y, w, h, px, py))
+            x, tall = x + w + 1, max(tall, h)
+        sheet_ = np.zeros((y + tall, wide, 4))
+        for sx, sy, w, h, _, a in seen:
+            sheet_[sy:sy + h, sx:sx + w] = a
+        save(Image.fromarray((sheet_ * 255 + .5).astype('uint8')), f'lights-{place}')
+        print(place, len(spots), 'luzes', len(seen), 'recortes')
+        rows.append(f" '{place}':{{size:[{wide},{y + tall}],list:{str([list(q) for q in spots]).replace(' ', '')}}}")
+    (Path(__file__).parents[2] / 'prototypes/circus-preview/place-lights.mjs').write_text(
+        '// Gerado por art-source/scenes/life.py: cada luz é [x e y na folha, largura, altura, x e y no quadro].\nexport const LIGHTS={\n' + ',\n'.join(rows) + '};\n')
+
+
+def carousel():
+    """Cavalos em 48 rumos, as peças que passam na frente deles e as lâmpadas em três levas."""
+    import json
+    w, h = 72, 90
+    sheet_ = Image.new('RGBA', (w * 48, h))
+    for k in range(48):
+        im = Image.open(src / f'circus-horse-{k:02d}.png').crop((0, 22, 176, 242)).resize((w, h), Image.LANCZOS)
+        a = np.array(im).astype(float)
+        back = max(0, -cos(tau * k / 48))                            # do outro lado do carrossel, na sombra
+        a[..., :3] = a[..., :3] * (1 - .3 * back) + np.array([150, 60, 130]) * .3 * back
+        sheet_.paste(Image.fromarray(a.astype('uint8')), (w * k, 0))
+    save(sheet_, 'horse', quality=80)
+    scene_ = np.array(Image.open(src / 'circus.webp').convert('RGB'))
+    alpha = np.array(Image.open(src / 'circus-monument.png'))[..., 3]
+    cover = np.zeros((96, 240, 4), 'uint8')
+    for (x0, y0, x1, y1), (u, v) in (((484, 108, 724, 123), (0, 0)), ((570, 110, 638, 186), (0, 18))):     # sanefa e miolo
+        cover[v:v + y1 - y0, u:u + x1 - x0] = np.dstack([scene_[y0:y1, x0:x1], alpha[y0:y1, x0:x1]])
+    save(Image.fromarray(cover), 'carousel', quality=92)
+    x0, y0, w, h = 480, 36, 248, 178
+    glow = np.zeros((h, w * 3, 4))
+    y, x = np.mgrid[:h, :w]
+    for bx, by, phase, q in json.loads((src / 'circus-bulbs.json').read_text()):
+        d = np.hypot(x + .5 + x0 - bx, y + .5 + y0 - by)
+        halo, core = np.exp(-(d / (q * 2.1)) ** 2) * .75, np.clip(q + 1 - d, 0, 1)
+        a = np.maximum(halo, core)
+        color = np.array([255, 190, 60]) + (np.array([255, 253, 228]) - np.array([255, 190, 60])) * core[..., None]
+        spot = glow[:, w * phase:w * (phase + 1)]
+        more = a > spot[..., 3]
+        spot[..., :3][more] = color[more]
+        spot[..., 3] = np.maximum(spot[..., 3], a)
+    glow[..., 3] *= 255
+    save(Image.fromarray(glow.astype('uint8')), 'bulbs')
+
+
+def flame(frames=12, w=56, h=88, s=4):
+    """Labareda de archote em três camadas, com a ponta que dança e uma fagulha; fecha o ciclo sem emenda."""
+    sheet_ = Image.new('RGBA', (w * frames, h))
+    y, x = np.mgrid[:h * s, :w * s].astype(float) / s
+    for k in range(frames):
+        t = tau * k / frames
+        img = np.zeros((h * s, w * s, 4))
+        up = np.clip((h - 8 - y) / (h - 16), -.2, 1.2)               # 0 no pé, 1 na ponta
+        for size, tall, color, soft in ((1., 1., (255, 96, 20), 1.6), (.74, .8, (255, 168, 28), 1.4), (.5, .56, (255, 226, 96), 1.4), (.28, .34, (255, 252, 222), 1.8)):
+            reach = tall * (.9 + .08 * sin(t + size * 5) + .05 * sin(2 * t + size))
+            q = np.clip(up / reach, 0, 1)
+            sway = (5.2 * np.sin(t - q * 3.4 + size) + 2.2 * np.sin(2 * t - q * 6)) * q ** 1.3
+            wide = 17.5 * size * (np.sin(np.pi * np.clip(q * .86 + .14, 0, 1)) ** .8) * (1 - q ** 3) * (1 + .1 * np.sin(q * 9 - 2 * t))
+            a = np.clip((wide - np.abs(x - w / 2 - sway)) / soft + .5, 0, 1) * (up > -.04) * (up < reach)
+            img[..., :3] = img[..., :3] * (1 - a[..., None]) + np.array(color) * a[..., None]
+            img[..., 3] = np.maximum(img[..., 3], a)
+        q = (k / frames) % 1                                         # fagulha que se solta
+        d = np.hypot(x - w / 2 - 9 * sin(q * 5 + 1), y - (34 - 32 * q))
+        a = np.clip((2.3 * (1 - q) - d) + .5, 0, 1) * (q > .12)
+        img[..., :3] = img[..., :3] * (1 - a[..., None]) + np.array([255, 190, 70]) * a[..., None]
+        img[..., 3] = np.maximum(img[..., 3], a) * 255
+        sheet_.paste(Image.fromarray(img.astype('uint8')).resize((w, h), Image.LANCZOS), (w * k, 0))
+    save(sheet_, 'flame')
+
+
+def snow(w=432, h=456):
+    """Azulejo de neve que emenda nos quatro lados."""
+    rnd = np.random.default_rng(6)
+    y, x = np.mgrid[:h, :w]
+    a = np.zeros((h, w))
+    for _ in range(26):
+        cx, cy, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(2.2, 5)
+        d = np.hypot((x - cx + w / 2) % w - w / 2, (y - cy + h / 2) % h - h / 2)
+        a = np.maximum(a, np.clip((r - d) / (r * .5), 0, 1) * rnd.uniform(.7, 1))
+    save(Image.fromarray(np.dstack([np.full((h, w, 3), 255), a * 255]).astype('uint8')), 'snow')
+
+
+if __name__ == '__main__':
+    im = Image.open(src / 'taj-mahal-lantern.png')
+    jobs = dict(lantern=lambda: save(im.crop(im.getbbox()), 'lantern', (54, 76)), smoke=smoke, carousel=carousel, flame=flame, snow=snow,
+                monk=lambda: sheet('monk-v2', 'great-wall-monk', 19, (130, 156), (18, 12, 204, 236)), lights=lambda: lights('new-york', 'fuji', 'taj-mahal', 'moscow'))
+    for name in sys.argv[3:] or jobs:                                # sem nome, refaz tudo
+        jobs[name]()

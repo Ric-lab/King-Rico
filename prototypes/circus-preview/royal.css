@@ -191,9 +191,9 @@
 .park-circus-stage:has(.kr-wheel) :is(.park-aaa-park-fg,.park-aaa-ambient-canvas,.park-aaa-sky-backdrop),
 .park-circus-stage:has(.kr-wheel)::before,.park-circus-stage:has(.kr-wheel)::after,
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::after{display:none}
-.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#f2c27a var(--kr-place-old,url('/assets/scenes/royal-circus-v4.webp')) center / 100% 100% no-repeat!important}
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient{background:#f2c27a var(--kr-place-old,url('/assets/scenes/royal-circus-v5.webp')) center / 100% 100% no-repeat!important}
 .park-circus-scene:has(.kr-wheel) .park-circus-ambient::before{
- content:'';position:absolute;inset:0;background:var(--kr-place,url('/assets/scenes/royal-circus-v4.webp')) center / 100% 100% no-repeat;pointer-events:none}
+ content:'';position:absolute;inset:0;background:var(--kr-place,url('/assets/scenes/royal-circus-v5.webp')) center / 100% 100% no-repeat;pointer-events:none}
 /* Lugar novo por cima do antigo (places.mjs). */
 .park-circus-ambient[data-enter]::before{animation:krPlace .65s ease-in-out}
 @keyframes krPlace{from{opacity:0}}

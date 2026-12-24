@@ -26,16 +26,22 @@ with sync_playwright() as pw:
     scene=page.locator('.park-circus-scene')
     assert scene.get_attribute('data-place') in (None,'circus')
     for name,place in [('Egito','egypt'),('Paris','paris'),('Nova York','new-york'),('Monte Fuji','fuji'),('Muralha','great-wall'),
-                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Machu Picchu','machu-picchu'),('Circo Real','circus')]:
+                       ('Taj Mahal','taj-mahal'),('Londres','london'),('Moscou','moscow'),('Circo Real','circus')]:
         page.evaluate('KingRicoPreviewPicker()')
         page.get_by_role('button',name=name,exact=True).click()
         page.wait_for_function('p=>document.querySelector(".park-circus-scene").dataset.place===p',arg=place)
         art=scene.locator('.park-circus-ambient').evaluate('e=>getComputedStyle(e,"::before").backgroundImage')
         assert 'royal-'+place in art,art
-        # Um movimento por lugar, e só o do lugar que está na tela.
+        # O movimento do lugar, e só o do lugar que está na tela.
         page.wait_for_function('p=>{const l=[...document.querySelectorAll(".kr-life")];return l.length===1&&l[0].dataset.life===p}',arg=place)
         moving=page.locator('.kr-life').evaluate('e=>e.getAnimations({subtree:true}).filter(a=>a.playState==="running").length')
         assert moving or (place=='new-york' and page.locator('.kr-life canvas').count()==1),place
+        if place=='fuji':
+            # Janelas e lanternas apagam e acendem uma de cada vez (dono, 24/12), nunca todas acesas.
+            changes=page.evaluate('''()=>new Promise(done=>{const root=document.querySelector('.kr-life'),log=[];new MutationObserver(r=>{log.push(r.length);if(log.length===3)done(log);}).observe(root,{subtree:true,attributes:true,attributeFilter:['style']});setTimeout(()=>done(log),9000);})''')
+            assert changes==[1,1,1],changes
+            lit=page.locator('.kr-life').evaluate('e=>[...e.querySelectorAll("i")].filter(i=>i.style.transition).map(i=>i.style.opacity!=="0")')
+            assert True in lit and False in lit
     page.locator('.kr-menu-button').first.click()
     version=page.locator('.kr-preview-version').inner_text()
     assert version.startswith('V-') and version[2:].isdigit()
@@ -45,8 +51,8 @@ with sync_playwright() as pw:
     assert page.locator('[data-cameo-test],.park-aaa-cameo-canvas').count()==0
     # Quem pede menos movimento no celular vê a mesma cena, parada.
     page.emulate_media(reduced_motion='reduce')
-    page.get_by_role('button',name='Machu Picchu',exact=True).click()
-    page.wait_for_function('document.querySelector(".kr-life:last-child")?.dataset.life==="machu-picchu"')
+    page.get_by_role('button',name='Moscou',exact=True).click()
+    page.wait_for_function('document.querySelector(".kr-life:last-child")?.dataset.life==="moscow"')
     assert page.locator('.kr-life:last-child').evaluate('e=>e.getAnimations({subtree:true}).every(a=>a.playState==="paused")')
     assert not errors,errors
     browser.close()
