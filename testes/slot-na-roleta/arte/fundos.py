@@ -540,15 +540,24 @@ def acende(img, fios, r=2.5):
     return over(img, rgb('#fff6cf'), luz)
 
 
-def moscow(png, d, e):
-    """A catedral no meio, atrás do King (dono, 25/12), e o Kremlin de verdade ao longe, em tons do fim de tarde, de coluna a coluna."""
+def tras_da_catedral(png, d):
+    """O céu e o Kremlin de verdade ao longe, em tons do fim de tarde, de coluna a coluna."""
     img = ramp([(0, '#17348c'), (110, '#3c62d4'), (230, '#9b92f0'), (350, '#ffb6d2'), (480, '#ffd6cc'), (1300, '#ffd9cc')], yy)
     img = stars(img, 150, 80, 7)
     img = over(img, rgb('#ffe0e8'), np.exp(-(((xx - d[3]) / 330) ** 2 + ((yy - 240) / 170) ** 2)) * .6)
     img = lay_clouds(img, [(-60, -40, 980, 420, True, .55)], '#ffffff', '#c9a6e8')
-    img = over(img, *moved(png, 'kremlin', INTEIRA))
+    return over(img, *moved(png, 'kremlin', INTEIRA))
+
+
+def catedral(img, arquivo, d):
+    """O render mostra 290 de largura em volta de (ax, 123): a conta está em pecas.py, catedral."""
     s, ax, ay, dx, dy = d
-    img = cola(img, png('monument'), dx - 145 * s, dy + s * (-2 - ay), 290 * s)      # o render mostra 290 de largura em volta de (ax, 123): a conta está em pecas.py, catedral
+    return cola(img, arquivo, dx - 145 * s, dy + s * (-2 - ay), 290 * s)
+
+
+def moscow(png, d, e):
+    """A catedral no meio, atrás do King (dono, 25/12), e o Kremlin de verdade ao longe."""
+    img = catedral(tras_da_catedral(png, d), png('monument'), d)
     if png.on:
         img = lit(img, (180, 130, 690, 470), '#ffb84a', 5, .4)
     img = acende(img, cordoes())
@@ -856,6 +865,50 @@ def vagoes(folder, out):
     print('train', im.size, (out / 'roda-train.webp').stat().st_size)
 
 
+def cupulas(folder, out):
+    """As sete cúpulas de Moscou girando (pede pecas.py moscow giro): uma folha de quadros para cada, recortada da cena pronta, e o lugar dela no quadro."""
+    import re
+    s, ax, ay, dx, dy = d = GRUPOS['moscow']['d']
+    onion = np.array(eval(re.search(r'ONION = (\[.*\])', (Path(os.environ['ORIGEM']) / 'moscow.py').read_text())[1]))
+    # centro, pé, raio, altura e relevo de cada uma, como na catedral (a ordem é a de GIRO, em novas/moscow.py)
+    ficha = [(590, 38, 9.6, 19, 1.07)] + [(590 + lado * x, pe, r, r * 2.05, relevo) for x, pe, r, par in ((97, 129, 23.5, (1.09, 1.09)), (57, 104, 18.5, (1.06, 1.18)), (38, 152, 21.5, (1.18, 1.06))) for lado, relevo in zip((-1, 1), par)]
+    def part(nome):
+        apagada = folder / f'moscow-{nome}_off.png'
+        return apagada if apagada.exists() else folder / f'moscow-{nome}.png'
+    part.on, part.away = False, lambda img: img
+    alto = 400
+    tras, (moldura, a) = tras_da_catedral(part, d), c.layer(part, 'frame')
+    giro = json.loads((folder / 'moscow-giro.json').read_text())
+    x_, y_ = (xx[:alto] - dx) / s + ax, (yy[:alto] - dy) / s + ay
+    recortes, caixas = [], []
+    for x, pe, r, h, relevo in ficha:
+        t = (pe - y_) * 1.34 / h
+        m = np.clip((np.interp(t, *onion.T[::-1]) * r * relevo - np.abs(x_ - x)) * s + 1.5, 0, 1) * np.clip((pe - y_) * s + 1.5, 0, 1) * (t < 1.34)
+        ys, xs = np.nonzero(m > .02)
+        recortes.append(m)
+        caixas.append((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    folhas = [Image.new('RGBA', ((b[2] - b[0]) * g[3], b[3] - b[1])) for b, g in zip(caixas, giro)]
+    inteira = Image.open(folder / 'moscow-monument_off.png').convert('RGBA')
+    for q in range(max(g[3] for g in giro)):
+        faixa = (76, 56, 1084, 712)                                     # um pouco para dentro da faixa que giro filmou
+        quadro = inteira.copy()
+        quadro.paste(Image.open(folder / f'moscow-giro-{q:02d}.png').convert('RGBA').crop(faixa), faixa[:2])
+        quadro.save(out / 'quadro.png')
+        img = over(catedral(tras, out / 'quadro.png', d), moldura, a)[:alto]
+        c.finish(img, out / 'quadro.png')
+        pronto = Image.open(out / 'quadro.png').convert('RGB')
+        for m, b, g, folha in zip(recortes, caixas, giro, folhas):
+            if q < g[3]:
+                pedaco = pronto.crop(b)
+                pedaco.putalpha(Image.fromarray((m[b[1]:b[3], b[0]:b[2]] * 255 + .5).astype('uint8')))
+                folha.paste(pedaco, (q * folha.width // g[3], 0))
+    (out / 'quadro.png').unlink()
+    for (nome, *_), folha in zip(giro, folhas):
+        folha.save(out / f'roda-cupula-{nome}.webp', quality=84, method=6)
+        print(nome, folha.size, (out / f'roda-cupula-{nome}.webp').stat().st_size)
+    return [[nome, b[0], b[1], b[2] - b[0], b[3] - b[1], n, round(parte, 5)] for (nome, parte, _, n), b in zip(giro, caixas)]
+
+
 def natal(folder):
     """Lugar de cada luzinha no quadro, um grupo por pinheiro de Moscou: a mesma conta de compose.place."""
     im = Image.open(folder / 'moscow-pinheiro.png')
@@ -933,5 +986,5 @@ if __name__ == '__main__':
                            lampadas=lampadas(folder))
     medidas['circus'].update(pontos=do_trem(), passa=TREM)
     medidas['great-wall'].update(enfeites_da_muralha(folder))
-    medidas['moscow']['natal'] = natal(folder)
+    medidas['moscow'].update(natal=natal(folder), cupulas=cupulas(folder, out))
     (out / 'grupos.mjs').write_text('// Gerado por fundos.py: d é o lado do monumento, e é o lado esquerdo (escala, origem x e y, destino x e y no quadro).\nexport const GRUPOS=' + json.dumps(medidas) + ';\n')

@@ -53,6 +53,35 @@ def pinheiro(path):
     shoot(path, (735, 1080), (0, -60, meio), (0, 0, meio), ortho=wide, samples=32)
 
 
+# As cúpulas giram no próprio eixo como exaustor eólico (dono, 25/12), na ordem em que a catedral as monta: nome, parte da volta em que o desenho se repete, para que lado e em quantos quadros.
+GIRO = (('ouro', 1 / 6, 1, 10), ('vermelha', 1 / 7, 1, 22), ('azul', 1 / 7, -1, 22), ('verde', 1 / 10, 1, 12), ('laranja', 1 / 9, -1, 14), ('turquesa', 1 / 10, 1, 14), ('rosa', 1 / 11, -1, 12))
+
+
+def giro(path):
+    """A catedral apagada, quadro a quadro, só na faixa das cúpulas: a torre, a luz e a câmera ficam paradas."""
+    import json
+    from pathlib import Path
+    from mathutils import Matrix
+    global foto
+    def filma(alvo, size, *a, **k):
+        r = bpy.context.scene.render
+        r.use_border, r.use_persistent_data = True, True
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 72 / 1160, 1088 / 1160, 1 - 716 / 1000, 1 - 52 / 1000
+        for q in range(max(n for *_, n in GIRO)):
+            for (x, y, ob), (_, parte, lado, n) in zip(CUPULAS, GIRO):
+                ob.matrix_world = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(lado * tau * parte * (q % n) / n, 4, 'Z') @ Matrix.Translation((-x, -y, 0))
+            onde = str(Path(path).with_name(f'{Path(path).stem}-{q:02d}.png'))
+            if q == 0:
+                shoot(onde, size, *a, **k)
+            else:
+                r.filepath = onde
+                bpy.ops.render.render(write_still=True)
+    foto = filma
+    monument(path, False)
+    foto = shoot
+    Path(path).with_suffix('.json').write_text(json.dumps(GIRO))
+
+
 def kremlin(path):
     """O Kremlin de verdade, ao longe, atrás da catedral: a muralha de ameias em rabo de andorinha de coluna a coluna, a torre Spasskaya com o relógio à direita e outra, mais baixa, à esquerda. Tons de fim de tarde, para não disputar com a catedral."""
     reset()
@@ -98,8 +127,7 @@ def kremlin(path):
             for i in range(12):
                 a = tau * i / 12
                 m['ouro'].beam((x + 12.4 * k * cos(a), f - 1, Z(161) + 12.4 * k * sin(a)), (x + 15.8 * k * cos(a), f - 1, Z(161) + 15.8 * k * sin(a)), 1.15 * k, 1.15 * k, 6)
-            for a, r in ((pi / 2 + .02, 13), (pi / 2 + 1.05, 9)):
-                m['ouro'].beam((x, f - 2, Z(161)), (x + r * k * cos(a), f - 2, Z(161) + r * k * sin(a)), 1.4 * k, .8 * k, 8)
+            # os ponteiros são do jogo: eles andam (relogio, em vida.mjs)
         else:
             for s in (-1, 1):
                 chapa('claro', x + s * 10 * k, f, Z(142), arco(7 * k, 36 * k))

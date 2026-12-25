@@ -278,6 +278,39 @@ export function neve({piece},tela){
  raf=requestAnimationFrame(passo);
  return ()=>{cancelAnimationFrame(raf);folha.width=folha.height=0;};      // devolve a memória
 }
+// As cúpulas da catedral giram no próprio eixo, como exaustor eólico no vento (dono, 25/12): as da esquerda para um lado, as da direita para o outro, cada uma no seu passo. A torre embaixo fica parada.
+// Tudo sai numa tela pequena, do tamanho da faixa das cúpulas, na mesma medida da pintura. O desenho de cada uma se repete várias vezes por volta, então poucos quadros dão a volta inteira.
+export function cupulas({piece},tela,lista,arte){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return ()=>{};      // a pintura já tem as cúpulas paradas
+ const VOLTA={ouro:3600,vermelha:4800,azul:5100,verde:4300,laranja:4600,turquesa:4200,rosa:4500},RAJADA=9000;      // milissegundos por volta, e de uma rajada de vento à outra
+ const X=Math.min(...lista.map(c=>c[1])),Y=Math.min(...lista.map(c=>c[2])),W=Math.max(...lista.map(c=>c[1]+c[3]))-X,H=Math.max(...lista.map(c=>c[2]+c[4]))-Y;
+ const folha=document.createElement('canvas'),c=folha.getContext('2d');
+ folha.width=W;folha.height=H;folha.style.cssText='position:absolute;inset:0;width:100%;height:100%;';piece(tela,{x:X,y:Y,w:W,h:H}).append(folha);
+ let raf=0,fim=false,antes='',ultimo=0;
+ Promise.all(lista.map(async([nome,x,y,w,h,n,parte])=>{const im=new Image();im.src=arte[nome];await im.decode();return {im,x:x-X,y:y-Y,w,h,n,T:VOLTA[nome]*parte};})).then(todas=>{
+  let t0=0;
+  const passo=t=>{
+   raf=requestAnimationFrame(passo);t0||=t;
+   if(t-ultimo<30)return;                                     // 30 vezes por segundo bastam
+   ultimo=t;
+   const volta=(t-t0)/RAJADA*2*Math.PI,vento=t-t0+.45*RAJADA/(2*Math.PI)*Math.sin(volta);      // o vento aperta e afrouxa: de meia velocidade a uma e meia, sem nunca parar
+   const quadros=todas.map(({n,T})=>Math.floor(vento/T*n)%n),agora=quadros.join();
+   if(agora===antes)return;
+   antes=agora;c.clearRect(0,0,W,H);
+   for(const [k,{im,x,y,w,h}] of todas.entries())c.drawImage(im,quadros[k]*w,0,w,h,x,y,w,h);
+  };
+  if(!fim)raf=requestAnimationFrame(passo);
+ }).catch(()=>{});                                            // sem as folhas (internet ruim) as cúpulas ficam paradas, como na pintura
+ return ()=>{fim=true;cancelAnimationFrame(raf);folha.width=folha.height=0;};
+}
+// O relógio da torre Spasskaya anda no passo do Big Ben: a volta dos minutos leva 21,6 s, e o ponteiro das horas acompanha. Começa às 13 h, que é a hora de Moscou quando em Londres são 10.
+export function relogio({piece,forever},tela,[x,y]){
+ const eixo=piece(tela,{x,y,w:0,h:0}),ponteiro=(alto,largo)=>piece(eixo,{x:-largo/2,y:-alto,w:largo,h:alto+2.4,css:`background:#ffe7a8;border-radius:${largo}px;transform-origin:50% ${alto}px;`});
+ const hora=ponteiro(7.8,3),minuto=ponteiro(12,2.3);
+ piece(eixo,{x:-2.2,y:-2.2,w:4.4,h:4.4,css:'border-radius:50%;background:#ffe7a8;'});
+ forever(minuto,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],21600);
+ forever(hora,[{transform:'rotate(30deg)'},{transform:'rotate(390deg)'}],21600*12);
+}
 // As estrelas de rubi das duas torres do Kremlin brilham devagar, uma de cada vez.
 export function estrelas({piece,forever},tela){
  for(const [k,[x,y,d]] of [[761,201,58],[101,225,52]].entries())forever(piece(tela,{x:x-d/2,y:y-d/2,w:d,h:d,css:'border-radius:50%;background:radial-gradient(circle,#ffd0d6b0 0,#ff3a5670 26%,#ff3a5600 68%);'}),[{opacity:.15},{opacity:.95},{opacity:.15}],4600,{easing:'ease-in-out',delay:-k*2300});

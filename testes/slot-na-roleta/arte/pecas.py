@@ -115,8 +115,10 @@ def catedral(text):
                  ('for k in range(11):\n            x = cx - 105 + 21 * k', 'for k in range(12):\n            x = cx - 115.5 + 21 * k'), ('x = cx + s * 106', 'x = cx + s * 119')):
         text = once(text, a, b)
     text = once(text, 'shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=32)\n\n\ndef monument_off',
-                'shoot(path, (1160, 1000), (cx_, -3000, U(123)), (cx_, 0, U(123)), ortho=290, samples=32)\n\n\ndef monument_off')
-    return text.replace('cx_', '590')
+                'foto(path, (1160, 1000), (cx_, -3000, U(123)), (cx_, 0, U(123)), ortho=290, samples=32)\n\n\ndef monument_off')
+    text = once(text, "    painted('cupula', v, f,", "    return painted('cupula', v, f,")                  # quem gira as cúpulas é giro, em novas/moscow.py
+    text = once(text, '    for d in domes:\n        onion(*d)\n', '    CUPULAS[:] = [(d[0], d[1], onion(*d)) for d in domes]\n')
+    return 'foto, CUPULAS = shoot, []\n'.join(once(text, 'U = lambda y: 1823 - y\n', 'U = lambda y: 1823 - y\n@@').split('@@')).replace('cx_', '590')
 
 
 EDIT = {
