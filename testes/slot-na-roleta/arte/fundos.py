@@ -503,6 +503,8 @@ def moscow(png, d, e):
 def coberta(city):
     if city == 'egypt':
         return [0, 296, W, 456]                                         # a duna da caravana e as colunas, de um lado ao outro
+    if city == 'dubai':
+        return [0, 0, W, 470]                                           # os prédios, o palácio e as colunas, na frente dos fogos
     if city == 'london':
         return [0, 0, W, 436]                                           # tudo o que fica na frente do céu, até a mureta
     box = {'moscow': (76, 234, 180, 302)}[city]
@@ -520,6 +522,13 @@ def scene(city, folder, on, probe=None):
     part.away = lambda img, seen=1.: img if probe is None else np.ones_like(img) * probe
     g = GRUPOS[city]
     return globals()[city.replace('-', '_')](part, g['d'], g['e'])
+
+
+def pesa(img, path, q):
+    """Acabamento de compose.finish com a qualidade pedida."""
+    c.finish(img, path.with_suffix('.png'))
+    Image.open(path.with_suffix('.png')).save(path, quality=q, method=6)
+    path.with_suffix('.png').unlink()
 
 
 def luzes(folder, out):
@@ -742,10 +751,15 @@ def carrossel(folder, out, w=104, h=130):
 
 if __name__ == '__main__':
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
+    import fundos_novos as novos                                        # Rio, Mediterrâneo, Dubai e Sydney
+    GRUPOS.update(novos.GRUPOS)
+    globals().update({lugar: getattr(novos, lugar) for lugar in novos.GRUPOS})
     if sys.argv[3:] == ['luzes']:
         sys.exit(luzes(folder, out))
     if sys.argv[3:] == ['enfeites']:
-        sys.exit(enfeites(folder, out))
+        sys.exit(enfeites(folder, out) or novos.enfeites(folder, out))
+    if sys.argv[3:] == ['novos']:                                      # só o que se mexe nos quatro lugares novos
+        sys.exit(novos.enfeites(folder, out))
     if sys.argv[3:] == ['carrossel']:
         sys.exit(carrossel(folder, out))
     if sys.argv[3:] == ['festa']:
@@ -753,9 +767,13 @@ if __name__ == '__main__':
     if sys.argv[3:] == ['acenos']:
         sys.exit(acenos(folder, out))
     for city in sys.argv[3:] or GRUPOS:
-        c.finish(scene(city, folder, False), out / f'roda-{city}.webp')
-        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'moscow') else None
-        if city in ('london', 'egypt', 'moscow'):
+        cena = scene(city, folder, False)
+        for q in (86, 82, 78, 74):                                      # cena muito detalhada perde um pouco de qualidade até caber no limite de peso do celular
+            pesa(cena, out / f'roda-{city}.webp', q)
+            if (out / f'roda-{city}.webp').stat().st_size < 250_000:
+                break
+        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'moscow', 'dubai') else None
+        if city in ('london', 'egypt', 'moscow', 'dubai'):
             seen = (scene(city, folder, False, 1.) - scene(city, folder, False, 0.)).mean(2).clip(0, 1)
             box = coberta(city)
             im = Image.open(folder / f'{city}.webp').convert('RGB').crop(box)
@@ -765,7 +783,8 @@ if __name__ == '__main__':
             for on in (True, False):
                 c.finish(scene(city, folder, on), folder / f"{city}-{'acesa' if on else 'apagada'}.png")
         print(city, (out / f'roda-{city}.webp').stat().st_size, flush=True)
-    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'moscow') else {})} for k, v in GRUPOS.items()}
+    de_fora = novos.medidas(folder)
+    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'moscow', 'dubai') else {}), **de_fora.get(k, {})} for k, v in GRUPOS.items()}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
     onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]
