@@ -49,7 +49,7 @@ def abraco(text):
     um, dois = tail.index('    n, p = 220, np.array('), tail.index("    stone.make('pedra'")      # sai a colina inteira
     tail = tail[:um] + '    caminhos(stone, walk, red, gold)\n' + tail[dois:]
     tail = once(tail, '    def slab(m, a, b, w0, w1, z0, z1):\n', '''    def slab(m, a, b, w0, w1, z0, z1):
-        if LOOKOUT[0] < a.x < PATH[13][0] and a.y > PATH[13][1]:     # entre a torre dos monges e a do panda passa o caminho de novas/great_wall.py
+        if LOOKOUT[0] < a.x < PATH[13][0] and a.y > PATH[13][1]:     # entre a torre dos monges e a do panda fica a ponte de novas/great_wall.py
             return
 ''')
     tail = once(tail, "    hill.make('colina', material('colina', '#62b548', .95))\n", '')

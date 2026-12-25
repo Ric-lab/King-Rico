@@ -1,6 +1,6 @@
 """Os nove lugares recompostos para a slot redonda (tintas e peças são as da prévia, em compose.py).
 
-ORIGEM=.../art-source/scenes python fundos.py /tmp/pecas pasta-de-saída [lugar ... | luzes | carrossel | enfeites]
+ORIGEM=.../art-source/scenes python fundos.py /tmp/pecas pasta-de-saída [lugar ... | luzes | carrossel | enfeites | festa]
 Regras do dono: embaixo da máquina só aparece o piso do jogo, que vai até atrás da roda; toda peça pisa num chão visível
 (rua, areia, neve, cais ou jardim), nunca em nuvem nem em gramado grande; de preferência construção de traço simples, e
 bicho ou gente só pequeno, longe e discreto; partir do que já está bom na prévia.
@@ -20,6 +20,8 @@ sys.path.insert(0, os.environ['ORIGEM'])
 import compose as c
 from bandeira import bandeira
 from chuva import nuvem_carregada, riscos_de_chuva
+from franca import francesa
+from luzes_de_londres import cabines, janelas, neon, pernas, pernas_de_dia, predio, relogio, roda_de_dia
 from compose import H, W, checker, deco, floor, gleam, harlequin, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
 
 # lugar: {d: monumento à direita, e: peça da esquerda}, cada um (escala, x e y de origem, x e y de destino)
@@ -31,7 +33,7 @@ GRUPOS = {
     'fuji': dict(d=(1.3, 505, 68, 645, 58), e=(1, 0, 0, 0, 0)),
     'great-wall': dict(d=(1.5, 485, 150, 530, 178), e=(1.5, 485, 150, 530, 178)),
     'taj-mahal': dict(d=(1.55, 590, 26, 645, 24), e=(1, 0, 0, 0, 0)),
-    'london': dict(d=(1.076, 663.5, 199.5, 690, 214), e=(1.1, 134, 268, 160, 276)),
+    'london': dict(d=(1.076, 663.5, 199.5, 690, 214), e=(.76, 134, 268, 218, 308)),
     'moscow': dict(d=(1.42, 590, 12, 622, 14), e=(1.6, 128, 200, 156, 206)),
 }
 
@@ -158,7 +160,7 @@ def circus(png, d, e):
 
 
 TRILHA = [(0, 432), (170, 410), (330, 418), (520, 440), (700, 408), (863, 378)]
-ESFINGE = (140, 386, 1.2)                                               # onde ela fica: x, pé e tamanho (pontos do quadro por medida da peça); ao fundo, menor que as duas pirâmides
+ESFINGE = (110, 386, 1.2)                                               # onde ela fica: x, pé e tamanho (pontos do quadro por medida da peça); ao fundo, menor que as duas pirâmides, com o rosto no vão entre a coluna e a pirâmide
 
 
 def egypt(png, d, e):
@@ -264,7 +266,7 @@ def fuji(png, d, e, gatos=True, luz=''):
 
 URSO, PANDA = (698, 141.1, .28), (-42, 78, -5, 111)                     # onde o panda senta (x, pé e tamanho de cada medida da escultura) e o recorte dele: x0, x1, z0, z1
 
-BANDEIRA = (668, 371, 64, 96)                                            # a bandeira do dragão na frente da torre redonda: meio, alto, largura e altura; acaba antes da roda
+BANDEIRA = (668, 371, 64, 96)                                            # a bandeira do dragão na parede da torre do panda: meio, alto, largura e altura; acaba antes da roda
 
 
 def enfeites_da_muralha(folder):
@@ -415,11 +417,12 @@ def mureta(img, y0, y1):
     return over(img, rgb('#fff6de'), capa)
 
 
+GHERKIN = (54, 196, 90, 260)                                            # o 30 St Mary Axe no canto esquerdo, em pé na calçada, na frente da roda-gigante: x, y, largura e altura
+
+
 def london(png, d, e):
     img = ramp([(0, '#1f6fd8'), (140, '#5aa9f0'), (290, '#b5dcf6'), (430, '#ffe6b8'), (1300, '#ffe0b4')], yy)
-    img = png.away(img)                                                 # as nuvens passam aqui, e a roda gira na frente delas, atrás das pernas
-    legs, a = moved(png, 'eye', e)
-    img = over(img, over(legs, rgb('#5f86d6'), .4), a)
+    img = png.away(img)                                                 # as nuvens passam aqui; a roda-gigante inteira é do jogo (rodaAcesa, em vida.mjs)
     img = mureta(img, 436, 458)
     s, ax, ay, dx, dy = d
     a, k = parlamento(png)
@@ -430,6 +433,9 @@ def london(png, d, e):
     img = rua(img, 456, (('#fff0cf', '#ecd2a4'), '#c9a87a', ('#8d96b6', '#737da0')), faixa=(486, 566), nitida=True)
     for y in (497, 502):                                                # a faixa amarela dupla de rua inglesa
         img = over(img, rgb('#ffd23c'), np.clip(1.5 - np.abs(yy - y), 0, 1) * .95)
+    x, y, w, h = GHERKIN
+    img = over(img, rgb('#6b5a78'), .42 * np.exp(-(((xx - x - w * .62) / (w * .62)) ** 2 + ((yy - y - h + 1) / 5) ** 2) ** 1.5) * smooth(y + h - 9, y + h - 4, yy))      # a sombra dele na calçada
+    img = cola(img, png('gherkin'), x, y, w)
     return piso(img, c.layer(png, 'frame'), '#1c2a5e', '#c9cbe6', checker(), glow='#fff0d0', shine=.25, vein=.05)
 
 
@@ -701,6 +707,17 @@ def enfeites(folder, out):
         print(nome, (out / f'roda-{nome}.webp').stat().st_size)
 
 
+def festa(folder, out):
+    """A bandeira da França no vão do Arco e as peças de Londres: a roda-gigante apagada, as luzes do aro, das cabines e das pernas dela o relógio do Big Ben, as janelas do Palácio de Westminster
+    e o 30 St Mary Axe (pede pecas.py london monument gherkin gherkin_noite)."""
+    pecas = dict(france=francesa(), eye=roda_de_dia(), stand=pernas_de_dia(), neon=neon(), cabins=cabines(), legs=pernas(), clock=relogio(folder / 'london-monument.png', GRUPOS['london']['d']))
+    pecas.update(zip(('windows-a', 'windows-b', 'windows-c'), janelas(folder / 'london-monument.png', GRUPOS['london']['d'], PALACIO)))
+    pecas.update(zip(('gherkin', 'gherkin-rain'), predio(folder / 'london-gherkin.png', folder / 'london-gherkin_noite.png')))
+    for nome, im in pecas.items():
+        im.save(out / f'roda-{nome}.webp', quality=86, alpha_quality=88, method=6)
+        print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)
+
+
 def natal(folder):
     """Lugar de cada luzinha do pinheiro de Moscou no quadro: a mesma conta de compose.place."""
     x, y, h = PINHEIRO
@@ -745,6 +762,8 @@ if __name__ == '__main__':
         sys.exit(novos.enfeites(folder, out))
     if sys.argv[3:] == ['carrossel']:
         sys.exit(carrossel(folder, out))
+    if sys.argv[3:] == ['festa']:
+        sys.exit(festa(folder, out))
     if sys.argv[3:] == ['acenos']:
         sys.exit(acenos(folder, out))
     for city in sys.argv[3:] or GRUPOS:
