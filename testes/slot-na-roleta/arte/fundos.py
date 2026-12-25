@@ -280,9 +280,9 @@ def enfeites_da_muralha(folder):
 
 def paredes(img):
     """Separa as três paredes da direita, que pareciam uma só (dono, 25/12): a passagem fica recuada, na sombra da torre do panda e do próprio beiral, e a torre escurece onde o muro do caminho sai dela."""
-    torre, beiral, muro = 620.5 - (yy - 250) * .012, 251, 693.3         # onde cada parede encontra a outra, no quadro
+    torre, beiral, muro = 626.2 - (yy - 250) * .0145, 252, 693.3        # onde cada parede encontra a outra, no quadro
     dentro = lambda a, b: np.clip(xx - a + .5, 0, 1) * np.clip(b - xx + .5, 0, 1)
-    passagem = dentro(539.2, torre) * np.clip(yy - beiral + .5, 0, 1)
+    passagem = dentro(480, torre) * np.clip(yy - beiral + .5, 0, 1)
     recuo = .28 + .34 * np.exp(-(torre - xx).clip(0) / 13) + .26 * np.exp(-(yy - beiral).clip(0) / 9)
     img = over(img, rgb('#7a3d1c'), passagem * recuo)
     return over(img, rgb('#7a3d1c'), dentro(640, muro) * smooth(318, 372, yy) * .34 * np.exp(-(muro - xx).clip(0) / 9))
@@ -431,12 +431,21 @@ def mureta(img, y0, y1):
     return over(img, rgb('#fff6de'), capa)
 
 
-GHERKIN = (54, 196, 90, 260)                                            # o 30 St Mary Axe no canto esquerdo, em pé na calçada, na frente da roda-gigante: x, y, largura e altura
+def atras_da_mureta(x, y, y0=436):
+    """1 onde se vê o que fica atrás da mureta, 0 onde ela tapa: a capa corrida e os pilaretes, nas medidas de mureta()."""
+    poste = np.abs((x + 22) % 96 - 48)
+    tapa = lambda meia, topo: np.clip(meia + .5 - poste, 0, 1) * np.clip(y - topo + .5, 0, 1)
+    return (1 - np.clip(y - y0 + 3.5, 0, 1)) * (1 - np.maximum(tapa(11, y0 - 12), tapa(8, y0 - 8)))
+
+
+GHERKIN = (54, 178, 92, 266)                                            # o 30 St Mary Axe no canto esquerdo, atrás da mureta, que tapa o pé dele (dono, 25/12): x, y, largura e altura
 
 
 def london(png, d, e):
     img = ramp([(0, '#1f6fd8'), (140, '#5aa9f0'), (290, '#b5dcf6'), (430, '#ffe6b8'), (1300, '#ffe0b4')], yy)
     img = png.away(img)                                                 # as nuvens passam aqui; a roda-gigante inteira é do jogo (rodaAcesa, em vida.mjs)
+    x, y, w, h = GHERKIN
+    img = cola(img, png('gherkin'), x, y, w)
     img = mureta(img, 436, 458)
     s, ax, ay, dx, dy = d
     a, k = parlamento(png)
@@ -447,9 +456,6 @@ def london(png, d, e):
     img = rua(img, 456, (('#fff0cf', '#ecd2a4'), '#c9a87a', ('#8d96b6', '#737da0')), faixa=(486, 566), nitida=True)
     for y in (497, 502):                                                # a faixa amarela dupla de rua inglesa
         img = over(img, rgb('#ffd23c'), np.clip(1.5 - np.abs(yy - y), 0, 1) * .95)
-    x, y, w, h = GHERKIN
-    img = over(img, rgb('#6b5a78'), .42 * np.exp(-(((xx - x - w * .62) / (w * .62)) ** 2 + ((yy - y - h + 1) / 5) ** 2) ** 1.5) * smooth(y + h - 9, y + h - 4, yy))      # a sombra dele na calçada
-    img = cola(img, png('gherkin'), x, y, w)
     return piso(img, c.layer(png, 'frame'), '#1c2a5e', '#c9cbe6', checker(), glow='#fff0d0', shine=.25, vein=.05)
 
 
@@ -726,7 +732,9 @@ def festa(folder, out):
     e o 30 St Mary Axe (pede pecas.py london monument gherkin gherkin_noite)."""
     pecas = dict(france=francesa(), eye=roda_de_dia(), stand=pernas_de_dia(), neon=neon(), cabins=cabines(), legs=pernas(), clock=relogio(folder / 'london-monument.png', GRUPOS['london']['d']))
     pecas.update(zip(('windows-a', 'windows-b', 'windows-c'), janelas(folder / 'london-monument.png', GRUPOS['london']['d'], PALACIO)))
-    pecas.update(zip(('gherkin', 'gherkin-rain'), predio(folder / 'london-gherkin.png', folder / 'london-gherkin_noite.png')))
+    x, y, w, h = GHERKIN
+    v, u = (np.mgrid[:h * 2, :w * 2] + .5) / 2
+    pecas.update(zip(('gherkin', 'gherkin-rain'), predio(folder / 'london-gherkin.png', folder / 'london-gherkin_noite.png', atras_da_mureta(u + x, v + y))))
     for nome, im in pecas.items():
         im.save(out / f'roda-{nome}.webp', quality=86, alpha_quality=88, method=6)
         print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)

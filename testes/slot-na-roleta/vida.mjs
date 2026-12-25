@@ -163,9 +163,9 @@ export function rodaAcesa({piece,forever},esq,arte,{neon,cabines,pernas}){
  piece(acesa,{x:72,y:256,w:124,h:184,art:pernas});
 }
 
-// O 30 St Mary Axe fica no primeiro plano, no canto esquerdo: passa na frente das luzes da roda-gigante. Quando o céu fecha, entra a versão na sombra, com salas acesas.
+// O 30 St Mary Axe fica no canto esquerdo, atrás da mureta (dono, 25/12): o recorte já vem sem o que ela tapa. Quando o céu fecha, entra a versão na sombra, com salas acesas.
 export function gherkin({piece,forever},tela,dia,chuva){
- const onde={x:54,y:196,w:90,h:260};
+ const onde={x:54,y:178,w:92,h:266};
  piece(tela,{...onde,art:dia});
  forever(piece(tela,{...onde,art:chuva}),clima([9500,14500,27500,33500],{opacity:1},{opacity:0}),VIRA);
 }

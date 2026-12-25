@@ -186,15 +186,16 @@ def janelas(png, grupo, desde, grupos=3, q=6):
     return [grava(junta([(rgb('#ffae3a'), o * .42), (cor, w)]), q) for w, o in zip(vidro, halo)]
 
 
-def predio(dia, noite, final=(180, 520)):
-    """O 30 St Mary Axe para ficar na frente da roda-gigante: de dia, e na sombra da chuva com algumas salas acesas."""
+def predio(dia, noite, aparece):
+    """O 30 St Mary Axe de dia, e na sombra da chuva com algumas salas acesas. aparece vale 0 onde a mureta passa na frente dele."""
     d, n = (np.array(Image.open(p).convert('RGBA')).astype('float32') / 255 for p in (dia, noite))
     acesa = np.clip((np.abs(n[..., :3] - d[..., :3]).max(2) - .12) * 8, 0, 1)
     n[..., :3] += (rgb('#1b2850') - n[..., :3]) * (.36 * (1 - acesa))[..., None]
     saida = []
     for a in (d, n):
         a[..., :3] *= a[..., 3:]
-        a = cv2.resize(a, final, interpolation=cv2.INTER_AREA)
+        a = cv2.resize(a, aparece.shape[::-1], interpolation=cv2.INTER_AREA)
         a[..., :3] /= np.maximum(a[..., 3:], 1e-4)
+        a[..., 3] *= aparece
         saida.append(Image.fromarray((a.clip(0, 1) * 255 + .5).astype('uint8')))
     return saida
