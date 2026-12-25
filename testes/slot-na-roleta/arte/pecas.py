@@ -42,63 +42,21 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
-TERRACOS = """    import cv2                                                             # dentro da muralha, terraços de arroz: poucos degraus largos, que seguem a curva dela
-    fino, alto, sorte = 900, 3.9, np.random.default_rng(4)
-    X, Y, Z = (cv2.resize(k.astype('float32'), (fino, fino), interpolation=cv2.INTER_CUBIC) for k in (x, y, cv2.GaussianBlur(z.astype('float32'), (0, 0), 3)))
-    V = Z + 1.5 * np.sin(X * .4 + 1.7 * np.sin(Y * .03)) + .9 * np.sin(X * .17 + Y * .05)      # curvas de nível onduladas
-    k0 = int(np.floor(V.min() / alto))
-    n = int(np.floor(V.max() / alto)) - k0 + 1
-    larga, linhas = 1024, 48                                               # a pintura: uma faixa por degrau, com canteiros de cores diferentes
-    t, u = np.mgrid[:linhas, :larga].astype(float)
-    t = (t + .5) / linhas
-    pinta = np.ones((n * linhas, larga, 4), 'float32')
-    tom = lambda h: np.array(srgb(h)[:3])
-    for q in range(n):
-        corte, lado = np.cumsum(sorte.uniform(26, 52, 14)) - 60, (u + .5) / larga * 300 + t * 7
-        qual = (lado[..., None] > corte).sum(-1)
-        cores = np.array([tom(CANTEIROS[(q + k0) % len(CANTEIROS)]) * (1 - .1 * (i % 2)) for i in range(15)])      # um tom por degrau; de um canteiro para o outro, só um respiro
-        faixa = cores[qual] * (1.08 - .2 * t)[..., None]
-        beira = np.exp(-(np.abs(lado[..., None] - corte).min(-1) / .55) ** 2)[..., None] * .85
-        faixa = faixa * (1 - beira) + tom(TAIPA) * beira
-        faixa *= (1 - .25 * np.clip((t - .84) / .16, 0, 1))[..., None]
-        muro = tom(MURO[0]) + (tom(MURO[1]) - tom(MURO[0])) * np.clip(t / .24, 0, 1)[..., None]
-        faixa = np.where((t < .24)[..., None], muro, faixa)
-        borda = np.clip(1.5 - np.abs(t - .27) / .03, 0, 1)[..., None]
-        pinta[q * linhas:(q + 1) * linhas, :, :3] = faixa * (1 - borda) + tom(TAIPA) * borda
-    foto = bpy.data.images.new('terracos', larga, n * linhas, float_buffer=True)
-    foto.colorspace_settings.name = 'Non-Color'                            # a pintura já está em luz linear
-    foto.pixels.foreach_set(pinta.ravel())
-    quadro = np.arange(fino * fino).reshape(fino, fino)
-    faces = np.stack([quadro[:-1, :-1], quadro[:-1, 1:], quadro[1:, 1:], quadro[1:, :-1]], -1).reshape(-1, 4)
-    malha = bpy.data.meshes.new('terracos')
-    malha.from_pydata(np.dstack([X, Y, Z]).reshape(-1, 3).tolist(), [], faces.tolist())
-    malha.polygons.foreach_set('use_smooth', [True] * len(faces))
-    uv = np.dstack([(X + 150) / 300, (V / alto - k0) / n]).reshape(-1, 2)
-    malha.uv_layers.new(name='uv').data.foreach_set('uv', uv[faces.ravel()].astype('float32').ravel())
-    tinta = bpy.data.materials.new('terracos')
-    tinta.use_nodes = True
-    no = tinta.node_tree.nodes.new('ShaderNodeTexImage')
-    no.image, no.extension = foto, 'EXTEND'
-    casca = tinta.node_tree.nodes['Principled BSDF']
-    tinta.node_tree.links.new(no.outputs['Color'], casca.inputs['Base Color'])
-    casca.inputs['Roughness'].default_value = .85
-    malha.materials.append(tinta)
-    malha.update()
-    bpy.context.collection.objects.link(bpy.data.objects.new('terracos', malha))
-"""
-
-
 def abraco(text):
-    """Muralha: vem dos cantos de baixo, sobe pelos dois lados e passa atrás do King, em volta da roda; quase não sobra colina."""
+    """Muralha: vem dos cantos de baixo, sobe pelos dois lados e passa atrás do King, em volta da roda. Do lado de dentro só há parede: ela desce até sumir atrás da roda."""
     head, tail = text.split('PATH = [')[0], text.split('LOOKOUT = (19, 1, 66)\n')[1]
     tail = tail[tail.index('\n'):]
-    tail = once(tail, '1.25 * np.maximum(0, d - 6) ** .92', '2.4 * np.maximum(0, d - 3) ** .92')      # encosta mais em pé: aparece mais tijolo e menos verde
-    tail = once(once(tail, 'np.linspace(-190, 190, n + 1), np.linspace(-130, 130, n + 1)', 'np.linspace(-150, 150, n + 1), np.linspace(130, 740, n + 1)'),
-                'shoot(path, (1400, 900), (4, -470, 120), (6, 0, 40), lens=62, samples=32)', 'shoot(path, (863, 1823), (0, 0, ALTO), (0, 900, ALTO), lens=FOCO * 36 / 1823, rise=(CEU - 911.5) / 1823, samples=24)')
-    um, dois = tail.index('    hill.add('), tail.index("    stone.make('pedra'")
-    tail = tail[:um] + TERRACOS + tail[dois:]
+    um, dois = tail.index('    n, p = 220, np.array('), tail.index("    stone.make('pedra'")      # sai a colina inteira
+    tail = tail[:um] + tail[dois:]
     tail = once(tail, "    hill.make('colina', material('colina', '#62b548', .95))\n", '')
+    tail = once(tail, "ambient('#a8dcff', '#ffe6bc', .62)", "ambient('#a8dcff', '#dcf2a0', .62)")      # o reflexo que a colina dava na sombra: o tijolo fica no tom de antes
+    tail = once(tail, 'slab(stone, a, b, -half, half, -14, tall)', 'slab(stone, a, b, -half, half, -FUNDO, tall)')
+    tail = once(tail, 'stone.box(x - 9.5, x + 9.5, y - 8.5, y + 8.5, z - 34, z - 1)', 'stone.box(x - 9.5, x + 9.5, y - 8.5, y + 8.5, z - FUNDO, z - 1)')
+    tail = once(tail, 'stone.box(x - w, x + w, y - w, y + w, z - 30, z + h, .92)',
+                'larga = 1 + .08 * (FUNDO - 30) / (h + 30)                      # desce com a mesma inclinação de sempre\n        stone.box(x - w * larga, x + w * larga, y - w * larga, y + w * larga, z - FUNDO, z + h, .92 / larga)')
+    tail = once(tail, 'shoot(path, (1400, 900), (4, -470, 120), (6, 0, 40), lens=62, samples=32)', 'shoot(path, (863, 1823), (0, 0, ALTO), (0, 900, ALTO), lens=FOCO * 36 / 1823, rise=(CEU - 911.5) / 1823, samples=24)')
     return head + '''FOCO, ALTO, CEU = 3000, 150, 200       # câmera: distância focal em pixels do quadro, altura em metros e linha do horizonte
+FUNDO = 160                            # quanto a parede desce, em metros
 def onde(x, y, longe, sobe=0.):
     """Ponto do quadro (x, y), a tantos metros de distância, em metros."""
     return ((x - 431.5) * longe / FOCO, longe, ALTO - (y - CEU) * longe / FOCO + sobe)
@@ -106,8 +64,6 @@ VOLTA = [onde(*q, -11) for q in ((431, 1300, 188), (250, 1285, 192), (120, 1200,
                                  (530, 212, 565), (612, 222, 560), (695, 300, 545), (766, 398, 505), (806, 512, 452), (822, 680, 385), (800, 880, 310), (790, 1040, 255), (742, 1200, 212), (612, 1285, 192))]
 PATH = VOLTA[-1:] + VOLTA + VOLTA[:3]
 LOOKOUT = onde(530, 176, 562)
-CANTEIROS = ('#5cc26a', '#a8e052', '#ffd552', '#7cd45a', '#d6ec5c', '#4fb868', '#92da50')      # um tom por degrau, do arroz novo ao maduro
-TAIPA, MURO = '#fff3c4', ('#2f8a50', '#56ab52')
 TOWERS = ((13, 13.8, 38), (8, 11, 25))
 ''' + tail
 
