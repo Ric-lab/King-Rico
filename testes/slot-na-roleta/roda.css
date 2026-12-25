@@ -47,17 +47,17 @@
    A arte de cada uma enche a própria folha de um jeito, por isso o fator (--kr-big) muda; o que tem de ser igual é a medida na tela.
    --kr-dy centra o desenho na casa; só o baú, que é quadrado, sobe 3 pontos para as quatro pontas ficarem longe do aro. Vale na casa e na fita, senão a peça pula ao parar. */
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.228;--kr-dy:0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.2368;--kr-dy:-0.2px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.2371;--kr-dy:-1.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.2371;--kr-dy:-0.8px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.3686;--kr-dy:-6.4px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.3969;--kr-dy:-0.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.3425;--kr-dy:-0.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.4107;--kr-dy:-0.5px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.3941;--kr-dy:-0.5px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.2327;--kr-dy:-0.7px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.3262;--kr-dy:-0.8px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.2335;--kr-dy:-0.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.2367;--kr-dy:-2.8px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.2370;--kr-dy:-1.7px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.2370;--kr-dy:-1.4px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.3685;--kr-dy:-7.3px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.3968;--kr-dy:-0.7px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.3424;--kr-dy:-0.7px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.4106;--kr-dy:-0.9px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.3950;--kr-dy:-0.9px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.2326;--kr-dy:-0.0px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.3270;--kr-dy:-0.2px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.2334;--kr-dy:-0.4px}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell>[data-reel-symbol]{top:calc(50% + var(--kr-dy))!important}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell>[data-reel-symbol]{top:calc(2px + var(--kr-dy))!important}
 /* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
