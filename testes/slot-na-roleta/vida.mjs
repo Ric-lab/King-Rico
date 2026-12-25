@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, as nuvens de Londres e as luzinhas de Moscou.
+// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, as nuvens, a chuva e a roda-gigante acesa de Londres e as luzinhas de Moscou.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -115,6 +115,48 @@ export function nuvens({piece,forever},tela,arte){
   const tira=piece(ceu,{x:-largo,y,w:W+largo,h:alto,art:arte,css:`background-size:${largo}px ${alto}px;background-repeat:repeat-x;`}),anda=[{transform:'translateX(0)'},{transform:`translateX(${largo}px)`}];
   forever(tira,vira?anda.reverse():anda,tempo,{delay:-sai*tempo});
  }
+}
+
+// Londres: de tempos em tempos o tempo vira. O banco de nuvem carregada entra pela esquerda, o céu fica cinza, chove, e ele vai embora pela direita. Quem abre a cena vê sol.
+const VIRA=58000,clima=(quando,dentro,fora)=>[0,...quando,VIRA].map((ms,k)=>({...(k===2||k===3?dentro:fora),offset:ms/VIRA,easing:'ease-in-out'}));
+export function nublado({piece,forever},tela,arte){
+ const ceu=piece(tela,{x:0,y:0,w:863,h:436,css:'overflow:hidden;'});
+ forever(piece(ceu,{x:0,y:0,w:863,h:436,css:'background:linear-gradient(#62718c,#93a0b5 48%,#cdd2d9);'}),clima([9000,14500,27500,34000],{opacity:.97},{opacity:0}),VIRA);
+ for(const [largo,y,vira,forca,chega,sai] of [[1090,62,-1,.75,7600,27600],[1300,-14,1,1,8000,27000]]){
+  const x=(863-largo)/2,em=k=>({transform:`translateX(${k}px)`}),fora=(863+largo)/2+20;
+  forever(piece(piece(ceu,{x,y,w:largo,h:largo*280/1300,css:`opacity:${forca};${vira<0?'transform:scaleX(-1);':''}`}),{x:0,y:0,w:largo,h:largo*280/1300,art:arte}),
+   [{...em(-fora*vira),offset:0},{...em(-fora*vira),offset:chega/VIRA,easing:'cubic-bezier(.2,.55,.35,1)'},{...em(-45*vira),offset:(chega+7000)/VIRA},{...em(45*vira),offset:sai/VIRA,easing:'cubic-bezier(.65,0,.8,.45)'},{...em(fora*vira),offset:(sai+7500)/VIRA},{...em(fora*vira),offset:1}],VIRA);
+ }
+}
+// A sombra cai sobre os prédios e a rua, e a água por cima de tudo, menos do King e da slot. O piso do jogo fica seco: a chuva se desfaz antes dele.
+export function penumbra({piece,forever},tela){
+ forever(piece(tela,{x:0,y:0,w:863,h:1100,css:'background:linear-gradient(#1b2850 38%,#1b285000);'}),clima([9500,14500,27500,33500],{opacity:.36},{opacity:0}),VIRA);
+}
+export function chuva({piece,forever},tela,arte){
+ const mascara='linear-gradient(#000 74%,#0000)',area=piece(tela,{x:0,y:0,w:863,h:660,css:`overflow:hidden;-webkit-mask:${mascara};mask:${mascara};`});
+ forever(area,clima([13200,15000,27600,29800],{opacity:1},{opacity:0}),VIRA);
+ for(const [lado,ms,forca] of [[236,330,.55],[320,360,.95]])
+  forever(piece(piece(area,{x:-80,y:-90,w:1024,h:840,css:`transform:rotate(-12deg);opacity:${forca};`}),{x:0,y:-lado,w:1024,h:840+lado,art:arte,css:`background-size:${lado}px ${lado}px;background-repeat:repeat;`}),[{transform:'translateY(0)'},{transform:`translateY(${lado}px)`}],ms);
+ // Pingos na calçada e na rua, onde a roda deixa ver.
+ for(const [k,[x,y]] of [[74,480],[122,471],[168,484],[92,514],[134,531],[70,549],[676,472],[722,487],[780,474],[754,519],[796,545],[708,506]].entries())
+  forever(piece(area,{x:x-11,y:y-3.5,w:22,h:7,css:'border-radius:50%;border:1.6px solid #f3f8ff;box-sizing:border-box;'}),[{opacity:1,transform:'scale(.15)',offset:0},{opacity:0,transform:'scale(1)',offset:.55},{opacity:0,transform:'scale(1)',offset:1}],760+k%5*90,{delay:-k*310});
+}
+// A roda-gigante enfeitada: cabines em quatro cores, lâmpadas no aro e nos raios e um cordão em cada perna. As lâmpadas ficam sempre acesas; o que corre é o clarão:
+// em volta das cabines, alternado no aro e do centro para fora pelos raios. Tudo gira com ela, uma volta por minuto, e com o céu fechado ela continua clara por cima da sombra.
+export function rodaAcesa({piece,forever},esq,tela,arte){
+ const roda=piece(esq,{x:42,y:176,w:184,h:184}),anel=(n,r,vez=1,sobra=0)=>Array.from({length:n},(_,k)=>k).filter(k=>k%vez===sobra).map(k=>[92+r*Math.sin(k/n*2*Math.PI),92-r*Math.cos(k/n*2*Math.PI)]);
+ const luzes=(onde,lista)=>piece(onde,{x:0,y:0,w:2,h:2,css:`border-radius:50%;box-shadow:${lista.flatMap(([pontos,...camadas])=>camadas.flatMap(([borra,raio,cor])=>pontos.map(([x,y])=>`${(x-1).toFixed(1)}px ${(y-1).toFixed(1)}px ${borra}px ${(raio-1).toFixed(2)}px ${cor}`))).join()};`});
+ const lampada=(pontos,raio,cor)=>[pontos,[raio*.6,raio*.32,'#fffd'],[.5,raio,cor]],corre=(onde,pontos,raio,cor,ms,atraso,quadros=[{opacity:1},{opacity:.12},{opacity:1}])=>forever(luzes(onde,[[pontos,[raio*1.5,raio*1.7,cor]]]),quadros,ms,{easing:'ease-in-out',delay:-atraso});
+ const escurece=clima([9500,14500,27500,33500],{opacity:1},{opacity:0}),cores=['#ff2f7e','#ffb300','#8b3dff','#ff4a2e'],ouro='#ffc116',brasa='#ff9a00d0';
+ forever(piece(roda,{x:-24,y:-24,w:232,h:232,css:'border-radius:50%;background:radial-gradient(circle closest-side,#ffe6a400 58%,#ffe6a45c 67%,#ffb0d85c 76%,#d9a8ff00 96%);'}),escurece,VIRA);
+ forever(piece(roda,{x:0,y:0,w:184,h:184,art:arte}),escurece,VIRA);
+ forever(roda,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
+ const raios=[24,42,60].map(r=>anel(16,r)),pernas=[0,1].map(k=>[[158,283,120.5,423],[163.5,283,201,431]].flatMap(([a,b,c,d])=>Array.from({length:6},(_,i)=>(2*i+k+1)/12.5).map(q=>[a+(c-a)*q,b+(d-b)*q])));
+ for(const [k,pontos] of raios.entries())corre(roda,pontos,1.5,brasa,2400,2400-k*300,[{opacity:0,offset:0},{opacity:1,offset:.2},{opacity:0,offset:.55},{opacity:0,offset:1}]);
+ for(const k of [0,1]){corre(roda,anel(42,76.5,2,k),1.9,brasa,1600,k*800);corre(tela,pernas[k],2,brasa,1600,k*800);}
+ for(const [k,cor] of cores.entries())corre(roda,anel(28,86,4,k),4,cor+'d0',2400,k*600);
+ luzes(roda,[lampada(raios.flat(),1.4,ouro),lampada(anel(42,76.5),1.7,ouro),...cores.map((cor,k)=>lampada(anel(28,86,4,k),4,cor))]);
+ luzes(tela,[lampada(pernas.flat(),1.8,ouro)]);
 }
 
 // Moscou: as lâmpadas do pinheiro e dos cordões de Ano-Novo piscam em três levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada.

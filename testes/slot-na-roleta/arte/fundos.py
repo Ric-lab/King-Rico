@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.environ['ORIGEM'])
 import compose as c
 from bandeira import bandeira
+from chuva import nuvem_carregada, riscos_de_chuva
 from compose import H, W, checker, deco, floor, gleam, harlequin, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
 
 # lugar: {d: monumento à direita, e: peça da esquerda}, cada um (escala, x e y de origem, x e y de destino)
@@ -660,7 +661,7 @@ def panda(folder, w=106, h=102):
 
 
 def enfeites(folder, out):
-    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda e a bandeira da Muralha, as nuvens de Londres e a caravana, que aqui passa mais perto e perde a bruma."""
+    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda e a bandeira da Muralha, as nuvens e a chuva de Londres e a caravana, que aqui passa mais perto e perde a bruma."""
     panda(folder).save(out / 'roda-panda.webp', quality=88, method=6)
     print('panda', (out / 'roda-panda.webp').stat().st_size)
     pano = bandeira(*BANDEIRA[2:])
@@ -671,6 +672,9 @@ def enfeites(folder, out):
     print('flag', (out / 'roda-flag.webp').stat().st_size)
     nuvens().save(out / 'roda-clouds.webp', quality=80, alpha_quality=80, method=6)
     print('clouds', (out / 'roda-clouds.webp').stat().st_size)
+    nuvem_carregada().save(out / 'roda-storm.webp', quality=82, alpha_quality=85, method=6)
+    riscos_de_chuva().save(out / 'roda-rain.webp', quality=60, alpha_quality=80, method=6)
+    print('storm', (out / 'roda-storm.webp').stat().st_size, 'rain', (out / 'roda-rain.webp').stat().st_size)
     cometa().save(out / 'roda-comet.webp', quality=88, method=6)
     print('comet', (out / 'roda-comet.webp').stat().st_size)
     tsuru().save(out / 'roda-tsuru.webp', quality=88, method=6)
