@@ -1,4 +1,4 @@
-"""O temporal de Londres: o banco de nuvem carregada, de gomos redondos, a cidade debaixo dele numa pintura só e as duas folhas de chuva.
+"""O temporal de Londres: o banco de nuvem carregada, de gomos redondos, e a cidade debaixo dele numa pintura só. A água é riscada pelo jogo (vida.mjs).
 
     python testes/slot-na-roleta/arte/chuva.py testes/slot-na-roleta/arte/cenas      # depois de `enfeites`, `festa` e london
 """
@@ -55,37 +55,13 @@ def nuvem_carregada(w=1300, h=280, s=2, semente=8):
     return Image.fromarray((np.dstack([cor.clip(0, 1), a.clip(0, 1)]) * 255 + .5).astype('uint8'))
 
 
-INCLINA = float(np.tan(np.radians(12)))                                  # a água cai para a direita; vida.mjs anda na mesma linha
-CHUVA = 640                                                              # até onde a água desce no quadro
-
-
-def cortina_de_chuva(periodo, quantos, forte, lado=431.5, s=1.5, q=3, semente=11):
-    """Uma folha de chuva já inclinada: emenda dos lados e, andando (INCLINA * periodo, periodo), cai em cima dela mesma. O jogo só a empurra."""
-    r_, z = np.random.default_rng(semente), s * q
-    W, H = round(lado * s) * q, round((CHUVA + periodo) * s) * q
-    a = np.zeros((H, W), 'float32')
-    for k in range(quantos):
-        x, y, perto = (k + r_.uniform(.1, .9)) * lado / quantos, r_.uniform(0, periodo), r_.uniform(.55, 1)
-        c = 62 * perto * forte
-        for n in range(-1, int((CHUVA + periodo) / periodo) + 2):
-            for volta in (-lado, 0, lado):
-                x0, y0 = x + n * periodo * INCLINA, y + n * periodo
-                x0 = x0 % lado + volta
-                passos = 7
-                for j in range(passos):                                  # a ponta de baixo é a gota, a de cima some
-                    (u0, v0), (u1, v1) = ((x0 + c * f * INCLINA, y0 + c * f) for f in (j / passos, (j + 1) / passos))
-                    if max(u0, u1) < -4 or min(u0, u1) > lado + 4 or v1 < -4 or v0 > CHUVA + periodo + 4:
-                        continue
-                    tom = (.35 + .6 * perto * forte) * ((j + 1) / passos) ** 1.3
-                    cv2.line(a, (round(u0 * z * 16), round(v0 * z * 16)), (round(u1 * z * 16), round(v1 * z * 16)), float(min(tom, 1)), max(1, round(1.9 * perto * forte * z)), cv2.LINE_AA, 4)
-    a = cv2.resize(a, (W // q, H // q), interpolation=cv2.INTER_AREA).clip(0, 1)
-    return Image.fromarray((np.dstack([np.broadcast_to(rgb('#eef5ff'), a.shape + (3,)), a]) * 255 + .5).astype('uint8'))
+ALTO, SOME = 640, 500                                                   # a pintura acaba aqui, e daqui para baixo se desfaz na cena
 
 
 def londres_chovendo(cenas):
-    """A Londres do temporal numa pintura só (863 x 900, sem buraco): céu cinza, dois bancos de nuvem, sombra, relógio, prédio e janelas acesas.
+    """A Londres do temporal numa pintura só (863 x 640): céu cinza, dois bancos de nuvem, sombra, relógio, prédio e janelas acesas.
 
-    Era tudo peça solta, entrando ao mesmo tempo, e o celular travava quando a chuva começava (dono, 25/12). Devolve a cena e a faixa de baixo, que desfaz a chuva na calçada.
+    Era tudo peça solta, entrando ao mesmo tempo, e o celular travava quando a chuva começava (dono, 25/12). Ela vai só até onde é preciso: cada linha a mais é memória de vídeo, e sem memória a tela pisca.
     """
     abre = lambda n: Image.open(cenas / f'roda-{n}.webp').convert('RGBA')
     y = np.arange(900, dtype='float32')[:, None]
@@ -106,15 +82,14 @@ def londres_chovendo(cenas):
     base.alpha_composite(Image.fromarray((sombra + .5).astype('uint8')))
     for nome, (u, v, w, h) in (('clock', (648, 148, 132, 132)), ('gherkin-rain', (67, 178, 92, 266)), *((f'windows-{k}', (436, 344, 260, 112)) for k in 'abc')):
         base.alpha_composite(abre(nome).resize((w, h), Image.LANCZOS), (u, v))
-    faixa = base.crop((0, CHUVA - 150, 863, CHUVA))
-    q = np.linspace(0, 1, 150)
-    faixa.putalpha(Image.fromarray(np.broadcast_to((q * q * (3 - 2 * q) * 255 + .5)[:, None], (150, 863)).astype('uint8')))
-    return base.convert('RGB'), faixa
+    q = np.clip((ALTO - np.arange(ALTO, dtype='float32')) / (ALTO - SOME), 0, 1)
+    base = base.crop((0, 0, 863, ALTO))
+    base.putalpha(Image.fromarray(np.broadcast_to((q * q * (3 - 2 * q) * 255 + .5)[:, None], (ALTO, 863)).astype('uint8')))
+    return base
 
 
 if __name__ == '__main__':
     cenas = Path(sys.argv[1])
-    cena, faixa = londres_chovendo(cenas)
-    for nome, im, q in (('london-storm', cena, 88), ('london-splash', faixa, 80), ('rain-far', cortina_de_chuva(236, 26, .62), 60), ('rain-near', cortina_de_chuva(320, 20, 1, semente=5), 60)):
-        im.save(cenas / f'roda-{nome}.webp', quality=q, alpha_quality=82, method=6)
-        print(nome, im.size, (cenas / f'roda-{nome}.webp').stat().st_size)
+    cena, onde = londres_chovendo(cenas), cenas / 'roda-london-storm.webp'
+    cena.save(onde, quality=88, alpha_quality=90, method=6)
+    print('london-storm', cena.size, onde.stat().st_size)

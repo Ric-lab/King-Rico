@@ -61,3 +61,4 @@ O carrossel, que o dono já tinha aprovado, ficou como era; só ganhou uma beira
 - [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
 - [ ] A coluna se separa da cena?
 - [ ] Se tirar uma peça, a cena piora? Se não piora, ela sai.
+- [ ] O que se mexe cabe na memória do celular? Camada grande e transparente pesa igual a uma cheia. Paris soma 16 MB numa tela de 1170 × 2532 e vai bem; Londres somava 35 e a tela piscava (dono, 25/12).

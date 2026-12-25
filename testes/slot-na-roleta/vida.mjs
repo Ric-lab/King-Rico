@@ -132,41 +132,88 @@ export function ganges(tools,tela,{barco,lamparina,chamas}){
  for(const l of [[512,96000,.12],[530,88000,.36],[556,80000,.17],[584,74000,.05]])solta(l);
 }
 
-// Londres: as nuvens atravessam o céu da esquerda para a direita, atrás da roda-gigante e do Big Ben. As de longe são menores, mais claras e mais lentas.
+// Londres: as nuvens atravessam o céu da esquerda para a direita, atrás da roda-gigante e do Big Ben. As de longe são menores, mais claras e mais lentas, e se desfazem antes do temporal.
 export function nuvens({piece,forever},tela,arte){
  const W=863,H=436;
- for(const [largo,alto,y,tempo,forca,vira,sai] of [[760,338,98,96000,.62,true,.3],[980,436,-14,64000,1,false,.62]]){
+ return [[760,338,98,96000,.62,true,.3],[854,380,-8,56000,1,false,.62]].map(([largo,alto,y,tempo,forca,vira,sai],k)=>{
   const ceu=piece(tela,{x:0,y:0,w:W,h:H,css:`overflow:hidden;${vira?'transform:scaleX(-1);':''}`});
-  forever(ceu,[[0,1],[13200,1],[13201,0],[28000,0],[28001,1],[VIRA,1]].map(([ms,opacity])=>({opacity,offset:ms/VIRA})),VIRA);      // debaixo do temporal elas não são desenhadas
+  if(!k)forever(ceu,clima([4400,6800,33800,36400],{opacity:0},{opacity:1}),VIRA);
   const tira=piece(ceu,{x:-largo,y,w:W+largo,h:alto,art:arte,css:`opacity:${forca};background-size:${largo}px ${alto}px;background-repeat:repeat-x;`}),anda=[{transform:'translateX(0)'},{transform:`translateX(${largo}px)`}];
   forever(tira,vira?anda.reverse():anda,tempo,{delay:-sai*tempo});
- }
+  return ceu;
+ });
 }
 
 // Londres: de tempos em tempos o tempo vira. O céu fecha, a cidade acende, chove, e o sol volta. Quem abre a cena vê sol.
-// O temporal não pode travar o jogo (dono, 25/12). Por isso: a cidade na chuva é uma pintura só (arte/chuva.py), as folhas de chuva já vêm inclinadas, sem máscara nem giro,
-// as nuvens do sol param de ser desenhadas embaixo dela, e cada imagem entra sozinha, com a cena parada no sol, segundos antes de aparecer.
+// O temporal não pode travar o jogo nem fazer a tela piscar (dono, 25/12). Folha grande de imagem ocupa memória de vídeo mesmo transparente, e quando ela acaba o celular solta pedaços da tela e redesenha.
+// Por isso a cidade na chuva é uma pintura só (arte/chuva.py), sol e temporal só existem juntos na passagem de um para o outro (`tempo`) e a chuva é riscada gota a gota numa tela pequena (`chuva`).
 const VIRA=58000,clima=(quando,dentro,fora)=>[0,...quando,VIRA].map((ms,k)=>({...(k===2||k===3?dentro:fora),offset:ms/VIRA,easing:'ease-in-out'}));
 const FECHA=[9000,13000,28200,33000],CHOVE=[13000,14600,26600,28200],aparece=(forever,node,quando)=>{forever(node,clima(quando,{opacity:1},{opacity:0}),VIRA);return node;};
 const veste=(node,art,ms)=>setTimeout(async()=>{
  if(!node.isConnected)return;                                // o jogador já foi para outro lugar
- const im=new Image();im.src=art;await im.decode().catch(()=>{});node.style.backgroundImage=`url("${art}")`;
+ const im=new Image();im.src=art;
+ try{await im.decode();node.style.backgroundImage=`url("${art}")`;node.dataset.pronta=1;}catch{}
 },ms);
 export function temporal({piece,forever},tela,arte){
- veste(aparece(forever,piece(tela,{x:0,y:0,w:863,h:900}),FECHA),arte,2400);
+ const ceu=aparece(forever,piece(tela,{x:0,y:0,w:863,h:640}),FECHA);
+ veste(ceu,arte,2400);
+ return ceu;
 }
-export function chuva({piece,forever},tela,{longe,perto,faixa}){
- const area=piece(tela,{x:0,y:0,w:863,h:640,css:'overflow:hidden;will-change:auto;'}),INCLINA=Math.tan(Math.PI/15);
- for(const [k,[art,cai,ms]] of [[longe,236,330],[perto,320,360]].entries()){
-  const anda=INCLINA*cai,folha=piece(aparece(forever,piece(area,{x:0,y:0,w:0,h:0}),CHOVE),{x:-anda,y:-cai,w:863+anda,h:640+cai,css:`background-size:431.5px ${640+cai}px;background-repeat:repeat-x;`});
-  forever(folha,[{transform:'translate(0,0)'},{transform:`translate(${anda}px,${cai}px)`}],ms);
-  veste(folha,art,3400+k*900);
+// Quem está em cena em cada hora do ciclo, contada pela animação do próprio temporal. Tudo entra com folga, ainda transparente ou tapado, e sai quando já não se vê.
+export function tempo({piece},tela,{temporal,sol,longe,luzes}){
+ const relogio=temporal.getAnimations()[0],agora=()=>(relogio.currentTime||0)%VIRA,agua=chuva({piece},tela,agora);
+ let vem=false;                                              // sem a pintura carregada (internet lenta) o céu não fecha nesta volta
+ const cena=()=>{
+  const t=agora(),mostra=(node,sim)=>{const d=sim?'':'none';if(node.style.display!==d)node.style.display=d;};
+  if(t<7200||t>33100)vem=!!temporal.dataset.pronta;
+  mostra(sol,!vem||t<13600||t>26200);mostra(longe,t<6900||t>33500);
+  const escuro=vem&&t>7200&&t<33100;mostra(temporal,escuro);mostra(luzes,escuro);
+  agua(vem&&t>CHOVE[0]-200&&t<CHOVE[3]+200);
+ };
+ cena();
+ const passo=matchMedia('(prefers-reduced-motion:reduce)').matches?0:setInterval(cena,200);
+ return ()=>{clearInterval(passo);agua(false);};
+}
+// Chuva: cada gota nasce num lugar sorteado, cai inclinada, bate no chão e recomeça noutro. Nada se repete no mesmo ponto: folha de chuva que dava a volta três vezes por segundo parecia pisca-pisca (dono, 25/12).
+function chuva({piece},tela,agora){
+ const W=863,H=600,FINO=.8,INCLINA=Math.tan(Math.PI/15),sorte=(a,b)=>a+Math.random()*(b-a);
+ // quantas, velocidade, comprimento, largura, força, até onde caem
+ const LEVAS=[[104,560,30,1.3,.34,[446,500]],[56,860,50,1.9,.5,[486,590]]];
+ const tela2=document.createElement('canvas'),c=tela2.getContext('2d'),caixa=piece(tela,{x:0,y:0,w:W,h:H,css:'display:none;'});
+ tela2.style.cssText='position:absolute;inset:0;width:100%;height:100%;';caixa.append(tela2);
+ let raf=0,antes=0,gotas=null,pingos=[];
+ const nasce=([,v,l,,,chao],y)=>{const perto=sorte(.62,1);return {x:sorte(-H*INCLINA,W),y,v:v*sorte(.9,1.1),l:l*perto,chao:sorte(...chao)};};
+ function risca(agoraMs){
+  raf=requestAnimationFrame(risca);
+  if(agoraMs-antes<14)return;
+  const dt=Math.min(.05,(agoraMs-antes)/1000),t=agora(),forca=Math.max(0,Math.min(1,(t-CHOVE[0])/(CHOVE[1]-CHOVE[0]),(CHOVE[3]-t)/(CHOVE[3]-CHOVE[2])));
+  antes=agoraMs;
+  c.setTransform(FINO,0,0,FINO,0,0);c.clearRect(0,0,W,H);c.strokeStyle='#eef5ff';c.lineCap='round';
+  for(const [k,leva] of LEVAS.entries()){
+   for(const g of gotas[k]){
+    g.y+=g.v*dt;g.x+=g.v*dt*INCLINA;
+    if(g.y>g.chao){if((g.x<230||g.x>640)&&g.chao>470&&pingos.length<9)pingos.push([g.x,g.chao,0]);Object.assign(g,nasce(leva,sorte(-90,-10)));}
+   }
+   for(const [parte,luz] of [[1,.45],[.5,.8]]){                // a ponta de baixo é a gota, a de cima some
+    c.globalAlpha=leva[4]*luz*forca*1.25;c.lineWidth=leva[3];c.beginPath();
+    for(const g of gotas[k]){c.moveTo(g.x-g.l*parte*INCLINA,g.y-g.l*parte);c.lineTo(g.x,g.y);}
+    c.stroke();
+   }
+  }
+  c.lineWidth=1.4;
+  pingos=pingos.filter(p=>(p[2]+=dt/.42)<1);
+  for(const [x,y,q] of pingos){c.globalAlpha=(1-q)*.75*forca;c.beginPath();c.ellipse(x,y,2+9*q,.7+2.8*q,0,0,7);c.stroke();}
  }
- // Embaixo, a calçada da pintura volta por cima e desfaz a chuva: o piso do jogo fica seco.
- veste(aparece(forever,piece(tela,{x:0,y:490,w:863,h:150}),CHOVE),faixa,5200);
- // Pingos na calçada e na rua, onde a roda deixa ver.
- for(const [k,[x,y]] of [[74,480],[122,471],[92,514],[134,531],[722,487],[780,474],[754,519],[796,545]].entries())
-  forever(piece(aparece(forever,piece(tela,{x:x-11,y:y-3.5,w:0,h:0}),CHOVE),{x:0,y:0,w:22,h:7,css:'border-radius:50%;border:1.6px solid #f3f8ff;box-sizing:border-box;'}),[{opacity:1,transform:'scale(.15)',offset:0},{opacity:0,transform:'scale(1)',offset:.55},{opacity:0,transform:'scale(1)',offset:1}],760+k%5*90,{delay:-k*310});
+ return chove=>{
+  if(chove===!!raf)return;
+  caixa.style.display=chove?'':'none';
+  if(chove){tela2.width=W*FINO;tela2.height=H*FINO;gotas=LEVAS.map(l=>Array.from({length:l[0]},()=>nasce(l,sorte(-90,l[5][0]))));pingos=[];antes=performance.now();raf=requestAnimationFrame(risca);}
+  else{cancelAnimationFrame(raf);raf=0;tela2.width=tela2.height=0;}      // devolve a memória
+ };
+}
+// O que fica na frente das nuvens (moldura, 30 St Mary Axe, palácio e Big Ben) em pedaços da mesma pintura: só onde ela tem tinta, porque o vazio também ocupa memória de vídeo.
+export function frenteDaCidade({piece},tela,art){
+ for(const [x,y,w,h] of [[0,0,240,108],[0,108,160,328],[160,424,280,12],[440,268,232,168],[672,0,191,436]])piece(tela,{x,y,w,h,art,css:`background-size:863px 436px;background-position:${-x}px ${-y}px;`});
 }
 // As pernas de aço da roda-gigante, na frente dela e dos prédios, embaixo da sombra da chuva.
 export function pernasDaRoda({piece},esq,art){
