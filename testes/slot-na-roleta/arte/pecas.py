@@ -54,6 +54,10 @@ def abraco(text):
     tail = once(tail, 'stone.box(x - 9.5, x + 9.5, y - 8.5, y + 8.5, z - 34, z - 1)', 'stone.box(x - 9.5, x + 9.5, y - 8.5, y + 8.5, z - FUNDO, z - 1)')
     tail = once(tail, 'stone.box(x - w, x + w, y - w, y + w, z - 30, z + h, .92)',
                 'larga = 1 + .08 * (FUNDO - 30) / (h + 30)                      # desce com a mesma inclinação de sempre\n        stone.box(x - w * larga, x + w * larga, y - w * larga, y + w * larga, z - FUNDO, z + h, .92 / larga)')
+    um, dois = tail.index('            for k in (-1, 0, 1):\n'), tail.index('            for a, b in ((-.6, -.6), (0, -.6)):')      # sem janela: os enfeites estão em novas/great_wall.py
+    tail = tail[:um] + tail[dois:]
+    tail = once(tail, "    dark.make('vao', material('vao', '#6b3a3a', .9))\n", '    enfeites([(*PATH[i], w, h) for i, w, h in TOWERS], path)\n')
+    tail = once(tail, 'for k in range(-2, 3):', 'for k in (k for k in range(-2, 3) if (s, k) not in ((0, -2), (0, 2), (1, -2), (3, 2)) and (i, s, k) != (13, 0, 0)):      # nos cantos da frente ficam os leões e, no meio da torre da direita, o panda')
     tail = once(tail, 'shoot(path, (1400, 900), (4, -470, 120), (6, 0, 40), lens=62, samples=32)', 'shoot(path, (863, 1823), (0, 0, ALTO), (0, 900, ALTO), lens=FOCO * 36 / 1823, rise=(CEU - 911.5) / 1823, samples=24)')
     return head + '''FOCO, ALTO, CEU = 3000, 150, 200       # câmera: distância focal em pixels do quadro, altura em metros e linha do horizonte
 FUNDO = 160                            # quanto a parede desce, em metros

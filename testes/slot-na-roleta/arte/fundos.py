@@ -260,6 +260,16 @@ def fuji(png, d, e, gatos=True, luz=''):
     return piso(img, c.layer(png, 'frame'), '#6e0f1c', '#c4262c', scales(.3), glow='#ffb0a0', vein=0)
 
 
+URSO, PANDA = (698, 141.1, .4), (-42, 78, -5, 111)                      # onde o panda senta (x, pé e tamanho de cada medida da escultura) e o recorte dele: x0, x1, z0, z1
+
+
+def enfeites_da_muralha(folder):
+    """O meio de cada lanterna das casinhas, como saiu do Blender, e o lugar do panda no quadro: x, y, largura e altura."""
+    x0, x1, z0, z1 = PANDA
+    return dict(lanternas=json.loads((folder / 'great-wall-monument.json').read_text())['lanternas'],
+                panda=[round(v, 1) for v in (URSO[0] + x0 * URSO[2], URSO[1] - z1 * URSO[2], (x1 - x0) * URSO[2], (z1 - z0) * URSO[2])])
+
+
 def great_wall(png, d, e):
     img = ramp([(0, '#2f8fe6'), (110, '#7cc6f2'), (240, '#ffe9c4'), (400, '#ffdca8'), (1300, '#ffe6bc')], yy)
     img = lay_clouds(img, [(-60, -60, 980, 420, True, 1.)], '#ffffff', '#ffd3b4')
@@ -268,6 +278,9 @@ def great_wall(png, d, e):
     img = over(img, rgb('#fff0d2'), smooth(110, 380, yy) * .5)
     muro, a = moved(png, 'monument', INTEIRA)                           # a muralha dá a volta na roda
     img = over(img, muro, a)
+    for x, y in enfeites_da_muralha(png('monument').parent)['lanternas']:      # a luz das lanternas se espalha em volta
+        longe = np.hypot(xx - x, yy - y)
+        img = 1 - (1 - img) * (1 - rgb('#ff8a3a') * (.17 * np.exp(-(longe / 20) ** 1.7) * (1 - np.exp(-(longe / 13) ** 4)))[..., None])
     img = piso(img, c.layer(png, 'frame'), '#0b4a3c', '#1f9070', octagons(), glow='#ffe6a0', vein=.05)
     tall = 452                                                          # a seda acaba onde a roda começa
     flag = c.banner(46, tall)[0]
@@ -593,8 +606,23 @@ def acenos(folder, out):
     (folder / 'passo.png').unlink()
 
 
+def panda(folder, w=106, h=102):
+    """Folha do panda comendo bambu, com uma sombra curta atrás dele para se destacar da casinha."""
+    passos = sorted(folder.glob('great-wall-panda-??.png'))
+    folha = Image.new('RGBA', (w * len(passos), h))
+    for k, passo in enumerate(passos):
+        urso = Image.open(passo).convert('RGBA').resize((w, h), Image.LANCZOS)
+        sombra = Image.new('RGBA', (w, h), (74, 20, 10, 0))
+        atras = np.roll(np.array(urso.getchannel('A')).astype('float32'), (3, 6), (0, 1))
+        sombra.putalpha(Image.fromarray((cv2.GaussianBlur(atras, (0, 0), 3) * .55).astype('uint8')))
+        folha.paste(Image.alpha_composite(sombra, urso), (w * k, 0))
+    return folha
+
+
 def enfeites(folder, out):
-    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal e a caravana, que aqui passa mais perto e perde a bruma."""
+    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda da Muralha e a caravana, que aqui passa mais perto e perde a bruma."""
+    panda(folder).save(out / 'roda-panda.webp', quality=88, method=6)
+    print('panda', (out / 'roda-panda.webp').stat().st_size)
     cometa().save(out / 'roda-comet.webp', quality=88, method=6)
     print('comet', (out / 'roda-comet.webp').stat().st_size)
     tsuru().save(out / 'roda-tsuru.webp', quality=88, method=6)
@@ -672,5 +700,6 @@ if __name__ == '__main__':
     onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]
     medidas['fuji'].update(aceno={lado: caixa(lado, *ACENO[lado]) for lado in GATOS}, medida=GATO, koban=onde('e', 10.5, 14.5), cristal=onde('d', 3.4, 13.6), torre=recorte_torre(), ponta=[TORRE[0], TORRE[1] - 199],
                            lampadas=lampadas(folder))
+    medidas['great-wall'].update(enfeites_da_muralha(folder))
     medidas['moscow']['natal'] = natal(folder) + [(round(x, 1), round(y, 1), k % 3) for f in cordoes() for k, (x, y) in enumerate(f)]
     (out / 'grupos.mjs').write_text('// Gerado por fundos.py: d é o lado do monumento, e é o lado esquerdo (escala, origem x e y, destino x e y no quadro).\nexport const GRUPOS=' + json.dumps(medidas) + ';\n')

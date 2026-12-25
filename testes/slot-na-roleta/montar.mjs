@@ -80,7 +80,7 @@ const lugares=await readFile(path.join(jogo,P,'places.mjs'),'utf8'),antigas=LUGA
 await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/roda-${id}.webp`]));
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 const vida=id=>`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
-await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {caravana,barcos,skytree,gatos,tsurus,peixes,cometa,luzinhas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,luzinhas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
  ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
  // Carrossel maior: cavalos redesenhados no tamanho novo, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
  ['/assets/scenes/life-horse.webp','/assets/scenes/roda-horse.webp'],['/assets/scenes/life-carousel.webp','/assets/scenes/roda-carousel.webp'],
@@ -100,8 +100,9 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  // Paris sem moinho: ali fica o Arco do Triunfo.
  [`// As pás do moinho vermelho, longe, giram devagar; nas fachadas, as janelas acendem e apagam.
  forever(piece(frame,{x:94,y:182,w:112,h:112,art:'/assets/scenes/life-mill.webp'}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],32000);`,`// Nas fachadas e nos prédios em volta do Arco, as janelas acendem e apagam.`],["art:['/assets/scenes/life-mill.webp',","art:["],['#0000 60px,#000 260px,#000 716px,#0000 780px','#0000 270px,#000 386px,#000 651px,#0000 688px'],
- // Muralha: o monge treina bem mais longe, com os pés no mesmo lugar.
- ['piece(frame,{x:465,y:102,w:40,h:48,','piece(frame,{x:473.4,y:122.2,w:23.2,h:27.8,'],['const flock=piece(frame,','const flock=piece(tela,'],
+ // Muralha: três monges treinam bem mais longe, as lanternas das casinhas respiram e o panda come bambu.
+ ["acted(piece(frame,{x:465,y:102,w:40,h:48,art:'/assets/scenes/life-monk-v3.webp'}),19,KATA);","muralha({piece,forever},tela,GRUPOS['great-wall'],KATA,'/assets/scenes/life-monk-v3.webp','/assets/scenes/roda-panda.webp');"],
+ ["art:['/assets/scenes/life-monk-v3.webp']","art:['/assets/scenes/life-monk-v3.webp','/assets/scenes/roda-panda.webp']"],['const flock=piece(frame,','const flock=piece(tela,'],
  // Taj: as lanternas sobem dos dois lados do quiosque.
  ['[92,30,24,.1,96],[158,22,31,.62,96]','[80,20,24,.1,166],[238,26,31,.62,166]'],['const lamp=piece(frame,','const lamp=piece(tela,'],
  // Taj Mahal: um cometa cruza o céu da esquerda, atrás das lanternas.
