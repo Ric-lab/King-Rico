@@ -45,7 +45,7 @@ await troca(P+'royal-swap.mjs',// Troca automática (dono): as duas peças se mo
 // Escudo e joia voam maiores e pousam no tamanho da vaga; o escudo da defesa sai da vaga nesse mesmo tamanho.
 await troca('ui/park/motion.js',['scale(${(1.15-.55*e).toFixed(2)})','scale(${(1.4-.99*e).toFixed(2)})'],['translate(${tx-H}px,${ty-H}px) scale(.6)','translate(${tx-H}px,${ty-H}px) scale(.41)']);
 // Respingos do prêmio nas casas da slot aberta.
-await troca('ui/park/circus-aaa-fx.js',['return { x: 78 + col * 148, y: 260 + row * 134 };','return { x: 119 + col * 107.5, y: 346 + row * 88 };']);
+await troca('ui/park/circus-aaa-fx.js',['return { x: 78 + col * 148, y: 260 + row * 134 };','return { x: 120 + col * 106.5, y: 346 + row * 88 };']);
 // Peças das pontas da fita: quem escolhe é vizinhas.mjs. O recorte do giro parcial acompanha o círculo, mais alto e mais largo que a janela antiga.
 await troca('ui/park/reel-tape.js',
  ['symbol=neighbor(from[column],-1)','symbol=root.KingRicoVizinhas?.sai(column,0)??neighbor(from[column],-1)'],
