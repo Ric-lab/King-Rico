@@ -361,13 +361,13 @@ function mediterraneo(tools,tela,{italia:[a,b],grecia:[c,d]}){
  revoada(tools,tela,'/assets/scenes/roda-gull.webp',[80,68,12],[[34,236],[150,200],[280,186],[430,168],[560,142],[680,118],[800,80],[900,48]],[[0,0,.42,70],[46,-15,.36,76],[70,13,.38,73]],27000,.66,8200);
 }
 
-// Dubai: holofotes varrem o céu e fogos estouram atrás dos prédios; uma onda de luz sobe o Burj Khalifa e no fim ele pisca inteiro; as fontes do lago dançam;
-// e as lâmpadas do palácio e das colunas correm em fila, como letreiro de cassino.
-function dubai({piece,forever,coberta},tela,{torre:[x,y,w,h],colunas}){
+// Dubai: holofotes varrem o céu e fogos estouram atrás dos prédios; uma onda de luz sobe o Burj Khalifa e no fim ele pisca inteiro; o hotel em vela muda de cor, como o de verdade;
+// as fontes do lago dançam em fila; e as lâmpadas do hotel do arco e das colunas correm, como letreiro de cassino.
+function dubai({piece,forever,coberta},tela,{torre:[x,y,w,h],vela,jatos,lago,colunas}){
  for(const [k,[u,v,s,de,ate,ms]] of [[118,372,.92,-26,6,9400],[238,392,.95,-6,30,11200],[556,410,1,-34,-6,10300],[748,404,.9,4,30,12600]].entries())
   forever(piece(tela,{x:u-45*s,y:v-420*s,w:90*s,h:420*s,art:'/assets/scenes/roda-beam.webp',css:'transform-origin:50% 100%;'}),[{transform:`rotate(${de}deg)`},{transform:`rotate(${ate}deg)`}],ms,{easing:'ease-in-out',direction:'alternate',delay:-k*3100});
  const T=15000;
- for(const [u,v,r,cor,quando] of [[508,86,84,0,900],[586,196,58,1,1700],[446,44,56,2,2500],[738,222,50,0,3100],[536,120,70,2,4300],[226,176,52,1,4700]]){
+ for(const [u,v,r,cor,quando] of [[500,84,92,0,900],[744,196,58,2,1900],[438,46,62,1,2700],[552,132,76,2,4300],[240,184,56,0,5000],[742,190,50,1,6300]]){
   const q=quando/T,abre=.055,centro=piece(tela,{x:u-r,y:v-r,w:2*r,h:2*r,css:'overflow:hidden;'});
   const flor=piece(centro,{x:0,y:0,w:2*r,h:2*r,art:'/assets/scenes/roda-fireworks.webp',css:`background-size:300% 100%;background-position:${cor*50}% 0;`});
   forever(flor,[{opacity:0,transform:'scale(.06)',offset:0},{opacity:0,transform:'scale(.06)',offset:q-.0001},{opacity:1,transform:'scale(.06)',offset:q,easing:'cubic-bezier(.1,.7,.25,1)'},{opacity:1,transform:'scale(.96)',offset:q+abre,easing:'ease-in'},{opacity:0,transform:'translateY(7px) scale(1)',offset:q+abre*2.3},{opacity:0,transform:'scale(.06)',offset:1}],T);
@@ -379,14 +379,15 @@ function dubai({piece,forever,coberta},tela,{torre:[x,y,w,h],colunas}){
  forever(janela,anda.map(({offset,k})=>({offset,transform:`translateY(${desce(k)}px)`})),onda);
  forever(piece(janela,{x:0,y:0,w,h,art}),anda.map(({offset,k})=>({offset,transform:`translateY(${-desce(k)}px)`})),onda);
  forever(piece(tela,{x,y,w,h,art}),[[0,0],[.36,0],[.42,1],[.5,.25],[.58,1],[.66,.25],[.74,1],[.9,0],[1,0]].map(([offset,opacity])=>({offset,opacity})),onda);
- // Fontes do lago: um leque de água de cada lado, que cresce e encolhe em passos de dança enquanto a luz troca de cor. O da esquerda é mais baixo, para o palácio aparecer.
- for(const [k,[u,pe,alto,x0,x1]] of [[101,546,84,62,150],[762,552,124,712,800]].entries()){
-  const W=alto*132/170,palco=piece(tela,{x:x0,y:pe-alto-4,w:x1-x0,h:alto+12,css:'overflow:hidden;'}),brilho=piece(palco,{x:u-x0-30,y:alto-3,w:60,h:14,css:'border-radius:50%;background:radial-gradient(closest-side,#ffe9b0c8,#fff0);'});
-  const leque=piece(palco,{x:u-x0-W/2,y:4,w:W,h:alto,css:'transform-origin:50% 100%;'}),danca=t=>.62+.2*Math.sin(2*Math.PI*(2*t+k*.5))+.18*Math.sin(2*Math.PI*(5*t+.1));
-  forever(leque,passo(40,t=>({transform:`scale(${(1.12-.3*danca(t)).toFixed(3)},${danca(t).toFixed(3)})`,offset:t})),9600);
-  forever(brilho,[{opacity:.65},{opacity:1},{opacity:.65}],1900);
-  for(let cor=0;cor<3;cor++)forever(piece(leque,{x:0,y:0,w:W,h:alto,art:'/assets/scenes/roda-fountain.webp',css:`background-size:300% 100%;background-position:${cor*50}% 0;`}),
-   [[0,1],[.27,1],[.36,0],[.91,0],[1,1]].map(([offset,opacity])=>({offset,opacity})),9000,{delay:-cor*3000-k*4500});
+ // O vidro da vela passa de azul a rosa, a turquesa e volta.
+ {const [x,y,w,h]=vela;for(const cor of [0,1])forever(piece(tela,{x,y,w,h,art:'/assets/scenes/roda-glass.webp',css:`background-size:200% 100%;background-position:${cor*100}% 0;`}),
+  [[0,0],[.16+.36*cor,0],[.26+.36*cor,1],[.46+.36*cor,1],[.56+.36*cor,0],[1,0]].map(([offset,opacity])=>({offset,opacity})),16000);}
+ // Fontes do lago: jatos finos em fila. A onda corre de uma ponta à outra da tela, por trás da roda; depois todos baixam, sobem juntos e se alternam. Turquesa na frente do hotel de ouro, ouro na frente da vela azul.
+ const tempos=48,passa=(u,x,n)=>u<.5?.62+.36*Math.sin(2*Math.PI*(8*u-x/130)):u<.58?.3:u<.67?1.04:u<.87?(n%2===(u<.77?0:1)?.98:.45):.62;
+ for(const [lado,xs] of jatos.entries())for(const [n,u] of xs.entries()){
+  const cru=Array.from({length:tempos},(_,k)=>passa(k/tempos,u,n)),alto=k=>[1,3,4,3,1].reduce((s,p,d)=>s+p*cru[(k+d-2+tempos)%tempos],0)/12;
+  forever(piece(tela,{x:u-13.5,y:lago-92,w:27,h:95,art:'/assets/scenes/roda-fountain.webp',css:`background-size:200% 100%;background-position:${lado?0:100}% 0;transform-origin:50% 97%;`}),
+   Array.from({length:tempos+1},(_,k)=>({offset:k/tempos,transform:`scale(${(.78+.22*alto(k%tempos)).toFixed(3)},${alto(k%tempos).toFixed(3)})`})),12000);
  }
  // Letreiro: em cada fila, uma lâmpada de cada três está no auge, e o auge anda. As lâmpadas vêm prontas em imagem (arte/letreiro.py), em recortes justos: desenhadas uma a uma, travavam a abertura.
  const pisca=(node,g,k)=>forever(node,[{opacity:1,offset:0},{opacity:.05,offset:.36},{opacity:.05,offset:.64},{opacity:1,offset:1}],k?1500:1900,{delay:g*(k?500:633)-2000});
@@ -398,7 +399,7 @@ function dubai({piece,forever,coberta},tela,{torre:[x,y,w,h],colunas}){
    pisca(piece(coluna,{x:u-10,y:v-9.5,w:20,h:57*reta.length,art:'/assets/scenes/roda-bulb.webp',css:'background-size:20px 57px;background-repeat:repeat-y;'}),g,1);
    pisca(piece(coluna,{x:32,y:0,...leva(g,136,212,'/assets/scenes/roda-bulbs-arch.webp')}),g,1);
   }
-  pisca(piece(tela,{x:0,y:268,...leva(g,356,216,'/assets/scenes/roda-bulbs-palace.webp')}),g,0);
+  pisca(piece(tela,{x:56,y:256,...leva(g,288,216,'/assets/scenes/roda-bulbs-hotel.webp')}),g,0);
  }
 }
 
@@ -428,6 +429,6 @@ function sydney(tools,tela,{mae:[x,y,w,h]}){
 export const novos=(tools,onde)=>({
  rio:{build:tela=>rio(tools,tela,onde.rio),art:['/assets/scenes/roda-cablecar.webp','/assets/scenes/roda-tram.webp','/assets/scenes/roda-flag-brazil.webp','/assets/scenes/roda-glider.webp','/assets/scenes/roda-foam.webp']},
  mediterranean:{build:tela=>mediterraneo(tools,tela,onde.mediterranean),art:['/assets/scenes/roda-flag-italy.webp','/assets/scenes/roda-flag-greece.webp','/assets/scenes/roda-sail.webp','/assets/scenes/roda-gull.webp']},
- dubai:{build:tela=>dubai(tools,tela,onde.dubai),art:['/assets/scenes/roda-beam.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-cover-dubai.webp','/assets/scenes/roda-tower.webp','/assets/scenes/roda-fountain.webp','/assets/scenes/roda-bulb.webp','/assets/scenes/roda-bulbs-arch.webp','/assets/scenes/roda-bulbs-palace.webp']},
+ dubai:{build:tela=>dubai(tools,tela,onde.dubai),art:['/assets/scenes/roda-beam.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-cover-dubai.webp','/assets/scenes/roda-tower.webp','/assets/scenes/roda-fountain.webp','/assets/scenes/roda-bulb.webp','/assets/scenes/roda-bulbs-arch.webp','/assets/scenes/roda-bulbs-hotel.webp','/assets/scenes/roda-glass.webp']},
  sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']}
 });

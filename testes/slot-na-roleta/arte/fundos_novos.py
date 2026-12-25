@@ -236,12 +236,13 @@ def mediterranean(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#1c57b0', '#ffe9c6', meandro(), glow='#fff2d0', shine=.18, vein=.02)
 
 
-# Dubai à noite: o hotel-palácio dourado, meio cassino, de um lado; o Burj Khalifa e o hotel em forma de vela do outro; e o lago das fontes na frente.
+# Dubai à noite, "meio cassino, brilhante, luzes, grandioso" (dono): de um lado o Atlantis The Palm, o hotel do arco gigante aberto para o céu, todo aceso; do outro o Burj Khalifa
+# e o Burj Al Arab, o hotel em vela. Ouro contra azul-violeta, com turquesa de acento; tudo de pé no mesmo passeio, de coluna a coluna, com o lago das fontes na frente (POR-QUE-FUNCIONA.md).
 BEIRA = 502                                                              # onde o passeio acaba e começa o lago
 
 
 def arabesco(size=.5):
-    """Estrela de oito pontas e cruz em fio de ouro no mármore roxo."""
+    """Estrela de oito pontas e cruz no mármore azul-noite, tom sobre tom como nos pisos de Paris e do Fuji: em fio de ouro ela brigava com os botões."""
     def f(u, v):
         a, b = np.abs((u / size) % 1 - .5), np.abs((v / size) % 1 - .5)
         px = np.maximum(np.gradient(u, axis=1), 1e-6)
@@ -249,33 +250,52 @@ def arabesco(size=.5):
         fio = lambda r, meia: np.clip((meia - np.abs(estrela - r) * size) / px + .5, 0, 1)
         miolo = np.clip((.075 - estrela) * size / px + .5, 0, 1)
         perto = np.clip(1.6 - px * 330, 0, 1)                            # lá longe o fio some, em vez de virar chuvisco
-        return np.zeros_like(u), np.clip(np.maximum(np.maximum(fio(.335, .0052), fio(.17, .0036)), miolo) * .92 * perto + np.where(estrela < .335, .0, .09), 0, 1)
+        return np.zeros_like(u), np.clip(np.maximum(np.maximum(fio(.335, .0052), fio(.17, .0036)), miolo) * .62 * perto + np.where(estrela < .335, .0, .09), 0, 1)
     return f
 
 
+def lago(img, y0, tons, longe=190):
+    """Água parada de noite: as luzes da margem descem em riscos largos e macios, cortados por ondinhas deitadas."""
+    sorte = np.random.default_rng(6)
+    def ruido(sx, sy, w=W):
+        n = cv2.GaussianBlur(sorte.normal(size=(H, w)).astype('float32'), (0, 0), sigmaX=sx, sigmaY=sy)
+        return ((n - n.mean()) / n.std()).astype('float32')
+    t = (yy - y0).clip(0)
+    treme = ruido(.1, 3, 1) * (.8 + t * .012)
+    y = (y0 - 1 - t * .95).clip(0, H - 1).astype('float32')
+    luz = cv2.remap(cv2.GaussianBlur(img.astype('float32'), (0, 0), sigmaX=4, sigmaY=20), (xx + treme).clip(0, W - 1).astype('float32'), y, cv2.INTER_LINEAR)
+    onda = smooth(-1.2, 1.2, ruido(52, 1.9))
+    fundo = ramp(tons, yy)
+    agua = fundo + (luz * 1.12 - fundo) * (np.exp(-t / longe) * (.66 + .34 * onda))[..., None]
+    agua = over(agua.clip(0, 1), rgb('#0c0a3c'), (1 - onda) * np.exp(-t / 300) * .22)
+    return np.where((t > 0)[..., None], agua, img)
+
+
 def dubai(png, d, e):
-    img = ramp([(0, '#0b0838'), (110, '#1d1266'), (230, '#4a1f98'), (330, '#9c35a0'), (410, '#f0687e'), (470, '#ffa65c'), (1300, '#ffb45a')], yy)
+    img = ramp([(0, '#060830'), (110, '#131668'), (220, '#2a1f98'), (320, '#5a2aac'), (400, '#a03fae'), (450, '#e2688f'), (472, '#ffb066'), (1300, '#ffb45a')], yy)
     img = stars(img, 250, 150, 9)
-    for x, y, rx, ry, cor, forca in ((172, 470, 260, 210, '#ffb03a', .55), (668, 470, 190, 330, '#8f7bff', .4)):      # o clarão dos dois lados
+    for x, y, rx, ry, cor, forca in ((170, 470, 260, 190, '#ff9a3a', .4), (650, 470, 190, 300, '#7b8bff', .3)):       # o clarão dos dois lados
         img = over(img, rgb(cor), np.exp(-(((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2) * 1.6) * forca)
     img = png.away(img)                                                  # os holofotes e os fogos passam aqui, atrás dos prédios
-    cor, a = moved(png, 'predios', INTEIRA)
-    img = over(img, over(cor, rgb('#c04fa4'), smooth(330, 480, yy) * .55 + .12), a)
+    img = over(img, *moved(png, 'predios', INTEIRA))
+    img = over(img, rgb('#e0609a'), np.exp(-((yy - 470) / 46) ** 2) * .5)       # a luz da rua sobe no pé da cidade
     img = over(img, *moved(png, 'vela', INTEIRA))
     img = over(img, *moved(png, 'khalifa', INTEIRA))
     pe = 464
     t = (yy - pe).clip(0)                                                # o passeio de pedra clara, iluminado, em que tudo pisa
     longe = t + 60
     fuga = (xx - 431.5) / longe
-    juntas = np.clip(1.1 - np.minimum(np.abs(fuga * 3 - np.round(fuga * 3)) / 3 * longe, np.minimum(np.abs(t - 9), np.abs(t - 22))), 0, 1)
-    img = over(img, over(ramp([(pe, '#8a4a7c'), (pe + 14, '#c9825f'), (BEIRA, '#f0b56a')], yy), rgb('#6a2f6a'), juntas * .5), np.clip(yy - pe + .5, 0, 1) * np.clip(BEIRA - yy + .5, 0, 1))
-    img = monte(img, 172, 468, 160, 7, ['#4a1a4a', '#4a1a4a'], .55, 3)
-    img = over(img, *moved(png, 'palacio', INTEIRA))
+    juntas = np.clip(1.1 - np.minimum(np.abs(fuga * 3 - np.round(fuga * 3)) / 3 * longe / np.sqrt(1 + fuga ** 2), np.minimum(np.abs(t - 9), np.abs(t - 22))), 0, 1)
+    img = over(img, over(ramp([(pe, '#8a4a7c'), (pe + 14, '#c9825f'), (BEIRA, '#f0b56a')], yy), rgb('#6a2f6a'), juntas * .4), np.clip(yy - pe + .5, 0, 1) * np.clip(BEIRA - yy + .5, 0, 1))
+    img = monte(img, 174, 468, 160, 7, ['#4a1a4a', '#4a1a4a'], .55, 3)
+    img = over(img, *moved(png, 'atlantis', INTEIRA))
     img = over(img, *moved(png, 'palmeiras', INTEIRA))
-    img = agua(img, BEIRA + 9, [(BEIRA, '#5a2a9c'), (590, '#33208a'), (760, '#1f176e'), (900, '#1a1360')], '#ffc98a', '#140c50', .8, 130)
+    img = lago(img, BEIRA + 9, [(BEIRA, '#2c1c7c'), (590, '#1d1668'), (760, '#161257'), (900, '#120f4c')])
+    for cor, jatos in zip(('#6fe9ee', '#ffd25a'), JATOS):                # o clarão das fontes na água
+        for x in jatos:
+            img = over(img, rgb(cor), np.exp(-(((xx - x) / 7) ** 2 + ((yy - LAGO) / np.where(yy < LAGO, 3, 34)) ** 2)) * .42)
     img = over(img, ramp([(BEIRA - 1, '#fff0b8'), (BEIRA + 2, '#ffc24a'), (BEIRA + 4, '#a8562e'), (BEIRA + 11, '#4a1f58')], yy), np.clip(yy - BEIRA + 2, 0, 1) * np.clip(BEIRA + 11 - yy, 0, 1))
-    img = over(img, rgb('#ffb84a'), np.exp(-(np.abs(yy - BEIRA) / 7) ** 1.3) * .35)
-    return piso(img, c.layer(png, 'frame'), '#2a0f5e', '#ffbe3c', arabesco(), glow='#c86bff', shine=.3, vein=.025)
+    return piso(img, c.layer(png, 'frame'), '#1f1a70', '#7f6cff', arabesco(), glow='#8f7bff', shine=.24, vein=.02)
 
 
 # Sydney: a ponta de terra dos cangurus de um lado, a Ópera do outro, e a Harbour Bridge ao fundo da baía.
@@ -401,60 +421,55 @@ def bandeirola(qual, quadros=12, w=72, h=52):
     return folha
 
 
-CORES_DA_FESTA = (('#fff6d0', '#ffc43a', '#ff8a1a'), ('#ffe6fb', '#ff5ec4', '#d01fb0'), ('#e6fffb', '#4fe0f0', '#1f8cf0'))
+LUZES = (('#fffdf0', '#ffd25a', '#ff9a1e'), ('#f4fffd', '#6fe9ee', '#1fa6d8'))      # ouro e turquesa: miolo, corpo e clarão
+FESTA = LUZES[:1] + (('#fff0fb', '#ff6ac8', '#c81fc0'),) + LUZES[1:]
 
 
-def leque(w=132, h=170, f=4):
-    """Fonte iluminada aberta em leque: um jato alto no meio e arcos de água que caem para os lados. Três cores, lado a lado."""
-    folha = Image.new('RGBA', (w * 3, h))
-    arcos = [(0, .97, .5)] + [(lado * x, y, .5 + .02 * k) for k, (x, y) in enumerate(((.15, .86), (.3, .68), (.44, .47))) for lado in (-1, 1)]      # onde cai (fração da largura), altura e o tanto do arco que aparece
-    for k, (claro, meio, fundo) in enumerate(CORES_DA_FESTA):
-        sorte = np.random.default_rng(8)
-        agua, gotas = np.zeros((h * f, w * f), 'float32'), np.zeros((h * f, w * f), 'float32')
-        q = lambda x, y: (int((w / 2 + x) * f * 8), int((h - 3 - y) * f * 8))
-        for x, y, _ in arcos:
-            fim = .56 if x == 0 else .9
-            passos = np.linspace(0, fim, 40)
-            onde = [(x * w * t / .9, 4 * y * (h - 8) * t * (1 - t)) for t in passos]
-            for n, (a, b) in enumerate(zip(onde, onde[1:])):
-                t = n / 39
-                forca = 1 - .85 * max(0, (t - .45) / .55) ** 1.3
-                cv2.line(agua, q(*a), q(*b), float(max(forca, 0)), max(1, round(f * (2.4 + 2.6 * t))), cv2.LINE_AA, 3)
-            for t in sorte.uniform(.35, .98, 13):                        # gotas que se soltam
-                gx, gy = x * w * t / .9 + sorte.normal(0, 3.4), 4 * y * (h - 8) * t * (1 - t) + sorte.normal(0, 4)
-                cv2.circle(gotas, q(gx, max(gy, 3)), int(sorte.uniform(.8, 1.7) * f * 8), 1., -1, cv2.LINE_AA, 3)
-        cv2.ellipse(agua, (int(w / 2 * f), int((h - 3) * f)), (int(13 * f), int(2.6 * f)), 0, 0, 360, 1., -1, cv2.LINE_AA)      # a espuma no pé
-        pequeno = lambda m: cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA)
-        nevoa = pequeno(cv2.GaussianBlur(agua, (0, 0), 5 * f))
-        agua, gotas = pequeno(agua), pequeno(gotas)
-        branco = np.clip(agua * 1.05, 0, 1) ** 1.6
-        a = np.clip(np.maximum(agua * .96, gotas * .9) + nevoa * .75, 0, 1)
-        folha.paste(solta(rgb(meio) * (1 - branco[..., None]) + rgb(claro) * branco[..., None], a), (w * k, 0))
+def jato(w=48, h=168, f=5):
+    """Um jato da fonte do lago, em pé: coluna de água que sobe, abre em copa no alto e cai em volta. Ouro e turquesa, lado a lado."""
+    folha = Image.new('RGBA', (w * 2, h))
+    for k, (claro, meio, fundo) in enumerate(LUZES):
+        sorte, agua = np.random.default_rng(5), np.zeros((h * f, w * f), 'float32')
+        q = lambda x, y: (int((w / 2 + x) * f * 8), int((h - 5 - y) * f * 8))
+        for i in range(90):                                              # fios de água: sobem quase juntos e se abrem na queda; onde se cruzam, clareiam
+            abre, alto, fio = float(np.clip(sorte.normal(0, .5), -1.1, 1.1)), (h - 12) * (1 - .42 * sorte.random() ** 1.5), np.zeros_like(agua)
+            p = [(abre * (2.4 + 11 * t ** 2.6), alto * t * (2 - t)) for t in np.linspace(0, sorte.uniform(1.25, 1.62), 36)]
+            for n, (a, b) in enumerate(zip(p, p[1:])):
+                cv2.line(fio, q(*a), q(*b), float(np.interp(n / 35, [0, .55, 1], [1, .9, 0])), max(1, round(f * (.8 + .7 * n / 35))), cv2.LINE_AA, 3)
+            agua += fio
+        agua = 1 - np.exp(-agua * .34)
+        cv2.ellipse(agua, (w * f // 2, (h - 5) * f), (int(10 * f), int(2.4 * f)), 0, 0, 360, 1., -1, cv2.LINE_AA)      # a espuma no pé
+        menor = lambda m: cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA)
+        halo, agua = menor(cv2.GaussianBlur(agua, (0, 0), 3.4 * f)), menor(agua)
+        beira = np.clip(np.minimum(np.arange(w), np.arange(w)[::-1]) / 6, 0, 1)
+        a = np.clip(1 - (1 - agua) * (1 - np.clip(halo * .8, 0, .6) * beira), 0, 1)
+        t = np.clip(agua * 1.25, 0, 1)[..., None]
+        folha.paste(solta(rgb(fundo) * (1 - t) ** 2 + rgb(meio) * 2 * t * (1 - t) + rgb(claro) * t ** 2, a), (w * k, 0))
     return folha
 
 
-def fogo(n=200):
-    """Um estouro de fogos de artifício aberto, em três cores: riscos de luz que caem um pouco na ponta."""
+def fogo(n=220, f=3):
+    """Um estouro de fogos aberto, em três cores: coroas de raios que engrossam para fora, curvam um pouco com o peso e acabam em faísca."""
     folha = Image.new('RGBA', (n * 3, n))
-    for k, (claro, meio, fundo) in enumerate(CORES_DA_FESTA):
+    for k, (claro, meio, fundo) in enumerate(FESTA):
         sorte = np.random.default_rng(20 + k)
-        f = 3
-        luz, nucleo = np.zeros((n * f, n * f), 'float32'), np.zeros((n * f, n * f), 'float32')
-        for anel, (raios, alcance) in enumerate(((22, .94), (15, .66), (9, .38))):
+        luz, ponta = np.zeros((n * f, n * f), 'float32'), np.zeros((n * f, n * f), 'float32')
+        for anel, (raios, alcance) in enumerate(((30, .95), (24, .72), (16, .46))):
             for i in range(raios):
-                a = 2 * np.pi * (i + .5 * (anel % 2)) / raios + sorte.uniform(-.06, .06)
-                l = alcance * sorte.uniform(.88, 1.) * n * f / 2 * .94
-                pts = []
-                for s in np.linspace(.3 if anel < 2 else .1, 1, 18):
-                    pts.append((n * f / 2 + np.cos(a) * l * s, n * f / 2 + np.sin(a) * l * s + 11 * f * s ** 2.6 * alcance))
-                for j, (p, q) in enumerate(zip(pts, pts[1:])):
-                    forca = (.18 + .82 * (j / 17) ** 1.5)
-                    cv2.line(luz, tuple(int(v * 8) for v in p), tuple(int(v * 8) for v in q), float(forca), max(1, round(f * (1. + 1.3 * j / 17))), cv2.LINE_AA, 3)
-                cv2.circle(nucleo, tuple(int(v * 8) for v in pts[-1]), int(2.5 * f * 8), 1., -1, cv2.LINE_AA, 3)
-        brilho = cv2.GaussianBlur(np.maximum(luz, nucleo), (0, 0), 4 * f)
-        a = np.clip(np.maximum(luz * .97, nucleo) + brilho * 1.2, 0, 1)
-        cor = rgb(meio) * (1 - np.clip(nucleo + luz * .55, 0, 1))[..., None] + rgb(claro) * np.clip(nucleo + luz * .55, 0, 1)[..., None]
-        folha.paste(Image.fromarray(np.dstack([cv2.resize((cor * 255).astype('float32'), (n, n), interpolation=cv2.INTER_AREA), cv2.resize(a, (n, n), interpolation=cv2.INTER_AREA) * 255]).clip(0, 255).astype('uint8')), (n * k, 0))
+                a = 2 * np.pi * (i + .5 * (anel % 2)) / raios + sorte.uniform(-.05, .05)
+                l = alcance * sorte.uniform(.9, 1.) * n * f / 2 * .93
+                p = [(n * f / 2 + np.cos(a) * l * s, n * f / 2 - 4 * f + np.sin(a) * l * s + 13 * f * s ** 2.4 * alcance) for s in np.linspace(.2, 1, 20)]
+                for j, (u, v) in enumerate(zip(p, p[1:])):
+                    cv2.line(luz, tuple(int(c * 8) for c in u), tuple(int(c * 8) for c in v), float(.12 + .88 * (j / 18) ** 1.3), max(1, round(f * (.9 + 1.9 * j / 18))), cv2.LINE_AA, 3)
+                cv2.circle(ponta, tuple(int(c * 8) for c in p[-1]), int((3. - .5 * anel) * f * 8), 1., -1, cv2.LINE_AA, 3)
+                if anel == 0 and i % 2:                                  # faísca solta além da coroa
+                    cv2.circle(ponta, (int((n * f / 2 + np.cos(a + .1) * l * .86) * 8), int((n * f / 2 + np.sin(a + .1) * l * .86 + 8 * f) * 8)), int(1.3 * f * 8), .9, -1, cv2.LINE_AA, 3)
+        menor = lambda m: cv2.resize(m.astype('float32'), (n, n), interpolation=cv2.INTER_AREA)
+        halo = menor(cv2.GaussianBlur(np.maximum(luz, ponta), (0, 0), 4.5 * f))
+        luz, ponta = menor(luz), menor(ponta)
+        a = np.clip(1 - (1 - np.maximum(luz, ponta)) * (1 - np.clip(halo * 1.1, 0, .7)), 0, 1)
+        t = np.clip(ponta + luz * .6, 0, 1)[..., None]
+        folha.paste(solta(rgb(fundo) * (1 - t) ** 2 + rgb(meio) * 2 * t * (1 - t) + rgb(claro) * t ** 2, a), (n * k, 0))
     return folha
 
 
@@ -477,7 +492,8 @@ def asa_delta(w=112, h=64, f=6):
     return im.resize((w, h), Image.LANCZOS)
 
 
-TORRE = (588, 0, 160, 484)                                               # o Burj no quadro: x, y, largura e altura do recorte aceso
+TORRE, VELA = (578, 0, 112, 474), (708, 278, 72, 186)                    # o Burj e a vela no quadro: x, y, largura e altura dos recortes que acendem
+JATOS, LAGO = ((78, 95, 112, 129, 146, 163), (700, 717, 734, 751, 768, 785)), 536      # as fontes: onde nasce cada jato, dos dois lados da roda, e a altura da água no pé deles
 FEIXE = (90, 420)
 
 
@@ -518,17 +534,25 @@ def enfeites(folder, out):
     grava(bandeirola('brasil'), 'flag-brazil')
     grava(bandeirola('italia'), 'flag-italy')
     grava(bandeirola('grecia'), 'flag-greece')
-    grava(leque(), 'fountain')
+    grava(jato(), 'fountain')
     grava(fogo(), 'fireworks', 80)
     grava(feixe(), 'beam')
-    x, y, w, h = TORRE                                                   # o Burj todo aceso: só o que clareia, transparente no resto
-    ligado, normal, palmeiras = (np.array(Image.open(folder / f'dubai-{n}.png').convert('RGBA').resize((W, H), Image.LANCZOS)).astype('float32')[y:y + h, x:x + w] for n in ('khalifa_on', 'khalifa', 'palmeiras'))
-    mudou = np.clip((ligado[..., :3] - normal[..., :3]).max(2) / 60, 0, 1) * ligado[..., 3] / 255
-    brilho = cv2.GaussianBlur(mudou, (0, 0), 2.2) * .55
-    a = np.maximum(np.maximum(mudou, brilho), ligado[..., 3] / 255 * .34)      # e um véu dourado no vidro
-    cor = np.where((mudou > .5)[..., None], ligado[..., :3], np.array([255, 206, 104], 'float32'))
-    a = a * (1 - palmeiras[..., 3] / 255)                                 # as palmeiras ficam na frente
-    grava(Image.fromarray(np.dstack([cor, a * 255]).clip(0, 255).astype('uint8')), 'tower')
+    # O Burj todo aceso, inteiro e opaco: brilham os filetes, e o vidro fica azul. Véu dourado por cima do azul vira cinza.
+    x, y, w, h = TORRE
+    ligado, normal, palmeiras = (np.array(Image.open(folder / f'dubai-{n}.png').convert('RGBA').resize((W, H), Image.LANCZOS)).astype('float32')[y:y + h, x:x + w] / 255 for n in ('khalifa_on', 'khalifa', 'palmeiras'))
+    predio, ouro = ligado[..., 3], rgb('#ffa928')
+    fios = np.clip((ligado[..., :3] - normal[..., :3]).max(2) * 4, 0, 1) * predio
+    borra = lambda m, r: cv2.GaussianBlur(m, (0, 0), r)[..., None]
+    cor = 1 - (1 - ligado[..., :3]) * (1 - ouro * borra(fios, 1.6) * .2)
+    fora = np.clip(borra(fios, 6)[..., 0] * .9, 0, .5)                    # o clarão em volta do prédio
+    a = (predio + (1 - predio) * fora) * (1 - palmeiras[..., 3])          # as palmeiras ficam na frente
+    cor = np.where(predio[..., None] > .02, cor * predio[..., None] + ouro * (1 - predio[..., None]), ouro)
+    grava(solta(cor, a), 'tower')
+    x, y, w, h = VELA                                                    # o vidro da vela em mais duas cores, lado a lado: rosa e turquesa
+    vela, palmeiras = (np.array(Image.open(folder / f'dubai-{n}.png').convert('RGBA').resize((W, H), Image.LANCZOS)).astype('float32')[y:y + h, x:x + w] / 255 for n in ('vela', 'palmeiras'))
+    vidro = np.clip((vela[..., 2] - vela[..., 0] - .14) / .2, 0, 1) * vela[..., 3] * (1 - palmeiras[..., 3])
+    sobe = (np.mgrid[:h, :w][0] / h)
+    grava(Image.fromarray(np.concatenate([np.array(solta(ramp(tons, sobe), vidro * .88)) for tons in ([(0, '#c02ad8'), (1, '#ff5a8c')], [(0, '#0fa7c8'), (1, '#16d8b0')])], 1)), 'glass')
     grava(recorte('sydney-balsa', 248), 'greenferry')
     grava(tiras(folder, 'sydney-pulo', PULOS, 140, 98), 'roo-hop', 84)
     grava(tiras(folder, 'sydney-mae', MAES, 202, 183), 'roo-mum', 84)
@@ -541,6 +565,6 @@ def anota(folder, out):
     x, y, k = MAE
     pano = [[x + .4, y - .5] for x, y in BANDEIRAS]
     medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [431, 353.7]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5], espuma=ESPUMA),
-               'dubai': dict(cobre=coberta('dubai'), torre=TORRE, beira=BEIRA, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], palacio=espelha(json.loads((folder / 'dubai-palacio.json').read_text()))),
+               'dubai': dict(cobre=coberta('dubai'), torre=TORRE, vela=VELA, jatos=JATOS, lago=LAGO, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], hotel=espelha(json.loads((folder / 'dubai-atlantis.json').read_text()))),
                'sydney': dict(mae=[round(x - 52 * k, 1), round(y - 76 * k, 1), round(86 * k, 1), round(78 * k, 1)])}
     (out / 'novos.mjs').write_text('// Gerado por fundos_novos.py: medidas do que se mexe nos quatro lugares que só o teste tem.\nexport const NOVOS=' + json.dumps(medidas) + ';\n')

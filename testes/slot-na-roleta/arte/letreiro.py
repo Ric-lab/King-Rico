@@ -1,6 +1,6 @@
 """As lâmpadas do letreiro de Dubai prontas em imagem, em três levas lado a lado (uma em cada três lâmpadas por leva).
 
-python letreiro.py cenas          lê cenas/novos.mjs e grava cenas/roda-bulb.webp, roda-bulbs-arch.webp e roda-bulbs-palace.webp
+python letreiro.py cenas          lê cenas/novos.mjs e grava cenas/roda-bulb.webp, roda-bulbs-arch.webp e roda-bulbs-hotel.webp
 Antes cada leva era uma sombra CSS por lâmpada, numa camada do tamanho da tela: abrir Dubai travava o celular (dono, 25/12).
 """
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ARCO, PALACIO = (32, 0, 136, 212), (0, 268, 356, 216)                   # recortes no quadro (x, y, largura, altura); o jogo usa os mesmos em vida.mjs
+ARCO, HOTEL = (32, 0, 136, 212), (56, 256, 288, 216)                    # recortes no quadro (x, y, largura, altura); o jogo usa os mesmos em vida.mjs
 CENTRO, OURO = np.array([255, 253, 240.]), np.array([255, 181, 46.])
 
 
@@ -45,4 +45,4 @@ if __name__ == '__main__':
     um = [(10, 9.5 + 57 * k) for k in (-1, 0, 1)]                       # a coluna reta: uma lâmpada a cada 57 pontos, repetida pelo jogo
     grava('bulb', [leva(um, 4.1, (0, 0, 20, 57), 2)])
     grava('bulbs-arch', [leva([p[:2] for p in dubai['colunas'][0] if p[2] == g and p[1] < 200], 4.1, ARCO, 1.5) for g in range(3)])
-    grava('bulbs-palace', [leva([p[:2] for p in dubai['palacio'] if p[2] == g], 2.2, PALACIO, 1.5) for g in range(3)])
+    grava('bulbs-hotel', [leva([p[:2] for p in dubai['hotel'] if p[2] == g], 2., HOTEL, 1.5) for g in range(3)])

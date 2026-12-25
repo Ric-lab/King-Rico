@@ -73,6 +73,23 @@ Refeito em 25/12 ("melhore o mediterrâneo"), mantendo o pedido original de dois
 
 Medido: herói da esquerda x fundo, de 37 para 101; chão da esquerda x da direita, de 15 para 1; cena x coluna, de 7 para 23 (Paris: 23). A nota do dono ainda falta.
 
+## O terceiro teste: Dubai, a cena de noite
+
+Refeita em 25/12 ("melhore dubai"), com o pedido original de volta à mesa: Burj Khalifa, outra coisa do Oriente Médio, "meio cassino, brilhante, noite, luzes, grandioso". O chão já era um só; o problema estava nos heróis e na moldura:
+
+| Antes | Agora | Regra |
+|---|---|---|
+| À esquerda, um palácio inventado, que não tem nome | O Atlantis The Palm, com as duas torres e o arco aberto para o céu, enchendo a janela | 2 e 11 |
+| Burj Khalifa listrado na horizontal, com cara de pilha de andares | Filetes de ouro em pé, recuos em espiral e poucas faixas escuras, como o prédio de verdade | 5 e 11 |
+| Hotel em vela branco, liso e cortado pela coluna | Inteiro, com o mastro, o heliponto e o vidro que muda de cor | 2 |
+| Prédios de fundo cheios de janela, disputando com o palácio | Silhueta de um tom, com poucas janelas, e nada atrás do arco | 4 |
+| Coluna rosa com medalhões colados, mais viva que a cena | Azul-noite com estrelas espaçadas | 9 |
+| Água com riscos em zigue-zague e piso com fio de ouro, que brigava com os botões | Reflexos deitados e macios; estrela árabe em azul sobre azul | 6 |
+
+Medido: passeio da esquerda x da direita, de 4 para 1; detalhe no chão, de 4,2 para 1,7; hotel x céu, 106 (o Arco, em Paris: 70). As camadas que se mexem somam 9 MB (Paris: 16) e, com a memória de vídeo limitada, Dubai perde tanto quanto Paris, Fuji e Muralha. Coluna x cena dá 19, no limite de baixo: quem separa as duas é a fileira de lâmpadas. A nota do dono ainda falta.
+
+O que a noite ensinou: cor com cor oposta em listra fina vira cinza na tela do celular (ouro sobre azul, no Burj), então a listra tem de ser larga e pouca; e a luz é o movimento principal, com uma onda que sobe o prédio, em vez de tudo piscando ao mesmo tempo.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?
