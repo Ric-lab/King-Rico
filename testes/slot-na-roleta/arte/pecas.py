@@ -51,6 +51,8 @@ def abraco(text):
     tail = once(tail, '    def slab(m, a, b, w0, w1, z0, z1):\n', '''    def slab(m, a, b, w0, w1, z0, z1):
         if LOOKOUT[0] < a.x < PATH[13][0] and a.y > PATH[13][1]:     # entre a torre dos monges e a do panda passa o caminho de novas/great_wall.py
             return
+        if w1 < 0 and a.x > 50 and BOCA[0] < (a.y + b.y) / 2 < BOCA[1]:      # e o parapeito se abre onde ele entra
+            return
 ''')
     tail = once(tail, "    hill.make('colina', material('colina', '#62b548', .95))\n", '')
     tail = once(tail, "ambient('#a8dcff', '#ffe6bc', .62)", "ambient('#a8dcff', '#dcf2a0', .62)")      # o reflexo que a colina dava na sombra: o tijolo fica no tom de antes

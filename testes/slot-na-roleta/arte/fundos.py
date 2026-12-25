@@ -1,6 +1,6 @@
 """Os nove lugares recompostos para a slot redonda (tintas e peças são as da prévia, em compose.py).
 
-ORIGEM=.../art-source/scenes python fundos.py /tmp/pecas pasta-de-saída [lugar ... | luzes | carrossel | enfeites]
+ORIGEM=.../art-source/scenes python fundos.py /tmp/pecas pasta-de-saída [lugar ... | luzes | carrossel | enfeites | festa]
 Regras do dono: embaixo da máquina só aparece o piso do jogo, que vai até atrás da roda; toda peça pisa num chão visível
 (rua, areia, neve, cais ou jardim), nunca em nuvem nem em gramado grande; de preferência construção de traço simples, e
 bicho ou gente só pequeno, longe e discreto; partir do que já está bom na prévia.
@@ -20,6 +20,8 @@ sys.path.insert(0, os.environ['ORIGEM'])
 import compose as c
 from bandeira import bandeira
 from chuva import nuvem_carregada, riscos_de_chuva
+from franca import francesa
+from luzes_de_londres import cabines, neon, pernas, relogio
 from compose import H, W, checker, deco, floor, gleam, harlequin, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
 
 # lugar: {d: monumento à direita, e: peça da esquerda}, cada um (escala, x e y de origem, x e y de destino)
@@ -158,7 +160,7 @@ def circus(png, d, e):
 
 
 TRILHA = [(0, 432), (170, 410), (330, 418), (520, 440), (700, 408), (863, 378)]
-ESFINGE = (140, 386, 1.2)                                               # onde ela fica: x, pé e tamanho (pontos do quadro por medida da peça); ao fundo, menor que as duas pirâmides
+ESFINGE = (110, 386, 1.2)                                               # onde ela fica: x, pé e tamanho (pontos do quadro por medida da peça); ao fundo, menor que as duas pirâmides, com o rosto no vão entre a coluna e a pirâmide
 
 
 def egypt(png, d, e):
@@ -264,7 +266,7 @@ def fuji(png, d, e, gatos=True, luz=''):
 
 URSO, PANDA = (698, 141.1, .28), (-42, 78, -5, 111)                     # onde o panda senta (x, pé e tamanho de cada medida da escultura) e o recorte dele: x0, x1, z0, z1
 
-BANDEIRA = (668, 371, 64, 96)                                            # a bandeira do dragão na frente da torre redonda: meio, alto, largura e altura; acaba antes da roda
+BANDEIRA = (668, 374, 64, 96)                                            # a bandeira do dragão na parede, embaixo do caminho dos monges: meio, alto, largura e altura; acaba antes da roda
 
 
 def enfeites_da_muralha(folder):
@@ -692,6 +694,14 @@ def enfeites(folder, out):
         print(nome, (out / f'roda-{nome}.webp').stat().st_size)
 
 
+def festa(folder, out):
+    """A bandeira da França no vão do Arco e as luzes de Londres: o aro, as cabines e as pernas da roda-gigante e o relógio do Big Ben (pede pecas.py london monument)."""
+    pecas = dict(france=francesa(), neon=neon(), cabins=cabines(), legs=pernas(), clock=relogio(folder / 'london-monument.png', GRUPOS['london']['d']))
+    for nome, im in pecas.items():
+        im.save(out / f'roda-{nome}.webp', quality=86, alpha_quality=88, method=6)
+        print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)
+
+
 def natal(folder):
     """Lugar de cada luzinha do pinheiro de Moscou no quadro: a mesma conta de compose.place."""
     x, y, h = PINHEIRO
@@ -731,6 +741,8 @@ if __name__ == '__main__':
         sys.exit(enfeites(folder, out))
     if sys.argv[3:] == ['carrossel']:
         sys.exit(carrossel(folder, out))
+    if sys.argv[3:] == ['festa']:
+        sys.exit(festa(folder, out))
     if sys.argv[3:] == ['acenos']:
         sys.exit(acenos(folder, out))
     for city in sys.argv[3:] or GRUPOS:

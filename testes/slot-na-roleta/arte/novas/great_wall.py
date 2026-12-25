@@ -70,10 +70,11 @@ def aceso(nome, beira, meio, forca):
 
 
 # Os caminhos chegam nas torres por portas (pedido do dono, 25/12): (meio, parede e chão, largura, altura), em metros.
-PORTAS = (((-45.7, 489.6, 111.), 5., 6.2), ((52., 531.8, 126.2), 5.4, 7.4), ((24.4, 553.5, 142.4), 3.8, 6.), ((43.2, 531.8, 127.), 4.4, 6.4))
-# Da porta dos monges à do panda: desce para o lado de quem olha, faz a volta e sobe encostado na rampa grande, com o chão à vista.
-VALE = ((24.4, 555, 142.4), (24.7, 551, 141.6), (28.6, 541, 136.3), (31.8, 530, 129.8), (33.2, 519.5, 123.8), (35.2, 514.8, 122), (39.9, 512.9, 121), (44.6, 514.8, 121.2), (46.4, 519.5, 122.4),
-        (44.9, 526, 125.4), (43.2, 533, 127))
+PORTAS = (((-45.7, 489.6, 111.), 5., 6.2), ((52., 531.8, 126.2), 5.4, 7.4), ((24.4, 553.5, 142.4), 3.8, 6.))
+# Da porta dos monges o caminho só desce: contorna a quina da torre do panda e entra no caminho grande logo abaixo da porta dela, sem volta
+# (a volta em U que havia aqui não fazia sentido para o dono, 25/12). BOCA é o trecho em que o parapeito do caminho grande se abre para ele entrar.
+VALE = ((24.4, 555, 142.4), (24.7, 550, 141.4), (26., 541, 137.3), (29.6, 529.6, 131.4), (35.8, 520.8, 126.2), (43.4, 514, 121.6), (50.5, 509.3, 118.7), (54, 507, 117.9))
+BOCA, BEIRA = (505.2, 512.8), 51.                                        # de y a y, e o x em que os parapeitos do caminho que chega acabam
 
 
 def porta(madeira, ouro, pedra, meio, l, h):
@@ -94,9 +95,9 @@ def porta(madeira, ouro, pedra, meio, l, h):
         fio(ouro, [(x + s * (.62 + .34 * sin(tau * k / 12)), y - .3, z + .47 * h + .34 * cos(tau * k / 12)) for k in range(13)], .1, 6)
 
 
-def caminho(pedra, laje, pontos, meia=3.5, grosso=.7, muro=1.2, ameia=2., passo=3.3, junto=15):
+def caminho(pedra, laje, pontos, meia=3.5, grosso=.7, muro=1.2, ameia=2., passo=3.3, beira=1e9):
     """Caminho da muralha com o meio do chão nos pontos: piso claro entre dois parapeitos com ameias, sobre a parede que desce.
-    Nos últimos metros (junto) o parapeito de fora encosta em outro, que já tem as ameias dele."""
+    Passando de x = beira ele já está dentro do outro caminho: segue só o chão."""
     p = np.array(curve(pontos, 12))
     d = np.gradient(p[:, :2], axis=0)
     lado = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]
@@ -104,24 +105,29 @@ def caminho(pedra, laje, pontos, meia=3.5, grosso=.7, muro=1.2, ameia=2., passo=
     def em(s, w, z):
         c, n = (np.array([np.interp(s, anda, k) for k in q.T]) for q in (p, lado))
         return c[0] + n[0] * w, c[1] + n[1] * w, c[2] + z
-    def fita(m, perfil):                                                 # varre o perfil (lado, altura) ao longo do caminho
-        m.add([em(s, w, z) for s in anda for w, z in perfil], [(k * 2, k * 2 + 1, k * 2 + 3, k * 2 + 2) for k in range(len(p) - 1)])
-    fita(laje, ((meia - grosso, 0), (grosso - meia, 0)))
+    def fita(m, perfil, ate=1e9):                                        # varre o perfil (lado, altura) ao longo do caminho
+        fatias = [s for s in anda if em(s, perfil[0][0], 0)[0] < ate]
+        m.add([em(s, w, z) for s in fatias for w, z in perfil], [(k * 2, k * 2 + 1, k * 2 + 3, k * 2 + 2) for k in range(len(fatias) - 1)])
+    fita(laje, ((meia - grosso, .04), (grosso - meia, .04)))
     for s in (-1, 1):
         fora, dentro = s * meia, s * (meia - grosso)
-        for a, b in (((fora, -FUNDO), (fora, muro)), ((fora, muro), (dentro, muro)), ((dentro, muro), (dentro, 0))):
-            fita(pedra, (a, b)[::s])
+        fita(pedra, ((fora, -FUNDO), (fora, 0))[::s], beira + 2)         # a parede entra um pouco na do outro caminho: sem fresta na quina
+        for a, b in (((fora, 0), (fora, muro)), ((fora, muro), (dentro, muro)), ((dentro, muro), (dentro, 0))):
+            fita(pedra, (a, b)[::s], beira)
         for t in np.arange(.4, anda[-1] - passo * .56, passo):
             apertada = np.linalg.norm(np.subtract(em(t, dentro, 0), em(t + passo * .56, dentro, 0))) < passo * .4      # por dentro da curva elas se amontoavam
-            if apertada or s < 0 and t > anda[-1] - junto:
+            if apertada or em(t + passo * .56, fora, 0)[0] > beira:
                 continue
             pedra.add([em(q, w, z) for z in (muro, muro + ameia) for q, w in ((t, fora), (t + passo * .56, fora), (t + passo * .56, dentro), (t, dentro))],
                       [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)])
 
 
 def caminhos(pedra, laje, vermelho, dourado):
-    caminho(pedra, laje, VALE)
-    pedra.box(46.5, 50.6, 513, 531, 121 - FUNDO, 121)                    # fecha a quina entre a curva e a rampa grande, que ficava preta de sombra
+    muro = Mesh()
+    caminho(muro, laje, VALE, meia=3.8, beira=BEIRA)
+    tijolo = material('tijolo do caminho', '#f0cf9c', .8, second='#d9ae78', brick=(4.4, 1.9), joint='#a9794f')
+    next(n for n in tijolo.node_tree.nodes if n.type == 'MATH').operation = 'SUBTRACT'      # a fiada corre por x - y: por x + y ela esticava nesta parede, que vai na diagonal
+    muro.make('muro do caminho', tijolo)
     for p in PORTAS:
         porta(vermelho, dourado, laje, *p)
 
