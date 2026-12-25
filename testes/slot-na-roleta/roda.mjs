@@ -4,19 +4,16 @@ import {gem,shield} from './royal-art.mjs';
 import {instalaVizinhas} from './vizinhas.mjs';
 import {installAula} from './aula.mjs';
 
-const R=166,ARCO=242,FITA=87.45;
-// O miolo parado é o papel da slot: três fitas da mesma largura (dono), com uma linha dourada de cada lado de cada fita.
-// O círculo é mais largo que as três juntas; as duas sobras curvas são chapa dourada, parte da roda.
+const R=166,ARCO=242,FITA=2*R/3;
+// O miolo parado é o papel da slot: o círculo inteiro dividido em três fitas da mesma largura (dono), com uma linha dourada entre elas.
 // O papel é claro embaixo da peça inteira e só escurece encostado na linha.
-const LINHAS=[-1.5,-.5,.5,1.5].map(n=>n*FITA);
+const LINHAS=[-FITA/2,FITA/2];
 const divisa=x=>`<path d="M${x} ${-R}V${R}" stroke="#8a4a0e" stroke-width="4.6"/><path d="M${x} ${-R}V${R}" stroke="#ffd257" stroke-width="3"/><path d="M${x-.5} ${-R}V${R}" stroke="#fffbd3" stroke-width="1.2"/>`;
 const sulco=x=>`<rect x="${x-9}" y="${-R}" width="18" height="${2*R}" fill="url(#trSulco)"/>`;
-const chapa=l=>`<g transform="scale(${l} 1)"><rect x="${1.5*FITA}" y="${-R}" width="${R+2-1.5*FITA}" height="${2*R}" fill="url(#trChapa)"/></g>`;
 const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" preserveAspectRatio="none" aria-hidden="true"><defs>
  <linearGradient id="trSulco"><stop stop-color="#8a5a14" stop-opacity="0"/><stop offset=".5" stop-color="#8a5a14" stop-opacity=".42"/><stop offset="1" stop-color="#8a5a14" stop-opacity="0"/></linearGradient>
- <linearGradient id="trChapa"><stop stop-color="#a8650f"/><stop offset=".2" stop-color="#e3a232"/><stop offset=".5" stop-color="#ffd977"/><stop offset=".8" stop-color="#e8a838"/><stop offset="1" stop-color="#b9751a"/></linearGradient>
  <clipPath id="trMiolo"><circle r="${R+1}"/></clipPath></defs>
- <circle r="172" fill="#6d350a"/><g clip-path="url(#trMiolo)"><circle r="${R+1}" fill="#fffdf8"/>${LINHAS.map(sulco).join('')}${[-1,1].map(chapa).join('')}${LINHAS.map(divisa).join('')}</g></svg>`;
+ <circle r="172" fill="#6d350a"/><g clip-path="url(#trMiolo)"><circle r="${R+1}" fill="#fffdf8"/>${LINHAS.map(sulco).join('')}${LINHAS.map(divisa).join('')}</g></svg>`;
 // Aro e sombra da borda ficam por cima das fitas: a peça que passa some atrás do aro.
 const aro=`<svg class="tr-aro" viewBox="${-R} ${-R} ${2*R} ${2*R}" preserveAspectRatio="none" aria-hidden="true"><defs>
  <linearGradient id="trAro" x2=".7" y2="1"><stop stop-color="#fff3b0"/><stop offset=".25" stop-color="#f6b73a"/><stop offset=".5" stop-color="#b9700f"/><stop offset=".75" stop-color="#ffdf7a"/><stop offset="1" stop-color="#a9610b"/></linearGradient>
@@ -39,8 +36,8 @@ function telaCheia(stage){
 }
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
-// MIOLO: quanto a slot encolheu para a faixa dos números ficar mais larga. ABERTA: roda 1,02 vezes miolo 1,085 (roda.css).
-const FECHA=700,MIOLO=.94,ABERTA=1.02*1.085*MIOLO;
+// MIOLO: escala da slot em relação ao raio base R. ABERTA: roda 1,02 vezes miolo 1,03 (roda.css).
+const FECHA=700,MIOLO=1.0181,ABERTA=1.02*1.03*MIOLO;
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};

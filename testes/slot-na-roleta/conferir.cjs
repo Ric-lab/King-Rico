@@ -11,17 +11,17 @@ async function tela(b,w,h){
  for(const aberta of [false,true]){
   if(aberta){await p.evaluate(()=>{window.__auto=true;document.querySelector('.park-circus-stage').classList.add('tr-aberta');const c=DOMTokenList.prototype.remove;DOMTokenList.prototype.remove=function(...a){if(window.__auto&&a[0]==='tr-aberta')return;return c.apply(this,a);};});await p.waitForTimeout(600);await p.waitForFunction(()=>!document.getAnimations().some(a=>a.transitionProperty==='scale'));}
   const m=await p.evaluate(()=>({numero:Math.min(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>{const q=__q(n);return Math.hypot(q[0],q[1])})),placa:__q('.tr-placa'),aro:__q('.tr-aro'),roda:__q('.park-wheel-rim'),ponta:__q('.park-wheel-pointer'),casas:[...document.querySelectorAll('.park-reels>.park-reel-cell')].map(__q),fitas:[0,1,2].map(i=>__q('.park-reel-fx-column.park-reel-shell-'+i)),pedacos:[...document.querySelectorAll('.tr-espia .park-tape-symbol')].map(__q),moldura:__fc.reelFrameBox(),visor:__q('.kr-factor'),}));
-  const zr=aberta?1.02:1,z=.94*zr*(aberta?1.085:1),L=82.2/.94*z,T=t+(aberta?' aberta':' parada'),f=v=>v.map(n=>n.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
+  const zr=aberta?1.02:1,z=1.0181*zr*(aberta?1.03:1),L=2*166/3*z,T=t+(aberta?' aberta':' parada'),f=v=>v.map(n=>n.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
   diz(T,'aro no centro da roda',perto(m.aro[0],m.roda[0])&&perto(m.aro[1],m.roda[1])&&perto(m.placa[0],m.aro[0])&&perto(m.placa[1],m.aro[1])&&perto(m.placa[2],344*z,1.5)&&perto(m.aro[2],332*z,1.5)&&perto(m.aro[3],332*z,1.5),f(m.aro));
   diz(T,'peça do meio no centro da roda',perto(m.casas[4][0],0)&&perto(m.casas[4][1],0),f(m.casas[4].slice(0,2)));
   diz(T,'colunas e linhas simétricas',[0,3,6].every(i=>perto(-m.casas[i][0],m.casas[i+2][0]))&&[0,1,2].every(i=>perto(-m.casas[i][1],m.casas[i+6][1])),f([m.casas[0][0],m.casas[2][0],m.casas[0][1],m.casas[6][1]]));
-  // Três fitas da mesma largura (dono), com a peça no meio de cada uma.
+  // Três fitas da mesma largura (dono), de aro a aro.
   diz(T,'três fitas iguais em largura',m.fitas.every((c,i)=>perto(c[2],L,.6)&&perto(c[0],(i-1)*L,.6)),f(m.fitas.map(c=>c[2])));
-  diz(T,'peça no meio da fita',m.casas.every((c,i)=>perto(c[0],(i%3-1)*L,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
-  diz(T,'vão entre colunas parecido com o vão entre linhas',Math.abs((m.casas[1][0]-m.casas[0][0])-(m.casas[3][1]-m.casas[0][1]))<7,f([m.casas[1][0]-m.casas[0][0],m.casas[3][1]-m.casas[0][1]]));
+  diz(T,'as três fitas vão de aro a aro',perto(m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2],1.5),f([m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2]]));
+  diz(T,'peças laterais à mesma distância do meio',m.casas.every((c,i)=>perto(c[0],(i%3-1)*99/1.0181*z,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
   if(aberta)diz(T,'roda inteira dentro da tela',m.roda[2]/2<=226.5,f([m.roda[2]/2]));
-  diz(T,'miolo não cobre os números',m.numero-16.4*zr>=172*z-.3,f([m.numero-16.4*zr,172*z]));
-  diz(T,'cometas correm o aro',perto(m.moldura.width,332*.94*1.02*1.085,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
+  diz(T,'miolo não cobre os números',m.numero-15*zr>=172*z-.3,f([m.numero-15*zr,172*z]));
+  diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.0181*1.02*1.03,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
   diz(T,'visor fora da roda',m.visor[1]-m.visor[3]/2>=219*zr-14,f([m.visor[1]-m.visor[3]/2,m.ponta[1]-m.ponta[3]/2]));
  }
  // Giros de verdade: luz do prêmio em cima da peça e pedaços sempre diferentes das peças vizinhas.
