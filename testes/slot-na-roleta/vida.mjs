@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas e o panda da Muralha, o cometa do Taj Mahal e as luzinhas de Moscou.
+// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, as nuvens de Londres e as luzinhas de Moscou.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -88,11 +88,13 @@ export function peixes({piece,forever},tela,carpa){
 
 // Muralha: três monges treinam juntos no mirante, longe e pequenos (os dos lados seguem o do meio com um instante de atraso). As lanternas acesas das casinhas
 // respiram, cada uma no seu tempo, e na torre da direita o panda come: mastiga, leva o bambu à boca, morde e desce. O bambu nunca sai da pata dele.
-export function muralha({piece,forever},tela,{lanternas,panda:[x,y,w,h]},kata,monge,urso){
+export function muralha({piece,forever},tela,{lanternas,panda:[x,y,w,h],bandeira:[bx,by,bw,bh]},kata,monge,urso,pano){
  const T=kata.reduce((n,[,ms])=>n+ms,0);
  for(const [lado,atraso] of [[-1,130],[1,210],[0,0]])folha({piece,forever},tela,{x:512.6+lado*34.4,y:136.3,w:34.8,h:41.7,art:monge},19,kata,{delay:atraso-T});
  for(const [k,[u,v]] of lanternas.entries())forever(piece(tela,{x:u-32,y:v-32,w:64,h:64,css:'border-radius:50%;background:radial-gradient(circle,#ffd65ae6 0 3%,#ff8a1cb0 10%,#ff2e0a78 20%,#ff2e0a34 30%,#ff7a2a28 38%,#ff7a2a00 62%);'}),
   [{opacity:0},{opacity:1},{opacity:0}],2600+k%4*410,{easing:'ease-in-out',delay:-k*1130});
+ // A bandeira do dragão balança presa no varão, que está pintado na cena.
+ forever(piece(tela,{x:bx,y:by,w:bw,h:bh,art:pano,css:'transform-origin:50% 0;'}),[{transform:'skewX(-2.6deg) scaleY(.985)'},{transform:'skewX(.4deg)',offset:.55},{transform:'skewX(2.6deg) scaleY(.985)'}],2300,{easing:'ease-in-out',direction:'alternate'});
  const mastiga=[1,2,3,4].map(k=>[k,105]),sobe=[5,6,7,8,9].map(k=>[k,60]),morde=[[10,130],[11,110],[10,130],[9,90]];
  folha({piece,forever},tela,{x,y,w,h,art:urso},13,[[0,500],...mastiga,...mastiga,...mastiga,[12,130],[0,260],...sobe,...morde,...morde,...morde,...[...sobe].reverse(),...mastiga,...mastiga,[0,200],[12,130]]);
 }
@@ -103,6 +105,16 @@ export function cometa({piece,forever},tela,arte){
  const ceu=piece(tela,{x:56,y:84,w:450,h:230,css:'overflow:hidden;'}),onde=([x,y])=>`translate(${x-56-W*.88}px,${y-84-H/2}px) rotate(${rumo.toFixed(1)}deg)`;
  forever(piece(ceu,{x:0,y:0,w:W,h:H,art:arte,css:'transform-origin:88% 50%;'}),
   [{opacity:0,transform:onde(de),offset:0},{opacity:1,offset:VOO*.14},{opacity:1,offset:VOO*.8},{opacity:0,transform:onde(ate),offset:VOO},{opacity:0,transform:onde(ate),offset:1}],T,{delay:3200-T});
+}
+
+// Londres: as nuvens atravessam o céu da esquerda para a direita, atrás da roda-gigante e do Big Ben. As de longe são menores, mais claras e mais lentas.
+export function nuvens({piece,forever},tela,arte){
+ const W=863,H=436;
+ for(const [largo,alto,y,tempo,forca,vira,sai] of [[760,338,98,96000,.62,true,.3],[980,436,-14,64000,1,false,.62]]){
+  const ceu=piece(tela,{x:0,y:0,w:W,h:H,css:`overflow:hidden;opacity:${forca};${vira?'transform:scaleX(-1);':''}`});
+  const tira=piece(ceu,{x:-largo,y,w:W+largo,h:alto,art:arte,css:`background-size:${largo}px ${alto}px;background-repeat:repeat-x;`}),anda=[{transform:'translateX(0)'},{transform:`translateX(${largo}px)`}];
+  forever(tira,vira?anda.reverse():anda,tempo,{delay:-sai*tempo});
+ }
 }
 
 // Moscou: as lâmpadas do pinheiro e dos cordões de Ano-Novo piscam em três levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada.

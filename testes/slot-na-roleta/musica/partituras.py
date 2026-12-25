@@ -1,0 +1,505 @@
+"""As nove músicas de fundo do teste, uma por lugar. Melodias feitas para o jogo; de fora só entram duas coisas:
+o tema do Circo, que já era a música do King Rico (ui/park/circus-music.js), e o carrilhão do Big Ben, de 1793, em Londres.
+
+Todas ficam em tons que têm dó, ré, mi, sol e lá, as notas dos sinos e das moedas do jogo: prêmio nenhum desafina com a música.
+"""
+import tambores as T
+from mesa import Faixa, acorde, partitura, perto
+
+
+def cifras(texto, tempos=4):
+    """'C | Am F' vira [(tempo, duração, cifra)]: dentro do compasso os acordes dividem o tempo por igual."""
+    saida = []
+    for c, compasso in enumerate(texto.split('|')):
+        nomes = compasso.split()
+        for k, nome in enumerate(nomes):
+            saida.append((c * tempos + k * tempos / len(nomes), tempos / len(nomes), nome))
+    return saida
+
+
+def junta(*partes):
+    """Cola harmonias de partes seguidas numa linha só."""
+    saida, onde = [], 0
+    for h in partes:
+        saida += [(t + onde, d, n) for t, d, n in h]
+        onde += max(t + d for t, d, _ in h)
+    return saida
+
+
+def aqui(h, tempo):
+    return next(n for t, d, n in reversed(h) if t <= tempo + 1e-6)
+
+
+def grau(cifra, qual, chao):
+    """Nota do baixo: 1 é a fundamental, 3 a terça, 5 a quinta, 8 a oitava; a primeira acima de chao."""
+    raiz, inter = acorde(cifra)
+    m = chao + (raiz - chao) % 12
+    return m + {1: 0, 3: inter[1] if len(inter) > 2 else 7, 5: 7 if 7 in inter else 6 if 6 in inter else 7, 8: 12, -5: -5}[qual]
+
+
+def baixo(f, nome, som, h, padrao, chao=36, em=0, v=.85, liga=.9):
+    """padrao: [(tempo no compasso, duração, grau)], repetido em todos os compassos da harmonia."""
+    for c in range(int(max(t + d for t, d, _ in h) // f.tempos)):
+        for t, d, g in padrao:
+            q = c * f.tempos + t
+            f.nota(nome, som, em * f.tempos + q, grau(aqui(h, q), g, chao), (f.seg_em(q + d) - f.seg_em(q)) * liga, v if t == 0 else v * .85)
+
+
+def batida(f, nome, som, h, padrao, centro=60, quantas=3, em=0, v=.7, rola=0., curto=.9):
+    """Acordes no ritmo: padrao [(tempo no compasso, duração)]; rola: segundos entre uma corda e outra."""
+    for c in range(int(max(t + d for t, d, _ in h) // f.tempos)):
+        for k, (t, d) in enumerate(padrao):
+            q = c * f.tempos + t
+            raiz, inter = acorde(aqui(h, q))
+            for j, m in enumerate(perto([raiz + i for i in inter], centro, quantas)):
+                f.nota(nome, som, em * f.tempos + q + j * rola / f.seg, m, (f.seg_em(q + d) - f.seg_em(q)) * curto, v * (1 if k % 2 == 0 else .9), solto=.002)
+
+
+def colchao(f, nome, som, h, centro=62, quantas=3, em=0, v=.6):
+    for t, d, nome_ in h:
+        raiz, inter = acorde(nome_)
+        for m in perto([raiz + i for i in inter], centro, quantas):
+            f.nota(nome, som, em * f.tempos + t, m, (f.seg_em(t + d) - f.seg_em(t)) * .98, v)
+
+
+def corre(f, nome, som, tempo, notas, passo=.1, v=.5, dura=.5):
+    """A mão corre pelas cordas."""
+    for k, m in enumerate(notas):
+        f.nota(nome, som, tempo + k * passo, m, dura, v * (.8 + .3 * k / len(notas)), solto=0)
+
+
+# ================================================================ Circo Real: o tema do jogo, agora com banda de circo
+def circo():
+    f = Faixa(128, 32, suingue=.535, sala=(.9, .13), brilho=.5)
+    h = cifras('C | G | Am | F | C | G | F | G7 | F | G | Em | Am | Dm | G | C | G7')
+    baixos = [(48, 55, 52), (43, 50, 47), (45, 52, 48), (41, 48, 45), (48, 55, 52), (43, 50, 47), (41, 48, 43), (43, 50, 55), (41, 48, 45), (43, 50, 47), (40, 47, 43), (45, 52, 48), (50, 45, 48), (43, 50, 47), (48, 55, 52), (43, 50, 55)]
+    tema = ('C5:.5 E5 G5:1 A5:.5 G5 E5:1 | D5:.5 G5 B5:1 G5:1 D5 | E5:.5 G5 A5:1 C6:.5 A5 G5:1 | F5:1 E5:.5 D5 C5:1 D5 | E5:.5 G5 C6:1 B5:.5 A5 G5:1 | D5:.5 F5 G5:1 B5 G5 | F5:.5 A5 C6:1 A5:.5 G5 F5:1 | G5:1.5 E5:.5 D5:1 G5 |'
+            'A5:.5 C6 D6:1 C6:.5 A5 F5:1 | G5:.5 B5 D6:1 B5 G5 | G5:.5 B5 E6:1 D6:.5 B5 G5:1 | A5:1 G5:.5 E5 C5:1 E5 | D5:.5 F5 A5:1 G5:.5 F5 D5:1 | G5:.5 B5 D6:1 E6 D6 | C6:1 G5:.5 A5 C6:1 G5 | B5:1 G5:.5 D5 G5:1 G5')
+    segunda = ('E4:.5 C5 E5:1 F5:.5 E5 C5:1 | B4:.5 D5 G5:1 D5 B4 | C5:.5 E5 E5:1 A5:.5 E5 E5:1 | C5:1 C5:.5 A4 A4:1 A4 | C5:.5 E5 G5:1 G5:.5 E5 E5:1 | B4:.5 D5 D5:1 G5 D5 | C5:.5 F5 A5:1 F5:.5 C5 C5:1 | D5:1.5 B4:.5 B4:1 D5 |'
+               'F5:.5 A5 A5:1 A5:.5 F5 C5:1 | D5:.5 G5 B5:1 G5 D5 | E5:.5 G5 B5:1 B5:.5 G5 E5:1 | E5:1 E5:.5 C5 A4:1 C5 | A4:.5 D5 F5:1 D5:.5 D5 A4:1 | D5:.5 G5 B5:1 B5 B5 | G5:1 E5:.5 E5 G5:1 E5 | G5:1 D5:.5 B4 D5:1 B4')
+    conversa = '-:4 | -:4 | -:2 G4:.5 A4 B4 C5 | A4:2 -:2 | -:4 | -:4 | -:2 C5:.5 B4 A4 C5 | B4:2 -:2 | F4:4 | G4:4 | B4:4 | C5:4 | A4:4 | B4:4 | C5:2 G4 | B4:2 G4'
+    f.trilha('melodia', 0, -.08)
+    f.trilha('dobra', -5, .25)
+    f.trilha('segunda', -7, .2)
+    f.trilha('clarinete', -8, -.3)
+    f.trilha('tuba', -4, 0, .6)
+    f.trilha('banda', -9, -.22)
+    f.trilha('trombone', -9, .3)
+    f.trilha('bumbo', -9, 0, .5)
+    f.trilha('caixa', -13, .1)
+    f.trilha('prato', -18, -.2)
+    f.trilha('pandeirola', -19, .3)
+    f.trilha('blocos', -14, .15)
+    f.toca('melodia', 'clarinete', tema, .85, liga=.84)
+    f.toca('melodia', 'calope', tema, .45, liga=.9)
+    f.toca('dobra', 'xilofone', tema, .8)
+    f.toca('dobra', 'flautim', tema, .5, oitava=1, liga=.8)
+    f.toca('melodia', 'trompete', tema, .72, em=16, liga=.84)
+    f.toca('dobra', 'carrilhao', tema, .7, em=16)
+    f.toca('dobra', 'flautim', tema, .6, em=16, oitava=0, liga=.86)
+    f.toca('segunda', 'clarinete', segunda, .8, em=16, liga=.84)
+    f.toca('clarinete', 'clarinete', conversa, .7)
+    for c in range(32):
+        a, b, p = baixos[c % 16]
+        for t, m, d, v in ((0, a, .8, .95), (2, b, .8, .85), (3.5, p, .42, .7)):
+            f.nota('tuba', 'tuba', c * 4 + t, m, d * f.seg, v)
+    batida(f, 'banda', 'sanfona', h, [(1, .5), (3, .5)], 62, 3, v=.7, curto=1.)
+    batida(f, 'banda', 'trompas', h, [(1, .45), (3, .45)], 60, 3, em=16, v=.75, curto=1.)
+    f.toca('trombone', 'trombone', '-:4 | -:4 | -:4 | -:4 | -:4 | -:4 | -:4 | G3:1 A3~ B3:2~ | A3:4 | B3:4 | G3:4 | E3:4 | F3:4 | G3:4 | E3:2 G3:2 | F3:1 G3~ B3:2~', .75, vezes=2)
+    f.bate('bumbo', 'bumbo_banda', 'X.......x.......' + 'X.......x.....o.', compassos=32, v=.9)
+    f.bate('caixa', 'caixa_banda', '....X..o....X.oo' * 7 + '....X..oX.oxXoxX', compassos=32, v=.75)
+    for c in (0, 8, 16, 24):
+        f.golpe('prato', 'prato_choque', c * 4, .8)
+    f.bate('pandeirola', 'pandeirola', '..x...x...x...x.', em=16, compassos=16, v=.7)
+    f.bate('pandeirola', 'pandeirola', '..o...x...o...x.', em=8, compassos=8, v=.55)
+    for c in (7, 15, 23, 31):
+        for k, m in enumerate((60, 65, 70, 76)):
+            f.golpe('blocos', (0, 115, m), c * 4 + 2 + k * .5, .8)
+    return f, junta(h, h)
+
+
+# ================================================================ Egito: alaúde, cordas em uníssono e darbuca, no modo hijaz de mi
+def egito():
+    f = Faixa(100, 24, sala=(1.6, .24))
+    ha = cifras('E | E | Am | E | Am | Am E | E | E')
+    hb = cifras('Am | G | F | E | Am | Dm | F | E')
+    a = ('E4:.5 F4 G#4:1! A4:.5 G#4 F4:1 | G#4:.5 A4 B4:1! C5:.5 B4 A4:1 | A4:.5 B4 C5:1! B4:.5 A4 G#4:1 | F4:.5 G#4 A4 G#4 E4:2* |'
+         'B4:.5 C5 D5:1! C5:.5 B4 A4:1 | A4:.5 B4 C5:1! B4:.5 A4 G#4:1 | G#4:.5 A4 B4 A4 G#4 F4 E4 D4 | F4:.5 G#4 F4:.25 E4 D4:.5 E4:2*')
+    b = ('E5:1.5! D5:.5 C5 B4 A4:1 | D5:1.5! C5:.5 B4 A4 G4:1 | C5:1 B4:.5 A4 B4 C5 D5:1 | E5:.5 F5 E5 D5 C5 B4 B4:1 |'
+         'E5:1.5! D5:.5 C5 B4 A4:1 | F5:1.5! E5:.5 D5 C5 B4:1 | A4:.5 B4 C5 B4 A4 G#4 F4:1 | G#4:.5 F4 E4:3')
+    f.trilha('alaude', 0, -.12)
+    f.trilha('ney', -3, .22, 1.5)
+    f.trilha('cordas', -1, 0, 1.2)
+    f.trilha('qanun', -8, .35)
+    f.trilha('colchao', -14, 0, 1.4)
+    f.trilha('baixo', -5, 0, .4)
+    f.trilha('dum', -6, 0, .6)
+    f.trilha('tek', -10, .12, .8)
+    f.trilha('riq', -18, -.3)
+    f.trilha('dedos', -20, .4, 1.6)
+    for em in (0, 16):
+        f.toca('alaude', 'alaude', a, .95, em=em, oitava=-1)              # o alaúde mora uma oitava abaixo; o banjo dá a palheta
+        f.toca('alaude', 'banjo', a, .62, em=em)
+    f.toca('cordas', 'cordas', b, .8, em=8, liga=.95)
+    f.toca('cordas', 'cordas', b, .6, em=8, oitava=-1, liga=.95)
+    f.toca('cordas', 'violino', b, .7, em=8, liga=.98)
+    f.toca('ney', 'ney', '-:4 | -:4 | -:4 | -:2 E5:.5 F5~ E5~ B4 | -:4 | -:4 | -:4 | -:2 B4:.5 D5 E5:1~', .7)
+    f.toca('ney', 'ney', a.replace('*', ''), .75, em=16, oitava=1)
+    descida = 'E5:.25 F5 E5 D5 C5 B4 A4 G#4'
+    f.toca('qanun', 'santur', f'-:4 | -:4 | -:4 | -:4 | -:4 | -:4 | -:4 | -:2 {descida}', .6)
+    onda = lambda *n: ' '.join(f'{k}:.25' for k in n * 4) + ' | '
+    f.toca('qanun', 'santur', onda('A4', 'C5', 'E5', 'C5') + onda('G4', 'B4', 'D5', 'B4') + onda('F4', 'A4', 'C5', 'A4') + onda('E4', 'G#4', 'B4', 'G#4') + onda('A4', 'C5', 'E5', 'C5') + onda('D5', 'F5', 'A5', 'F5') + onda('F4', 'A4', 'C5', 'A4') + f'E4:.25 G#4 B4 G#4 E4 G#4 B4 G#4 {descida}', .5, em=8)
+    f.toca('cordas', 'cordas', '-:4 | -:4 | -:4 | -:2 E5:.5 F5 E5 D5 | -:4 | -:4 | -:4 | -:2 E5:.5 D5 C5 B4', .55, em=16)
+    for em, h in ((0, ha), (8, hb), (16, ha)):
+        colchao(f, 'colchao', 'cordas_lentas', h, 57, 3, em, .5)
+        baixo(f, 'baixo', 'baixo', h, [(0, 1.4, 1), (1.5, .45, 1), (2, 1, 5), (3, .9, 1)], 40, em)
+    f.bate('dum', T.dum, 'X.......x.......', compassos=24, v=.95)
+    f.bate('dum', T.dum, '..x.............', em=8, compassos=8, v=.8)
+    f.bate('tek', T.tek, '..x...x.....x...' + '..x...x.....x.x.', compassos=24, v=.85)
+    f.bate('tek', T.ka, '...oo..o.oo..o.o' + '...oo..o.ooo.o.o', compassos=24, v=.8)
+    f.bate('riq', 'pandeirola', 'o.o.x.o.o.o.x.o.', compassos=24, v=.6)
+    for c in range(8, 24, 2):
+        for t in (0, 1, 1.5):
+            f.golpe('dedos', T.dedos, c * 4 + t, .6)
+    return f, junta(ha, hb, ha)
+
+
+# ================================================================ Paris: valsa de sanfona
+def paris():
+    f = Faixa(168, 48, tempos=3, sala=(1.1, .16))
+    ha = cifras('C | C | G7 | G7 | G7 | G7 | C | C | C | A7 | Dm | F | C | G7 | C | C', 3)
+    hb = cifras('Am | Am | E7 | Am | Dm | Am | B7 | E7 | Am | Am | E7 | Am | F | C | G7 | C', 3)
+    a = ('E5:1 D#5:.5 E5 G5:1 | E5:2 C5:1 | D5:1 C#5:.5 D5 F5:1 | D5:2 B4:1 | B4:.5 C5 D5 E5 F5 D5 | G5:1 F5 D5 | E5:.5 F5 E5 D5 C5 B4 | C5:2 G4:1 |'
+         'E5:1 D#5:.5 E5 G5:1 | C#6:2 C6:.5 Bb5 | A5:1 G#5:.5 A5 F5:1 | D5:2 F5:1 | E5:1 G5 E5 | D5:.5 E5 F5 D5 B4:1 | C5:1 E5:.5 D5 C5 G4 | C5:2 -:1')
+    b = ('A4:.5 C5 E5 A5 G#5 A5 | B5:.5 A5 E5:1 C5 | G#4:.5 B4 D5 E5 G#5 B5 | A5:2 E5:1 | D5:.5 F5 A5 D6 C#6 D6 | C6:.5 A5 E5:1 C5 | D#5:.5 F#5 A5 F#5 D#5:1 | E5:2 -:1 |'
+         'A4:.5 C5 E5 A5 G#5 A5 | B5:.5 A5 E5:1 C5 | G#4:.5 B4 D5 E5 G#5 B5 | A5:1 G5 E5 | F5:.5 E5 D5 C5 A4:1 | G4:.5 C5 E5:1 G5 | F5:.5 D5 B4 G4 A4 B4 | C5:2 -:1')
+    brilhos = '-:3 | -:1 G5:.5 C6 E6 G6 | -:3 | -:1 G5:.5 B5 D6 F6 | -:3 | -:3 | -:3 | -:1 E6:.5 D6 C6 G5 | -:3 | -:3 | -:3 | -:1 A5:.5 C6 F6 A6 | -:3 | -:3 | -:3 | -:1 G5:.5 C6 E6 G6'
+    f.trilha('sanfona', 0, -.05)
+    f.trilha('violino', -9, .28, 1.3)
+    f.trilha('sininhos', -15, .35, 1.3)
+    f.trilha('violao', -13, -.28)
+    f.trilha('fole', -10, -.15)
+    f.trilha('baixo', -8, 0, .4)
+    f.trilha('escova', -18, .15)
+    f.trilha('triangulo', -22, .4)
+    f.toca('sanfona', 'sanfona', a, .8, em=0, liga=.97)
+    f.toca('sanfona', 'sanfona', b, .85, em=16, liga=.93)
+    f.toca('sanfona', 'sanfona', a, .85, em=32, liga=.97)
+    f.toca('sanfona', 'sanfona', 'C5:1 B4:.5 C5 E5:1 | C5:2 G4:1 | B4:1 A#4:.5 B4 D5:1 | B4:2 G4:1 | G4:3 | B4:1 D5 B4 | C5:3 | E4:3 | C5:1 B4:.5 C5 E5:1 | E5:2 G5:1 | F5:1 E5:.5 F5 D5:1 | A4:2 D5:1 | C5:1 E5 C5 | B4:3 | E4:3 | E4:2 -:1', .55, em=32, liga=.95)
+    f.toca('violino', 'cordas', 'G4:3 | G4 | F4 | F4 | F4 | F4 | E4 | E4 | G4 | G4 | A4 | A4 | G4 | F4 | E4 | E4', .55, em=0, liga=1.)
+    f.toca('violino', 'cordas', 'C5:3 | C5 | B4 | C5 | D5 | C5 | B4 | B4:2 D5:1 | C5:3 | C5 | B4 | C5 | A4 | G4 | B4 | G4', .6, em=16, liga=1.)
+    f.toca('violino', 'violino', 'G5:3 | E5:2 G5:1 | F5:3 | D5:2 F5:1 | D5:3 | F5:3 | G5:3 | E5:3 | G5:3 | E5:2 G5:1 | F5:3 | A5:2 F5:1 | G5:3 | F5:3 | E5:3 | E5:2 -:1', .55, em=32, liga=1.)
+    for em in (0, 32):
+        f.toca('sininhos', 'celesta', brilhos, .7, em=em)
+    for em, h in ((0, ha), (16, hb), (32, ha)):
+        for c in range(16):
+            f.nota('baixo', 'baixo', (em + c) * 3, grau(aqui(h, c * 3), 1 if c % 2 == 0 or aqui(h, c * 3) != aqui(h, c * 3 - 3) else -5, 40), f.seg * 1.2, .9)
+        batida(f, 'violao', 'violao', h, [(1, .7), (2, .6)], 59, 4, em, .75, rola=.009)
+        batida(f, 'fole', 'bandoneon', h, [(1, .5), (2, .42)], 57, 3, em, .6, curto=1.)
+    f.bate('escova', 'escova', '..x.x.', compassos=48, v=.55)
+    f.bate('triangulo', 'triangulo', 'x.....', em=16, compassos=16, v=.5)
+    return f, junta(ha, hb, ha)
+
+
+# ================================================================ Nova York: suingue de Broadway com trompete de surdina
+def nova_york():
+    f = Faixa(144, 32, suingue=.64, sala=(.9, .13), brilho=.3)
+    a1, a2 = 'C6 | A7 | Dm7 | G7 | Em7 A7 | Dm7 G7 | C6 A7 | Dm7 G7', 'C6 | A7 | Dm7 | G7 | Em7 A7 | Dm7 G7 | C6 F6 | C6'
+    h = cifras(a1 + ' | ' + a2 + ' | E7 | E7 | A7 | A7 | D7 | D7 | G7 | G7 | ' + a2)
+    corpo = 'G4:.5 A4 C5! E5:1 C5:.5 A4:1 | C#5:.5 E5 G5! E5:1 C#5:.5 A4:1 | D5:.5 F5 A5! F5:1 D5:.5 A4:1 | B4:1 D5:.5 F5:1 E5:.5 D5:1 | G5:1 E5:.5 G5:1 E5:.5 C#5:1 | F5:1 D5:.5 F5:1 D5:.5 B4:1 | '
+    vira = 'C5:.5, -:.5 E5:.5 G5:1 A5:.5 G5:1 | C6:1!, -:3'
+    f.trilha('saxes', 0, -.12)
+    f.trilha('trompete', 0, .06)
+    f.trilha('trombone', -.5, .12)
+    f.trilha('metais', -5, .1)
+    f.trilha('piano', -8, -.35)
+    f.trilha('baixo', -4, 0, .35)
+    f.trilha('conducao', -16, .3, .7)
+    f.trilha('chimbal', -19, -.25, .6)
+    f.trilha('caixa', -16, .05)
+    f.trilha('bumbo', -14, 0, .4)
+    fecha = 'C5:.5, -:.5 C5:.5 E5:1 D5:.5 C#5:1 | -:4'
+    for som, v, oitava in (('clarinete', .85, 0), ('sax', .7, -1)):
+        f.toca('saxes', som, corpo + fecha, v, em=0, oitava=oitava, liga=.9)
+        f.toca('saxes', som, corpo + vira, v * .8, em=24, oitava=oitava, liga=.9)
+    f.toca('trompete', 'trompete', corpo + vira, .75, em=8, liga=.84)
+    f.toca('trompete', 'metais', corpo + vira, .8, em=24, liga=.84)
+    f.toca('trompete', 'trompete', corpo + vira, .7, em=24, liga=.84)
+    ponte = 'B4:1.5 G#4:.5 B4 D5:1.5 | E5:1 D5:.5 B4 G#4:1 -:1 | C#5:1.5 A4:.5 C#5 E5:1.5 | G5:1 E5:.5 C#5 A4:1 -:1 | D5:1.5 A4:.5 D5 F#5:1.5 | A5:1 F#5:.5 D5 C5:1 -:1 | B4:.5 D5 F5 A5 G5:2 | F5:.5 D5 B4 G4 A4 B4 C5 D5'
+    f.toca('trombone', 'trombone', ponte, .8, em=16, oitava=-1, liga=.92)
+    f.toca('trombone', 'clarinete', ponte, .5, em=16, liga=.92)
+    # os metais respondem no fim de cada frase
+    ataque = {7: 'D5+F5+A5:.5!, -:1 D5+F5+A5:.5, -:.5 F5+G5+B5:1.5!', 15: '-:1.5 E5+G5+A5:.5, -:1 G4+C5+E5:1!,', 23: '-:2 B4+D5+F5:.5, D5+F5+G5:.5, -:.5 F5+G5+B5:.5!,', 31: '-:1.5 E5+G5+A5:.5, -:.5 F5+G5+B5:.5, -:.5 F5+G5+B5:.5!,'}
+    for c, frase in ataque.items():
+        f.toca('metais', 'metais', frase, .85, em=c, liga=.9)
+        f.toca('metais', 'trombone', frase, .75, em=c, oitava=-1, liga=.9)
+    f.toca('metais', 'metais', 'B3+D4+G#4:.5, -:3.5 | -:1.5 B3+D4+G#4:.5, -:2 | C#4+G4:.5, -:3.5 | -:1.5 C#4+G4:.5, -:2 | C4+F#4+A4:.5, -:3.5 | -:1.5 C4+F#4+A4:.5, -:2 | B3+F4+G4:.5, -:3.5 | -:4', .55, em=16)
+    f.toca('piano', 'piano', '-:4 | -:1.5 E5+G#5:.5 -:.5 G#5+B5:1.5 | -:4 | -:1.5 E5+G5:.5 -:.5 A5+C#6:1.5 | -:4 | -:1.5 F#5+A5:.5 -:.5 A5+C6:1.5 | -:4 | -:4', .65, em=16)
+    for c in range(32):
+        for t, d in ([(0, .9), (1.5, .4)] if c % 2 == 0 else [(.5, .4), (2.5, .9)]):
+            raiz, inter = acorde(aqui(h, c * 4 + t))
+            vozes = [raiz + i for i in inter if i not in (0, 7)] + [raiz + 14] + ([raiz + 9] if 9 not in inter and 10 not in inter[-1:] else [])
+            for m in perto(vozes, 61, 3):
+                f.nota('piano', 'piano', c * 4 + t, m, d * f.seg, .62)
+    antes = 40                                                          # baixo que caminha: fundamental, terça ou quinta, e chega no próximo acorde por meio tom
+    for q in range(128):
+        este, outro = aqui(h, q), aqui(h, (q + 1) % 128)
+        if any(abs(t - q) < 1e-6 for t, _, _ in h) or q % 4 == 0:
+            alvo = [grau(este, 1, 28) + 12 * k for k in range(3)]
+        elif outro != este:
+            r = min((m for m in (grau(outro, 1, 28) + 12 * k for k in range(3)) if 34 <= m <= 52), key=lambda m: abs(m - antes))
+            alvo = [r + 1, r - 1]
+        else:
+            alvo = [grau(este, g, 28) + 12 * k for g in ((3, 5) if q % 4 != 2 else (5, 8)) for k in range(2)]
+        antes = min((m for m in alvo if 33 <= m <= 53 and m != antes), key=lambda m: abs(m - antes) + .2 * abs(m - 43))
+        f.nota('baixo', 'baixo', q, antes, f.seg * .95, .9 if q % 2 == 0 else .82)
+    f.bate('conducao', 'conducao', 'x...X.x.x...X.x.', compassos=32, v=.75)
+    f.bate('chimbal', 'chimbal_pe', '....X.......X...', compassos=32, v=.8)
+    f.bate('caixa', 'escova', 'o...X...o...X...', compassos=32, v=.6)
+    f.bate('caixa', 'caixa_jazz', '..............o.' + '......o.......x.', compassos=32, v=.5)
+    f.bate('bumbo', 'bumbo_jazz', 'x...o...x...o...', compassos=32, v=.65)
+    for c in (7, 15, 23, 31):
+        f.golpe('bumbo', 'bumbo_jazz', c * 4 + 1.5, .9)
+        f.golpe('caixa', 'caixa_jazz', c * 4 + 3.5, .75)
+    for c in (0, 16, 24):
+        f.golpe('conducao', 'prato_fino', c * 4, .6)
+    return f, h
+
+
+# ================================================================ Monte Fuji: koto, shakuhachi e shamisen
+def fuji():
+    f = Faixa(96, 24, sala=(1.9, .28))
+    ha = cifras('Am | F | F | E5 | Am | F | E5 | Am')
+    hb = cifras('C | G | Am | Am | F | G | Am | Am')
+    a = 'A4:1.5 B4:.5 C5:1 E5 | F5:1.5 E5:.5~ C5:1 B4 | C5:1 B4:.5 A4 F4:1 A4 | B4:3 -:1 | A4:1.5 B4:.5 C5:1 E5 | F5:1 A5 E5:2 | F5:.5 E5 C5:1 B4 E4:.5 B4 | A4:3 -:1'
+    b = 'E5:.5 G5 A5 G5 E5 D5 C5:1 | D5:.5 E5 G5 E5 D5:2 | E5:.5 G5 A5 C6 A5 G5 E5:1 | D5:.5 E5 D5 C5 A4:2 | C5:.5 D5 E5 G5 A5:1 G5:.5 E5 | G5:.5 E5 D5 C5 D5:2 | E5:.5 D5 C5 A4 C5 D5 E5 G5 | A5:1 E5 A4:2'
+    f.trilha('flauta', 0, .1, 1.4)
+    f.trilha('koto', -4, -.25)
+    f.trilha('koto2', -8, .35)
+    f.trilha('shamisen', -.5, .12, .7)
+    f.trilha('grave', -7, 0, .5)
+    f.trilha('colchao', -17, 0, 1.5)
+    f.trilha('taiko', -7, 0, .9)
+    f.trilha('blocos', -18, .3)
+    f.trilha('sinos', -17, .4, 1.6)
+    f.toca('flauta', 'shakuhachi', a, .8, em=0)
+    f.toca('flauta', 'shakuhachi', a, .85, em=16)
+    f.toca('flauta', 'shakuhachi', '-:4 | -:2 D5:1 B4 | -:4 | -:2 A4:2 | -:4 | -:2 G4:1 B4 | -:4 | -:4', .45, em=8)
+    f.toca('shamisen', 'koto', b, .95, em=8)
+    f.toca('shamisen', 'shamisen', b, .7, em=8, oitava=-1)
+    f.toca('shamisen', 'banjo', b, .35, em=8, oitava=-1)
+    dedilha = lambda *ms: ' '.join(f'{m}:.5' for m in ms) + ' |'
+    volta = (dedilha('A3', 'E4', 'A4', 'B4', 'C5', 'B4', 'A4', 'E4') + dedilha('F3', 'C4', 'F4', 'A4', 'C5', 'A4', 'F4', 'C4') + dedilha('F3', 'C4', 'A4', 'C5', 'E5', 'C5', 'A4', 'F4') + dedilha('E3', 'B3', 'E4', 'B4', 'E5', 'B4', 'F4', 'E4')
+             + dedilha('A3', 'E4', 'A4', 'B4', 'C5', 'B4', 'A4', 'E4') + dedilha('F3', 'C4', 'F4', 'A4', 'C5', 'A4', 'F4', 'C4') + dedilha('E3', 'B3', 'E4', 'F4', 'B4', 'E5', 'F5', 'E5') + dedilha('A3', 'E4', 'A4', 'B4', 'E5', 'C5', 'B4', 'A4'))
+    f.toca('koto', 'koto', volta, .75, em=0, liga=2.4)
+    f.toca('koto', 'koto', volta, .75, em=16, liga=2.4)
+    f.toca('koto', 'koto', dedilha('C4', 'G4', 'E4', 'G4', 'C4', 'G4', 'E4', 'G4') + dedilha('G3', 'D4', 'B3', 'D4', 'G3', 'D4', 'G4', 'D4') + dedilha('A3', 'E4', 'C4', 'E4', 'A3', 'E4', 'A4', 'E4') + dedilha('A3', 'E4', 'C4', 'E4', 'A3', 'E4', 'C4', 'E4')
+           + dedilha('F3', 'C4', 'A3', 'C4', 'F3', 'C4', 'A4', 'C4') + dedilha('G3', 'D4', 'B3', 'D4', 'G3', 'D4', 'B4', 'D4') + dedilha('A3', 'E4', 'C4', 'E4', 'A3', 'E4', 'C4', 'E4') + dedilha('A3', 'E4', 'A4', 'C5', 'E5', 'C5', 'A4', 'E4'), .65, em=8, liga=2.)
+    for c, notas in ((3, (76, 77, 81, 83, 84, 88)), (15, (69, 72, 76, 77, 81, 84)), (19, (76, 77, 81, 83, 84, 88)), (23, (88, 84, 83, 81, 77, 76))):
+        corre(f, 'koto2', 'koto', c * 4 + 3, notas, .12, .6, 1.2)
+    for em, h in ((0, ha), (8, hb), (16, ha)):
+        baixo(f, 'grave', 'baixo', h, [(0, 2, 1), (2, 1.5, 5)], 40, em, .8)
+        colchao(f, 'colchao', 'cordas_lentas', h, 57, 2, em, .5)
+    f.bate('taiko', T.taiko, 'X.........o.....' + 'X.....x...x.....', em=0, compassos=8, v=.75)
+    f.bate('taiko', T.taiko, 'X.....x.x.......' + 'X.....x.x...o.o.', em=8, compassos=8, v=.9)
+    f.bate('taiko', T.taiko, 'X.......x.....o.' + 'X.....x...x.oxxX', em=16, compassos=8, v=.9)
+    f.bate('taiko', T.taiko_agudo, '....o.......o.o.', em=8, compassos=16, v=.6)
+    f.bate('blocos', 'madeira', '....x.......x...', compassos=24, v=.7)
+    for c in range(0, 24, 4):
+        f.golpe('sinos', T.rin, c * 4, .8 if c % 8 == 0 else .55)
+    return f, junta(ha, hb, ha)
+
+
+# ================================================================ Muralha: festa com dizi, guzheng, erhu e tambor
+def muralha():
+    f = Faixa(112, 24, sala=(1.3, .18), brilho=.2)
+    ha = cifras('G | D5 | Em | C5 G | Em | G D5 | C5 Em | D5 G')
+    hb = cifras('Em | G | D5 | Em | G | G D5 | C5 Em | D5')
+    a = 'D5:1 E5:.5 G5 E5 D5 B4:1 | A4:.5 B4 D5 B4 A4:2 | B4:1 D5:.5 E5 G5 E5 D5:1 | E5:.5 D5 B4 A4 G4:2 | G5:1^ A5:.5 B5 A5 G5 E5:1 | D5:.5 E5 G5 E5 D5:2 | E5:.5 G5 A5 G5 E5 D5 B4 D5 | A4:1 B4:.5 A4 G4:2'
+    b = 'E5:2 G5:1~ A5:1~ | B5:1.5 A5:.5~ G5:2 | A5:1 G5:.5 E5~ D5:1 E5~ | E5:4 | D5:1.5 E5:.5~ G5:1 A5~ | B5:1 D6~ A5:2~ | G5:.5 A5 G5 E5 D5:1 B4~ | A4:1 B4~ D5:2~'
+    f.trilha('dizi', 0, .08)
+    f.trilha('erhu', 0, -.1, 1.3)
+    f.trilha('pipa', -6, -.35)
+    f.trilha('guzheng', -6, .3)
+    f.trilha('baixo', -6, 0, .4)
+    f.trilha('colchao', -16, 0, 1.4)
+    f.trilha('tambor', -7, 0, .8)
+    f.trilha('pratinho', -19, .25)
+    f.trilha('blocos', -14, -.2)
+    f.trilha('gongo', -14, 0, 1.2)
+    f.toca('dizi', 'dizi', a, .85, em=0, liga=.92, oitava=0)
+    f.toca('dizi', 'dizi', a, .9, em=16, liga=.92, oitava=0)
+    f.toca('dizi', 'flautim', a, .45, em=16, liga=.9, oitava=1)
+    f.toca('erhu', 'erhu', b, .85, em=8, liga=1.)
+    f.toca('pipa', 'santur', a.replace('^', ''), .7, em=16)
+    f.toca('pipa', 'santur', '-:4 | -:2 A5:2* | -:4 | -:2 G5:2* | -:4 | -:2 D5:2* | -:4 | -:2 G5:2*', .55, em=0)
+    f.toca('pipa', 'banjo', '-:4 | -:2 D5:.5 E5 D5 B4 | -:4 | -:1 B4:.5 D5 E5 G5 A5 B5 | -:4 | -:2 D5:.5 E5 G5 A5 | -:4 | -:2 D5:.25 E5 G5 A5 B5 A5 G5 E5', .6, em=8)
+    onda = {'G': 'G3 D4 G4 A4 B4 A4 G4 D4', 'Em': 'E3 B3 E4 G4 B4 G4 E4 B3', 'D5': 'D3 A3 D4 E4 A4 E4 D4 A3', 'C5': 'C3 G3 C4 D4 G4 D4 C4 G3'}
+    for em, h in ((0, ha), (8, hb), (16, ha)):
+        for t, d, nome in h:
+            for k, m in enumerate(partitura(' '.join(x + ':.5' for x in onda[nome].split()))[:int(d * 2)]):
+                f.nota('guzheng', 'koto', em * 4 + t + k * .5, m[1][0], 1.1, .8 if k == 0 else .62)
+        baixo(f, 'baixo', 'baixo', h, [(0, 1.8, 1), (2, 1, 1), (3, .9, 5)], 40, em)
+        colchao(f, 'colchao', 'cordas_lentas', h, 57, 2, em, .5)
+    escala = [m for m in range(62, 92) if m % 12 in (7, 9, 11, 2, 4)]
+    for c, notas in ((7, escala), (15, escala), (23, escala[::-1])):
+        corre(f, 'guzheng', 'koto', c * 4 + 2.6, notas, .105, .55, 1.)
+    f.bate('tambor', T.taiko_agudo, 'X...x.x.X.......' + 'X...x.x.X.xxx.x.', em=0, compassos=8, v=.8)
+    f.bate('tambor', T.taiko, 'X.......x.......' + 'X.......x.x.o.o.', em=8, compassos=8, v=.75)
+    f.bate('tambor', T.taiko_agudo, 'X.xxx.x.X.x.x...' + 'X.xxx.x.XoxoXoxX', em=16, compassos=8, v=.9)
+    f.bate('tambor', T.taiko, 'X.......X.......', em=16, compassos=8, v=.8)
+    f.bate('pratinho', 'pratinho', 'X.......x.......', em=0, compassos=8, v=.55)
+    f.bate('pratinho', 'pratinho', 'X...x...X...x.x.', em=16, compassos=8, v=.65)
+    for tecla, padrao in ((58, '..x...x...x...x.'), (66, '...o...o...o..oo')):
+        f.bate('blocos', (1, 115, tecla), padrao, compassos=24, v=.75)
+    for c in (0, 8, 16):
+        f.golpe('gongo', T.gongo, c * 4, .9)
+    return f, junta(ha, hb, ha)
+
+
+# ================================================================ Taj Mahal: cítara, bansuri, tanpura e tabla, em raga Yaman
+def taj():
+    f = Faixa(104, 24, sala=(1.8, .24))
+    a = 'B3:.5 D4 E4:1.5 D4:.5 E4 F#4 | G4:1.5 F#4:.5 E4:1 D4 | E4:.5 F#4 A4:1 G4:.5 F#4 E4:1 | D4:.5 E4 D4 B3 C4:2 | E4:.5 G4 A4 B4 C5:1.5 B4:.5 | A4:.5 B4 A4 G4 F#4 G4 E4:1 | D4:.5 E4 F#4 A4 G4 F#4 E4 D4 | B3:.5 D4 C4:3'
+    b = 'G4:1 A4:.5 B4~ C5:2~ | B4:.5 C5 D5:1~ C5:.5 B4 A4:1 | G4:.5 A4 B4:1~ A4:.5 G4 F#4:1 | G4:4~ | E5:1.5 D5:.5~ C5:1 B4 | D5:1 C5:.5 B4 A4:1 B4~ | C5:.5 B4 A4 G4 F#4 E4 D4 F#4 | E4:1 D4 C4:2~'
+    h = cifras('C5 | G | C5 | C5 | C5 | D | D | C5 | C5 | G | G | G | C5 | D | D | C5 | C5 | G | C5 | C5 | C5 | D | D | C5')
+    f.trilha('citara', 0, -.1)
+    f.trilha('bansuri', -3.2, .14, 1.5)
+    f.trilha('tanpura', -11, 0, 1.)
+    f.trilha('harmonio', -15, .25)
+    f.trilha('santur', -10, .4, 1.4)
+    f.trilha('grave', -6, 0, .5)
+    f.trilha('tabla', -6, .1, .7)
+    f.trilha('manjira', -21, -.35, 1.5)
+
+    def cita(em, texto, v, oitava):                                      # a cítara puxa a corda: nota longa chega de um tom abaixo ou é esticada no meio
+        for k, (t, ms, d, s) in enumerate(partitura(texto)):
+            m, dur = ms[0] + 12 * oitava, f.seg * d
+            puxa = ((0, -2), (.07, 0), (.3, 0)) if d >= 1 and k % 2 == 0 else ((0, 0), (dur * .55, 0), (dur * .55 + .09, 1.9 if m % 12 in (0, 7, 4) else 0), (dur * .55 + .22, 0)) if d >= 1.5 else ()
+            f.nota('citara', 'citara', em * 4 + t, m, max(dur, .5) * 1.1, v * (1 if t % 1 == 0 else .84), puxa=puxa)
+            f.notas.append(('citara', em * 4 + t, m, d))
+            for j in range(1, int(d * 2)) if d >= 1 else ():             # a corda de bordão responde
+                f.nota('santur', 'santur', em * 4 + t + j * .5, 72 if j % 2 else 67, .5, .45)
+    cita(0, a, .85, 0)
+    cita(16, a, .9, 0)
+    f.toca('bansuri', 'bansuri', b, .8, em=8, oitava=1, liga=.99)
+    f.toca('bansuri', 'bansuri', '-:4 | -:4 | -:4 | -:2 G4:.5 A4 B4 C5~ | -:4 | -:4 | -:4 | -:1 E5:.5 D5 C5:2~', .7, em=0, oitava=1)
+    f.toca('bansuri', 'bansuri', 'G4:4 | B4:2 A4 | C5:4 | G4:2 E4 | G4:4 | F#4:2 A4 | F#4:4 | E4:4', .58, em=16, oitava=1)
+    onda = {'C5': 'C5 E5 G5 E5 C5 E5 G5 E5 C5 E5 G5 B5 G5 E5 C5 E5', 'G': 'B4 D5 G5 D5 B4 D5 G5 D5 B4 D5 G5 B5 G5 D5 B4 D5', 'D': 'A4 D5 F#5 D5 A4 D5 F#5 D5 A4 D5 F#5 A5 F#5 D5 A4 D5'}
+    for t, d, nome in h[8:24]:
+        for k, m in enumerate(partitura(' '.join(x + ':.25' for x in onda[nome].split()))):
+            f.nota('santur', 'santur', t + k * .25, m[1][0], .5, .6 if k % 4 == 0 else .42)
+    for c in range(24):                                                  # o bordão da tanpura: pa, sa, sa, sa grave
+        for k, m in enumerate((55, 60, 60, 48)):
+            f.nota('tanpura', 'citara', c * 4 + k, m, 2.6, .6 if k == 3 else .45, solto=.01)
+    colchao(f, 'harmonio', 'harmonio', h, 62, 2, 0, .6)
+    baixo(f, 'grave', 'baixo', h, [(0, 1.9, 1), (2, .9, 1), (3, .9, 5)], 40)
+    for c in range(24):                                                  # keherwa: dha ge na ti | na ka dhi na
+        for k, s in enumerate(('dha', 'ge', 'na', 'ti', 'na', 'ka', 'dhi', 'na')):
+            t = c * 4 + k * .5
+            if s in ('dha', 'ge', 'dhi'):
+                f.golpe('tabla', T.tabla_ge, t, dict(dha=.95, ge=.6, dhi=.8)[s])
+            if s in ('dha', 'na'):
+                f.golpe('tabla', T.tabla_na, t, .85 if s == 'dha' else .7)
+            if s in ('ti', 'dhi'):
+                f.golpe('tabla', T.tabla_tin, t, .75)
+            if s == 'ka':
+                f.golpe('tabla', T.tabla_te, t, .7)
+            if c >= 8 and k in (1, 3, 5, 7):
+                f.golpe('tabla', T.tabla_te, t + .25, .5)
+        if c % 8 == 7:
+            for k in range(8):
+                f.golpe('tabla', T.tabla_na if k % 3 == 0 else T.tabla_te, c * 4 + 2 + k * .25, .5 + k * .05)
+        for t in (0, 2):
+            f.golpe('manjira', T.dedos, c * 4 + t, .7 if t == 0 else .4)
+    return f, h
+
+
+# ================================================================ Londres: marcha da guarda, com o carrilhão do Big Ben no meio
+def londres():
+    f = Faixa(112, 24, sala=(1.5, .18), brilho=.3)
+    ha = cifras('C | G | C F | G | C | F | C G | C')
+    hb = cifras('C | G | C G | C Am | C F | G | G | C')
+    a = 'C5:1! C5:.75 D5:.25 E5:1 C5 | D5:1! D5:.75 E5:.25 D5:1 G4 | E5:1! E5:.75 F5:.25 G5:1 F5 | D5:2 G4:.75 A4:.25 B4:.75 G4:.25 | C5:1! E5:.75 D5:.25 C5:1 G5 | A5:1! G5:.75 F5:.25 A5:1 F5 | G5:1! E5:.75 C5:.25 D5:1 B4 | C5:1! G4:.5 G4 C5:2'
+    f.trilha('pifanos', 0, .1)
+    f.trilha('metais', 0, -.08)
+    f.trilha('sinos', 0, 0, 1.4)
+    f.trilha('cordas', -4, .2, 1.3)
+    f.trilha('sininhos', -12, .35)
+    f.trilha('trompas', -9, -.25)
+    f.trilha('tuba', -5, 0, .6)
+    f.trilha('caixa', -8, .06)
+    f.trilha('bumbo', -8, 0, .7)
+    f.trilha('prato', -18, -.15)
+    f.toca('pifanos', 'flautim', a, .85, em=0, oitava=1, liga=.8)
+    f.toca('metais', 'trompete', 'E5:4 | -:4 | G5:2 A5 | B4:2 -:2 | -:4 | -:4 | E5:2 D5 | E4+G4:1 G4:.5, G4, E4+G4+C5:2', .4, em=0, liga=.8)
+    f.toca('metais', 'trompete', a, .75, em=16, liga=.84)
+    f.toca('metais', 'trombone', 'E4:1! E4:.75 F4:.25 G4:1 E4 | B3:1! B3:.75 C4:.25 B3:1 D4 | G4:1! G4:.75 A4:.25 C5:1 A4 | B4:2 D4:.75 E4:.25 F4:.75 D4:.25 | E4:1! G4:.75 F4:.25 E4:1 C5 | C5:1! C5:.75 A4:.25 C5:1 A4 | E4:1! G4:.75 E4:.25 F4:1 D4 | E4:1! D4:.5 D4 E4:2', .55, em=16, liga=.84)
+    f.toca('pifanos', 'flautim', '-:4 | -:2 G5:.5 A5 B5 D6 | -:4 | B5:.5 D6 G6:1 -:2 | -:4 | -:2 C6:.5 A5 C6 F6 | -:4 | E6:1 D6:.5 D6 C6:2', .5, em=16, liga=.86)
+    f.toca('sininhos', 'carrilhao', a, .7, em=16)
+    hora = 'C5:2 E5 | D5 G4 | C5 D5 | E5 C5 | E5 C5 | D5 G4 | G4 D5 | E5 C5'                                               # o carrilhão de Westminster na hora cheia
+    f.toca('sinos', 'sino', hora, .9, em=8, liga=1.8)
+    f.toca('sinos', 'tubular', hora, .6, em=8, oitava=-1, liga=1.8)
+    f.toca('cordas', 'cordas', 'E5:1.5 F5:.5 G5:2 | F5:1 E5:.5 D5 B4:2 | E5:1.5 F5:.5 G5:1 B4 | C5:1 D5:.5 E5 A4:2 | G5:1.5 A5:.5 A5:1 F5 | D5:1.5 E5:.5 F5:1 D5 | B4:1.5 C5:.5 D5:1 F5 | G5:1 E5 C5:2', .65, em=8, liga=.99)
+    f.toca('cordas', 'cordas', 'C4+G4:4 | B3+G4:4 | C4+G4:2 C4+A4 | B3+G4:4 | C4+G4:4 | C4+A4:4 | C4+G4:2 B3+G4 | C4+G4:4', .4, em=16)
+    for em, h in ((0, ha), (8, hb), (16, ha)):
+        batida(f, 'trompas', 'trompas', h, [(1, .45), (3, .45)] if em != 8 else [(0, 1.9), (2, 1.9)], 58, 3, em, .65, curto=1.)
+        baixo(f, 'tuba', 'tuba', h, [(0, .85, 1), (2, .85, 5)] if em != 8 else [(0, 1.8, 1), (2, 1.8, 1)], 36, em)
+    marcha = 'X..xx.x.X.xxx.x.' + 'X..xx.x.XxxxX.x.'
+    for em in (0, 16):
+        f.bate('caixa', 'caixa_banda', marcha, em=em, compassos=8, v=.8)
+    f.bate('caixa', 'caixa_banda', 'o...o...o...o.oo', em=8, compassos=8, v=.55)
+    for c, t, d in ((3, 2, 2), (15, 0, 4), (19, 2, 2)):                  # rufo
+        n = int(d * f.seg * 22)
+        for k in range(n):
+            f.golpe('caixa', 'caixa_banda', c * 4 + t + d * k / n, .2 + .4 * k / n, solto=.002)
+    f.bate('bumbo', 'bumbo_banda', 'X.......x.......', em=0, compassos=24, v=.85)
+    for c in (0, 4, 16, 20, 23):
+        f.golpe('prato', 'prato_choque', c * 4 + (2 if c == 23 else 0), .8)
+    return f, junta(ha, hb, ha)
+
+
+# ================================================================ Moscou: dança de balalaica e bayan, com guizos de trenó
+def moscou():
+    f = Faixa(138, 32, sala=(1.2, .17), brilho=.2)
+    ha = cifras('Em | Am B7 | Em | B7 Em | Am | Em | B7 | Em')
+    hb = cifras('G | G | C | G D | Am | Em | B7 | B7')
+    a = 'E5:1! B4:.5 B4 E5 F#5 G5:1 | A5:.5 G5 F#5 E5 F#5:1 B4 | G5:1! E5:.5 E5 G5 A5 B5:1 | A5:.5 G5 F#5 A5 G5:1 E5 | C6:1! B5:.5 A5 C6 B5 A5:1 | B5:1! A5:.5 G5 B5 A5 G5:1 | F#5:.5 G5 A5 F#5 D#5 F#5 B4:1 | E5:1 B4:.5 D#5 E5:2*'
+    b = 'D5:1.5* E5:.5 D5:1 B4 | G5:1.5* A5:.5 G5:1 D5 | E5:1 G5:.5 E5 C5:1 E5 | D5:2* A4:1 D5 | C5:1 E5:.5 C5 A4:1 C5 | B4:1 E5:.5 B4 G4:1 B4 | F#5:1 E5:.5 D#5 F#5:1 A5 | B5:2* B4:1 -:1'
+    terca = 'G4:1 G4:.5 G4 G4 A4 B4:1 | C5:.5 B4 A4 G4 D#5:1 F#4 | B4:1 B4:.5 B4 B4 C5 E5:1 | D#5:.5 B4 D#5 F#5 E5:1 B4 | A5:1 G5:.5 E5 A5 G5 E5:1 | G5:1 E5:.5 E5 G5 E5 E5:1 | D#5:.5 E5 F#5 D#5 B4 D#5 F#4:1 | G4:1 G4:.5 F#4 G4:2*'
+    f.trilha('balalaica', 0, -.12)
+    f.trilha('bayan', -1.5, .16)
+    f.trilha('segunda', -7, -.35)
+    f.trilha('acordes', -9, .3)
+    f.trilha('baixo', -5, 0, .4)
+    f.trilha('coro', -11, 0, 1.4)
+    f.trilha('guizos', -15, .2)
+    f.trilha('pe', -10, 0, .6)
+    f.trilha('pandeirola', -19, -.3)
+    f.trilha('sininhos', -13, .35, 1.3)
+    for em in (0, 8, 24):
+        f.toca('balalaica', 'santur', a, .9, em=em)
+    for em in (8, 24):
+        f.toca('segunda', 'santur', terca, .7, em=em)
+        f.toca('bayan', 'bandoneon', a.replace('*', ''), .55 if em == 8 else .7, em=em, oitava=-1, liga=.88)
+    f.toca('bayan', 'sanfona', b.replace('*', ''), .8, em=16, liga=.92)
+    f.toca('bayan', 'bandoneon', b.replace('*', ''), .8, em=16, oitava=-1, liga=.92)
+    f.toca('balalaica', 'santur', b, .55, em=16)
+    f.toca('sininhos', 'carrilhao', b.replace('*', ''), .5, em=16)
+    f.toca('sininhos', 'carrilhao', a.replace('*', ''), .5, em=24)
+    for em, h in ((0, ha), (8, ha), (16, hb), (24, ha)):
+        baixo(f, 'baixo', 'baixo', h, [(0, .9, 1), (2, .9, 5)], 40, em, .9)
+        batida(f, 'acordes', 'bandoneon', h, [(1, .4), (3, .4)], 62, 3, em, .6, curto=1.)
+        batida(f, 'acordes', 'violao', h, [(1, .5), (3, .5)], 60, 3, em, .7, rola=.006, curto=1.)
+    colchao(f, 'coro', 'coro', hb, 62, 3, 16, .6)
+    colchao(f, 'coro', 'coro', ha, 62, 3, 24, .6)
+    colchao(f, 'coro', 'cordas_lentas', junta(hb, ha), 62, 3, 16, .45)
+    f.bate('guizos', 'guizos', 'X...x...x...x...', compassos=32, v=.6)
+    f.bate('pe', 'bumbo_banda', 'X.......x.......', compassos=32, v=.75)
+    f.bate('pe', 'caixa', '....o.......o...', em=8, compassos=24, v=.4)
+    f.bate('pe', 'caixa', '....x...x.x.xxxx', em=23, compassos=1, v=.5)
+    f.bate('pandeirola', 'pandeirola', '....X.......X...', em=8, compassos=24, v=.75)
+    return f, junta(ha, ha, hb, ha)
+
+
+MUSICAS = {'circus': circo, 'egypt': egito, 'paris': paris, 'new-york': nova_york, 'fuji': fuji, 'great-wall': muralha, 'taj-mahal': taj, 'london': londres, 'moscow': moscou}

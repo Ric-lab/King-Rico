@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.environ['ORIGEM'])
 import compose as c
+from bandeira import bandeira
 from compose import H, W, checker, deco, floor, gleam, harlequin, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
 
 # lugar: {d: monumento à direita, e: peça da esquerda}, cada um (escala, x e y de origem, x e y de destino)
@@ -260,14 +261,35 @@ def fuji(png, d, e, gatos=True, luz=''):
     return piso(img, c.layer(png, 'frame'), '#6e0f1c', '#c4262c', scales(.3), glow='#ffb0a0', vein=0)
 
 
-URSO, PANDA = (698, 141.1, .4), (-42, 78, -5, 111)                      # onde o panda senta (x, pé e tamanho de cada medida da escultura) e o recorte dele: x0, x1, z0, z1
+URSO, PANDA = (698, 141.1, .28), (-42, 78, -5, 111)                     # onde o panda senta (x, pé e tamanho de cada medida da escultura) e o recorte dele: x0, x1, z0, z1
+
+BANDEIRA = (668, 371, 64, 96)                                            # a bandeira do dragão na frente da torre redonda: meio, alto, largura e altura; acaba antes da roda
 
 
 def enfeites_da_muralha(folder):
-    """O meio de cada lanterna das casinhas, como saiu do Blender, e o lugar do panda no quadro: x, y, largura e altura."""
+    """O meio de cada lanterna das casinhas, como saiu do Blender, e o lugar do panda e da bandeira no quadro: x, y, largura e altura."""
     x0, x1, z0, z1 = PANDA
     return dict(lanternas=json.loads((folder / 'great-wall-monument.json').read_text())['lanternas'],
+                bandeira=[BANDEIRA[0] - BANDEIRA[2] / 2, *BANDEIRA[1:]],
                 panda=[round(v, 1) for v in (URSO[0] + x0 * URSO[2], URSO[1] - z1 * URSO[2], (x1 - x0) * URSO[2], (z1 - z0) * URSO[2])])
+
+
+def varao(img):
+    """O varão dourado da bandeira, com uma bola em cada ponta, e a sombra dela na pedra. O pano é peça solta: balança por código."""
+    x, y, w, h = BANDEIRA
+    a = cv2.resize(bandeira(w, h)[..., 3], (w, h), interpolation=cv2.INTER_AREA)
+    pano = np.zeros((H, W), 'float32')
+    pano[y + 5:y + 5 + h, x - w // 2 + 4:x + w // 2 + 4] = a
+    img = over(img, rgb('#4a2008'), cv2.GaussianBlur(pano, (0, 0), 3.2) * .5)
+    ponta = w / 2 + 6
+    sombra = np.clip(3.6 - np.abs(yy - y - 4), 0, 1) * np.clip(ponta + 2 - np.abs(xx - x - 2), 0, 1)
+    img = over(img, rgb('#4a2008'), cv2.GaussianBlur(sombra.astype('float32'), (0, 0), 1.6) * .6)
+    img = over(img, ramp([(y - 2.6, '#a8620a'), (y - 1.2, '#fff2b0'), (y + .6, '#f5b52e'), (y + 2.8, '#8a4a06')], yy), np.clip(3. - np.abs(yy - y), 0, 1) * np.clip(ponta - np.abs(xx - x), 0, 1))
+    for s in (-1, 1):
+        r = np.hypot(xx - x - s * ponta, yy - y)
+        luz = np.hypot(xx - x - s * ponta + 1.4, yy - y + 1.6)
+        img = over(img, ramp([(0, '#fff6c8'), (2.2, '#ffcf4a'), (4.6, '#d98a14'), (6.4, '#8a4a06')], luz), np.clip(5.2 - r, 0, 1))
+    return img
 
 
 def great_wall(png, d, e):
@@ -281,6 +303,7 @@ def great_wall(png, d, e):
     for x, y in enfeites_da_muralha(png('monument').parent)['lanternas']:      # a luz das lanternas se espalha em volta
         longe = np.hypot(xx - x, yy - y)
         img = 1 - (1 - img) * (1 - rgb('#ff8a3a') * (.17 * np.exp(-(longe / 20) ** 1.7) * (1 - np.exp(-(longe / 13) ** 4)))[..., None])
+    img = varao(img)
     img = piso(img, c.layer(png, 'frame'), '#0b4a3c', '#1f9070', octagons(), glow='#ffe6a0', vein=.05)
     tall = 452                                                          # a seda acaba onde a roda começa
     flag = c.banner(46, tall)[0]
@@ -352,17 +375,33 @@ def taj_mahal(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#07404a', '#1b9c98', star8(), glow='#ffe0b0', shine=.3, vein=.05)
 
 
+PALACIO = 390                                                           # onde o Parlamento acaba no render (0 a 1000): num pilar que fica atrás do King em qualquer tela
+
+
 def parlamento(png):
-    """O render do Parlamento acaba no meio de uma torre; aqui ela é espelhada, e o prédio termina inteiro."""
+    """O render do Parlamento segue para a esquerda até sair do quadro. Aqui ele acaba num pilar atrás do King: daquele lado ficam só a roda-gigante e o céu."""
     im = Image.open(png('monument')).convert('RGBA')
     k = im.width / 1000
-    meio, fim = round(14 * k), round(60 * k)
-    sai = Image.new('RGBA', (im.width + fim - 2 * meio, im.height))
-    sai.paste(im, (fim - 2 * meio, 0))
-    sai.paste(im.crop((meio, 0, fim, im.height)).transpose(Image.FLIP_LEFT_RIGHT), (0, 0))
-    a = np.array(sai).astype('float32') / 255
+    a = np.array(im).astype('float32') / 255
     a[..., :3] *= a[..., 3:]
-    return a, fim - 2 * meio, k
+    a[:, :round(PALACIO * k)] = 0
+    return a, k
+
+
+def nuvens(w=980, h=436):
+    """As nuvens pintadas da prévia numa tira que emenda nela mesma, para andarem no céu de Londres sem fim nem corte."""
+    a, luz = (cv2.GaussianBlur(k.astype('float32'), (0, 0), .9) for k in c.clouds())
+    alto, largo = a.shape
+    y, x = np.mgrid[:alto, :largo]
+    a = np.clip((a - .1) / .9, 0, 1) * np.clip((y - 30) / 40, 0, 1) * np.clip((alto - 8 - y) / 40, 0, 1)
+    a = a * (1 - np.clip(1 - (np.minimum(x, largo - 1 - x) / 60) ** 2 - (y / 85) ** 2, 0, 1) ** .3)      # sem os capitéis que apareciam nos cantos da pintura
+    m = 90                                                              # a ponta direita se funde com a esquerda
+    t = np.linspace(0, 1, m)[None]
+    fecha = lambda k: np.hstack([k[:, :m] * t + k[:, -m:] * (1 - t), k[:, m:-m]]).astype('float32')
+    a, luz = (cv2.resize(np.hstack([k] * 3), (3 * w, h + 40), interpolation=cv2.INTER_CUBIC)[20:-20, w:2 * w].clip(0, 1) for k in map(fecha, (a, luz)))
+    tom = np.clip((luz - .45) / .4, 0, 1)[..., None]
+    a = a * np.minimum(1, np.minimum(np.arange(h), np.arange(h)[::-1]) / 36)[:, None]
+    return Image.fromarray((np.dstack([rgb('#c9d2f4') * (1 - tom) + rgb('#ffffff') * tom, a]) * 255 + .5).astype('uint8'))
 
 
 def mureta(img, y0, y1):
@@ -377,15 +416,14 @@ def mureta(img, y0, y1):
 
 def london(png, d, e):
     img = ramp([(0, '#1f6fd8'), (140, '#5aa9f0'), (290, '#b5dcf6'), (430, '#ffe6b8'), (1300, '#ffe0b4')], yy)
-    img = lay_clouds(img, [(-60, -60, 980, 420, False, 1.), (-160, 200, 1100, 420, True, .7)], '#ffffff', '#c9d2f4')
-    img = png.away(img)                                                 # a roda gira aqui, atrás das pernas
+    img = png.away(img)                                                 # as nuvens passam aqui, e a roda gira na frente delas, atrás das pernas
     legs, a = moved(png, 'eye', e)
     img = over(img, over(legs, rgb('#5f86d6'), .4), a)
     img = mureta(img, 436, 458)
     s, ax, ay, dx, dy = d
-    a, sobra, k = parlamento(png)
+    a, k = parlamento(png)
     q = 420 * s / (884 * k)                                             # o relógio do render fica em (866, 468) e cai no ponto dos ponteiros
-    m = np.array([[q, 0, dx - (866 * k + sobra) * q], [0, q, dy - 468 * k * q]], 'float32')
+    m = np.array([[q, 0, dx - 866 * k * q], [0, q, dy - 468 * k * q]], 'float32')
     a = cv2.warpAffine(cv2.GaussianBlur(a, (0, 0), .35 / q) if q < .8 else a, m, (W, H), flags=cv2.INTER_AREA).clip(0, 1)
     img = over(img, (a[..., :3] / np.maximum(a[..., 3:], 1e-4)).clip(0, 1), a[..., 3])
     img = rua(img, 456, (('#fff0cf', '#ecd2a4'), '#c9a87a', ('#8d96b6', '#737da0')), faixa=(486, 566), nitida=True)
@@ -458,7 +496,9 @@ def moscow(png, d, e):
 def coberta(city):
     if city == 'egypt':
         return [0, 296, W, 456]                                         # a duna da caravana e as colunas, de um lado ao outro
-    box = {'london': (40, 174, 228, 362), 'moscow': (76, 234, 180, 302)}[city]
+    if city == 'london':
+        return [0, 0, W, 436]                                           # tudo o que fica na frente do céu, até a mureta
+    box = {'moscow': (76, 234, 180, 302)}[city]
     s, ax, ay, dx, dy = GRUPOS[city]['e']
     return [round(v) for v in (dx + s * (box[0] - ax), dy + s * (box[1] - ay), dx + s * (box[2] - ax), dy + s * (box[3] - ay))]
 
@@ -620,9 +660,17 @@ def panda(folder, w=106, h=102):
 
 
 def enfeites(folder, out):
-    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda da Muralha e a caravana, que aqui passa mais perto e perde a bruma."""
+    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda e a bandeira da Muralha, as nuvens de Londres e a caravana, que aqui passa mais perto e perde a bruma."""
     panda(folder).save(out / 'roda-panda.webp', quality=88, method=6)
     print('panda', (out / 'roda-panda.webp').stat().st_size)
+    pano = bandeira(*BANDEIRA[2:])
+    pano[..., :3] *= pano[..., 3:]
+    pano = cv2.resize(pano, (BANDEIRA[2] * 2, BANDEIRA[3] * 2), interpolation=cv2.INTER_AREA)
+    pano[..., :3] /= np.maximum(pano[..., 3:], 1e-4)
+    Image.fromarray((pano.clip(0, 1) * 255 + .5).astype('uint8')).save(out / 'roda-flag.webp', quality=88, method=6)
+    print('flag', (out / 'roda-flag.webp').stat().st_size)
+    nuvens().save(out / 'roda-clouds.webp', quality=80, alpha_quality=80, method=6)
+    print('clouds', (out / 'roda-clouds.webp').stat().st_size)
     cometa().save(out / 'roda-comet.webp', quality=88, method=6)
     print('comet', (out / 'roda-comet.webp').stat().st_size)
     tsuru().save(out / 'roda-tsuru.webp', quality=88, method=6)

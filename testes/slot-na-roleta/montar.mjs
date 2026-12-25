@@ -22,6 +22,9 @@ async function troca(arquivo,...pares){
 }
 const P='prototypes/circus-preview/';
 for(const f of ['roda.mjs','vizinhas.mjs','aula.mjs','vida.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
+// Uma música por lugar, no lugar da música única da base.
+await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
+await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
 await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8'));
 await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage,fc);'],
  // Tremor da explosão: a roda treme junto com a slot.
@@ -80,7 +83,7 @@ const lugares=await readFile(path.join(jogo,P,'places.mjs'),'utf8'),antigas=LUGA
 await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/roda-${id}.webp`]));
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 const vida=id=>`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
-await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,luzinhas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,nuvens,luzinhas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
  ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
  // Carrossel maior: cavalos redesenhados no tamanho novo, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
  ['/assets/scenes/life-horse.webp','/assets/scenes/roda-horse.webp'],['/assets/scenes/life-carousel.webp','/assets/scenes/roda-carousel.webp'],
@@ -101,8 +104,8 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  [`// As pás do moinho vermelho, longe, giram devagar; nas fachadas, as janelas acendem e apagam.
  forever(piece(frame,{x:94,y:182,w:112,h:112,art:'/assets/scenes/life-mill.webp'}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],32000);`,`// Nas fachadas e nos prédios em volta do Arco, as janelas acendem e apagam.`],["art:['/assets/scenes/life-mill.webp',","art:["],['#0000 60px,#000 260px,#000 716px,#0000 780px','#0000 270px,#000 386px,#000 651px,#0000 688px'],
  // Muralha: três monges treinam bem mais longe, as lanternas das casinhas respiram e o panda come bambu.
- ["acted(piece(frame,{x:465,y:102,w:40,h:48,art:'/assets/scenes/life-monk-v3.webp'}),19,KATA);","muralha({piece,forever},tela,GRUPOS['great-wall'],KATA,'/assets/scenes/life-monk-v3.webp','/assets/scenes/roda-panda.webp');"],
- ["art:['/assets/scenes/life-monk-v3.webp']","art:['/assets/scenes/life-monk-v3.webp','/assets/scenes/roda-panda.webp']"],['const flock=piece(frame,','const flock=piece(tela,'],
+ ["acted(piece(frame,{x:465,y:102,w:40,h:48,art:'/assets/scenes/life-monk-v3.webp'}),19,KATA);","muralha({piece,forever},tela,GRUPOS['great-wall'],KATA,'/assets/scenes/life-monk-v3.webp','/assets/scenes/roda-panda.webp','/assets/scenes/roda-flag.webp');"],
+ ["art:['/assets/scenes/life-monk-v3.webp']","art:['/assets/scenes/life-monk-v3.webp','/assets/scenes/roda-panda.webp','/assets/scenes/roda-flag.webp']"],['const flock=piece(frame,','const flock=piece(tela,'],
  // Taj: as lanternas sobem dos dois lados do quiosque.
  ['[92,30,24,.1,96],[158,22,31,.62,96]','[80,20,24,.1,166],[238,26,31,.62,166]'],['const lamp=piece(frame,','const lamp=piece(tela,'],
  // Taj Mahal: um cometa cruza o céu da esquerda, atrás das lanternas.
@@ -114,7 +117,8 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  tsurus({piece,forever},tela,'/assets/scenes/roda-tsuru.webp');
  gatos({piece,forever},tela,GRUPOS.fuji,{e:'/assets/scenes/roda-aceno-e.webp',d:'/assets/scenes/roda-aceno-d.webp'});
  peixes({piece,forever,acted},tela,'/assets/scenes/roda-koi.webp');`],["art:['/assets/scenes/life-smoke.webp','/assets/scenes/life-lights-fuji.webp']","art:["+['smoke','skytree','tsuru','aceno-e','aceno-d','koi'].map(n=>`'/assets/scenes/roda-${n}.webp'`).join()+"]"],["h:88,art:'/assets/scenes/life-smoke.webp'","h:88,art:'/assets/scenes/roda-smoke.webp'"],
- // Londres: a roda-gigante e o relógio são os da prévia.
+ // Londres: a roda-gigante e o relógio são os da prévia. De trás para a frente: nuvens que andam, a roda, os prédios e o relógio.
+ ["const esq=lado(tela,'london','e'),frame=lado(tela,'london','d');","nuvens({piece,forever},tela,'/assets/scenes/roda-clouds.webp');\n const esq=lado(tela,'london','e');"],["const clock=piece(frame,","const frame=lado(tela,'london','d'),clock=piece(frame,"],["london:{build:london,art:[","london:{build:london,art:['/assets/scenes/roda-clouds.webp',"],
  ['const air=piece(frame,{x:40,y:174,w:188,h:176','const air=piece(esq,{x:40,y:174,w:188,h:188'],
  ["piece(frame,{x:40,y:174,w:188,h:176,art:'/assets/scenes/life-cover-london.webp'})","coberta(tela,'london','/assets/scenes/roda-cover-london.webp')"],
  ['forever(piece(frame,{x:x-13,y:254','forever(piece(esq,{x:x-13,y:254'],
@@ -137,11 +141,11 @@ for(const nome of await readdir(site))if(!fica.has(nome))await rm(path.join(site
 await rm(path.join(site,'index.html'),{force:true});
 await cp(path.join(site,'Fortune Circus.dc.html'),path.join(site,'index.html'));await rm(path.join(site,'Fortune Circus.dc.html'));
 const pagina=await readFile(path.join(site,'index.html'),'utf8');
-// O nome de cada fundo leva o selo do próprio conteúdo: quem já abriu o teste não mistura arte antiga, guardada no celular, com código novo.
+// O nome de cada fundo e de cada música leva o selo do próprio conteúdo: quem já abriu o teste não mistura arquivo antigo, guardado no celular, com código novo.
 const selos={};
-for(const f of await readdir(path.join(site,cenas)))if(/^roda-.*\.webp$/.test(f)){
- const n=f.slice(0,-5);selos[n]=n+'-'+createHash('sha1').update(await readFile(path.join(site,cenas,f))).digest('hex').slice(0,6);
- await rename(path.join(site,cenas,f),path.join(site,cenas,selos[n]+'.webp'));
+for(const pasta of [cenas,'assets/music/'])for(const f of await readdir(path.join(site,pasta)))if(/^roda-.*\.(webp|mp3)$/.test(f)){
+ const fim=path.extname(f);selos[f]=f.slice(0,-fim.length)+'-'+createHash('sha1').update(await readFile(path.join(site,pasta,f))).digest('hex').slice(0,6)+fim;
+ await rename(path.join(site,pasta,f),path.join(site,pasta,selos[f]));
 }
 for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
  // Fora do pacote: fontes que já entraram em cloud/client.js, mestres em PNG com versão WebP e textos.
@@ -150,7 +154,7 @@ for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
  if(!e.isFile()||!/\.(html|js|css)$/.test(e.name))continue;
  const f=path.join(e.parentPath,e.name),nivel=path.relative(site,e.parentPath).split(path.sep).filter(Boolean).length,volta=e.name.endsWith('.css')&&nivel?'../'.repeat(nivel):'./';
  const de=await readFile(f,'utf8');
- let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/').replace(/(assets\/scenes\/)(roda-[a-z-]+)\.webp/g,(tudo,p,n)=>selos[n]?p+selos[n]+'.webp':tudo);
+ let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/').replace(/(assets\/(?:scenes|music)\/)(roda-[a-z-]+\.(?:webp|mp3))/g,(tudo,p,n)=>selos[n]?p+selos[n]:tudo);
  // import() resolve a partir do arquivo que chama, não da página.
  if(e.name==='client.js')para=para.replaceAll('"./ui/park/villain-dice-three.js','"'+'../'.repeat(nivel)+'ui/park/villain-dice-three.js');
  if(e.name==='index.html')para=para.replace(/<title>[^<]*<\/title>/,'').replace(/<head>/,'<head>\n<title>TESTE · King Rico: slot na roleta</title>\n<meta name="robots" content="noindex">\n<meta name="claude:search" content="Teste do King Rico: caça-níquel de 3 por 3 montado dentro de uma roleta dourada de multiplicadores, com fundo egípcio ao pôr do sol. Joga-se com moedas fictícias, tocando no botão roxo; escudos ficam à esquerda e joias de troca à direita.">');

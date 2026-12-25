@@ -31,6 +31,17 @@ python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/art
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas acenos      # as patas dos maneki-neko e a Skytree em azul (pede pecas.py fuji neko_e neko_d skytree skytree_azul)
 ```
 
+O mesmo passo `enfeites` grava a bandeira do dragão (`arte/bandeira.py`) e a nuvem de Londres.
+
+Refazer uma música (Python com numpy e scipy, `apt-get install fluidsynth musescore-general-soundfont` e a libmp3lame):
+
+```
+python testes/slot-na-roleta/musica/gravar.py /tmp/som fuji london      # sem lugares, grava as nove (menos de um minuto)
+cp /tmp/som/roda-*.mp3 testes/slot-na-roleta/musica/faixas/
+```
+
+Se mudar o andamento ou o número de compassos de uma partitura, ajustar a linha dela em `MUSICAS` (`musica.mjs`), que diz onde a volta fecha.
+
 Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda palco`; egypt `piramides esfinge`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d skytree skytree_azul`; great-wall `monument panda`; taj-mahal `quiosque cipreste`; moscow `pinheiro`. Londres usa só peças da prévia (`frame eye monument`), com dois retoques em `pecas.py`. Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
 
 ## Arquivos
@@ -42,10 +53,14 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro de rubi, contadores em arco e botão de tela cheia |
 | `aula.mjs` | os dois giros de aprendizado e as frases |
-| `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal e as luzinhas de Moscou |
+| `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, as luzinhas de Moscou, a bandeira da Muralha e as nuvens de Londres |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
 | `arte/novas/` | peças que a prévia não tem, uma receita por lugar |
 | `arte/cenas/` | o que `fundos.py` gera e o jogo carrega: cenas, luzes, recortes e medidas |
+| `musica.mjs` | toca a música do lugar que está na tela; entra no lugar de `ui/park/circus-music.js` só nesta cópia |
+| `musica/partituras.py` | as nove partituras, em texto: notas, acordes e batidas |
+| `musica/banda.py`, `mesa.py`, `tambores.py`, `gravar.py` | instrumentos gravados, mesa de som, tambores e sinos com a altura mudada, e a gravação em MP3 |
+| `musica/faixas/` | os nove MP3 que o jogo carrega, um de cada vez |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
 
 ## Diferenças em relação à prévia
@@ -59,10 +74,15 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
   - Paris: Arco do Triunfo de frente para o King, sem bandeira, e uma rua com calçada, meio-fio e faixa embaixo do Arco e da torre.
   - Nova York: só os dois barquinhos do rio; os de baixo da máquina saíram.
   - Monte Fuji: dois maneki-neko brancos em pedestais de pedra, em segundo plano na beira do cais, um de cada lado do King, acenando um de cada vez com a pata do lado dele, que sobe acima da orelha. O da esquerda tem detalhes dourados, pretos, vermelhos e rosa, o martelo da fortuna (uchide no kozuchi) de pé ao lado do rosto e o koban na base; o da direita tem verde, azul, amarelo, roxo e prata, o peixe na mão e a bola de cristal na base. O dono trocou o peixe e o martelo de mão pelo contraste das cores e pediu que nada suma da mão deles (24/12). Lá longe, atrás da encosta esquerda do Fuji, a Tokyo Skytree acesa: o miolo passa do roxo ao azul, as lâmpadas piscam e a luz vermelha da ponta respira. No céu, tsurus brancos de papel; no lago, peixes bem pequenos, só à direita. Sem pagode, sem travessa nas colunas, sem baleia e sem lanternas.
-  - Muralha: do lado de dentro só há muralha: a parede de tijolo desce até sumir atrás da roda, sem colina, terraço nem jardim (dono, 24/12). Nas torres, nós chineses vermelhos no lugar das janelas marrons; em cada casinha, quatro lanternas vermelhas acesas no beiral e dois leões guardiões pequenos nos cantos; na torre da direita, um panda pequeno come bambu, que nunca sai da pata dele; no mirante, três monges treinam juntos, com 58% do tamanho (dono, 25/12). Todo caminho chega na torre por uma porta vermelha de pregos dourados e, entre a torre dos monges e a do panda, no lugar do muro reto, passa um caminho com chão e ameias dos dois lados, de porta a porta (dono, 25/12). As peças novas estão em `arte/novas/great_wall.py`.
+  - Muralha: do lado de dentro só há muralha: a parede de tijolo desce até sumir atrás da roda, sem colina, terraço nem jardim (dono, 24/12). Nas torres, nós chineses vermelhos no lugar das janelas marrons; em cada casinha, quatro lanternas vermelhas acesas no beiral e dois leões guardiões pequenos nos cantos; na torre da direita, um panda pequeno come bambu, que nunca sai da pata dele (diminuído de novo em 25/12); na torre redonda ao lado dela, uma bandeira vermelha com um dragão dourado balança pendurada num varão (dono, 25/12); no mirante, três monges treinam juntos, com 58% do tamanho (dono, 25/12). Todo caminho chega na torre por uma porta vermelha de pregos dourados e, entre a torre dos monges e a do panda, no lugar do muro reto, passa um caminho com chão e ameias dos dois lados, de porta a porta (dono, 25/12). As peças novas estão em `arte/novas/great_wall.py`.
   - Taj Mahal: quiosque de arenito com guirlandas à esquerda; à direita, jardim em linhas retas com espelho d'água, passeio e ciprestes. De tempos em tempos um cometa passa à esquerda. Sem pavão.
-  - Londres: moldura, London Eye, Parlamento, Big Ben e a rua da prévia, com calçada e mureta. Sem rio, ponte, ônibus nem roda colorida.
+  - Londres: moldura, London Eye, Parlamento, Big Ben e a rua da prévia, com calçada e mureta. O Parlamento sai do Big Ben e acaba atrás do King, sem a parte que ia para a esquerda, e as nuvens atravessam o céu devagar, da esquerda para a direita, atrás da roda-gigante e dos prédios (dono, 25/12). Sem rio, ponte, ônibus nem roda colorida.
   - Moscou: um pinheiro de Ano-Novo pequeno na neve, janelas acesas e cordões de lâmpadas na torre dos sinos e na catedral. Sem matrioscas.
+- **Uma música por lugar (dono, 25/12):** nove músicas de fundo próprias, de 51 a 60 s, que repetem sem emenda. A troca é suave quando o cenário muda; o resto é como na prévia: linha "Música" do menu, volume guardado, baixada no giro e nos dados, pausa com o jogo.
+  - Circo: marcha com o tema que o jogo já tinha, clarinete, xilofone, realejo a vapor, trompete e tuba. Egito: alaúde, flauta de cana, cordas e darbuca. Paris: valsa de sanfona e violino. Nova York: big band com suingue. Monte Fuji: shakuhachi, koto, shamisen e taiko. Muralha: flauta, erhu, pipa e gongo. Taj Mahal: cítara, bansuri e tabla sobre o bordão da tanpura. Londres: pífano e caixa, os sinos do Big Ben e metais. Moscou: balalaica, bayan e guizos.
+  - As melodias foram escritas para o teste. Só duas citações: o tema do próprio jogo, no Circo, e o toque dos quartos de hora do Big Ben (1793, domínio público), em Londres.
+  - Os instrumentos são gravações da biblioteca MuseScore General (S. Christian Collins, a partir da FluidR3 de Frank Wen e Michael Cowgill), com licença MIT e partes em domínio público e CC0: pode ser usada em jogo comercial, mantendo o crédito de `musica/LICENCA-INSTRUMENTOS.txt`.
+  - Onde a biblioteca não tem o instrumento do lugar, toca o parente mais próximo: violão com um toque de banjo no alaúde, flauta de Pã na flauta de cana, saltério na balalaica, banjo com saltério na pipa, violino no erhu, flauta no bansuri e na dizi, conga e bongô na darbuca e na tabla, sino de prato bem mais lento no gongo.
 - **+1.000 no canto de baixo:** saiu do lado direito do King para o monumento aparecer inteiro. Fica embaixo da roda, à direita; o botão de tela cheia, quando aparece, fica no canto da esquerda. É uma regra em `roda.css`, fácil de desfazer.
 - **Vãos da roleta:** os mesmos da prévia, com um ×10 só. A imagem do dono tinha três, e isso fazia o ×10 parecer mais comum do que é.
 - **Cores:** ×5 rosa e ×10 laranja, como na prévia e nos letreiros MEGA e MAX. Na imagem estão trocadas.
