@@ -298,12 +298,15 @@ def dubai(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#1f1a70', '#7f6cff', arabesco(), glow='#8f7bff', shine=.24, vein=.02)
 
 
-# Sydney: a ponta de terra dos cangurus de um lado, a Ópera do outro, e a Harbour Bridge ao fundo da baía.
-MAE, PLACA = (112, 528, 1.12), (232, 396)                                # a mãe canguru: x, pé e tamanho; o meio da placa
+# Sydney, "Opera de sydney e cangurus" (dono): um lugar só, a baía vista da margem de terra vermelha. A Harbour Bridge passa atrás do King, de um lado ao outro, a Ópera fica à direita,
+# branca contra o azul, e os cangurus estão do lado de cá, no mesmo chão que atravessa a tela inteira (POR-QUE-FUNCIONA.md).
+BAIA, TERRA = 400, 488                                                   # onde a água encontra a margem de lá e onde começa a margem de cá
+MAE, PLACA = (102, 530, 1.85), (752, 546, 1.04)                          # a mãe canguru e a placa: x, pé e tamanho
+REMENDO = [36, 370, 158, 550]                                            # o chão e a água atrás da mãe: vai por baixo dela quando ela se mexe
 
 
-def telhas(size=.3):
-    """Telhas em V, como as que cobrem as velas da Ópera."""
+def telhas(size=.42):
+    """Telhas em V, como as que cobrem as velas da Ópera, quase tom sobre tom: o piso não disputa com os botões."""
     def f(u, v):
         px = np.maximum(np.gradient(u, axis=1), 1e-6)
         largo = size * 1.7
@@ -312,38 +315,51 @@ def telhas(size=.3):
         d = np.abs(k * 2 - np.round(k * 2)) / 2 * size * .8
         dobra = np.minimum(t, .5 - t) * largo
         perto = np.clip(1.6 - px * 260, .25, 1)
-        return np.clip((.0035 - np.minimum(d, dobra + .0012)) / px + .5, 0, 1) * .45 * perto, .5 + np.where(np.floor(k * 2) % 2 == 0, -.4, .42) * perto
+        return np.clip((.0035 - np.minimum(d, dobra + .0012)) / px + .5, 0, 1) * .4 * perto, .5 + np.where(np.floor(k * 2) % 2 == 0, -.2, .2) * perto
     return f
 
 
-def sydney(png, d, e):
-    img = ramp([(0, '#0a7fd6'), (120, '#2fb0f0'), (250, '#96dcf6'), (350, '#fff2cc'), (410, '#ffe0a6'), (1300, '#ffdca4')], yy)
-    img = lay_clouds(img, [(-60, -50, 980, 400, False, .95), (-200, 60, 1100, 360, True, .55)], '#ffffff', '#cfe0f4')
-    mar = 408
-    img = serra(img, [(0, 390), (80, 382), (160, 392), (260, 386), (360, 378), (470, 388), (560, 384), (863, 372)], '#7fb9b4', '#bfe2d4', mar)
-    cor, a = moved(png, 'cidade', (1, 0, 0, 24, 0))                       # a torre fica no vão entre a vela maior da Ópera e a coluna
-    img = over(img, over(cor, rgb('#cfeaf6'), .3 + .4 * smooth(300, 420, yy)), a)
-    cor, a = moved(png, 'ponte', INTEIRA)
-    img = over(img, over(cor, rgb('#cfeaf6'), .16), a)
-    img = agua(img, mar, [(mar, '#9febe6'), (440, '#4fd3da'), (520, '#1fb6cf'), (640, '#149cc2'), (900, '#1086b4')], '#f6fffb', '#0b7ca6', .38, 90)
-    cor, a = moved(png, 'opera', INTEIRA)
-    pe = (a > .5) * yy
-    pe = pe.max(0)                                                       # a linha em que o cais encontra a água, coluna por coluna
-    img = over(img, rgb('#0a6f96'), np.exp(-((yy - pe).clip(0) / 9) ** 1.2) * (yy > pe - 2) * (pe > 0) * .6)
-    img = over(img, cor, a)
-    img = chao(img, ([(0, 456), (66, 453), (150, 449), (250, 443), (320, 443), (370, 470), (420, 560), (480, 900), (863, 1800)], '#ffdc93', '#df9550', 170, 4))
-    img = over(img, *moved(png, 'placa', INTEIRA))
-    bicho = Image.open(png('pulo-09')).convert('RGBA')
+def placa(png):
+    """A placa amarela já com o canguru preto no meio."""
+    im, bicho = (Image.open(png(n)).convert('RGBA') for n in ('placa', 'vulto-00'))
     bicho = bicho.crop(bicho.getbbox())
-    a = np.array(bicho.resize((29, round(29 * bicho.height / bicho.width)), Image.LANCZOS).getchannel('A')) / 255.
-    x, y = PLACA[0] - a.shape[1] // 2, PLACA[1] - a.shape[0] // 2
-    r = np.s_[y:y + a.shape[0], x:x + a.shape[1]]
-    img[r] = over(img[r], rgb('#2a2430'), a)
-    img = over(img, *moved(png, 'terra', INTEIRA))
+    w = round(im.width * .4)
+    a = bicho.resize((w, round(w * bicho.height / bicho.width)), Image.LANCZOS).getchannel('A')
+    im.paste((42, 36, 48, 255), (im.width // 2 - a.width // 2, round(im.height * 40 / 134) - a.height // 2), a)
+    im.save(png('placa-pronta'))
+    return im
+
+
+def sydney(png, d, e):
+    img = ramp([(0, '#0b5fd0'), (120, '#1e86ec'), (230, '#46a9f8'), (310, '#93d3fa'), (355, '#ffe6bd'), (BAIA, '#ffcf96'), (1300, '#ffcf96')], yy)
+    img = lay_clouds(img, [(-60, -50, 980, 400, False, .75), (-200, 90, 1100, 340, True, .3)], '#ffffff', '#cfe4fb')
+    img = serra(img, [(0, 380), (80, 374), (160, 382), (260, 376), (360, 368), (470, 378), (560, 374), (863, 364)], '#5f8fc9', '#c9c3d6', BAIA)
+    img = agua(img, BAIA, [(BAIA, '#a8ecdf'), (430, '#3cc6da'), (490, '#1aa6cf'), (900, '#0f7fb8')], '#f4fffb', '#0b6fa6', .3, 60)      # antes da ponte: o reflexo do aço suja a água
+    img = monte(img, 101, BAIA + 4, 36, 4, ['#0b6fa6', '#0b6fa6'], .5, 1.6)
+    img = over(img, *moved(png, 'ponte', INTEIRA))
+    cais = 438                                                           # a sombra do cais da Ópera na água
+    img = over(img, rgb('#0a5f92'), np.exp(-((yy - cais).clip(0) / 8) ** 1.2) * (yy > cais - 2) * np.clip(xx - 431, 0, 1) * .5)
+    img = over(img, *moved(png, 'opera', INTEIRA))
+    # A margem de cá, de coluna a coluna: duas ondas de terra vermelha, como as dunas do Egito.
+    img = chao(img, ([(0, TERRA - 2), (90, TERRA + 3), (200, TERRA - 2), (330, TERRA + 2), (520, TERRA - 2), (660, TERRA + 3), (780, TERRA - 3), (863, TERRA)], '#ffc06a', '#e07a3c', 120, 4),
+               ([(0, 512), (60, 519), (130, 534), (220, 548), (431, 552), (640, 546), (730, 532), (800, 516), (863, 508)], '#f39a4c', '#bf5328', 170, 9))
+    x, y, k = PLACA
+    placa(png)
+    img = monte(img, x - 2, y, 16, 3.5, ['#8a3a22', '#8a3a22'], .55, 2)
+    img = cola(img, png('placa-pronta'), x - 42 * k, y - 130 * k, 84 * k)
     x, y, k = MAE
-    img = monte(img, x - 6, y - 1, 44, 6, ['#a0552e', '#a0552e'], .55, 2)
-    img = cola(img, png('mae-00'), x - 52 * k, y - 76 * k, 86 * k)
-    return piso(img, c.layer(png, 'frame'), '#c4683c', '#ffe2b4', telhas(), glow='#fff0d0', shine=.2, vein=.04)
+    img = monte(img, x - 4, y - 2, 52, 8, ['#8a3a22', '#8a3a22'], .55, 3)
+    if getattr(png, 'mae', True):
+        img = cola(img, png('mae-00'), x - 50 * k, y - 84 * k, 84 * k)
+    return piso(img, c.layer(png, 'frame'), '#a23a1e', '#cc6434', telhas(), glow='#ffb070', shine=.2, vein=.03)
+
+
+def remendo(folder, out):
+    """O pedaço da cena que fica atrás da mãe, sem ela: a mãe pintada some embaixo dele e a animada entra no lugar, sem orelha dobrada."""
+    png = lambda n: folder / f'sydney-{n}.png'
+    png.mae = False
+    c.finish(sydney(png, None, None), folder / 'sydney-sem-mae.png')
+    Image.open(folder / 'sydney-sem-mae.png').convert('RGB').crop(REMENDO).save(out / 'roda-roo-patch.webp', quality=90, method=6)
 
 
 GRUPOS = {lugar: dict(d=INTEIRA, e=INTEIRA) for lugar in ('rio', 'mediterranean', 'dubai', 'sydney')}
@@ -514,7 +530,7 @@ def tiras(folder, nome, quadros, w, h):
     return folha
 
 
-PULOS, MAES = 18, 8
+PULOS, MAES = 18, 11
 
 
 def enfeites(folder, out):
@@ -554,17 +570,18 @@ def enfeites(folder, out):
     sobe = (np.mgrid[:h, :w][0] / h)
     grava(Image.fromarray(np.concatenate([np.array(solta(ramp(tons, sobe), vidro * .88)) for tons in ([(0, '#c02ad8'), (1, '#ff5a8c')], [(0, '#0fa7c8'), (1, '#16d8b0')])], 1)), 'glass')
     grava(recorte('sydney-balsa', 248), 'greenferry')
-    grava(tiras(folder, 'sydney-pulo', PULOS, 140, 98), 'roo-hop', 84)
-    grava(tiras(folder, 'sydney-mae', MAES, 202, 183), 'roo-mum', 84)
+    grava(tiras(folder, 'sydney-pulo', PULOS, 163, 136), 'roo-hop', 82)
+    grava(tiras(folder, 'sydney-mae', MAES, 210, 215), 'roo-mum', 82)
+    grava(placa(lambda n: folder / f'sydney-{n}.png').resize((126, 201), Image.LANCZOS), 'roo-sign', 90)
 
 
 def anota(folder, out):
     """Onde cada coisa se mexe, no quadro: novos.mjs, ao lado do grupos.mjs dos outros nove."""
     espelha = lambda pontos: [(round(x, 1), round(y, 1), k % 3) for k, (x, y) in enumerate(pontos)]
     moldura = json.loads((folder / 'dubai-frame.json').read_text())
-    x, y, k = MAE
+    peca = lambda onde, x0, z1, w, h: [round(v, 1) for v in (onde[0] - x0 * onde[2], onde[1] - z1 * onde[2], w * onde[2], h * onde[2])]
     pano = [[x + .4, y - .5] for x, y in BANDEIRAS]
     medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [431, 353.7]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5], espuma=ESPUMA),
                'dubai': dict(cobre=coberta('dubai'), torre=TORRE, vela=VELA, jatos=JATOS, lago=LAGO, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], hotel=espelha(json.loads((folder / 'dubai-atlantis.json').read_text()))),
-               'sydney': dict(mae=[round(x - 52 * k, 1), round(y - 76 * k, 1), round(86 * k, 1), round(78 * k, 1)])}
+               'sydney': dict(mae=peca(MAE, 50, 84, 84, 86), placa=peca(PLACA, 42, 130, 84, 134), remendo=REMENDO)}
     (out / 'novos.mjs').write_text('// Gerado por fundos_novos.py: medidas do que se mexe nos quatro lugares que só o teste tem.\nexport const NOVOS=' + json.dumps(medidas) + ';\n')

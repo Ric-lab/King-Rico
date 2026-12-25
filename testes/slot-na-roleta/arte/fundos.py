@@ -973,6 +973,8 @@ if __name__ == '__main__':
             im = Image.open(folder / f'{city}.webp').convert('RGB').crop(box)
             im.putalpha(Image.fromarray((255 - seen * 255 + .5).astype('uint8')).crop(box))
             im.save(out / f'roda-cover-{city}.webp', quality=90, method=6)
+        if city == 'sydney':
+            novos.remendo(folder, out)
         if any(folder.glob(f'{city}-*_off.png')):
             for on in (True, False):
                 c.finish(scene(city, folder, on), folder / f"{city}-{'acesa' if on else 'apagada'}.png")

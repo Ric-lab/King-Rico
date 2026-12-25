@@ -403,26 +403,32 @@ function dubai({piece,forever,coberta},tela,{torre:[x,y,w,h],vela,jatos,lago,col
  }
 }
 
-// Sydney: de tempos em tempos três cangurus atravessam a ponta de terra pulando, da coluna até atrás do King, e depois dois voltam; a mãe, parada mais perto,
-// mexe a orelha e o filhote espia da bolsa. Na baía passam um veleiro e a balsa verde, e as gaivotas cruzam o céu.
-const PULO=[18,.36,30];                                                 // quadros da folha, parte do pulo com o pé no chão e quanto ele recua nela: é o que casa passo e chão
-function sydney(tools,tela,{mae:[x,y,w,h]}){
- const {piece,forever}=tools,[n,apoio,recua]=PULO,T=18000;
- barca(tools,tela,'/assets/scenes/roda-sail.webp',84,90,83,.36,438,[57,420],W=>[[0,-W,1],[.9,330,1],[1,330,1]],52000,-21000);
- // [tamanho, duração do pulo, quando sai, para que lado]: três vão e, meia volta depois, dois voltam.
- for(const [s,ms,sai,vai] of [[.64,640,-900,1],[.57,600,450,1],[.43,450,1500,1],[.6,620,8300,-1],[.45,470,9500,-1]]){
-  const W=108*s,H=76*s,salto=recua/apoio*s,voltas=Math.ceil((400+W)/salto),longe=voltas*salto,chao=u=>465-.034*Math.min(330,Math.max(0,u+W/2)),em=k=>{const u=vai>0?k*longe-W:400-k*longe;return `translate(${u.toFixed(2)}px,${(chao(u)-74*s).toFixed(2)}px) scaleX(${vai})`;};
-  const bicho=piece(tela,{x:0,y:0,w:W,h:H}),q=voltas*ms/T,delay=sai-T;
+// Sydney: três cangurus atravessam a margem pulando, da coluna esquerda até a direita, por trás da mãe, da roda e da placa, e depois dois voltam; a mãe, parada mais perto,
+// mexe a orelha, vira o rosto para quem joga e pisca, e o filhote espia da bolsa. Na baía passam um veleiro e a balsa verde, que cruza a tela inteira, e as gaivotas cruzam o céu.
+const PULO=[18,.36,28.5];                                               // quadros da folha, parte do pulo com o pé no chão e quanto ele recua nela: é o que casa passo e chão
+function sydney(tools,tela,{mae:[x,y,w,h],placa:[px,py,pw,ph],remendo:[a,b,c,d]}){
+ const {piece,forever}=tools,[n,apoio,recua]=PULO,T=19200,[X0,X1]=[48,815],L=X1-X0;
+ // A mãe está pintada no fundo. Com a cena viva, o chão e a água cobrem a pintura, e quem aparece é a que se mexe.
+ piece(tela,{x:a,y:b,w:c-a,h:d-b,art:'/assets/scenes/roda-roo-patch.webp'});
+ barca(tools,tela,'/assets/scenes/roda-sail.webp',84,90,83,.36,421,[X0,430],W=>[[0,-W,1],[.9,350,1],[1,350,1]],52000,-21000);
+ barca(tools,tela,'/assets/scenes/roda-greenferry.webp',124,68,64,1.2,456,[X0,X1],(W,L)=>[[0,L,1],[.46,-W,1],[.5,-W,1],[.96,L,1],[1,L,1]],62000,-3000);
+ const pista=piece(tela,{x:X0,y:360,w:L,h:190,css:'overflow:hidden;'});
+ // [tamanho, duração do pulo, linha do chão, em que pulo sai, em que pulo volta (0: não volta)]: três vão e dois voltam. T é múltiplo da duração do pulo, para o pé casar com o chão também na volta.
+ for(const [s,ms,chao,sai,volta] of [[1.2,600,506,3,18],[.85,480,508,6,24],[1.35,640,511,1,0]]){
+  const W=96*s,H=80*s,salto=recua/apoio*s,voltas=Math.ceil((L+W)/salto),em=(k,lado)=>({transform:`translate(${(k*voltas*salto-W).toFixed(2)}px,${(chao-360-78*s).toFixed(2)}px) scaleX(${lado})`}),
+   pulos=`steps(${voltas*n},end)`,para='steps(1,end)',q=k=>k*ms/T;
+  const bicho=piece(pista,{x:0,y:0,w:W,h:H});
   // Anda aos passinhos, um por quadro: o pé que está no chão não escorrega.
-  forever(bicho,[{transform:em(0),offset:0,easing:`steps(${voltas*n},end)`},{transform:em(1),offset:q},{transform:em(1),offset:1}],T,{delay});
+  forever(bicho,[{...em(0,1),offset:0,easing:para},{...em(0,1),offset:q(sai),easing:pulos},{...em(1,1),offset:q(sai+voltas),easing:para},...volta?[{...em(1,-1),offset:q(volta),easing:pulos},{...em(0,-1),offset:q(volta+voltas),easing:para}]:[],{...em(0,1),offset:1}],T);
   // A sombra fica no chão e encolhe enquanto ele está no ar.
-  forever(piece(bicho,{x:W*.2,y:71.5*s,w:W*.62,h:7*s,css:'border-radius:50%;background:radial-gradient(closest-side,#7a4a2ab0,#7a4a2a00);'}),[{transform:'scale(1)',opacity:1,offset:0},{transform:'scale(1)',opacity:1,offset:apoio},{transform:'scale(.6)',opacity:.45,offset:(1+apoio)/2},{transform:'scale(1)',opacity:1,offset:1}],ms,{delay});
-  folha(tools,bicho,{x:0,y:0,w:W,h:H,art:'/assets/scenes/roda-roo-hop.webp'},n,Array.from({length:n},(_,k)=>[k,ms/n]),{delay});
+  forever(piece(bicho,{x:W*.3,y:74.5*s,w:W*.5,h:7*s,css:'border-radius:50%;background:radial-gradient(closest-side,#7a2f1ab0,#7a2f1a00);'}),[{transform:'scale(1)',opacity:1,offset:0},{transform:'scale(1)',opacity:1,offset:apoio},{transform:'scale(.6)',opacity:.45,offset:(1+apoio)/2},{transform:'scale(1)',opacity:1,offset:1}],ms);
+  folha(tools,bicho,{x:0,y:0,w:W,h:H,art:'/assets/scenes/roda-roo-hop.webp'},n,Array.from({length:n},(_,k)=>[k,ms/n]));
  }
- const sobe=[[1,80],[2,80]],desce=[[2,90],[1,90]];
- folha(tools,tela,{x,y,w,h,art:'/assets/scenes/roda-roo-mum.webp'},8,[[0,1500],...sobe,[3,1700],[6,70],[7,130],[6,70],[3,1500],...desce,[0,1300],[4,70],[5,130],[4,70],[0,200],[4,70],[5,130],[4,70],[0,700]]);
- barca(tools,tela,'/assets/scenes/roda-greenferry.webp',124,68,64,.68,566,[440,808],(W,L)=>[[0,L,1],[.46,130,1],[.54,130,1],[1,L,1]],46000,-6500);
- revoada(tools,tela,'/assets/scenes/roda-gull.webp',[80,68,12],[[34,206],[150,226],[290,214],[430,180],[570,158],[700,150],[800,112],[900,70]],[[0,0,.4,72],[52,16,.35,78]],29000,.62,9800);
+ piece(tela,{x:px,y:py,w:pw,h:ph,art:'/assets/scenes/roda-roo-sign.webp'});      // a placa e a mãe ficam na frente de quem passa
+ const orelha=(k,j)=>[[k,70],[j,130],[k,70]];
+ folha(tools,tela,{x,y,w,h,art:'/assets/scenes/roda-roo-mum.webp'},11,[[0,1400],[1,90],[2,1500],...orelha(3,4),[2,800],[7,110],[8,1200],[9,130],[8,230],[9,130],[8,1200],[7,110],[2,900],[1,100],[0,1400],[10,130],[0,900],...orelha(5,6),[0,220],...orelha(5,6),[0,1100]]);
+ const ceu=piece(tela,{x:X0,y:0,w:L,h:360,css:'overflow:hidden;'});
+ revoada(tools,ceu,'/assets/scenes/roda-gull.webp',[80,68,12],[[-60,214],[102,226],[242,214],[382,180],[522,158],[652,150],[752,112],[852,70]],[[0,0,.4,72],[52,16,.35,78]],29000,.62,9800);
 }
 
 // Os quatro lugares que só o teste tem, prontos para entrar na lista de place-life.mjs.
@@ -430,5 +436,5 @@ export const novos=(tools,onde)=>({
  rio:{build:tela=>rio(tools,tela,onde.rio),art:['/assets/scenes/roda-cablecar.webp','/assets/scenes/roda-tram.webp','/assets/scenes/roda-flag-brazil.webp','/assets/scenes/roda-glider.webp','/assets/scenes/roda-foam.webp']},
  mediterranean:{build:tela=>mediterraneo(tools,tela,onde.mediterranean),art:['/assets/scenes/roda-flag-italy.webp','/assets/scenes/roda-flag-greece.webp','/assets/scenes/roda-sail.webp','/assets/scenes/roda-gull.webp']},
  dubai:{build:tela=>dubai(tools,tela,onde.dubai),art:['/assets/scenes/roda-beam.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-cover-dubai.webp','/assets/scenes/roda-tower.webp','/assets/scenes/roda-fountain.webp','/assets/scenes/roda-bulb.webp','/assets/scenes/roda-bulbs-arch.webp','/assets/scenes/roda-bulbs-hotel.webp','/assets/scenes/roda-glass.webp']},
- sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']}
+ sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-patch.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-roo-sign.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']}
 });

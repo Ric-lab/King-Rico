@@ -90,6 +90,23 @@ Medido: passeio da esquerda x da direita, de 4 para 1; detalhe no chão, de 4,2 
 
 O que a noite ensinou: cor com cor oposta em listra fina vira cinza na tela do celular (ouro sobre azul, no Burj), então a listra tem de ser larga e pouca; e a luz é o movimento principal, com uma onda que sobe o prédio, em vez de tudo piscando ao mesmo tempo.
 
+## O quarto teste: Sydney, bicho e monumento no mesmo chão
+
+Refeita em 25/12 ("melhore sydney"), com o pedido original de volta à mesa: "Opera de sydney e cangurus". A Ópera já era grande, mas a cena juntava dois lugares e os cangurus sumiam:
+
+| Antes | Agora | Regra |
+|---|---|---|
+| Areia à esquerda, cais e água à direita: diferença de 93 | A mesma baía e a mesma margem de terra vermelha, de coluna a coluna: diferença de 0 | 1 |
+| Ponte pequena e apagada, só do lado esquerdo | A Harbour Bridge inteira por trás do King, com o pilar de pedra enchendo a janela da esquerda | 2 e 11 |
+| Ópera laranja, da cor da areia | Velas brancas contra o azul, com o vidro escuro por dentro, como ela é | 3 e 11 |
+| Cangurus miúdos, da cor do chão, no meio de pedras e moitas | Uma mãe com o filhote na bolsa, contra a água, e três que atravessam a tela pulando | 3, 5 e 10 |
+| Coluna de pedra bege, da cor da areia | Aço treliçado azul, como o da ponte | 9 |
+| Piso em V, creme e marrom, brigando com os botões | O mesmo desenho em terracota escura, quase tom sobre tom | 6 |
+
+Medido: cena x coluna, de 21 para 47; pilar x céu, de 45 para 64; vela x céu, 61 (o Arco, em Paris: 61). As camadas que se mexem somam 7 MB (Paris: 16) e, com a memória de vídeo limitada, Sydney perde tanto quanto Paris e Fuji. A nota do dono ainda falta.
+
+O que os cangurus ensinaram: bicho se reconhece pela cabeça, e no celular ela ocupa cerca de 1/25 da largura da tela. Orelha comprida e em pé fez o canguru virar coelho; redonda, virou rato; com ponta, aberta para os lados e com o focinho comprido, virou canguru. Vale provar a cabeça no tamanho da tela antes de renderizar todos os quadros. E o pé que está no chão não pode escorregar: o quanto ele recua em cada quadro é o quanto o corpo avança na tela (`PULO`, em `vida.mjs`).
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?
