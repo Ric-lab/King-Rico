@@ -32,7 +32,7 @@ GRUPOS = {
     'new-york': dict(d=(1.4, 634, 8, 672, 12), e=(1.27, 130, 330, 120, 396)),
     'fuji': dict(d=(1.3, 505, 68, 645, 58), e=(1, 0, 0, 0, 0)),
     'great-wall': dict(d=(1.5, 485, 150, 530, 178), e=(1.5, 485, 150, 530, 178)),
-    'taj-mahal': dict(d=(1.55, 590, 26, 645, 24), e=(1, 0, 0, 0, 0)),
+    'taj-mahal': dict(d=(2.34, 590, 26, 431.5, 0), e=(1, 0, 0, 0, 0)),
     'london': dict(d=(1.076, 663.5, 199.5, 718, 214), e=(.6, 134, 268, 246, 334.3)),
     'moscow': dict(d=(1.42, 590, 12, 622, 14), e=(1.6, 128, 200, 156, 206)),
 }
@@ -416,76 +416,34 @@ def great_wall(png, d, e):
     return img
 
 
-def jardim(img, x0, fuga, pe, travessa):
-    """O jardim do Taj em linhas retas: espelho d'água com borda de mármore, passeio de arenito dos dois lados e outro que atravessa."""
-    t = (yy - fuga).clip(1)
-    lado = np.abs(xx - x0) / t                                          # 0 no meio da água; cresce para os lados
-    a, b = travessa
-    corte = np.floor(np.log(t) * 9) % 2                                 # faixas de corte da grama, cada vez mais largas para cá
-    img = over(img, ramp([(pe, '#a6dc88'), (430, '#74c676'), (620, '#4fae74'), (FUNDO, '#3c9a70')], yy) * (1 - .05 * corte)[..., None], np.clip(yy - pe + .5, 0, 1))
-    seca = np.clip(yy - pe - 2, 0, 1) * np.clip(b - yy, 0, 1)
-    def faixa(de, ate, tons, sombra=0.):
-        nonlocal img
-        k = np.clip((lado - de) * t + .5, 0, 1) * np.clip((ate - lado) * t + .5, 0, 1)
-        img = over(img, ramp([(pe, tons[0]), (560, tons[1])], yy) * (1 - sombra * np.exp(-((lado - de) * t / 5).clip(0) ** 1.4))[..., None], k * seca)
-    faixa(.47, .78, ('#ffd9bb', '#f2ae8e'), .18)                        # passeio
-    juntas = np.clip(1.1 - np.abs((np.log(t) * 7) % 1 - .5) * t / 3.5, 0, 1) * (lado > .47) * (lado < .78)
-    img = over(img, rgb('#c97f6c'), juntas * seca * .45)
-    faixa(.40, .47, ('#fffaf0', '#fff2e0'))                             # borda de mármore
-    v = (pe - 1 - (yy - pe).clip(0) * 1.9).clip(0, H - 1).astype('float32')      # água parada: o Taj inteiro de cabeça para baixo
-    poco = cv2.remap(cv2.GaussianBlur(img.astype('float32'), (0, 0), 5), (x0 + (xx - x0) * .8).astype('float32'), v, cv2.INTER_LINEAR)
-    poco = over(ramp([(pe, '#ffe6d0'), (385, '#9cc4f4'), (470, '#5f9ae2')], yy), poco, np.full((H, W), .4))
-    poco = over(poco, rgb('#fff4e6'), riscos(pe + 10, semente=5, quantos=150) * .35)
-    img = over(img, poco, np.clip((.40 - lado) * t + .5, 0, 1) * np.clip(yy - pe - 3, 0, 1) * np.clip(a + 1 - yy, 0, 1))
-    img = over(img, rgb('#274f8e'), np.clip((.40 - lado) * t + .5, 0, 1) * np.exp(-((.40 - lado) * t / 4).clip(0) ** 1.3) * (yy > pe + 3) * (yy < a) * .45)
-    fuga2 = (xx - x0) / (yy - 300).clip(1)                              # passeio que atravessa, onde pisa o quiosque
-    laje = over(ramp([(a, '#ffd6b6'), (b, '#eeaa8c')], yy), rgb('#c97f6c'), np.clip(1.1 - np.minimum(np.abs(fuga2 * 4 - np.round(fuga2 * 4)) / 4 * (yy - 300).clip(1), np.abs(yy - (a + b) / 2 + 3)), 0, 1) * .45)
-    img = over(img, laje, np.clip(yy - a + .5, 0, 1) * np.clip(b - yy + .5, 0, 1))
-    for y, alto in ((a, 4), (b, 7)):                                    # beiras de mármore
-        img = over(img, ramp([(y, '#fffaf0'), (y + alto, '#e6c4b0')], yy), np.clip(yy - y + .5, 0, 1) * np.clip(y + alto - yy + .5, 0, 1))
-    return over(img, rgb('#1f6a56'), np.clip(yy - b - 7, 0, 1) * np.exp(-((yy - b - 7).clip(0) / 7) ** 1.2) * .4)
-
-
-GANGE = (.88, 165, 417, 168, 414)                                       # a margem do Ganges à esquerda (tamanho, x e linha da água na peça e no quadro)
-
-CHAMAS = (50, 344, 330, 72)                                             # o recorte das chamas da escadaria; o jogo usa o mesmo em vida.mjs
-
-
-def do_taj(x0, fuga):
-    """Onde é rio (1) e onde é jardim (0): a beira do jardim segue a mesma fuga do passeio e fica atrás do King e da roda."""
-    return np.clip(x0 - 1.45 * (yy - fuga) - xx + .5, 0, 1)
+MARGEM = 502                                                            # onde a água encosta no muro (AGUA em novas/taj_mahal.py)
+CHAMAS = (50, 468, 763, 34)                                             # o recorte das lamparinas do muro; o jogo usa o mesmo em vida.mjs
 
 
 def taj_mahal(png, d, e):
-    img = ramp([(0, '#122a86'), (130, '#2457b4'), (250, '#4f8fd0'), (360, '#ffc9a8'), (1300, '#ffd2a6')], yy)
+    """O Taj no meio, atrás do King, visto do outro lado do rio (dono, 25/12): os minaretes e os dois prédios vermelhos enchem as laterais, e a água vai de coluna a coluna."""
+    img = ramp([(0, '#101f6e'), (150, '#2347a6'), (290, '#5f63c4'), (380, '#b070c0'), (440, '#f29aa0'), (1300, '#ffb890')], yy)
     img = stars(img, 260)
-    img = orb(img, d[3], 134, 138, '#fff0c4', '#8fb8ff', 100, .07)
-    img = lay_clouds(img, [(-60, 60, 980, 420, True, .55)], '#ffe3d6', '#7f8fdc')
-    pe, fuga = round(d[4] + d[0] * 200), 262
-    copa = np.zeros((H, W))                                             # arvoredo ao longe: só a silhueta, na bruma
+    img = orb(img, d[3], 128, 176, '#ffdc8c', '#8fb8ff', 120, .07)
+    img = lay_clouds(img, [(-60, 60, 980, 420, True, .5)], '#ffd8e0', '#5a5cc0')
+    img = png.away(img)                                                 # o cometa passa aqui, atrás de tudo o que é da margem
+    copa = np.zeros((H, W))                                             # arvoredo ao longe: só a silhueta
     for k in range(34):
-        x, r = k * 27 - 14, 13 + 7 * np.sin(k * 2.4) + 4 * np.sin(k * 5.1)
-        copa = np.maximum(copa, np.clip(r - np.hypot(xx - x, (yy - pe - 1) * 1.05) + .5, 0, 1))
-    img = over(img, ramp([(pe - 26, '#8fc8b8'), (pe, '#74b8a0')], yy), copa * (yy < pe + 3))
+        x, r = k * 27 - 14, 20 + 8 * np.sin(k * 2.4) + 5 * np.sin(k * 5.1)
+        copa = np.maximum(copa, np.clip(r - np.hypot(xx - x, (yy - MARGEM + 52) * 1.05) + .5, 0, 1))
+    img = over(img, ramp([(420, '#7a5cb8'), (470, '#5c479e')], yy), np.maximum(copa, np.clip(yy - MARGEM + 52.5, 0, 1)))
+    img = over(img, *moved(png, 'irmas', INTEIRA))
+    pe = round(d[4] + d[0] * 200)
     img = c.place(img, png('monument'), d[0] * 200, d[3], pe)
     if png.on:
-        img = lit(img, (500, 150, 790, pe), '#ffb84a', 6, .5)
-    img = jardim(img, d[3], fuga, pe, (456, 500))
-    for y in (347, 364, 389, 425):                                      # ciprestes em fila, acompanhando o passeio
-        for s in (-1, 1):
-            x, h = d[3] + s * .93 * (y - fuga), .58 * (y - fuga)
-            img = monte(img, x + h * .16, y - 1, h * .27, h * .06, ['#1f6a56', '#1f6a56'], .45, 1.5)
-            img = c.place(img, png('cipreste'), h, x, y)
-    margem, a = moved(png, 'gange', GANGE)
-    margem = over(margem, rgb('#8f86e0'), .04 + .20 * (1 - smooth(200, 350, yy)))      # a noite azula o que está longe
-    img = over(img, margem, a)
-    y0, rio = GANGE[4], do_taj(d[3], fuga)
-    noite = agua(img, y0, [(y0, '#8fb6ff'), (450, '#4f8cec'), (520, '#2c66d2'), (640, '#1f4db0'), (900, '#1a3f96')], '#d8e8ff', '#1a43a0', .5, 60)
-    noite = over(noite, rgb('#ffc46a'), riscos(y0 + 4, y0 + 130, 12, 110) * .7)      # o ouro das janelas na água
-    beira = np.clip(6.5 - np.abs(d[3] - 1.45 * (yy - fuga) - xx - 2), 0, 1) * (yy > y0)
-    img = over(img, noite, rio * (yy > y0))
-    img = over(img, ramp([(y0, '#fffaf0'), (640, '#e6c4b0')], yy), beira)
-    return piso(img, c.layer(png, 'frame'), '#07404a', '#1b9c98', star8(), glow='#ffe0b0', shine=.3, vein=.05)
+        img = lit(img, (200, 230, 665, pe), '#ffb84a', 6, .5)
+    img = over(img, *moved(png, 'muro', INTEIRA))
+    y0 = MARGEM
+    agua_ = agua(img, y0, [(y0, '#7fa0f4'), (y0 + 40, '#4f82e4'), (y0 + 110, '#2c62ce'), (y0 + 220, '#1f4db0'), (900, '#1a3f96')], '#d8e8ff', '#1a43a0', .6, 90)
+    agua_ = over(agua_, rgb('#ffc46a'), riscos(y0 + 4, y0 + 130, 12, 130) * .75)      # o ouro das lamparinas na água
+    img = over(img, agua_, np.clip(yy - y0 + .5, 0, 1))
+    moldura, a = c.layer(png, 'frame')
+    return piso(img, (moldura * rgb('#f0c8c0'), a), '#07404a', '#1b9c98', star8(), glow='#ffe0b0', shine=.3, vein=.05)      # moldura mais rosada que o mármore do Taj
 
 
 PALACIO = 333                                                           # onde o Parlamento acaba no render (0 a 1000): num pilar que fica atrás do King em qualquer tela
@@ -640,6 +598,8 @@ def coberta(city):
         return [0, 180, 330, 470]                                       # a coluna, a tenda e a praça, na frente da montanha-russa
     if city == 'egypt':
         return [0, 296, W, 456]                                         # a duna da caravana e as colunas, de um lado ao outro
+    if city == 'taj-mahal':
+        return [40, 150, 340, 350]                                      # a coluna, o prédio vermelho, os minaretes e a ponta do Taj, na frente do cometa
     if city == 'dubai':
         return [0, 0, W, 470]                                           # os prédios, o palácio e as colunas, na frente dos fogos
     if city == 'london':
@@ -886,10 +846,9 @@ def lamparina(w=30, h=46, f=4):
 
 
 def do_rio(folder, out):
-    """O que se mexe no Ganges: o barco, a lamparina e as chamas da escadaria em três levas (pede pecas.py taj-mahal gange barco)."""
+    """O que se mexe no rio do Taj: o barco, a lamparina e as chamas do muro em três levas (pede pecas.py taj-mahal barco)."""
     from letreiro import leva
-    s, ax, ay, dx, dy = GANGE
-    pontos = [(dx + s * (x - ax), dy + s * (y - ay)) for x, y in json.loads((folder / 'taj-mahal-gange.json').read_text())]
+    pontos = [(54 + 24 * k, 492 - 4.5) for k in range(32)]              # uma por arco do muro (novas/taj_mahal.py)
     chamas = np.concatenate([leva([p for p in pontos[g::3]], 1.5, CHAMAS, 1.5) for g in range(3)], 1)
     pecas = dict(boat=Image.open(folder / 'taj-mahal-barco.png').convert('RGBA').resize((336, 144), Image.LANCZOS), diya=lamparina(), diyas=Image.fromarray((chamas + .5).astype('uint8')))
     for nome, im in pecas.items():
@@ -963,8 +922,8 @@ if __name__ == '__main__':
             pesa(cena, out / f'roda-{city}.webp', q)
             if (out / f'roda-{city}.webp').stat().st_size < 250_000:
                 break
-        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'moscow', 'dubai') else None
-        if city in ('circus', 'london', 'egypt', 'moscow', 'dubai'):
+        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'moscow', 'dubai', 'taj-mahal') else None
+        if city in ('circus', 'london', 'egypt', 'moscow', 'dubai', 'taj-mahal'):
             seen = (scene(city, folder, False, 1.) - scene(city, folder, False, 0.)).mean(2).clip(0, 1)
             box = coberta(city)
             im = Image.open(folder / f'{city}.webp').convert('RGB').crop(box)
@@ -975,7 +934,7 @@ if __name__ == '__main__':
                 c.finish(scene(city, folder, on), folder / f"{city}-{'acesa' if on else 'apagada'}.png")
         print(city, (out / f'roda-{city}.webp').stat().st_size, flush=True)
     novos.anota(folder, out)
-    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('circus', 'london', 'egypt', 'moscow') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
+    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('circus', 'london', 'egypt', 'moscow', 'taj-mahal') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
     onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]

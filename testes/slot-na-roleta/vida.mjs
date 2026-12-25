@@ -112,24 +112,24 @@ export function muralha({piece,forever},tela,{lanternas,panda:[x,y,w,h],bandeira
 
 // Taj Mahal: de tempos em tempos um cometa sai de trás do placar, cruza o céu da esquerda e some atrás do King.
 export function cometa({piece,forever},tela,arte){
- const T=17000,VOO=2600/T,W=208,H=44,de=[40,142],ate=[500,258],rumo=Math.atan2(ate[1]-de[1],ate[0]-de[0])*180/Math.PI;      // de e ate: onde a cabeça começa e acaba
- const ceu=piece(tela,{x:56,y:84,w:450,h:230,css:'overflow:hidden;'}),onde=([x,y])=>`translate(${x-56-W*.88}px,${y-84-H/2}px) rotate(${rumo.toFixed(1)}deg)`;
+ const T=17000,VOO=2600/T,W=208,H=44,de=[40,176],ate=[330,262],rumo=Math.atan2(ate[1]-de[1],ate[0]-de[0])*180/Math.PI;      // de e ate: onde a cabeça começa e acaba
+ const ceu=piece(tela,{x:52,y:150,w:288,h:170,css:'overflow:hidden;'}),onde=([x,y])=>`translate(${x-52-W*.88}px,${y-150-H/2}px) rotate(${rumo.toFixed(1)}deg)`;
  forever(piece(ceu,{x:0,y:0,w:W,h:H,art:arte,css:'transform-origin:88% 50%;'}),
   [{opacity:0,transform:onde(de),offset:0},{opacity:1,offset:VOO*.14},{opacity:1,offset:VOO*.8},{opacity:0,transform:onde(ate),offset:VOO},{opacity:0,transform:onde(ate),offset:1}],T,{delay:3200-T});
 }
 
-// Taj Mahal, lado esquerdo: o Ganges à noite. As chamas da escadaria tremem em três levas, um barco desce o rio e as lamparinas de flores vão com a corrente. Tudo entra por trás da coluna e sai por trás do King.
-export function ganges(tools,tela,{barco,lamparina,chamas}){
- const {piece,forever}=tools,X=51;
- for(let g=0;g<3;g++)forever(piece(tela,{x:50,y:344,w:330,h:72,art:chamas,css:`background-size:300% 100%;background-position:${g*50}% 0;`}),[{opacity:1},{opacity:.2},{opacity:.85},{opacity:.35},{opacity:1}],3700,{easing:'ease-in-out',delay:-g*1230});
+// Taj Mahal visto do rio (dono, 25/12). As lamparinas do muro tremem em três levas, dois barcos descem o rio e as de flores vão com a corrente, de coluna a coluna, por trás do King e da roda.
+export function rioDoTaj(tools,tela,{barco,lamparina,chamas}){
+ const {piece,forever}=tools,X=51,L=761;
+ for(let g=0;g<3;g++)forever(piece(tela,{x:50,y:468,w:763,h:34,art:chamas,css:`background-size:300% 100%;background-position:${g*50}% 0;`}),[{opacity:1},{opacity:.2},{opacity:.85},{opacity:.35},{opacity:1}],3700,{easing:'ease-in-out',delay:-g*1230});
  const solta=([y,T,sai])=>{
-  const s=(y-262)/300,W=30*s,H=46*s,L=645-1.45*(y-262),area=piece(tela,{x:X,y:y-H*.68,w:L-X,h:H+6,css:'overflow:hidden;will-change:auto;'}),vai=piece(area,{x:0,y:0,w:W,h:H});
-  forever(vai,[{transform:`translateX(${-W}px)`},{transform:`translateX(${L-X}px)`}],T,{delay:-sai*T});
+  const s=.5+(y-505)/190,W=30*s,H=46*s,area=piece(tela,{x:X,y:y-H*.68,w:L,h:H+6,css:'overflow:hidden;will-change:auto;'}),vai=piece(area,{x:0,y:0,w:W,h:H});
+  forever(vai,[{transform:`translateX(${-W}px)`},{transform:`translateX(${L}px)`}],T,{delay:-sai*T});
   forever(piece(vai,{x:0,y:2,w:W,h:H,art:lamparina}),[{transform:'translateY(-1.2px) rotate(-2.5deg)'},{transform:'translateY(1.4px) rotate(2.5deg)'}],1700+T/90,{easing:'ease-in-out',direction:'alternate',delay:-sai*9000});
  };
- for(const l of [[434,150000,.18],[446,132000,.5],[457,121000,.31]])solta(l);
- barca(tools,tela,barco,112,48,35,.9,486,[X,320],(W,L)=>[[0,-W,1],[.86,L,1],[1,L,1]],52000,-14000);
- for(const l of [[512,96000,.12],[530,88000,.36],[556,80000,.17],[584,74000,.05]])solta(l);
+ for(const l of [[517,170000,.07],[518,170000,.91],[526,150000,.13]])solta(l);
+ for(const k of [0,.5])barca(tools,tela,barco,112,48,35,.8,552,[X,X+L],(W,l)=>[[0,-W,1],[1,l,1]],76000,-76000*(k+.06));
+ for(const l of [[566,130000,.02],[574,118000,.95],[588,108000,.05],[602,100000,.9]])solta(l);
 }
 
 // Londres: as nuvens atravessam o céu da esquerda para a direita, atrás da roda-gigante e do Big Ben. As de longe são menores, mais claras e mais lentas, e se desfazem antes do temporal.
