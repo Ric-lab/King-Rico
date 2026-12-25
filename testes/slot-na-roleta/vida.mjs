@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, a bandeira de Paris, as nuvens, a chuva, o relógio e a roda-gigante acesos de Londres e as luzinhas de Moscou.
+// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, a bandeira de Paris, as nuvens, a chuva, o relógio, as janelas e a roda-gigante acesos e o 30 St Mary Axe de Londres e as luzinhas de Moscou.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -141,19 +141,39 @@ export function chuva({piece,forever},tela,arte){
  for(const [k,[x,y]] of [[74,480],[122,471],[168,484],[92,514],[134,531],[70,549],[676,472],[722,487],[780,474],[754,519],[796,545],[708,506]].entries())
   forever(piece(area,{x:x-11,y:y-3.5,w:22,h:7,css:'border-radius:50%;border:1.6px solid #f3f8ff;box-sizing:border-box;'}),[{opacity:1,transform:'scale(.15)',offset:0},{opacity:0,transform:'scale(1)',offset:.55},{opacity:0,transform:'scale(1)',offset:1}],760+k%5*90,{delay:-k*310});
 }
+// As pernas de aço da roda-gigante, na frente dela e dos prédios, embaixo da sombra da chuva.
+export function pernasDaRoda({piece},esq,art){
+ piece(esq,{x:72,y:256,w:124,h:184,art});
+}
 // Quando o céu fecha, o relógio do Big Ben acende: luz amarela por trás dos dois mostradores. Fica por cima da sombra e por baixo dos ponteiros.
 export function relogioAceso({piece,forever},tela,arte){
  forever(piece(tela,{x:620,y:148,w:132,h:132,art:arte}),clima([11200,14200,28400,32400],{opacity:1},{opacity:0}),VIRA);
 }
-// A roda-gigante enfeitada (arte/luzes_de_londres.py): o aro é um tubo de neon só, as cabines de vidro e os raios ficam acesos e cada perna tem um filete de luz.
-// Tudo gira com a roda, uma volta por minuto; as cores do aro correm em volta dela e as cabines respiram. Com o céu fechado ela continua clara por cima da sombra.
+// A roda-gigante (arte/luzes_de_londres.py) fica apagada com sol (dono, 25/12) e acende junto com o relógio quando o céu fecha: o aro vira um tubo de neon só,
+// as cabines e os raios ganham luz quente e cada perna um filete. A cópia da roda por baixo das luzes a deixa clara em cima da sombra. Tudo gira junto, uma volta por minuto.
 export function rodaAcesa({piece,forever},esq,arte,{neon,cabines,pernas}){
- const roda=piece(esq,{x:42,y:176,w:184,h:184}),luz=art=>piece(roda,{x:-24,y:-24,w:232,h:232,art});
- forever(piece(roda,{x:0,y:0,w:184,h:184,art:arte}),clima([9500,14500,27500,33500],{opacity:1},{opacity:0}),VIRA);
+ const acesa=piece(esq,{x:0,y:0,w:0,h:0}),roda=piece(acesa,{x:42,y:176,w:184,h:184}),luz=art=>piece(roda,{x:-24,y:-24,w:232,h:232,art});
+ forever(acesa,clima([11200,14200,28400,32400],{opacity:1},{opacity:0}),VIRA);
+ piece(roda,{x:0,y:0,w:184,h:184,art:arte});
  forever(roda,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
  forever(luz(neon),[{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],16000);
- forever(luz(cabines),[{opacity:1},{opacity:.72},{opacity:1}],3200,{easing:'ease-in-out'});
- piece(esq,{x:72,y:256,w:124,h:160,art:pernas});
+ forever(luz(cabines),[{opacity:1},{opacity:.78},{opacity:1}],3200,{easing:'ease-in-out'});
+ piece(acesa,{x:72,y:256,w:124,h:184,art:pernas});
+}
+
+// O 30 St Mary Axe fica no primeiro plano, no canto esquerdo: passa na frente das luzes da roda-gigante. Quando o céu fecha, entra a versão na sombra, com salas acesas.
+export function gherkin({piece,forever},tela,dia,chuva){
+ const onde={x:54,y:196,w:90,h:260};
+ piece(tela,{...onde,art:dia});
+ forever(piece(tela,{...onde,art:chuva}),clima([9500,14500,27500,33500],{opacity:1},{opacity:0}),VIRA);
+}
+// As janelas do Palácio de Westminster em três grupos, que acendem e apagam cada um no seu tempo. Na chuva acendem todas.
+export function janelasAcesas({piece,forever},tela,artes){
+ const onde={x:436,y:344,w:232,h:112};
+ for(const [k,art] of artes.entries()){
+  forever(piece(tela,{...onde,art}),[{opacity:1,offset:0},{opacity:1,offset:.62},{opacity:0,offset:.7},{opacity:0,offset:.9},{opacity:1,offset:1}],[13000,17000,21000][k],{delay:-k*2300});
+  forever(piece(tela,{...onde,art}),clima([11200,14200,28400,32400],{opacity:1},{opacity:0}),VIRA);
+ }
 }
 
 // Paris: a bandeira da França pendurada no vão do Arco do Triunfo. A folha tem 24 passos do mesmo vento e a última emenda na primeira.
