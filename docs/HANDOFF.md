@@ -9,6 +9,8 @@ Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md]
 - **Nível:** quem escolheu fica no lugar escolhido, mesmo subindo de nível. Tocar no lugar do próprio nível volta a seguir a viagem.
 - **Seletor 🎯:** perdeu o grupo Fundo, porque o botão faz o mesmo.
 - **Miniaturas:** `art-source/scenes/minis.py` fotografa o cenário do jogo. Cenário novo pede miniatura nova, e `places.test.mjs` cobra.
+- **Oficial:** recebe daqui tudo da V-118 em diante, com o `firestore.rules` da esmeralda no giro grátis. O começo cheio e as duas aulas continuam só na prévia.
+- **Teste:** `special_feedback_browser.py` apagava o salvo com o jogo aberto e falhava 1 vez em 20. Limpar salvo é sempre numa página sem o jogo (`/version.json`).
 
 ## King atual no ícone e na capa que aparece antes de o jogo abrir · 24/12/2026 · Claude
 

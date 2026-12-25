@@ -13,7 +13,8 @@ with sync_playwright() as p:
  page.on('response',lambda r:missing.append(r.url) if r.status>=400 else None)
  def ready(demo='off',reset=True):
   if reset:
-   page.goto(BASE+'/circus?demo=off');page.evaluate('localStorage.clear()')
+   # Apaga fora do jogo: com ele aberto, uma gravação no meio do apagar fazia nascer um jogador novo, de contadores cheios.
+   page.goto(BASE+'/version.json');page.evaluate('localStorage.clear()')
   page.goto(BASE+'/circus?demo='+demo);page.wait_for_function('window.__fc?._parkHook');collect_daily(page)
  if stage in ['all','clover']:
   ready('cedar');page.locator('[data-spin-btn]').click()

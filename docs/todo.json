@@ -61,7 +61,7 @@
       "agent": "Claude",
       "commit": "1de2b5e",
       "demoUrl": "https://king-rico.web.app",
-      "notes": "24/12, pedido do dono. Mesma rodada da prévia no saldo do Firestore, com garantido, troca de peças, lugares e diretor. Conta antiga mantém saldo, escudos e presente do dia; roletas guardadas viram joias. Para voltar atrás, só o site, nunca as regras (docs/FIREBASE.md)."
+      "notes": "24/12, pedido do dono. Mesma rodada da prévia no saldo do Firestore, com garantido, troca de peças, lugares e diretor. Em 25/12, a pedido dele, recebe a versão atual com o botão de fundo. Conta antiga mantém saldo, escudos e presente do dia; roletas guardadas viram joias. Para voltar atrás, só o site, nunca as regras (docs/FIREBASE.md)."
     },
     {
       "id": "t-slot-um-movimento-em-cad",
