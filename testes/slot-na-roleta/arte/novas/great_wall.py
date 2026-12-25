@@ -69,6 +69,63 @@ def aceso(nome, beira, meio, forca):
     return m
 
 
+# Os caminhos chegam nas torres por portas (pedido do dono, 25/12): (meio, parede e chão, largura, altura), em metros.
+PORTAS = (((-45.7, 489.6, 111.), 5., 6.2), ((52., 531.8, 126.2), 5.4, 7.4), ((24.4, 553.5, 142.4), 3.8, 6.), ((43.2, 531.8, 127.), 4.4, 6.4))
+# Da porta dos monges à do panda: desce para o lado de quem olha, faz a volta e sobe encostado na rampa grande, com o chão à vista.
+VALE = ((24.4, 555, 142.4), (24.7, 551, 141.6), (28.6, 541, 136.3), (31.8, 530, 129.8), (33.2, 519.5, 123.8), (35.2, 514.8, 122), (39.9, 512.9, 121), (44.6, 514.8, 121.2), (46.4, 519.5, 122.4),
+        (44.9, 526, 125.4), (43.2, 533, 127))
+
+
+def porta(madeira, ouro, pedra, meio, l, h):
+    """Porta vermelha de duas folhas, com pregos e argolas dourados, funda num arco de pedra clara."""
+    x, y, z = meio
+    def arco(m, alto, n=16):                                              # contorno anti-horário, visto de frente
+        return [(x - m, z), (x + m, z)] + [(x + m * cos(pi * k / n), z + alto - m + m * sin(pi * k / n)) for k in range(n + 1)]
+    fora, dentro = arco(l / 2 + .5, h + .5), arco(l / 2, h)
+    n = len(fora)
+    pedra.add([(a, y - f, b) for f in (.75, -1) for c in (fora, dentro) for a, b in c],
+              [f for k in range(1, n) for j in [(k + 1) % n] for f in ((k, j, n + j, n + k), (2 * n + k, 2 * n + j, j, k), (n + k, n + j, 3 * n + j, 3 * n + k))])
+    for s in (-1, 1):
+        folha = [(x + max(.07, s * (a - x)) * s, b) for a, b in dentro]
+        madeira.prism(folha, y - .12, y + 1)
+        for u in (.4, .8):
+            for v in (.12, .3, .66):
+                ouro.ball((x + s * u * l / 2, y - .12, z + v * h), .23, 12)
+        fio(ouro, [(x + s * (.62 + .34 * sin(tau * k / 12)), y - .3, z + .47 * h + .34 * cos(tau * k / 12)) for k in range(13)], .1, 6)
+
+
+def caminho(pedra, laje, pontos, meia=3.5, grosso=.7, muro=1.2, ameia=2., passo=3.3, junto=15):
+    """Caminho da muralha com o meio do chão nos pontos: piso claro entre dois parapeitos com ameias, sobre a parede que desce.
+    Nos últimos metros (junto) o parapeito de fora encosta em outro, que já tem as ameias dele."""
+    p = np.array(curve(pontos, 12))
+    d = np.gradient(p[:, :2], axis=0)
+    lado = np.stack([-d[:, 1], d[:, 0]], 1) / np.linalg.norm(d, axis=1)[:, None]
+    anda = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    def em(s, w, z):
+        c, n = (np.array([np.interp(s, anda, k) for k in q.T]) for q in (p, lado))
+        return c[0] + n[0] * w, c[1] + n[1] * w, c[2] + z
+    def fita(m, perfil):                                                 # varre o perfil (lado, altura) ao longo do caminho
+        m.add([em(s, w, z) for s in anda for w, z in perfil], [(k * 2, k * 2 + 1, k * 2 + 3, k * 2 + 2) for k in range(len(p) - 1)])
+    fita(laje, ((meia - grosso, 0), (grosso - meia, 0)))
+    for s in (-1, 1):
+        fora, dentro = s * meia, s * (meia - grosso)
+        for a, b in (((fora, -FUNDO), (fora, muro)), ((fora, muro), (dentro, muro)), ((dentro, muro), (dentro, 0))):
+            fita(pedra, (a, b)[::s])
+        for t in np.arange(.4, anda[-1] - passo * .56, passo):
+            apertada = np.linalg.norm(np.subtract(em(t, dentro, 0), em(t + passo * .56, dentro, 0))) < passo * .4      # por dentro da curva elas se amontoavam
+            if apertada or s < 0 and t > anda[-1] - junto:
+                continue
+            pedra.add([em(q, w, z) for z in (muro, muro + ameia) for q, w in ((t, fora), (t + passo * .56, fora), (t + passo * .56, dentro), (t, dentro))],
+                      [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)])
+
+
+def caminhos(pedra, laje, vermelho, dourado):
+    caminho(pedra, laje, VALE)
+    pedra.box(46.5, 50.6, 513, 531, 121 - FUNDO, 121)                    # fecha a quina entre a curva e a rampa grande, que ficava preta de sombra
+    for p in PORTAS:
+        porta(vermelho, dourado, laje, *p)
+
+
 LEAO = dict(corpo='#ffc53a', juba='#c4431b', fundo='#7a1626', olho='#2a1420', fita='#e3142a', bola='#e3142a')      # juba cobre: separa a cabeça do telhado dourado
 
 
@@ -116,7 +173,7 @@ def enfeites(torres, path):
     acesas = []
     for x, y, z, w, h in torres:
         for k in (-1, 0, 1):
-            no_chines(seda, ouro, x + k * w * .56, y - w * .945 - .9, z + h * .87, w * .44, 5.2 if h > 30 else 3.4)
+            no_chines(seda, ouro, x + k * w * .56, y - w * .945 - .9, z + h - (4.9 if h > 30 else 1.1), w * .44, 5.2 if h > 30 else 3.4)
         for u, alto in ((-1.12, 13.9), (-.4, 10.9), (.4, 10.9), (1.12, 13.9)):      # uma em cada ponta do telhado e duas na frente da casinha
             c = lanterna(papel, seda, ouro, x + u * w, y - w * 1.13, z + h + alto, w * .17)
             acesas.append(quadro(*c))
