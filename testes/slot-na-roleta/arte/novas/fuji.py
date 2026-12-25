@@ -1,3 +1,5 @@
+import numpy as np
+
 AGUA = ('#bfe0ff', '#ffd8dc', .75), [((-420, -430, 420), '#fff2dc', 2.3), ((420, -160, 200), '#ff9ac0', .7)]
 
 
@@ -44,6 +46,65 @@ def carpa(path):
     foto(path, (-2, -6, 90, 58), None, forma, 2.4, rough=.2, coat=.6, passo=.4)
 
 
+ALTURA = 200                                                             # a Skytree em pontos do quadro, do pé (escondido atrás da encosta) à ponta da antena
+FUSTE = [(0, .078), (.1, .066), (.25, .054), (.4, .046), (.53, .042), (.7, .035), (.775, .031)]      # meia largura em cada altura, em partes da altura; larga demais para a de verdade, para se ler de longe
+LUZES = {'': ('#8a55e8', .3), '_azul': ('#3b97ee', .34)}                 # o miolo aceso em roxo ou em azul, como na torre
+
+
+def skytree(path, cor=''):
+    """A Tokyo Skytree: treliça branca que afina com o miolo aceso, dois mirantes abertos para cima com janelas douradas e a antena."""
+    reset()
+    s = {n: Mesh() for n in ('miolo', 'trelica', 'casco', 'janela', 'lampada', 'antena', 'topo')}
+    raio = lambda z: float(np.interp(z, *zip(*FUSTE))) * ALTURA
+    s['miolo'].lathe([(raio(z) * .86, z * ALTURA) for z, _ in FUSTE], 0, 0, 40)
+    alto, passos, voltas = FUSTE[-1][0], 54, 6
+    for sentido in (-1, 1):
+        for k in range(voltas):
+            fio = [(raio(alto * i / passos) * cos(a), raio(alto * i / passos) * sin(a), alto * ALTURA * i / passos) for i in range(passos + 1) for a in (tau * k / voltas + sentido * i * .17,)]
+            for a, b in zip(fio, fio[1:]):
+                s['trelica'].beam(a, b, .62, .62, 6)
+    for i in range(1, 17):
+        z = alto * i / 17
+        s['trelica'].lathe([(raio(z) - .5, z * ALTURA - .5), (raio(z) + .55, z * ALTURA - .5), (raio(z) + .55, z * ALTURA + .5), (raio(z) - .5, z * ALTURA + .5)], 0, 0, 32)
+    def mirante(z, r0, r1, h):
+        z, r0, r1, h = (v * ALTURA for v in (z, r0, r1, h))
+        r = lambda q: r0 + (r1 - r0) * q ** .8
+        s['casco'].lathe([(r0 * .8, z - h * .12)] + [(r(q), z + h * q) for q in (0, .2, .36)], 0, 0, 48)
+        s['janela'].lathe([(r(q) + .15, z + h * q) for q in (.36, .5, .66)], 0, 0, 48)
+        s['casco'].lathe([(r(q), z + h * q) for q in (.66, .8, 1)] + [(r1 * .96, z + h * 1.1), (r1 * .6, z + h * 1.22), (.1, z + h * 1.24)], 0, 0, 48)
+        for k in range(18):
+            a = tau * k / 18
+            s['lampada'].ball((r1 * 1.02 * cos(a), r1 * 1.02 * sin(a), z + h * .98), .95, 10)
+    mirante(.525, .048, .082, .056)
+    mirante(.695, .038, .06, .04)
+    z = lambda q: q * ALTURA
+    s['antena'].lathe([(5.4, z(.775)), (5.4, z(.79)), (3.2, z(.795)), (3.0, z(.9)), (1.9, z(.905)), (1.6, z(.965)), (.7, z(.97)), (.35, z(.995))], 0, 0, 24)
+    for q in (.82, .845, .87, .9):
+        s['lampada'].lathe([(3.1, z(q) - .8), (3.7, z(q) - .5), (3.7, z(q) + .5), (3.1, z(q) + .8)], 0, 0, 24)
+    s['topo'].ball((0, 0, z(.994)), 1.5, 16)
+    acesas = [(x * r, z(h) + d) for h, r, d, xs in ((.525, .082, .98 * .056 * ALTURA, (-.99, -.6, 0, .6, .99)), (.695, .06, .98 * .04 * ALTURA, (-.98, -.5, .5, .98)), *((q, 0., 0, (0,)) for q in (.82, .845, .87, .9))) for x in (v * ALTURA for v in xs)]
+    for i, q in enumerate(v for v in (.14 + .055 * k for k in range(11)) if v < .5 or .6 < v < .69):      # no fuste, em zigue-zague pela frente da treliça
+        x = (-.62, .62, 0)[i % 3] * raio(q)
+        s['lampada'].ball((x, -sqrt(max(0, raio(q) ** 2 - x * x)) - .6, z(q)), 1., 10)
+        acesas.append((x, z(q)))
+    if not cor:
+        import json
+        path.with_suffix('.json').write_text(json.dumps([[round(x, 1), round(q, 1), i % 3] for i, (x, q) in enumerate(acesas)]))
+    tom, forca = LUZES[cor]
+    looks = dict(miolo=dict(color=tom, rough=.5, glow=tom, power=forca), trelica=dict(color='#f4f3ff', rough=.4), casco=dict(color='#dfe2f6', rough=.35), janela=dict(color='#ffb92e', rough=.4, glow='#ffa81e', power=.7),
+                 lampada=dict(color='#ffd36a', rough=.4, glow='#ffc23e', power=.8), antena=dict(color='#eceefb', rough=.4), topo=dict(color='#ff5f6d', rough=.4, glow='#ff4a5c', power=1.6))
+    for n in s:
+        s[n].make(n, material(n, **looks[n]))
+    ambient('#c4ccff', '#ffd3e0', .8)
+    light('SUN', (-420, -330, 420), (0, 0, 0), '#ffeeda', 2.2, .08)
+    light('SUN', (420, -120, 160), (0, 0, 0), '#ff9ac0', .5, .08)
+    shoot(path, (60 * 5, (ALTURA + 10) * 5), (0, -900, ALTURA / 2 + 3), (0, 0, ALTURA / 2 + 3), ortho=60, samples=40)
+
+
+def skytree_azul(path):
+    skytree(path, '_azul')
+
+
 # Os dois maneki-neko: medidas do próprio gato (0 = chão do pedestal, 103 = ponta da orelha). m = 1 é o da esquerda, que acena com a pata
 # esquerda dele, e m = -1 o da direita, espelhado, que acena com a direita. A pintura é um desenho chapado visto de frente; volume e luz vêm do Blender.
 PRATA = dict(color='#e3e9f4', rough=.2, metal=.8, glow='#a9bbe0', power=.12)
@@ -54,8 +115,11 @@ GATOS = {
               coleira=dict(color='#7a3bd8', rough=.3), metal=PRATA, lenco=('#3f8df0', '#ffd42e', '#41c56c', '#f3ecff')),
 }
 K, LX, TOPO, PE_ = 20, 48, 118, -4                                       # pintura: pontos por medida, meia largura, alto e baixo
-QUADRO, PIVO = (-48, 48, -66, 118), (-6, 46)                             # recorte (x0, x1, z0, z1) do gato e o ombro (y, z) onde a pata dobra
-ACENO = {'e': (2, 48, 30, 116), 'd': (-16, 48, 30, 116)}                 # recorte do aceno, medido para o lado da pata; no da direita a sombra dela corre pela coleira
+QUADRO, PIVO = (-64, 64, -68, 120), (-6, 46)                             # recorte (x0, x1, z0, z1) do gato e o ombro (y, z) onde a pata dobra
+ACENO = {'e': (0, 48, 28, 116), 'd': (-16, 48, 28, 116)}                 # recorte do aceno, medido para o lado da pata; no da direita a sombra dela corre pela coleira
+# O outro braço: o da esquerda dobra para fora e segura o martelo ao lado do rosto; o da direita abraça o peixe na frente da barriga.
+BRACO = {'e': dict(tubo=([(-17, -4, 46), (-29, -9, 34), (-35, -19, 34), (-36.4, -26, 41)], [8.6, 8.2, 7.4, 6.6]), mao=((-36.6, -28, 43.6), (7.2, 6.4, 6.8)), unhas=(-36.8, 45.4, 49), mancha=(-27.4, 31, 4.6, 5.8, -30)),
+         'd': dict(tubo=([(-19, -6, 47), (-29.5, -13, 38), (-24, -28, 30), (-16, -35, 30)], [8.6, 8.4, 7.6, 7.2]), mao=((-14.4, -37, 30.4), (7.8, 6.6, 6.8)), unhas=(-14.4, 28.6, 32.6), mancha=(-31, 40.5, 4.4, 6.4, 24))}
 PASSOS, DOBRA = 14, 40                                                   # quadros do aceno e quanto a pata desce para a frente, em graus
 
 
@@ -100,7 +164,6 @@ class Pintura:
 
     def veste(self, nome, v, f, rough=.22, coat=.5, glow=0.):
         """Malha com esta pintura projetada de frente."""
-        import numpy as np
         v, f = np.asarray(v, float), np.asarray(f)
         malha = bpy.data.meshes.new(nome)
         malha.from_pydata(v.tolist(), [], f.tolist())
@@ -139,12 +202,12 @@ def flor(t, x, z, r, cor, meio):
 
 
 def neko(path, lado):
-    """O gato no pedestal, de pata erguida; ao lado dele no disco, o recorte de cada passo do aceno (-aceno-01...) e, em quem segura o peixe, o gato com ele (-cheio) e só o peixe (-peixe)."""
+    """O gato no pedestal, de pata erguida e com tudo na mão; ao lado dele no disco, o recorte de cada passo do aceno (-aceno-01...)."""
     from mathutils import Matrix
     from clay import Clay
     reset()
     g, passo = GATOS[lado], float(os.environ.get('PASSO', .5))
-    m = g['m']
+    m, braco = g['m'], BRACO[lado]
     P = lambda x, y, z: (m * x, y, z)
     # pintura do corpo
     t = Pintura(BRANCO, m)
@@ -152,7 +215,7 @@ def neko(path, lado):
         t.area([(q * 14.6, 90.6), (q * 25.8, 88.4), (q * 22.7, 101.6)], g['orelha'])
     t.oval(-5.4, 95.4, 7.6, 5.2, g['mancha'], 10)                        # manchas no alto da cabeça
     t.oval(4.6, 96.4, 5, 3.6, g['miolo'], -10)
-    for x, z, rx, rz, gira in ((25.4, 17, 5.8, 8, -8), (-31, 40.5, 4.4, 6.4, 24)):      # coxa e cotovelo
+    for x, z, rx, rz, gira in ((25.4, 17, 5.8, 8, -8), braco['mancha']):      # coxa e cotovelo
         t.oval(x, z, rx, rz, g['mancha'], gira)
         t.oval(x + .3, z, rx * .52, rz * .56, g['miolo'], gira)
     for q in (-1, 1):
@@ -171,8 +234,9 @@ def neko(path, lado):
             t.traco([(q * 15 + k * 3.7, 2.4), (q * 15 + k * 3.7, 6.4)], [1.3, .8], g['unha'], True)
     t.area([(-2.7, 72.4), (2.7, 72.4), (.6, 69.4), (-.6, 69.4)], g['nariz'])
     t.oval(0, 71.8, 2.8, 1.3, g['nariz'])
+    x, z0, z1 = braco['unhas']
     for k in (-1, 0, 1):
-        t.traco([(-14.4 + k * 3.5, 28.6 + abs(k) * .6), (-14.4 + k * 3.4, 32.6)], [1.3, .8], g['unha'], True)
+        t.traco([(x + k * 3.5, z0 + abs(k) * .6), (x + k * 3.4, z1)], [1.3, .8], g['unha'], True)
     fundo, beira, uma, outra = g['lenco']                                # lencinho no peito
     meia = lambda rx, rz: [(rx * cos(a), 56 - rz * sin(a)) for a in (pi * i / 40 for i in range(41))]
     t.area(meia(21, 21.5), beira)
@@ -190,8 +254,8 @@ def neko(path, lado):
         c.ball(P(q * 20.6, -14.6, 93), (5.6, 8, 8.6), None, 1, cut=True)
         c.ball(P(q * 4, -25.4, 68.2), (5., 4., 4.), BRANCO, 3)
     c.ball(P(0, -5, 76), (26, 21, 21.4), BRANCO, 5)
-    c.tube([P(-19, -6, 47), P(-29.5, -13, 38), P(-24, -28, 30), P(-16, -35, 30)], [8.6, 8.4, 7.6, 7.2], BRANCO, 2.4)
-    c.ball(P(-14.4, -37, 30.4), (7.8, 6.6, 6.8), BRANCO, 1.4)
+    c.tube([P(*q) for q in braco['tubo'][0]], braco['tubo'][1], BRANCO, 2.4)
+    c.ball(P(*braco['mao'][0]), braco['mao'][1], BRANCO, 1.4)
     t.veste('corpo', *c.mesh(passo)[:2])
     # a pata que acena, com as almofadinhas à mostra
     t = Pintura(BRANCO, m)
@@ -227,25 +291,18 @@ def neko(path, lado):
     ambient('#dce8ff', '#fff1ee', .82)
     light('SUN', (-420, -430, 420), (0, 0, 0), '#fff6e6', 2.05, .12)
     light('SUN', (420, -160, 200), (0, 0, 0), '#ffd3de', .42, .12)
-    fino = 4 * float(os.environ.get('HI', 1.5)) / 1.5                     # pontos por medida: o dobro do que aparece na cena
-    malhas = [o for o in bpy.data.objects if o.type == 'MESH']
-    def foto(nome, quadro, some=(), so=()):
-        """some: o que não existe nesta foto; so: o único que aparece, com o resto tapando o que está atrás."""
-        for o in malhas:
-            o.hide_render, o.is_holdout = o.name in some, bool(so) and o.name not in so
+    fino = 3.75 * float(os.environ.get('HI', 1.5)) / 1.5                  # pontos por medida: o triplo do que aparece na cena (GATO, em fundos.py)
+    def foto(nome, quadro):
         x0, x1, z0, z1 = quadro
         x0, x1 = sorted((m * x0, m * x1))
         alvo = ((x0 + x1) / 2, 0, (z0 + z1) / 2)
         shoot(path.with_name(f'{path.stem}{nome}.png'), (round((x1 - x0) * fino), round((z1 - z0) * fino)), (alvo[0], -900, alvo[2]), alvo, ortho=x1 - x0, samples=32)
-    foto('', QUADRO, ('peixe',))
-    if any(o.name == 'peixe' for o in malhas):
-        foto('-cheio', QUADRO)
-        foto('-peixe', QUADRO, so=('peixe',))
+    foto('', QUADRO)
     y, z = PIVO
     for k in range(1, PASSOS):
         vira = radians(DOBRA) * (1 - cos(pi * k / (PASSOS - 1))) / 2
         pata.matrix_world = Matrix.Translation((0, y, z)) @ Matrix.Rotation(vira, 4, 'X') @ Matrix.Translation((0, -y, -z))
-        foto(f'-aceno-{k:02d}', ACENO[lado], ('peixe',))
+        foto(f'-aceno-{k:02d}', ACENO[lado])
 
 
 def pedestal():
@@ -308,40 +365,27 @@ def koban(P, g, passo):
 
 
 def martelo(P, g, passo):
-    """O uchide no kozuchi, o martelo da fortuna, na mão."""
+    """O uchide no kozuchi, o martelo da fortuna: um barril dourado de cintas roxas num cabo reto, de pé na mão, com a tampa virada para quem olha."""
     from mathutils import Matrix
     m = g['m']
-    s = {n: Mesh() for n in ('amarelo', 'roxo', 'prata', 'azul')}
-    raio = lambda z: 9.6 - 2.4 * (z / 12) ** 2
-    faixa = lambda n, a, b, folga=0.: s[n].lathe([(raio(a + (b - a) * i / 8) + folga, a + (b - a) * i / 8) for i in range(9)], 0, 0, 56)
-    faixa('amarelo', -8.6, 8.6)
+    s = {n: Mesh() for n in ('amarelo', 'roxo', 'aros', 'tampa', 'joia', 'cabo')}
+    raio = lambda z: 11.6 - 1.9 * (z / 12.5) ** 2
+    s['amarelo'].lathe([(raio(z), z) for z in (-12.5 + 25 * i / 16 for i in range(17))], 0, 0, 56)
     for q in (-1, 1):
-        faixa('roxo', *sorted((q * 8.4, q * 11.8)), .15)
-        s['prata'].lathe([(raio(8.4) + .1, q * 7.7), (raio(8.4) + 1., q * 8.1), (raio(8.4) + 1., q * 8.7), (raio(8.4) + .1, q * 9.1)][::q], 0, 0, 56)
-        s['prata'].lathe([(5.8, q * 12.3), (7.6, q * 12.4), (8.2, q * 11.8), (7.2, q * 11.2)][::q], 0, 0, 56)
-        s['azul'].lathe([(.01, q * 12.7), (3.6, q * 12.6), (6, q * 12.2)][::q], 0, 0, 40)
-    vira = Matrix.Translation(P(-25, -27, 52)) @ Matrix.Rotation(-m * radians(64), 4, 'Y')
-    joia = Mesh()
-    joia.ball((0, -8.4, 0), 3.9, 28)
-    aro = Mesh()
-    for i in range(24):
-        a, b = tau * i / 24, tau * (i + 1) / 24
-        aro.beam((4.4 * cos(a), -8.7, 4.4 * sin(a)), (4.4 * cos(b), -8.7, 4.4 * sin(b)), .8, .8, 8)
-    looks = dict(amarelo=dict(color='#ffcf2e', rough=.3), roxo=dict(color='#7a3bd8', rough=.3), prata=PRATA, azul=dict(color='#2f74ee', rough=.15))
+        def volta(nome, *perfil):
+            s[nome].lathe([(r, q * z) for r, z in perfil][::q], 0, 0, 56)
+        for nome, z0, z1, sai in (('roxo', 6.6, 10.8, .9), ('aros', 5.7, 6.8, 1.1)):
+            volta(nome, (raio(z0) - .4, z0), (raio(z0) + sai, z0 + .3), (raio(z1) + sai, z1 - .3), (raio(z1) - .4, z1))
+        volta('roxo', (9.9, 12.2), (10.1, 13.2), (8.3, 13.2), (8.1, 12.4))
+        volta('tampa', (8.4, 12.6), (.01, 12.6))
+        volta('aros', (5, 12.5), (5, 13.4), (3.8, 13.6), (3.6, 12.6))
+        s['joia'].ball((0, 0, q * 12.4), 3.8, 28)
+    s['cabo'].lathe([(2.9, -9), (2.7, -25)], 0, 0, 24)                   # acaba dentro da mão
+    looks = dict(amarelo=dict(color='#ffc928', rough=.28), roxo=dict(color='#7a3bd8', rough=.3), aros=PRATA, tampa=dict(color='#ffe79a', rough=.35), joia=dict(color='#2f74ee', rough=.15), cabo=dict(color='#6a31c4', rough=.35))
+    pega = Matrix.Translation(P(-42.8, -28, 66)) @ Matrix.Rotation(-m * radians(12), 4, 'Y')      # inclinado para fora, para não encostar no rosto
+    deita = pega @ Matrix.Rotation(m * radians(38), 4, 'Z') @ Matrix.Rotation(radians(90), 4, 'Y')
     for n in s:
-        if s[n].v:
-            s[n].make(n, material(n, **looks[n]), vira)
-    joia.make('joia', material('joia', **looks['azul']), vira)
-    aro.make('aro', material('aro', **PRATA), vira)
-    cabo, ponta, cordao = Mesh(), Mesh(), Mesh()
-    cabo.beam(P(-22.4, -30, 44), P(-13.4, -36, 19.4), 2, 2, 20)
-    ponta.ball(P(-13.2, -36.2, 18.8), 2.9, 24)
-    cordao.beam(P(-13.2, -37.6, 17.4), P(-13.8, -38, 11), .7, .7, 10)
-    cordao.lathe([(1.5, 11.4), (2.2, 9.6), (3, 4.6), (.1, 4.4)][::-1], *P(-13.8, -38, 0)[:2], 24)
-    ponta.lathe([(1.9, 11.8), (2.3, 11), (2.3, 10.2), (1.9, 9.6)][::-1], *P(-13.8, -38, 0)[:2], 24)
-    cabo.make('cabo', material('cabo', **looks['azul']))
-    ponta.make('ponta', material('ponta', **PRATA))
-    cordao.make('cordao', material('cordao', **looks['roxo']))
+        s[n].make(n, material(n, **looks[n]), pega if n == 'cabo' else deita)
 
 
 def cristal(P, g, passo):

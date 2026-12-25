@@ -28,10 +28,10 @@ python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/art
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas luzes
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas carrossel   # depois de circus: pede pecas.py circus horse
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas enfeites    # barquinhos, peixes, tsurus, fumaça, cometa e caravana (pede run.py egypt camel)
-python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas acenos      # as patas dos maneki-neko (pede pecas.py fuji neko_e neko_d)
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas acenos      # as patas dos maneki-neko e a Skytree em azul (pede pecas.py fuji neko_e neko_d skytree skytree_azul)
 ```
 
-Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda palco`; egypt `piramides esfinge`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d`; great-wall `monument`; taj-mahal `quiosque cipreste`; moscow `pinheiro`. Londres usa só peças da prévia (`frame eye monument`), com dois retoques em `pecas.py`. Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
+Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda palco`; egypt `piramides esfinge`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d skytree skytree_azul`; great-wall `monument`; taj-mahal `quiosque cipreste`; moscow `pinheiro`. Londres usa só peças da prévia (`frame eye monument`), com dois retoques em `pecas.py`. Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
 
 ## Arquivos
 
@@ -42,7 +42,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro de rubi, contadores em arco e botão de tela cheia |
 | `aula.mjs` | os dois giros de aprendizado e as frases |
-| `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal e as luzinhas de Moscou |
+| `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal e as luzinhas de Moscou |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
 | `arte/novas/` | peças que a prévia não tem, uma receita por lugar |
 | `arte/cenas/` | o que `fundos.py` gera e o jogo carrega: cenas, luzes, recortes e medidas |
@@ -58,7 +58,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
   - Egito: a Esfinge fica à esquerda, ao fundo, menor que as duas pirâmides, com o pé da base atrás de uma duna. O toucado azul e dourado, a serpente e o colar verdes são os da prévia; o rosto é só em tons da pele, com olho castanho e sobrancelha fina, sem preto nem branco (dono, 24/12). Um grupo de quatro, menor que ela, atravessa a tela da esquerda para a direita, atrás do King, e o deserto descansa uns 15 s antes do próximo.
   - Paris: Arco do Triunfo de frente para o King, sem bandeira, e uma rua com calçada, meio-fio e faixa embaixo do Arco e da torre.
   - Nova York: só os dois barquinhos do rio; os de baixo da máquina saíram.
-  - Monte Fuji: dois maneki-neko brancos em pedestais de pedra, um de cada lado do King, acenando um de cada vez com a pata do lado dele, que sobe acima da orelha. O da esquerda tem detalhes dourados, pretos, vermelhos e rosa, o martelo da fortuna (uchide no kozuchi) na mão e o koban na base; o da direita tem verde, azul, amarelo, roxo e prata, um peixe que vai e volta na mão e a bola de cristal na base. O dono trocou o peixe e o martelo de mão em 24/12, pelo contraste das cores. No céu, tsurus brancos de papel; o pagode foi pequeno para a outra margem e os peixes do lago são bem pequenos, só à direita. Sem baleia e sem lanternas.
+  - Monte Fuji: dois maneki-neko brancos em pedestais de pedra, em segundo plano na beira do cais, um de cada lado do King, acenando um de cada vez com a pata do lado dele, que sobe acima da orelha. O da esquerda tem detalhes dourados, pretos, vermelhos e rosa, o martelo da fortuna (uchide no kozuchi) de pé ao lado do rosto e o koban na base; o da direita tem verde, azul, amarelo, roxo e prata, o peixe na mão e a bola de cristal na base. O dono trocou o peixe e o martelo de mão pelo contraste das cores e pediu que nada suma da mão deles (24/12). Lá longe, atrás da encosta esquerda do Fuji, a Tokyo Skytree acesa: o miolo passa do roxo ao azul, as lâmpadas piscam e a luz vermelha da ponta respira. No céu, tsurus brancos de papel; no lago, peixes bem pequenos, só à direita. Sem pagode, sem travessa nas colunas, sem baleia e sem lanternas.
   - Muralha: terraços de arroz em faixas de verde no lado de dentro, sem árvore nem flor, e o monge com 58% do tamanho, com os pés no mesmo lugar.
   - Taj Mahal: quiosque de arenito com guirlandas à esquerda; à direita, jardim em linhas retas com espelho d'água, passeio e ciprestes. De tempos em tempos um cometa passa à esquerda. Sem pavão.
   - Londres: moldura, London Eye, Parlamento, Big Ben e a rua da prévia, com calçada e mureta. Sem rio, ponte, ônibus nem roda colorida.

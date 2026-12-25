@@ -1,6 +1,6 @@
 """Peças do Blender para os fundos do teste: as mesmas da prévia, com os ajustes do formato redondo.
 
-ORIGEM=.../art-source/scenes SAIDA=/tmp/pecas python pecas.py fuji mountain pagoda frame frame_off
+ORIGEM=.../art-source/scenes SAIDA=/tmp/pecas python pecas.py fuji mountain frame skytree
 A origem é a cópia da base que o montar.mjs cria em work/slot-na-roleta/jogo; nada nela é alterado.
 """
 import os
@@ -25,7 +25,7 @@ def big(path, size, *a, **k):
 
 
 def part(path, build, materials, *a, **k):
-    """Só alguns materiais da peça: separa o pagode do Monte Fuji."""
+    """Só alguns materiais da peça: separa o Monte Fuji do pagode, que aqui não entra."""
     def some(m):
         build(m)
         for name in m:
@@ -135,20 +135,27 @@ def separa(text):
     return text + once(piramides, "pyramid('far', 436, 1000, 232, 128, 96, 20, .85)", "pyramid('far', *LONGE, 20, .85)")
 
 
+def torii(text):
+    """Fuji: as colunas ficam sem a travessa que saía delas (pedido do dono)."""
+    for barra in ("    f.box('red', -40, 128, 196, 218, -26, 26)                        # travessa do torii\n", "    f.box('dark', -40, 134, 190, 197, -28, 28)\n", "    f.box('gold', 126, 135, 192, 220, -29, 29)\n"):
+        text = once(text, barra, '')
+    return once(text, 'def frame(path, on=True):', 'def _frame(path, on=True):')
+
+
 EDIT = {
     'egypt': separa,
     'london': bandeira,
     'great-wall': abraco,
     # Os lampiões ficam no vão entre o canto e a roda.
     'paris': lambda t: once(t, 'x, z, top = 79, 34, 268', 'x, z, top = 79, 34, 332'),
-    'fuji': lambda t: t.replace('def frame(path, on=True):', 'def _frame(path, on=True):'),
+    'fuji': torii,
 }
 name, parts = sys.argv[1], sys.argv[2:]
 code = (origin / f'{name.replace("-", "_")}.py').read_text()
 place = types.ModuleType(name)
 new = Path(__file__).with_name('novas') / f'{name.replace("-", "_")}.py'       # peças que só o teste tem, escritas com as ferramentas do próprio lugar
 exec(compile(EDIT.get(name, str)(code) + ('\n\n' + new.read_text() if new.exists() else ''), name, 'exec'), place.__dict__)
-SPLIT = {'mountain': ('snow', 'rock'), 'pagoda': ('base', 'red', 'cream', 'tile', 'gold')}
+SPLIT = {'mountain': ('snow', 'rock')}
 for p in parts:
     start, root = time.time(), p.removesuffix('_off')
     only = SPLIT.get(root)

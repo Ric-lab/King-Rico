@@ -26,7 +26,7 @@ GRUPOS = {
     'egypt': dict(d=(1.4, 604, 22, 650, 20), e=(1.5, 40, 176, 44, 208)),
     'paris': dict(d=(1.72, 628, 8, 676, 14), e=(1.45, 150, 238, 172, 290)),
     'new-york': dict(d=(1.4, 634, 8, 672, 12), e=(1.27, 130, 330, 120, 396)),
-    'fuji': dict(d=(1.3, 505, 68, 645, 58), e=(.6, 678, 300, 86, 396)),
+    'fuji': dict(d=(1.3, 505, 68, 645, 58), e=(1, 0, 0, 0, 0)),
     'great-wall': dict(d=(1.5, 485, 150, 530, 178), e=(1.5, 485, 150, 530, 178)),
     'taj-mahal': dict(d=(1.55, 590, 26, 645, 24), e=(1, 0, 0, 0, 0)),
     'london': dict(d=(1.076, 663.5, 199.5, 690, 214), e=(1.1, 134, 268, 160, 276)),
@@ -224,8 +224,11 @@ def new_york(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#101a52', '#2c4bb0', deco, glow='#ff9ad0', shine=.35)
 
 
-# Os dois maneki-neko: meio de cada pedestal, chão em que o gato senta e pontos por medida da escultura (novas/fuji.py).
-GATOS, SENTA, GATO = {'e': 165, 'd': 698}, 440, 2.
+# Fuji. A Skytree fica lá longe, acesa: meio e pé dela (a encosta do Fuji esconde a base). Os dois maneki-neko ficam em segundo plano, na beira do cais:
+# meio de cada pedestal, chão em que o gato senta, pontos por medida da escultura e o recorte dela (os números de novas/fuji.py).
+TORRE, HALO = (240, 370), (7., .8, .97)                                 # halo: largura e força da luz no céu em volta e quanto da torre passa pelo ar
+GATOS, SENTA, GATO = {'e': 150, 'd': 713}, 424, 1.25
+QUADRO, ACENO, PASSOS = (-64, 64, -68, 120), {'e': (0, 48, 28, 116), 'd': (-16, 48, 28, 116)}, 14
 
 
 def cais(img, y0):
@@ -238,26 +241,22 @@ def cais(img, y0):
     return over(img, pedra, np.clip(yy - y0 + .5, 0, 1))
 
 
-def fuji(png, d, e, gatos=True):
+def fuji(png, d, e, gatos=True, luz=''):
     img = ramp([(0, '#2f97ea'), (150, '#64b9f4'), (260, '#9fcdf6'), (340, '#f6c9dc'), (400, '#ffc0b4'), (1300, '#ffd0c0')], yy)
     img = lay_clouds(img, [(-60, -50, 980, 420, True, .9)], '#fffaf2', '#ffb0c8')
-    lago = 392
+    lago, (x, pe) = 392, TORRE
+    torre = cola(np.zeros((H, W, 3)), png(f'skytree{luz}'), x - 30, pe - 208, 60).max(2)
+    aura = cv2.GaussianBlur((torre > .02).astype('float32'), (0, 0), HALO[0]) * HALO[1]
+    img = 1 - (1 - img) * (1 - aura[..., None] * rgb('#9fd4ff' if luz else '#e3b4ff'))                 # a luz da torre no céu em volta
+    img = over(img, cola(img, png(f'skytree{luz}'), x - 30, pe - 208, 60), np.full((H, W), HALO[2]))  # um pouco de céu por cima: ela está longe
     img = over(img, *moved(png, 'mountain', d))
     img = over(img, rgb('#ffd0d8'), smooth(300, lago, yy) * .3)
     img = agua(img, lago, [(lago, '#ffd4d4'), (470, '#b7ccf0'), (640, '#74b0ec'), (980, '#4c94e0'), (1322, '#3a80d6')], '#fff4f4', '#3f78c8', .7, 260)
-    x, pe, antes = e[3], e[4], img
-    img = monte(img, x - 14, pe + 2, 84, 10, ['#fff2dc', '#d9c3b8', '#a98fa6'])      # a margem de lá, com o pagode pequeno de tão longe
-    img = monte(img, x - 14, pe, 80, 8.5, ['#b4e070', '#7cc45e', '#3f9c62'])
-    torre, a = moved(png, 'pagoda', e)
-    img = over(img, over(torre, rgb('#f6bccb'), np.full((H, W), .16)), a)
-    if png.on:
-        img = lit(img, (54, 240, 122, 396), '#ffb84a', 2.6, .45)
-    img = espelho(img, img, (np.abs(img - antes).max(2) > .004) * 1., pe + 11, .55, 40)
-    img = cais(img, 506)
-    for lado, x in GATOS.items() if gatos else ():
-        pe = SENTA + 66 * GATO
-        img = monte(img, x + 6, pe - 1, 47 * GATO, 8, ['#6e4f72', '#6e4f72'], .55, 4)
-        img = cola(img, png(f'neko_{lado}'), x - 48 * GATO, SENTA - 118 * GATO, 96 * GATO)
+    img = cais(img, 490)
+    for lado in GATOS if gatos else ():
+        img = monte(img, GATOS[lado] + 4, SENTA + 66 * GATO - 1, 47 * GATO, 5, ['#6e4f72', '#6e4f72'], .55, 3)
+        x, y, w, _ = caixa(lado, *QUADRO)
+        img = cola(img, png(f'neko_{lado}'), x, y, w)
     return piso(img, c.layer(png, 'frame'), '#6e0f1c', '#c4262c', scales(.3), glow='#ffb0a0', vein=0)
 
 
@@ -471,11 +470,10 @@ def luzes(folder, out):
                      ("(Path(__file__).parents[2] / 'prototypes/circus-preview/place-lights.mjs')", "(out / 'luzes.mjs')")):
         assert old in code, old
         code = code.replace(old, new)
-    code = code.replace("if place == 'fuji':", "if place == 'nenhum':")            # o Fuji daqui não tem lanterna de papel
     sys.argv = ['life.py', str(folder), str(out)]
     space = {'__name__': 'life', '__file__': __file__}
     exec(compile(code, 'life.py', 'exec'), space)
-    space['lights']('new-york', 'fuji', 'taj-mahal', 'moscow', 'paris')
+    space['lights']('new-york', 'taj-mahal', 'moscow', 'paris')              # no Fuji quem acende é a Skytree (acenos)
 
 
 def cometa(w=312, h=66):
@@ -544,30 +542,45 @@ def fumaca(n=120):
     return Image.fromarray((np.dstack([cor, np.clip((2 - d) / 7, 0, 1)]).clip(0, 1) * 255 + .5).astype('uint8'))
 
 
+def recorte_torre():
+    return [TORRE[0] - 30, TORRE[1] - 208, 60, 208 - 40]                 # a encosta esconde o resto
+
+
+def lampadas(folder):
+    """As lâmpadas da Skytree no quadro (x, y, leva em que pisca), só as que a encosta do Fuji não esconde."""
+    encosta = moved(lambda nome: folder / f'fuji-{nome}.png', 'mountain', GRUPOS['fuji']['d'])[1]
+    todas = [(TORRE[0] + x, round(TORRE[1] - z, 1), k) for x, z, k in json.loads((folder / 'fuji-skytree.json').read_text())]
+    return [(x, y, k) for x, y, k in todas if encosta[round(y) - 1:round(y) + 3, round(x) - 2:round(x) + 3].max() < .02]
+
+
 def caixa(lado, x0, x1, z0, z1):
     """Recorte da escultura do gato (x para a pata que acena, z para cima) no quadro: x, y, largura e altura."""
     m = 1 if lado == 'e' else -1
     return [round(GATOS[lado] + min(m * x0, m * x1) * GATO), round(SENTA - z1 * GATO), round((x1 - x0) * GATO), round((z1 - z0) * GATO)]
 
 
-ACENO, PASSOS = {'e': (2, 48, 30, 116), 'd': (-16, 48, 30, 116)}, 14     # os mesmos de novas/fuji.py
-
-
 def acenos(folder, out):
-    """As patas que acenam. Cada passo é um remendo da cena pronta, transparente onde nada mudou: com a vida desligada o gato continua inteiro."""
-    parte = lambda nome: folder / f'fuji-{nome}{"_off" if nome == "pagoda" else ""}.png'
-    parte.on = False
+    """As patas que acenam e a Skytree em azul. Cada passo é um remendo da cena pronta, transparente onde nada mudou: com a vida desligada tudo continua inteiro."""
+    parte = lambda nome: folder / f'fuji-{nome}.png'
     vazia = fuji(parte, *GRUPOS['fuji'].values(), gatos=False)
-    for lado, meio in GATOS.items():
+    def acabada(tela):
+        c.finish(tela, folder / 'passo.png')
+        return np.array(Image.open(folder / 'passo.png')).astype(float)
+    x, y, w, h = r = recorte_torre()
+    roxa, azul = (acabada(t[y - 24:y + h + 24, x - 24:x + w + 24])[24:-24, 24:-24] for t in (vazia, fuji(parte, *GRUPOS['fuji'].values(), gatos=False, luz='_azul')))
+    mudou = cv2.GaussianBlur(cv2.dilate((np.abs(azul - roxa).max(2) > 2).astype('uint8'), np.ones((3, 3), 'uint8')).astype('float32'), (0, 0), 1.2)
+    Image.fromarray(np.dstack([azul, mudou * 255]).clip(0, 255).astype('uint8')).save(out / 'roda-skytree.webp', quality=88, method=6)
+    print('skytree', r, (out / 'roda-skytree.webp').stat().st_size)
+    for lado in GATOS:
         x, y, w, h = caixa(lado, *ACENO[lado])
         m = 24                                                          # sobra em volta, para o acabamento não sentir a beira
         def pronta(k):
             r = np.s_[y - m:y + h + m, x - m:x + w + m]
-            tela = cola(vazia[r].copy(), parte(f'neko_{lado}'), meio - 48 * GATO - x + m, SENTA - 118 * GATO - y + m, 96 * GATO)
+            u, v, larga, _ = caixa(lado, *QUADRO)
+            tela = cola(vazia[r].copy(), parte(f'neko_{lado}'), u - x + m, v - y + m, larga)
             if k:
                 tela[m:m + h, m:m + w] = cola(vazia[y:y + h, x:x + w].copy(), parte(f'neko_{lado}-aceno-{k:02d}'), 0, 0, w)
-            c.finish(tela, folder / 'passo.png')
-            return np.array(Image.open(folder / 'passo.png')).astype(float)[m:m + h, m:m + w]
+            return acabada(tela)[m:m + h, m:m + w]
         parada, folha = pronta(0), Image.new('RGBA', (w * PASSOS, h))
         for k in range(1, PASSOS):
             passo = pronta(k)
@@ -580,31 +593,13 @@ def acenos(folder, out):
     (folder / 'passo.png').unlink()
 
 
-def peixe(folder):
-    """O peixe do gato da direita com a sombra que ele faz no pelo; a mão e a bola de cristal ficam na frente."""
-    sem, com, so = (np.array(Image.open(folder / f'fuji-neko_d{n}.png').convert('RGBA')).astype(float) / 255 for n in ('', '-cheio', '-peixe'))
-    a = so[..., 3]
-    pele = com[..., :3] / np.maximum(sem[..., :3], .02)
-    sombra = np.clip(1 - pele.min(2), 0, 1) * (sem[..., 3] > .99) * (1 - a)
-    sombra = np.where(sombra > .04, sombra, 0)
-    escuro = np.clip((com[..., :3] - (1 - sombra[..., None]) * sem[..., :3]) / np.maximum(sombra, .04)[..., None], 0, 1)
-    alfa = a + sombra * (1 - a)
-    cor = (so[..., :3] * a[..., None] + escuro * (sombra * (1 - a))[..., None]) / np.maximum(alfa, 1e-4)[..., None]
-    g = cor.mean(2, keepdims=True)
-    im = Image.fromarray((np.dstack([(g + (cor - g) * 1.08), alfa]).clip(0, 1) * 255 + .5).astype('uint8'))
-    q = im.width / 96                                                   # recorte par, para cair certo no quadro
-    x0, z1, x1, z0 = (int(np.floor(im.getbbox()[0] / q)) - 1, int(np.floor(im.getbbox()[1] / q)) - 1, int(np.ceil(im.getbbox()[2] / q)) + 1, int(np.ceil(im.getbbox()[3] / q)) + 1)
-    return im.crop([round(v * q) for v in (x0, z1, x1, z0)]), [round(v) for v in (GATOS['d'] + (x0 - 48) * GATO, SENTA - (118 - z1) * GATO, (x1 - x0) * GATO, (z0 - z1) * GATO)]
-
-
 def enfeites(folder, out):
-    """O que se mexe e só existe no teste: barquinhos de Nova York, o peixe do Fuji, o cometa do Taj Mahal e a caravana, que aqui passa mais perto e perde a bruma."""
+    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal e a caravana, que aqui passa mais perto e perde a bruma."""
     cometa().save(out / 'roda-comet.webp', quality=88, method=6)
     print('comet', (out / 'roda-comet.webp').stat().st_size)
     tsuru().save(out / 'roda-tsuru.webp', quality=88, method=6)
     fumaca().save(out / 'roda-smoke.webp', quality=88, method=6)
-    peixe(folder)[0].save(out / 'roda-tai.webp', quality=88, method=6)
-    print('tsuru', (out / 'roda-tsuru.webp').stat().st_size, 'tai', (out / 'roda-tai.webp').stat().st_size)
+    print('tsuru', (out / 'roda-tsuru.webp').stat().st_size)
     folha = Image.new('RGBA', (108 * 32, 112))
     for k in range(32):
         a = np.array(Image.open(folder / f'egypt-camel-{k:02d}.png').convert('RGBA').resize((108, 112), Image.LANCZOS)).astype(float)
@@ -674,6 +669,8 @@ if __name__ == '__main__':
     medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'moscow') else {})} for k, v in GRUPOS.items()}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
-    medidas['fuji']['aceno'], medidas['fuji']['peixe'] = {lado: caixa(lado, *ACENO[lado]) for lado in GATOS}, peixe(folder)[1]
+    onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]
+    medidas['fuji'].update(aceno={lado: caixa(lado, *ACENO[lado]) for lado in GATOS}, medida=GATO, koban=onde('e', 10.5, 14.5), cristal=onde('d', 3.4, 13.6), torre=recorte_torre(), ponta=[TORRE[0], TORRE[1] - 199],
+                           lampadas=lampadas(folder))
     medidas['moscow']['natal'] = natal(folder) + [(round(x, 1), round(y, 1), k % 3) for f in cordoes() for k, (x, y) in enumerate(f)]
     (out / 'grupos.mjs').write_text('// Gerado por fundos.py: d é o lado do monumento, e é o lado esquerdo (escala, origem x e y, destino x e y no quadro).\nexport const GRUPOS=' + json.dumps(medidas) + ';\n')

@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, os maneki-neko, os tsurus e os peixes do Fuji, o cometa do Taj Mahal e as luzinhas de Moscou.
+// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, o cometa do Taj Mahal e as luzinhas de Moscou.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -38,21 +38,23 @@ export function barcos({piece,forever},tela,barco,balsa){
  barca(balsa,124,66,59,.76,516,[440,806],(W,L)=>[[0,L,1],[.48,150,1],[.52,150,1],[1,L,1]],44000,-5000);
 }
 
-// Monte Fuji: os dois maneki-neko acenam, um de cada vez. Cada passo da pata é um remendo por cima da cena (transparente onde nada mudou), por isso o gato
-// está inteiro mesmo com a vida desligada. O peixe do gato da direita vai e volta na mão dele, o koban brilha e a bola de cristal acende devagar.
-export function gatos({piece,forever},tela,{aceno,peixe},artes){
+// Monte Fuji: a Skytree acesa lá longe. O miolo passa do roxo para o azul e volta, as lâmpadas piscam em três levas e a luz vermelha da ponta respira.
+export function skytree({piece,forever},tela,{torre:[x,y,w,h],ponta:[u,v],lampadas},azul){
+ forever(piece(tela,{x,y,w,h,art:azul}),[{opacity:0,offset:0},{opacity:0,offset:.36},{opacity:1,offset:.5},{opacity:1,offset:.86},{opacity:0,offset:1}],15000,{easing:'ease-in-out'});
+ luzinhas({piece,forever},tela,lampadas,.8);
+ forever(piece(tela,{x:u-5,y:v-5,w:10,h:10,css:'border-radius:50%;background:radial-gradient(circle,#ffe0e2 0 12%,#ff5264 26%,#ff526400 70%);'}),[{opacity:1},{opacity:.25},{opacity:1}],2600,{easing:'ease-in-out'});
+}
+
+// Os dois maneki-neko acenam, um de cada vez. Cada passo da pata é um remendo por cima da cena (transparente onde nada mudou), por isso o gato está
+// inteiro mesmo com a vida desligada. O que ele segura faz parte da cena e nunca some; só o koban brilha e a bola de cristal acende devagar.
+export function gatos({piece,forever},tela,{aceno,koban,cristal,medida},artes){
  const vai=Array.from({length:13},(_,k)=>k+1),volta=[...vai.slice(0,-1)].reverse(),desce=[[0,130],...vai.map(k=>[k,k===13?110:38]),...volta.map(k=>[k,38])];
  const roteiro=[...desce,...desce,[0,1300]],T=roteiro.reduce((n,[,ms])=>n+ms,0);
  for(const [lado,atraso] of [['e',-200],['d',-200-T/2]]){const [x,y,w,h]=aceno[lado];folha({piece,forever},tela,{x,y,w,h,art:artes[lado]},14,roteiro,{delay:atraso});}
- const [x,y,w,h]=peixe;
- forever(piece(tela,{x,y,w,h,art:artes.peixe,css:'transform-origin:54% 52%;'}),[
-  {opacity:1,transform:'none',offset:0},{transform:'none',offset:.2},{transform:'rotate(-2.4deg)',offset:.212},{transform:'rotate(2deg)',offset:.226},{transform:'rotate(-1.4deg)',offset:.24},{transform:'none',offset:.252},
-  {opacity:1,transform:'none',offset:.6},{opacity:1,transform:'scale(1.09)',offset:.609},{opacity:0,transform:'scale(.3)',offset:.626},
-  {opacity:0,transform:'scale(.3)',offset:.93},{opacity:1,transform:'scale(1.12)',offset:.948},{opacity:1,transform:'scale(.97)',offset:.957},{opacity:1,transform:'none',offset:.966},{opacity:1,transform:'none',offset:1}],18000,{delay:-1500});
- const [ax,ay]=aceno.e,[bx,by]=aceno.d;
- forever(piece(tela,{x:ax+2,y:ay+188,w:30,h:30,css:'background:radial-gradient(circle,#fffbe0 0 7%,#ffe9a090 14%,#ffe08a00 46%),linear-gradient(#fff6cc00,#fff6cce6 50%,#fff6cc00) center/2px 100% no-repeat,linear-gradient(90deg,#fff6cc00,#fff6cce6 50%,#fff6cc00) center/100% 2px no-repeat;'}),
+ const luz=([x,y],raio,css)=>piece(tela,{x:x-raio*medida,y:y-raio*medida,w:2*raio*medida,h:2*raio*medida,css});
+ forever(luz(koban,7.5,'background:radial-gradient(circle,#fffbe0 0 7%,#ffe9a090 14%,#ffe08a00 46%),linear-gradient(#fff6cc00,#fff6cce6 50%,#fff6cc00) center/2px 100% no-repeat,linear-gradient(90deg,#fff6cc00,#fff6cce6 50%,#fff6cc00) center/100% 2px no-repeat;'),
   [{opacity:0,transform:'scale(.3)',offset:0},{opacity:1,transform:'scale(1) rotate(20deg)',offset:.07},{opacity:0,transform:'scale(.4) rotate(48deg)',offset:.15},{opacity:0,transform:'scale(.3)',offset:1}],7400,{delay:-3000});
- forever(piece(tela,{x:bx+90-34,y:by+205-34,w:68,h:68,css:'border-radius:50%;background:radial-gradient(circle,#ffffffb0 0 10%,#a9d4ff90 32%,#7f9cff00 68%);'}),[{opacity:0},{opacity:.95},{opacity:0}],5200,{easing:'ease-in-out',delay:-1900});
+ forever(luz(cristal,17,'border-radius:50%;background:radial-gradient(circle,#ffffffb0 0 10%,#a9d4ff90 32%,#7f9cff00 68%);'),[{opacity:0},{opacity:.95},{opacity:0}],5200,{easing:'ease-in-out',delay:-1900});
 }
 
 // Tsurus de papel, brancos e pequenos: cinco saem de trás do placar, passam por trás do King e sobem por cima do Fuji; quando eles somem, vem um par.
@@ -68,7 +70,7 @@ export function tsurus({piece,forever},tela,arte){
 
 // De vez em quando um peixinho pula entre o King e o gato da direita, pequeno e discreto; às vezes é outro, no sentido contrário.
 export function peixes({piece,forever},tela,carpa){
- for(const [x,y,s,alto,longe,sentido,tempo,atraso] of [[572,424,.27,20,26,1,14000,-13300],[596,427,.22,15,20,-1,23000,-15000]]){
+ for(const [x,y,s,alto,longe,sentido,tempo,atraso] of [[588,424,.27,20,26,1,14000,-13300],[628,427,.22,15,20,-1,23000,-15000]]){
   const J=1080,q=J/tempo,W=92*s,H=64*s,sobe=alto+H;
   const poca=piece(tela,{x:Math.min(x,x+longe*sentido)-W,y:y-sobe,w:longe+2*W,h:sobe,css:'overflow:hidden;'}),x0=sentido>0?W:longe+W;
   const nado=piece(poca,{x:x0-W/2,y:sobe-H/2,w:W,h:H});
@@ -93,7 +95,8 @@ export function cometa({piece,forever},tela,arte){
 }
 
 // Moscou: as lâmpadas do pinheiro e dos cordões de Ano-Novo piscam em três levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada.
-export function luzinhas({piece,forever},tela,pontos){
- for(let k=0;k<3;k++)forever(piece(tela,{x:0,y:0,w:2,h:2,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>`${x-1}px ${y-1}px 1px .8px #fffbe0,${x-1}px ${y-1}px 6px 2.4px #ffcf5cb0`).join()};`}),
+export function luzinhas({piece,forever},tela,pontos,tam=1){
+ const d=2*tam,luz=(x,y,[borra,cresce],cor)=>`${+(x-tam).toFixed(1)}px ${+(y-tam).toFixed(1)}px ${borra*tam}px ${cresce*tam}px ${cor}`;
+ for(let k=0;k<3;k++)forever(piece(tela,{x:0,y:0,w:d,h:d,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>luz(x,y,[1,.8],'#fffbe0')+','+luz(x,y,[6,2.4],'#ffcf5cb0')).join()};`}),
   [{opacity:1},{opacity:0},{opacity:1}],3300,{easing:'ease-in-out',delay:-k*1100});
 }
