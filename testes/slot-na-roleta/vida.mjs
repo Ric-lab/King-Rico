@@ -246,9 +246,41 @@ export function francesa({piece,forever},tela,arte){
 
 // Moscou: as lâmpadas do pinheiro e dos cordões de Ano-Novo piscam em três levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada.
 export function luzinhas({piece,forever},tela,pontos,tam=1){
- const d=2*tam,luz=(x,y,[borra,cresce],cor)=>`${+(x-tam).toFixed(1)}px ${+(y-tam).toFixed(1)}px ${borra*tam}px ${cresce*tam}px ${cor}`;
- for(let k=0;k<3;k++)forever(piece(tela,{x:0,y:0,w:d,h:d,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>luz(x,y,[1,.8],'#fffbe0')+','+luz(x,y,[6,2.4],'#ffcf5cb0')).join()};`}),
+ // A bolinha que carrega as luzes fica logo acima delas: presa no canto da tela, cada folha ocupava na memória de vídeo tudo o que há entre o canto e a última luz.
+ const d=2*tam,xs=pontos.map(p=>p[0]),X=Math.round((Math.min(...xs)+Math.max(...xs))/2),Y=Math.floor(Math.min(...pontos.map(p=>p[1])))-9;
+ const luz=(x,y,[borra,cresce],cor)=>`${+(x-X-tam).toFixed(1)}px ${+(y-Y-tam).toFixed(1)}px ${borra*tam}px ${cresce*tam}px ${cor}`;
+ for(let k=0;k<3;k++)forever(piece(tela,{x:X,y:Y,w:d,h:d,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>luz(x,y,[1,.8],'#fffbe0')+','+luz(x,y,[6,2.4],'#ffcf5cb0')).join()};`}),
   [{opacity:1},{opacity:0},{opacity:1}],3300,{easing:'ease-in-out',delay:-k*1100});
+}
+
+// Moscou: neve mansa riscada floco a floco numa tela só. Cada um nasce num lugar sorteado, balança, pousa na praça e recomeça noutro; os de longe são menores e mais lentos.
+// As duas folhas de neve da prévia cobriam a tela inteira e somavam 18 MB de memória de vídeo; em Londres, camada assim fazia a tela piscar (dono, 25/12).
+export function neve({piece},tela){
+ const W=863,H=880,FINO=.8,sorte=(a,b)=>a+Math.random()*(b-a);
+ // quantos, velocidade, raio, força, onde pousam
+ const LEVAS=[[62,[24,34],[1.2,2.1],.8,[476,505]],[40,[42,58],[2.3,3.9],.95,[540,H]]];
+ const folha=document.createElement('canvas'),c=folha.getContext('2d'),floco=document.createElement('canvas'),f=floco.getContext('2d');
+ folha.width=W*FINO;folha.height=H*FINO;folha.style.cssText='position:absolute;inset:0;width:100%;height:100%;';piece(tela,{x:0,y:0,w:W,h:H}).append(folha);
+ floco.width=floco.height=32;const g=f.createRadialGradient(16,16,2,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.55,'#fffffff0');g.addColorStop(1,'#ffffff00');f.fillStyle=g;f.fillRect(0,0,32,32);
+ const nasce=([,v,r,luz,chao],y)=>({x:sorte(-10,W+10),y,v:sorte(...v),r:sorte(...r),luz,chao:sorte(...chao),fase:sorte(0,6.3),vai:sorte(5,13)});
+ const flocos=LEVAS.flatMap(l=>Array.from({length:l[0]},()=>({l,...nasce(l,sorte(-20,l[4][0]))})));
+ let raf=0,antes=0;
+ function desenha(dt){
+  c.setTransform(FINO,0,0,FINO,0,0);c.clearRect(0,0,W,H);
+  for(const p of flocos){
+   p.y+=p.v*dt;if(p.y>p.chao)Object.assign(p,nasce(p.l,-8));
+   const d=p.r*2.6;c.globalAlpha=p.luz*Math.min(1,(p.chao-p.y)/22);c.drawImage(floco,p.x+Math.sin(p.y/46+p.fase)*p.vai-d/2,p.y-d/2,d,d);
+  }
+ }
+ desenha(0);
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return ()=>{};
+ const passo=t=>{raf=requestAnimationFrame(passo);if(t-antes<14)return;desenha(Math.min(.05,(t-antes)/1000));antes=t;};
+ raf=requestAnimationFrame(passo);
+ return ()=>{cancelAnimationFrame(raf);folha.width=folha.height=0;};      // devolve a memória
+}
+// As estrelas de rubi das duas torres do Kremlin brilham devagar, uma de cada vez.
+export function estrelas({piece,forever},tela){
+ for(const [k,[x,y,d]] of [[761,201,58],[101,225,52]].entries())forever(piece(tela,{x:x-d/2,y:y-d/2,w:d,h:d,css:'border-radius:50%;background:radial-gradient(circle,#ffd0d6b0 0,#ff3a5670 26%,#ff3a5600 68%);'}),[{opacity:.15},{opacity:.95},{opacity:.15}],4600,{easing:'ease-in-out',delay:-k*2300});
 }
 
 // Daqui para baixo, os quatro lugares que só o teste tem: Rio, Mediterrâneo, Dubai e Sydney.

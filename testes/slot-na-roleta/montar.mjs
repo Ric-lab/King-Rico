@@ -89,8 +89,8 @@ await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/ro
  {id:'dubai',name:'Dubai',art:'/assets/scenes/roda-dubai.webp'},
  {id:'sydney',name:'Sydney',art:'/assets/scenes/roda-sydney.webp'}];`]);
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
-const vida=id=>`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
-await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {trem,caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,nuvens,temporal,tempo,frenteDaCidade,rodaAcesa,pernasDaRoda,predio,janelasAcesas,francesa,luzinhas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+const vida=id=>id==='moscow'?'':`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
+await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {trem,caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,nuvens,temporal,tempo,frenteDaCidade,rodaAcesa,pernasDaRoda,predio,janelasAcesas,francesa,luzinhas,neve,estrelas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
  ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
  // Carrossel maior: cavalos redesenhados no tamanho novo, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
  ['/assets/scenes/life-horse.webp','/assets/scenes/roda-horse.webp'],['/assets/scenes/life-carousel.webp','/assets/scenes/roda-carousel.webp'],
@@ -133,15 +133,16 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  ["forever(hour,[{transform:'rotate(300deg)'},{transform:'rotate(660deg)'}],21600*12);","forever(hour,[{transform:'rotate(300deg)'},{transform:'rotate(660deg)'}],21600*12);\n const luzes=lado(tela,'london','e');\n rodaAcesa({piece,forever},luzes,'/assets/scenes/life-eye.webp',{neon:'/assets/scenes/roda-neon.webp',cabines:'/assets/scenes/roda-cabins.webp',pernas:'/assets/scenes/roda-legs.webp'});\n return tempo({piece},tela,{temporal:chuvoso,sol,longe,luzes});"],
  ['const air=piece(frame,{x:40,y:174,w:188,h:176','const air=piece(esq,{x:40,y:174,w:188,h:188'],
  ["piece(frame,{x:40,y:174,w:188,h:176,art:'/assets/scenes/life-cover-london.webp'})","frenteDaCidade({piece},sol,'/assets/scenes/roda-cover-london.webp')"],
- ['forever(piece(frame,{x:x-13,y:254','forever(piece(esq,{x:x-13,y:254'],
- ["piece(frame,{x:76,y:234,w:104,h:68,art:'/assets/scenes/life-cover-moscow.webp'})","coberta(tela,'moscow','/assets/scenes/roda-cover-moscow.webp');\n luzinhas({piece,forever},tela,GRUPOS.moscow.natal)"],
- ['const air=piece(frame,{x:0,y:0,w:W,h:foot','const air=piece(tela,{x:0,y:0,w:W,h:foot'],
- ...['paris','taj-mahal','moscow'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
+ ...['paris','taj-mahal'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
  ['/assets/scenes/life-eye.webp','/assets/scenes/roda-eye.webp'],['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-egypt-v2.webp','/assets/scenes/roda-cover-egypt.webp'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
-for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|mill|caravan|eye))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
+for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|mill|caravan|eye|snow|bell))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
 // Rio, Mediterrâneo, Dubai e Sydney: lugares que só o teste tem, com as próprias medidas.
+const feita=await readFile(path.join(jogo,P+'place-life.mjs'),'utf8'),sinos=feita.slice(feita.indexOf(' // Três sinos balançam'),feita.indexOf(' return stop;\n}\n\n// Fogos de verdade'));
 await troca(P+'place-life.mjs',["import {GRUPOS} from './grupos.mjs';","import {GRUPOS} from './grupos.mjs';\nimport {NOVOS} from './novos.mjs';\nimport {novos} from './vida.mjs';\nObject.assign(GRUPOS,NOVOS);"],
- ["'/assets/scenes/roda-cover-moscow.webp']}};","'/assets/scenes/roda-cover-moscow.webp']},\n ...novos({piece,forever,coberta},NOVOS)};"]);
+ ["'/assets/scenes/roda-cover-moscow.webp']}};","'/assets/scenes/roda-cover-moscow.webp']},\n ...novos({piece,forever,coberta},NOVOS)};"],
+ // Moscou: a catedral está no meio (dono, 25/12). Sai o campanário com os três sinos, e a neve da prévia, que pesava 18 MB, dá lugar à do teste.
+ [sinos,` for(const pinheiro of GRUPOS.moscow.natal)luzinhas({piece,forever},tela,pinheiro);          // um de cada vez: folha que vai de um ao outro pesa dez vezes mais\n estrelas({piece,forever},tela);\n const para=neve({piece},tela),janelas=windows(tela,'/assets/scenes/roda-lights-moscow.webp',LIGHTS.moscow,2600,.6),stop=()=>{janelas();para();};\n`],
+ ["art:['/assets/scenes/life-snow.webp','/assets/scenes/roda-lights-moscow.webp','/assets/scenes/life-bell.webp','/assets/scenes/roda-cover-moscow.webp']","art:['/assets/scenes/roda-lights-moscow.webp']"]);
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
 // No 🎯, "Aulas do começo" enche os contadores e repete os dois giros.
 await troca(P+'test-picker.mjs',["const GROUPS=[","const GROUPS=[\n ['Aprendizado',1,[['aula','Aulas do começo',whole(gem)]]],"]);

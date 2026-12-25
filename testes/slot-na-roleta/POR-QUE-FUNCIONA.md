@@ -47,13 +47,15 @@ Para medir de novo: `so-a-arte.cjs` tira as fotos e `arte/medir.py` faz as conta
 
 O carrossel, que o dono já tinha aprovado, ficou como era; só ganhou uma beira redonda no lugar da parede listrada.
 
-## O caso do Taj Mahal: quando o herói vai no centro
+## Taj Mahal e Moscou: quando o herói vai no centro
 
 A regra é um herói de cada lado, porque o King tampa o meio. O Taj é a exceção (dono, 25/12: "talvez ele no centro fique melhor"), e funciona por três motivos:
 
 - **Ele é simétrico e mais largo que o King.** Com o monumento a 1,37 de largura por 1 de altura, os quatro minaretes caem dentro das duas janelas laterais e a cúpula aparece acima da coroa. Quem olha só para um lado já sabe onde está.
 - **O que se perde é repetição.** Atrás do King ficam a porta e os arcos do meio; os da ponta continuam à vista.
 - **A cena vira um lugar só.** Antes, o rio de um lado e o jardim do outro se encontravam numa margem em diagonal, o mesmo defeito do Circo antigo. Visto do rio, há um muro e uma água só, de coluna a coluna.
+
+Moscou seguiu o mesmo caminho no mesmo dia (dono: "deixa o Kremlin no centro da tela"). As duas cúpulas grandes da catedral foram abertas 15% para caberem inteiras entre o King e as torres do Kremlin, e o que ficou nas pontas é silhueta de fim de tarde: tijolo violeta atrás de tijolo vermelho, para as torres não se misturarem nem com a catedral nem com a coluna.
 
 Monumento alto e estreito (Torre Eiffel, Big Ben) não serve para o centro: some inteiro atrás do King.
 

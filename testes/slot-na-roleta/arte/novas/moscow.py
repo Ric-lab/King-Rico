@@ -51,3 +51,81 @@ def pinheiro(path):
     wide, alto, meio = 4.9, 7.2, 3.1
     Path(path).with_suffix('.json').write_text(json.dumps([(round(.5 + x / wide, 4), round(.5 - (z - meio) / alto, 4), k) for x, z, k in luzes]))      # lugar de cada luz no recorte (0 a 1)
     shoot(path, (735, 1080), (0, -60, meio), (0, 0, meio), ortho=wide, samples=32)
+
+
+def kremlin(path):
+    """O Kremlin de verdade, ao longe, atrás da catedral: a muralha de ameias em rabo de andorinha de coluna a coluna, a torre Spasskaya com o relógio à direita e outra, mais baixa, à esquerda. Tons de fim de tarde, para não disputar com a catedral."""
+    reset()
+    looks = dict(tijolo=dict(color='#8c4c93', rough=.85, second='#7c4189', brick=(9, 4.2), joint='#a56aae'), claro=dict(color='#dcc6f2', rough=.7), verde=dict(color='#3f74b4', rough=.6), ouro=dict(color='#ffc65a', rough=.4, glow='#ff9a1a', power=.12),
+                 escuro=dict(color='#2a2258', rough=.6), neve=dict(color='#ffffff', rough=.9, glow='#dfe6ff', power=.12), luz=dict(color='#ffb452', rough=.5, glow='#ffb03a', power=.8), rubi=dict(color='#ff2440', rough=.3, glow='#ff1a38', power=.75))
+    m = {n: Mesh() for n in looks}
+    arco = lambda w, h: [(-w, 0), (w, 0)] + [(w * cos(pi * i / 12), h - w + w * sin(pi * i / 12)) for i in range(13)]
+    def chapa(nome, x, y, z, pontos):
+        m[nome].add([(x + u, y, z + v) for u, v in pontos], [tuple(range(len(pontos)))])
+    alto = U(404)                                                        # muralha
+    m['tijolo'].box(-20, 883, 240, 262, U(500), alto)
+    m['claro'].box(-20, 883, 237, 262, alto - 9, alto - 6)
+    for k in range(45):
+        x = -14 + 20 * k
+        m['tijolo'].prism([(x - 6.5, alto), (x + 6.5, alto), (x + 6.5, alto + 17), (x + 4, alto + 17), (x, alto + 10), (x - 4, alto + 17), (x - 6.5, alto + 17)], 242, 254)
+    m['neve'].box(-20, 883, 238, 262, alto - .6, alto + 1.8)
+    def torre(x, pe, k, relogio):
+        y, Z = 200, lambda h: U(pe) + h * k
+        def bloco(nome, w, h0, h1, topo=1.):
+            m[nome].box(x - w * k, x + w * k, y - w * k, y + w * k, Z(h0), Z(h1), topo)
+        def pinaculo(u, w, h, tam):
+            for s in (-1, 1):
+                m['claro'].lathe([(2.6 * k, 0), (2.6 * k, tam * .5 * k), (3.6 * k, tam * .55 * k), (.1, tam * k)], x + s * u * k, y - w * k, 12, z=Z(h))
+        bloco('tijolo', 38, -20, 128, .96)
+        for h in (84, 104, 125):
+            bloco('claro', 38.6, h, h + 3.4)
+        for s in (-1, 1):
+            m['tijolo'].box(x + s * 34 * k - 4 * k, x + s * 34 * k + 4 * k, y - 41 * k, y - 30 * k, Z(-20), Z(126))
+            chapa('luz', x + s * 14 * k, y - 39 * k, Z(50), arco(4.4 * k, 20 * k))
+        for i in range(9):                                               # renda de pedra branca no alto da base
+            chapa('claro', x + (i - 4) * 8.6 * k, y - 38 * k, Z(128), arco(3.9 * k, 11 * k))
+        pinaculo(36, 36, 128, 34)
+        bloco('tijolo', 27, 128, 190)
+        for s in (-1, 1):
+            m['claro'].box(x + s * 25 * k - 2.4 * k, x + s * 25 * k + 2.4 * k, y - 29 * k, y - 20 * k, Z(128), Z(190))
+        bloco('claro', 30, 188, 193)
+        bloco('neve', 30, 193, 194.6)
+        pinaculo(27, 27, 193, 24)
+        f = y - 30 * k
+        if relogio:
+            for nome, r, d in (('ouro', 20, 0), ('escuro', 17.6, -.6)):
+                chapa(nome, x, f + d, Z(161), [(r * k * cos(tau * i / 40), r * k * sin(tau * i / 40)) for i in range(40)])
+            for i in range(12):
+                a = tau * i / 12
+                m['ouro'].beam((x + 12.4 * k * cos(a), f - 1, Z(161) + 12.4 * k * sin(a)), (x + 15.8 * k * cos(a), f - 1, Z(161) + 15.8 * k * sin(a)), 1.15 * k, 1.15 * k, 6)
+            for a, r in ((pi / 2 + .02, 13), (pi / 2 + 1.05, 9)):
+                m['ouro'].beam((x, f - 2, Z(161)), (x + r * k * cos(a), f - 2, Z(161) + r * k * sin(a)), 1.4 * k, .8 * k, 8)
+        else:
+            for s in (-1, 1):
+                chapa('claro', x + s * 10 * k, f, Z(142), arco(7 * k, 36 * k))
+                chapa('luz', x + s * 10 * k, f - .6, Z(144), arco(4.8 * k, 31 * k))
+        oito = lambda nome, perfil: m[nome].lathe([(r * k, h * k) for r, h in perfil], x, y, 8, lambda a, h: 1., False, z=Z(0))
+        oito('tijolo', [(19, 193), (19, 226)])
+        for i in range(8):
+            a = tau * (i + .5) / 8
+            if sin(a) < 0:
+                c, s, r = cos(a), sin(a), 19 * cos(pi / 8) * k + .5
+                for nome, w, h, d in (('claro', 5.8, 27, 0), ('luz', 3.8, 23, .6)):
+                    pts = arco(w * k, h * k)
+                    m[nome].add([(x + (r + d) * c - u * s, y + (r + d) * s + u * c, Z(196) + v) for u, v in pts], [tuple(range(len(pts)))])
+        oito('claro', [(19, 224), (22.6, 226), (22.6, 230), (19, 231)])
+        oito('verde', [(21, 230), (14.6, 250), (4, 286), (3.4, 288)])
+        for i in range(8):
+            a = tau * i / 8
+            m['ouro'].beam((x + 21 * k * cos(a), y + 21 * k * sin(a), Z(230)), (x + 4 * k * cos(a), y + 4 * k * sin(a), Z(286)), .8 * k, .6 * k, 6)
+        m['ouro'].lathe([(4 * k, 0), (5 * k, 2 * k), (2 * k, 5 * k), (1.6 * k, 12 * k)], x, y, 16, z=Z(286))
+        for nome, r, d in (('ouro', 17, 0), ('rubi', 13.6, -1.4)):        # a estrela de rubi
+            m[nome].prism([(x + q * k * cos(pi / 2 + pi * i / 5), Z(308) + q * k * sin(pi / 2 + pi * i / 5)) for i in range(10) for q in (r if i % 2 == 0 else r * .42,)], y - 2 + d, y + 1)
+    torre(761, 478, .9, True)
+    torre(101, 478, .82, False)
+    for nome, look in looks.items():
+        m[nome].v and m[nome].make(nome, material(nome, **look))
+    ambient('#b0b4ff', '#ffc0d8', .7)
+    light('SUN', (-420, -520, 420), (0, 0, 0), '#ffe6d4', 1.9, .06)
+    light('SUN', (420, -160, 200), (0, 0, 0), '#ff9ac8', .8, .06)
+    shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=32)

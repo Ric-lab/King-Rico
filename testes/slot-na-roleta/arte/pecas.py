@@ -106,7 +106,21 @@ def torii(text):
     return once(text, 'def frame(path, on=True):', 'def _frame(path, on=True):')
 
 
+def catedral(text):
+    """Moscou: a catedral vai para o meio da tela, atrás do King (dono, 25/12). As cúpulas grandes abrem um pouco, para aparecerem inteiras dos dois lados dele, e o render sai de perto, porque ela cresceu."""
+    for lado in '-+':
+        text = once(text, f'(cx {lado} 84, cy + 20, 17.5, 200, 124, 23.5,', f'(cx {lado} 97, cy + 20, 17.5, 200, 133, 23.5,')
+        text = once(text, f'(cx {lado} 47, cy + 34, 14, 190, 104, 18.5,', f'(cx {lado} 57, cy + 34, 14, 196, 108, 18.5,')
+    for a, b in (('cx - 116, cx + 116', 'cx - 128, cx + 128'), ('cx - 119, cx + 119', 'cx - 131, cx + 131'), ('cx - 118, cx + 118', 'cx - 130, cx + 130'),
+                 ('for k in range(11):\n            x = cx - 105 + 21 * k', 'for k in range(12):\n            x = cx - 115.5 + 21 * k'), ('x = cx + s * 106', 'x = cx + s * 119')):
+        text = once(text, a, b)
+    text = once(text, 'shoot(path, (863, 1823), (431.5, -3000, 911.5), (431.5, 0, 911.5), ortho=863, samples=32)\n\n\ndef monument_off',
+                'shoot(path, (1160, 1000), (cx_, -3000, U(123)), (cx_, 0, U(123)), ortho=290, samples=32)\n\n\ndef monument_off')
+    return text.replace('cx_', '590')
+
+
 EDIT = {
+    'moscow': catedral,
     'egypt': separa,
     'london': bandeira,
     'great-wall': abraco,

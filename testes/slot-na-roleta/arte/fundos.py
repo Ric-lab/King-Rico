@@ -34,7 +34,7 @@ GRUPOS = {
     'great-wall': dict(d=(1.5, 485, 150, 530, 178), e=(1.5, 485, 150, 530, 178)),
     'taj-mahal': dict(d=(2.34, 590, 26, 431.5, 0), e=(1, 0, 0, 0, 0)),
     'london': dict(d=(1.076, 663.5, 199.5, 718, 214), e=(.6, 134, 268, 246, 334.3)),
-    'moscow': dict(d=(1.42, 590, 12, 622, 14), e=(1.6, 128, 200, 156, 206)),
+    'moscow': dict(d=(2.1, 590, 11, 431.5, 6), e=(1, 0, 0, 0, 0)),
 }
 
 
@@ -516,18 +516,15 @@ def london(png, d, e):
 
 
 NEVE = ('#ffffff', '#b3b6ee')
-PINHEIRO = (744, 512, 150)                                              # onde fica o pinheiro de Ano-Novo: x, pé e altura
+PRACA = 474                                                             # onde a neve da praça começa, de coluna a coluna
+PINHEIROS = [(752, 532, 138), (112, 526, 118)]                          # os pinheiros de Ano-Novo: x, pé e altura
 
 
 def cordoes():
-    """Os cordões de lâmpadas do Ano-Novo da Praça Vermelha, em pontos do quadro: a beira, os arcos e a base do campanário, e festões no muro da catedral."""
-    s, ax, ay, dx, dy = GRUPOS['moscow']['e']
-    ali = lambda x, y: (dx + s * (x - ax), dy + s * (y - ay))
-    fios = [[ali(x, 241) for x in np.linspace(69, 187, 15)]]
-    fios += [[ali(x - 17.5 * np.cos(np.pi * i / 8), 264 - 17.5 * np.sin(np.pi * i / 8)) for i in range(9)] for x in (92, 128, 164)]
-    fios += [[ali(x + 29 * i / 6, 304 + 4 * 6.5 * (i / 6) * (1 - i / 6)) for i in range(7)] for x in (70, 99, 128, 157)]
-    fios += [[(x + 43 * i / 6, 322 + 4 * 15 * (i / 6) * (1 - i / 6)) for i in range(7)] for x in (494, 537, 580, 623, 666, 709)]
-    return fios
+    """Os cordões de lâmpadas do Ano-Novo da Praça Vermelha, em pontos do quadro: festões na mureta da catedral, embaixo da galeria de arcos."""
+    s, ax, ay, dx, dy = GRUPOS['moscow']['d']
+    y = dy + s * (225 - ay)
+    return [[(dx + s * (x0 + 21 * i / 6 - ax), y + 4 * 13 * (i / 6) * (1 - i / 6)) for i in range(7)] for x0 in np.arange(485.5, 694, 21)]
 
 
 def acende(img, fios, r=2.5):
@@ -544,34 +541,27 @@ def acende(img, fios, r=2.5):
 
 
 def moscow(png, d, e):
+    """A catedral no meio, atrás do King (dono, 25/12), e o Kremlin de verdade ao longe, em tons do fim de tarde, de coluna a coluna."""
     img = ramp([(0, '#17348c'), (110, '#3c62d4'), (230, '#9b92f0'), (350, '#ffb6d2'), (480, '#ffd6cc'), (1300, '#ffd9cc')], yy)
     img = stars(img, 150, 80, 7)
-    img = over(img, rgb('#ffe0e8'), np.exp(-(((xx - d[3]) / 250) ** 2 + ((yy - 210) / 150) ** 2)) * .6)
+    img = over(img, rgb('#ffe0e8'), np.exp(-(((xx - d[3]) / 330) ** 2 + ((yy - 240) / 170) ** 2)) * .6)
     img = lay_clouds(img, [(-60, -40, 980, 420, True, .55)], '#ffffff', '#c9a6e8')
-    img = over(img, *moved(png, 'monument', d))
+    img = over(img, *moved(png, 'kremlin', INTEIRA))
+    s, ax, ay, dx, dy = d
+    img = cola(img, png('monument'), dx - 145 * s, dy + s * (-2 - ay), 290 * s)      # o render mostra 290 de largura em volta de (ax, 123): a conta está em pecas.py, catedral
     if png.on:
-        img = lit(img, (470, 110, 830, 340), '#ffb84a', 5, .45)
-    img = png.away(img)                                                 # os sinos balançam aqui, dentro dos arcos
-    tower, a = moved(png, 'belfry', e)
-    img = over(img, over(tower, rgb('#b9b4f2'), .2), a)
-    s, ax, ay, dx, dy = e
-    for k in range(5):                                                  # as cinco janelas de baixo ficam acesas
-        x, y = dx + s * (82 + 23 * k - ax), dy + s * (321 - ay)
-        u, v = np.abs(xx - x), yy - y
-        vidro = ramp([(y - 14, '#fff3b8'), (y + 14, '#ffb648')], yy) * (1 - .55 * np.clip(1.6 - np.minimum(u, np.abs(v + 2)), 0, 1))[..., None]
-        img = over(img, vidro, np.clip(s * 7 - u + .5, 0, 1) * np.clip(s * 9 - np.abs(v) + .5, 0, 1))
+        img = lit(img, (180, 130, 690, 470), '#ffb84a', 5, .4)
     img = acende(img, cordoes())
-    pe = d[4] + d[0] * (258 - d[2])
-    img = chao(img, ([(0, 430), (150, 424), (300, 400), (430, pe + 6), (640, pe - 4), (863, pe - 8)], *NEVE, 170, 5),
-               ([(0, 520), (150, 540), (330, 600), (520, 600), (720, 500), (863, 452)], *NEVE, 220, 9))
-    for x, y, rx, ry in ((156, 432, 150, 34), (640, 372, 190, 26)):       # a luz das lâmpadas no pé, em cima da neve
-        img = over(img, rgb('#ffd58a'), np.exp(-(((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2)) * (yy > np.interp(xx, (0, 150, 300, 430, 640, 863), (430, 424, 400, pe + 6, pe - 4, pe - 8))) * .5)
+    y = PRACA
+    img = chao(img, ([(0, y + 3), (150, y - 2), (300, y + 2), (560, y + 1), (710, y - 3), (863, y + 2)], *NEVE, 150, 5),
+               ([(0, y + 84), (170, y + 104), (430, y + 130), (700, y + 100), (863, y + 72)], *NEVE, 220, 9))
+    img = over(img, rgb('#ffd58a'), np.exp(-(((xx - 431.5) / 300) ** 2 + ((yy - y) / 26) ** 2)) * (yy > y + 2) * .5)      # a luz das lâmpadas em cima da neve
     img = liso(img, 660, 820, (660, '#dcdcfa'), (900, '#d6d6f8'), (1322, '#d0d0f6'))
-    x, y, h = PINHEIRO
-    img = over(img, rgb('#ffe08a'), np.exp(-(((xx - x) / 26) ** 2 + ((yy - y + h * .95) / 26) ** 2)) * .75)      # a estrela acesa
-    img = monte(img, x + 16, y - 2, h * .42, h * .075, ['#7f7fd2', '#7f7fd2'], .6, 3)      # sombra na neve e um montinho no tronco
-    img = c.place(img, png('pinheiro'), h, x, y)
-    img = monte(img, x - 1, y + 1, h * .21, h * .03, ['#fbfbff', '#eeeefe', '#d3d5f7'], 1., 2.6)
+    for x, y, h in PINHEIROS:
+        img = over(img, rgb('#ffe08a'), np.exp(-(((xx - x) / 24) ** 2 + ((yy - y + h * .95) / 24) ** 2)) * .75)      # a estrela acesa
+        img = monte(img, x + 14, y - 2, h * .42, h * .075, ['#7f7fd2', '#7f7fd2'], .6, 3)      # sombra na neve e um montinho no tronco
+        img = c.place(img, png('pinheiro'), h, x, y)
+        img = monte(img, x - 1, y + 1, h * .21, h * .03, ['#fbfbff', '#eeeefe', '#d3d5f7'], 1., 2.6)
     return piso(img, c.layer(png, 'frame'), '#4c1a10', '#c8742a', parquet(), glow='#fff0c0', shine=.3, vein=.05)
 
 
@@ -604,9 +594,7 @@ def coberta(city):
         return [0, 0, W, 470]                                           # os prédios, o palácio e as colunas, na frente dos fogos
     if city == 'london':
         return [0, 0, W, 436]                                           # tudo o que fica na frente do céu, até a mureta
-    box = {'moscow': (76, 234, 180, 302)}[city]
-    s, ax, ay, dx, dy = GRUPOS[city]['e']
-    return [round(v) for v in (dx + s * (box[0] - ax), dy + s * (box[1] - ay), dx + s * (box[2] - ax), dy + s * (box[3] - ay))]
+    raise KeyError(city)
 
 
 def scene(city, folder, on, probe=None):
@@ -631,8 +619,12 @@ def pesa(img, path, q):
 def luzes(folder, out):
     """Janelas que acendem: a mesma conta de life.py, com os nomes e os lugares daqui."""
     code = (Path(os.environ['ORIGEM']) / 'life.py').read_text()
-    for old, new in (("f'life-{name}.webp'", "f'roda-{name}.webp'"), ("core[200:380, :200] = diff[200:380, :200]", "core[260:450, :125] = diff[260:450, :125]"),
+    for old, new in (("f'life-{name}.webp'", "f'roda-{name}.webp'"), ("f'lights-{place}')", "f'lights-{place}', quality=74 if place == 'moscow' else 86)"), ("core[200:380, :200] = diff[200:380, :200]", "core[260:450, :125] = diff[260:450, :125]"),
                      ("core[200:380, 720:] = diff[200:380, 720:]", "core[260:450, 738:] = diff[260:450, 738:]"),
+                     ("area = nd.sum(core, label, range(1, count + 1))", """area = nd.sum(core, label, range(1, count + 1))
+        if place == 'moscow':                                        # atrás do King nenhuma tela mostra: fora da folha, que tem limite de peso
+            for k, (y_, x_) in enumerate(nd.center_of_mass(core, label, range(1, count + 1))):
+                area[k] *= not (y_ > 270 and 360 < x_ < 505)"""),
                      ("(Path(__file__).parents[2] / 'prototypes/circus-preview/place-lights.mjs')", "(out / 'luzes.mjs')")):
         assert old in code, old
         code = code.replace(old, new)
@@ -865,12 +857,11 @@ def vagoes(folder, out):
 
 
 def natal(folder):
-    """Lugar de cada luzinha do pinheiro de Moscou no quadro: a mesma conta de compose.place."""
-    x, y, h = PINHEIRO
+    """Lugar de cada luzinha no quadro, um grupo por pinheiro de Moscou: a mesma conta de compose.place."""
     im = Image.open(folder / 'moscow-pinheiro.png')
     a, b, c_, d_ = im.getbbox()
-    q = h / (d_ - b)
-    return [(round(x + (u * im.width - (a + c_) / 2) * q, 1), round(y - h + (v * im.height - b) * q, 1), k) for u, v, k in json.loads((folder / 'moscow-pinheiro.json').read_text())]
+    luzes = json.loads((folder / 'moscow-pinheiro.json').read_text())
+    return [[(round(x + (u * im.width - (a + c_) / 2) * h / (d_ - b), 1), round(y - h + (v * im.height - b) * h / (d_ - b), 1), k) for u, v, k in luzes] for x, y, h in PINHEIROS]
 
 
 def carrossel(folder, out, w=104, h=130):
@@ -922,8 +913,8 @@ if __name__ == '__main__':
             pesa(cena, out / f'roda-{city}.webp', q)
             if (out / f'roda-{city}.webp').stat().st_size < 250_000:
                 break
-        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'moscow', 'dubai', 'taj-mahal') else None
-        if city in ('circus', 'london', 'egypt', 'moscow', 'dubai', 'taj-mahal'):
+        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'dubai', 'taj-mahal') else None
+        if city in ('circus', 'london', 'egypt', 'dubai', 'taj-mahal'):
             seen = (scene(city, folder, False, 1.) - scene(city, folder, False, 0.)).mean(2).clip(0, 1)
             box = coberta(city)
             im = Image.open(folder / f'{city}.webp').convert('RGB').crop(box)
@@ -934,7 +925,7 @@ if __name__ == '__main__':
                 c.finish(scene(city, folder, on), folder / f"{city}-{'acesa' if on else 'apagada'}.png")
         print(city, (out / f'roda-{city}.webp').stat().st_size, flush=True)
     novos.anota(folder, out)
-    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('circus', 'london', 'egypt', 'moscow', 'taj-mahal') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
+    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('circus', 'london', 'egypt', 'taj-mahal') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
     onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]
@@ -942,5 +933,5 @@ if __name__ == '__main__':
                            lampadas=lampadas(folder))
     medidas['circus'].update(pontos=do_trem(), passa=TREM)
     medidas['great-wall'].update(enfeites_da_muralha(folder))
-    medidas['moscow']['natal'] = natal(folder) + [(round(x, 1), round(y, 1), k % 3) for f in cordoes() for k, (x, y) in enumerate(f)]
+    medidas['moscow']['natal'] = natal(folder)
     (out / 'grupos.mjs').write_text('// Gerado por fundos.py: d é o lado do monumento, e é o lado esquerdo (escala, origem x e y, destino x e y no quadro).\nexport const GRUPOS=' + json.dumps(medidas) + ';\n')
