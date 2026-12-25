@@ -25,7 +25,7 @@ export const pontas=grade=>[vizinhas(grade.slice(0,3),0),vizinhas(grade.slice(6,
 // Lugar de cada pedaço, em unidades do rolo (128 por casa), a partir de onde a próxima peça da fita estaria.
 // Nas laterais o círculo fecha antes: a peça vem 8 para o meio. Na fita do meio ela recua 38 e aparece menos.
 // k desconta o que as peças que valem cresceram: o pedaço fica do tamanho de sempre e não encosta nelas.
-export const LUGAR=[{x:6.5,y:11.6,k:.83},{x:0,y:-13.5,k:.92},{x:-6.5,y:11.6,k:.83}];
+export const LUGAR=[{x:7.9,y:8.0,k:.83},{x:0,y:-17.4,k:.92},{x:-7.9,y:8.0,k:.83}];
 export function poe(tira,peca,coluna,ponta){
  const l=LUGAR[coluna];tira.style.left=l.x+'px';tira.style.marginTop=(ponta?-l.y:l.y)+'px';tira.style.scale=l.k;tira.classList.add('tr-vizinha');
 }

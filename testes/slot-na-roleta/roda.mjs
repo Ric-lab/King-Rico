@@ -4,21 +4,25 @@ import {gem,shield} from './royal-art.mjs';
 import {instalaVizinhas} from './vizinhas.mjs';
 import {installAula} from './aula.mjs';
 
-const R=166,ARCO=242,DIVISA=43.72;
-// O miolo parado é o papel da slot. Num círculo, três fitas da mesma largura deixam a do meio com 42% da área e as outras com 29%:
-// a divisa fica onde cada fita ocupa um terço. O papel é claro embaixo da peça inteira e só escurece encostado na divisa.
+const R=166,ARCO=242,FITA=87.45;
+// O miolo parado é o papel da slot: três fitas da mesma largura (dono), com uma linha dourada de cada lado de cada fita.
+// O círculo é mais largo que as três juntas; as duas sobras curvas são chapa dourada, parte da roda.
+// O papel é claro embaixo da peça inteira e só escurece encostado na linha.
+const LINHAS=[-1.5,-.5,.5,1.5].map(n=>n*FITA);
 const divisa=x=>`<path d="M${x} ${-R}V${R}" stroke="#8a4a0e" stroke-width="4.6"/><path d="M${x} ${-R}V${R}" stroke="#ffd257" stroke-width="3"/><path d="M${x-.5} ${-R}V${R}" stroke="#fffbd3" stroke-width="1.2"/>`;
 const sulco=x=>`<rect x="${x-9}" y="${-R}" width="18" height="${2*R}" fill="url(#trSulco)"/>`;
-const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" aria-hidden="true"><defs>
+const chapa=l=>`<g transform="scale(${l} 1)"><rect x="${1.5*FITA}" y="${-R}" width="${R+2-1.5*FITA}" height="${2*R}" fill="url(#trChapa)"/></g>`;
+const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" preserveAspectRatio="none" aria-hidden="true"><defs>
  <linearGradient id="trSulco"><stop stop-color="#8a5a14" stop-opacity="0"/><stop offset=".5" stop-color="#8a5a14" stop-opacity=".42"/><stop offset="1" stop-color="#8a5a14" stop-opacity="0"/></linearGradient>
+ <linearGradient id="trChapa"><stop stop-color="#a8650f"/><stop offset=".2" stop-color="#e3a232"/><stop offset=".5" stop-color="#ffd977"/><stop offset=".8" stop-color="#e8a838"/><stop offset="1" stop-color="#b9751a"/></linearGradient>
  <clipPath id="trMiolo"><circle r="${R+1}"/></clipPath></defs>
- <circle r="172" fill="#6d350a"/><g clip-path="url(#trMiolo)"><circle r="${R+1}" fill="#fffdf8"/>${[-DIVISA,DIVISA].map(x=>sulco(x)+divisa(x)).join('')}</g></svg>`;
+ <circle r="172" fill="#6d350a"/><g clip-path="url(#trMiolo)"><circle r="${R+1}" fill="#fffdf8"/>${LINHAS.map(sulco).join('')}${[-1,1].map(chapa).join('')}${LINHAS.map(divisa).join('')}</g></svg>`;
 // Aro e sombra da borda ficam por cima das fitas: a peça que passa some atrás do aro.
 const aro=`<svg class="tr-aro" viewBox="${-R} ${-R} ${2*R} ${2*R}" preserveAspectRatio="none" aria-hidden="true"><defs>
  <linearGradient id="trAro" x2=".7" y2="1"><stop stop-color="#fff3b0"/><stop offset=".25" stop-color="#f6b73a"/><stop offset=".5" stop-color="#b9700f"/><stop offset=".75" stop-color="#ffdf7a"/><stop offset="1" stop-color="#a9610b"/></linearGradient>
  <radialGradient id="trSombra" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"><stop offset=".9" stop-color="#7a3f0c" stop-opacity="0"/><stop offset=".96" stop-color="#7a3f0c" stop-opacity=".14"/><stop offset="1" stop-color="#7a3f0c" stop-opacity=".46"/></radialGradient>
- ${/* Luz no que vale: as quatro sobras do círculo, em volta das nove casas, têm a mesma sombra dourada. */[['trFundo',0,-R,0,R],['trLados',-R,0,R,0]].map(([id,a,b,c,d])=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${a}" y1="${b}" x2="${c}" y2="${d}">${[[0,.7],[.045,.46],[.09,.2],[.13,0]].flatMap(([p,o])=>[[p,o],[1-p,o]]).sort((p,q)=>p[0]-q[0]).map(([p,o])=>`<stop offset="${p}" stop-color="#b8720f" stop-opacity="${o}"/>`).join('')}</linearGradient>`).join('')}</defs>
- <circle r="${R}" fill="url(#trFundo)"/><circle r="${R}" fill="url(#trLados)"/><circle r="${R}" fill="url(#trSombra)"/><circle r="${R+3.2}" fill="none" stroke="#6d350a" stroke-width="6"/><circle r="${R+3.2}" fill="none" stroke="url(#trAro)" stroke-width="4.2"/></svg>`;
+ <linearGradient id="trFundo" gradientUnits="userSpaceOnUse" x1="0" y1="${-R}" x2="0" y2="${R}">${/* Em cima e embaixo a luz cai: ali a peça não vale prêmio. */[[0,.7],[.045,.46],[.09,.2],[.13,0]].flatMap(([p,o])=>[[p,o],[1-p,o]]).sort((p,q)=>p[0]-q[0]).map(([p,o])=>`<stop offset="${p}" stop-color="#b8720f" stop-opacity="${o}"/>`).join('')}</linearGradient></defs>
+ <circle r="${R}" fill="url(#trFundo)"/><circle r="${R}" fill="url(#trSombra)"/><circle r="${R+3.2}" fill="none" stroke="#6d350a" stroke-width="6"/><circle r="${R+3.2}" fill="none" stroke="url(#trAro)" stroke-width="4.2"/></svg>`;
 // Trilhos dos contadores: seguem a borda da roda por fora, nos dois cantos de baixo.
 const ponto=(lado,g)=>[lado*ARCO*Math.cos(g*Math.PI/180),ARCO*Math.sin(g*Math.PI/180)],GRAUS=[63.5,56,48.5,41,33.5];
 const risco=lado=>{const [a,b]=ponto(lado,65.5),[c,d]=ponto(lado,31.5);return `M${a} ${b}A${ARCO} ${ARCO} 0 0 ${lado>0?0:1} ${c} ${d}`;};
@@ -49,7 +53,7 @@ function abreNoGiro(fc,stage){
  addEventListener('pagehide',()=>clearInterval(vigia),{once:true});
  const gira=fc.spin;fc.spin=(...a)=>{const r=gira(...a);if(ocupado())abre();return r;};
  // Tranco do giro (dono): a roda inteira avança e, um instante depois, só o miolo salta para a frente e assenta.
- const roda=stage.querySelector('.kr-wheel'),miolo=[stage.querySelector('.kr-cabinet-impact'),stage.querySelector('.tr-placa')];let ultimo=-1e4;
+ const roda=stage.querySelector('.kr-wheel'),miolo=stage.querySelector('.kr-cabinet-impact');let ultimo=-1e4;
  const s=(...v)=>v.map(([k,offset,easing])=>({transform:`scale(${k})`,offset,easing}));
  function pulso(){
   if(performance.now()-ultimo<600||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -57,8 +61,8 @@ function abreNoGiro(fc,stage){
   const fora='cubic-bezier(.15,.8,.3,1)',volta='cubic-bezier(.45,0,.3,1)';
   roda.animate(s([1,0,fora],[1.09,.3,volta],[.985,.72,volta],[1,1]),{duration:620,composite:'add'});
   // A slot acompanha o avanço da roda e soma o salto dela, 110 ms depois.
-  miolo[0].animate(s([1,0,fora],[1.09,.3,volta],[.985,.72,volta],[1,1]),{duration:620,composite:'add'});
-  for(const n of miolo)n.animate(s([1,0,fora],[1.13,.34,volta],[.975,.74,volta],[1,1]),{duration:680,delay:110,composite:'add'});
+  miolo.animate(s([1,0,fora],[1.09,.3,volta],[.985,.72,volta],[1,1]),{duration:620,composite:'add'});
+  miolo.animate(s([1,0,fora],[1.13,.34,volta],[.975,.74,volta],[1,1]),{duration:680,delay:110,composite:'add'});
  }
  const efeito=fc.spinFx;fc.spinFx=(...a)=>{if(a[0]!=='prebuild')pulso();return efeito.apply(fc,a);};
  // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo.
@@ -68,7 +72,7 @@ function abreNoGiro(fc,stage){
 
 // Conforme a altura da tela, a prévia desce ou sobe a máquina alguns pontos. Aqui ela tem de ficar no centro da roda: mede e corrige.
 function centra(stage){
- const casa=stage.querySelectorAll('.park-reels>.park-reel-cell')[4],roda=stage.querySelector('.tr-placa');let ajuste=2.1;
+ const casa=stage.querySelectorAll('.park-reels>.park-reel-cell')[4],roda=stage.querySelector('.kr-wheel .park-wheel-machine');let ajuste=2.1;
  const mede=()=>{
   if(stage.classList.contains('tr-aberta')||!casa.offsetWidth)return;
   const t=stage.getBoundingClientRect(),a=casa.getBoundingClientRect(),b=roda.getBoundingClientRect(),erro=(a.y+a.height/2-b.y-b.height/2)*stage.offsetWidth/t.width;
@@ -80,7 +84,7 @@ function centra(stage){
 
 export function installRoda(stage,fc){
  const wheel=stage.querySelector('.kr-wheel'),machine=wheel.querySelector('.park-wheel-machine');
- machine.querySelector('.park-wheel').insertAdjacentHTML('afterend',placa);
+ stage.querySelector('.park-cabinet-body').insertAdjacentHTML('afterbegin',placa);
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  wheel.insertAdjacentHTML('beforebegin',trilhos);
  stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);

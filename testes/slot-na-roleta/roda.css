@@ -14,53 +14,56 @@
 /* O número pula dentro do próprio vão: maior que isto a placa e o ponteiro o cortavam. */
 @keyframes trSorteado{0%{scale:1}45%{scale:1.24}70%{scale:1.04}}
 @keyframes trVence{40%{transform:scale(1.09)}}
-.tr-placa{position:absolute;z-index:3;left:50%;top:50%;width:323.4px;height:323.4px;margin:-161.7px;scale:var(--tr-m);filter:drop-shadow(0 3px 7px #2a0a3cd0)}
+/* O papel anda na mesma camada das fitas e do aro. Preso à roda, ele se desencontrava do aro por alguns quadros ao abrir e a faixa aparecia no vão. */
+.tr-placa{position:absolute;left:50%;top:474.6px;width:519.8px;height:567.8px;margin:-283.9px 0 0 -259.9px;border-radius:50%;box-shadow:0 5px 12px #2a0a3cd0;pointer-events:none}
 /* A ponta termina no aro dourado e nunca chega ao número. */
 .kr-wheel.kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-15px;width:26px;height:23px;background:none;z-index:4}
 .tr-ponteiro{display:block;width:100%;height:100%}
 /* Rolos: o miolo da roda É a slot (roda.mjs desenha papel, divisas e aro). Medidas com a roda parada, em pontos do palco a partir do centro:
-   colunas a 80,6 e linhas a 77,5, para o vão entre colunas (10,6) e entre linhas (7,5) serem parecidos e a trinca se ler em qualquer direção;
-   divisas a 41,1, para cada fita ficar com um terço da área do círculo. Sobra o mesmo espaço nos quatro lados, e ali a luz cai (trFundo e trLados).
+   três fitas de 82,2 de largura, iguais (dono, 25/12: "quero a fita igual em largura"), com a peça no meio de cada uma; linhas a 76,4, para o vão entre linhas (6,4) ficar perto do vão entre colunas (12,2) e a trinca se ler em qualquer direção.
+   O que sobra do círculo dos dois lados das fitas é acabamento dourado da roda.
    Do toque no SPIN até a rodada acabar, a roda cresce (--tr-z) só até a beira da tela e o miolo cresce mais que ela (--tr-m), por cima da faixa dos números.
    O tranco do começo do giro é o pulso de roda.mjs, somado a isto. */
-.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6386;--tr-z:1;--tr-m:1;--tr-desce:0px}
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6295;--tr-z:1;--tr-m:1;--tr-desce:0px}
 .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.02;--tr-m:1.085;--tr-desce:5px}
-.park-circus-stage:has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel,.tr-placa){transition:scale .34s cubic-bezier(.3,1.5,.5,1)}
-.park-circus-stage:not(.tr-aberta):has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel,.tr-placa){transition:scale .42s cubic-bezier(.4,0,.2,1)}
+.park-circus-stage:has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .34s cubic-bezier(.3,1.5,.5,1)}
+.park-circus-stage:not(.tr-aberta):has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .42s cubic-bezier(.4,0,.2,1)}
 .park-circus-stage:has(.kr-wheel) .kr-cabinet-impact{transform-origin:226.5px 476.7px;scale:calc(var(--tr-k)*var(--tr-z)*var(--tr-m));translate:.2px calc(var(--tr-y) - 476.7px - var(--tr-ajuste,2.1px)*var(--tr-z)*var(--tr-m))}
 .park-circus-stage:has(.kr-wheel) :is(.kr-grid,.park-reel-window-back,.park-reel-separator){display:none}
 .park-circus-stage:has(.kr-wheel) .park-reel-shell{background:none!important}
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{--kr-x0:0px!important;--kr-x1:0px!important;--kr-x2:0px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:29.7px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:298.3px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reels,.park-reel-effects){clip-path:ellipse(258.3px 262.9px at 227px 475.5px)}
-.park-circus-stage:has(.kr-wheel) .park-reel-frame{left:50%!important;top:474.6px!important;width:var(--tr-lado)!important;height:var(--tr-alto)!important;margin:calc(var(--tr-alto)/-2) 0 0 calc(var(--tr-lado)/-2)!important;border:0!important;transform:none!important;--tr-lado:494.6px;--tr-alto:540.3px}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:25.0px!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:303.0px!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reels,.park-reel-effects){clip-path:ellipse(262.1px 266.7px at 227px 475.5px)}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame{left:50%!important;top:474.6px!important;width:var(--tr-lado)!important;height:var(--tr-alto)!important;margin:calc(var(--tr-alto)/-2) 0 0 calc(var(--tr-lado)/-2)!important;border:0!important;transform:none!important;--tr-lado:501.7px;--tr-alto:548.0px}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame>div:has(>img){display:none}
+/* A etiqueta do prêmio recua para caber inteira na casa do canto. */
+.park-circus-stage:has(.kr-wheel) .kr-mark:after{right:17px;top:12px}
 .tr-aro{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .park-circus-stage:has(.kr-wheel) :is(.park-physical-reel,.park-physical-window){overflow:visible;contain:none}
 /* O brilho de cada coluna ocupa a fita inteira. */
-.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-fx-column{top:212.7px;height:525.6px;width:192.2px!important;-webkit-mask:none;mask:none}
-.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-0{left:-33.9px!important}
-.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-1{left:158.3px!important;width:137.4px!important}
-.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-2{left:295.7px!important}
+.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-fx-column{top:208.9px;height:533.2px;width:139.4px!important;-webkit-mask:none;mask:none}
+.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-0{left:17.9px!important}
+.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-1{left:157.3px!important}
+.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-2{left:296.7px!important}
 .tr-espia[hidden]{display:none}
 /* A câmera antiga aproximava a máquina. Aqui roda e slot crescem uma vez só. */
 .park-circus-stage.park-circus-stage[data-camera]:has(.kr-wheel),.park-circus-stage.kr-trio-zoom.kr-trio-zoom:has(.kr-wheel){--kr-push:1!important;--kr-lift:0px!important}
 /* Todas as peças têm o mesmo tamanho (dono, 25/12): o lado maior da parte pintada mede 70 pontos do palco em todas, e nenhuma encosta no aro, na divisa ou na vizinha.
    A arte de cada uma enche a própria folha de um jeito, por isso o fator (--kr-big) muda; o que tem de ser igual é a medida na tela.
    --kr-dy centra o desenho na casa; só o baú, que é quadrado, sobe 3 pontos para as quatro pontas ficarem longe do aro. Vale na casa e na fita, senão a peça pula ao parar. */
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.1671;--kr-dy:0.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.1757;--kr-dy:-2.6px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.1768;--kr-dy:-1.2px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.1768;--kr-dy:-2.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.3009;--kr-dy:-5.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.3279;--kr-dy:-0.4px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.2761;--kr-dy:-0.3px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.3420;--kr-dy:-0.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.3271;--kr-dy:-0.8px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.1717;--kr-dy:-0.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.2606;--kr-dy:-0.6px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.1716;--kr-dy:-0.6px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.1839;--kr-dy:0.0px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.1926;--kr-dy:-2.6px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.1937;--kr-dy:-1.2px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.1937;--kr-dy:-2.0px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.3196;--kr-dy:-5.2px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.3470;--kr-dy:-0.4px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.2945;--kr-dy:-0.3px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.3613;--kr-dy:-0.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.3462;--kr-dy:-0.8px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.1886;--kr-dy:-0.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.2788;--kr-dy:-0.6px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.1885;--kr-dy:-0.6px}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell>[data-reel-symbol]{top:calc(50% + var(--kr-dy))!important}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell>[data-reel-symbol]{top:calc(2px + var(--kr-dy))!important}
 /* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
