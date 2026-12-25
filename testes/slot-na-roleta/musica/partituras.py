@@ -1,10 +1,10 @@
-"""As nove músicas de fundo do teste, uma por lugar. Melodias feitas para o jogo; de fora só entram duas coisas:
+"""As treze músicas de fundo do teste, uma por lugar. Melodias feitas para o jogo; de fora só entram duas coisas:
 o tema do Circo, que já era a música do King Rico (ui/park/circus-music.js), e o carrilhão do Big Ben, de 1793, em Londres.
 
 Todas ficam em tons que têm dó, ré, mi, sol e lá, as notas dos sinos e das moedas do jogo: prêmio nenhum desafina com a música.
 """
 import tambores as T
-from mesa import Faixa, acorde, partitura, perto
+from mesa import SR, Faixa, acorde, partitura, perto
 
 
 def cifras(texto, tempos=4):
@@ -502,4 +502,239 @@ def moscou():
     return f, junta(ha, ha, hb, ha)
 
 
-MUSICAS = {'circus': circo, 'egypt': egito, 'paris': paris, 'new-york': nova_york, 'fuji': fuji, 'great-wall': muralha, 'taj-mahal': taj, 'london': londres, 'moscow': moscou}
+# ================================================================ Rio: choro de flauta, bandolim e cavaquinho, com a batucada entrando aos poucos
+def rio():
+    f = Faixa(100, 24, sala=(1., .13), brilho=.3)
+    ha = cifras('C | A7 | Dm | G7 | C | A7 | D7 G7 | C')
+    hb = cifras('Am | E7 | Am | A7 | Dm | Am | B7 E7 | Am G7')
+    a = ('G4:.25 C5:.5! E5:.25 D5:.5 C5 E5:.25 G5:.5! A5:.25 G5:.5 E5 | E5:.25 G5:.5! E5:.25 C#5:.5 A4 B4:.25 C#5 D5 E5 G5:.5 E5 | F5:.25 A5:.5! F5:.25 D5:.5 E5 F5:.25 E5 D5 C#5 D5:.5 A4 | B4:.25 D5:.5! F5:.25 E5:.5 D5 G5:.25 F5 D5 B4 G4:.5 -:.5 |'
+         'G4:.25 C5:.5! E5:.25 D5:.5 C5 E5:.25 G5:.5! A5:.25 G5:.5 C6 | B5:.25 A5:.5! G5:.25 E5:.5 C#5 E5:.25 D5 C#5 E5 G5:.5 E5 | F#5:.25 A5:.5! F#5:.25 D5:.5 E5 F5:.25 E5 D5 C5 B4:.5 D5 | C5:.25 E5:.5! G5:.25 E5:.5 D5 C5:1 -:1')
+    segunda = ('E4:.25 G4:.5 C5:.25 B4:.5 G4 C5:.25 E5:.5 F5:.25 E5:.5 C5 | C#5:.25 E5:.5 C#5:.25 A4:.5 E4 G4:.25 A4 B4 C#5 E5:.5 C#5 | D5:.25 F5:.5 D5:.25 A4:.5 C5 D5:.25 C5 A4 G4 F4:.5 F4 | G4:.25 B4:.5 D5:.25 C5:.5 B4 D5:.25 D5 B4 G4 D4:.5 -:.5 |'
+               'E4:.25 G4:.5 C5:.25 B4:.5 G4 C5:.25 E5:.5 F5:.25 E5:.5 G5 | G5:.25 E5:.5 E5:.25 C#5:.5 A4 C#5:.25 B4 A4 C#5 E5:.5 C#5 | D5:.25 F#5:.5 D5:.25 A4:.5 C5 D5:.25 C5 B4 A4 G4:.5 B4 | G4:.25 C5:.5 E5:.25 C5:.5 B4 G4:1 -:1')
+    b = ('A4:.25 B4 C5 E5 A5:.75! G#5:.25 A5 E5:.5 C5:.25 A4:1 | G#4:.25 B4 D5 E5 G#5:.75! F5:.25 E5 D5:.5 B4:.25 G#4:1 | A4:.25 C5 E5 A5 C6:.75! B5:.25 A5 E5:.5 C5:.25 E5:1 | E5:.25 G5:.5! E5:.25 C#5:.5 A4 C#5:.25 E5 G5 Bb5 A5:1 |'
+         'A5:.25 F5 D5 F5 A5:.75! G5:.25 F5 D5:.5 A4:.25 D5:1 | E5:.25 C5 A4 C5 E5:.75! D5:.25 C5 A4:.5 E4:.25 A4:1 | D#5:.25 F#5 A5 F#5 D#5:.5 B4 E5:.25 D5 B4 G#4 E4:1 | A4:.25 C5 E5 A5 E5:.5 C5 B4:.25 D5 F5 G5 B5:.5 G5')
+    responde = '-:3 E5:.25 A5 C6 E6 | -:3 E5:.25 G#5 B5 D6 | -:3 A5:.25 C6 E6 C6 | -:4 | -:3 D5:.25 F5 A5 D6 | -:3 C5:.25 E5 A5 C6 | -:4 | -:4'
+    baixaria = '-:3 C3:.25 B2 A2 G2 | -:3 A2:.25 G2 F2 E2 | -:3 D3:.25 C3 A2 F2 | -:2 G2:.25 A2 B2 D3 G3 F3 E3 D3 | -:3 C3:.25 B2 A2 G2 | -:3 A2:.25 B2 C#3 E3 | -:2 -:1 G2:.25 A2 B2 D3 | C3:.5 -:.5 -:1 G3:.25 F3 E3 D3 C3:.5 -:.5'
+    f.trilha('flauta', 0, .08, 1.2)
+    f.trilha('bandolim', -1, -.12)
+    f.trilha('segunda', -7, .28)
+    f.trilha('cavaquinho', -9, -.3)
+    f.trilha('violao', -8, .3)
+    f.trilha('baixo', -6, 0, .4)
+    f.trilha('surdo', -5, 0, .5)
+    f.trilha('pandeiro', -8, .15, .7)
+    f.trilha('platinelas', -16, .2, .6)
+    f.trilha('tamborim', -10, -.25, .7)
+    f.trilha('agogo', -15, .35)
+    f.trilha('cuica', -12, -.35, .8)
+    f.trilha('apito', -17, .1)
+    f.trilha('ganza', -20, -.15, .5)
+    f.toca('flauta', 'flauta', a, .85, em=0, oitava=1, liga=.86)
+    f.toca('flauta', 'flauta', a, .9, em=16, oitava=1, liga=.86)
+    f.toca('bandolim', 'bandolim', b, .9, em=8, liga=.95)
+    f.toca('bandolim', 'cavaquinho', b, .5, em=8, liga=.95)
+    f.toca('bandolim', 'bandolim', a, .7, em=16, liga=.95)
+    f.toca('flauta', 'flauta', responde, .55, em=8, liga=.8)
+    f.toca('segunda', 'clarinete', segunda, .75, em=16, liga=.88)
+    for em, h in ((0, ha), (8, hb), (16, ha)):                           # o centro do cavaquinho fala junto com o tamborim
+        batida(f, 'cavaquinho', 'cavaquinho', h, [(k / 4, .22) for k in (0, 2, 4, 5, 7, 9, 11, 12, 14)], 69, 4, em, .75, rola=.004)
+        batida(f, 'cavaquinho', 'bandolim', h, [(k / 4, .2) for k in (0, 2, 4, 5, 7, 9, 11, 12, 14)], 69, 4, em, .4, rola=.006)
+        batida(f, 'violao', 'violao', h, [(.5, .4), (1.25, .45), (2.5, .4), (3.25, .45)], 57, 3, em, .7, rola=.006)
+        baixo(f, 'baixo', 'baixo', h, [(0, .7, 1), (.75, .25, 5), (1, .9, 5), (2, .7, 1), (2.75, .25, 5), (3, .9, 1)], 36, em, .85)
+    for em in (0, 16):
+        f.toca('violao', 'violao', baixaria, .95, em=em, liga=1.1)
+    f.bate('surdo', T.surdo, '....X.......X...' + '....X.......X..x', compassos=24, v=.95)
+    f.bate('surdo', T.surdo_mudo, 'x.......x.......', compassos=24, v=.75)
+    f.bate('pandeiro', T.pandeiro_polegar, 'X.....o.X.....o.', compassos=24, v=.8)
+    f.bate('pandeiro', T.pandeiro_tapa, '...o..x....o..x.' + '...o..x....ox.x.', compassos=24, v=.7)
+    f.bate('platinelas', 'pandeirola', 'xooXxooXxooXxooX', compassos=24, v=.6)
+    f.bate('tamborim', T.tamborim, 'x.x.Xx.x.x.Xx.x.', compassos=24, v=.8)
+    f.bate('agogo', 'agogo', 'x.x.....x.x.....', em=8, compassos=16, v=.7)
+    f.bate('agogo', 'agogo_grave', '....x.xx....x.x.', em=8, compassos=16, v=.7)
+    for em, compassos in ((3, 1), (7, 1), (11, 1), (15, 1), (16, 8)):      # a cuíca responde no fim das frases e só depois toma conta
+        f.bate('cuica', 'cuica', 'x.x...x...x.....' + 'x.x...x.....x.x.', em=em, compassos=compassos, v=.8)
+        f.bate('cuica', 'cuica_grave', '........x.....x.' + '........x.......', em=em, compassos=compassos, v=.8)
+    f.bate('ganza', 'ganza', 'XoxoXoxoXoxoXoxo', em=8, compassos=16, v=.6)
+    for t0, peca in ((62, 'apito'), (63, 'apito_curto'), (63.5, 'apito_curto'), (94, 'apito_curto'), (94.5, 'apito_curto'), (95, 'apito')):
+        f.golpe('apito', peca, t0, .8)
+    return f, junta(ha, hb, ha)
+
+
+# ================================================================ Mediterrâneo: tarantela de bandolim, canção com trêmulo e dança grega de bouzouki
+def mediterraneo():
+    f = Faixa(138, 32, sala=(1.1, .15), brilho=.2)
+    ha = cifras('Am | Dm Am | E7 | Am | Am | Dm | Am E7 | Am')
+    hb = cifras('C | G7 | G7 | C | C7 | F | C G7 | C E7')
+    hc = cifras('Am | E7 | Dm | Am E7 | C | Dm | E7 | Am')
+
+    def giro(texto):
+        """Compasso de tarantela: três colcheias por tempo. Nota sozinha vale uma, com - duas, com = o tempo inteiro."""
+        vale = {'-': 2 / 3, '=': 1.}
+        return ' '.join(n if n == '|' else f"{n[:-1] if n[-1] in vale else n}:{vale.get(n[-1], 1 / 3):.12f}" for n in texto.split())
+    a = giro('E5- E5 A5 G#5 A5 B5- A5 E5= | D5- D5 F5 E5 D5 C5- B4 A4= | B4- B4 E5 D5 E5 F5- E5 D5= | C5 B4 A4 B4 G#4 B4 A4- E4 A4= |'
+             'E5- E5 A5 G#5 A5 B5- C6 A5= | A5- A5 F5 E5 F5 A5- G5 F5= | E5 F5 E5 D5 C5 D5 C5 B4 A4 G#4= | A4 C5 E5 A5 G#5 A5 A5= A4=')
+    terca = giro('C5- C5 E5 D5 E5 G#5- E5 C5= | A4- A4 D5 C5 A4 A4- G#4 E4= | G#4- G#4 B4 B4 B4 D5- B4 B4= | A4 G#4 E4 G#4 E4 G#4 E4- E4 E4= |'
+                 'C5- C5 E5 D5 E5 G#5- A5 E5= | F5- F5 D5 C5 D5 F5- E5 D5= | C5 D5 C5 B4 A4 B4 A4 G#4 E4 E4= | E4 A4 C5 E5 D5 E5 E5= E4=')
+    b = 'G5:1.5* E5:.5 C5:1* E5 | F5:1.5* D5:.5 B4:2* | F5:1.5* D5:.5 B4:1* D5 | E5:1.5* C5:.5 G4:2* | G5:1.5* E5:.5 C5:1* E5 | A5:2* F5:1* A5 | G5:1* E5 F5* D5 | C5:2* -:.5 B4 C5 D5'
+    canto = 'E4:2 G4 | D4:2 G4 | D4:2 F4 | G4:2 E4 | E4:2 Bb4 | A4:3 C5:1 | E4:2 B4 | E4:2 G#4'
+    c = ('E5:.5! E5 E5:.25 F5 E5 D#5 E5:.5 C5 A4:1 | B4:.5! C5 D5:.25 E5 D5 C5 B4:.5 G#4 E4:1 | D5:.5! D5 F5:.25 G5 F5 E5 D5:.5 E5 F5:1 | E5:.5! C5 B4:.25 C5 B4 A4 G#4:.5 B4 E5:1 |'
+         'G5:.5! G5 G5:.25 A5 G5 F5 G5:.5 E5 C5:1 | F5:.5! F5 F5:.25 G5 F5 E5 F5:.5 D5 A4:1 | G#4:.5! B4 D5:.25 E5 D5 C5 B4:.5 C5 D5 B4 | A4:.5! C5 E5:.25 F5 E5 D#5 E5:.5 A5 A5:1')
+    cc = ('C5:.5! C5 C5:.25 D5 C5 B4 C5:.5 A4 E4:1 | G#4:.5! A4 B4:.25 C5 B4 A4 G#4:.5 E4 B3:1 | A4:.5! A4 D5:.25 E5 D5 C5 A4:.5 C5 D5:1 | C5:.5! A4 G#4:.25 A4 G#4 F#4 E4:.5 G#4 B4:1 |'
+          'E5:.5! E5 E5:.25 F5 E5 D5 E5:.5 C5 G4:1 | D5:.5! D5 D5:.25 E5 D5 C5 D5:.5 A4 F4:1 | E4:.5! G#4 B4:.25 C5 B4 A4 G#4:.5 A4 B4 G#4 | E4:.5! A4 C5:.25 D5 C5 B4 C5:.5 E5 E5:1')
+    f.trilha('bandolim', 0, -.1)
+    f.trilha('sanfona', -3, .15)
+    f.trilha('segunda', -7, .3)
+    f.trilha('bouzouki', 0, .08)
+    f.trilha('violao', -8, -.3)
+    f.trilha('fole', -11, .3)
+    f.trilha('baixo', -5, 0, .4)
+    f.trilha('cordas', -13, 0, 1.4)
+    f.trilha('pandeiro', -13, .2, .8)
+    f.trilha('bumbo', -11, 0, .5)
+    f.trilha('dum', -8, -.1, .6)
+    f.trilha('palmas', -17, .3)
+    for em in (0, 24):
+        f.toca('bandolim', 'bandolim', a, .9, em=em, liga=.95)
+    f.toca('sanfona', 'sanfona', a, .75, em=0, liga=.8)
+    f.toca('sanfona', 'sanfona', a, .85, em=24, liga=.82)
+    f.toca('segunda', 'sanfona', terca, .6, em=0, liga=.8)
+    f.toca('segunda', 'clarinete', terca, .75, em=24, liga=.82)
+    f.toca('segunda', 'flautim', a, .4, em=24, liga=.8)
+    f.toca('bandolim', 'bandolim', b, .85, em=8, liga=1.)
+    f.toca('segunda', 'cordas', canto, .6, em=8, liga=1.)
+    f.toca('bouzouki', 'bouzouki', c, .9, em=16, liga=.95)
+    f.toca('bouzouki', 'bouzouki', cc, .62, em=16, liga=.95)
+    f.toca('bouzouki', 'santur', c, .6, em=16, liga=.95)               # a segunda corda de cada par, mais metálica
+    danca = [(q + k / 3, .3) for q in range(4) for k in (1, 2)]
+    for em, h in ((0, ha), (24, ha)):
+        batida(f, 'violao', 'violao', h, danca, 59, 3, em, .7, rola=.005)
+        batida(f, 'fole', 'bandoneon', h, danca, 60, 3, em, .55, curto=.9)
+        baixo(f, 'baixo', 'baixo', h, [(0, .85, 1), (1, .85, 5), (2, .85, 1), (3, .85, 5)], 40, em, .85)
+    batida(f, 'violao', 'violao', hb, [(.5, .45), (1, .45), (1.5, .45), (2.5, .45), (3, .45), (3.5, .45)], 60, 3, 8, .6, rola=.008)
+    baixo(f, 'baixo', 'baixo', hb, [(0, 1.8, 1), (2, 1.8, 5)], 40, 8, .8)
+    colchao(f, 'cordas', 'cordas_lentas', hb, 62, 3, 8, .6)
+    batida(f, 'violao', 'violao', hc, [(.5, .4), (1.5, .4), (2.5, .4), (3.5, .4)], 59, 4, 16, .8, rola=.006)
+    baixo(f, 'baixo', 'baixo', hc, [(0, .85, 1), (1, .85, 5), (2, .85, 1), (3, .85, 5)], 40, 16, .9)
+    f.bate('pandeiro', 'pandeirola', 'XooxooXooxoo', em=0, compassos=8, v=.8)
+    f.bate('pandeiro', 'pandeirola', 'XooxooXooxoo', em=24, compassos=8, v=.9)
+    f.bate('pandeiro', 'pandeirola', 'x...x...x...x...', em=8, compassos=8, v=.45)
+    f.bate('pandeiro', 'pandeirola', '..x...x...x...x.', em=16, compassos=8, v=.7)
+    for c0 in (7, 31):                                                   # o pandeiro treme no fim da frase
+        for k in range(16):
+            f.golpe('pandeiro', 'pandeirola', c0 * 4 + 2 + k / 8, .3 + .03 * k, solto=.002)
+    f.bate('bumbo', 'bumbo_banda', 'X...x...X...x...', em=0, compassos=8, v=.7)
+    f.bate('bumbo', 'bumbo_banda', 'X...x...X...x...', em=24, compassos=8, v=.8)
+    f.bate('dum', T.dum, 'X.....x.X.......', em=16, compassos=8, v=.9)
+    f.bate('dum', T.tek, '...x..x....xx...' + '...x..x....xx.xx', em=16, compassos=8, v=.65)
+    f.bate('palmas', 'palmas', '....x.......x...', em=20, compassos=4, v=.8)
+    return f, junta(ha, hb, hc, ha)
+
+
+# ================================================================ Dubai: noite de cassino, com naipe de cordas árabe, alaúde, metais abertos e o compasso do Golfo
+def dubai():
+    f = Faixa(108, 24, sala=(1.6, .2), brilho=.5)
+    ha = cifras('Dm | Bbmaj7 | Gm9 | A7 | Dm | Bbmaj7 | Gm9 A7 | Dm')
+    hb = cifras('Gm9 | C9 | Fmaj7 | Bbmaj7 | Gm9 | A7 | Dm | A7')
+    a = ('D5:.75! E5:.25 F5:.5 E5 D5 A4 D5:1 | F5:.75! G5:.25 A5:.5 G5 F5 E5 D5:1 | G5:.5! F5:.25 E5 D5:.5 F5 E5:.25 D5 C5 Bb4 A4:1 | A4:.25 Bb4 C#5 D5 E5:1! D5:.25 C#5 Bb4 C#5 A4:1 |'
+         'D5:.75! E5:.25 F5:.5 E5 D5 F5 A5:1 | Bb5:.75! A5:.25 G5:.5 F5 D5 F5 A5:1 | G5:.5! Bb5 A5:.25 G5 F5 E5 C#5:.5 E5 G5:.25 F5 E5 C#5 | D5:1.5! A4:.5 D5:1 -:1')
+    b = ('D5:.5! G5 Bb5:1 A5:.25 Bb5 A5 G5 F5:1 | E5:.5! G5 A5:1 G5:.25 A5 G5 F5 E5:1 | C5:.5! F5 A5:1 G5:.25 A5 G5 F5 E5:1 | D5:.5! F5 A5:1 G5:.25 A5 G5 F5 D5:1 |'
+         'Bb4:.5! D5 G5:1 F5:.25 G5 F5 E5 D5:1 | C#5:.5! E5 G5:1 F5:.25 G5 F5 E5 C#5:1 | D5:.5! F5 A5:1 D6:1 C6:.5 A5 | Bb5:.25 A5 G5 F5 E5 F5 E5 D5 C#5 D5 E5 G5 E5:1')
+    f.trilha('cordas', 0, 0, 1.2)
+    f.trilha('alaude', -2, -.2)
+    f.trilha('ney', -6, .25, 1.5)
+    f.trilha('teclas', -12, .3)
+    f.trilha('qanun', -8, .3, 1.2)
+    f.trilha('metais', -5, .1)
+    f.trilha('harpa', -13, -.3, 1.4)
+    f.trilha('veu', -18, 0, 1.3)
+    f.trilha('baixo', -5, 0, .3)
+    f.trilha('bumbo', -8, 0, .3)
+    f.trilha('palmas', -14, .05)
+    f.trilha('chimbal', -20, .25, .6)
+    f.trilha('dum', -5, -.1, .6)
+    f.trilha('tek', -9, .15, .8)
+    f.trilha('riq', -17, -.3)
+    for em in (0, 16):
+        f.toca('cordas', 'cordas', a, .8, em=em, liga=.96)
+        f.toca('cordas', 'violinos', a, .6, em=em, oitava=1, liga=.96)
+        f.toca('alaude', 'alaude', a, .95, em=em, oitava=-1)
+        f.toca('alaude', 'banjo', a, .6, em=em)
+    f.toca('alaude', 'alaude', b, .95, em=8)
+    f.toca('alaude', 'banjo', b, .6, em=8)
+    f.toca('cordas', 'cordas', 'D4+F4:4 | E4+G4 | A4+C5 | D4+F4 | D4+F4 | E4+G4 | F4+A4 | E4+G4', .5, em=8, liga=1.)
+    f.toca('ney', 'ney', '-:3 A5:.5 D6~ | -:3 D6:.5 F6~ | -:3 A5:.5 D6~ | -:3 E6:.5 C#6~ | -:3 A5:.5 F6~ | -:3 D6:.5 F6~ | -:4 | -:3 F6:.5 E6~', .6, em=16)
+    luzes = {'Dm': (62, 65, 69, 74), 'Bbmaj7': (62, 65, 69, 70), 'Gm9': (62, 65, 67, 70), 'A7': (61, 64, 67, 69), 'C9': (60, 64, 67, 70), 'Fmaj7': (60, 64, 65, 69)}
+    for em, h in ((0, ha), (8, hb), (16, ha)):
+        batida(f, 'teclas', 'piano_eletrico', h, [(.5, .45), (1.5, .9), (3, .9)], 64, 4, em, .7)
+        baixo(f, 'baixo', 'baixo_eletrico', h, [(0, .7, 1), (.75, .25, 8), (1.5, .45, 1), (2, .7, 1), (2.75, .25, 8), (3.5, .45, 5)], 36, em, .9)
+        colchao(f, 'veu', 'veu', h, 62, 4, em, .6)
+        for t0, d, nome in h:                                             # luzes de letreiro: o qanun corre o acorde em fila
+            for k in range(int(d * 4)):
+                f.nota('qanun', 'santur', em * 4 + t0 + k / 4, luzes[nome][(0, 1, 2, 3, 2, 1, 2, 3)[k % 8]] + 12, .3, .6 if k % 4 == 0 else .42)
+    la, re, si = 'A3 E4 G4 C#5', 'A3 D4 F4 D5', 'Bb3 D4 F4 D5'
+    ataque = {3: (la, 2), 7: (re, 3), 11: (si, 2), 15: (la, 2), 19: (la, 2), 23: (re, 3)}
+    for c0, (acorde_aberto, t0) in ataque.items():                         # metais bem espalhados: fechados, eles viram buzina
+        d = acorde_aberto.replace(' ', '+')
+        for instrumento, v in (('trompete', .8), ('trombone', .7), ('cordas', .7)):
+            f.toca('metais', instrumento, f'-:{t0} {d}:.4! -:.1 {d}:.4! -:.1' + (f' {d}:1!' if t0 == 2 else ''), v, em=c0)
+    for c0, notas in ((7, (62, 65, 69, 74, 77, 81, 86)), (15, (61, 64, 67, 69, 73, 76, 81, 85)), (23, (62, 65, 69, 74, 77, 81, 86))):
+        corre(f, 'harpa', 'harpa', c0 * 4 + 3, notas, .1, .75, 1.6)
+    f.bate('bumbo', 'bumbo_synth', 'X...x...X...x...', compassos=24, v=.85)
+    f.bate('palmas', 'palmas', '....x.......x...', em=4, compassos=20, v=.8)
+    f.bate('chimbal', 'chimbal', 'o.x.o.x.o.x.o.xo', compassos=24, v=.6)
+    f.bate('dum', T.dum, 'X..x....X..x....', compassos=24, v=.95)
+    f.bate('tek', T.tek, '......X...x...X.' + '......X...x.x.X.', compassos=24, v=.85)
+    f.bate('tek', T.ka, '.oo.oo.o.oo.oo.o', compassos=24, v=.75)
+    f.bate('riq', 'pandeirola', 'o.x.o.xoo.x.o.xo', compassos=24, v=.6)
+    return f, junta(ha, hb, ha)
+
+
+# ================================================================ Sydney: festa de campo australiana, com didjeridu, varas de madeira, rabeca, sanfona e banjo
+def sydney():
+    f = Faixa(112, 24, sala=(1., .13), brilho=.3)
+    ha = cifras('G | C | G | D | G | C | G D | G')
+    hb = cifras('Em | C | G | D | Em | C | G D | G')
+    a = ('D5:.5! B4 G4:1 A4:.5 B4 D5:1 | E5:.5! D5 C5:1 E5:.5 G5 E5:1 | D5:.5! B4 G4:1 B4:.5 D5 G5:1 | F#5:.5! E5 D5:1 A4:2 |'
+         'D5:.5! B4 G4:1 A4:.5 B4 D5:1 | E5:.5! G5 A5:1 G5:.5 E5 C5:1 | B4:.5! D5 G5 D5 C5 A4 F#4 A4 | G4:1! B4:.5 A4 G4:2')
+    terca = ('B4:.5! G4 D4:1 F#4:.5 G4 B4:1 | C5:.5! B4 G4:1 C5:.5 E5 C5:1 | B4:.5! G4 D4:1 G4:.5 B4 D5:1 | D5:.5! C5 A4:1 F#4:2 |'
+             'B4:.5! G4 D4:1 F#4:.5 G4 B4:1 | C5:.5! E5 E5:1 E5:.5 C5 G4:1 | G4:.5! B4 D5 B4 A4 F#4 D4 F#4 | D4:1! G4:.5 F#4 D4:2')
+    b = ('G5:.5! F#5 E5:1 B4:.5 E5 G5:1 | E5:.5! D5 C5:1 G4:.5 C5 E5:1 | D5:.5! E5 G5:1 B5:.5 A5 G5:1 | A5:1! F#5:.5 A5 D5:2 |'
+         'G5:.5! F#5 E5:1 B5:.5 A5 G5:1 | A5:.5! G5 E5:1 C5:.5 E5 G5:1 | B5:.5! A5 G5 D5 E5 F#5 A5 F#5 | G5:2! D5:1 B4')
+    bb = 'E4:2 G4 | G4:2 E4 | B4:2 D5 | F#4:2 A4 | E4:2 B4 | C5:2 E4 | D5:2 A4 | B4:2 G4'
+    f.trilha('flauta', 0, .12, 1.2)
+    f.trilha('rabeca', 0, -.1)
+    f.trilha('sanfona', -5, .28)
+    f.trilha('banjo', -8, -.35)
+    f.trilha('violao', -7, .3)
+    f.trilha('baixo', -6, 0, .4)
+    f.trilha('didjeridu', -5, 0, .6)
+    f.trilha('varas', -13, -.2)
+    f.trilha('lagerphone', -18, .25)
+    f.trilha('bumbo', -9, 0, .5)
+    f.toca('flauta', 'flautim', a, .8, em=0, oitava=0, liga=.88)
+    f.toca('flauta', 'gaita', a, .5, em=0, oitava=0, liga=.92)
+    f.toca('rabeca', 'rabeca', b, .85, em=8, liga=.94)
+    f.toca('sanfona', 'sanfona', bb, .65, em=8, liga=.98)
+    f.toca('rabeca', 'rabeca', a, .8, em=16, liga=.92)
+    f.toca('sanfona', 'sanfona', terca, .75, em=16, liga=.9)
+    f.toca('flauta', 'flautim', a, .55, em=16, oitava=1, liga=.86)
+    rolo = {'G': 'G3 B3 D4 G4 B3 D4 G4 D4', 'C': 'G3 C4 E4 G4 C4 E4 G4 E4', 'D': 'A3 D4 F#4 A4 D4 F#4 A4 F#4', 'Em': 'G3 B3 E4 G4 B3 E4 G4 E4'}
+    for em, h in ((8, hb), (16, ha)):
+        for t0, d, nome in h:
+            for k in range(int(d * 4)):
+                f.nota('banjo', 'banjo', em * 4 + t0 + k / 4, partitura(' '.join(x + ':.5' for x in rolo[nome].split()))[k % 8][1][0], .32, .75 if k % 4 == 0 else .55)
+    for em, h in ((0, ha), (8, hb), (16, ha)):
+        batida(f, 'violao', 'violao_aco', h, [(0, .9), (1, .4), (1.5, .4), (2.5, .4), (3, .4), (3.5, .4)], 59, 4, em, .75, rola=.01)
+        baixo(f, 'baixo', 'baixo', h, [(0, .9, 1), (2, .9, 5)], 40, em, .85)
+    f.poe('didjeridu', 0, T.didjeridu(f.L / SR, 'UiUaUiaoUiUaIuAu', f.seg / 2), 1., solto=0)
+    f.bate('varas', T.varas, 'x...x...x...x...', compassos=24, v=.8)
+    f.bate('varas', T.varas, '..............x.' + '..........x...x.', em=8, compassos=16, v=.6)
+    f.bate('lagerphone', 'pandeirola', '..x...x...x...x.', em=8, compassos=8, v=.6)
+    f.bate('lagerphone', 'pandeirola', 'o.X.o.X.o.X.o.Xo', em=16, compassos=8, v=.8)
+    f.bate('bumbo', 'bumbo_banda', 'X.......X.......', em=4, compassos=20, v=.8)
+    f.bate('bumbo', 'caixa_banda', '....o.......o...', em=16, compassos=8, v=.5)
+    return f, junta(ha, hb, ha)
+
+
+MUSICAS = {'circus': circo, 'egypt': egito, 'paris': paris, 'new-york': nova_york, 'fuji': fuji, 'great-wall': muralha, 'taj-mahal': taj, 'london': londres, 'moscow': moscou,
+           'rio': rio, 'mediterranean': mediterraneo, 'dubai': dubai, 'sydney': sydney}

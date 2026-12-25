@@ -13,7 +13,11 @@ export const MUSICAS={
  'great-wall':['/assets/music/roda-great-wall.mp3',volta(112,24,4)],
  'taj-mahal':['/assets/music/roda-taj-mahal.mp3',volta(104,24,4)],
  london:['/assets/music/roda-london.mp3',volta(112,24,4)],
- moscow:['/assets/music/roda-moscow.mp3',volta(138,32,4)]
+ moscow:['/assets/music/roda-moscow.mp3',volta(138,32,4)],
+ rio:['/assets/music/roda-rio.mp3',volta(100,24,4)],
+ mediterranean:['/assets/music/roda-mediterranean.mp3',volta(138,32,4)],
+ dubai:['/assets/music/roda-dubai.mp3',volta(108,24,4)],
+ sydney:['/assets/music/roda-sydney.mp3',volta(112,24,4)]
 };
 export function installCircusMusic(fc){
  if(fc._music)return;

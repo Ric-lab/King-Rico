@@ -27,13 +27,16 @@ INSTRUMENTOS = {
     'trompete': (0, 56, .005, 5, 0, 0), 'trombone': (0, 57, .02, 4, 0, 0), 'tuba': (0, 58, .025, 0, 0, 0), 'surdina': (0, 59, .005, 9, -.35, 0), 'trompas': (0, 60, .035, 0, 0, 0), 'metais': (0, 61, .01, 0, 0, 0), 'sax': (0, 65, .02, 6, -.2, 0),
     'clarinete': (0, 71, .025, 6, 0, 0), 'flautim': (0, 72, .02, 6, 0, 0), 'flauta': (0, 73, .02, 9, 0, 0), 'ney': (0, 75, .02, 16, -.7, 0), 'shakuhachi': (0, 77, .03, 24, -1., 0), 'dizi': (0, 73, .02, 13, -.5, 0),
     'bansuri': (0, 73, .02, 14, -.6, 0), 'ocarina': (0, 79, .01, 0, 0, 0), 'oboe': (0, 68, .05, 7, 0, 0), 'zurna': (0, 111, .005, 14, -.5, 0),
+    'cavaquinho': (8, 24, .004, 0, 0, 14), 'violao_aco': (0, 25, .005, 0, 0, 12), 'bouzouki': (8, 25, .005, 0, 0, 12), 'rabeca': (0, 110, .04, 7, -.3, 0), 'gaita': (0, 22, .015, 4, 0, 0),
+    'piano_eletrico': (0, 4, 0, 0, 0, 0), 'baixo_eletrico': (0, 33, .008, 0, 0, 0), 'veu': (0, 89, .1, 0, 0, 0),
 }
 # nome: (banco, programa, tecla)
 PECAS = {
     'bumbo': (128, 0, 36), 'bumbo_jazz': (128, 32, 36), 'bumbo_banda': (8, 116, 54), 'caixa': (128, 0, 38), 'caixa_jazz': (128, 32, 38), 'caixa_banda': (128, 48, 38), 'aro': (128, 0, 37), 'escova': (128, 40, 38), 'escova_leve': (128, 40, 42),
     'chimbal': (128, 0, 42), 'chimbal_pe': (128, 32, 44), 'conducao': (128, 32, 51), 'cupula': (128, 32, 53), 'prato': (128, 48, 57), 'prato_choque': (128, 48, 59), 'prato_fino': (128, 0, 49), 'prato_chines': (128, 0, 52), 'pratinho': (128, 0, 55),
     'pandeirola': (128, 0, 54), 'guizos': (128, 0, 83), 'ganza': (128, 0, 82), 'triangulo': (128, 0, 81), 'triangulo_curto': (128, 0, 80), 'castanhola': (128, 0, 85), 'conga': (128, 0, 64), 'bongo': (128, 0, 60), 'bongo_grave': (128, 0, 61),
-    'taiko': (0, 116, 50), 'taiko_agudo': (0, 116, 66), 'tambor_alto': (0, 116, 78), 'madeira': (0, 115, 72), 'madeira_grave': (0, 115, 48),
+    'surdo': (128, 0, 87), 'surdo_mudo': (128, 0, 86), 'cuica': (128, 0, 78), 'cuica_grave': (128, 0, 79), 'apito': (128, 0, 72), 'apito_curto': (128, 0, 71), 'agogo': (128, 0, 67), 'agogo_grave': (128, 0, 68), 'claves': (128, 0, 75), 'bloco': (128, 0, 76), 'palmas': (128, 0, 39),
+    'chimbal_aberto': (128, 0, 46), 'bumbo_synth': (128, 24, 36), 'taiko': (0, 116, 50), 'taiko_agudo': (0, 116, 66), 'tambor_alto': (0, 116, 78), 'madeira': (0, 115, 72), 'madeira_grave': (0, 115, 48),
 }
 
 
