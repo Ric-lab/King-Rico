@@ -1,14 +1,16 @@
 """TESTE · coroa e capa mais altas, para encher o mesmo quadrado do baú (dono, 25/12).
 Parte da pintura aprovada em assets/symbols-v7.png e muda só a forma: na coroa crescem as hastes e a faixa, com as bolas redondas
 e a safira na proporção de sempre; na capa cresce o tecido entre o broche e a barra dourada.
-uso: python -B testes/slot-na-roleta/arte/simbolos.py  ->  arte/symbols-v7.webp (a folha inteira da prévia, só com os dois quadros trocados)"""
+Depois, coroa, capa, moeda e diamante ganham o acabamento que baú, escudo e joia de troca já têm: contorno fino e escuro na cor da
+própria peça, um filete de luz logo por dentro dele e detalhe mais nítido.
+uso: python -B testes/slot-na-roleta/arte/simbolos.py  ->  arte/symbols-v7.webp (a folha inteira da prévia, só com esses quatro quadros trocados)"""
 import io
 import re
 import subprocess
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import binary_closing, binary_dilation, binary_fill_holes, distance_transform_edt, gaussian_filter, map_coordinates, zoom
 
 AQUI = Path(__file__).resolve().parent
 BASE = re.search(r"BASE='(\w+)'", (AQUI.parent / 'montar.mjs').read_text())[1]      # a mesma prévia fixa do teste
@@ -24,6 +26,20 @@ def quadro(folha, n):
     a = a.copy(); a[..., 3] = ((a[..., 3] - .1) / .9).clip(0, 1)  # some com a poeira quase transparente em volta
     a[..., :3] *= a[..., 3:]                                      # cor já multiplicada: a borda não pega franja escura
     return a
+
+
+def tapa(a, brilho=(1., .9, .4)):
+    """a pintura original tem um furo na haste direita da coroa, por onde o papel aparecia: vira o brilho que continua logo abaixo dele"""
+    al = a[..., 3]; cheio = binary_fill_holes(al > .5); miolo = distance_transform_edt(cheio) > 5
+    furo = binary_dilation(al < .5, iterations=4) & (al < .97) & miolo
+    a = np.where((miolo & ~furo)[..., None], a / np.maximum(al, .2)[..., None], a); al = a[..., 3]      # véu quase opaco no meio do ouro: fecha
+    bom = (al > .97) & (distance_transform_edt(~furo) > 2.5); w = gaussian_filter(bom.astype(float), 5)[..., None]
+    volta = np.stack([gaussian_filter(a[..., k] * bom, 5) for k in range(3)], -1) / np.maximum(w, 1e-4)
+    m = gaussian_filter((distance_transform_edt(~furo) <= 2.5).astype(float), .8)[..., None]
+    luz = gaussian_filter((distance_transform_edt(furo) > 2).astype(float), 1.6)[..., None] * .8
+    cor = volta * (1 - luz) + np.array(brilho) * luz; b = a.copy()
+    b[..., :3] = a[..., :3] * (1 - m) + cor * m; b[..., 3:] = np.maximum(a[..., 3:], m)
+    return b
 
 
 def curva(nos):
@@ -114,10 +130,40 @@ def capa(a, tecido=1.66, barra=1.0):
     return fecha(torce(a, lambda x, y: (x, np.interp(y - pe, ny, vy))))
 
 
+# ---- Acabamento comum ------------------------------------------------------------------------------------------------------
+def acabamento(img, contorno=.85, largura=4.4, filete=.32, nitidez=.5, forro=0., dourado=False, claro=1.):
+    """largura do contorno em pontos, para uma peça de 490: medida no baú e no escudo"""
+    a = np.asarray(img, float) / 255; al = a[..., 3]; c = a[..., :3].copy(); dentro = al > .5
+    ys, xs = np.where(dentro); largura = largura * max(np.ptp(ys), np.ptp(xs)) / 490
+    # fora da peça repete a cor da borda, para nenhuma conta puxar preto do vazio
+    _, (iy, ix) = distance_transform_edt(~dentro, return_indices=True); c = c[iy, ix]
+    Y = lambda q: q @ np.array([.2126, .7152, .0722])
+    if dourado:                                                    # reflexo cinza no ouro vira amarelo claro; o azul da safira fica
+        v = c.max(-1); sat = 1 - c.min(-1) / np.maximum(v, 1e-4); quente = c[..., 0] >= c[..., 2] - .12
+        quente = quente & ~binary_fill_holes(binary_closing(c[..., 2] - c[..., 0] > .15, iterations=9))      # a safira inteira fica de fora
+        m = gaussian_filter((np.clip((.5 - sat) / .15, 0, 1) * np.clip((.985 - c.min(-1)) / .04, 0, 1) * quente), .8)[..., None]
+        c = c * (1 - m) + np.clip(Y(c)[..., None] * np.array([1.22, 1.0, .5]), 0, 1) * m
+    if forro:                                                      # preto por dentro da capa vira vinho: continua fundo, mas é pano
+        m = np.clip(1 - Y(c) / .10, 0, 1)[..., None] ** 1.2; c = c + m * np.array([.30, .012, .035]) * forro
+    # detalhe: realce fino e um pouco de volume, só na luz, para não mudar a cor
+    y = Y(c); y2 = y + nitidez * (y - gaussian_filter(y, 1.6)) + .12 * (y - gaussian_filter(y, 9))
+    c = c * (np.clip(y2, .02, 1.06) / np.maximum(y, .02))[..., None] * claro
+    # distância até a borda, contada no contorno suave da transparência
+    fino = zoom(gaussian_filter(al, .9), K, order=1, grid_mode=True, mode='nearest')
+    d = distance_transform_edt(fino > .5).reshape(Q, K, Q, K).mean((1, 3)) / K; ds = gaussian_filter(d, 2.5)
+    gy, gx = np.gradient(ds); n = np.maximum(np.hypot(gx, gy), 1e-3); luz = np.clip((gx * .55 + gy * .84) / n, 0, 1)   # borda virada para cima e para a esquerda
+    f = np.exp(-((d - largura - 2.6) / 1.7) ** 2) * luz * filete; c = c + f[..., None] * (np.array([1., .97, .9]) - c).clip(0)
+    e = contorno * np.clip((largura + 1.2 - d) / 2.4, 0, 1); borda = np.stack([gaussian_filter(c[..., k], 3) for k in range(3)], -1)
+    azul = np.clip((borda[..., 2] - borda[..., 0]) / .2, 0, 1)[..., None]
+    escuro = borda * .36 * (np.array([1., .55, .7]) * (1 - azul) + np.array([1., .7, 1.]) * azul); c = c * (1 - e[..., None]) + escuro * e[..., None]
+    return Image.fromarray((np.dstack([c.clip(0, 1), al]) * 255 + .5).astype('uint8'))
+
+
 if __name__ == '__main__':
     folha = da_previa('symbols-v7.png')      # pintura sem perda da coroa e da capa
     nova = da_previa('symbols-v7.webp')      # os outros quadros são os que o jogo usa hoje
-    for n, f in ((7, coroa), (0, capa)):
-        q = f(quadro(folha, n)); nova.paste(q, (n * Q, 0)); x0, y0, x1, y1 = q.split()[3].point(lambda v: 255 * (v > 128)).getbbox()
-        print(f.__name__, 'largura', x1 - x0, 'altura', y1 - y0, 'razão', round((y1 - y0) / (x1 - x0), 3), (x0, y0, x1, y1))
+    for n, nome, desenha, ajuste in ((7, 'coroa', coroa, dict(dourado=True)), (0, 'capa', capa, dict(forro=1., claro=1.07)), (6, 'moeda', None, {}), (8, 'diamante', None, {})):
+        q = desenha(tapa(quadro(folha, n)) if nome == 'coroa' else quadro(folha, n)) if desenha else nova.crop((n * Q, 0, n * Q + Q, Q))
+        q = acabamento(q, **ajuste); nova.paste(q, (n * Q, 0)); x0, y0, x1, y1 = q.split()[3].point(lambda v: 255 * (v > 128)).getbbox()
+        print(nome, 'largura', x1 - x0, 'altura', y1 - y0, 'razão', round((y1 - y0) / (x1 - x0), 3), (x0, y0, x1, y1))
     nova.save(AQUI / 'symbols-v7.webp', quality=95, method=6)

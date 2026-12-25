@@ -20,8 +20,8 @@
 .kr-wheel.kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-15px;width:26px;height:23px;background:none;z-index:4}
 .tr-ponteiro{display:block;width:100%;height:100%}
 /* Rolos: o miolo da roda É a slot (roda.mjs desenha papel, divisas e aro). O círculo inteiro são três fitas da mesma largura, de aro a aro, e mais nada
-   (dono, 25/12: "o meio fica só com as fitas"). Medidas com a roda parada, em pontos do palco a partir do centro: raio 169, divisas a 56,3, peças laterais a 99, linhas a 76,2.
-   A peça lateral fica mais perto da divisa que do aro (folga de 5): é o que deixa a do canto caber no círculo.
+   (dono, 25/12: "o meio fica só com as fitas"). Medidas com a roda parada, em pontos do palco a partir do centro: raio 169, divisas a 56,3, peças laterais a 100,6, linhas a 76,2.
+   A peça lateral fica mais perto da divisa que do aro (folga de 10): é o que deixa a do canto caber no círculo.
    Do toque no SPIN até a rodada acabar, a roda cresce (--tr-z) só até a beira da tela e o miolo cresce mais que ela (--tr-m), por cima da faixa dos números.
    O tranco do começo do giro é o pulso de roda.mjs, somado a isto. */
 .park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1;--tr-desce:0px}
@@ -32,8 +32,8 @@
 .park-circus-stage:has(.kr-wheel) :is(.kr-grid,.park-reel-window-back,.park-reel-separator){display:none}
 .park-circus-stage:has(.kr-wheel) .park-reel-shell{background:none!important}
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{--kr-x0:0px!important;--kr-x1:0px!important;--kr-x2:0px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:-3.8px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:331.8px!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:-6.5px!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:334.5px!important}
 .park-circus-stage:has(.kr-wheel) :is(.park-reels,.park-reel-effects){clip-path:ellipse(284.6px 289.6px at 227px 475.5px)}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame{left:50%!important;top:474.6px!important;width:var(--tr-lado)!important;height:var(--tr-alto)!important;margin:calc(var(--tr-alto)/-2) 0 0 calc(var(--tr-lado)/-2)!important;border:0!important;transform:none!important;--tr-lado:544.8px;--tr-alto:595.1px}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame>div:has(>img){display:none}
@@ -49,21 +49,21 @@
 .tr-espia[hidden]{display:none}
 /* A câmera antiga aproximava a máquina. Aqui roda e slot crescem uma vez só. */
 .park-circus-stage.park-circus-stage[data-camera]:has(.kr-wheel),.park-circus-stage.kr-trio-zoom.kr-trio-zoom:has(.kr-wheel){--kr-push:1!important;--kr-lift:0px!important}
-/* Todas as peças têm o mesmo tamanho (dono, 25/12): o lado maior da parte pintada mede 71 pontos do palco em todas, e nenhuma encosta no aro, na divisa ou na vizinha.
+/* Todas as peças têm o mesmo tamanho (dono, 25/12): o lado maior da parte pintada mede 66 pontos do palco em todas, e nenhuma encosta no aro, na divisa ou na vizinha.
    A arte de cada uma enche a própria folha de um jeito, por isso o fator (--kr-big) muda; o que tem de ser igual é a medida na tela.
    --kr-dy centra o desenho na casa; só o baú, que é quadrado, sobe 3 pontos para as quatro pontas ficarem longe do aro. Vale na casa e na fita, senão a peça pula ao parar. */
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.2040;--kr-dy:0.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.2128;--kr-dy:-2.6px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.2139;--kr-dy:-1.2px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.2139;--kr-dy:-2.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.3420;--kr-dy:-5.3px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.3698;--kr-dy:-0.4px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.3164;--kr-dy:-0.3px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.3844;--kr-dy:-0.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.3690;--kr-dy:-0.8px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.2087;--kr-dy:-0.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.3005;--kr-dy:-0.6px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.2086;--kr-dy:-0.6px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.1192;--kr-dy:0.0px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.1274;--kr-dy:-2.4px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.1284;--kr-dy:-1.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.1284;--kr-dy:-1.9px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.2475;--kr-dy:-4.9px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.2733;--kr-dy:-0.4px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.2237;--kr-dy:-0.3px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.2869;--kr-dy:-0.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.2726;--kr-dy:-0.7px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.1236;--kr-dy:-0.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.2089;--kr-dy:-0.6px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.1235;--kr-dy:-0.6px}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell>[data-reel-symbol]{top:calc(50% + var(--kr-dy))!important}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell>[data-reel-symbol]{top:calc(2px + var(--kr-dy))!important}
 /* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
@@ -99,3 +99,14 @@
 .tr-aula span{flex:1}
 /* Aviso permanente de que isto é um teste. */
 .tr-aviso{position:fixed;left:0;right:0;bottom:0;z-index:99999;pointer-events:none;background:#b3123f;color:#fff;text-align:center;font:800 11px/16px 'Baloo 2',sans-serif}
+/* Tabela de prêmios: mesma regra dos rolos, o lado maior da parte pintada mede 50 em todas as peças, centradas no quadro. */
+div[style*="symbols-v7"][style*="position: 0%"][style*="width: 54px"]{scale:0.960;translate:0.3px 0.0px} /* capa */
+div[style*="symbols-v7"][style*="54.5455%"][style*="width: 54px"]{scale:1.159;translate:1.2px 0.2px} /* moeda */
+div[style*="symbols-v7"][style*="63.6364%"][style*="width: 54px"]{scale:1.028;translate:0.8px -0.1px} /* coroa */
+div[style*="symbols-v7"][style*="72.7273%"][style*="width: 54px"]{scale:1.153;translate:0.2px -0.8px} /* diamante */
+div[style*="treasure-chest"][style*="width: 54px"]{scale:1.024;translate:0.2px -0.1px} /* baú */
+div.park-pay-bonus[style*="width: 54px"]{scale:1.002;translate:-0.1px 0.1px} /* joia */
+div[style*="shield-defense"][style*="width: 54px"]{scale:1.000;translate:0.0px 0.0px} /* escudo */
+div[style*="tony/head"][style*="width: 54px"]{scale:0.987;translate:-0.4px 0.3px} /* Tony */
+div[style*="tucker/head"][style*="width: 54px"]{scale:0.998;translate:-0.4px 0.5px} /* Tucker */
+div[style*="ray/head"][style*="width: 54px"]{scale:0.986;translate:-0.4px -0.2px} /* Ray */

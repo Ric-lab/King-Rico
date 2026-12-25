@@ -18,7 +18,7 @@ async function tela(b,w,h){
   // Três fitas da mesma largura (dono), de aro a aro.
   diz(T,'três fitas iguais em largura',m.fitas.every((c,i)=>perto(c[2],L,.6)&&perto(c[0],(i-1)*L,.6)),f(m.fitas.map(c=>c[2])));
   diz(T,'as três fitas vão de aro a aro',perto(m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2],1.5),f([m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2]]));
-  diz(T,'peças laterais à mesma distância do meio',m.casas.every((c,i)=>perto(c[0],(i%3-1)*99/1.0181*z,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
+  diz(T,'peças laterais à mesma distância do meio',m.casas.every((c,i)=>perto(c[0],(i%3-1)*100.6/1.0181*z,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
   if(aberta)diz(T,'roda inteira dentro da tela',m.roda[2]/2<=226.5,f([m.roda[2]/2]));
   diz(T,'miolo não cobre os números',m.numero-15*zr>=172*z-.3,f([m.numero-15*zr,172*z]));
   diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.0181*1.02*1.03,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));

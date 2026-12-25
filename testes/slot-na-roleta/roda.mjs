@@ -8,10 +8,10 @@ const R=166,ARCO=242,FITA=2*R/3;
 // O miolo parado é o papel da slot: o círculo inteiro dividido em três fitas da mesma largura (dono), com uma linha dourada entre elas.
 // O papel é claro embaixo da peça inteira e só escurece encostado na linha.
 const LINHAS=[-FITA/2,FITA/2];
-const divisa=x=>`<path d="M${x} ${-R}V${R}" stroke="#8a4a0e" stroke-width="4.6"/><path d="M${x} ${-R}V${R}" stroke="#ffd257" stroke-width="3"/><path d="M${x-.5} ${-R}V${R}" stroke="#fffbd3" stroke-width="1.2"/>`;
-const sulco=x=>`<rect x="${x-9}" y="${-R}" width="18" height="${2*R}" fill="url(#trSulco)"/>`;
+const divisa=x=>`<path d="M${x} ${-R}V${R}" stroke="#8a4a0e" stroke-width="2.4"/><path d="M${x} ${-R}V${R}" stroke="#ffd257" stroke-width="1.4"/><path d="M${x-.25} ${-R}V${R}" stroke="#fffbd3" stroke-width=".5"/>`;
+const sulco=x=>`<rect x="${x-6}" y="${-R}" width="12" height="${2*R}" fill="url(#trSulco)"/>`;
 const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" preserveAspectRatio="none" aria-hidden="true"><defs>
- <linearGradient id="trSulco"><stop stop-color="#8a5a14" stop-opacity="0"/><stop offset=".5" stop-color="#8a5a14" stop-opacity=".42"/><stop offset="1" stop-color="#8a5a14" stop-opacity="0"/></linearGradient>
+ <linearGradient id="trSulco"><stop stop-color="#8a5a14" stop-opacity="0"/><stop offset=".5" stop-color="#8a5a14" stop-opacity=".3"/><stop offset="1" stop-color="#8a5a14" stop-opacity="0"/></linearGradient>
  <clipPath id="trMiolo"><circle r="${R+1}"/></clipPath></defs>
  <circle r="172" fill="#6d350a"/><g clip-path="url(#trMiolo)"><circle r="${R+1}" fill="#fffdf8"/>${LINHAS.map(sulco).join('')}${LINHAS.map(divisa).join('')}</g></svg>`;
 // Aro e sombra da borda ficam por cima das fitas: a peça que passa some atrás do aro.
