@@ -41,11 +41,11 @@ BAIA, LARGO = 338, 412                                                  # a linh
 CRISTO, ARCOS = (648, 249, 60), (-22, 339, 527)                         # meio, pé e altura; canto e largura
 BONDINHO = ((97, 272), (214, 206.5))                                  # as duas bocas por onde o cabo entra: Morro da Urca e Pão de Açúcar
 ROSA, BRASIL = (125, 488, 55), (748, 294, 440)                          # meio e raio da rosa dos ventos; mastro da bandeira na areia: x, ponta e pé
-SOBRADO = 604, 449                                                      # a quina de baixo do último sobrado: dali para a direita é praia
-ORLA = [(0, 480), (494, 480), (530, 402), (640, 391), (700, 386), (760, 382), (863, 379)]       # onde a água encontra a areia; à esquerda ela passa por trás dos sobrados
+FIM_DOS_ARCOS = 505, 449                                                # o pé do último pilar, atrás do King: dali para a direita é praia
+ORLA = [(0, 480), (420, 480), (480, 408), (560, 398), (640, 391), (700, 386), (760, 382), (863, 379)]       # onde a água encontra a areia; à esquerda ela passa por trás dos Arcos
 BARRACAS = (('verde', 716, 450), ('rosa', 777, 446), ('laranja', 631, 454), ('azul', 670, 478), ('vermelho', 754, 540))       # guarda-sóis, do mais longe para o mais perto: cor, x e pé
 CADEIRAS = (('amarelo', 691, 480), ('azul', 779, 554))
-ESPUMA = (604, 364, 203, 46)                                            # a faixa em que a espuma vai e vem, da parede do sobrado até a coluna: x, y, largura e altura
+ESPUMA = (505, 364, 302, 54)                                            # a faixa em que a espuma vai e vem, do fim dos Arcos até a coluna: x, y, largura e altura
 
 
 def calcadao(faixa=.185, onda=.55, alto=.215):
@@ -157,18 +157,15 @@ def rio(png, d, e):
         img = over(img, rgb('#33405f'), np.clip(1.5 - np.abs(yy - fio) * .85, 0, 1) * (xx > x0 - 6) * (xx < x1 + 6) * (.6 if atras else .95))
     img = agua(img, BAIA, [(BAIA, '#8fe0e0'), (366, '#33b9d6'), (LARGO, '#1d9ccb'), (900, '#1789bd')], '#f2fffb', '#0f7fb0', .55, 90)
     img = praia(img)
-    x, y = SOBRADO
-    guia = x + (yy - y) * np.where(yy < y, 1.37, .75)                    # a praça acaba numa guia que sai de trás do sobrado e entra atrás da roda
-    sombra = np.exp(-((xx - guia - 7).clip(0) / 5) ** 1.5) * .5
-    sombra = np.maximum(sombra, np.exp(-((xx - x).clip(0) / 9) ** 1.4) * smooth(404, 430, yy) * (yy < y) * .42)
-    img = over(img, rgb('#a9743e'), sombra * (yy > 400))                 # a sombra do sobrado e da guia na areia
+    x, y = FIM_DOS_ARCOS
+    guia = x + (yy - y) * .4                                             # a praça acaba numa guia que fica atrás do King e da roda
+    img = over(img, rgb('#a9743e'), np.exp(-((xx - guia - 7).clip(0) / 5) ** 1.5) * .5 * (yy > LARGO))
     img = largo(img, LARGO, ('#f3d8b6', '#e6c19a', '#d9ab80'), '#a97a5c', ate=np.clip(guia - xx + .5, 0, 1))
     img = over(img, ramp([(y, '#fff3dc'), (y + 90, '#f0dcbc')], yy), np.clip(4 - np.abs(xx - guia - 3.5), 0, 1) * (yy > LARGO))
     img = rosa_dos_ventos(img, *ROSA)
     pe = ARCOS[1] + 109
-    img = over(img, rgb('#8a5a50'), np.exp(-((yy - pe + 5).clip(0) / 8) ** 1.3) * (yy > pe - 8) * (xx < 603) * .45)      # sombra no pé dos Arcos e dos sobrados
+    img = over(img, rgb('#8a5a50'), np.exp(-((yy - pe + 5).clip(0) / 8) ** 1.3) * (yy > pe - 8) * (xx < FIM_DOS_ARCOS[0]) * .45)      # sombra no pé dos Arcos
     img = cola(img, png('arcos'), *ARCOS)
-    img = cola(img, png('casario'), 490, 296, 122)
     metro = lambda pe: .19 * (pe - BAIA)                                 # tudo na areia tem o tamanho da distância
     x, _, pe = BRASIL
     img = monte(img, x + 9, pe - 1, 11, 2.4, ('#b5793f', '#b5793f'), .5, 1)
@@ -537,7 +534,7 @@ def anota(folder, out):
     moldura = json.loads((folder / 'dubai-frame.json').read_text())
     x, y, k = MAE
     pano = [[x + .4, y - .5] for x, y in BANDEIRAS]
-    medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [499, 354.4]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5], espuma=ESPUMA),
+    medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [431, 353.7]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5], espuma=ESPUMA),
                'dubai': dict(cobre=coberta('dubai'), torre=TORRE, beira=BEIRA, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], palacio=espelha(json.loads((folder / 'dubai-palacio.json').read_text()))),
                'sydney': dict(mae=[round(x - 52 * k, 1), round(y - 76 * k, 1), round(86 * k, 1), round(78 * k, 1)])}
     (out / 'novos.mjs').write_text('// Gerado por fundos_novos.py: medidas do que se mexe nos quatro lugares que só o teste tem.\nexport const NOVOS=' + json.dumps(medidas) + ';\n')

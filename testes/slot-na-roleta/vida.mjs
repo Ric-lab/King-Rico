@@ -204,7 +204,7 @@ function revoada({piece,forever},tela,arte,[fw,fh,n],rota,turma,T,q,comeca){
 }
 
 // Rio: dois bondinhos viajam ao mesmo tempo entre as estações do Morro da Urca e do Pão de Açúcar, um subindo e o outro descendo, como os de verdade; o bonde amarelo
-// corre em cima dos Arcos, da coluna até o sobrado; na praia a espuma vai e vem e a bandeira tremula; de vez em quando uma asa-delta passa na frente do Corcovado.
+// corre em cima dos Arcos, da coluna até sumir atrás do King; na praia a espuma vai e vem e a bandeira tremula; de vez em quando uma asa-delta passa na frente do Corcovado.
 function rio(tools,tela,{cabo:[[x0,y0],[x1,y1]],trilho:[[a,b],[c,d]],mastro:[u,v],espuma:[ex,ey,ew,eh]}){
  const {piece,forever}=tools,suave=t=>t*t*(3-2*t),T=21000,viagem=.42;
  for(const [atras,W] of [[1,29],[0,34]]){
@@ -212,10 +212,10 @@ function rio(tools,tela,{cabo:[[x0,y0],[x1,y1]],trilho:[[a,b],[c,d]],mastro:[u,v
   forever(cabine,[...passo(16,t=>({transform:lugar(t),offset:viagem*t})),...passo(16,t=>({transform:lugar(1-t),offset:.5+viagem*t})),{transform:lugar(0),offset:1}],T,{delay:-T*(.17+.5*atras)});
   forever(piece(cabine,{x:-W/2,y:-1.4,w:W,h:H,art:'/assets/scenes/roda-cablecar.webp',css:'transform-origin:50% 5%;'}),[{transform:'rotate(-2.4deg)'},{transform:'rotate(2.4deg)'}],1900,{easing:'ease-in-out',direction:'alternate',delay:-700*atras});
  }
- // O bonde corre dentro de uma faixa que vai da coluna até a parede do sobrado e acaba na mureta dos Arcos: ela esconde o pé das rodas.
+ // O bonde corre dentro de uma faixa que vai da coluna até atrás do King e acaba na mureta dos Arcos: ela esconde o pé das rodas.
  const L=c-a,h=40,w=62,alto=w*100/220,faixa=piece(tela,{x:a,y:b-h+1.6,w:L,h,css:`overflow:hidden;transform-origin:0 100%;transform:rotate(${(Math.atan((d-b)/L)*180/Math.PI).toFixed(3)}deg);`});
  const trem=piece(faixa,{x:0,y:h-alto*.955,w,h:alto}),em=k=>`translateX(${k}px)`;
- forever(trem,[{transform:em(-w-4),offset:0},{transform:em(L+4),offset:.42},{transform:em(L+4),offset:.5},{transform:em(-w-4),offset:.92},{transform:em(-w-4),offset:1}],27000,{delay:-2600});
+ forever(trem,[{transform:em(-w-4),offset:0},{transform:em(L+4),offset:.42},{transform:em(L+4),offset:.5},{transform:em(-w-4),offset:.92},{transform:em(-w-4),offset:1}],23600,{delay:-2600});
  forever(piece(trem,{x:0,y:0,w,h:alto,art:'/assets/scenes/roda-tram.webp'}),[{transform:'translateY(0)'},{transform:'translateY(-.7px)'},{transform:'translateY(0)'}],760);
  folha(tools,tela,{x:u,y:v,w:39.6,h:28.6,art:'/assets/scenes/roda-flag-brazil.webp'},12,Array.from({length:12},(_,i)=>[i,96]));
  // A onda chega depressa na areia e volta devagar.

@@ -232,38 +232,6 @@ def cadeira(path):
         na_areia(path.with_name(f'{path.stem}-{nome}.png'))
 
 
-def casario(path):
-    """Sobrados coloridos da Lapa, no fim dos Arcos: o bonde chega na altura do segundo andar do primeiro deles."""
-    reset()
-    pe, m = 449, {n: Mesh() for n in ('amarelo', 'azul', 'rosa', 'branco', 'telha', 'folha')}
-    for cor, x0, x1, topo, andares in (('amarelo', 499, 535, 316, 4), ('rosa', 566, 602, 330, 3), ('azul', 534, 567, 344, 3)):
-        d = .4 * (cor == 'azul')                                         # o do meio fica um nada para trás: parede com parede no mesmo plano vira fresta preta
-        m[cor].box(x0, x1, d, 30, U(pe), U(topo))
-        m['branco'].box(x0 - 1.4, x1 + 1.4, -2, 31, U(topo + 4), U(topo))
-        m['telha'].box(x0 - 3, x1 + 3, -4, 34, U(topo), U(topo - 3))
-        m['telha'].box(x0 - 2, x1 + 2, -3, 33, U(topo - 3), U(topo - 12), .5)
-        m['branco'].box(x0 - .8, x1 + .8, d - 1.4, 3, U(pe), U(pe - 5))
-        for s in (x0 + .9, x1 - .9) if not d else ():                     # a quina do sobrado do meio é a dos vizinhos
-            m['branco'].box(s - 1.3, s + 1.3, -1, 3, U(pe), U(topo))
-        alto = (pe - topo - 8) / andares
-        for i in range(andares):
-            z = U(pe - 4) + i * alto
-            if i:
-                m['branco'].box(x0, x1, d - 1.2, 3, z - 1.6, z)
-            for u in (.3, .7):
-                c, w, h = x0 + (x1 - x0) * u, 3.7, alto * (.66 if i else .74)
-                arco = lambda w, h, z0: [(c - w, z0), (c + w, z0)] + [(c + w * cos(pi * k / 10), z0 + h - w + w * sin(pi * k / 10)) for k in range(11)]
-                z0 = z + (2.6 if i else 0)
-                m['branco'].prism(arco(w + 1.4, h + 1.4, z0 - (1.2 if i else 0)), -1.6, 3)
-                m['folha'].prism(arco(w, h, z0), -2.2, 3)
-    for n, look in dict(amarelo=dict(color='#ffc93a', rough=.7), azul=dict(color='#5aa9ee', rough=.7), rosa=dict(color='#ff8f86', rough=.7), branco=dict(color='#fffaf0', rough=.7), telha=dict(color='#d9683c', rough=.8), folha=dict(color='#2f7f86', rough=.6)).items():
-        m[n].make(n, material(n, **look))
-    ambient('#cfe4ff', '#ffe0c0', .6)
-    for at, color, power in TARDE:
-        light('SUN', at, (0, 0, 0), color, power, .05)
-    janela(path, 490, 296, 612, 456)
-
-
 def arcos(path):
     """Arcos da Lapa em metros: dois andares de arcos caiados, com a mureta em cima por onde passa o bonde de Santa Teresa."""
     reset()
