@@ -27,11 +27,11 @@ python testes/slot-na-roleta/arte/pecas.py london eye frame                 # pe
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas london
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas luzes
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas carrossel   # depois de circus: pede pecas.py circus horse
-python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas enfeites    # barquinhos, peixes, tsurus, fumaça, cometa e caravana (pede run.py egypt camel)
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas enfeites    # barquinhos, peixes, tsurus, fumaça, cometa, panda (pede pecas.py great-wall panda) e caravana (pede run.py egypt camel)
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas acenos      # as patas dos maneki-neko e a Skytree em azul (pede pecas.py fuji neko_e neko_d skytree skytree_azul)
 ```
 
-Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda palco`; egypt `piramides esfinge`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d skytree skytree_azul`; great-wall `monument`; taj-mahal `quiosque cipreste`; moscow `pinheiro`. Londres usa só peças da prévia (`frame eye monument`), com dois retoques em `pecas.py`. Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
+Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda palco`; egypt `piramides esfinge`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d skytree skytree_azul`; great-wall `monument panda`; taj-mahal `quiosque cipreste`; moscow `pinheiro`. Londres usa só peças da prévia (`frame eye monument`), com dois retoques em `pecas.py`. Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
 
 ## Arquivos
 
