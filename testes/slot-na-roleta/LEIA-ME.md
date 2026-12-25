@@ -34,10 +34,21 @@ python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/art
 
 O mesmo passo `enfeites` grava a bandeira do dragão (`arte/bandeira.py`), as nuvens de Londres e o banco de nuvem carregada com a chuva (`arte/chuva.py`).
 
+Rio, Mediterrâneo, Dubai e Sydney não existem na prévia. A receita inteira é daqui (`arte/novas/` e `arte/fundos_novos.py`), chamada pelo mesmo `fundos.py`, que também grava as medidas deles em `novos.mjs`:
+
+```
+python testes/slot-na-roleta/arte/pecas.py rio cristo corcovado pao cidade maracana casario arcos bonde bondinho frame
+python testes/slot-na-roleta/arte/pecas.py mediterranean coliseu acropole pinheiros veleiro frame
+python testes/slot-na-roleta/arte/pecas.py dubai palacio khalifa khalifa_on vela predios palmeiras frame
+python testes/slot-na-roleta/arte/pecas.py sydney cena opera ponte cidade terra fotos pulando parado placa balsa frame
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas rio mediterranean dubai sydney
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas novos       # o que se mexe nos quatro: precisa das peças de todos
+```
+
 Refazer uma música (Python com numpy e scipy, `apt-get install fluidsynth musescore-general-soundfont` e a libmp3lame):
 
 ```
-python testes/slot-na-roleta/musica/gravar.py /tmp/som fuji london      # sem lugares, grava as nove (menos de um minuto)
+python testes/slot-na-roleta/musica/gravar.py /tmp/som fuji london      # sem lugares, grava as treze (alguns minutos)
 cp /tmp/som/roda-*.mp3 testes/slot-na-roleta/musica/faixas/
 ```
 
@@ -56,20 +67,21 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
 | `aula.mjs` | os dois giros de aprendizado e as frases |
 | `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante, o relógio e as janelas acesos e o 30 St Mary Axe |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
+| `arte/fundos_novos.py` | composição do Rio, do Mediterrâneo, de Dubai e de Sydney |
 | `arte/novas/` | peças que a prévia não tem, uma receita por lugar |
 | `arte/bandeira.py`, `franca.py`, `chuva.py`, `luzes_de_londres.py` | peças que se mexem, desenhadas quadro a quadro ou em camadas de luz |
 | `arte/cenas/` | o que `fundos.py` gera e o jogo carrega: cenas, luzes, recortes e medidas |
 | `musica.mjs` | toca a música do lugar que está na tela; entra no lugar de `ui/park/circus-music.js` só nesta cópia |
-| `musica/partituras.py` | as nove partituras, em texto: notas, acordes e batidas |
+| `musica/partituras.py` | as treze partituras, em texto: notas, acordes e batidas |
 | `musica/banda.py`, `mesa.py`, `tambores.py`, `gravar.py` | instrumentos gravados, mesa de som, tambores e sinos com a altura mudada, e a gravação em MP3 |
-| `musica/faixas/` | os nove MP3 que o jogo carrega, um de cada vez |
+| `musica/faixas/` | os treze MP3 que o jogo carrega, um de cada vez |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
 
 ## Diferenças em relação à prévia
 
 - **King (dono, 24/12):** espia por trás do topo da roda, no lugar do letreiro. A troca sai do cetro dele, como na prévia.
 - **Fundos próprios (dono, 24/12):** a roda redonda deixa mais fundo à vista que a máquina quadrada: os dois lados do King e os cantos de baixo. Nos nove lugares o monumento cresceu e foi para a direita, a segunda peça cresceu à esquerda, e o que se mexe acompanha cada uma pelos números de `GRUPOS`.
-- **O piso vai até atrás da máquina (dono, 24/12):** embaixo da roda só aparece o piso do jogo, na mesma cor, nos nove lugares (`piso` em `fundos.py`). Água, areia e grama ficam do King para cima.
+- **O piso vai até atrás da máquina (dono, 24/12):** embaixo da roda só aparece o piso do jogo, na mesma cor, em todos os lugares (`piso` em `fundos.py`). Água, areia e grama ficam do King para cima.
 - **Regras do dono para as cenas (24/12):** toda peça pisa num chão visível, nunca em nuvem nem em gramado grande; construção de traço simples no lugar de bicho ou boneco complicado; figura viva só pequena e longe; o que está longe de quem olha fica pequeno; partir do que já está bom na prévia.
   - Circo: lona vermelha e creme à esquerda, da família do carrossel, em cima de um estrado redondo como o dele, pequena e mais para o fundo. O lado direito ficou igual, sem o resto de tenda que aparecia perto da orelha do King.
   - Egito: a Esfinge fica à esquerda, ao fundo, menor que as duas pirâmides, com o pé da base atrás de uma duna e o rosto no vão entre a coluna e a pirâmide (dono, 25/12). O toucado azul e dourado, a serpente e o colar verdes são os da prévia; o rosto é só em tons da pele, com olho castanho e sobrancelha fina, sem preto nem branco (dono, 24/12). Um grupo de quatro, menor que ela, atravessa a tela da esquerda para a direita, atrás do King, e o deserto descansa uns 15 s antes do próximo.
@@ -80,11 +92,18 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pal
   - Taj Mahal: quiosque de arenito com guirlandas à esquerda; à direita, jardim em linhas retas com espelho d'água, passeio e ciprestes. De tempos em tempos um cometa passa à esquerda. Sem pavão.
   - Londres: moldura, London Eye, Parlamento, Big Ben e a rua da prévia, com calçada e mureta. No canto esquerdo, o 30 St Mary Axe, atrás da mureta, que tapa o pé dele (dono, 25/12); a roda-gigante é baixa e pequena, ao longe, encostada no King (dono, 25/12); o Parlamento e o Big Ben foram um pouco para a direita (dono, 25/12). O Parlamento sai do Big Ben e acaba atrás do King, sem a parte que ia para a esquerda, e as nuvens atravessam o céu devagar, da esquerda para a direita, atrás da roda-gigante e dos prédios (dono, 25/12). Com sol a roda-gigante fica apagada: aço branco de contorno azulado, treliça no aro e cabines de vidro. Quando o céu fecha ela acende no mesmo traço: o aro vira um tubo de neon contínuo cujas cores correm em volta dela, e as cabines, os raios e as pernas ganham luz (dono, 25/12). As janelas do Palácio de Westminster ficam acesas, em três grupos que apagam e acendem aos poucos, e na chuva acendem todas (dono, 25/12). De tempos em tempos o tempo vira (volta de 58 s em `vida.mjs`): um banco de nuvem carregada entra pela esquerda, o céu fica cinza, chove por uns 14 s e o sol volta. Quem abre a cena vê sol; na chuva, o relógio do Big Ben acende com luz amarela por trás dos dois mostradores, o 30 St Mary Axe ganha salas acesas, a roda continua clara, o King e a slot ficam na frente da água e o piso do jogo fica seco (dono, 25/12). Sem rio, ponte, ônibus nem roda colorida.
   - Moscou: um pinheiro de Ano-Novo pequeno na neve, janelas acesas e cordões de lâmpadas na torre dos sinos e na catedral. Sem matrioscas.
-- **Uma música por lugar (dono, 25/12):** nove músicas de fundo próprias, de 51 a 60 s, que repetem sem emenda. A troca é suave quando o cenário muda; o resto é como na prévia: linha "Música" do menu, volume guardado, baixada no giro e nos dados, pausa com o jogo.
+- **Quatro lugares novos (dono, 25/12):** entram depois de Moscou, e a volta ao mundo passa a ter treze lugares.
+  - Rio: refeito no mesmo dia porque a primeira versão tinha mata demais ("não temos floresta"). À esquerda, o Pão de Açúcar com um lado quase em pé, dois bondinhos que sobem e descem ao mesmo tempo entre as estações e, na frente, os Arcos da Lapa com o bonde amarelo e a rosa dos ventos no chão da praça. À direita, o Maracanã com a bandeira do Brasil; o Corcovado e o Cristo ficam pequenos, lá no fundo. O piso é o calçadão de Copacabana: a mesma onda repetida, em faixas pretas e brancas da mesma largura, ao longo do mar. Árvore nenhuma: o verde é pintura rala no pé dos morros, e só os cantos têm folhas.
+  - Mediterrâneo: o Coliseu e a bandeira da Itália de um lado, a Acrópole com as casas brancas e a bandeira da Grécia do outro; veleiros e gaivotas no mar entre os dois.
+  - Dubai: noite de cassino, com um palácio dourado, o Burj Khalifa que acende de baixo para cima, holofotes, fogos atrás dos prédios e fontes no lago.
+  - Sydney: a Opera House e a ponte na baía, a balsa verde e amarela, veleiros, e cangurus pequenos na terra vermelha, um deles com o filhote na bolsa.
+- **Uma música por lugar (dono, 25/12):** treze músicas de fundo próprias, de 51 a 60 s, que repetem sem emenda. A troca é suave quando o cenário muda; o resto é como na prévia: linha "Música" do menu, volume guardado, baixada no giro e nos dados, pausa com o jogo.
   - Circo: marcha com o tema que o jogo já tinha, clarinete, xilofone, realejo a vapor, trompete e tuba. Egito: alaúde, flauta de cana, cordas e darbuca. Paris: valsa de sanfona e violino. Nova York: big band com suingue. Monte Fuji: shakuhachi, koto, shamisen e taiko. Muralha: flauta, erhu, pipa e gongo. Taj Mahal: cítara, bansuri e tabla sobre o bordão da tanpura. Londres: pífano e caixa, os sinos do Big Ben e metais. Moscou: balalaica, bayan e guizos.
+  - Rio: choro com flauta, bandolim, cavaquinho e batucada, com cuíca e apito. Mediterrâneo: tarantela, canção com bandolim e, na parte grega, bouzouki. Dubai: cordas árabes, alaúde, metais e palmas do Golfo. Sydney: didjeridu e varas de madeira, rabeca, sanfona e banjo.
   - As melodias foram escritas para o teste. Só duas citações: o tema do próprio jogo, no Circo, e o toque dos quartos de hora do Big Ben (1793, domínio público), em Londres.
   - Os instrumentos são gravações da biblioteca MuseScore General (S. Christian Collins, a partir da FluidR3 de Frank Wen e Michael Cowgill), com licença MIT e partes em domínio público e CC0: pode ser usada em jogo comercial, mantendo o crédito de `musica/LICENCA-INSTRUMENTOS.txt`.
   - Onde a biblioteca não tem o instrumento do lugar, toca o parente mais próximo: violão com um toque de banjo no alaúde, flauta de Pã na flauta de cana, saltério na balalaica, banjo com saltério na pipa, violino no erhu, flauta no bansuri e na dizi, conga e bongô na darbuca e na tabla, sino de prato bem mais lento no gongo.
+  - Nos quatro lugares novos: cavaquinho feito de ukulele e bandolim, bouzouki de viola de doze cordas e saltério, varas australianas de uma clave mais grave, e didjeridu de trompa e sax barítono passados por um filtro que imita a boca mudando de vogal.
 - **+1.000 no canto de baixo:** saiu do lado direito do King para o monumento aparecer inteiro. Fica embaixo da roda, à direita; o botão de tela cheia, quando aparece, fica no canto da esquerda. É uma regra em `roda.css`, fácil de desfazer.
 - **Vãos da roleta:** os mesmos da prévia, com um ×10 só. A imagem do dono tinha três, e isso fazia o ×10 parecer mais comum do que é.
 - **Cores:** ×5 rosa e ×10 laranja, como na prévia e nos letreiros MEGA e MAX. Na imagem estão trocadas.

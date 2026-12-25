@@ -805,8 +805,8 @@ if __name__ == '__main__':
             for on in (True, False):
                 c.finish(scene(city, folder, on), folder / f"{city}-{'acesa' if on else 'apagada'}.png")
         print(city, (out / f'roda-{city}.webp').stat().st_size, flush=True)
-    de_fora = novos.medidas(folder)
-    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'moscow', 'dubai') else {}), **de_fora.get(k, {})} for k, v in GRUPOS.items()}
+    novos.anota(folder, out)
+    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'moscow') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
     onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]
