@@ -104,9 +104,9 @@ div[style*="symbols-v7"][style*="position: 0%"][style*="width: 54px"]{scale:0.96
 div[style*="symbols-v7"][style*="54.5455%"][style*="width: 54px"]{scale:1.159;translate:1.2px 0.2px} /* moeda */
 div[style*="symbols-v7"][style*="63.6364%"][style*="width: 54px"]{scale:1.028;translate:0.8px -0.1px} /* coroa */
 div[style*="symbols-v7"][style*="72.7273%"][style*="width: 54px"]{scale:1.153;translate:0.2px -0.8px} /* diamante */
-div[style*="treasure-chest"][style*="width: 54px"]{scale:1.024;translate:0.2px -0.1px} /* baú */
+div[style*="roda-bau"][style*="width: 54px"]{scale:1.024;translate:0.2px -0.1px} /* baú */
 div.park-pay-bonus[style*="width: 54px"]{scale:1.002;translate:-0.1px 0.1px} /* joia */
-div[style*="shield-defense"][style*="width: 54px"]{scale:1.000;translate:0.0px 0.0px} /* escudo */
-div[style*="tony/head"][style*="width: 54px"]{scale:0.987;translate:-0.4px 0.3px} /* Tony */
-div[style*="tucker/head"][style*="width: 54px"]{scale:0.998;translate:-0.4px 0.5px} /* Tucker */
-div[style*="ray/head"][style*="width: 54px"]{scale:0.986;translate:-0.4px -0.2px} /* Ray */
+div[style*="roda-escudo"][style*="width: 54px"]{scale:1.000;translate:0.0px 0.0px} /* escudo */
+div[style*="roda-tony"][style*="width: 54px"]{scale:0.987;translate:-0.4px 0.3px} /* Tony */
+div[style*="roda-tucker"][style*="width: 54px"]{scale:0.998;translate:-0.4px 0.5px} /* Tucker */
+div[style*="roda-ray"][style*="width: 54px"]{scale:0.986;translate:-0.4px -0.2px} /* Ray */

@@ -25,8 +25,16 @@ for(const f of ['roda.mjs','vizinhas.mjs','aula.mjs','vida.mjs'])await cp(path.j
 // Uma música por lugar, no lugar da música única da base.
 await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
 await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
-// Coroa e capa redesenhadas mais altas (arte/simbolos.py): a folha é a da prévia, só com esses dois quadros trocados.
+// As dez peças da slot com a mesma direção de arte (arte/simbolos.py e arte/padrao.py): quatro moram na folha da prévia, seis em arquivo próprio.
+// Os vilões só trocam na fita e na tabela de prêmios: nas cenas em que eles atacam, a cabeça continua a do corpo.
 await cp(path.join(aqui,'arte/symbols-v7.webp'),path.join(jogo,'assets/symbols-v7.webp'));
+await cp(path.join(aqui,'arte/pecas'),path.join(jogo,'assets/symbols'),{recursive:true});
+const BAU=['assets/symbols/treasure-chest-red-v4.webp','assets/symbols/roda-bau.webp'],ESCUDO=['assets/symbols/shield-defense-blue-cross-v1.webp','assets/symbols/roda-escudo.webp'],JOIA=['assets/symbols/gem-swap-emerald-v1.webp','assets/symbols/roda-joia.webp'];
+const VILOES=[['assets/tony/head.webp','assets/symbols/roda-tony.webp'],['assets/tucker/head.webp','assets/symbols/roda-tucker.webp'],['assets/ray/head-v1.webp','assets/symbols/roda-ray.webp']];
+await troca('ui/park/reel-symbols.css',BAU,ESCUDO,...VILOES);await troca('ui/park/park.css',...VILOES);await troca('Fortune Circus.dc.html',BAU,ESCUDO,...VILOES);
+await troca(P+'royal-art.mjs',ESCUDO,JOIA);await troca(P+'test-picker.mjs',BAU,ESCUDO,JOIA,...VILOES);await troca('ui/park/clover-free-spin.js',ESCUDO,JOIA);
+await troca('ui/art-manifest.json',ESCUDO);
+for(const f of ['cabinet.css','spin-v7.css','motion.js','index.js','defense.js'])await troca('ui/park/'+f,ESCUDO);
 await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8'));
 await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage,fc);'],
  // Tremor da explosão: a roda treme junto com a slot.
@@ -166,13 +174,14 @@ await cp(path.join(site,'Fortune Circus.dc.html'),path.join(site,'index.html'));
 const pagina=await readFile(path.join(site,'index.html'),'utf8');
 // O nome de cada fundo e de cada música leva o selo do próprio conteúdo: quem já abriu o teste não mistura arquivo antigo, guardado no celular, com código novo.
 const selos={};
-for(const pasta of [cenas,'assets/music/'])for(const f of await readdir(path.join(site,pasta)))if(/^roda-.*\.(webp|mp3)$/.test(f)){
+for(const pasta of [cenas,'assets/music/','assets/symbols/'])for(const f of await readdir(path.join(site,pasta)))if(/^roda-.*\.(webp|mp3)$/.test(f)){
  const fim=path.extname(f);selos[f]=f.slice(0,-fim.length)+'-'+createHash('sha1').update(await readFile(path.join(site,pasta,f))).digest('hex').slice(0,6)+fim;
  await rename(path.join(site,pasta,f),path.join(site,pasta,selos[f]));
 }
 // A folha de símbolos também: o nome dela aparece inteiro em todo lugar que a usa.
 const folha='symbols-v7.webp',folhaNova='symbols-v7-'+createHash('sha1').update(await readFile(path.join(site,'assets',folha))).digest('hex').slice(0,6)+'.webp';
 await rename(path.join(site,'assets',folha),path.join(site,'assets',folhaNova));await rm(path.join(site,'assets/symbols-v7.png'),{force:true});
+for(const [antiga] of [BAU,ESCUDO,JOIA])for(const f of [antiga,antiga.replace('.webp','.png')])await rm(path.join(site,f),{force:true});      // ninguém mais pede
 for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
  // Fora do pacote: fontes que já entraram em cloud/client.js, mestres em PNG com versão WebP e textos.
  const inteiro=path.join(e.parentPath,e.name),nome=path.relative(site,inteiro);
@@ -180,7 +189,7 @@ for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
  if(!e.isFile()||!/\.(html|js|css)$/.test(e.name))continue;
  const f=path.join(e.parentPath,e.name),nivel=path.relative(site,e.parentPath).split(path.sep).filter(Boolean).length,volta=e.name.endsWith('.css')&&nivel?'../'.repeat(nivel):'./';
  const de=await readFile(f,'utf8');
- let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/').replace(/(assets\/(?:scenes|music)\/)(roda-[a-z-]+\.(?:webp|mp3))/g,(tudo,p,n)=>selos[n]?p+selos[n]:tudo).replaceAll(folha,folhaNova);
+ let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/').replace(/(assets\/(?:scenes|music|symbols)\/)(roda-[a-z-]+\.(?:webp|mp3))/g,(tudo,p,n)=>selos[n]?p+selos[n]:tudo).replaceAll(folha,folhaNova);
  // import() resolve a partir do arquivo que chama, não da página.
  if(e.name==='client.js')para=para.replaceAll('"./ui/park/villain-dice-three.js','"'+'../'.repeat(nivel)+'ui/park/villain-dice-three.js');
  if(e.name==='index.html')para=para.replace(/<title>[^<]*<\/title>/,'').replace(/<head>/,'<head>\n<title>TESTE · King Rico: slot na roleta</title>\n<meta name="robots" content="noindex">\n<meta name="claude:search" content="Teste do King Rico: caça-níquel de 3 por 3 montado dentro de uma roleta dourada de multiplicadores, com fundo egípcio ao pôr do sol. Joga-se com moedas fictícias, tocando no botão roxo; escudos ficam à esquerda e joias de troca à direita.">');
