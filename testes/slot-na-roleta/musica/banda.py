@@ -36,7 +36,7 @@ PECAS = {
     'chimbal': (128, 0, 42), 'chimbal_pe': (128, 32, 44), 'conducao': (128, 32, 51), 'cupula': (128, 32, 53), 'prato': (128, 48, 57), 'prato_choque': (128, 48, 59), 'prato_fino': (128, 0, 49), 'prato_chines': (128, 0, 52), 'pratinho': (128, 0, 55),
     'pandeirola': (128, 0, 54), 'guizos': (128, 0, 83), 'ganza': (128, 0, 82), 'triangulo': (128, 0, 81), 'triangulo_curto': (128, 0, 80), 'castanhola': (128, 0, 85), 'conga': (128, 0, 64), 'bongo': (128, 0, 60), 'bongo_grave': (128, 0, 61),
     'surdo': (128, 0, 87), 'surdo_mudo': (128, 0, 86), 'cuica': (128, 0, 78), 'cuica_grave': (128, 0, 79), 'apito': (128, 0, 72), 'apito_curto': (128, 0, 71), 'agogo': (128, 0, 67), 'agogo_grave': (128, 0, 68), 'claves': (128, 0, 75), 'bloco': (128, 0, 76), 'palmas': (128, 0, 39),
-    'chimbal_aberto': (128, 0, 46), 'bumbo_synth': (128, 24, 36), 'taiko': (0, 116, 50), 'taiko_agudo': (0, 116, 66), 'tambor_alto': (0, 116, 78), 'madeira': (0, 115, 72), 'madeira_grave': (0, 115, 48),
+    'bumbo_synth': (128, 24, 36), 'taiko': (0, 116, 50), 'taiko_agudo': (0, 116, 66), 'tambor_alto': (0, 116, 78), 'madeira': (0, 115, 72), 'madeira_grave': (0, 115, 48),
 }
 
 

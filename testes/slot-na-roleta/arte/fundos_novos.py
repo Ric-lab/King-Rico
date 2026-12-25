@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 import compose as c
 from compose import H, W, lay_clouds, orb, over, ramp, rgb, smooth, stars, xx, yy
-from fundos import FUNDO, INTEIRA, agua, chao, cola, liso, monte, moved, piso, riscos, rua
+from fundos import FUNDO, INTEIRA, agua, chao, coberta, cola, liso, monte, moved, piso, riscos, rua
 
 
 def serra(img, crista, cor, bruma, ate):
@@ -29,43 +29,92 @@ def largo(img, y0, tons, junta, forca=.5):
     return over(img, pedra, np.clip(yy - y0 + .5, 0, 1))
 
 
-# Rio de Janeiro: o Cristo no alto do Corcovado, o Pão de Açúcar com o bondinho do outro lado da baía e, na frente, os Arcos da Lapa com o bonde de Santa Teresa.
-CRISTO, ARCOS = (645, 327, 311), (-24, 382, 608)                        # meio, pé e altura; canto e largura
-BONDINHO = ((206, 189), (94, 278))                                      # as duas pontas do cabo
+def mastro(img, x, y, pe):
+    """Mastro com a bola dourada na ponta; o pano balança em vida.mjs."""
+    img = over(img, ramp([(y, '#fff6e0'), (pe, '#c9b49a')], yy), np.clip(1.5 - np.abs(xx - x), 0, 1) * (yy > y) * (yy < pe))
+    return over(img, rgb('#f2b430'), np.clip(3.1 - np.hypot(xx - x, yy - y), 0, 1))
 
 
-def calcadao(size=.3):
-    """As ondas de pedra portuguesa do calçadão de Copacabana."""
+# Rio de Janeiro: de um lado o Pão de Açúcar com o bondinho e, na frente, os Arcos da Lapa com a rosa dos ventos no chão da praça; do outro o Maracanã,
+# com o Corcovado e o Cristo pequenos lá no fundo. Embaixo, o calçadão de Copacabana.
+BAIA, LARGO = 338, 412                                                  # a linha da água e onde a praça começa
+CRISTO, ARCOS, MARACANA = (648, 249, 60), (-22, 339, 527), (691, 332, 238)      # meio, pé e altura; canto e largura; meio, alto e largura do recorte
+BONDINHO = ((97, 272), (214, 206.5))                                  # as duas bocas por onde o cabo entra: Morro da Urca e Pão de Açúcar
+ROSA, BRASIL = (125, 488, 55), (752, 294, 361)                          # meio e raio da rosa dos ventos; mastro da bandeira no alto do Maracanã: x, ponta e pé
+
+
+def calcadao(faixa=.185, onda=.55, alto=.215):
+    """O calçadão de Copacabana: a mesma onda larga repetida, uma faixa preta e uma branca da mesma largura, correndo lado a lado com o mar."""
     def f(u, v):
-        px = np.maximum(np.gradient(u, axis=1), 1e-6)
-        k = v / size + .3 * np.sin(2 * np.pi * u / (size * 1.5))
-        d = np.abs(k * 2 - np.round(k * 2)) / 2 * size * .6
-        perto = np.clip(1.6 - px * 260, .25, 1)                          # lá longe a onda clareia, em vez de virar listra tremida
-        return np.clip((.002 - d) / px + .5, 0, 1) * .5 * perto, .5 + np.where(np.floor(k * 2) % 2 == 0, -.44, .44) * perto
+        k = (v + alto * np.sin(2 * np.pi * u / onda)) / faixa
+        px = np.maximum(np.hypot(*np.gradient(k)), 1e-6)
+        borda = np.abs(k - np.round(k)) / px                              # distância até a beira da faixa, em pontos
+        clara = np.floor(k) % 2 == 0
+        tom = .5 + np.where(clara, .5, -.5) * np.clip(borda + .5, 0, 1)
+        return np.zeros_like(k), .5 + (tom - .5) * np.clip(1.25 - px * 1.1, .2, 1)
     return f
 
 
+def rosa_dos_ventos(img, x, y, r):
+    """Rosa dos ventos em pedra no chão da praça: oito pontas de duas cores dentro de um anel, deitada na mesma perspectiva das lajes."""
+    S, m = 4, 14
+    x0, y0, w, h = int(x - r * 1.2 - m), int(y - r * .6 - m), int(2.4 * r + 2 * m), int(1.2 * r + 2 * m)
+    v, u = np.mgrid[y0 * S:(y0 + h) * S, x0 * S:(x0 + w) * S] / S
+    longe, perto = y - LARGO + 90, v - LARGO + 90                          # quanto o ponto está abaixo do horizonte da praça
+    foge = x + (431.5 - x) * .5                                          # foge para o meio da praça, mas menos que as lajes: a estrela não entorta
+    a, b = ((u - foge) / perto - (x - foge) / longe) * longe / r, (longe / perto - 1) * longe / (.45 * r)
+    q, ang = np.hypot(a, b), np.arctan2(a, b)                            # 0 = norte, para longe de quem olha
+    cor = np.zeros((*q.shape, 3)) + rgb('#fff4dc')
+    pinta = lambda onde, c: cor.__setitem__(onde, rgb(c))
+    pinta(q > .86, '#22345f')
+    pinta((q > .8) & (q < .86), '#f2b43a')
+    for pontas, giro, comprido, largo_, (luz, sombra) in ((4, np.pi / 4, .66, .2, ('#ff8a3c', '#d2401f')), (4, 0, .8, .2, ('#4a8fe8', '#1b3a88'))):
+        passo = 2 * np.pi / pontas
+        d = (ang - giro + passo / 2) % passo - passo / 2
+        px, py = q * np.sin(np.abs(d)), q * np.cos(d)                    # cada ponta é uma pipa: larga perto do meio, fina no fim
+        dentro = np.where(py < largo_, px < py, px < largo_ * (comprido - py) / (comprido - largo_))
+        pinta(dentro & (d >= 0), sombra)
+        pinta(dentro & (d < 0), luz)
+    pinta(q < .085, '#fff4dc')
+    pinta(q < .055, '#d8392f')
+    alfa = np.clip((1 - q) * r * S * .5 + .5, 0, 1)
+    pedaco = np.dstack([cor * alfa[..., None], alfa]).reshape(h, S, w, S, 4).mean((1, 3))
+    recorte = img[y0:y0 + h, x0:x0 + w]
+    img[y0:y0 + h, x0:x0 + w] = recorte * (1 - pedaco[..., 3:]) + pedaco[..., :3] * .97
+    return img
+
+
+def bruma(img, arquivo, x, y, w, cor, quanto):
+    """Cola um recorte que está ao longe, com a cor puxada para a da bruma."""
+    alfa = 1 - (cola(np.ones((H, W, 3)), arquivo, x, y, w) - cola(np.zeros((H, W, 3)), arquivo, x, y, w)).mean(2)      # onde a peça está
+    return over(cola(img, arquivo, x, y, w), rgb(cor), alfa * quanto)
+
+
 def rio(png, d, e):
-    img = ramp([(0, '#0f8fdc'), (120, '#3fbdf0'), (240, '#a4e6ee'), (330, '#fff0b8'), (400, '#ffd894'), (1300, '#ffd49a')], yy)
-    img = over(img, rgb('#fff3b0'), np.exp(-(((xx - CRISTO[0]) / 200) ** 2 + ((yy - 110) / 150) ** 2)) * .75)      # o clarão atrás do Cristo
+    img = ramp([(0, '#0f8fdc'), (120, '#2fb0ee'), (220, '#7fd3f0'), (300, '#d2efe2'), (BAIA, '#ffe6b4'), (1300, '#ffd49a')], yy)
     img = lay_clouds(img, [(-60, -40, 980, 420, False, .85)], '#ffffff', '#ffd9b0')
-    baia = 372
-    img = serra(img, [(0, 336), (60, 318), (130, 342), (250, 330), (330, 306), (400, 326), (470, 300), (560, 318), (863, 300)], '#7cb9dc', '#c4e4e6', baia)
-    img = over(img, *moved(png, 'pao', INTEIRA))
-    img = agua(img, baia, [(baia, '#8fe0e0'), (400, '#33b9d6'), (520, '#1d9ccb'), (900, '#1789bd')], '#f2fffb', '#0f7fb0', .55, 120)
-    for (x0, y0), (x1, y1) in (BONDINHO,):                              # o cabo, com a barriga que o peso faz
-        t = ((xx - x1) / (x0 - x1)).clip(0, 1)
-        fio = y1 + (y0 - y1) * t + 10 * t * (1 - t)
-        img = over(img, rgb('#3c4664'), np.clip(1.25 - np.abs(yy - fio) * .8, 0, 1) * (xx > x1) * (xx < x0) * .85)
-    img = over(img, *moved(png, 'arvoredo', INTEIRA))
-    x, y, w = ARCOS
-    pe = y + 126
-    img = largo(img, pe - 26, ('#f3d8b6', '#e6c19a', '#d9ab80'), '#a97a5c')
-    img = over(img, rgb('#8a5a50'), np.exp(-((yy - pe + 6).clip(0) / 9) ** 1.3) * (yy > pe - 9) * .5)      # sombra no pé dos Arcos
-    img = cola(img, png('arcos'), x, y - 17, w)
+    img = serra(img, [(0, 306), (60, 292), (130, 312), (250, 304), (330, 284), (400, 300), (470, 280), (560, 296), (863, 290)], '#86c0de', '#cfe8e4', BAIA)
+    img = bruma(img, png('corcovado'), 440, 236, 424, '#a9d6e6', .38)
     img = c.place(img, png('cristo'), CRISTO[2], *CRISTO[:2])
-    img = over(img, *moved(png, 'corcovado', (1, 431.5, 300, CRISTO[0], CRISTO[1] - 24)))      # a mata do morro esconde a ponta dos Arcos e abraça o mirante
-    return piso(img, c.layer(png, 'frame'), '#1a3b48', '#eae0c8', calcadao(), glow='#fff0c8', shine=.2, vein=.04)
+    img = bruma(img, png('cidade'), 440, 300, 424, '#cfe8ee', .18)
+    img = cola(img, png('pao'), 0, 190, 340)
+    for atras in (1, 0):                                                 # os dois cabos do bondinho, com a barriga que o peso faz
+        (x0, y0), (x1, y1) = BONDINHO
+        q = ((xx - x0) / (x1 - x0)).clip(0, 1)
+        fio = y0 + (y1 - y0) * q + 9 * q * (1 - q) - 7.5 * atras
+        img = over(img, rgb('#33405f'), np.clip(1.5 - np.abs(yy - fio) * .85, 0, 1) * (xx > x0 - 6) * (xx < x1 + 6) * (.6 if atras else .95))
+    img = agua(img, BAIA, [(BAIA, '#8fe0e0'), (366, '#33b9d6'), (LARGO, '#1d9ccb'), (900, '#1789bd')], '#f2fffb', '#0f7fb0', .55, 90)
+    img = largo(img, LARGO, ('#f3d8b6', '#e6c19a', '#d9ab80'), '#a97a5c')
+    img = rosa_dos_ventos(img, *ROSA)
+    pe = ARCOS[1] + 109
+    img = over(img, rgb('#8a5a50'), np.exp(-((yy - pe + 5).clip(0) / 8) ** 1.3) * (yy > pe - 8) * (xx < 604) * .45)      # sombra no pé dos Arcos e dos sobrados
+    img = cola(img, png('arcos'), *ARCOS)
+    img = cola(img, png('casario'), 490, 296, 122)
+    x, y, w = MARACANA
+    img = monte(img, x + 3, y + 113, w * .46, 38, ('#7a4a44', '#7a4a44'), .38, 4)
+    img = mastro(img, *BRASIL)
+    img = cola(img, png('maracana'), x - w / 2, y, w)
+    return piso(img, c.layer(png, 'frame'), '#1d1f27', '#eee5d4', calcadao(), glow='#fff2d8', shine=.06, vein=.03)
 
 
 # Mediterrâneo: a Itália de um lado (o Coliseu entre pinheiros-mansos) e a Grécia do outro (a Acrópole com o Partenon e as casas brancas), com o mar na frente das duas.
@@ -111,9 +160,8 @@ def mediterranean(png, d, e):
         img = monte(img, u + 18, v, 26, 3.4, ['#8f5f44', '#8f5f44'], .5, 2)
     img = over(img, *moved(png, 'pinheiros', INTEIRA))
     img = over(img, *moved(png, 'acropole', (1, 0, 0, 0, 16)))          # um pouco mais baixo, para a engrenagem não tapar o frontão
-    for (x, y), pe in zip(BANDEIRAS, MASTROS):                           # os mastros das duas bandeiras (o pano balança em vida.mjs)
-        img = over(img, ramp([(y, '#fff6e0'), (pe, '#c9b49a')], yy), np.clip(1.5 - np.abs(xx - x), 0, 1) * (yy > y) * (yy < pe))
-        img = over(img, rgb('#f2b430'), np.clip(3.1 - np.hypot(xx - x, yy - y), 0, 1))
+    for (x, y), pe in zip(BANDEIRAS, MASTROS):
+        img = mastro(img, x, y, pe)
     return piso(img, c.layer(png, 'frame'), '#1c57b0', '#eef2f4', meandro(), glow='#fff2d0', shine=.18, vein=.04)
 
 
@@ -246,11 +294,16 @@ def gaivota(quadros=12, w=80, h=68, fino=6):
 
 
 def bandeirola(qual, quadros=12, w=72, h=52):
-    """Bandeira pequena ao vento, presa pela esquerda: a onda corre do mastro para a ponta. qual: 'italia' ou 'grecia'."""
+    """Bandeira pequena ao vento, presa pela esquerda: a onda corre do mastro para a ponta. qual: 'italia', 'grecia' ou 'brasil'."""
     m, n = 220, 146                                                      # o pano, esticado
     v, u = np.mgrid[:n, :m] / np.array([n, m])[:, None, None]
     if qual == 'italia':
         pano = np.where((u < 1 / 3)[..., None], rgb('#12a05a'), np.where((u < 2 / 3)[..., None], rgb('#fffaf0'), rgb('#e8303c')))
+    elif qual == 'brasil':
+        x, y = (u - .5) * m / n, v - .5                                  # em alturas do pano
+        disco, faixa = np.hypot(x, y) < .235, np.abs(np.hypot(x + .13, y - .62) - .62) < .032
+        pano = np.where((np.abs(x) / .64 + np.abs(y) / .42 < 1)[..., None], rgb('#ffd21f'), rgb('#0f9f4e'))
+        pano = np.where(disco[..., None], np.where(faixa[..., None], rgb('#ffffff'), rgb('#1f3fa8')), pano)
     else:
         azul = (np.floor(v * 9) % 2 == 0)
         canto = (u < .37) & (v < 5 / 9)
@@ -390,6 +443,7 @@ def enfeites(folder, out):
     grava(asa_delta(), 'glider')
     grava(recorte('mediterranean-veleiro', 168), 'sail')
     grava(gaivota(), 'gull')
+    grava(bandeirola('brasil'), 'flag-brazil')
     grava(bandeirola('italia'), 'flag-italy')
     grava(bandeirola('grecia'), 'flag-greece')
     grava(leque(), 'fountain')
@@ -408,12 +462,13 @@ def enfeites(folder, out):
     grava(tiras(folder, 'sydney-mae', MAES, 202, 183), 'roo-mum', 84)
 
 
-def medidas(folder):
-    """Onde cada coisa se mexe, no quadro."""
+def anota(folder, out):
+    """Onde cada coisa se mexe, no quadro: novos.mjs, ao lado do grupos.mjs dos outros nove."""
     espelha = lambda pontos: [(round(x, 1), round(y, 1), k % 3) for k, (x, y) in enumerate(pontos)]
     moldura = json.loads((folder / 'dubai-frame.json').read_text())
     x, y, k = MAE
     pano = [[x + .4, y - .5] for x, y in BANDEIRAS]
-    return {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[0, 378.4], [535, 384.5]]),
-            'dubai': dict(torre=TORRE, beira=BEIRA, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], palacio=espelha(json.loads((folder / 'dubai-palacio.json').read_text()))),
-            'sydney': dict(mae=[round(x - 52 * k, 1), round(y - 76 * k, 1), round(86 * k, 1), round(78 * k, 1)])}
+    medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [499, 354.4]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5]),
+               'dubai': dict(cobre=coberta('dubai'), torre=TORRE, beira=BEIRA, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], palacio=espelha(json.loads((folder / 'dubai-palacio.json').read_text()))),
+               'sydney': dict(mae=[round(x - 52 * k, 1), round(y - 76 * k, 1), round(86 * k, 1), round(78 * k, 1)])}
+    (out / 'novos.mjs').write_text('// Gerado por fundos_novos.py: medidas do que se mexe nos quatro lugares que só o teste tem.\nexport const NOVOS=' + json.dumps(medidas) + ';\n')

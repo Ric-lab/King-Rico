@@ -133,10 +133,11 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  ["piece(frame,{x:76,y:234,w:104,h:68,art:'/assets/scenes/life-cover-moscow.webp'})","coberta(tela,'moscow','/assets/scenes/roda-cover-moscow.webp');\n luzinhas({piece,forever},tela,GRUPOS.moscow.natal)"],
  ['const air=piece(frame,{x:0,y:0,w:W,h:foot','const air=piece(tela,{x:0,y:0,w:W,h:foot'],
  ...['paris','taj-mahal','moscow'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
- ["import {GRUPOS} from './grupos.mjs';","import {GRUPOS} from './grupos.mjs';\nimport {novos} from './vida.mjs';"],
- ["'/assets/scenes/life-cover-moscow.webp']}};","'/assets/scenes/life-cover-moscow.webp']},\n // Rio, Mediterrâneo, Dubai e Sydney.\n ...novos({piece,forever,coberta},GRUPOS)};"],
  ['/assets/scenes/life-eye.webp','/assets/scenes/roda-eye.webp'],['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-egypt-v2.webp','/assets/scenes/roda-cover-egypt.webp'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
 for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|mill|caravan|eye))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
+// Rio, Mediterrâneo, Dubai e Sydney: lugares que só o teste tem, com as próprias medidas.
+await troca(P+'place-life.mjs',["import {GRUPOS} from './grupos.mjs';","import {GRUPOS} from './grupos.mjs';\nimport {NOVOS} from './novos.mjs';\nimport {novos} from './vida.mjs';\nObject.assign(GRUPOS,NOVOS);"],
+ ["'/assets/scenes/roda-cover-moscow.webp']}};","'/assets/scenes/roda-cover-moscow.webp']},\n ...novos({piece,forever,coberta},NOVOS)};"]);
 // Saldo de teste próprio, para nunca se misturar com o da prévia.
 // No 🎯, "Aulas do começo" enche os contadores e repete os dois giros.
 await troca(P+'test-picker.mjs',["const GROUPS=[","const GROUPS=[\n ['Aprendizado',1,[['aula','Aulas do começo',whole(gem)]]],"]);
