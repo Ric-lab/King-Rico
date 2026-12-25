@@ -114,9 +114,10 @@ def curva(dur, de=0., chega=0., treme=0., puxa=()):
 
 
 class Faixa:
-    def __init__(self, bpm, compassos, tempos=4, suingue=.5, sala=(1.1, .2), brilho=0.):
-        """suingue: onde cai a colcheia do contratempo (0,5 reto). sala: segundos de eco e quanto dele entra."""
+    def __init__(self, bpm, compassos, tempos=4, suingue=.5, sala=(1.1, .2), brilho=0., ginga=None, kbps=80):
+        """suingue: onde cai a colcheia do contratempo (0,5 reto). sala: segundos de eco e quanto dele entra. ginga: onde caem a 2ª, a 3ª e a 4ª semicolcheia do tempo. kbps: peso do MP3; percussão cerrada pede mais."""
         self.bpm, self.tempos, self.compassos, self.suingue, self.sala, self.brilho = bpm, tempos, compassos, suingue, sala, brilho
+        self.ginga, self.kbps = ginga and (0, *ginga, 1), kbps
         self.seg = 60 / bpm
         self.L = round(compassos * tempos * self.seg * SR)
         self.trilhas, self.eventos, self.sorte, self.notas = {}, {}, {}, []
@@ -129,12 +130,14 @@ class Faixa:
 
     def seg_em(self, tempo):
         inteiro, resto = np.floor(tempo), tempo - np.floor(tempo)
+        if self.ginga:
+            return (inteiro + np.interp(resto, (0, .25, .5, .75, 1), self.ginga)) * self.seg
         s = self.suingue
         return (inteiro + (resto * 2 * s if resto <= .5 else s + (resto - .5) * 2 * (1 - s))) * self.seg
 
-    def poe(self, nome, tempo, som, v=1., solto=.004):
-        """Soma um som pronto (os tambores feitos por conta)."""
-        self.trilhas[nome][3].append((self.seg_em(tempo) + (self.sorte[nome].normal(0, solto) if solto else 0), som, v))
+    def poe(self, nome, tempo, som, v=1., solto=.004, antes=0.):
+        """Soma um som pronto (os tambores e as vozes feitos por conta); antes: segundos dele que caem antes do tempo."""
+        self.trilhas[nome][3].append((self.seg_em(tempo) - antes + (self.sorte[nome].normal(0, solto) if solto else 0), som, v))
 
     def nota(self, nome, instrumento, tempo, m, dur, v=.8, solto=.004, curva_=None, **dobra):
         """Uma nota de instrumento gravado; dur em segundos."""
@@ -208,7 +211,7 @@ class Faixa:
             i = int(t * SR) % L
             while len(som):
                 k = min(len(som), L - i)
-                x[i:i + k] += som[:k, None] * v * .3
+                x[i:i + k] += (som[:k, None] if som.ndim == 1 else som[:k]) * v * .3
                 som, i = som[k:], 0
         q = lado * .5 + .5
         x *= np.array([np.cos(q * np.pi / 2), np.sin(q * np.pi / 2)]) * 1.4142
@@ -260,7 +263,7 @@ class Faixa:
         return x
 
 
-def grava(faixa, destino, kbps=80, sr=32000):
+def grava(faixa, destino, sr=32000):
     """MP3 com um pedaço da própria volta antes e depois: o tocador repete só o miolo, e a emenda cai em som igual."""
     destino = Path(destino)
     s = int(SOBRA * SR)
@@ -269,5 +272,5 @@ def grava(faixa, destino, kbps=80, sr=32000):
     with wave.open(str(wav), 'wb') as w:
         w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
         w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-map_metadata', '-1', '-ar', str(sr), '-c:a', 'libmp3lame', '-b:a', f'{kbps}k', '-joint_stereo', '1', '-compression_level', '0', '-write_xing', '1', str(destino)], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-map_metadata', '-1', '-ar', str(sr), '-c:a', 'libmp3lame', '-b:a', f'{faixa.kbps}k', '-joint_stereo', '1', '-compression_level', '0', '-write_xing', '1', str(destino)], check=True)
     return destino.stat().st_size

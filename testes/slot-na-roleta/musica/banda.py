@@ -28,6 +28,7 @@ INSTRUMENTOS = {
     'clarinete': (0, 71, .025, 6, 0, 0), 'flautim': (0, 72, .02, 6, 0, 0), 'flauta': (0, 73, .02, 9, 0, 0), 'ney': (0, 75, .02, 16, -.7, 0), 'shakuhachi': (0, 77, .03, 24, -1., 0), 'dizi': (0, 73, .02, 13, -.5, 0),
     'bansuri': (0, 73, .02, 14, -.6, 0), 'ocarina': (0, 79, .01, 0, 0, 0), 'oboe': (0, 68, .05, 7, 0, 0), 'zurna': (0, 111, .005, 14, -.5, 0),
     'cavaquinho': (8, 24, .004, 0, 0, 14), 'violao_aco': (0, 25, .005, 0, 0, 12), 'bouzouki': (8, 25, .005, 0, 0, 12), 'rabeca': (0, 110, .04, 7, -.3, 0), 'gaita': (0, 22, .015, 4, 0, 0),
+    'sax_tenor': (0, 66, .015, 6, -.2, 0), 'abafada': (0, 28, .005, 0, 0, 0),
     'piano_eletrico': (0, 4, 0, 0, 0, 0), 'baixo_eletrico': (0, 33, .008, 0, 0, 0), 'veu': (0, 89, .1, 0, 0, 0),
 }
 # nome: (banco, programa, tecla)
@@ -58,6 +59,8 @@ class Banda:
         self.s = l.new_fluid_synth(s)
         self.fonte = l.fluid_synth_sfload(self.s, FONTE.encode(), 1)
         assert self.fonte >= 0, f'não achei a biblioteca de instrumentos em {FONTE}'
+        for banco in (0, 128):                                           # piano e bateria são o que todo canal volta a ter a cada trilha: abertos uma vez só
+            l.fluid_synth_pin_preset(self.s, self.fonte, banco, 0)
 
     def toca(self, eventos, banco, programa, dura):
         """Devolve o som em estéreo. Notas que se cruzam vão para canais diferentes, então cada uma dobra sozinha."""

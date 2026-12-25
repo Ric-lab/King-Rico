@@ -502,62 +502,131 @@ def moscou():
     return f, junta(ha, ha, hb, ha)
 
 
-# ================================================================ Rio: choro de flauta, bandolim e cavaquinho, com a batucada entrando aos poucos
+# ================================================================ Rio: samba. A bateria manda, os metais chamam e o coro responde "lá, laiá"
+def cavaco(f, nome, h, toca, em=0, compassos=1, centro=72, v=.8):
+    """Cavaquinho de samba: a mão não para nas semicolcheias, os acentos andam com o tamborim e o resto sai abafado. O acorde novo entra uma semicolcheia antes."""
+    for q in range(em * 16, (em + compassos) * 16):
+        t, forte = q / 4, toca[q % len(toca)] == 'x'
+        raiz, inter = acorde(aqui(h, (t + (.25 if q % 8 == 7 else 0)) % (f.compassos * 4)))
+        cordas = perto([raiz + i for i in inter], centro, 4)[::1 if q % 2 == 0 else -1]
+        for j, m in enumerate(cordas):
+            onde, forca = t + j * .006 / f.seg, v * (1.1 if q % 8 == 4 else 1) * (.95 if q % 2 else 1)
+            if forte:
+                f.nota(nome, 'cavaquinho', onde, m, .2, forca, solto=.002)
+                f.nota(nome, 'bandolim', onde, m, .16, forca * .8, solto=.002)
+            else:
+                f.nota(nome, 'abafada', onde, m, .03, forca * .5, solto=.002)
+
+
+def canta(f, nome, texto, silabas, v=.9, em=0, oitava=-1):
+    """O coro canta a frase, uma letra por nota: l de 'lá', i de 'iá'. Nota colada na anterior chega escorregando."""
+    frase, silabas, fim, antes = partitura(texto, f.tempos), silabas.replace(' ', ''), -1, 0
+    assert len(frase) == len(silabas), f'{len(frase)} notas para {len(silabas)} sílabas'
+    for (t, (m, *_), d, sinais), s in zip(frase, silabas):
+        q, m = t + em * f.tempos, m + 12 * oitava
+        de = max(-5, min(5, antes - m)) * .6 if abs(t - fim) < .01 else 0.
+        f.poe(nome, q, T.canto(m, round(f.seg_em(q + d) - f.seg_em(q), 2), s, round(de, 1)), v * (1.15 if '!' in sinais else 1), antes=T.COMECO)
+        f.notas.append((nome, q, m, d))
+        fim, antes = t + d, m
+
+
 def rio():
-    f = Faixa(100, 24, sala=(1., .13), brilho=.3)
-    ha = cifras('C | A7 | Dm | G7 | C | A7 | D7 G7 | C')
-    hb = cifras('Am | E7 | Am | A7 | Dm | Am | B7 E7 | Am G7')
-    a = ('G4:.25 C5:.5! E5:.25 D5:.5 C5 E5:.25 G5:.5! A5:.25 G5:.5 E5 | E5:.25 G5:.5! E5:.25 C#5:.5 A4 B4:.25 C#5 D5 E5 G5:.5 E5 | F5:.25 A5:.5! F5:.25 D5:.5 E5 F5:.25 E5 D5 C#5 D5:.5 A4 | B4:.25 D5:.5! F5:.25 E5:.5 D5 G5:.25 F5 D5 B4 G4:.5 -:.5 |'
-         'G4:.25 C5:.5! E5:.25 D5:.5 C5 E5:.25 G5:.5! A5:.25 G5:.5 C6 | B5:.25 A5:.5! G5:.25 E5:.5 C#5 E5:.25 D5 C#5 E5 G5:.5 E5 | F#5:.25 A5:.5! F#5:.25 D5:.5 E5 F5:.25 E5 D5 C5 B4:.5 D5 | C5:.25 E5:.5! G5:.25 E5:.5 D5 C5:1 -:1')
-    segunda = ('E4:.25 G4:.5 C5:.25 B4:.5 G4 C5:.25 E5:.5 F5:.25 E5:.5 C5 | C#5:.25 E5:.5 C#5:.25 A4:.5 E4 G4:.25 A4 B4 C#5 E5:.5 C#5 | D5:.25 F5:.5 D5:.25 A4:.5 C5 D5:.25 C5 A4 G4 F4:.5 F4 | G4:.25 B4:.5 D5:.25 C5:.5 B4 D5:.25 D5 B4 G4 D4:.5 -:.5 |'
-               'E4:.25 G4:.5 C5:.25 B4:.5 G4 C5:.25 E5:.5 F5:.25 E5:.5 G5 | G5:.25 E5:.5 E5:.25 C#5:.5 A4 C#5:.25 B4 A4 C#5 E5:.5 C#5 | D5:.25 F#5:.5 D5:.25 A4:.5 C5 D5:.25 C5 B4 A4 G4:.5 B4 | G4:.25 C5:.5 E5:.25 C5:.5 B4 G4:1 -:1')
-    b = ('A4:.25 B4 C5 E5 A5:.75! G#5:.25 A5 E5:.5 C5:.25 A4:1 | G#4:.25 B4 D5 E5 G#5:.75! F5:.25 E5 D5:.5 B4:.25 G#4:1 | A4:.25 C5 E5 A5 C6:.75! B5:.25 A5 E5:.5 C5:.25 E5:1 | E5:.25 G5:.5! E5:.25 C#5:.5 A4 C#5:.25 E5 G5 Bb5 A5:1 |'
-         'A5:.25 F5 D5 F5 A5:.75! G5:.25 F5 D5:.5 A4:.25 D5:1 | E5:.25 C5 A4 C5 E5:.75! D5:.25 C5 A4:.5 E4:.25 A4:1 | D#5:.25 F#5 A5 F#5 D#5:.5 B4 E5:.25 D5 B4 G#4 E4:1 | A4:.25 C5 E5 A5 E5:.5 C5 B4:.25 D5 F5 G5 B5:.5 G5')
-    responde = '-:3 E5:.25 A5 C6 E6 | -:3 E5:.25 G#5 B5 D6 | -:3 A5:.25 C6 E6 C6 | -:4 | -:3 D5:.25 F5 A5 D6 | -:3 C5:.25 E5 A5 C6 | -:4 | -:4'
-    baixaria = '-:3 C3:.25 B2 A2 G2 | -:3 A2:.25 G2 F2 E2 | -:3 D3:.25 C3 A2 F2 | -:2 G2:.25 A2 B2 D3 G3 F3 E3 D3 | -:3 C3:.25 B2 A2 G2 | -:3 A2:.25 B2 C#3 E3 | -:2 -:1 G2:.25 A2 B2 D3 | C3:.5 -:.5 -:1 G3:.25 F3 E3 D3 C3:.5 -:.5'
-    f.trilha('flauta', 0, .08, 1.2)
-    f.trilha('bandolim', -1, -.12)
-    f.trilha('segunda', -7, .28)
-    f.trilha('cavaquinho', -9, -.3)
-    f.trilha('violao', -8, .3)
-    f.trilha('baixo', -6, 0, .4)
-    f.trilha('surdo', -5, 0, .5)
-    f.trilha('pandeiro', -8, .15, .7)
-    f.trilha('platinelas', -16, .2, .6)
-    f.trilha('tamborim', -10, -.25, .7)
-    f.trilha('agogo', -15, .35)
-    f.trilha('cuica', -12, -.35, .8)
-    f.trilha('apito', -17, .1)
-    f.trilha('ganza', -20, -.15, .5)
-    f.toca('flauta', 'flauta', a, .85, em=0, oitava=1, liga=.86)
-    f.toca('flauta', 'flauta', a, .9, em=16, oitava=1, liga=.86)
-    f.toca('bandolim', 'bandolim', b, .9, em=8, liga=.95)
-    f.toca('bandolim', 'cavaquinho', b, .5, em=8, liga=.95)
-    f.toca('bandolim', 'bandolim', a, .7, em=16, liga=.95)
-    f.toca('flauta', 'flauta', responde, .55, em=8, liga=.8)
-    f.toca('segunda', 'clarinete', segunda, .75, em=16, liga=.88)
-    for em, h in ((0, ha), (8, hb), (16, ha)):                           # o centro do cavaquinho fala junto com o tamborim
-        batida(f, 'cavaquinho', 'cavaquinho', h, [(k / 4, .22) for k in (0, 2, 4, 5, 7, 9, 11, 12, 14)], 69, 4, em, .75, rola=.004)
-        batida(f, 'cavaquinho', 'bandolim', h, [(k / 4, .2) for k in (0, 2, 4, 5, 7, 9, 11, 12, 14)], 69, 4, em, .4, rola=.006)
-        batida(f, 'violao', 'violao', h, [(.5, .4), (1.25, .45), (2.5, .4), (3.25, .45)], 57, 3, em, .7, rola=.006)
-        baixo(f, 'baixo', 'baixo', h, [(0, .7, 1), (.75, .25, 5), (1, .9, 5), (2, .7, 1), (2.75, .25, 5), (3, .9, 1)], 36, em, .85)
-    for em in (0, 16):
-        f.toca('violao', 'violao', baixaria, .95, em=em, liga=1.1)
-    f.bate('surdo', T.surdo, '....X.......X...' + '....X.......X..x', compassos=24, v=.95)
-    f.bate('surdo', T.surdo_mudo, 'x.......x.......', compassos=24, v=.75)
-    f.bate('pandeiro', T.pandeiro_polegar, 'X.....o.X.....o.', compassos=24, v=.8)
-    f.bate('pandeiro', T.pandeiro_tapa, '...o..x....o..x.' + '...o..x....ox.x.', compassos=24, v=.7)
-    f.bate('platinelas', 'pandeirola', 'xooXxooXxooXxooX', compassos=24, v=.6)
-    f.bate('tamborim', T.tamborim, 'x.x.Xx.x.x.Xx.x.', compassos=24, v=.8)
-    f.bate('agogo', 'agogo', 'x.x.....x.x.....', em=8, compassos=16, v=.7)
-    f.bate('agogo', 'agogo_grave', '....x.xx....x.x.', em=8, compassos=16, v=.7)
-    for em, compassos in ((3, 1), (7, 1), (11, 1), (15, 1), (16, 8)):      # a cuíca responde no fim das frases e só depois toma conta
-        f.bate('cuica', 'cuica', 'x.x...x...x.....' + 'x.x...x.....x.x.', em=em, compassos=compassos, v=.8)
-        f.bate('cuica', 'cuica_grave', '........x.....x.' + '........x.......', em=em, compassos=compassos, v=.8)
-    f.bate('ganza', 'ganza', 'XoxoXoxoXoxoXoxo', em=8, compassos=16, v=.6)
-    for t0, peca in ((62, 'apito'), (63, 'apito_curto'), (63.5, 'apito_curto'), (94, 'apito_curto'), (94.5, 'apito_curto'), (95, 'apito')):
-        f.golpe('apito', peca, t0, .8)
-    return f, junta(ha, hb, ha)
+    f = Faixa(116, 28, sala=(.8, .1), brilho=1., ginga=(.25, .48, .715), kbps=112)     # a 3ª e a 4ª semicolcheia de cada tempo chegam antes: é a ginga
+    quadrado = cifras('C A7 | Dm G7 | C A7 | Dm G7')
+    ha = cifras('C Ebdim | Dm G7 | Dm G7 | C C7 | F F#dim | C A7 | Dm G7 | C G7')
+    hb = cifras('Am Am | Dm E7 | Am A7 | Dm Dm | Dm G7 | C A7 | D7 D7 | G7 G7')
+    h = junta(quadrado, ha, hb, ha)
+    # as frases caem nos mesmos lugares do tamborim: por isso quase nada começa no tempo forte
+    chama = ('G4:.5 C5 E5:.25 E5:.5! Eb5:1 C5:.5 A4:.25 C5:.5 | -:4 | A4:.5 D5 F5:.25 F5:.5! F5:1 E5:.5 D5:.25 F5:.5 | -:4 |'
+             'A5:.5 A5 A5:.25 G5:.5 A5:1! F#5:.5 A5:.25 F#5:.5 | -:4 | F5:.5 F5 E5:.25 D5:.5 F5:1! E5:.5 D5:.25 B4:.5 | C5:1.25 -:2.75')
+    responde = ('-:4 | D5:.75 D5:.25 F5:.5 E5:.25 D5:2! -:.25 | -:4 | E5:.75 E5:.25 G5:.5 F5:.25 E5:2! -:.25 |'
+                '-:4 | G5:.75 G5:.25 A5:.5 G5:.25 E5:1! C#5:.5 E5:.25 G5:.5 | -:4 | C5:1.25 -:2.75')
+    abre = '-:4 | -:.5 A4 D5:.25 F5:.5 E5:.25 D5:1.5! -:.5 | -:4 | -:.5 A4 D5:.25 F5:.5 E5:.25 D5:1! B4:.5 G4'
+    embaixo = ('E4:.5 G4 C5:.25 C5:.5 C5:1 A4:.5 F#4:.25 A4:.5 | A4:.75 A4:.25 D5:.5 C5:.25 B4:2 -:.25 | F4:.5 A4 D5:.25 D5:.5 D5:1 C5:.5 B4:.25 D5:.5 | C5:.75 C5:.25 E5:.5 D5:.25 C5:2 -:.25 |'
+               'F5:.5 F5 F5:.25 E5:.5 F#5:1 D#5:.5 F#5:.25 D#5:.5 | E5:.75 E5:.25 F5:.5 E5:.25 C#5:1 A4:.5 C#5:.25 E5:.5 | D5:.5 D5 C5:.25 A4:.5 D5:1 C5:.5 B4:.25 G4:.5 | G4:1.25 -:2.75')
+    segunda_parte = ('-:.5 E5 E5:.25 D5:.5 C5:1! B4:.5 C5:.25 D5:.5 | D5:.75 F5:.25 E5:.5 D5:.25 B4:1.25! G#4:.5 B4 | C5:.5 C5 B4:.25 C5:.5 E5:1! G5:.5 E5:.25 C#5:.5 | D5:.75 F5:.25 A5:.5 G5:.25 F5:2! -:.25 |'
+                     'A5:.5 A5 A5:.25 G5:.5 F5:1! E5:.5 D5:.25 B4:.5 | E5:.75 G5:.25 E5:.5 D5:.25 C#5:1.25! E5:.5 G5 | F#5:.5 F#5 F#5:.25 E5:.5 F#5:1! A5:.5 F#5:.25 D5:.5 | G5:.75! F5! D5:.5! -:2')
+    baixaria = '-:4 | -:2 G3:.25 A3 B3 G3 F3 E3 D3 C#3 | -:4 | -:2 C3:.25 D3 E3 G3 Bb3 A3 G3 E3 | -:4 | -:2 A3:.25 G3 F3 E3 C#3 E3 G3 E3 | -:4 | '
+    sobe, para = '-:1.5 A2:.25 B2 C3 B2 A2 G2 A2 B2 C3 G#2', '-:4'
+    desce = '-:4 | -:2 E3:.25 D3 C3 B2 G#2 B2 D3 E3 | -:4 | -:2 D3:.25 F3 A3 C4 B3 A3 G3 F3 | -:4 | -:2 A2:.25 B2 C#3 E3 G3 E3 C#3 A2 | -:4 | -:4'
+    f.trilha('metais', -1, -.12)
+    f.trilha('sax', 0, .1)
+    f.trilha('coro', 1, .1, 1.3)
+    f.trilha('bandolim', -12, .3)
+    f.trilha('cavaquinho', -7, -.3, .8)
+    f.trilha('violao', -8, .32, .8)
+    f.trilha('baixo', -8, 0, .4)
+    f.trilha('surdo', 0, 0, .5)
+    f.trilha('caixa', -4, .12, .8)
+    f.trilha('tamborim', -3, -.35, .9)
+    f.trilha('pandeiro', -5, .25, .7)
+    f.trilha('platinelas', -10, .3, .6)
+    f.trilha('ganza', -15, -.2, .5)
+    f.trilha('agogo', -10, .4, .9)
+    f.trilha('cuica', -3, -.3, 1.2)
+    f.trilha('repique', -5, .2, .9)
+    f.trilha('apito', -13, -.05, 1.2)
+    # melodia
+    canta(f, 'coro', abre, 'llili llilill')
+    for em in (4, 20):
+        f.toca('metais', 'trombone', chama, .9, em=em, oitava=-1, liga=.82)
+        f.toca('metais', 'sax_tenor', chama, .75, em=em, oitava=-1, liga=.82)
+        f.toca('metais', 'trompete', chama, .5, em=em, liga=.78)
+        canta(f, 'coro', responde, 'llili llili llililli l', em=em)
+    canta(f, 'coro', chama, 'lllillli lllillli lllillli lllillli l', em=20)
+    f.toca('metais', 'trombone', responde, .7, em=20, oitava=-1, liga=.82)
+    f.toca('metais', 'trompete', embaixo, .5, em=20, liga=.78)
+    f.toca('sax', 'sax_tenor', segunda_parte, .95, em=12, oitava=-1, liga=.88)
+    f.toca('bandolim', 'bandolim', segunda_parte, .75, em=12)
+    # cordas
+    for em, quantos in ((0, 19), (20, 7)):
+        cavaco(f, 'cavaquinho', h, 'x.x.xx.x.x.x.xx.', em, quantos)
+    for em, parte in ((0, quadrado), (4, ha), (12, hb[:-2]), (20, ha[:-2])):
+        batida(f, 'violao', 'violao', parte, [(.75, .2), (1.25, .4), (1.75, .2), (2.75, .2), (3.25, .4), (3.75, .2)], 57, 3, em, .6, rola=.006)
+        baixo(f, 'baixo', 'baixo', parte, [(0, .6, 1), (.75, .25, 5), (1, .9, 5), (2, .6, 1), (2.75, .25, 5), (3, .9, 1)], 36, em, .85)
+    f.toca('violao', 'violao', '-:4 | -:2 G3:.25 F3 E3 D3 C3 B2 A2 B2 | -:4 | -:2 G2:.25 A2 B2 D3 F3 E3 D3 B2', .95, em=0, liga=1.1)
+    f.toca('violao', 'violao', baixaria + sobe, .95, em=4, liga=1.1)
+    f.toca('violao', 'violao', desce, .95, em=12, liga=1.1)
+    f.toca('violao', 'violao', baixaria + para, .95, em=20, liga=1.1)
+    # bateria: nos compassos 19 e 27 ela para com os metais, e o repique chama de volta
+    roda = [c for c in range(28) if c not in (19, 27)]
+    cheio = [c for c in roda if c < 4 or c > 19]
+
+    def bate(nome, peca, *padroes, onde=roda, v=.85):
+        for c in onde:
+            f.bate(nome, peca, padroes[c % len(padroes)], em=c, v=v)
+    bate('surdo', T.surdo_primeira, '....X.......X...', v=1.)
+    bate('surdo', T.surdo_segunda, 'x.......x.......', v=.95)
+    bate('surdo', T.surdo_corte, '..x..x.x.x......', '..x..x.x.x.x..x.', v=.6)
+    bate('caixa', T.caixa, 'x..xx..xx..xx..x', v=.9)
+    bate('caixa', T.caixa_leve, '.oo..oo..oo..oo.', v=.9)
+    bate('tamborim', T.tamborim, 'x.X.Xx.X.x.X.Xx.', onde=[c for c in roda if c < 20])
+    bate('tamborim', T.tamborim, 'XooXXooXXooXXooX', onde=[c for c in roda if c > 19])
+    bate('pandeiro', T.pandeiro_polegar, 'o...X..oo...X...')
+    bate('pandeiro', T.pandeiro_tapa, '..x...X...x...X.', '..x...X...x..xX.')
+    bate('platinelas', T.platinela, 'xooXxooXxooXxooX')
+    bate('ganza', T.ganza, 'XooXXooXXooXXooX')
+    bate('agogo', T.agogo, 'x.x....x.x.x....', onde=cheio)
+    bate('agogo', T.agogo_grave, '....xx.......xx.', onde=cheio)
+    bate('repique', T.repique, 'x.oox.oox.oox.oo', onde=cheio, v=.7)
+    bate('repique', T.repique_aro, '...x...x...x..x.', onde=cheio, v=.7)
+    for c in (0, 1, 2, 3, 5, 7, 11, 15, 21, 23, 25):                      # a cuíca conversa na entrada e depois responde no fim das frases
+        a, b, l = ('x..x..x.x.......', '..x..x......x.x.', '..........x.....') if c in (0, 2) else ('........x.xx....', '.........x...x..', '..............x.') if c % 4 == 3 else ('........x..x.x..', '..........x...x.', '................')
+        bate('cuica', T.cuica_fina, a, onde=[c])
+        bate('cuica', T.cuica_grossa, b, onde=[c])
+        bate('cuica', T.cuica_longa, l, onde=[c])
+    for c in (19, 27):
+        bate('surdo', T.surdo_primeira, 'X..X..X.........', onde=[c], v=1.)
+        bate('caixa', T.caixa, 'X..X..X.........', onde=[c])
+        bate('repique', T.repique_aro, 'X..X..X.X..X..X.', onde=[c], v=.9)
+        bate('repique', T.repique, '.........xx.xx.x', onde=[c], v=.9)
+        batida(f, 'cavaquinho', 'cavaquinho', [(0, 4, 'G7' if c == 19 else 'C')], [(0, .3), (.75, .3), (1.5, .3)], 72, 4, c, .9, rola=.005)
+        baixo(f, 'baixo', 'baixo', [(0, 4, 'G7' if c == 19 else 'C')], [(0, .5, 1), (.75, .5, 1), (1.5, .5, 1)], 36, c, .95)
+    for k in range(8):                                                   # a subida do tamborim, que leva ao refrão
+        f.golpe('tamborim', T.tamborim, 78 + k / 4, .3 + .08 * k)
+    for t, peca in ((14, 'apito_curto'), (14.5, 'apito_curto'), (15, 'apito'), (108, 'apito'), (110, 'apito_curto'), (110.5, 'apito_curto'), (111, 'apito_curto')):
+        f.golpe('apito', peca, t, .8)
+    return f, h
 
 
 # ================================================================ Mediterrâneo: tarantela de bandolim, canção com trêmulo e dança grega de bouzouki
