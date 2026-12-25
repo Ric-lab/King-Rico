@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, as nuvens, a chuva e a roda-gigante acesa de Londres, as luzinhas de Moscou e tudo o que se mexe no Rio, no Mediterrâneo, em Dubai e em Sydney.
+// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, as nuvens, a chuva e a roda-gigante acesa de Londres e as luzinhas de Moscou.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -168,6 +168,7 @@ export function luzinhas({piece,forever},tela,pontos,tam=1){
   [{opacity:1},{opacity:0},{opacity:1}],3300,{easing:'ease-in-out',delay:-k*1100});
 }
 
+// Daqui para baixo, os quatro lugares que só o teste tem: Rio, Mediterrâneo, Dubai e Sydney.
 // Bando que segue uma rota [[x,y]…], cada ave com o seu atraso (em pixels), desvio, tamanho e compasso; q é a parte da volta em que elas estão na tela.
 function revoada({piece,forever},tela,arte,[fw,fh,n],rota,turma,T,q,comeca){
  const longe=rota.slice(1).map(([x,y],i)=>Math.hypot(x-rota[i][0],y-rota[i][1])),total=longe.reduce((a,b)=>a+b),anda=T*q/total;
