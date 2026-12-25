@@ -230,23 +230,25 @@ function revoada({piece,forever},tela,arte,[fw,fh,n],rota,turma,T,q,comeca){
 }
 
 // Rio: dois bondinhos viajam ao mesmo tempo entre as estações do Morro da Urca e do Pão de Açúcar, um subindo e o outro descendo, como os de verdade; o bonde amarelo
-// corre em cima dos Arcos, da coluna até o sobrado; a bandeira tremula no Maracanã e, de vez em quando, uma asa-delta passa na frente do Corcovado.
-function rio(tools,tela,{cabo:[[x0,y0],[x1,y1]],trilho:[[a,b],[c,d]],mastro:[u,v]}){
+// corre em cima dos Arcos, da coluna até sumir atrás do King; na praia a espuma vai e vem e a bandeira tremula; de vez em quando uma asa-delta passa na frente do Corcovado.
+function rio(tools,tela,{cabo:[[x0,y0],[x1,y1]],trilho:[[a,b],[c,d]],mastro:[u,v],espuma:[ex,ey,ew,eh]}){
  const {piece,forever}=tools,suave=t=>t*t*(3-2*t),T=21000,viagem=.42;
  for(const [atras,W] of [[1,29],[0,34]]){
   const H=W*95/110,no=t=>`translate(${(x0+(x1-x0)*t).toFixed(2)}px,${(y0+(y1-y0)*t+9*t*(1-t)-7.5*atras).toFixed(2)}px)`,lugar=t=>no(.06+.86*suave(t)),cabine=piece(tela,{x:0,y:0,w:0,h:0});
   forever(cabine,[...passo(16,t=>({transform:lugar(t),offset:viagem*t})),...passo(16,t=>({transform:lugar(1-t),offset:.5+viagem*t})),{transform:lugar(0),offset:1}],T,{delay:-T*(.17+.5*atras)});
   forever(piece(cabine,{x:-W/2,y:-1.4,w:W,h:H,art:'/assets/scenes/roda-cablecar.webp',css:'transform-origin:50% 5%;'}),[{transform:'rotate(-2.4deg)'},{transform:'rotate(2.4deg)'}],1900,{easing:'ease-in-out',direction:'alternate',delay:-700*atras});
  }
- // O bonde corre dentro de uma faixa que vai da coluna até a parede do sobrado e acaba na mureta dos Arcos: ela esconde o pé das rodas.
+ // O bonde corre dentro de uma faixa que vai da coluna até atrás do King e acaba na mureta dos Arcos: ela esconde o pé das rodas.
  const L=c-a,h=40,w=62,alto=w*100/220,faixa=piece(tela,{x:a,y:b-h+1.6,w:L,h,css:`overflow:hidden;transform-origin:0 100%;transform:rotate(${(Math.atan((d-b)/L)*180/Math.PI).toFixed(3)}deg);`});
  const trem=piece(faixa,{x:0,y:h-alto*.955,w,h:alto}),em=k=>`translateX(${k}px)`;
- forever(trem,[{transform:em(-w-4),offset:0},{transform:em(L+4),offset:.42},{transform:em(L+4),offset:.5},{transform:em(-w-4),offset:.92},{transform:em(-w-4),offset:1}],27000,{delay:-2600});
+ forever(trem,[{transform:em(-w-4),offset:0},{transform:em(L+4),offset:.42},{transform:em(L+4),offset:.5},{transform:em(-w-4),offset:.92},{transform:em(-w-4),offset:1}],23600,{delay:-2600});
  forever(piece(trem,{x:0,y:0,w,h:alto,art:'/assets/scenes/roda-tram.webp'}),[{transform:'translateY(0)'},{transform:'translateY(-.7px)'},{transform:'translateY(0)'}],760);
  folha(tools,tela,{x:u,y:v,w:39.6,h:28.6,art:'/assets/scenes/roda-flag-brazil.webp'},12,Array.from({length:12},(_,i)=>[i,96]));
+ // A onda chega depressa na areia e volta devagar.
+ forever(piece(tela,{x:ex,y:ey,w:ew,h:eh,art:'/assets/scenes/roda-foam.webp'}),[{transform:'translateY(-2px)',easing:'ease-out'},{transform:'translateY(5.5px)',offset:.38,easing:'ease-in-out'},{transform:'translateY(-2px)'}],5600);
  // A asa-delta sai de trás do King e some atrás da coluna da direita.
- const ceu=piece(tela,{x:430,y:190,w:367,h:170,css:'overflow:hidden;'}),asa=piece(ceu,{x:0,y:0,w:36,h:20.6}),voo=[[0,66],[92,76],[176,70],[262,90],[330,84],[372,96]];
- forever(asa,[...voo.map(([x,y],i)=>({transform:`translate(${x}px,${y}px) rotate(${[2,5,-4,6,-3,4][i]}deg)`,offset:i/5*.42,easing:'ease-in-out'})),{transform:'translate(372px,96px) rotate(4deg)',offset:1}],26000,{delay:-24500});
+ const ceu=piece(tela,{x:430,y:190,w:377,h:170,css:'overflow:hidden;'}),asa=piece(ceu,{x:0,y:0,w:36,h:20.6}),voo=[[0,66],[92,76],[176,70],[262,90],[330,84],[380,96]];
+ forever(asa,[...voo.map(([x,y],i)=>({transform:`translate(${x}px,${y}px) rotate(${[2,5,-4,6,-3,4][i]}deg)`,offset:i/5*.42,easing:'ease-in-out'})),{transform:'translate(380px,96px) rotate(4deg)',offset:1}],26000,{delay:-24500});
  piece(asa,{x:0,y:0,w:36,h:20.6,art:'/assets/scenes/roda-glider.webp'});
 }
 
@@ -324,7 +326,7 @@ function sydney(tools,tela,{mae:[x,y,w,h]}){
 
 // Os quatro lugares que só o teste tem, prontos para entrar na lista de place-life.mjs.
 export const novos=(tools,onde)=>({
- rio:{build:tela=>rio(tools,tela,onde.rio),art:['/assets/scenes/roda-cablecar.webp','/assets/scenes/roda-tram.webp','/assets/scenes/roda-flag-brazil.webp','/assets/scenes/roda-glider.webp']},
+ rio:{build:tela=>rio(tools,tela,onde.rio),art:['/assets/scenes/roda-cablecar.webp','/assets/scenes/roda-tram.webp','/assets/scenes/roda-flag-brazil.webp','/assets/scenes/roda-glider.webp','/assets/scenes/roda-foam.webp']},
  mediterranean:{build:tela=>mediterraneo(tools,tela,onde.mediterranean),art:['/assets/scenes/roda-flag-italy.webp','/assets/scenes/roda-flag-greece.webp','/assets/scenes/roda-sail.webp','/assets/scenes/roda-gull.webp']},
  dubai:{build:tela=>dubai(tools,tela,onde.dubai),art:['/assets/scenes/roda-beam.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-cover-dubai.webp','/assets/scenes/roda-tower.webp','/assets/scenes/roda-fountain.webp','/assets/scenes/roda-bulb.webp','/assets/scenes/roda-bulbs-arch.webp','/assets/scenes/roda-bulbs-palace.webp']},
  sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']}

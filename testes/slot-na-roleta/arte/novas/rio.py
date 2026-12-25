@@ -1,4 +1,5 @@
 import numpy as np
+from mathutils import Matrix
 from clay import Clay, painted
 
 U = lambda y: 1823 - y
@@ -170,102 +171,65 @@ def cidade(path):
     janela(path, 440, 300, 864, 344)
 
 
-def maracana(path):
-    """O Maracanã em metros, visto um pouco de cima: colunas que abrem no alto, parede azul, a cobertura branca em anel e, dentro, a arquibancada amarela e azul em volta do gramado."""
-    reset()
-    A, B, N = 158, 139, 52
-    m = {n: Mesh() for n in ('branco', 'azul', 'teto', 'nervura', 'amarelo', 'cadeira', 'claro', 'grama', 'grama2', 'linha', 'vao', 'ouro', 'pista')}
-    P = lambda a, r, z: (A * r * cos(a), B * r * sin(a), z)
-    def anel(nome, perfil, n=208, liso=True, onda=None):
-        """Superfície que dá a volta no estádio: perfil é (raio de 0 a 1, altura)."""
-        pts = [P(tau * i / n, r, z + (onda(tau * i / n, r) if onda else 0)) for r, z in perfil for i in range(n)]
-        m[nome].add(pts, [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(perfil) - 1) for i in range(n)], liso)
-    anel('azul', [(.95, 0), (.95, 46)])
-    for z0, z1, r in ((0, 3, 1.035), (15.5, 18.5, 1.), (30, 33, 1.005)):                       # as três lajes que contornam a parede
-        anel('branco', [(.94, z0), (r, z0), (r, z1), (.94, z1)], liso=False)
-    for k in range(N):                                                   # colunas: finas embaixo, abrem para fora no alto e seguram a cobertura
-        a = tau * (k + .5) / N
-        lado = Vector((-A * sin(a), B * cos(a), 0)).normalized() * 2.7
-        perfil = [(.94, 0), (1.03, 0), (1.012, 30), (1.06, 47), (.94, 47)]
-        f, t = ([Vector(P(a, r, z)) + lado * s for r, z in perfil] for s in (-1, 1))
-        n = len(perfil)
-        m['branco'].add(f + t, [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)])
-    dobra = lambda a, r: 2.6 * abs(sin(a * N / 2)) * min(1, max(0, (1.09 - r) * 6)) * min(1, max(0, (r - .58) * 8))
-    anel('teto', [(1.03, 46), (1.09, 46.5), (1.09, 49.5), (1.03, 53), (.95, 57), (.86, 60), (.77, 61), (.68, 60), (.6, 57.5), (.6, 55)], 416, onda=dobra)
-    anel('teto', [(.6, 55), (1.03, 46)], onda=None)
-    for k in range(N):                                                   # nervuras da cobertura
-        a = tau * k / N
-        arco = [(1.09, 49.8), (1.03, 53.3), (.95, 57.3), (.86, 60.3), (.77, 61.3), (.68, 60.3), (.6, 57.8)]
-        for (r0, z0), (r1, z1) in zip(arco, arco[1:]):
-            m['nervura'].beam(P(a, r0, z0), P(a, r1, z1), .75, .75, 6)
-    for nome, r, z, gros in (('azul', 1.092, 48, 1.7), ('azul', .6, 56, 1.9)):
-        for i in range(156):
-            m[nome].beam(P(tau * i / 156, r, z), P(tau * (i + 1) / 156, r, z), gros, gros, 8)
-    anel('amarelo', [(.95, 47), (.8, 40)])                               # arquibancada em três lances, rasa para o gramado aparecer
-    anel('claro', [(.8, 40), (.795, 37)])
-    anel('cadeira', [(.795, 37), (.67, 31)])
-    anel('claro', [(.67, 31), (.665, 28.5)])
-    anel('amarelo', [(.665, 28.5), (.6, 26)])
-    anel('pista', [(.6, 26), (.001, 26)])
-    for k in range(26):                                                  # corredores
-        a = tau * (k + .5) / 26
-        for (r0, z0), (r1, z1) in (((.94, 47), (.803, 40.6)), ((.79, 37.2), (.675, 31.6))):
-            m['claro'].beam(P(a, r0, z0), P(a, r1, z1), .9, .9, 6)
-    for i in range(10):                                                  # gramado em faixas, com as linhas do campo
-        m['grama' if i % 2 else 'grama2'].box(-70 + i * 14, -56 + i * 14, -58, 58, 24, 26.6)
-    linha = lambda *pts: [m['linha'].beam((*p, 27), (*q, 27), .8, .8, 6) for p, q in zip(pts, pts[1:])]
-    linha((-64, -52), (64, -52), (64, 52), (-64, 52), (-64, -52))
-    linha((0, -52), (0, 52))
-    linha(*[(15 * cos(tau * i / 32), 15 * sin(tau * i / 32)) for i in range(33)])
-    for s in (-1, 1):
-        linha((s * 64, -28), (s * 45, -28), (s * 45, 28), (s * 64, 28))
-    y = -B * 1.035                                                       # a entrada, com o arco azul e a escada
-    m['branco'].box(-21, 21, y - 9, y + 12, 0, 25)
-    m['ouro'].box(-22.5, 22.5, y - 10.5, y + 12, 25, 27.6)
-    for s in (-1, 0, 1):
-        c = s * 12.5
-        m['vao'].prism([(c - 4.6, 0), (c + 4.6, 0)] + [(c + 4.6 * cos(pi * i / 14), 14 + 4.6 * sin(pi * i / 14)) for i in range(15)], y - 9.6, y - 4)
-    m['branco'].box(-26, 26, y - 16, y, 0, 1.6)
-    for n, look in dict(branco=dict(color='#fffaf0', rough=.6), azul=dict(color='#3f86d8', rough=.5), teto=dict(color='#ffffff', rough=.5), nervura=dict(color='#b9cfe8', rough=.5), amarelo=dict(color='#ffcb2e', rough=.7),
-                        cadeira=dict(color='#2a68d4', rough=.7), claro=dict(color='#fff6e4', rough=.7), grama=dict(color='#43bd4d', rough=.9), grama2=dict(color='#66d15a', rough=.9), linha=dict(color='#ffffff', rough=.7),
-                        vao=dict(color='#234f9c', rough=.6), ouro=dict(color='#ffc63a', rough=.4), pista=dict(color='#d8c4a6', rough=.9)).items():
-        m[n].make(n, material(n, **look))
-    ambient('#cfe4ff', '#ffe6c8', .62)
-    for at, color, power in TARDE:
-        light('SUN', at, (0, 0, 0), color, power, .04)
-    e = radians(23)
-    shoot(path, (1080, 680), (0, -900 * cos(e), 26 + 900 * sin(e)), (0, 0, 26), ortho=360, samples=40)
+BARRACAS = {'vermelho': ('#ea3a30', '#fffaf0'), 'azul': ('#1c78de', '#fffaf0'), 'laranja': ('#ff8a1c', '#fffaf0'), 'verde': ('#12a04c', '#ffd428'), 'rosa': ('#ee3f8e', '#fffaf0')}
+PRAIA = 300, 280, 16                                                    # recorte do guarda-sol em centímetros: largura, altura e quanto sobra embaixo do pé
 
 
-def casario(path):
-    """Sobrados coloridos da Lapa, no fim dos Arcos: o bonde chega na altura do segundo andar do primeiro deles."""
-    reset()
-    pe, m = 449, {n: Mesh() for n in ('amarelo', 'azul', 'rosa', 'branco', 'telha', 'folha')}
-    for cor, x0, x1, topo, andares in (('amarelo', 499, 535, 316, 4), ('rosa', 566, 602, 330, 3), ('azul', 534, 567, 344, 3)):
-        m[cor].box(x0, x1, .4 * (cor == 'azul'), 30, U(pe), U(topo))
-        m['branco'].box(x0 - 1.4, x1 + 1.4, -2, 31, U(topo + 4), U(topo))
-        m['telha'].box(x0 - 3, x1 + 3, -4, 34, U(topo), U(topo - 3))
-        m['telha'].box(x0 - 2, x1 + 2, -3, 33, U(topo - 3), U(topo - 12), .5)
-        m['branco'].box(x0 - .8, x1 + .8, -1.4, 3, U(pe), U(pe - 5))
-        for s in (x0 + .9, x1 - .9):
-            m['branco'].box(s - 1.3, s + 1.3, -1, 3, U(pe), U(topo))
-        alto = (pe - topo - 8) / andares
-        for i in range(andares):
-            z = U(pe - 4) + i * alto
-            if i:
-                m['branco'].box(x0, x1, -1.2, 3, z - 1.6, z)
-            for u in (.3, .7):
-                c, w, h = x0 + (x1 - x0) * u, 3.7, alto * (.66 if i else .74)
-                arco = lambda w, h, z0: [(c - w, z0), (c + w, z0)] + [(c + w * cos(pi * k / 10), z0 + h - w + w * sin(pi * k / 10)) for k in range(11)]
-                z0 = z + (2.6 if i else 0)
-                m['branco'].prism(arco(w + 1.4, h + 1.4, z0 - (1.2 if i else 0)), -1.6, 3)
-                m['folha'].prism(arco(w, h, z0), -2.2, 3)
-    for n, look in dict(amarelo=dict(color='#ffc93a', rough=.7), azul=dict(color='#5aa9ee', rough=.7), rosa=dict(color='#ff8f86', rough=.7), branco=dict(color='#fffaf0', rough=.7), telha=dict(color='#d9683c', rough=.8), folha=dict(color='#2f7f86', rough=.6)).items():
-        m[n].make(n, material(n, **look))
-    ambient('#cfe4ff', '#ffe0c0', .6)
+def na_areia(path):
+    """Luz da tarde e câmera um pouco de cima, a mesma para tudo que fica na praia."""
+    ambient('#d6ecff', '#ffe2b0', .66)
     for at, color, power in TARDE:
         light('SUN', at, (0, 0, 0), color, power, .05)
-    janela(path, 490, 296, 612, 456)
+    w, h, sobra = PRAIA
+    e, meio = radians(15), h / 2 - sobra
+    shoot(path, (w * 2, h * 2), (0, -900 * cos(e), meio / cos(e) + 900 * sin(e)), (0, 0, meio / cos(e)), ortho=w, samples=40)
+
+
+def guardasol(path):
+    """Guarda-sol de praia em centímetros: oito gomos de duas cores, a barra recortada, a haste inclinada para o sol e o montinho de areia no pé. Um arquivo por cor."""
+    for i, (nome, (cor, claro)) in enumerate(BARRACAS.items()):
+        reset()
+        m = {n: Mesh() for n in ('cor', 'claro', 'haste', 'areia')}
+        R, topo, n = 100, 222, 8
+        perfil = [(R * q, topo - 44 * q ** 1.75) for q in (1, .92, .8, .66, .5, .34, .18, .02)]
+        gores([m['cor'], m['claro']], perfil, n, steps=10, sag=.045, turn=.2 + .13 * i)
+        for g in range(n):                                               # a barra, uma onda por gomo
+            borda = []
+            for k in range(11):
+                q, a = k / 10, .2 + .13 * i + tau * (g + k / 10) / n
+                r = R * (1 - .045 * sin(pi * q))
+                borda += [(r * cos(a), r * sin(a), topo - 44), (r * 1.01 * cos(a), r * 1.01 * sin(a), topo - 53 - 9 * sin(pi * q))]
+            m['cor' if g % 2 == 0 else 'claro'].add(borda, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(10)], True)
+        m['haste'].beam((0, 0, 0), (0, 0, topo - 12), 2.9, sides=14)
+        m['claro'].ball((0, 0, topo + 3), 6.5)
+        m['areia'].lathe([(17, 0), (13, 3.4), (7, 6.2), (.1, 7)], 0, 0, 24)
+        pende = Matrix.Rotation(radians(-11 + 3 * (i % 3)), 4, 'Y') @ Matrix.Rotation(radians(7), 4, 'X')
+        for q, look in dict(cor=dict(color=cor, rough=.55), claro=dict(color=claro, rough=.55), haste=dict(color='#b06c3c', rough=.6), areia=dict(color='#ffe2a0', rough=.9)).items():
+            m[q].make(q, material(q, **look), None if q == 'areia' else pende)
+        na_areia(path.with_name(f'{path.stem}-{nome}.png'))
+
+
+def cadeira(path):
+    """Cadeira de praia de alumínio com o pano listrado, meio de lado. Duas cores."""
+    for nome, cor, giro in (('azul', '#1c78de', 38), ('amarelo', '#ffc21c', 30)):
+        reset()
+        m = {n: Mesh() for n in ('cor', 'claro', 'tubo')}
+        assento, costas = [(-26, 27), (-8, 22), (14, 19), (20, 22)], [(20, 22), (30, 45), (41, 68), (47, 80)]       # o pano visto de lado: frente e altura
+        for k in range(7):                                               # listras do pano
+            x0, x1 = -25 + 50 * k / 7, -25 + 50 * (k + 1) / 7
+            for perfil in (assento, costas):
+                m['cor' if k % 2 == 0 else 'claro'].add([p for y, z in perfil for p in ((x0, y, z), (x1, y, z))], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(3)], True)
+        for s in (-1, 1):
+            x = s * 26
+            for linha in (assento + costas[1:], [(-24, 0), (-20, 46), (33, 48)], [(-14, 25), (26, 0)]):
+                for (y0, z0), (y1, z1) in zip(linha, linha[1:]):
+                    m['tubo'].beam((x, y0, z0), (x, y1, z1), 1.9, sides=10)
+            m['tubo'].box(x - 3.6, x + 3.6, -22, 34, 46.6, 49.4)          # braço
+        for y, z in (assento[0], costas[-1], (-24, 1.5), (26, 1.5)):
+            m['tubo'].beam((-26, y, z), (26, y, z), 1.9, sides=10)
+        for q, look in dict(cor=dict(color=cor, rough=.6), claro=dict(color='#fffaf0', rough=.6), tubo=dict(color='#f4f7fb', rough=.35)).items():
+            m[q].make(q, material(q, **look), Matrix.Rotation(radians(giro), 4, 'Z'))
+        na_areia(path.with_name(f'{path.stem}-{nome}.png'))
 
 
 def arcos(path):
