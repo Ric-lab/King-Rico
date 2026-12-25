@@ -61,7 +61,7 @@ cp /tmp/som/roda-*.mp3 testes/slot-na-roleta/musica/faixas/
 
 Se mudar o andamento ou o número de compassos de uma partitura, ajustar a linha dela em `MUSICAS` (`musica.mjs`), que diz onde a volta fecha.
 
-Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `praca tenda carrinho palco` (a `tenda` só diz o que fica na frente do trem); egypt `piramides esfinge`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d skytree skytree_azul`; great-wall `monument panda`; taj-mahal `gange barco cipreste`; moscow `pinheiro`. london `gherkin gherkin_noite`, além das peças da prévia (`frame monument`), com dois retoques em `pecas.py`. Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
+Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pipoca carrinho palco`; egypt `piramides esfinge`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d skytree skytree_azul`; great-wall `monument panda`; taj-mahal `gange barco cipreste`; moscow `pinheiro`. london `gherkin gherkin_noite`, além das peças da prévia (`frame monument`), com dois retoques em `pecas.py`. Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
 
 ## Arquivos
 
@@ -74,6 +74,8 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `praca ten
 | `aula.mjs` | os dois giros de aprendizado e as frases |
 | `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante, o relógio e as janelas acesos e o 30 St Mary Axe |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
+| `POR-QUE-FUNCIONA.md` | o que os cenários de nota 9 e 10 têm em comum, com medidas, e a lista para passar antes de mostrar um cenário |
+| `so-a-arte.cjs`, `arte/medir.py` | a foto da arte sem King e roda, e as contas dessa análise |
 | `arte/letreiro.py` | as lâmpadas de Dubai em três levas prontas |
 | `arte/fundos_novos.py` | composição do Rio, do Mediterrâneo, de Dubai e de Sydney |
 | `arte/novas/` | peças que a prévia não tem, uma receita por lugar |
@@ -91,7 +93,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `praca ten
 - **Fundos próprios (dono, 24/12):** a roda redonda deixa mais fundo à vista que a máquina quadrada: os dois lados do King e os cantos de baixo. Nos nove lugares o monumento cresceu e foi para a direita, a segunda peça cresceu à esquerda, e o que se mexe acompanha cada uma pelos números de `GRUPOS`.
 - **O piso vai até atrás da máquina (dono, 24/12):** embaixo da roda só aparece o piso do jogo, na mesma cor, em todos os lugares (`piso` em `fundos.py`). Água, areia e grama ficam do King para cima.
 - **Regras do dono para as cenas (24/12):** toda peça pisa num chão visível, nunca em nuvem nem em gramado grande; construção de traço simples no lugar de bicho ou boneco complicado; figura viva só pequena e longe; o que está longe de quem olha fica pequeno; partir do que já está bom na prévia.
-  - Circo: à esquerda, uma praça de ladrilho com a tenda vermelha e creme, tapete vermelho com cordão até a porta, carrinho de pipoca na frente e, ao fundo, uma montanha-russa de treliça com lâmpadas, por onde um trem de três carros passa a cada 15 s, atrás da tenda (dono, 25/12). O lado direito ficou igual.
+  - Circo: refeito em 25/12 com o que Paris, Fuji, Muralha, Egito e Nova York ensinaram ([POR-QUE-FUNCIONA.md](POR-QUE-FUNCIONA.md)). Uma praça só, de coluna a coluna: à esquerda, a tenda grande vermelha e creme com frontão azul de estrela e, na frente, o carrinho de pipoca; à direita, o carrossel aprovado, agora de pé no mesmo chão, sem a parede listrada; a mureta azul do picadeiro, com estrelas, atravessa a tela. Ao longe, a montanha-russa em silhueta violeta, com um trem de três carros que passa a cada 15 s por trás da tenda. As colunas são mais escuras que a cena.
   - Egito: a Esfinge fica à esquerda, ao fundo, menor que as duas pirâmides, com o pé da base atrás de uma duna e o rosto no vão entre a coluna e a pirâmide (dono, 25/12). O toucado azul e dourado, a serpente e o colar verdes são os da prévia; o rosto é só em tons da pele, com olho castanho e sobrancelha fina, sem preto nem branco (dono, 24/12). Um grupo de quatro, menor que ela, atravessa a tela da esquerda para a direita, atrás do King, e o deserto descansa uns 15 s antes do próximo.
   - Paris: Arco do Triunfo de frente para o King, com a bandeira da França pendurada na vertical no vão dele, balançando com o vento (dono, 25/12), e uma rua com calçada, meio-fio e faixa embaixo do Arco e da torre.
   - Nova York: só os dois barquinhos do rio; os de baixo da máquina saíram.

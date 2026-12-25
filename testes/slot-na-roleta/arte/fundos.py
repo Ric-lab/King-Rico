@@ -134,31 +134,110 @@ def monte(img, x, y, rx, ry, tons, alfa=1., macio=0.):
     return over(img, ramp([(y - ry + i * 2 * ry / (len(tons) - 1), t) for i, t in enumerate(tons)], yy), a * alfa)
 
 
-PRACA = (.74, 164, 517, 166, 468)                                       # a praça do circo inteira (tamanho, x e pé da tenda na peça e no quadro)
-VAGAO = 29                                                              # distância entre os carros do trem
+# Circo: um chão só, de coluna a coluna, com a tenda e o carrossel de pé nele (POR-QUE-FUNCIONA.md).
+TENDA = (1.03, 164, 517, 165, 486)                                      # tamanho, x e pé da peça, x e pé no quadro
+PIPOCA = (.3, 431.5, 484, 100, 553)
+PRACA = 448                                                             # onde a praça encontra o parque lá do fundo
+MURETA = (500, 532)                                                     # a mureta do picadeiro, que atravessa a tela inteira
+TRILHO = [(20, 372), (52, 270), (86, 226), (122, 262), (166, 372), (208, 300), (246, 238), (286, 262), (330, 352), (384, 396), (440, 380)]      # a montanha-russa: por onde passa o trilho, no quadro
+VAGAO = 27                                                              # distância entre os carros do trem
 TREM = 5200                                                             # quanto o trem da montanha-russa leva para atravessar, em milissegundos
 
 
+def trilho_do_circo(n=240):
+    sys.path.insert(0, str(Path(__file__).with_name('novas')))
+    from clay import curve
+    return np.array([q[:2] for q in curve([(*q, 0) for q in TRILHO], n // (len(TRILHO) - 1))])
+
+
+def risca(linhas, grossura, q=4):
+    """Traços lisos no quadro: cada linha é uma lista de pontos (x, y)."""
+    a = np.zeros((620 * q, W * q), 'uint8')
+    for l in linhas:
+        cv2.polylines(a, [np.round((np.array(l) * q + q / 2) * 16).astype('int32')], False, 255, max(1, round(grossura * q)), cv2.LINE_AA, 4)
+    a = cv2.resize(a, (W, 620), interpolation=cv2.INTER_AREA) / 255.
+    return np.pad(a, ((0, H - 620), (0, 0)))
+
+
+def cheia(pontos, q=4):
+    a = np.zeros((620 * q, W * q), 'uint8')
+    cv2.fillPoly(a, [np.round(np.array(pontos) * q * 16).astype('int32')], 255, cv2.LINE_AA, 4)
+    return np.pad(cv2.resize(a, (W, 620), interpolation=cv2.INTER_AREA) / 255., ((0, H - 620), (0, 0)))
+
+
+def parque(img):
+    """O parque ao longe em silhueta violeta, como os prédios de Paris: a montanha-russa cheia, de poucas travessas, e a fila de barracas com janelinhas acesas."""
+    t = trilho_do_circo()
+    alto = lambda x: float(np.interp(x, t[:, 0], t[:, 1]))
+    corpo = ramp([(220, '#a552c4'), (340, '#b05ac0'), (PRACA, '#cc70b4')], yy)
+    img = over(img, corpo, cheia([(t[0, 0], PRACA + 4), *t, (t[-1, 0], PRACA + 4)]) * .62)
+    xs = range(22, 440, 22)
+    img = over(img, rgb('#8a43b4'), risca([[(x, alto(x)), (x, PRACA + 4)] for x in xs], 2.6) * .55)
+    img = over(img, rgb('#8a43b4'), risca([[(a, y), (a + 22, y - 44 * (1 if k % 2 else -1) * .5)] for k, a in enumerate(xs) for y in range(250, PRACA, 44) if y - 24 > max(alto(a), alto(a + 22))], 1.6) * .4)
+    img = over(img, rgb('#7a2f9e'), risca([t + (0, 3.5)], 4.4))
+    img = over(img, rgb('#ff8fa0'), risca([t], 2.8))
+    for k, x in enumerate(range(33, 440, 22)):
+        img = gleam(img, x, alto(x) - 1, 7, '#ffd890', .55)
+        img = over(img, rgb('#fff6d0'), np.clip(2.9 - np.hypot(xx - x, yy - alto(x) + 1), 0, 1))
+    for x, topo, larg, cor in ((62, 398, 58, '#9a4fb4'), (300, 392, 74, '#9a4fb4'), (372, 404, 60, '#a85ab2'), (430, 396, 66, '#9a4fb4')):      # barracas
+        img = over(img, rgb(cor), cheia([(x - larg / 2, topo + 26), (x, topo), (x + larg / 2, topo + 26)]))
+        img = over(img, rgb('#c06ab4'), cheia([(x - larg * .42, topo + 26), (x + larg * .42, topo + 26), (x + larg * .42, PRACA + 4), (x - larg * .42, PRACA + 4)]))
+        img = over(img, rgb('#ffd27a'), cheia([(x - larg * .24, topo + 34), (x + larg * .24, topo + 34), (x + larg * .24, PRACA - 6), (x - larg * .24, PRACA - 6)]))
+    return img
+
+
+def praca(img):
+    """Chão calmo, num tom quente só, com as juntas correndo para o fundo, e a mureta azul do picadeiro de lado a lado."""
+    a, b = MURETA
+    t = (yy - PRACA).clip(0)
+    fuga = (xx - 431.5) / (t + 60)
+    placas = np.minimum(np.abs(fuga * 2.4 - np.round(fuga * 2.4)) / 2.4 * (t + 60), np.abs(yy - np.where(yy < b, PRACA + 19, b + 38 * np.round((yy - b) / 38).clip(1))))
+    chao = over(ramp([(PRACA, '#ffc79a'), (b, '#ffd3a0'), (FUNDO, '#f6b487')], yy), rgb('#d98a78'), np.clip(1.2 - placas, 0, 1) * .5)
+    img = over(img, chao, np.clip(yy - PRACA + .5, 0, 1))
+    return over(img, rgb('#a8508a'), np.exp(-(t / 5) ** 1.2) * (yy >= PRACA) * .35)
+
+
+def picadeiro(img):
+    a, b = MURETA
+    dentro = lambda y0, y1: np.clip(yy - y0 + .5, 0, 1) * np.clip(y1 - yy + .5, 0, 1)
+    img = over(img, rgb('#a8508a'), np.exp(-((yy - b).clip(0) / 9) ** 1.2) * (yy >= b - 1) * .5)            # sombra dela na praça
+    img = over(img, ramp([(a, '#5a48d8'), (b, '#3426a0')], yy), dentro(a, b))
+    img = over(img, ramp([(a - 5, '#fff3b8'), (a - 1, '#f6b530'), (a + 4, '#a8590c')], yy), dentro(a - 5, a + 4))
+    img = over(img, ramp([(b - 4, '#ffd95e'), (b + 1, '#b8660f')], yy), dentro(b - 4, b + 1))
+    meio = (a + b) / 2 + 1
+    ang, estrela = np.arange(10) * np.pi / 5, []
+    for x in range(26, W, 54):
+        q = np.where(np.arange(10) % 2 == 0, 9.5, 4.1)
+        estrela.append(cheia(np.stack([x + q * np.sin(ang), meio - q * np.cos(ang)], 1)))
+    return over(img, rgb('#ffd84a'), np.maximum.reduce(estrela))
+
+
 def circus(png, d, e):
-    img = ramp([(0, '#2f249a'), (100, '#7a3ad0'), (210, '#e65ab4'), (330, '#ff8f8a'), (460, '#ffb888'), (1300, '#ffbe92')], yy)
-    img = stars(img, 130, 90, 21)
-    img = over(img, rgb('#ffd8a0'), np.exp(-(((xx - d[3]) / 290) ** 2 + ((yy - 230) / 140) ** 2)) * .7)
-    img = lay_clouds(img, [(-60, -30, 980, 420, True, .5)], '#ffd8d0', '#c65ac0')
+    img = ramp([(0, '#2a2090'), (100, '#6430bc'), (200, '#c24cbe'), (300, '#fa78ac'), (430, '#ffb08a'), (1300, '#ffbe92')], yy)
+    img = stars(img, 170, 110, 21)
+    img = over(img, rgb('#ffd8a0'), np.exp(-(((xx - d[3]) / 290) ** 2 + ((yy - 230) / 140) ** 2)) * .6)
+    img = lay_clouds(img, [(-60, -30, 980, 420, True, .5)], '#ffd8d0', '#b04fc4')
     far, a = moved(png, 'tents', (1.3, 604, 241, 618, 322))
-    img = over(img, over(far, rgb('#ff9ab0'), smooth(180, 330, yy) * .4), a * .95 * (xx > 600))      # só a da direita: as outras sobravam aos pedaços atrás do King
+    img = over(img, over(far, rgb('#c86ac0'), smooth(180, 330, yy) * .4), a * .95 * (xx > 600))      # só a da direita: as outras sobravam aos pedaços atrás do King
     for y, r, q in ((130, 220, .3), (200, 90, .35)):
         img = gleam(img, d[3], y, r, '#ffd890', q)
-    img = chao(img, ([(0, 372), (150, 356), (330, 344), (863, 336)], '#ffb79a', '#e8787a', 300))
-    praca, a = moved(png, 'praca', PRACA)
-    longe = np.exp(-((yy - 404) / 60) ** 2) * (yy < 470) * .22 + .05     # um pouco da luz do fim de tarde no que está ao fundo
-    img = over(img, over(praca, rgb('#ffa8a4'), longe), a)
+    img = parque(img)
     img = png.away(img)                                                 # o trem passa aqui, atrás da tenda
-    img = over(img, over(praca, rgb('#ffa8a4'), longe), moved(png, 'tenda', PRACA)[1])
+    img = praca(img)
+    s, _, _, x, pe = TENDA
+    img = monte(img, x + 14, pe - 14, 142 * s, 16, ['#b0587e', '#b0587e'], .55, 5)      # sombra no pé da tenda e do carrossel
+    img = over(img, *moved(png, 'tenda', TENDA))
+    img = monte(img, 650, 478, 292, 17, ['#b0587e', '#b0587e'], .6, 5)
     img = over(img, *moved(png, 'palco', INTEIRA))
     wheel, a = moved(png, 'monument', d)
     base = d[4] + d[0] * (207 - d[2])
     img = over(img, wheel, a * (1 - smooth(base + 1, base + 5, yy)))
-    return piso(img, c.layer(png, 'frame'), '#4a0a4a', '#a8248c', harlequin(), glow='#ffc0e0', shine=.3)
+    img = picadeiro(img)
+    s, _, _, x, pe = PIPOCA
+    img = monte(img, x + 8, pe + 2, 175 * s, 9, ['#a8508a', '#a8508a'], .6, 4)
+    img = over(img, *moved(png, 'pipoca', PIPOCA))
+    moldura, a = c.layer(png, 'frame')
+    return piso(img, (moldura * rgb('#d89ab0'), a), '#4a0a4a', '#a8248c', harlequin(), glow='#ffc0e0', shine=.3)      # moldura mais escura que a cena
 
 
 TRILHA = [(0, 432), (170, 410), (330, 418), (520, 440), (700, 408), (863, 378)]
@@ -541,14 +620,7 @@ def moscow(png, d, e):
 # Só estes trechos da cena passam na frente do que se mexe (nuvem, duna, moldura): viram recorte com transparência.
 def do_trem(n=40):
     """Por onde cada um dos três carros do trem anda no quadro: (x, y, inclinação), em n + 1 momentos iguais, devagar nas cristas e depressa nas descidas."""
-    sys.path.insert(0, str(Path(__file__).with_name('novas')))
-    texto = Path(__file__).with_name('novas').joinpath('circus.py').read_text()
-    from clay import curve
-    pts = np.array([q[:2] for q in curve([(*q, 0) for q in eval(texto.split('TRILHO = ')[1].split(']')[0] + ']')], 24)])
-    s, ax, ay, dx, dy = PRACA
-    g = np.arctan(640 / 3000)                                           # a câmera da peça, SOBE em novas/circus.py; o trilho fica a 250 de fundura
-    v = 911.5 - (911.5 - pts[:, 1] + 4) * np.cos(g) - 250 * np.sin(g)
-    x, y = dx + s * (pts[:, 0] - ax), dy + s * (v - ay)
+    x, y = (trilho_do_circo() - (0, 2)).T
     anda = np.hypot(np.diff(x), np.diff(y))
     t = np.concatenate([[0], np.cumsum(anda / np.sqrt(26 + (y[1:] - y.min())))])
     t /= t[-1]
@@ -565,7 +637,7 @@ def do_trem(n=40):
 
 def coberta(city):
     if city == 'circus':
-        return [0, 180, 320, 420]                                       # a coluna e a tenda, na frente da montanha-russa
+        return [0, 180, 330, 470]                                       # a coluna, a tenda e a praça, na frente da montanha-russa
     if city == 'egypt':
         return [0, 296, W, 456]                                         # a duna da caravana e as colunas, de um lado ao outro
     if city == 'dubai':

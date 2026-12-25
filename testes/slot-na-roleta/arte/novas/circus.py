@@ -54,84 +54,51 @@ def degrau(m, x, y, r, v, alto, enfeite, n):
 
 
 def lona(m, x, y):
-    """A tenda do circo, na mesma família do carrossel: gomos vermelhos e creme, sanefa, lâmpadas e porta aberta."""
-    r, pe, beira = 92, 462, 384                                          # raio da parede, pé e altura da sanefa
-    porta = -pi / 2 + .3                                                 # a entrada olha para o King
-    turned('parede', [(r, U(pe)), (r, U(pe - 30)), (r - 2, U(beira))], x, y, (RED, CREAM), 20, .015, twist=0, rough=.55)
-    turned('telhado', [(r + 15, U(beira)), (r - 4, U(beira - 17)), (r - 36, U(beira - 46)), (r - 60, U(beira - 80)), (r - 74, U(beira - 112)), (r - 79, U(beira - 128))], x, y, (RED, CREAM), 20, .03, 3., ring=.035, rough=.5)
-    turned('cupula', [(11, U(beira - 128)), (14.5, U(beira - 133)), (13.5, U(beira - 140)), (7, U(beira - 147)), (1.5, U(beira - 150))], x, y, ('#2a55e0', CREAM), 10, .05, ring=.05)
-    m['gold'].lathe([(r + 13, U(beira + 6)), (r + 18, U(beira + 3)), (r + 18, U(beira - 3)), (r + 11, U(beira - 6))], x, y, 96)
-    m['gold'].lathe([(13, U(beira - 126)), (17, U(beira - 128)), (17, U(beira - 131)), (13, U(beira - 133))], x, y, 48)
-    sanefa(m, x, y, r + 15, 20, beira + 4, 20)
-    for k in range(20):                                                  # lâmpadas nas costuras do telhado
-        a = tau * k / 20
+    """A tenda do circo, herói do lado esquerdo: poucos gomos, largos, em vermelho e creme, para ler de longe; frontão azul com estrela de ouro sobre a porta."""
+    r, pe, beira, n = 92, 462, 380, 12                                   # raio da parede, pé, altura da sanefa e gomos
+    alto = 152                                                           # do beiral até a cúpula
+    porta = -pi / 2 + .2                                                 # a entrada olha para o King
+    turned('parede', [(r, U(pe)), (r, U(pe - 30)), (r - 2, U(beira))], x, y, (RED, CREAM), n, .012, twist=0, rough=.55)
+    perfil = [(r + 17, 0), (r - 2, 16), (r - 31, 45), (r - 55, 80), (r - 71, 114), (r - 77, 130)]
+    turned('telhado', [(q, U(beira - v)) for q, v in perfil], x, y, (RED, CREAM), n, .028, 3., ring=.03, rough=.5)
+    turned('cupula', [(13, U(beira - 129)), (18, U(beira - 134)), (17, U(beira - 142)), (9, U(beira - 150)), (1.5, U(beira - alto - 1))], x, y, ('#2a55e0', CREAM), 10, .05, ring=.05)
+    m['gold'].lathe([(r + 15, U(beira + 7)), (r + 21, U(beira + 4)), (r + 21, U(beira - 4)), (r + 12, U(beira - 7))], x, y, 96)
+    m['gold'].lathe([(15, U(beira - 125)), (21, U(beira - 128)), (21, U(beira - 133)), (15, U(beira - 135))], x, y, 48)
+    sanefa(m, x, y, r + 17, n, beira + 5, 26)
+    for k in range(n):                                                   # uma linha de lâmpadas em cada costura do telhado
+        a = tau * k / n
         if sin(a) < -.1:
-            for q, v in ((r - 10, beira - 21), (r - 33, beira - 45), (r - 53, beira - 74)):
-                m['bulb'].ball((x + (q + 3) * cos(a), y + (q + 3) * sin(a), U(v)), 2.8, 12)
+            for q, v in ((r - 10, 23), (r - 32, 47), (r - 51, 74), (r - 66, 105)):
+                m['bulb'].ball((x + (q + 3) * cos(a), y + (q + 3) * sin(a), U(beira - v)), 3.1, 12)
     c, s = cos(porta), sin(porta)
     P = lambda u, v, d: (x + (r + d) * c - u * s, y + (r + d) * s + u * c, U(v))
     arco = lambda w, h, d: [P(u, v, d) for u, v in [(-w, pe), (w, pe)] + [(w * cos(pi * i / 14), h - w * .9 * sin(pi * i / 14)) for i in range(15)]]
-    for nome, w, h, d in (('gold', 34, 424, 6), ('dentro', 29, 426, 7), ('luz', 15, 440, 8)):                          # porta: moldura, dentro escuro e luz no fundo
+    for nome, w, h, d in (('gold', 36, 438, 6), ('dentro', 30, 439, 7), ('luz', 17, 450, 8)):                          # porta: moldura, dentro escuro e luz no fundo
         m[nome].add(arco(w, h, d), [tuple(range(17))])
     for lado in (-1, 1):                                                 # cortina azul puxada para cada lado
-        fio = [(lado * (31 - 20 * (1 - t) ** 1.7 - 2 * t), 398 + (pe - 398) * t) for t in (i / 12 for i in range(13))]
+        fio = [(lado * (31 - 20 * (1 - t) ** 1.7 - 2 * t), 412 + (pe - 412) * t) for t in (i / 12 for i in range(13))]
         fora = [(lado * 31, v) for _, v in fio]
         m['blue'].add([P(*q, 10 + 2.5 * sin(i * 1.3)) for i, q in enumerate(fio)] + [P(*q, 11) for q in fora], [(i, i + 1, i + 14, i + 13) if lado < 0 else (i + 13, i + 14, i + 1, i) for i in range(12)], True)
         for a, b in zip(fio, fio[1:]):
-            m['gold'].beam(P(*a, 12.4), P(*b, 12.4), 1.5, 1.5, 6)
-        m['gold'].beam(P(lado * 34, pe, 9), P(lado * 34, 420, 9), 2.4, 2.4, 10)
-        m['gold'].ball(P(lado * 34, 416, 9), 4.4, 14)
-    topo = beira - 150
-    m['gold'].beam((x, y, U(topo + 2)), (x, y, U(topo - 44)), 1.8, 1.4, 10)
-    m['gold'].ball((x, y, U(topo - 46)), 3.6, 14)
-    v = [(x + 2 + 40 * t, y - 3 - 5 * sin(t * 5), U(topo - 42 + h * (1 - t * .86) + 10 * t + 3 * sin(t * 6))) for h in (0, 26) for t in (i / 12 for i in range(13))]
-    m['red'].add(v, [(i, i + 13, i + 14, i + 1) for i in range(12)], True)
+            m['gold'].beam(P(*a, 12.4), P(*b, 12.4), 1.6, 1.6, 6)
+    chapa = 388                                                          # frontão: meia-lua azul com debrum de ouro, lâmpadas e a estrela
+    meia = lambda q, d: [P(q * cos(pi * i / 20), chapa - q * sin(pi * i / 20), d) for i in range(21)]
+    for nome, q, d in (('gold', 45, 26), ('blue', 39, 28)):
+        m[nome].add([P(-q, chapa + 14, d), P(q, chapa + 14, d)] + meia(q, d), [tuple(range(23))])
+    m['gold'].beam(P(-46, chapa + 13, 28), P(46, chapa + 13, 28), 3.4, 3.4, 10)
+    for i in range(9):
+        m['bulb'].ball(P(42 * cos(pi * i / 8), chapa - 42 * sin(pi * i / 8), 30), 3.6, 14)
+    estrela = [P(q * sin(tau * i / 10), chapa - 13 - q * cos(tau * i / 10), 30) for i in range(10) for q in ((19 if i % 2 == 0 else 8.4),)]
+    m['estrela'].add([P(0, chapa - 13, 35)] + estrela, [(0, 1 + (i + 1) % 10, 1 + i) for i in range(10)])
+    topo = beira - alto
+    m['gold'].beam((x, y, U(topo + 2)), (x, y, U(topo - 40)), 2.2, 1.7, 10)
+    m['gold'].ball((x, y, U(topo - 42)), 4.4, 14)
+    v = [(x + 2 + 46 * t, y - 3 - 5 * sin(t * 5), U(topo - 38 + h * (1 - t * .86) + 11 * t + 3 * sin(t * 6))) for h in (0, 30) for t in (i / 12 for i in range(13))]
+    m['flamula'].add(v, [(i, i + 13, i + 14, i + 1) for i in range(12)], True)
 
 
 SOBE = 640                                                              # a câmera olha um pouco de cima: o piso aparece e as peças pisam nele
 CHAO = 484                                                              # altura do piso, em pontos da peça
-TRILHO = [(-60, 345), (0, 262), (62, 196), (118, 236), (176, 318), (232, 300), (292, 232), (350, 270), (430, 380)]      # a montanha-russa: por onde passa o trilho
-
-
-def trilho(n=96):
-    """O trilho em n pontos, macio, passando pelos de TRILHO."""
-    from clay import curve
-    return [tuple(q[:2]) for q in curve([(*q, 0) for q in TRILHO], n // (len(TRILHO) - 1))]
-
-
-def cano(m, nome, pts, y, r, n=10):
-    """Tubo inteiro que segue os pontos (u, v) num plano só, sem emenda à vista."""
-    aneis = []
-    for i, (u, v) in enumerate(pts):
-        (a, b), (c, d) = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
-        q = sqrt((c - a) ** 2 + (d - b) ** 2)
-        nu, nz = (d - b) / q, (c - a) / q                                # para cima do trilho, no plano da tela
-        aneis += [(u + r * cos(tau * k / n) * nu, y - r * sin(tau * k / n), U(v) + r * cos(tau * k / n) * nz) for k in range(n)]
-    m[nome].add(aneis, [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(pts) - 1) for k in range(n)], True)
-
-
-def montanha(m, y):
-    """Montanha-russa de madeira pintada: trilho vermelho com lâmpadas e a treliça de traço reto que desce até o piso."""
-    pts = trilho()
-    def alto(u):
-        a, b = next((a, b) for a, b in zip(pts, pts[1:]) if a[0] <= u <= b[0])
-        return a[1] + (b[1] - a[1]) * (u - a[0]) / max(1e-6, b[0] - a[0])
-    for d in (-11, 11):
-        cano(m, 'red', pts, y + d, 3.6)
-        cano(m, 'ripa', [(u, v + 9) for u, v in pts], y + d, 2.3)
-    us = list(range(-48, 420, 26))
-    for k, u in enumerate(us):
-        topo = alto(u)
-        for d in (-11, 11):
-            m['ripa'].beam((u, y + d, U(topo + 6)), (u, y + d * 1.5, U(CHAO)), 2.3, 2.3, 6)
-        m['bulb'].ball((u, y - 15, U(topo - 1)), 4.2, 14)
-        if k:
-            a, ta = us[k - 1], alto(us[k - 1])
-            for v in range(CHAO - 48, 150, -48):                         # travessas e uma diagonal por casa
-                if v > max(ta, topo) + 8:
-                    m['ripa'].beam((a, y - 12, U(v)), (u, y - 12, U(v)), 1.8, 1.8, 6)
-                    m['fina'].beam((a, y - 12, U(v + 48 if k % 2 else v)), (u, y - 12, U(v if k % 2 else v + 48)), 1.4, 1.4, 6)
-
 
 def aro(m, nome, c, r, fio, n=28):
     p = [(c[0] + r * cos(tau * i / n), c[1], c[2] + r * sin(tau * i / n)) for i in range(n + 1)]
@@ -139,8 +106,8 @@ def aro(m, nome, c, r, fio, n=28):
         m[nome].beam(a, b, fio, fio, 8)
 
 
-def pipoca(m, x, y, s=1.):
-    """Carrinho de pipoca: caixa vermelha com frisos de ouro, vitrine cheia de pipoca, toldo listrado e duas rodas."""
+def carrocinha(m, x, y, s=1.):
+    """Carrinho de pipoca: caixa vermelha com frisos de ouro, vitrine cheia de pipoca, toldo azul e creme, para não se confundir com a tenda, e duas rodas."""
     z0 = U(CHAO)
     P = lambda u, d, h: (x + u * s, y + d * s, z0 + h * s)
     def caixa(nome, a, b, d0, d1, h0, h1, topo=1.):
@@ -159,17 +126,17 @@ def pipoca(m, x, y, s=1.):
     for u in (-31, 31):
         for d in (-18, 18):
             m['gold'].beam(P(u, d, 54), P(u, d, 94), 2 * s, 2 * s, 8)
-    n = 8                                                                # toldo: gomos vermelhos e creme com a ponta redonda
+    n = 7                                                                # toldo: gomos com a ponta redonda
     for k in range(n):
         a, b = -42 + 84 * k / n, -42 + 84 * (k + 1) / n
-        nome = 'red' if k % 2 else 'cream'
+        nome = 'cream' if k % 2 else 'blue'
         m[nome].add([P(a, -28, 95), P(b, -28, 95), P(b * .5, 0, 116), P(a * .5, 0, 116)], [(0, 1, 2, 3)])
         m[nome].add([P(b, 28, 95), P(a, 28, 95), P(a * .5, 0, 116), P(b * .5, 0, 116)], [(0, 1, 2, 3)])
         meio, w = (a + b) / 2, (b - a) / 2
         m[nome].add([P(a, -28, 95), *[P(meio - w * cos(pi * i / 10), -28.4, 90 - 6 * sin(pi * i / 10)) for i in range(11)], P(b, -28, 95)], [tuple(range(13))])
         m['bulb'].ball(P(b, -29.5, 94), 2.4 * s, 10) if k < n - 1 else None
     for q in (-42, 42):
-        m['red'].add([P(q, -28, 95), P(q, 28, 95), P(q * .5, 0, 116)], [(0, 1, 2) if q > 0 else (2, 1, 0)])
+        m['blue'].add([P(q, -28, 95), P(q, 28, 95), P(q * .5, 0, 116)], [(0, 1, 2) if q > 0 else (2, 1, 0)])
     m['gold'].beam(P(-21, 0, 116), P(21, 0, 116), 2.6 * s, 2.6 * s, 10)
     m['gold'].ball(P(0, 0, 121), 5 * s, 16)
     for u in (-20, 20):                                                  # rodas
@@ -183,8 +150,8 @@ def pipoca(m, x, y, s=1.):
     m['red'].beam(P(50, -14, 52), P(50, 14, 52), 2.8 * s, 2.8 * s, 10)
 
 
-PRACA = dict(LISO, ripa=dict(color='#fff0e2', rough=.6), fina=dict(color='#ffd9d2', rough=.6), milho=dict(color='#fff3cf', rough=.7), milho2=dict(color='#ffd267', rough=.7),
-             claro=dict(color='#ffd9a4', rough=.75), escuro=dict(color='#f4a877', rough=.75), tapete=dict(color='#c8142e', rough=.8))
+CORES = dict(LISO, milho=dict(color='#fff3cf', rough=.7), milho2=dict(color='#ffd267', rough=.7), estrela=dict(color='#ffd23e', rough=.35, glow='#ffb52e', power=.25), flamula=dict(color='#ffc62e', rough=.5),
+             tapete=dict(color='#c8142e', rough=.8))
 
 
 def carrinho(path):
@@ -210,62 +177,54 @@ def carrinho(path):
     shoot(path, (456, 120), (57, -300, 15 + 62), (57, 0, 15), ortho=114, samples=32)
 
 
-def praca(path, tudo=True):
-    """O lado esquerdo do circo: praça de ladrilho, a tenda com tapete vermelho, a montanha-russa ao fundo e o carrinho de pipoca na frente."""
+def de_cima(path, faz):
+    """Peça vista um pouco de cima, na luz do circo: o pé redondo aparece e ela assenta no chão da praça."""
     reset()
-    m = {n: Mesh() for n in PRACA}
-    x, y, z0 = 164, 0, U(CHAO)
-    lona(m, x, y)
-    if tudo:
-        q = 42                                                               # ladrilhos em losango
-        for i in range(-8, 24):
-            for j in range(-75, 1):
-                u, v = 164 - 420 + i * 2 * q + j % 2 * q, 300 + j * q
-                m['claro' if j % 2 else 'escuro'].add([(u - q, v, z0), (u, v - q, z0), (u + q, v, z0), (u, v + q, z0)], [(0, 1, 2, 3)])
-        for k in range(34):                                                  # cerca baixa no fundo da praça
-            m['red' if k % 2 else 'cream'].box(-90 + k * 22, -68 + k * 22, 296, 304, z0, z0 + 25)
-        m['gold'].box(-90, 660, 294, 306, z0 + 25, z0 + 29)
-        montanha(m, 250)
-        m['gold'].lathe([(100, z0 + 24), (117, z0 + 22), (119, z0 + 18), (115, z0 + 14)], x, y, 160)
-        m['cream'].lathe([(114, z0 - 1), (114, z0 + 16)], x, y, 160)
-        for k, P in giro(x, y, 114, 26, frente=-2):
-            m['red' if k % 2 else 'blue'].add([(q[0], q[1], z0 + 7.5 + h) for q, h in ((P(-7, 0, 1), 0), (P(0, 0, 1), -6), (P(7, 0, 1), 0), (P(0, 0, 1), 6))], [(3, 2, 1, 0)])
-        a = -pi / 2 + .3                                                     # tapete da porta até a roda
-        c, s = cos(a), sin(a)
-        Q = lambda d, u, h: (x + d * c - u * s, y + d * s + u * c, z0 + h)
-        for nome, w, h in (('gold', 34, .8), ('tapete', 28, 1.4)):
-            m[nome].add([Q(104, -w, h), Q(104, w, h), Q(1300, w, h), Q(1300, -w, h)], [(3, 2, 1, 0)])
-            m[nome].add([Q(100, -w, 24 + h), Q(100, w, 24 + h), Q(120, w, h), Q(120, -w, h)], [(3, 2, 1, 0)])
-        for u in (-46, 46):                                                  # postes baixos com lâmpada e cordão de veludo
-            onde = [Q(d, u, 0) for d in (150, 262, 374, 486, 598)]
-            for q in onde:
-                m['gold'].lathe([(8, 0), (8, 3), (3, 6), (2.4, 34), (4, 36), (2, 39)], q[0], q[1], 20, z=q[2])
-                m['bulb'].ball((q[0], q[1], q[2] + 43), 5, 16)
-            for p, q in zip(onde, onde[1:]):
-                fio = [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, z0 + 32 - 13 * sin(pi * t)) for t in (i / 10 for i in range(11))]
-                for a1, b1 in zip(fio, fio[1:]):
-                    m['red'].beam(a1, b1, 2.4, 2.4, 8)
-        pipoca(m, 66, -430, 1.12)
-    for n, look in PRACA.items():
+    m = {n: Mesh() for n in CORES}
+    faz(m)
+    for n, look in CORES.items():
         m[n].v and m[n].make(n, material(n, **look))
     ambient('#b3a6ff', '#ffb09a', .6)
-    light('SUN', (-460, -520, 520), (0, 0, 0), '#ffe8c4', 2.5, .06)
+    light('SUN', (-460, -520, 520), (0, 0, 0), '#ffe8c4', 2.6, .06)
     light('SUN', (420, -200, 200), (0, 0, 0), '#ff8fd0', .8, .06)
     shoot(path, (863, 1823), (431.5, -3000, 911.5 + SOBE), (431.5, 0, 911.5), ortho=863, samples=24)
 
 
 def tenda(path):
-    """Só a tenda, na mesma câmera da praça: diz o que fica na frente do trem da montanha-russa."""
-    praca(path, False)
+    """A tenda no estrado redondo dela, com um tapete curto da porta até a praça."""
+    def faz(m):
+        x, y, z0 = 164, 0, U(CHAO)
+        lona(m, x, y)
+        m['gold'].lathe([(100, z0 + 24), (119, z0 + 22), (121, z0 + 18), (117, z0 + 14)], x, y, 160)
+        m['blue'].lathe([(116, z0 - 1), (116, z0 + 16)], x, y, 160)
+        for k, P in giro(x, y, 116, 22, frente=-.05):
+            m['bulb'].ball((*P(0, 0, 1)[:2], z0 + 7.5), 3.2, 12)
+        a = -pi / 2 + .2
+        c, s = cos(a), sin(a)
+        Q = lambda d, u, h: (x + d * c - u * s, y + d * s + u * c, z0 + h)
+        for nome, w, h in (('gold', 34, .8), ('tapete', 28, 1.6)):
+            m[nome].add([Q(136, -w, h), Q(136, w, h), Q(196, w, h), Q(196, -w, h)], [(3, 2, 1, 0)])
+            m[nome].add([Q(94, -w, 24.4 + h), Q(94, w, 24.4 + h), Q(120, w, 24.4 + h), Q(120, -w, 24.4 + h)], [(3, 2, 1, 0)])
+            m[nome].add([Q(120, -w, 24.4 + h), Q(120, w, 24.4 + h), Q(137, w, h), Q(137, -w, h)], [(3, 2, 1, 0)])
+    de_cima(path, faz)
+
+
+def pipoca(path):
+    """O carrinho de pipoca, sozinho, na frente de tudo."""
+    de_cima(path, lambda m: carrocinha(m, 431.5, 0, 3.))
 
 
 def palco(path):
-    """O estrado do carrossel: três degraus redondos que descem até a roda, no lugar do gramado."""
+    """O estrado do carrossel: dois degraus redondos e uma beira de ouro, de pé na mesma praça da tenda (dono, 25/12: a parede listrada até a roda não deixava ver o chão)."""
     reset()
     m = {n: Mesh() for n in LISO}
     x, y = 650, 400
     degrau(m, x, y, 196, 312, 60, 'losango', 26)
     degrau(m, x, y, 232, 366, 78, 'festao', 24)
-    m['gold'].lathe([(264, U(451)), (277, U(449)), (279, U(444)), (276, U(440)), (212, U(439))], x, y, 160)
-    turned('saia', [(268, U(960)), (268, U(700)), (268, U(446))], x, y, (RED, CREAM), 44, .02, rough=.5)
+    m['gold'].lathe([(248, U(466)), (268, U(464)), (271, U(458)), (268, U(452)), (252, U(447)), (212, U(440))], x, y, 160)
+    m['blue'].lathe([(262, U(478)), (262, U(464))], x, y, 160)
+    for k, P in giro(x, y, 262, 44, frente=.05):
+        m['bulb'].ball(P(0, 471, 1), 3.4, 12)
+    for malha in m.values():                                             # quanto mais baixo que o horizonte, mais o olho vê o degrau de cima: a beira da frente desce
+        malha.v = [(a, b, c - .00066 * max(0., 1823 - c - 318) * (y - b)) for a, b, c in malha.v]
     cena(path, m, LISO)

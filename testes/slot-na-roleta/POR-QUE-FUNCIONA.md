@@ -1,0 +1,59 @@
+# Por que alguns cenários funcionam
+
+Engenharia reversa pedida pelo dono em 25/12/2026, para usar em todo cenário novo ou refeito. As notas são dele: **Paris, Monte Fuji e Muralha 10; Egito e Nova York 9**. O Circo, que "chegou em algum lugar, mas precisa melhorar", serviu de contraexemplo e foi refeito com o que está aqui.
+
+Como foi feito: as seis artes sem King, placar e roda, lado a lado, e medidas nas duas janelas que o celular mostra (à esquerda e à direita do King). São só cinco cenários bons, e as amostras de cor foram escolhidas à mão: os números confirmam o que se vê, mas não substituem olhar a tela do celular.
+
+## O que os cinco têm em comum
+
+1. **Um lugar só.** O chão e a linha do horizonte são os mesmos de coluna a coluna e passam por trás do King. Na rua de Paris, no cais do Fuji, na areia do Egito e na água de Nova York, o chão da esquerda e o da direita são a mesma cor (diferença de 0 a 2). Na Muralha quem faz esse papel é a própria parede.
+2. **Um herói de cada lado, de tamanhos diferentes.** O da direita é o maior e passa da cabeça do King (Torre Eiffel, Fuji, torre do panda, pirâmide, Estátua). O da esquerda tem de metade a dois terços da altura dele, enche a largura da janela e começa **abaixo do placar**, com céu livre em cima (Arco, gato e Skytree, torre menor, Esfinge e pirâmide pequena, prédios).
+3. **O herói se solta do fundo pela cor.** Diferença de cor entre ele e o que está atrás: de 52 a 117 em quase todos (a treliça da Torre Eiffel, que deixa ver o céu, dá 36). Quase sempre é quente contra frio: laranja no violeta, ocre no azul, verde no roxo, neve no azul.
+4. **O fundo distante é silhueta.** Os prédios de Paris e de Nova York e os morros da Muralha têm um tom só, perto da cor do céu, com janelinhas acesas ou nada. Dão profundidade sem disputar.
+5. **Poucas massas grandes.** Apertando os olhos, cada lado vira duas ou três manchas. O detalhe mora **dentro** do herói (tijolo, treliça, janela) e nunca espalhado em cinco objetos do mesmo tamanho.
+6. **O chão descansa.** É a parte mais lisa da cena (detalhe de 1 a 4; nos heróis, de 9 a 15), em faixas deitadas: calçada, rua, calçada; cais, água; duna atrás de duna. Linhas finas, sem padrão que grite.
+7. **Uma faixa de outra temperatura corta a tela.** O asfalto roxo de Paris, a água azul do Fuji, a água violeta de Nova York. Separa o fundo da frente e refresca as cores quentes.
+8. **Duas famílias de cor e um acento.** Laranja e violeta com a bandeira; azul e rosa com o vermelho do torii; ocre e azul com os nós vermelhos; laranja e violeta com o turquesa; violeta e laranja com o verde da Estátua. O acento é pequeno, vivo e típico do lugar.
+9. **A moldura não se confunde com a cena.** Coluna e cena diferem de 21 a 88: vermelho liso no Fuji, prédio escuro em Nova York, pedra clara no Egito.
+10. **O que se mexe é pequeno e tem motivo.** Farol da torre, bandeira no vão, aceno do gato, tsurus, caravana, barquinho. Um movimento principal por cena, nunca em cima do herói inteiro.
+11. **O símbolo se reconhece em um segundo**, pela silhueta, sem ler detalhe.
+
+## Os números
+
+| | Paris | Fuji | Muralha | Egito | Nova York | Circo antes | Circo agora |
+|---|---|---|---|---|---|---|---|
+| Nota do dono | 10 | 10 | 10 | 9 | 9 | "precisa melhorar" | a dar |
+| Chão da esquerda x da direita (0 = o mesmo) | 0 | 0 | 10 | 1 | 2 | **19** | 0 |
+| Herói da esquerda x fundo (maior solta mais) | 61 | 52 | 58 | 62 | 55 | **32** | 59 |
+| Cena x coluna | 21 | 88 | 28 | 27 | 39 | **8** | 18 |
+| Detalhe no chão (menor descansa mais) | 4,1 | 2,4 | 7,5 | 1,1 | 2,8 | **6,8** | 1,5 |
+| Contraste entre as massas, à esquerda | 25 | 22 | 21 | 20 | 15 | **12** | 26 |
+| Cores quentes / frias (%) | 50 / 31 | 15 / 48 | 70 / 25 | 79 / 9 | 26 / 47 | 79 / 14 | 68 / 21 |
+
+Para medir de novo: `so-a-arte.cjs` tira as fotos e `arte/medir.py` faz as contas.
+
+## O que estava errado no Circo e o que mudou
+
+| Antes | Agora | Aprendido com |
+|---|---|---|
+| Praça distante à esquerda e, à direita, uma parede listrada até a roda: dois lugares colados | Uma praça só; a tenda e o carrossel pisam nela | Paris (regra 1) |
+| Tenda, montanha-russa, carrinho, tapete e cordões, todos pequenos e do mesmo tamanho | Tenda grande como herói, da largura da janela, com poucos gomos largos | o Arco (2 e 5) |
+| Montanha-russa de treliça branca, com o mesmo destaque da tenda | Silhueta violeta com lâmpadas, atrás; só o trem é colorido | os prédios de Paris (4) |
+| Vermelho e rosa em cima de rosa | Céu do violeta ao pêssego, vermelho e creme na frente, azul e ouro de acento | Egito (3 e 8) |
+| Ladrilho xadrez rosa | Chão liso de linhas finas e a mureta azul do picadeiro, com estrelas, de lado a lado | a rua de Paris e a água do Fuji (6 e 7) |
+| Colunas da mesma cor da tenda | Colunas mais escuras que a cena | Nova York (9) |
+
+O carrossel, que o dono já tinha aprovado, ficou como era; só ganhou uma beira redonda no lugar da parede listrada.
+
+## Lista para passar antes de mostrar um cenário
+
+- [ ] Tampando o King, os dois lados parecem o mesmo lugar?
+- [ ] Dá para dizer o nome do herói de cada lado em um segundo, no celular?
+- [ ] O herói da esquerda enche a janela e tem céu livre entre ele e o placar?
+- [ ] Apertando os olhos, ele ainda se separa do fundo?
+- [ ] O que está longe é silhueta de um tom só?
+- [ ] O chão é a parte mais calma, e toda peça pisa nele?
+- [ ] Existe uma faixa de outra temperatura atravessando a tela?
+- [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
+- [ ] A coluna se separa da cena?
+- [ ] Se tirar uma peça, a cena piora? Se não piora, ela sai.

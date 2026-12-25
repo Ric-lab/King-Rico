@@ -9,7 +9,7 @@ function folha({piece,forever},onde,{x,y,w,h,art},n,roteiro,mais){
 
 // Circo: o trem da montanha-russa sai de trás da coluna, sobe, passa por trás da tenda e some atrás do King. Os três carros seguem o mesmo trilho, um atrás do outro.
 export function trem({piece,forever},tela,arte,{pontos,passa}){
- const T=15000,W=32,H=25.3,q=passa/T;
+ const T=15000,W=29,H=22.9,q=passa/T;
  for(const [k,rota] of pontos.entries()){
   const rumo=rota.map(([x,y,g],i)=>({transform:`translate(${(x-W/2).toFixed(1)}px,${(y-H).toFixed(1)}px) rotate(${g}deg)`,offset:i/(rota.length-1)*q}));
   forever(piece(tela,{x:0,y:0,w:W,h:H,art:arte,css:`transform-origin:50% 100%;background-size:300% 100%;background-position:${k*50}% 0;`}),[...rumo,{...rumo.at(-1),offset:1}],T,{delay:2600-T});
