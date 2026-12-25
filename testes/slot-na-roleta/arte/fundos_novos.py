@@ -230,7 +230,7 @@ def sydney(png, d, e):
     img = lay_clouds(img, [(-60, -50, 980, 400, False, .95), (-200, 60, 1100, 360, True, .55)], '#ffffff', '#cfe0f4')
     mar = 408
     img = serra(img, [(0, 390), (80, 382), (160, 392), (260, 386), (360, 378), (470, 388), (560, 384), (863, 372)], '#7fb9b4', '#bfe2d4', mar)
-    cor, a = moved(png, 'cidade', INTEIRA)
+    cor, a = moved(png, 'cidade', (1, 0, 0, 24, 0))                       # a torre fica no vão entre a vela maior da Ópera e a coluna
     img = over(img, over(cor, rgb('#cfeaf6'), .3 + .4 * smooth(300, 420, yy)), a)
     cor, a = moved(png, 'ponte', INTEIRA)
     img = over(img, over(cor, rgb('#cfeaf6'), .16), a)

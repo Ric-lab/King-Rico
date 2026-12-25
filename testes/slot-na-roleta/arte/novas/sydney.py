@@ -68,7 +68,7 @@ def concha(m, onde, pico, pe, volta, raio):
 
 def opera(path):
     """A Ópera de Sydney em pixels do quadro: dois salões de velas brancas, o restaurante pequeno, a plataforma de granito e o cais."""
-    X, MAR, giro, E = 690, U(450), math.radians(33), .95
+    X, MAR, giro, E = 716, U(462), math.radians(33), 1.32
     def lugar(dx, dy, k, vira=0.):
         g = giro + vira
         def f(p):

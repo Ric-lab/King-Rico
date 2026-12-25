@@ -1,6 +1,6 @@
 """Os nove lugares recompostos para a slot redonda (tintas e peças são as da prévia, em compose.py).
 
-ORIGEM=.../art-source/scenes python fundos.py /tmp/pecas pasta-de-saída [lugar ... | luzes | carrossel | enfeites | festa]
+ORIGEM=.../art-source/scenes python fundos.py /tmp/pecas pasta-de-saída [lugar ... | luzes | carrossel | enfeites | festa | trem | ganges]
 Regras do dono: embaixo da máquina só aparece o piso do jogo, que vai até atrás da roda; toda peça pisa num chão visível
 (rua, areia, neve, cais ou jardim), nunca em nuvem nem em gramado grande; de preferência construção de traço simples, e
 bicho ou gente só pequeno, longe e discreto; partir do que já está bom na prévia.
@@ -134,7 +134,9 @@ def monte(img, x, y, rx, ry, tons, alfa=1., macio=0.):
     return over(img, ramp([(y - ry + i * 2 * ry / (len(tons) - 1), t) for i, t in enumerate(tons)], yy), a * alfa)
 
 
-LONA = (166, 452, .74)                                                  # a lona do circo, ao longe: x, pé e tamanho
+PRACA = (.74, 164, 517, 166, 468)                                       # a praça do circo inteira (tamanho, x e pé da tenda na peça e no quadro)
+VAGAO = 29                                                              # distância entre os carros do trem
+TREM = 5200                                                             # quanto o trem da montanha-russa leva para atravessar, em milissegundos
 
 
 def circus(png, d, e):
@@ -146,16 +148,16 @@ def circus(png, d, e):
     img = over(img, over(far, rgb('#ff9ab0'), smooth(180, 330, yy) * .4), a * .95 * (xx > 600))      # só a da direita: as outras sobravam aos pedaços atrás do King
     for y, r, q in ((130, 220, .3), (200, 90, .35)):
         img = gleam(img, d[3], y, r, '#ffd890', q)
-    img = chao(img, ([(0, 352), (330, 330), (863, 336)], '#ffcf96', '#e8787a', 300))
-    x, pe, s = LONA
-    img = monte(img, x + 8, pe, 150 * s, 13 * s, ['#b8506a', '#b8506a'], .55, 3)
-    lona, a = moved(png, 'tenda', (s, 164, 498, x, pe))
-    img = over(img, over(lona, rgb('#ffa8a4'), np.full((H, W), .16)), a * np.clip(pe - yy + .5, 0, 1))
+    img = chao(img, ([(0, 372), (150, 356), (330, 344), (863, 336)], '#ffb79a', '#e8787a', 300))
+    praca, a = moved(png, 'praca', PRACA)
+    longe = np.exp(-((yy - 404) / 60) ** 2) * (yy < 470) * .22 + .05     # um pouco da luz do fim de tarde no que está ao fundo
+    img = over(img, over(praca, rgb('#ffa8a4'), longe), a)
+    img = png.away(img)                                                 # o trem passa aqui, atrás da tenda
+    img = over(img, over(praca, rgb('#ffa8a4'), longe), moved(png, 'tenda', PRACA)[1])
     img = over(img, *moved(png, 'palco', INTEIRA))
     wheel, a = moved(png, 'monument', d)
     base = d[4] + d[0] * (207 - d[2])
     img = over(img, wheel, a * (1 - smooth(base + 1, base + 5, yy)))
-    img = png.away(img)                                                 # o balão flutua aqui
     return piso(img, c.layer(png, 'frame'), '#4a0a4a', '#a8248c', harlequin(), glow='#ffc0e0', shine=.3)
 
 
@@ -365,6 +367,16 @@ def jardim(img, x0, fuga, pe, travessa):
     return over(img, rgb('#1f6a56'), np.clip(yy - b - 7, 0, 1) * np.exp(-((yy - b - 7).clip(0) / 7) ** 1.2) * .4)
 
 
+GANGE = (.88, 165, 417, 168, 414)                                       # a margem do Ganges à esquerda (tamanho, x e linha da água na peça e no quadro)
+
+CHAMAS = (50, 344, 330, 72)                                             # o recorte das chamas da escadaria; o jogo usa o mesmo em vida.mjs
+
+
+def do_taj(x0, fuga):
+    """Onde é rio (1) e onde é jardim (0): a beira do jardim segue a mesma fuga do passeio e fica atrás do King e da roda."""
+    return np.clip(x0 - 1.45 * (yy - fuga) - xx + .5, 0, 1)
+
+
 def taj_mahal(png, d, e):
     img = ramp([(0, '#122a86'), (130, '#2457b4'), (250, '#4f8fd0'), (360, '#ffc9a8'), (1300, '#ffd2a6')], yy)
     img = stars(img, 260)
@@ -385,8 +397,15 @@ def taj_mahal(png, d, e):
             x, h = d[3] + s * .93 * (y - fuga), .58 * (y - fuga)
             img = monte(img, x + h * .16, y - 1, h * .27, h * .06, ['#1f6a56', '#1f6a56'], .45, 1.5)
             img = c.place(img, png('cipreste'), h, x, y)
-    img = monte(img, 180, 486, 108, 8, ['#8a4a50', '#8a4a50'], .55, 3)
-    img = c.place(img, png('quiosque'), 284, 165, 490)
+    margem, a = moved(png, 'gange', GANGE)
+    margem = over(margem, rgb('#8f86e0'), .04 + .20 * (1 - smooth(200, 350, yy)))      # a noite azula o que está longe
+    img = over(img, margem, a)
+    y0, rio = GANGE[4], do_taj(d[3], fuga)
+    noite = agua(img, y0, [(y0, '#8fb6ff'), (450, '#4f8cec'), (520, '#2c66d2'), (640, '#1f4db0'), (900, '#1a3f96')], '#d8e8ff', '#1a43a0', .5, 60)
+    noite = over(noite, rgb('#ffc46a'), riscos(y0 + 4, y0 + 130, 12, 110) * .7)      # o ouro das janelas na água
+    beira = np.clip(6.5 - np.abs(d[3] - 1.45 * (yy - fuga) - xx - 2), 0, 1) * (yy > y0)
+    img = over(img, noite, rio * (yy > y0))
+    img = over(img, ramp([(y0, '#fffaf0'), (640, '#e6c4b0')], yy), beira)
     return piso(img, c.layer(png, 'frame'), '#07404a', '#1b9c98', star8(), glow='#ffe0b0', shine=.3, vein=.05)
 
 
@@ -520,7 +539,33 @@ def moscow(png, d, e):
 
 
 # Só estes trechos da cena passam na frente do que se mexe (nuvem, duna, moldura): viram recorte com transparência.
+def do_trem(n=40):
+    """Por onde cada um dos três carros do trem anda no quadro: (x, y, inclinação), em n + 1 momentos iguais, devagar nas cristas e depressa nas descidas."""
+    sys.path.insert(0, str(Path(__file__).with_name('novas')))
+    texto = Path(__file__).with_name('novas').joinpath('circus.py').read_text()
+    from clay import curve
+    pts = np.array([q[:2] for q in curve([(*q, 0) for q in eval(texto.split('TRILHO = ')[1].split(']')[0] + ']')], 24)])
+    s, ax, ay, dx, dy = PRACA
+    g = np.arctan(640 / 3000)                                           # a câmera da peça, SOBE em novas/circus.py; o trilho fica a 250 de fundura
+    v = 911.5 - (911.5 - pts[:, 1] + 4) * np.cos(g) - 250 * np.sin(g)
+    x, y = dx + s * (pts[:, 0] - ax), dy + s * (v - ay)
+    anda = np.hypot(np.diff(x), np.diff(y))
+    t = np.concatenate([[0], np.cumsum(anda / np.sqrt(26 + (y[1:] - y.min())))])
+    t /= t[-1]
+    q = np.linspace(0, 1, n + 1)
+    longe = np.concatenate([[0], np.cumsum(anda)])
+    onde = lambda d: (np.interp(d, longe, x) + np.minimum(d, 0) * .6, np.interp(d, longe, y) - np.minimum(d, 0) * .8)      # antes do começo, segue a rampa
+    carros = []
+    for k in range(3):                                                   # engatados: a distância no trilho é sempre a mesma
+        d = np.interp(q, t, longe) - k * VAGAO
+        (xa, ya), (xb, yb) = onde(d - 6), onde(d + 6)
+        carros.append([[round(float(v), 1) for v in linha] for linha in zip(*onde(d), np.degrees(np.arctan2(yb - ya, xb - xa)))])
+    return carros
+
+
 def coberta(city):
+    if city == 'circus':
+        return [0, 180, 320, 420]                                       # a coluna e a tenda, na frente da montanha-russa
     if city == 'egypt':
         return [0, 296, W, 456]                                         # a duna da caravana e as colunas, de um lado ao outro
     if city == 'dubai':
@@ -740,6 +785,55 @@ def festa(folder, out):
         print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)
 
 
+def lamparina(w=30, h=46, f=4):
+    """A lamparina que as pessoas soltam no Ganges: tigelinha de barro com flores, chama e o clarão na água."""
+    y, x = (np.mgrid[:h * f, :w * f] + .5) / f
+    cx, agua_, cor, a = w / 2, 31., np.zeros((h * f, w * f, 3)), np.zeros((h * f, w * f))
+    def poe(tom, k):
+        nonlocal cor, a
+        k = np.clip(k, 0, 1)
+        n = k + a * (1 - k)
+        cor = (rgb(tom) * k[..., None] + cor * (a * (1 - k))[..., None]) / np.maximum(n, 1e-6)[..., None]
+        a = n
+    dentro = lambda d, q=1.: np.clip(-d * f / q + .5, 0, 1)
+    poe('#ffb040', np.clip(1 - np.hypot(x - cx, (y - 19)) / 14.5, 0, 1) ** 1.6 * .62)                      # clarão
+    poe('#ffc860', np.exp(-((x - cx) / (3.4 + (y - agua_) * .12)) ** 2) * (y > agua_) * np.exp(-(y - agua_) / 6) * .8)     # reflexo
+    poe('#0f2f7a', dentro(np.hypot((x - cx) / 9.6, (y - agua_ - .4) / 2.4) - 1, .3) * .45)
+    for k in range(9):                                                   # pétalas em volta da borda
+        u = -8 + 2 * k
+        poe('#ff7a1c' if k % 2 else '#ffc62e', dentro(np.hypot(x - cx - u, y - (27.2 + (u / 8) ** 2 * -.9)) - 2.05))
+    casca = np.maximum(np.hypot((x - cx) / 8.2, (y - 27.4) / 4.6) - 1, (27.4 - y) / 4)
+    poe('#a8452a', dentro(casca, .22))
+    poe('#d9703e', dentro(casca, .22) * np.clip(1 - np.abs(x - cx + 3) / 3.4, 0, 1) * .8)
+    for k in range(7):
+        poe('#ff4f8f' if k % 2 else '#ff9a2e', dentro(np.hypot(x - cx + 6 - 2 * k, y - 26.6) - 1.45))
+    gota = lambda r, topo, pe: np.abs(x - cx) - r * np.sin(np.pi * np.clip((y - topo) / (pe - topo), 0, 1) ** 1.6)
+    for tom, r, topo in (('#ff9a1e', 3.5, 11.5), ('#ffd84a', 2.5, 14.5), ('#fffbe0', 1.4, 18.)):
+        poe(tom, dentro(gota(r, topo, 26.)) * (y > topo) * (y < 26))
+    im = Image.fromarray((np.dstack([cor, a]).clip(0, 1) * 255 + .5).astype('uint8'))
+    return im.resize((w * 3, h * 3), Image.LANCZOS)
+
+
+def do_rio(folder, out):
+    """O que se mexe no Ganges: o barco, a lamparina e as chamas da escadaria em três levas (pede pecas.py taj-mahal gange barco)."""
+    from letreiro import leva
+    s, ax, ay, dx, dy = GANGE
+    pontos = [(dx + s * (x - ax), dy + s * (y - ay)) for x, y in json.loads((folder / 'taj-mahal-gange.json').read_text())]
+    chamas = np.concatenate([leva([p for p in pontos[g::3]], 1.5, CHAMAS, 1.5) for g in range(3)], 1)
+    pecas = dict(boat=Image.open(folder / 'taj-mahal-barco.png').convert('RGBA').resize((336, 144), Image.LANCZOS), diya=lamparina(), diyas=Image.fromarray((chamas + .5).astype('uint8')))
+    for nome, im in pecas.items():
+        nome = 'ganges-' + nome
+        im.save(out / f'roda-{nome}.webp', quality=86, alpha_quality=88, method=6)
+        print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)
+
+
+def vagoes(folder, out):
+    """Os três carros da montanha-russa numa folha só (pede pecas.py circus carrinho)."""
+    im = Image.open(folder / 'circus-carrinho.png').convert('RGBA').resize((342, 90), Image.LANCZOS)
+    im.save(out / 'roda-train.webp', quality=88, alpha_quality=90, method=6)
+    print('train', im.size, (out / 'roda-train.webp').stat().st_size)
+
+
 def natal(folder):
     """Lugar de cada luzinha do pinheiro de Moscou no quadro: a mesma conta de compose.place."""
     x, y, h = PINHEIRO
@@ -786,6 +880,10 @@ if __name__ == '__main__':
         sys.exit(carrossel(folder, out))
     if sys.argv[3:] == ['festa']:
         sys.exit(festa(folder, out))
+    if sys.argv[3:] == ['trem']:
+        sys.exit(vagoes(folder, out))
+    if sys.argv[3:] == ['ganges']:
+        sys.exit(do_rio(folder, out))
     if sys.argv[3:] == ['acenos']:
         sys.exit(acenos(folder, out))
     for city in sys.argv[3:] or GRUPOS:
@@ -795,7 +893,7 @@ if __name__ == '__main__':
             if (out / f'roda-{city}.webp').stat().st_size < 250_000:
                 break
         c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'moscow', 'dubai') else None
-        if city in ('london', 'egypt', 'moscow', 'dubai'):
+        if city in ('circus', 'london', 'egypt', 'moscow', 'dubai'):
             seen = (scene(city, folder, False, 1.) - scene(city, folder, False, 0.)).mean(2).clip(0, 1)
             box = coberta(city)
             im = Image.open(folder / f'{city}.webp').convert('RGB').crop(box)
@@ -806,12 +904,13 @@ if __name__ == '__main__':
                 c.finish(scene(city, folder, on), folder / f"{city}-{'acesa' if on else 'apagada'}.png")
         print(city, (out / f'roda-{city}.webp').stat().st_size, flush=True)
     novos.anota(folder, out)
-    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'moscow') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
+    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('circus', 'london', 'egypt', 'moscow') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
     onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]
     medidas['fuji'].update(aceno={lado: caixa(lado, *ACENO[lado]) for lado in GATOS}, medida=GATO, koban=onde('e', 10.5, 14.5), cristal=onde('d', 3.4, 13.6), torre=recorte_torre(), ponta=[TORRE[0], TORRE[1] - 199],
                            lampadas=lampadas(folder))
+    medidas['circus'].update(pontos=do_trem(), passa=TREM)
     medidas['great-wall'].update(enfeites_da_muralha(folder))
     medidas['moscow']['natal'] = natal(folder) + [(round(x, 1), round(y, 1), k % 3) for f in cordoes() for k, (x, y) in enumerate(f)]
     (out / 'grupos.mjs').write_text('// Gerado por fundos.py: d é o lado do monumento, e é o lado esquerdo (escala, origem x e y, destino x e y no quadro).\nexport const GRUPOS=' + json.dumps(medidas) + ';\n')
