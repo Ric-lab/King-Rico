@@ -105,6 +105,18 @@ def ponte(pedra, laje):
         laje.box(a - .15, a + 1.85, frente - .55, frente + .65, chao + 2.7, chao + 3.)
 
 
+def cunhais(laje, torre):
+    """Quinas de pedra clara nas duas pontas da frente da torre, ora compridas, ora curtas: mostram onde uma parede acaba e a outra começa (dono, 25/12).
+    Cada pedra tem a altura de duas fiadas de tijolo."""
+    x, y, z, w, h = torre
+    fiada = 3.8
+    for k in range(int((z - 60) / fiada), int((z + h) / fiada)):
+        meia = w * (.92 + .08 * (z + h - (k + .5) * fiada) / (h + 30))      # a torre abre um pouco para baixo
+        frente, lado = ((2.1, 1.2), (1.2, 2.1))[k % 2]
+        for s in (-1, 1):
+            laje.box(*sorted((x + s * (meia + .3), x + s * (meia - frente))), y - meia - .3, y - meia + lado, k * fiada + .12, (k + 1) * fiada - .12)
+
+
 def caminhos(pedra, laje, vermelho, dourado):
     ponte(pedra, laje)
     for p in PORTAS:

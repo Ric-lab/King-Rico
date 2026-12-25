@@ -132,7 +132,7 @@ def pernas_de_dia(q=6):
                         (fio, dentro(r, 7.4)), (rgb('#fbfcff'), dentro(r, 6.4)), (rgb('#7fa2e0'), dentro(r, 3.4)), (rgb('#e6f0ff'), dentro(r, 1.8))]), q)
 
 
-RELOGIO, FRENTE, LADO_ESQ = (620, 148, 132, 132), (866.8, 468, 44.4), (800, 472.4, 7.6, 44)      # recorte no quadro; no render: mostrador da frente (x, y, raio) e o de lado (x, y, raios)
+RELOGIO, FRENTE, LADO_ESQ = (648, 148, 132, 132), (866.8, 468, 44.4), (800, 472.4, 7.6, 44)      # recorte no quadro; no render: mostrador da frente (x, y, raio) e o de lado (x, y, raios)
 
 
 def relogio(png, grupo, q=4):
@@ -155,7 +155,7 @@ def relogio(png, grupo, q=4):
                         (tom(e), lado), (tinta, lado * escuro), (tom(r), frente), (tinta, frente * escuro * (r < .98))]), q)
 
 
-PALACIO, ANDARES = (436, 344, 232, 112), ((753, 796.5), (810, 854), (875, 919))      # recorte no quadro; no render: de que altura a que altura vai cada fila de janelas
+PALACIO, ANDARES = (436, 344, 260, 112), ((753, 796.5), (810, 854), (875, 919))      # recorte no quadro; no render: de que altura a que altura vai cada fila de janelas
 
 
 def janelas(png, grupo, desde, grupos=3, q=6):

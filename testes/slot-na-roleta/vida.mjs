@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, a bandeira de Paris, as nuvens, a chuva, o relógio, as janelas e a roda-gigante acesos e o 30 St Mary Axe de Londres e as luzinhas de Moscou.
+// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, as bandeiras e o panda da Muralha, o cometa do Taj Mahal, a bandeira de Paris, as nuvens, a chuva, o relógio, as janelas e a roda-gigante acesos e o 30 St Mary Axe de Londres e as luzinhas de Moscou.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -90,13 +90,13 @@ export function peixes({piece,forever},tela,carpa){
 
 // Muralha: três monges treinam juntos no mirante, longe e pequenos (os dos lados seguem o do meio com um instante de atraso). As lanternas acesas das casinhas
 // respiram, cada uma no seu tempo, e na torre da direita o panda come: mastiga, leva o bambu à boca, morde e desce. O bambu nunca sai da pata dele.
-export function muralha({piece,forever},tela,{lanternas,panda:[x,y,w,h],bandeira:[bx,by,bw,bh]},kata,monge,urso,pano){
+export function muralha({piece,forever},tela,{lanternas,panda:[x,y,w,h],bandeiras},kata,monge,urso,pano){
  const T=kata.reduce((n,[,ms])=>n+ms,0);
  for(const [lado,atraso] of [[-1,130],[1,210],[0,0]])folha({piece,forever},tela,{x:512.6+lado*34.4,y:136.3,w:34.8,h:41.7,art:monge},19,kata,{delay:atraso-T});
  for(const [k,[u,v]] of lanternas.entries())forever(piece(tela,{x:u-32,y:v-32,w:64,h:64,css:'border-radius:50%;background:radial-gradient(circle,#ffd65ae6 0 3%,#ff8a1cb0 10%,#ff2e0a78 20%,#ff2e0a34 30%,#ff7a2a28 38%,#ff7a2a00 62%);'}),
   [{opacity:0},{opacity:1},{opacity:0}],2600+k%4*410,{easing:'ease-in-out',delay:-k*1130});
- // A bandeira do dragão balança presa no varão, que está pintado na cena.
- forever(piece(tela,{x:bx,y:by,w:bw,h:bh,art:pano,css:'transform-origin:50% 0;'}),[{transform:'skewX(-2.6deg) scaleY(.985)'},{transform:'skewX(.4deg)',offset:.55},{transform:'skewX(2.6deg) scaleY(.985)'}],2300,{easing:'ease-in-out',direction:'alternate'});
+ // As duas bandeiras do dragão, uma em cada parede e viradas uma para a outra, balançam presas nos varões, que estão pintados na cena.
+ for(const [k,[bx,by,bw,bh]] of bandeiras.entries())forever(piece(piece(tela,{x:bx,y:by,w:bw,h:bh,css:k?'':'transform:scaleX(-1);'}),{x:0,y:0,w:bw,h:bh,art:pano,css:'transform-origin:50% 0;'}),[{transform:'skewX(-2.6deg) scaleY(.985)'},{transform:'skewX(.4deg)',offset:.55},{transform:'skewX(2.6deg) scaleY(.985)'}],2300,{easing:'ease-in-out',direction:'alternate',delay:-k*900});
  const mastiga=[1,2,3,4].map(k=>[k,105]),sobe=[5,6,7,8,9].map(k=>[k,60]),morde=[[10,130],[11,110],[10,130],[9,90]];
  folha({piece,forever},tela,{x,y,w,h,art:urso},13,[[0,500],...mastiga,...mastiga,...mastiga,[12,130],[0,260],...sobe,...morde,...morde,...morde,...[...sobe].reverse(),...mastiga,...mastiga,[0,200],[12,130]]);
 }
@@ -149,7 +149,7 @@ export function pernasDaRoda({piece},esq,art){
 }
 // Quando o céu fecha, o relógio do Big Ben acende: luz amarela por trás dos dois mostradores. Fica por cima da sombra e por baixo dos ponteiros.
 export function relogioAceso({piece,forever},tela,arte){
- forever(piece(tela,{x:620,y:148,w:132,h:132,art:arte}),clima([11200,14200,28400,32400],{opacity:1},{opacity:0}),VIRA);
+ forever(piece(tela,{x:648,y:148,w:132,h:132,art:arte}),clima([11200,14200,28400,32400],{opacity:1},{opacity:0}),VIRA);
 }
 // A roda-gigante (arte/luzes_de_londres.py) fica apagada com sol (dono, 25/12) e acende junto com o relógio quando o céu fecha: o aro vira um tubo de neon só,
 // as cabines e os raios ganham luz quente e cada perna um filete. A cópia da roda por baixo das luzes a deixa clara em cima da sombra. Tudo gira junto, uma volta por minuto.
@@ -171,7 +171,7 @@ export function gherkin({piece,forever},tela,dia,chuva){
 }
 // As janelas do Palácio de Westminster em três grupos, que acendem e apagam cada um no seu tempo. Na chuva acendem todas.
 export function janelasAcesas({piece,forever},tela,artes){
- const onde={x:436,y:344,w:232,h:112};
+ const onde={x:436,y:344,w:260,h:112};
  for(const [k,art] of artes.entries()){
   forever(piece(tela,{...onde,art}),[{opacity:1,offset:0},{opacity:1,offset:.62},{opacity:0,offset:.7},{opacity:0,offset:.9},{opacity:1,offset:1}],[13000,17000,21000][k],{delay:-k*2300});
   forever(piece(tela,{...onde,art}),clima([11200,14200,28400,32400],{opacity:1},{opacity:0}),VIRA);
