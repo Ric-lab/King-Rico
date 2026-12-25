@@ -93,16 +93,29 @@ def porta(madeira, ouro, pedra, meio, l, h):
 
 def ponte(pedra, laje):
     """Passagem curta que liga as duas torres na altura da porta dos monges (pedido do dono, 25/12): parede inteira de tijolo, sem vão embaixo,
-    com o beiral de pedra clara apoiado em mísulas e um parapeito de ameias, que fica baixo na frente da porta para ela aparecer."""
-    x0, x1, frente, fundo, chao = 19.6, 37., 546., 556., 142.4            # x1 e fundo entram nas torres: nenhuma fresta nas quinas
+    com o beiral de pedra clara apoiado em mísulas e um parapeito de ameias, que fica baixo na frente da porta para ela aparecer.
+    A frente fica quase na mesma distância da torre do panda e cobre o pé da torre dos monges: as fileiras de tijolo seguem retas de uma parede para a outra (dono, 25/12)."""
+    x0, x1, frente, fundo, chao = 8.4, 37., 533., 556., 142.4             # x1 e fundo entram nas torres: nenhuma fresta nas quinas
     pedra.box(x0, x1, frente, fundo, chao - FUNDO, chao - .6)
     laje.box(x0 - .5, x1, frente - .75, 553.6, chao - .6, chao + .1)
-    for k in range(9):                                                   # mísulas
+    for k in range(14):                                                  # mísulas
         laje.box(x0 + .3 + 1.9 * k, x0 + 1.2 + 1.9 * k, frente - .55, frente, chao - 1.7, chao - .6)
     pedra.box(x0 - .2, x1, frente - .4, frente + .5, chao + .1, chao + 1.)
-    for a in (20.1, 27.1, 30., 32.9):
+    for a in (8.4, 11.3, 14.2, 17.1, 20., 27.1, 30., 32.9):
         pedra.box(a, a + 1.7, frente - .4, frente + .5, chao + 1., chao + 2.7)
         laje.box(a - .15, a + 1.85, frente - .55, frente + .65, chao + 2.7, chao + 3.)
+
+
+def cunhais(laje, torre):
+    """Quinas de pedra clara nas duas pontas da frente da torre, ora compridas, ora curtas: mostram onde uma parede acaba e a outra começa (dono, 25/12).
+    Cada pedra tem a altura de duas fiadas de tijolo."""
+    x, y, z, w, h = torre
+    fiada = 3.8
+    for k in range(int((z - 60) / fiada), int((z + h) / fiada)):
+        meia = w * (.92 + .08 * (z + h - (k + .5) * fiada) / (h + 30))      # a torre abre um pouco para baixo
+        frente, lado = ((2.1, 1.2), (1.2, 2.1))[k % 2]
+        for s in (-1, 1):
+            laje.box(*sorted((x + s * (meia + .3), x + s * (meia - frente))), y - meia - .3, y - meia + lado, k * fiada + .12, (k + 1) * fiada - .12)
 
 
 def caminhos(pedra, laje, vermelho, dourado):
