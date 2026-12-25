@@ -57,8 +57,8 @@ def lona(m, x, y):
     """A tenda do circo, herói do lado esquerdo: poucos gomos, largos, em vermelho e creme, para ler de longe; frontão azul com estrela de ouro sobre a porta."""
     r, pe, beira, n = 92, 462, 380, 12                                   # raio da parede, pé, altura da sanefa e gomos
     alto = 152                                                           # do beiral até a cúpula
-    porta = -pi / 2 + .2                                                 # a entrada olha para o King
-    turned('parede', [(r, U(pe)), (r, U(pe - 30)), (r - 2, U(beira))], x, y, (RED, CREAM), n, .012, twist=0, rough=.55)
+    porta = -pi / 2                                                      # a entrada olha para a frente, como o carrossel
+    turned('parede', [(r, U(pe + 14)), (r, U(pe - 30)), (r - 2, U(beira))], x, y, (RED, CREAM), n, .012, twist=0, rough=.55)
     perfil = [(r + 17, 0), (r - 2, 16), (r - 31, 45), (r - 55, 80), (r - 71, 114), (r - 77, 130)]
     turned('telhado', [(q, U(beira - v)) for q, v in perfil], x, y, (RED, CREAM), n, .028, 3., ring=.03, rough=.5)
     turned('cupula', [(13, U(beira - 129)), (18, U(beira - 134)), (17, U(beira - 142)), (9, U(beira - 150)), (1.5, U(beira - alto - 1))], x, y, ('#2a55e0', CREAM), 10, .05, ring=.05)
@@ -97,7 +97,6 @@ def lona(m, x, y):
     m['flamula'].add(v, [(i, i + 13, i + 14, i + 1) for i in range(12)], True)
 
 
-SOBE = 640                                                              # a câmera olha um pouco de cima: o piso aparece e as peças pisam nele
 CHAO = 484                                                              # altura do piso, em pontos da peça
 
 def aro(m, nome, c, r, fio, n=28):
@@ -177,17 +176,19 @@ def carrinho(path):
     shoot(path, (456, 120), (57, -300, 15 + 62), (57, 0, 15), ortho=114, samples=32)
 
 
-def de_cima(path, faz):
-    """Peça vista um pouco de cima, na luz do circo: o pé redondo aparece e ela assenta no chão da praça."""
+def curva(m, y, desde, quanto):
+    """Sem tirar a câmera da frente: abaixo da altura do olho a beira redonda da frente desce um pouco, e a peça assenta no chão."""
+    for malha in m.values():
+        malha.v = [(a, b, c - quanto * max(0., U(c) - desde) * (y - b)) for a, b, c in malha.v]
+
+
+def de_frente(path, faz, desde=0, quanto=0.):
+    """Peça na mesma câmera e na mesma luz do carrossel: de frente, nunca de cima (dono, 25/12)."""
     reset()
     m = {n: Mesh() for n in CORES}
     faz(m)
-    for n, look in CORES.items():
-        m[n].v and m[n].make(n, material(n, **look))
-    ambient('#b3a6ff', '#ffb09a', .6)
-    light('SUN', (-460, -520, 520), (0, 0, 0), '#ffe8c4', 2.6, .06)
-    light('SUN', (420, -200, 200), (0, 0, 0), '#ff8fd0', .8, .06)
-    shoot(path, (863, 1823), (431.5, -3000, 911.5 + SOBE), (431.5, 0, 911.5), ortho=863, samples=24)
+    curva(m, 0, desde, quanto)
+    cena(path, m, CORES)
 
 
 def tenda(path):
@@ -199,19 +200,19 @@ def tenda(path):
         m['blue'].lathe([(116, z0 - 1), (116, z0 + 16)], x, y, 160)
         for k, P in giro(x, y, 116, 22, frente=-.05):
             m['bulb'].ball((*P(0, 0, 1)[:2], z0 + 7.5), 3.2, 12)
-        a = -pi / 2 + .2
+        a = -pi / 2
         c, s = cos(a), sin(a)
         Q = lambda d, u, h: (x + d * c - u * s, y + d * s + u * c, z0 + h)
         for nome, w, h in (('gold', 34, .8), ('tapete', 28, 1.6)):
-            m[nome].add([Q(136, -w, h), Q(136, w, h), Q(196, w, h), Q(196, -w, h)], [(3, 2, 1, 0)])
+            m[nome].add([Q(126, -w, h), Q(126, w, h), Q(150, w, h), Q(150, -w, h)], [(3, 2, 1, 0)])
             m[nome].add([Q(94, -w, 24.4 + h), Q(94, w, 24.4 + h), Q(120, w, 24.4 + h), Q(120, -w, 24.4 + h)], [(3, 2, 1, 0)])
-            m[nome].add([Q(120, -w, 24.4 + h), Q(120, w, 24.4 + h), Q(137, w, h), Q(137, -w, h)], [(3, 2, 1, 0)])
-    de_cima(path, faz)
+            m[nome].add([Q(120, -w, 24.4 + h), Q(120, w, 24.4 + h), Q(127, w, h), Q(127, -w, h)], [(3, 2, 1, 0)])
+    de_frente(path, faz, 400, .00128)
 
 
 def pipoca(path):
     """O carrinho de pipoca, sozinho, na frente de tudo."""
-    de_cima(path, lambda m: carrocinha(m, 431.5, 0, 3.))
+    de_frente(path, lambda m: carrocinha(m, 431.5, 0, 3.))
 
 
 def palco(path):
@@ -225,6 +226,5 @@ def palco(path):
     m['blue'].lathe([(262, U(478)), (262, U(464))], x, y, 160)
     for k, P in giro(x, y, 262, 44, frente=.05):
         m['bulb'].ball(P(0, 471, 1), 3.4, 12)
-    for malha in m.values():                                             # quanto mais baixo que o horizonte, mais o olho vê o degrau de cima: a beira da frente desce
-        malha.v = [(a, b, c - .00066 * max(0., 1823 - c - 318) * (y - b)) for a, b, c in malha.v]
+    curva(m, y, 318, .00066)
     cena(path, m, LISO)

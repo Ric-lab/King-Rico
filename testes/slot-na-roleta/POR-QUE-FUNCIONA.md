@@ -17,6 +17,7 @@ Como foi feito: as seis artes sem King, placar e roda, lado a lado, e medidas na
 9. **A moldura não se confunde com a cena.** Coluna e cena diferem de 21 a 88: vermelho liso no Fuji, prédio escuro em Nova York, pedra clara no Egito.
 10. **O que se mexe é pequeno e tem motivo.** Farol da torre, bandeira no vão, aceno do gato, tsurus, caravana, barquinho. Um movimento principal por cena, nunca em cima do herói inteiro.
 11. **O símbolo se reconhece em um segundo**, pela silhueta, sem ler detalhe.
+12. **Uma câmera só, de frente.** Arco e Torre, Fuji e gatos, pirâmides e Esfinge são vistos da mesma altura, a de quem está em pé diante da máquina. Peça vista de cima ao lado de peça vista de frente denuncia a montagem. O dono pegou isso na primeira versão do Circo novo (25/12): o carrossel estava de frente, a tenda e o carrinho, de cima. Só o chão e a beira de baixo do que é redondo mostram um pouco de fundura.
 
 ## Os números
 
@@ -41,6 +42,7 @@ Para medir de novo: `so-a-arte.cjs` tira as fotos e `arte/medir.py` faz as conta
 | Montanha-russa de treliça branca, com o mesmo destaque da tenda | Silhueta violeta com lâmpadas, atrás; só o trem é colorido | os prédios de Paris (4) |
 | Vermelho e rosa em cima de rosa | Céu do violeta ao pêssego, vermelho e creme na frente, azul e ouro de acento | Egito (3 e 8) |
 | Ladrilho xadrez rosa | Chão liso de linhas finas e a mureta azul do picadeiro, com estrelas, de lado a lado | a rua de Paris e a água do Fuji (6 e 7) |
+| Tenda e carrinho vistos de cima, carrossel visto de frente | Os três de frente, na mesma câmera (`de_frente` em `arte/novas/circus.py`) | todos (12) |
 | Colunas da mesma cor da tenda | Colunas mais escuras que a cena | Nova York (9) |
 
 O carrossel, que o dono já tinha aprovado, ficou como era; só ganhou uma beira redonda no lugar da parede listrada.
@@ -48,6 +50,7 @@ O carrossel, que o dono já tinha aprovado, ficou como era; só ganhou uma beira
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?
+- [ ] Todas as peças são vistas de frente, da mesma altura? (Procure tampo, telhado ou degrau aparecendo por cima em uma e na outra não.)
 - [ ] Dá para dizer o nome do herói de cada lado em um segundo, no celular?
 - [ ] O herói da esquerda enche a janela e tem céu livre entre ele e o placar?
 - [ ] Apertando os olhos, ele ainda se separa do fundo?
