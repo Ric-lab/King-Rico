@@ -7,7 +7,7 @@ import {installAula} from './aula.mjs';
 const R=166,ARCO=242,GOMO=R/3;
 // O miolo parado é o papel da slot: um círculo dividido em três fitas de largura igual.
 const fita=i=>`<rect x="${-R+2*GOMO*i}" y="${-R}" width="${2*GOMO}" height="${2*R}" fill="url(#trFita)"/>`;
-const divisa=x=>`<path d="M${x} ${-R}V${R}" stroke="#8a4a0e" stroke-width="6"/><path d="M${x} ${-R}V${R}" stroke="#ffd257" stroke-width="4"/><path d="M${x-.6} ${-R}V${R}" stroke="#fffbd3" stroke-width="1.3"/>`;
+const divisa=x=>`<path d="M${x} ${-R}V${R}" stroke="#8a4a0e" stroke-width="5"/><path d="M${x} ${-R}V${R}" stroke="#ffd257" stroke-width="3.3"/><path d="M${x-.6} ${-R}V${R}" stroke="#fffbd3" stroke-width="1.3"/>`;
 const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" aria-hidden="true"><defs>
  <linearGradient id="trFita"><stop stop-color="#ecd9ae"/><stop offset=".16" stop-color="#fff6e2"/><stop offset=".5" stop-color="#fffdf6"/><stop offset=".84" stop-color="#fff6e2"/><stop offset="1" stop-color="#ecd9ae"/></linearGradient>
  <clipPath id="trMiolo"><circle r="${R+1}"/></clipPath></defs>
