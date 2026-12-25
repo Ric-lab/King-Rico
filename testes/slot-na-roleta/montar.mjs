@@ -76,11 +76,17 @@ await troca(P+'model.mjs',["records.get(ref).balanceUnits=saved.initialBalanceUn
  // Dois giros de aprendizado (dono): aula.mjs.
  ["import {createGameStore","import {proximaAula} from './aula.mjs';\nimport {createGameStore"],
  ["({result}=playSpin(p,park,data,rng,prepare));","const licao=proximaAula(park,p,data);({result}=playSpin(p,park,licao?{...data,force:licao}:data,rng,prepare));if(licao)result.outcome.aula=park.aula;"]);
-// Fundos recompostos para a roda (arte/fundos.py): nove cenas, luzes e recortes próprios. O que se mexe acompanha o lado em que está.
+// Fundos recompostos para a roda (arte/fundos.py): as nove cenas da prévia, com luzes e recortes próprios, e quatro lugares novos (arte/fundos_novos.py). O que se mexe acompanha o lado em que está.
 const LUGARES=['circus','egypt','paris','new-york','fuji','great-wall','taj-mahal','london','moscow'],cenas='assets/scenes/';
 for(const f of await readdir(path.join(aqui,'arte/cenas')))await cp(path.join(aqui,'arte/cenas',f),path.join(jogo,f.endsWith('.mjs')?P+(f==='luzes.mjs'?'place-lights.mjs':f):cenas+f));
 const lugares=await readFile(path.join(jogo,P,'places.mjs'),'utf8'),antigas=LUGARES.map(id=>lugares.match(new RegExp(`/assets/scenes/royal-${id}-v\\d+\\.webp`))[0]);
-await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/roda-${id}.webp`]));
+await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/roda-${id}.webp`]),
+ // Depois de Moscou a viagem segue por quatro lugares que a prévia não tem.
+ ["art:'/assets/scenes/roda-moscow.webp'}];",`art:'/assets/scenes/roda-moscow.webp'},
+ {id:'rio',name:'Rio de Janeiro',art:'/assets/scenes/roda-rio.webp'},
+ {id:'mediterranean',name:'Mediterrâneo',art:'/assets/scenes/roda-mediterranean.webp'},
+ {id:'dubai',name:'Dubai',art:'/assets/scenes/roda-dubai.webp'},
+ {id:'sydney',name:'Sydney',art:'/assets/scenes/roda-sydney.webp'}];`]);
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 const vida=id=>`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
 await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,nuvens,nublado,penumbra,rodaAcesa,chuva,luzinhas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
@@ -126,6 +132,8 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  ["piece(frame,{x:76,y:234,w:104,h:68,art:'/assets/scenes/life-cover-moscow.webp'})","coberta(tela,'moscow','/assets/scenes/roda-cover-moscow.webp');\n luzinhas({piece,forever},tela,GRUPOS.moscow.natal)"],
  ['const air=piece(frame,{x:0,y:0,w:W,h:foot','const air=piece(tela,{x:0,y:0,w:W,h:foot'],
  ...['paris','taj-mahal','moscow'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
+ ["import {GRUPOS} from './grupos.mjs';","import {GRUPOS} from './grupos.mjs';\nimport {novos} from './vida.mjs';"],
+ ["'/assets/scenes/life-cover-moscow.webp']}};","'/assets/scenes/life-cover-moscow.webp']},\n // Rio, Mediterrâneo, Dubai e Sydney.\n ...novos({piece,forever,coberta},GRUPOS)};"],
  ['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-egypt-v2.webp','/assets/scenes/roda-cover-egypt.webp'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
 for(const f of await readdir(path.join(jogo,cenas)))if(/^(royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|mill|caravan))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||f.startsWith('life-')))await rm(path.join(jogo,cenas,f));
 // Saldo de teste próprio, para nunca se misturar com o da prévia.

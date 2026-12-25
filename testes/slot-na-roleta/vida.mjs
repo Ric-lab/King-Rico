@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, as nuvens, a chuva e a roda-gigante acesa de Londres e as luzinhas de Moscou.
+// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, a bandeira e o panda da Muralha, o cometa do Taj Mahal, as nuvens, a chuva e a roda-gigante acesa de Londres, as luzinhas de Moscou e tudo o que se mexe no Rio, no Mediterrâneo, em Dubai e em Sydney.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -23,19 +23,21 @@ export function caravana({piece,forever,acted},tela,arte,crista){
  }
 }
 
+// Barco com reflexo que navega no trecho [x0,x1]: w, h e fundo são da figura, s o tamanho, y a linha da água e rota os pontos [momento, x, lado para onde aponta].
+function barca({piece,forever},tela,art,w,h,fundo,s,y,[x0,x1],rota,tempo,atraso){
+ const W=w*s,H=h*s,agua=fundo*s,rio=piece(tela,{x:x0,y:y-agua,w:x1-x0,h:agua*1.5,css:'overflow:hidden;'}),casco=piece(rio,{x:0,y:0,w:W,h:agua*1.5});
+ forever(casco,rota(W,x1-x0).map(([offset,x,lado])=>({offset,transform:`translateX(${x}px) scaleX(${lado})`})),tempo,{delay:atraso});
+ // Reflexo: o mesmo barco de cabeça para baixo, achatado e quase transparente.
+ piece(casco,{x:0,y:agua-1,w:W,h:H,art,css:`transform-origin:50% 0;transform:translateY(${agua*.5}px) scaleY(-.5);opacity:.3;-webkit-mask:linear-gradient(#0000,#000 85%);mask:linear-gradient(#0000,#000 85%);`});
+ const vela=piece(casco,{x:0,y:0,w:W,h:agua,css:'overflow:hidden;transform-origin:50% 100%;'});
+ piece(vela,{x:0,y:0,w:W,h:H,art});
+ forever(vela,[{transform:'translateY(1.2px) rotate(-1.6deg)'},{transform:'translateY(-1px) rotate(1.6deg)'}],2300,{easing:'ease-in-out',direction:'alternate',delay:atraso});
+}
+
 // Nova York: dois barquinhos vão e voltam entre a coluna e a roda, onde sobra rio.
-export function barcos({piece,forever},tela,barco,balsa){
- const barca=(art,w,h,fundo,s,y,[x0,x1],rota,tempo,atraso)=>{
-  const W=w*s,H=h*s,agua=fundo*s,rio=piece(tela,{x:x0,y:y-agua,w:x1-x0,h:agua*1.5,css:'overflow:hidden;'}),casco=piece(rio,{x:0,y:0,w:W,h:agua*1.5});
-  forever(casco,rota(W,x1-x0).map(([offset,x,lado])=>({offset,transform:`translateX(${x}px) scaleX(${lado})`})),tempo,{delay:atraso});
-  // Reflexo: o mesmo barco de cabeça para baixo, achatado e quase transparente.
-  piece(casco,{x:0,y:agua-1,w:W,h:H,art,css:`transform-origin:50% 0;transform:translateY(${agua*.5}px) scaleY(-.5);opacity:.3;-webkit-mask:linear-gradient(#0000,#000 85%);mask:linear-gradient(#0000,#000 85%);`});
-  const vela=piece(casco,{x:0,y:0,w:W,h:agua,css:'overflow:hidden;transform-origin:50% 100%;'});
-  piece(vela,{x:0,y:0,w:W,h:H,art});
-  forever(vela,[{transform:'translateY(1.2px) rotate(-1.6deg)'},{transform:'translateY(-1px) rotate(1.6deg)'}],2300,{easing:'ease-in-out',direction:'alternate',delay:atraso});
- };
- barca(barco,84,90,84,.86,507,[57,420],W=>[[0,-W,1],[.47,195,1],[.5,205,-1],[.97,-W,-1],[1,-W,1]],36000,-7000);
- barca(balsa,124,66,59,.76,516,[440,806],(W,L)=>[[0,L,1],[.48,150,1],[.52,150,1],[1,L,1]],44000,-5000);
+export function barcos(tools,tela,barco,balsa){
+ barca(tools,tela,barco,84,90,84,.86,507,[57,420],W=>[[0,-W,1],[.47,195,1],[.5,205,-1],[.97,-W,-1],[1,-W,1]],36000,-7000);
+ barca(tools,tela,balsa,124,66,59,.76,516,[440,806],(W,L)=>[[0,L,1],[.48,150,1],[.52,150,1],[1,L,1]],44000,-5000);
 }
 
 // Monte Fuji: a Skytree acesa lá longe. O miolo passa do roxo para o azul e volta, as lâmpadas piscam em três levas e a luz vermelha da ponta respira.
@@ -165,3 +167,105 @@ export function luzinhas({piece,forever},tela,pontos,tam=1){
  for(let k=0;k<3;k++)forever(piece(tela,{x:0,y:0,w:d,h:d,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>luz(x,y,[1,.8],'#fffbe0')+','+luz(x,y,[6,2.4],'#ffcf5cb0')).join()};`}),
   [{opacity:1},{opacity:0},{opacity:1}],3300,{easing:'ease-in-out',delay:-k*1100});
 }
+
+// Bando que segue uma rota [[x,y]…], cada ave com o seu atraso (em pixels), desvio, tamanho e compasso; q é a parte da volta em que elas estão na tela.
+function revoada({piece,forever},tela,arte,[fw,fh,n],rota,turma,T,q,comeca){
+ const longe=rota.slice(1).map(([x,y],i)=>Math.hypot(x-rota[i][0],y-rota[i][1])),total=longe.reduce((a,b)=>a+b),anda=T*q/total;
+ for(const [k,[atras,dy,s,bate]] of turma.entries()){
+  const W=fw*s,H=fh*s,ave=piece(tela,{x:0,y:0,w:W,h:H});let foi=0;
+  const pontos=rota.map(([x,y],i)=>{foi+=i?longe[i-1]:0;return {transform:`translate(${(x-W/2).toFixed(1)}px,${(y+dy-H/2).toFixed(1)}px)`,offset:foi/total*q};});
+  forever(ave,[...pontos,{...pontos.at(-1),offset:1}],T,{delay:atras*anda-comeca-T});
+  // Bate as asas umas vezes e plana de asa aberta.
+  folha({piece,forever},ave,{x:0,y:0,w:W,h:H,art:arte},n,[...Array.from({length:n*2},(_,i)=>[i%n,bate]),[0,bate],[1,bate],[2,900+k*170],[1,bate],[0,bate]],{delay:-k*690});
+ }
+}
+
+// Rio: o bondinho sobe e desce o cabo do Pão de Açúcar, com parada nas duas estações; o bonde amarelo de Santa Teresa passa por cima dos Arcos e volta;
+// e de vez em quando uma asa-delta cruza a baía e some atrás do King.
+function rio({piece,forever},tela,{cabo:[[x1,y1],[x0,y0]],trilho:[[a,b],[c,d]]}){
+ const suave=t=>t*t*(3-2*t),no=t=>`translate(${(x0+(x1-x0)*t).toFixed(2)}px,${(y0+(y1-y0)*t+10*t*(1-t)).toFixed(2)}px)`,de=.05,ate=.9,lugar=t=>no(de+(ate-de)*suave(t));
+ const cabine=piece(tela,{x:0,y:0,w:0,h:0}),W=38,H=W*95/110;
+ forever(cabine,[{transform:lugar(0),offset:0},...passo(14,t=>({transform:lugar(t),offset:.07+.38*t})),...passo(14,t=>({transform:lugar(1-t),offset:.55+.38*t})),{transform:lugar(0),offset:1}],34000,{delay:-7200});
+ forever(piece(cabine,{x:-W/2,y:-1.4,w:W,h:H,art:'/assets/scenes/roda-cablecar.webp',css:'transform-origin:50% 5%;'}),[{transform:'rotate(-2.4deg)'},{transform:'rotate(2.4deg)'}],2100,{easing:'ease-in-out',direction:'alternate'});
+ // O bonde corre dentro de uma faixa que acaba na mureta dos Arcos: ela esconde o pé das rodas.
+ const L=400,h=40,w=68,alto=w*100/220,x=54,y=b+(d-b)*(x-a)/(c-a),faixa=piece(tela,{x,y:y-h+1.6,w:L,h,css:`overflow:hidden;transform-origin:0 100%;transform:rotate(${(Math.atan((d-b)/(c-a))*180/Math.PI).toFixed(3)}deg);`});
+ const trem=piece(faixa,{x:0,y:h-alto*.955,w,h:alto}),em=k=>`translateX(${k}px)`;
+ forever(trem,[{transform:em(-w-4),offset:0},{transform:em(L-w),offset:.31},{transform:em(L-w),offset:.5},{transform:em(-w-4),offset:.81},{transform:em(-w-4),offset:1}],38000,{delay:-4200});
+ forever(piece(trem,{x:0,y:0,w,h:alto,art:'/assets/scenes/roda-tram.webp'}),[{transform:'translateY(0)'},{transform:'translateY(-.7px)'},{transform:'translateY(0)'}],760);
+ const asa=piece(tela,{x:0,y:0,w:40,h:23}),voo=[[16,226],[84,214],[156,222],[226,214],[300,236],[372,250]];
+ forever(asa,[...voo.map(([u,v],i)=>({transform:`translate(${u}px,${v}px) rotate(${[-6,-3,5,-4,8,4][i]}deg)`,offset:i/5*.42,easing:'ease-in-out'})),{transform:'translate(372px,250px) rotate(4deg)',offset:1}],31000,{delay:-29500});
+ piece(asa,{x:0,y:0,w:40,h:23,art:'/assets/scenes/roda-glider.webp'});
+}
+
+// Mediterrâneo: a bandeira da Itália no alto do Coliseu e a da Grécia na Acrópole, dois veleiros na água do cais e um bando de gaivotas de um lado ao outro.
+function mediterraneo(tools,tela,{italia:[a,b],grecia:[c,d]}){
+ for(const [k,[x,y,art]] of [[a,b,'/assets/scenes/roda-flag-italy.webp'],[c,d,'/assets/scenes/roda-flag-greece.webp']].entries())folha(tools,tela,{x,y,w:39.6,h:28.6,art},12,Array.from({length:12},(_,i)=>[i,96]),{delay:-k*430});
+ const vela='/assets/scenes/roda-sail.webp';
+ barca(tools,tela,vela,84,90,83,.58,517,[57,420],W=>[[0,-W,1],[.44,190,1],[.5,190,-1],[.94,-W,-1],[1,-W,1]],41000,-9000);
+ barca(tools,tela,vela,84,90,83,.8,560,[57,420],W=>[[0,190,-1],[.4,-W,-1],[.48,-W,1],[.9,190,1],[1,190,-1]],47000,-5000);
+ revoada(tools,tela,'/assets/scenes/roda-gull.webp',[80,68,12],[[34,236],[150,200],[280,186],[430,168],[560,142],[680,118],[800,80],[900,48]],[[0,0,.42,70],[46,-15,.36,76],[70,13,.38,73]],27000,.66,8200);
+}
+
+// Dubai: holofotes varrem o céu e fogos estouram atrás dos prédios; uma onda de luz sobe o Burj Khalifa e no fim ele pisca inteiro; as fontes do lago dançam;
+// e as lâmpadas do palácio e das colunas correm em fila, como letreiro de cassino.
+function dubai({piece,forever,coberta},tela,{torre:[x,y,w,h],colunas,palacio}){
+ for(const [k,[u,v,s,de,ate,ms]] of [[118,372,.92,-26,6,9400],[238,392,.95,-6,30,11200],[556,410,1,-34,-6,10300],[748,404,.9,4,30,12600]].entries())
+  forever(piece(tela,{x:u-45*s,y:v-420*s,w:90*s,h:420*s,art:'/assets/scenes/roda-beam.webp',css:'transform-origin:50% 100%;'}),[{transform:`rotate(${de}deg)`},{transform:`rotate(${ate}deg)`}],ms,{easing:'ease-in-out',direction:'alternate',delay:-k*3100});
+ const T=15000;
+ for(const [u,v,r,cor,quando] of [[508,86,84,0,900],[586,196,58,1,1700],[446,44,56,2,2500],[738,222,50,0,3100],[536,120,70,2,4300],[226,176,52,1,4700]]){
+  const q=quando/T,abre=.055,centro=piece(tela,{x:u-r,y:v-r,w:2*r,h:2*r,css:'overflow:hidden;'});
+  const flor=piece(centro,{x:0,y:0,w:2*r,h:2*r,art:'/assets/scenes/roda-fireworks.webp',css:`background-size:300% 100%;background-position:${cor*50}% 0;`});
+  forever(flor,[{opacity:0,transform:'scale(.06)',offset:0},{opacity:0,transform:'scale(.06)',offset:q-.0001},{opacity:1,transform:'scale(.06)',offset:q,easing:'cubic-bezier(.1,.7,.25,1)'},{opacity:1,transform:'scale(.96)',offset:q+abre,easing:'ease-in'},{opacity:0,transform:'translateY(7px) scale(1)',offset:q+abre*2.3},{opacity:0,transform:'scale(.06)',offset:1}],T);
+ }
+ coberta(tela,'dubai','/assets/scenes/roda-cover-dubai.webp');
+ // A onda: uma janela sobe pelo prédio e o prédio aceso, dentro dela, desce o mesmo tanto, por isso fica parado no lugar.
+ const faixa=170,onda=9000,anda=[{offset:0,k:0},{offset:.34,k:1},{offset:1,k:1}],desce=k=>h-(h+faixa)*k,art='/assets/scenes/roda-tower.webp';
+ const janela=piece(tela,{x,y,w,h:faixa,css:'overflow:hidden;-webkit-mask:linear-gradient(#0000,#000 45%,#000 62%,#0000);mask:linear-gradient(#0000,#000 45%,#000 62%,#0000);'});
+ forever(janela,anda.map(({offset,k})=>({offset,transform:`translateY(${desce(k)}px)`})),onda);
+ forever(piece(janela,{x:0,y:0,w,h,art}),anda.map(({offset,k})=>({offset,transform:`translateY(${-desce(k)}px)`})),onda);
+ forever(piece(tela,{x,y,w,h,art}),[[0,0],[.36,0],[.42,1],[.5,.25],[.58,1],[.66,.25],[.74,1],[.9,0],[1,0]].map(([offset,opacity])=>({offset,opacity})),onda);
+ // Fontes do lago: um leque de água de cada lado, que cresce e encolhe em passos de dança enquanto a luz troca de cor. O da esquerda é mais baixo, para o palácio aparecer.
+ for(const [k,[u,pe,alto,x0,x1]] of [[101,546,84,62,150],[762,552,124,712,800]].entries()){
+  const W=alto*132/170,palco=piece(tela,{x:x0,y:pe-alto-4,w:x1-x0,h:alto+12,css:'overflow:hidden;'}),brilho=piece(palco,{x:u-x0-30,y:alto-3,w:60,h:14,css:'border-radius:50%;background:radial-gradient(closest-side,#ffe9b0c8,#fff0);'});
+  const leque=piece(palco,{x:u-x0-W/2,y:4,w:W,h:alto,css:'transform-origin:50% 100%;'}),danca=t=>.62+.2*Math.sin(2*Math.PI*(2*t+k*.5))+.18*Math.sin(2*Math.PI*(5*t+.1));
+  forever(leque,passo(40,t=>({transform:`scale(${(1.12-.3*danca(t)).toFixed(3)},${danca(t).toFixed(3)})`,offset:t})),9600);
+  forever(brilho,[{opacity:.65},{opacity:1},{opacity:.65}],1900);
+  for(let cor=0;cor<3;cor++)forever(piece(leque,{x:0,y:0,w:W,h:alto,art:'/assets/scenes/roda-fountain.webp',css:`background-size:300% 100%;background-position:${cor*50}% 0;`}),
+   [[0,1],[.27,1],[.36,0],[.91,0],[1,1]].map(([offset,opacity])=>({offset,opacity})),9000,{delay:-cor*3000-k*4500});
+ }
+ // Letreiro: em cada fila, uma lâmpada de cada três está no auge, e o auge anda.
+ for(const [k,[pontos,raio]] of [[colunas[0],4.1],[colunas[1],4.1],[palacio,2.2]].entries())for(let g=0;g<3;g++){
+  const luz=([u,v])=>`${(u-1).toFixed(1)}px ${(v-1).toFixed(1)}px ${raio*.6}px ${(raio-1).toFixed(1)}px #fffdf0,${(u-1).toFixed(1)}px ${(v-1).toFixed(1)}px ${raio*2}px ${(raio*.9).toFixed(1)}px #ffb52ec8`;
+  forever(piece(tela,{x:0,y:0,w:2,h:2,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===g).map(luz).join()};`}),[{opacity:1,offset:0},{opacity:.05,offset:.36},{opacity:.05,offset:.64},{opacity:1,offset:1}],k<2?1500:1900,{delay:g*(k<2?500:633)-2000});
+ }
+}
+
+// Sydney: de tempos em tempos três cangurus atravessam a ponta de terra pulando, da coluna até atrás do King, e depois dois voltam; a mãe, parada mais perto,
+// mexe a orelha e o filhote espia da bolsa. Na baía passam um veleiro e a balsa verde, e as gaivotas cruzam o céu.
+const PULO=[18,.36,30];                                                 // quadros da folha, parte do pulo com o pé no chão e quanto ele recua nela: é o que casa passo e chão
+function sydney(tools,tela,{mae:[x,y,w,h]}){
+ const {piece,forever}=tools,[n,apoio,recua]=PULO,T=18000;
+ barca(tools,tela,'/assets/scenes/roda-sail.webp',84,90,83,.36,438,[57,420],W=>[[0,-W,1],[.9,330,1],[1,330,1]],52000,-21000);
+ // [tamanho, duração do pulo, quando sai, para que lado]: três vão e, meia volta depois, dois voltam.
+ for(const [s,ms,sai,vai] of [[.64,640,-900,1],[.57,600,450,1],[.43,450,1500,1],[.6,620,8300,-1],[.45,470,9500,-1]]){
+  const W=108*s,H=76*s,salto=recua/apoio*s,voltas=Math.ceil((400+W)/salto),longe=voltas*salto,chao=u=>465-.034*Math.min(330,Math.max(0,u+W/2)),em=k=>{const u=vai>0?k*longe-W:400-k*longe;return `translate(${u.toFixed(2)}px,${(chao(u)-74*s).toFixed(2)}px) scaleX(${vai})`;};
+  const bicho=piece(tela,{x:0,y:0,w:W,h:H}),q=voltas*ms/T,delay=sai-T;
+  // Anda aos passinhos, um por quadro: o pé que está no chão não escorrega.
+  forever(bicho,[{transform:em(0),offset:0,easing:`steps(${voltas*n},end)`},{transform:em(1),offset:q},{transform:em(1),offset:1}],T,{delay});
+  // A sombra fica no chão e encolhe enquanto ele está no ar.
+  forever(piece(bicho,{x:W*.2,y:71.5*s,w:W*.62,h:7*s,css:'border-radius:50%;background:radial-gradient(closest-side,#7a4a2ab0,#7a4a2a00);'}),[{transform:'scale(1)',opacity:1,offset:0},{transform:'scale(1)',opacity:1,offset:apoio},{transform:'scale(.6)',opacity:.45,offset:(1+apoio)/2},{transform:'scale(1)',opacity:1,offset:1}],ms,{delay});
+  folha(tools,bicho,{x:0,y:0,w:W,h:H,art:'/assets/scenes/roda-roo-hop.webp'},n,Array.from({length:n},(_,k)=>[k,ms/n]),{delay});
+ }
+ const sobe=[[1,80],[2,80]],desce=[[2,90],[1,90]];
+ folha(tools,tela,{x,y,w,h,art:'/assets/scenes/roda-roo-mum.webp'},8,[[0,1500],...sobe,[3,1700],[6,70],[7,130],[6,70],[3,1500],...desce,[0,1300],[4,70],[5,130],[4,70],[0,200],[4,70],[5,130],[4,70],[0,700]]);
+ barca(tools,tela,'/assets/scenes/roda-greenferry.webp',124,68,64,.68,566,[440,808],(W,L)=>[[0,L,1],[.46,130,1],[.54,130,1],[1,L,1]],46000,-6500);
+ revoada(tools,tela,'/assets/scenes/roda-gull.webp',[80,68,12],[[34,206],[150,226],[290,214],[430,180],[570,158],[700,150],[800,112],[900,70]],[[0,0,.4,72],[52,16,.35,78]],29000,.62,9800);
+}
+
+// Os quatro lugares que só o teste tem, prontos para entrar na lista de place-life.mjs.
+export const novos=(tools,onde)=>({
+ rio:{build:tela=>rio(tools,tela,onde.rio),art:['/assets/scenes/roda-cablecar.webp','/assets/scenes/roda-tram.webp','/assets/scenes/roda-glider.webp']},
+ mediterranean:{build:tela=>mediterraneo(tools,tela,onde.mediterranean),art:['/assets/scenes/roda-flag-italy.webp','/assets/scenes/roda-flag-greece.webp','/assets/scenes/roda-sail.webp','/assets/scenes/roda-gull.webp']},
+ dubai:{build:tela=>dubai(tools,tela,onde.dubai),art:['/assets/scenes/roda-beam.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-cover-dubai.webp','/assets/scenes/roda-tower.webp','/assets/scenes/roda-fountain.webp']},
+ sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']}
+});

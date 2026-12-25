@@ -19,7 +19,7 @@ shoot, flat, only = kit.shoot, kit.flat, None
 
 
 def big(path, size, *a, **k):
-    if size == (863, 1823) and 'frame' not in Path(path).name:
+    if HI < 1 or size == (863, 1823) and 'frame' not in Path(path).name:      # HI menor que 1 é rascunho: tudo encolhe
         size = tuple(round(v * HI) for v in size)
     return shoot(path, size, *a, **k)
 
@@ -115,7 +115,8 @@ EDIT = {
     'fuji': torii,
 }
 name, parts = sys.argv[1], sys.argv[2:]
-code = (origin / f'{name.replace("-", "_")}.py').read_text()
+base = origin / f'{name.replace("-", "_")}.py'
+code = base.read_text() if base.exists() else 'from kit import *'      # lugar que a prévia não tem: a receita inteira está em novas/
 place = types.ModuleType(name)
 new = Path(__file__).with_name('novas') / f'{name.replace("-", "_")}.py'       # peças que só o teste tem, escritas com as ferramentas do próprio lugar
 exec(compile(EDIT.get(name, str)(code) + ('\n\n' + new.read_text() if new.exists() else ''), name, 'exec'), place.__dict__)
