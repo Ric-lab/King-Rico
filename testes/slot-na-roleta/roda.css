@@ -17,10 +17,10 @@
 .kr-wheel.kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-15px;width:26px;height:23px;background:none;z-index:4}
 .tr-ponteiro{display:block;width:100%;height:100%}
 /* Rolos: o miolo da roda É a slot. O círculo se divide em três fitas iguais (roda.mjs desenha papel, divisas e aro).
-   Peças a 91 do eixo: é onde a peça grande tem folga da divisa e do aro ao mesmo tempo, e as nove cabem no círculo.
+   Peças a 90 do eixo e linhas a 70,5 uma da outra: é onde a peça grande tem folga da divisa e do aro ao mesmo tempo, e as nove cabem no círculo.
    Do toque no SPIN até a rodada acabar, a roda cresce (--tr-z) e o miolo cresce mais que ela (--tr-m), por cima da faixa dos números.
    O tranco do começo do giro é o pulso de roda.mjs, somado a isto. */
-.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:.6204;--tr-z:1;--tr-m:1;--tr-desce:0px}
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.5809;--tr-z:1;--tr-m:1;--tr-desce:0px}
 .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.08;--tr-m:1.08;--tr-desce:18px}
 .park-circus-stage:has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel,.tr-placa){transition:scale .34s cubic-bezier(.3,1.5,.5,1)}
 .park-circus-stage:not(.tr-aberta):has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel,.tr-placa){transition:scale .42s cubic-bezier(.4,0,.2,1)}
@@ -28,36 +28,36 @@
 .park-circus-stage:has(.kr-wheel) :is(.kr-grid,.park-reel-window-back,.park-reel-separator){display:none}
 .park-circus-stage:has(.kr-wheel) .park-reel-shell{background:none!important}
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{--kr-x0:0px!important;--kr-x1:0px!important;--kr-x2:0px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:7.6px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:320.4px!important}
-.park-circus-stage:has(.kr-wheel) :is(.park-reels,.park-reel-effects){clip-path:ellipse(266px 271px at 227px 475.5px)}
-.park-circus-stage:has(.kr-wheel) .park-reel-frame{left:50%!important;top:474.6px!important;width:var(--tr-lado)!important;height:var(--tr-alto)!important;margin:calc(var(--tr-alto)/-2) 0 0 calc(var(--tr-lado)/-2)!important;border:0!important;transform:none!important;--tr-lado:509px;--tr-alto:556px}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-0,.park-reel-cell[data-park-column="0"],.park-physical-reel[data-column="0"]){left:-.7px!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reel-shell-2,.park-reel-cell[data-park-column="2"],.park-physical-reel[data-column="2"]){left:328.7px!important}
+.park-circus-stage:has(.kr-wheel) :is(.park-reels,.park-reel-effects){clip-path:ellipse(284px 289px at 227px 475.5px)}
+.park-circus-stage:has(.kr-wheel) .park-reel-frame{left:50%!important;top:474.6px!important;width:var(--tr-lado)!important;height:var(--tr-alto)!important;margin:calc(var(--tr-alto)/-2) 0 0 calc(var(--tr-lado)/-2)!important;border:0!important;transform:none!important;--tr-lado:543.7px;--tr-alto:593.9px}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame>div:has(>img){display:none}
 .tr-aro{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .park-circus-stage:has(.kr-wheel) :is(.park-physical-reel,.park-physical-window){overflow:visible;contain:none}
 /* O brilho de cada coluna ocupa a fita inteira. */
-.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-fx-column{top:205px;height:541px;width:179px!important;-webkit-mask:none;mask:none}
-.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-0{left:-41.500px!important}
-.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-1{left:137.500px!important}
-.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-2{left:316.500px!important}
+.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-fx-column{top:186.6px;height:577.8px;width:191.2px!important;-webkit-mask:none;mask:none}
+.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-0{left:-59.8px!important}
+.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-1{left:131.4px!important}
+.park-circus-stage:has(.kr-wheel) .park-reel-fx-column.park-reel-shell-2{left:322.6px!important}
 .tr-espia[hidden]{display:none}
 /* A câmera antiga aproximava a máquina. Aqui roda e slot crescem uma vez só. */
 .park-circus-stage.park-circus-stage[data-camera]:has(.kr-wheel),.park-circus-stage.kr-trio-zoom.kr-trio-zoom:has(.kr-wheel){--kr-push:1!important;--kr-lift:0px!important}
-/* Todas as peças têm o mesmo tamanho (dono, 25/12): o lado maior da parte pintada mede 70 pontos do palco em todas, uns 12% a mais que antes.
+/* Todas as peças têm o mesmo tamanho (dono, 25/12): o lado maior da parte pintada mede 67 pontos do palco em todas, e nenhuma encosta no aro, na divisa ou na vizinha.
    A arte de cada uma enche a própria folha de um jeito, por isso o fator (--kr-big) muda; o que tem de ser igual é a medida na tela.
-   --kr-dy centra o desenho na casa e, nas de canto largo, sobe ou desce até 2,5 pontos para não entrar no aro. Vale na casa e na fita, senão a peça pula ao parar. */
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.21;--kr-dy:0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.214;--kr-dy:-6.5px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.214;--kr-dy:-2.5px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.214;--kr-dy:-2.5px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.341;--kr-dy:-6.5px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.352;--kr-dy:-2.8px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.316;--kr-dy:-2.7px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.352;--kr-dy:.5px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.332;--kr-dy:-2.9px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.207;--kr-dy:0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.296;--kr-dy:-5.5px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.214;--kr-dy:-6.8px}
+   --kr-dy centra o desenho na casa; só o baú, que é quadrado, sobe 3 pontos para as quatro pontas ficarem longe do aro. Vale na casa e na fita, senão a peça pula ao parar. */
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.228;--kr-dy:0px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.2368;--kr-dy:-0.2px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.2371;--kr-dy:-1.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.2371;--kr-dy:-0.8px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.3686;--kr-dy:-6.4px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.3969;--kr-dy:-0.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.3425;--kr-dy:-0.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.4107;--kr-dy:-0.5px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.3941;--kr-dy:-0.5px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.2327;--kr-dy:-0.7px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.3262;--kr-dy:-0.8px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.2335;--kr-dy:-0.1px}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell>[data-reel-symbol]{top:calc(50% + var(--kr-dy))!important}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell>[data-reel-symbol]{top:calc(2px + var(--kr-dy))!important}
 /* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
