@@ -59,6 +59,20 @@ Moscou seguiu o mesmo caminho no mesmo dia (dono: "deixa o Kremlin no centro da 
 
 Monumento alto e estreito (Torre Eiffel, Big Ben) não serve para o centro: some inteiro atrás do King.
 
+## O segundo teste da receita: Mediterrâneo
+
+Refeito em 25/12 ("melhore o mediterrâneo"), mantendo o pedido original de dois países na mesma cena. Era o Circo antigo outra vez:
+
+| Antes | Agora | Regra |
+|---|---|---|
+| Praça e água de um lado; do outro, um paredão com quatro fileiras de casinhas até o meio da tela | Um cais e um mar só, de coluna a coluna | 1 |
+| Partenon virado e visto de cima, casas vistas de cima, Coliseu de frente | Tudo de frente, da altura de quem está no cais | 12 |
+| Pedra creme em céu creme, com coluna creme na frente | Pedra laranja e mármore contra céu azul até o horizonte; coluna branca | 3 e 9 |
+| Paredão bege liso ao lado do King | Muro, escadaria e casas: construção no lugar de pedra | 5 |
+| Coliseu cortado pela coluna, com 40 vãos miúdos | Inteiro na janela, com 28 vãos largos | 2 e 11 |
+
+Medido: herói da esquerda x fundo, de 37 para 101; chão da esquerda x da direita, de 15 para 1; cena x coluna, de 7 para 23 (Paris: 23). A nota do dono ainda falta.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?

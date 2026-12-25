@@ -352,12 +352,12 @@ function rio(tools,tela,{cabo:[[x0,y0],[x1,y1]],trilho:[[a,b],[c,d]],mastro:[u,v
  piece(asa,{x:0,y:0,w:36,h:20.6,art:'/assets/scenes/roda-glider.webp'});
 }
 
-// Mediterrâneo: a bandeira da Itália no alto do Coliseu e a da Grécia na Acrópole, dois veleiros na água do cais e um bando de gaivotas de um lado ao outro.
+// Mediterrâneo: a bandeira da Itália no alto do Coliseu e a da Grécia ao lado do Partenon, um veleiro de cada lado na água do cais e um bando de gaivotas de um lado ao outro.
 function mediterraneo(tools,tela,{italia:[a,b],grecia:[c,d]}){
  for(const [k,[x,y,art]] of [[a,b,'/assets/scenes/roda-flag-italy.webp'],[c,d,'/assets/scenes/roda-flag-greece.webp']].entries())folha(tools,tela,{x,y,w:39.6,h:28.6,art},12,Array.from({length:12},(_,i)=>[i,96]),{delay:-k*430});
  const vela='/assets/scenes/roda-sail.webp';
- barca(tools,tela,vela,84,90,83,.58,517,[57,420],W=>[[0,-W,1],[.44,190,1],[.5,190,-1],[.94,-W,-1],[1,-W,1]],41000,-9000);
- barca(tools,tela,vela,84,90,83,.8,560,[57,420],W=>[[0,190,-1],[.4,-W,-1],[.48,-W,1],[.9,190,1],[1,190,-1]],47000,-5000);
+ barca(tools,tela,vela,84,90,83,.8,541,[52,420],W=>[[0,-W,1],[.44,190,1],[.5,190,-1],[.94,-W,-1],[1,-W,1]],41000,-9000);
+ barca(tools,tela,vela,84,90,83,.72,529,[440,811],(W,L)=>[[0,L,-1],[.44,130,-1],[.5,130,1],[.94,L,1],[1,L,-1]],47000,-9500);
  revoada(tools,tela,'/assets/scenes/roda-gull.webp',[80,68,12],[[34,236],[150,200],[280,186],[430,168],[560,142],[680,118],[800,80],[900,48]],[[0,0,.42,70],[46,-15,.36,76],[70,13,.38,73]],27000,.66,8200);
 }
 

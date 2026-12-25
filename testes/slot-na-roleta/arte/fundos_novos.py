@@ -188,14 +188,15 @@ def rio(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#1d1f27', '#eee5d4', calcadao(), fundo=1000, glow='#fff2d8', shine=.06, vein=.03)
 
 
-# Mediterrâneo: a Itália de um lado (o Coliseu entre pinheiros-mansos) e a Grécia do outro (a Acrópole com o Partenon e as casas brancas), com o mar na frente das duas.
-BANDEIRAS, MASTROS = ((190, 262), (577, 152)), (322, 300)                # o alto de cada mastro (Itália e Grécia) e onde ele se apoia
-COLISEU, CAIS = (166, 452, 336), 472                                     # meio, pé e largura; onde a praça acaba e começa a água
+# Mediterrâneo: "acrópole e coliseu, sim, 2 países no mesmo" (dono). Os dois de pé no mesmo cais, que vai de coluna a coluna, com o mar na frente (POR-QUE-FUNCIONA.md):
+# o Coliseu inteiro de um lado; do outro o Partenon no alto da escadaria, com as casas brancas no pé. Pedra quente contra céu azul; o acento é o azul e branco da Grécia.
+BANDEIRAS, MASTROS = ((110, 226), (591, 168)), (292, 322)                # o alto de cada mastro (Itália e Grécia) e onde ele se apoia
+COLISEU, CAIS = (174, 453), 474                                          # meio e pé; onde a praça acaba e começa a água
 
 
-def meandro(casa=.036):
+def meandro(casa=.044):
     """Faixas de mosaico grego: a chave de ângulos retos correndo entre dois filetes, em azul no mármore branco."""
-    chave = ['111111', '000000', '111110', '100010', '101110', '100000', '111111', '000000', '111111'] + ['000000'] * 7
+    chave = ['111111', '000000', '111110', '100010', '101110', '100000', '111111', '000000', '111111'] + ['000000'] * 19
     d = 1 - np.array([[int(k) for k in fila] for fila in chave], 'float32')
     n, (h, w) = 12, d.shape
     alto = cv2.GaussianBlur(np.pad(np.kron(d, np.ones((n, n), 'float32')), n, mode='wrap'), (0, 0), 1.2)
@@ -204,36 +205,35 @@ def meandro(casa=.036):
         x, y = ((np.mod(k / casa, m) * n + n - .5).astype('float32') for k, m in ((u, w), (-v, h)))
         tom = cv2.remap(alto, x, y, cv2.INTER_LINEAR)
         perto = np.clip(1.6 - px / casa * 1.6, 0, 1)                     # longe demais para ler: vira a média
-        return np.zeros_like(u), .06 + .88 * (d.mean() + (tom - d.mean()) * perto)
+        return np.zeros_like(u), .04 + 1.18 * (d.mean() + (tom - d.mean()) * perto)       # passa de 1 de propósito: o piso escurece longe da luz, e a pedra clara virava cimento
     return f
 
 
 def mediterranean(png, d, e):
-    img = ramp([(0, '#0f53c4'), (120, '#2f86e6'), (240, '#8fcaf5'), (330, '#ffeecb'), (400, '#ffdda6'), (1300, '#ffdcae')], yy)
-    img = lay_clouds(img, [(-60, -40, 980, 420, True, .95), (-160, 90, 1100, 380, False, .4)], '#ffffff', '#f7cfae')
-    mar = 356
-    img = serra(img, [(0, 330), (90, 318), (190, 334), (300, 306), (380, 292), (470, 318), (560, 330), (863, 330)], '#86b4e0', '#c9dff0', mar)
-    img = agua(img, mar, [(mar, '#8fd8ec'), (430, '#4fc0dc'), (520, '#38aedb'), (660, '#2a8fd2'), (900, '#2474c0')], '#f4feff', '#1467b0', .5, 120)
-    x, pe, w = COLISEU
-    terra = np.clip(yy - pe + 34, 0, 1) * np.clip(CAIS - yy + .5, 0, 1)   # a praça de travertino e a beira do cais
-    longe = (yy - pe + 90).clip(1)
+    img = ramp([(0, '#0a49bd'), (110, '#1b74e2'), (230, '#3f9df2'), (340, '#74c0fa'), (430, '#a9defc'), (1300, '#a9defc')], yy)
+    img = lay_clouds(img, [(-60, -30, 980, 400, True, .8), (-160, 70, 1100, 360, False, .35)], '#ffffff', '#cfe6fb')
+    mar = 398
+    img = serra(img, [(0, 372), (90, 366), (190, 352), (300, 326), (400, 316), (500, 336), (600, 362), (863, 372)], '#6fa9e4', '#a4d0f4', mar)      # uma ilha só, ao longe, num tom
+    img = agua(img, mar, [(mar, '#7fd2ee'), (430, '#4cbde0'), (900, '#2f9ed4')], '#f4feff', '#1467b0', .3, 60)
+    x, pe = COLISEU
+    beira = 438                                                          # onde a praça começa, atrás dos monumentos
+    praca = np.clip(yy - beira + .5, 0, 1) * np.clip(CAIS - yy + .5, 0, 1)
+    longe = (yy - beira + 60).clip(1)
     fuga = (xx - 431.5) / longe
-    juntas = np.clip(1.1 - np.minimum(np.abs(fuga * 4 - np.round(fuga * 4)) / 4 * longe, np.abs(yy - pe - 6)), 0, 1)
-    img = over(img, over(ramp([(pe - 34, '#f0cf9e'), (CAIS, '#ffe7bd')], yy), rgb('#c39468'), juntas * .5), terra)
-    img = over(img, ramp([(CAIS - 3, '#fff7e2'), (CAIS + 3, '#f0d2a2'), (CAIS + 4, '#c99a6c'), (CAIS + 20, '#8f6a5c')], yy), np.clip(yy - CAIS + 4, 0, 1) * np.clip(CAIS + 20 - yy, 0, 1))
-    img = over(img, rgb('#0d4488'), np.exp(-((yy - CAIS - 20).clip(0) / 11) ** 1.2) * (yy > CAIS + 20) * .5)
-    img = monte(img, x + 14, pe - 2, w * .53, 15, ['#a8704c', '#a8704c'], .5, 4)
-    im = Image.open(png('coliseu'))
-    a, b, c1, d1 = im.getbbox()
-    q = w / (c1 - a)
-    img = cola(img, png('coliseu'), x - (a + c1) / 2 * q, pe + 4 - d1 * q, im.width * q)
-    for u, v in ((106, 456), (277, 446)):
-        img = monte(img, u + 18, v, 26, 3.4, ['#8f5f44', '#8f5f44'], .5, 2)
+    juntas = np.clip(1.1 - np.minimum(np.abs(fuga * 3 - np.round(fuga * 3)) / 3 * longe, np.abs(yy - pe - 8)), 0, 1)
+    img = over(img, over(ramp([(beira, '#f3cfa0'), (CAIS, '#ffeac6')], yy), rgb('#cf9f72'), juntas * .45), praca)
     img = over(img, *moved(png, 'pinheiros', INTEIRA))
-    img = over(img, *moved(png, 'acropole', (1, 0, 0, 0, 16)))          # um pouco mais baixo, para a engrenagem não tapar o frontão
-    for (x, y), pe in zip(BANDEIRAS, MASTROS):
-        img = mastro(img, x, y, pe)
-    return piso(img, c.layer(png, 'frame'), '#1c57b0', '#eef2f4', meandro(), glow='#fff2d0', shine=.18, vein=.04)
+    img = monte(img, x + 16, pe, 126, 9, ['#a0603c', '#a0603c'], .5, 4)
+    img = cola(img, png('coliseu'), x - 145, pe - 220, 290)
+    img = monte(img, 706, 454, 170, 7, ['#a0603c', '#a0603c'], .5, 3)
+    img = over(img, *moved(png, 'acropole', INTEIRA))
+    for (u, v), base in zip(BANDEIRAS, MASTROS):
+        img = mastro(img, u, v, base)
+    # A beira do cais, de lado a lado: pedra clara em cima, um friso azul e a parede na sombra. O mar começa nela.
+    img = agua(img, CAIS + 13, [(CAIS + 13, '#35bfdc'), (540, '#23a3dc'), (650, '#1c80cf'), (900, '#1a62b6')], '#eefcff', '#1258a6', 0)
+    img = over(img, ramp([(CAIS - 3, '#fffaf0'), (CAIS + 2, '#ffe9c8'), (CAIS + 2.5, '#2a6fdc'), (CAIS + 6, '#1f5cc4'), (CAIS + 6.5, '#e2ae7c'), (CAIS + 13, '#a86a50')], yy), np.clip(yy - CAIS + 3.5, 0, 1) * np.clip(CAIS + 13.5 - yy, 0, 1))
+    img = over(img, rgb('#0d4488'), np.exp(-((yy - CAIS - 13).clip(0) / 9) ** 1.2) * (yy > CAIS + 13) * .45)
+    return piso(img, c.layer(png, 'frame'), '#1c57b0', '#ffe9c6', meandro(), glow='#fff2d0', shine=.18, vein=.02)
 
 
 # Dubai à noite: o hotel-palácio dourado, meio cassino, de um lado; o Burj Khalifa e o hotel em forma de vela do outro; e o lago das fontes na frente.
