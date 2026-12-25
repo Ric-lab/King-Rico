@@ -12,7 +12,8 @@ import {raise} from './cascade.mjs';
 import {installFest} from './royal-fest.mjs';
 import {installGrid} from './royal-grid.mjs';
 import {installHead} from './royal-head.mjs';
-import {PLACES,placeAt,installPlaces} from './places.mjs';
+import {placeAt,installPlaces} from './places.mjs';
+import {installPlaceButton} from './place-button.mjs';
 import styles from './royal.css';
 import engine from '../../cloud/engine.cjs';
 import {record,flyToCounter,counterCue} from '../../ui/park/motion.js';
@@ -30,12 +31,12 @@ export function installRoyal(fc,cloud){
  goal.innerHTML='<b></b><i></i><span></span>';
  wallet.append(goal);
  const places=installPlaces(scene);
+ const levelNow=()=>cloud.park?.coinLevel||1,place=installPlaceButton(fc,scene,()=>placeAt(levelNow()),()=>places.show(place()));
  let lastLevel=0,lastAmount=-1;
  function paintPhase(){
-  const phase=cloud.park?.coinLevel||1;
-  scene.dataset.phase=phase;
-  places.show(PLACES.find(p=>p.id===scene.dataset.testScene)||placeAt(phase));
-  setTimeout(()=>places.warm(placeAt(phase+1)),4000);
+  scene.dataset.phase=levelNow();
+  places.show(place());
+  setTimeout(()=>places.warm(placeAt(levelNow()+1)),4000);
  }
  function syncLevel(){
   const level=cloud.park?.coinLevel,target=cloud.park?.nextLevelCoins;
@@ -43,7 +44,6 @@ export function installRoyal(fc,cloud){
   const amount=fc.shownBalance();
   if(lastLevel!==level){
    if(lastLevel&&(fc.state.spinning||fc.state.feature||fc.state.featLock||fc._cfRun||fc.state.balPending>0||fc.isCeleb()))return;
-   if(lastLevel)delete scene.dataset.testScene;
    lastLevel=level;
    paintPhase();
    goal.firstChild.textContent=level;
@@ -60,7 +60,6 @@ export function installRoyal(fc,cloud){
   goal.setAttribute('aria-valuenow',Math.min(amount,target));
   goal.setAttribute('aria-valuetext',money(amount)+' de '+money(target)+' moedas');
  }
- scene.addEventListener('kr-scenery',paintPhase);
  const css=document.createElement('style');
  css.textContent=styles;document.documentElement.style.setProperty('--kr-gem','url("'+gem+'")');document.head.append(css);
  const factor=document.createElement('div'),sure=document.createElement('button');

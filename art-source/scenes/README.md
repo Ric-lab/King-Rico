@@ -11,6 +11,7 @@ Cada lugar é montado de peças do Blender (monumento, moldura, nuvens) com céu
 | `clouds.webp` | Nuvens pintadas do primeiro Egito, fonte das nuvens de todos os céus |
 | `banner.py` | Estandarte da Muralha: seda vermelha com o dragão bordado a ouro, desenhado por curvas, sem Blender |
 | `bank.py` | O banco de nuvens, usado por todos |
+| `minis.py` | As miniaturas do botão de fundo (`assets/scenes/mini-*.webp`), fotografadas do próprio jogo |
 | `run.py` | Renderiza as peças em PNG transparente |
 | `compose.py` | Junta céu, monumento, nuvens, moldura e piso, e grava o WebP |
 
@@ -34,7 +35,8 @@ python3 life.py /tmp/pecas ../../assets/scenes               # depois do compose
    - **O dono recusou:** paisagem 3D em perspectiva cheia de coisinhas (circo, Egito, Taj e Rio da V-112), interior listrado, mistura de estilos, circo por dentro (V-114) e tenda solta nas nuvens (V-112 e V-113), Machu Picchu, dragão esculpido nas laterais da Muralha (V-114 e V-117), todas as luzes acesas ao mesmo tempo, área grande de uma cor só onde o jogador enxerga (a areia lisa do Egito, o céu vazio de Londres).
 2. Escolher **um movimento** que faça sentido ali, e pôr em `prototypes/circus-preview/place-life.mjs`. Devagar, no alto, atrás da máquina, só com `transform` e `opacity` (canvas apenas nos fogos; personagem pequeno troca de quadro com `acted`). Nada passando por cima do saldo ou dos rolos. **Luz de janela apaga e acende uma por vez** (`windows`), devagar e sem compasso, com 1,6 s de passagem; nunca todas acesas, nunca todas juntas. O dono achou "muito frenética" uma troca a cada 0,3 a 0,9 s: hoje vai de 1,5 a 4,6 s. A Muralha tem os pássaros e o monge.
 3. Pôr a linha em `PLACES` (`prototypes/circus-preview/places.mjs`), na ordem da viagem. O teste `tests/places.test.mjs` cobra a imagem.
-4. Conferir em 390 × 844 e 360 × 640, pelo 🎯.
+4. Fazer a miniatura do botão de fundo com `minis.py` (`mini` em `PLACES`, com o mesmo número da arte).
+5. Conferir em 390 × 844 e 360 × 640, pelo botão ao lado da engrenagem.
 
 ## Onde o jogador enxerga (quadro 863 × 1823)
 

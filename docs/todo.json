@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-slot-botao-de-fundo-ao-l",
+      "title": "Slot · botão de fundo ao lado da engrenagem: nove imagens, um toque troca",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 25/12. Só as imagens, sem mais nada. A escolha fica no aparelho até trocar de novo; tocar no lugar do próprio nível volta a seguir a viagem."
+    },
     {
       "id": "t-slot-giro-gratis-quase-n",
       "title": "Slot · giro grátis quase não sai mais: escolher como ele volta",
@@ -91,7 +101,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Moscou no lugar de Machu Picchu; Taj com o mármore florido de volta; circo refeito do zero. Muralha: colina de um verde só, torre grande ocupando o verde e monge bem pequeno. Egito: colunas claras com buganvília, sem símbolos egípcios. Para ver: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Moscou no lugar de Machu Picchu; Taj com o mármore florido de volta; circo refeito do zero. Muralha: colina de um verde só, torre grande ocupando o verde e monge bem pequeno. Egito: colunas claras com buganvília, sem símbolos egípcios. Para ver: botão de paisagem ao lado da engrenagem."
     },
     {
       "id": "slot-volta-ao-mundo",
@@ -101,7 +111,7 @@
       "agent": "Claude",
       "commit": "",
       "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
-      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Moscou. Para ver qualquer um: ⚙, 🎯, grupo Fundo."
+      "notes": "Pedido do dono em 24/12. Circo, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Moscou. Para ver qualquer um: botão de paisagem ao lado da engrenagem."
     },
     {
       "id": "slot-teclas-paralelas",

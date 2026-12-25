@@ -50,6 +50,9 @@ with sync_playwright() as p:
  page.screenshot(path='work/circus-live-wallet.png')
  assert page.locator('.kr-wheel').count()==1 and page.locator('.kr-level').count()==1,'a tela da oficial é a da prévia'
  assert 'PRÉVIA' not in page.locator('body').inner_text()
+ # O botão de fundo é do jogo, não da prévia: troca o lugar e a escolha continua nas recargas seguintes.
+ page.get_by_label('Escolher o fundo').first.click();page.get_by_role('button',name='Paris',exact=True).click()
+ page.wait_for_function('document.querySelector(".park-circus-scene").dataset.place==="paris"')
  livre='!__fc.state.spinning&&!__fc.cloudBusy()&&!__fc.state.balPending&&!document.querySelector(".kr-wallet-coin")'
  field=lambda v:{'nullValue':None} if v is None else {'stringValue':v} if isinstance(v,str) else {'integerValue':str(v)} if isinstance(v,int) else {'arrayValue':{'values':[field(x) for x in v]}} if isinstance(v,list) else {'mapValue':{'fields':{k:field(x) for k,x in v.items()}}}
  def save(path,data):
@@ -61,6 +64,7 @@ with sync_playwright() as p:
  save('',{'balanceUnits':1234550,'peaches':3,'peachBank':{'count':3,'units':3000}});save('/park/state',old);reload()
  page.wait_for_function('document.querySelector(".kr-level b").textContent==="8"')
  assert page.evaluate('[__fc.shownBalance(),document.querySelector(".park-key-count-shield b").textContent,document.querySelector(".park-key-count-wheel b").textContent]')==[12345.5,'2/5','3/5']
+ page.wait_for_function('document.querySelector(".park-circus-scene").dataset.place==="paris"')
  # Escolhe a próxima cena pelo salvo do diretor e confere tela contra conta. x é o giro; y, a troca que aconteceu dentro dele.
  def play(balance=1000000,park={},**next_):
   save('',{'balanceUnits':balance,**({'peaches':park.pop('peaches')} if 'peaches' in park else {})})

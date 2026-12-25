@@ -4,6 +4,23 @@
  /* The original wallet remains the coin-flight target and animated balance. */
  .park-circus-scene .kr-hud-row:has(.kr-level){--kr-hud-drop:calc(10px / var(--kr-hud-px-scale,1))}
  .park-circus-scene .kr-hud-row:has(.kr-level) .kr-menu-button{translate:0 calc(18px + var(--kr-hud-drop))}
+ /* Botão de fundo: a mesma moeda dourada da engrenagem, colada nela, com um quadrinho de paisagem. */
+ .kr-place-button{--hit:calc(44px / var(--kr-hud-px-scale,1));position:absolute;top:calc(34.5px - var(--hit)/2);right:calc(40.667px + max(50px,46px / var(--kr-hud-px-scale,1)) - var(--hit)/2);
+  width:var(--hit);height:var(--hit);padding:0;border:0;background:none;cursor:pointer;translate:0 calc(18px + var(--kr-hud-drop,0px));-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ .kr-place-button::after{content:'';position:absolute;inset:calc(50% - 22px);border-radius:50%;box-shadow:0 0 0 2px #6b2e05,0 3px 0 #6b2e05,inset 0 2px 0 #fff9;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%236b2e05' fill-rule='evenodd' d='M5 4h14a2.5 2.5 0 0 1 2.5 2.5v11a2.5 2.5 0 0 1-2.5 2.5H5a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 5 4zm0 12.7 4.3-5.2 3.2 3.7 2.3-2.5 4.2 4.3V6.5H5zM15.8 7.6a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z'/%3E%3C/svg%3E") center/58% no-repeat,radial-gradient(circle at 35% 30%,#fff3c4,#ffd257 45%,#c27a0a)}
+ .kr-place-button:active::after{filter:brightness(.6) saturate(1.2)}
+ .kr-place-button:focus-visible{outline:3px solid #fff3c4;border-radius:50%}
+ .kr-places{width:min(348px,calc(100vw - 44px));box-sizing:border-box;padding:14px;overflow:visible;border:2px solid #f0b41f;border-radius:22px;background:linear-gradient(#5a1a86,#2a0846);box-shadow:0 16px 40px #0009}
+ .kr-places::backdrop{background:#0a021499}
+ .kr-places>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+ .kr-places button{padding:0;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ .kr-places div button{aspect-ratio:1;overflow:hidden;border-radius:15px;background:#ffffff1a;box-shadow:0 0 0 2px #ffd25780}
+ .kr-places img{display:block;width:100%;height:100%}
+ .kr-places [aria-pressed=true]{box-shadow:0 0 0 4px #ffdf57,0 0 14px 4px #ffc338!important}
+ .kr-places button:active{filter:brightness(.8)}
+ .kr-places button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+ .kr-places .close{position:absolute;right:-16px;top:-18px;width:46px;height:46px;border-radius:50%;font:800 22px/1 'Baloo 2',system-ui,sans-serif;color:#6b2e05;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd257 45%,#c27a0a);box-shadow:0 0 0 2px #6b2e05,0 3px 0 #6b2e05}
  .park-circus-scene .kr-hud-row .kr-hud-balance:has(.kr-level){
   translate:0 calc(15px + var(--kr-hud-drop));scale:.90;height:39px!important;min-width:168px;max-width:260px;
   padding:0 34px 9px 35px;border:2px solid transparent;border-radius:24px!important;

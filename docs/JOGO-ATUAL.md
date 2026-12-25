@@ -50,11 +50,11 @@ Não existe meta de RTP na prévia. `prototypes/circus-preview/director.mjs` esc
 - **Começo cheio:** na primeira vez o jogador já tem 5 escudos e 5 joias, uma vez só (dono, 24/12). Por enquanto só na prévia.
 - **Aulas do começo:** os dois primeiros giros são montados para ensinar, uma vez por jogador (dono, 24/12). No 1º a troca vem pronta, com a frase "A esmeralda troca duas peças e faz a trinca!". No 2º o Tony aparece e o escudo barra, com "O escudo barra o Tony e salva suas moedas!". Cena do 🎯, giro grátis e Garantido passam na frente, e a aula espera. Para rever: ⚙ → 🎯 → "Aulas do começo". Por enquanto só na prévia.
 - **Good Luck:** desligado a pedido do dono em 23/12. As trincas não enchem barra nem abrem rodada. Religar é trocar `LUCK_ON` para `true` em `cascade.mjs`.
-- **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Cada nível abre um lugar da volta ao mundo: Circo Real, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Moscou. Depois recomeça no circo. Cada um tem um movimento leve no fundo; quem pede menos movimento no celular vê a cena parada.
+- **Níveis:** a meta fica no saldo (6.000 e depois +1.000 por nível). Cada nível abre um lugar da volta ao mundo: Circo Real, Egito, Paris, Nova York, Monte Fuji, Muralha, Taj Mahal, Londres e Moscou. Depois recomeça no circo. O botão ao lado da engrenagem abre as nove imagens e deixa o jogador escolher; a escolha fica no aparelho até ele trocar, e tocar no lugar do próprio nível volta a seguir a viagem. Cada um tem um movimento leve no fundo; quem pede menos movimento no celular vê a cena parada.
 - **Presente do dia:** raspadinha, com o nome KING RICO no alto. **+1.000:** botão redondo embaixo da engrenagem, com anúncio simulado de 30 s.
 - **Prêmio:** todo valor segue o mesmo caminho, do visor para o saldo em moedas. Os momentos especiais são só SUPER, MEGA e MAX: o avião e a janela de grande prêmio saíram em 23/12.
 - **Visor:** roxo escuro neutro quando parado, rosa só na hora do prêmio.
-- **Seletor 🎯** (menu ⚙): força eventos, cenário e saldo. Só existe na prévia. Monta rodadas com as regras e os valores de hoje.
+- **Seletor 🎯** (menu ⚙): força eventos e saldo. Só existe na prévia. Monta rodadas com as regras e os valores de hoje.
 
 ## King Rico
 
@@ -87,6 +87,7 @@ Violeta, com o cajado de esmeralda já desenhado na mão em cada pose: a esmeral
 | Fitas, giro e parada | `Fortune Circus.dc.html`, `ui/park/reel-tape.js` |
 | Botões, câmera e teclas | `ui/park/spin-v7.css`, `ui/park/cabinet.css` |
 | Cenários por nível | `prototypes/circus-preview/places.mjs`, arte em `assets/scenes/`, gerador em `art-source/scenes/` |
+| Botão de fundo ao lado da engrenagem | `place-button.mjs`, miniaturas de `art-source/scenes/minis.py` |
 | Vilões e dado | `cloud/villains.cjs`, `cloud/villain-dice.cjs`, `ui/park/{tony,tucker,ray,villain-dice}.js`, `games/villain-dice/` |
 | Valores das peças e linhas | `cloud/circus-profile.cjs` |
 | Música e sons | `ui/park/{circus-music,circus-sfx}.js` |

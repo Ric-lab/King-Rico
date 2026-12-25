@@ -14,8 +14,10 @@ test('cada nível abre o próximo lugar e a viagem recomeça no circo',()=>{
 
 test('todo lugar tem nome próprio e imagem leve no projeto',()=>{
  assert.equal(new Set(PLACES.map(p=>p.id)).size,PLACES.length);
- for(const {name,art} of PLACES){
+ for(const {name,art,mini} of PLACES){
   assert.ok(name);
+  assert.equal(mini,art.replace('royal-','mini-'),'cenário novo pede miniatura nova: art-source/scenes/minis.py');
+  assert.ok(statSync('.'+mini).size<15_000,mini+' pesada demais para o botão');
   assert.ok(existsSync('.'+art),art);
   assert.ok(statSync('.'+art).size<260_000,art+' pesada demais para celular');
  }

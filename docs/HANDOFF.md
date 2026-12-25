@@ -2,6 +2,14 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Botão de fundo ao lado da engrenagem, e a versão atual na oficial · 25/12/2026 · Claude
+
+- **Pedido do dono:** levar a versão atual ao jogo e pôr, ao lado da configuração, um botão que só escolhe o fundo, sem mais nada.
+- **Botão:** `place-button.mjs`. Abre nove imagens, sem texto; um toque troca e fecha. Vale nas duas versões. A escolha fica no aparelho (`kingRico.fundo.v1`), sem mexer em conta nem em `firestore.rules`.
+- **Nível:** quem escolheu fica no lugar escolhido, mesmo subindo de nível. Tocar no lugar do próprio nível volta a seguir a viagem.
+- **Seletor 🎯:** perdeu o grupo Fundo, porque o botão faz o mesmo.
+- **Miniaturas:** `art-source/scenes/minis.py` fotografa o cenário do jogo. Cenário novo pede miniatura nova, e `places.test.mjs` cobra.
+
 ## King atual no ícone e na capa que aparece antes de o jogo abrir · 24/12/2026 · Claude
 
 - **Pedido do dono:** "a hora que vai abrir e aparecer capa ainda tem o King Rico antigo".
