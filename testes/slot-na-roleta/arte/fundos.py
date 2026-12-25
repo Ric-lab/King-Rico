@@ -135,10 +135,10 @@ def monte(img, x, y, rx, ry, tons, alfa=1., macio=0.):
 
 
 # Circo: um chão só, de coluna a coluna, com a tenda e o carrossel de pé nele (POR-QUE-FUNCIONA.md).
-TENDA = (1.03, 164, 498, 165, 488)                                      # tamanho, x e pé da peça, x e pé no quadro
-PIPOCA = (.3, 431.5, 484, 100, 553)
+TENDA = (1.03, 164, 490.9, 165, 487.5)                                      # tamanho, x e pé da peça, x e pé no quadro
+PIPOCA = (.3, 431.5, 484, 100, 563)
 PRACA = 448                                                             # onde a praça encontra o parque lá do fundo
-MURETA = (500, 532)                                                     # a mureta do picadeiro, que atravessa a tela inteira
+MURETA = (513, 543)                                                     # a mureta do picadeiro, que atravessa a tela inteira; a tenda e o carrossel terminam antes dela, com chão à vista no meio (dono, 25/12)
 TRILHO = [(20, 372), (52, 270), (86, 226), (122, 262), (166, 372), (208, 300), (246, 238), (286, 262), (330, 352), (384, 396), (440, 380)]      # a montanha-russa: por onde passa o trilho, no quadro
 VAGAO = 27                                                              # distância entre os carros do trem
 TREM = 5200                                                             # quanto o trem da montanha-russa leva para atravessar, em milissegundos
@@ -227,7 +227,7 @@ def circus(png, d, e):
     s, _, _, x, pe = TENDA
     img = monte(img, x + 8, pe - 8, 138 * s, 12, ['#b0587e', '#b0587e'], .55, 5)      # sombra no pé da tenda e do carrossel
     img = over(img, *moved(png, 'tenda', TENDA))
-    img = monte(img, 650, 478, 292, 17, ['#b0587e', '#b0587e'], .6, 5)
+    img = monte(img, 650, 480, 288, 14, ['#b0587e', '#b0587e'], .6, 5)
     img = over(img, *moved(png, 'palco', INTEIRA))
     wheel, a = moved(png, 'monument', d)
     base = d[4] + d[0] * (207 - d[2])

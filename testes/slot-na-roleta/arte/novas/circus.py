@@ -207,7 +207,7 @@ def tenda(path):
             m[nome].add([Q(126, -w, h), Q(126, w, h), Q(150, w, h), Q(150, -w, h)], [(3, 2, 1, 0)])
             m[nome].add([Q(94, -w, 24.4 + h), Q(94, w, 24.4 + h), Q(120, w, 24.4 + h), Q(120, -w, 24.4 + h)], [(3, 2, 1, 0)])
             m[nome].add([Q(120, -w, 24.4 + h), Q(120, w, 24.4 + h), Q(127, w, h), Q(127, -w, h)], [(3, 2, 1, 0)])
-    de_frente(path, faz, 400, .00128)
+    de_frente(path, faz, 400, .0006)
 
 
 def pipoca(path):
@@ -221,10 +221,10 @@ def palco(path):
     m = {n: Mesh() for n in LISO}
     x, y = 650, 400
     degrau(m, x, y, 196, 312, 60, 'losango', 26)
-    degrau(m, x, y, 232, 366, 78, 'festao', 24)
-    m['gold'].lathe([(248, U(466)), (268, U(464)), (271, U(458)), (268, U(452)), (252, U(447)), (212, U(440))], x, y, 160)
-    m['blue'].lathe([(262, U(478)), (262, U(464))], x, y, 160)
+    degrau(m, x, y, 232, 366, 75, 'festao', 24)
+    m['gold'].lathe([(248, U(463)), (268, U(461)), (271, U(455)), (268, U(449)), (252, U(444)), (212, U(437))], x, y, 160)
+    m['blue'].lathe([(262, U(475)), (262, U(461))], x, y, 160)
     for k, P in giro(x, y, 262, 44, frente=.05):
-        m['bulb'].ball(P(0, 471, 1), 3.4, 12)
-    curva(m, y, 318, .00066)
+        m['bulb'].ball(P(0, 468, 1), 3.4, 12)
+    curva(m, y, 318, .0003)
     cena(path, m, LISO)

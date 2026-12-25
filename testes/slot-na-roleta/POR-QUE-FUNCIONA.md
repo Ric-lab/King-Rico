@@ -56,6 +56,7 @@ O carrossel, que o dono já tinha aprovado, ficou como era; só ganhou uma beira
 - [ ] Apertando os olhos, ele ainda se separa do fundo?
 - [ ] O que está longe é silhueta de um tom só?
 - [ ] O chão é a parte mais calma, e toda peça pisa nele?
+- [ ] Cada base aparece inteira, com um pedaço de chão entre ela e o degrau ou a mureta da frente? (No Circo, a faixa reta cortava a base redonda do carrossel e parecia um piso torto; dono, 25/12.)
 - [ ] Existe uma faixa de outra temperatura atravessando a tela?
 - [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
 - [ ] A coluna se separa da cena?
