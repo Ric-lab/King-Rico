@@ -48,15 +48,21 @@ CADEIRAS = (('amarelo', 691, 480), ('azul', 779, 554))
 ESPUMA = (505, 364, 302, 54)                                            # a faixa em que a espuma vai e vem, do fim dos Arcos até a coluna: x, y, largura e altura
 
 
-def calcadao(faixa=.185, onda=.55, alto=.215):
-    """O calçadão de Copacabana: a mesma onda larga repetida, uma faixa preta e uma branca da mesma largura, correndo lado a lado com o mar."""
+def calcadao(raio=.15, longo=1.5, n=3):
+    """O calçadão de Copacabana visto de frente: ele cruza a tela de um lado ao outro, com a praia atrás. Cada beira é uma fila de meias-luas, uma para
+    cima e outra para baixo, e a faixa seguinte repete a mesma beira um raio adiante; por isso a preta e a branca se encaixam, largas na curva e
+    finas na passagem (desenho conferido em Waintraub, PUC-Rio, 2012). longo: quanto a meia-lua se estica para o fundo, para não ficar achatada demais."""
+    passos = (np.arange(n) + .5) / n - .5                                # várias amostras por ponto: a beira sai lisa
     def f(u, v):
-        k = (v + alto * np.sin(2 * np.pi * u / onda)) / faixa
-        px = np.maximum(np.hypot(*np.gradient(k)), 1e-6)
-        borda = np.abs(k - np.round(k)) / px                              # distância até a beira da faixa, em pontos
-        clara = np.floor(k) % 2 == 0
-        tom = .5 + np.where(clara, .5, -.5) * np.clip(borda + .5, 0, 1)
-        return np.zeros_like(k), .5 + (tom - .5) * np.clip(1.25 - px * 1.1, .2, 1)
+        (uy, ux), (vy, vx) = np.gradient(u), np.gradient(v)
+        tom = np.zeros_like(u)
+        for a in passos:
+            for b in passos:
+                s, t = (u + a * uy + b * ux) / raio + 1, (v + a * vy + b * vx) / (raio * longo)
+                meia = np.floor(s / 2)
+                beira = np.sqrt((1 - (s - 2 * meia - 1) ** 2).clip(0)) * np.where(meia % 2 == 0, 1, -1)
+                tom += np.floor(t - beira) % 2
+        return np.zeros_like(u), tom / n ** 2
     return f
 
 
@@ -179,7 +185,7 @@ def rio(png, d, e):
         k = metro(pe)
         img = monte(img, x + .1 * k, pe - .04 * k, .42 * k, .1 * k, ('#a56a36', '#a56a36'), .5, .04 * k)
         img = planta(img, png(f'cadeira-{cor}'), x, pe, k)
-    return piso(img, c.layer(png, 'frame'), '#1d1f27', '#eee5d4', calcadao(), glow='#fff2d8', shine=.06, vein=.03)
+    return piso(img, c.layer(png, 'frame'), '#1d1f27', '#eee5d4', calcadao(), fundo=1000, glow='#fff2d8', shine=.06, vein=.03)
 
 
 # Mediterrâneo: a Itália de um lado (o Coliseu entre pinheiros-mansos) e a Grécia do outro (a Acrópole com o Partenon e as casas brancas), com o mar na frente das duas.

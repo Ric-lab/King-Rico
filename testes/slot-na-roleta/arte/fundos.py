@@ -73,10 +73,10 @@ INTEIRA = (1, 0, 0, 0, 0)                                               # peça 
 FUNDO, PE = 900, 1322                                                   # onde o piso encontra o cenário (atrás da roda) e onde a moldura pisa
 
 
-def piso(img, moldura, *cores, **jeito):
+def piso(img, moldura, *cores, fundo=FUNDO, **jeito):
     """O piso do jogo vai até atrás da máquina: embaixo da roda só aparece ele. A moldura fica em pé em cima, com sombra e reflexo."""
-    img = floor(img, FUNDO, *cores, mirror=.16, **jeito)                # quase sem reflexo do cenário: lá atrás é a mesma cor daqui
-    img = over(img, ramp([(FUNDO - 4, '#fff0a8'), (FUNDO, '#f0a024'), (FUNDO + 5, '#7a3d06')], yy), np.clip(5 - np.abs(yy - FUNDO), 0, 1))
+    img = floor(img, fundo, *cores, mirror=.16, **jeito)                # quase sem reflexo do cenário: lá atrás é a mesma cor daqui
+    img = over(img, ramp([(fundo - 4, '#fff0a8'), (fundo, '#f0a024'), (fundo + 5, '#7a3d06')], yy), np.clip(5 - np.abs(yy - fundo), 0, 1))
     cor, a = moldura
     a = a * np.clip(PE - yy, 0, 1)
     t = (yy - PE).clip(0)
