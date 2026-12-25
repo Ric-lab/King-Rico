@@ -20,13 +20,13 @@ def serra(img, crista, cor, bruma, ate):
     return over(img, ramp([(float(linha.min()), cor), (ate, bruma)], yy), np.clip(yy - linha + .5, 0, 1) * (yy <= ate))
 
 
-def largo(img, y0, tons, junta, forca=.5):
-    """Praça de pedra: beira clara e lajes que fogem para longe."""
+def largo(img, y0, tons, junta, forca=.5, ate=1.):
+    """Praça de pedra: beira clara e lajes que fogem para longe. ate: a parte do quadro que ela ocupa."""
     t = (yy - y0).clip(0)
     fuga = (xx - 431.5) / (t + 90)
     juntas = np.minimum(np.abs(fuga * 3 - np.round(fuga * 3)) / 3 * (t + 90) / np.hypot(1, fuga), np.abs(t - 12 - 30 * np.round((t - 12) / 30).clip(0)))
     pedra = over(ramp([(y0, tons[0]), (y0 + 90, tons[1]), (FUNDO, tons[2])], yy), rgb(junta), np.clip(1.2 - juntas, 0, 1) * forca)
-    return over(img, pedra, np.clip(yy - y0 + .5, 0, 1))
+    return over(img, pedra, np.clip(yy - y0 + .5, 0, 1) * ate)
 
 
 def mastro(img, x, y, pe):
@@ -35,12 +35,17 @@ def mastro(img, x, y, pe):
     return over(img, rgb('#f2b430'), np.clip(3.1 - np.hypot(xx - x, yy - y), 0, 1))
 
 
-# Rio de Janeiro: de um lado o Pão de Açúcar com o bondinho e, na frente, os Arcos da Lapa com a rosa dos ventos no chão da praça; do outro o Maracanã,
-# com o Corcovado e o Cristo pequenos lá no fundo. Embaixo, o calçadão de Copacabana.
+# Rio de Janeiro: de um lado o Pão de Açúcar com o bondinho e, na frente, os Arcos da Lapa com a rosa dos ventos no chão da praça; do outro a praia, com os guarda-sóis
+# na areia e o Corcovado e o Cristo pequenos lá no fundo. Embaixo, o calçadão de Copacabana.
 BAIA, LARGO = 338, 412                                                  # a linha da água e onde a praça começa
-CRISTO, ARCOS, MARACANA = (648, 249, 60), (-22, 339, 527), (691, 332, 238)      # meio, pé e altura; canto e largura; meio, alto e largura do recorte
+CRISTO, ARCOS = (648, 249, 60), (-22, 339, 527)                         # meio, pé e altura; canto e largura
 BONDINHO = ((97, 272), (214, 206.5))                                  # as duas bocas por onde o cabo entra: Morro da Urca e Pão de Açúcar
-ROSA, BRASIL = (125, 488, 55), (752, 294, 361)                          # meio e raio da rosa dos ventos; mastro da bandeira no alto do Maracanã: x, ponta e pé
+ROSA, BRASIL = (125, 488, 55), (748, 294, 440)                          # meio e raio da rosa dos ventos; mastro da bandeira na areia: x, ponta e pé
+SOBRADO = 604, 449                                                      # a quina de baixo do último sobrado: dali para a direita é praia
+ORLA = [(0, 480), (494, 480), (530, 402), (640, 391), (700, 386), (760, 382), (863, 379)]       # onde a água encontra a areia; à esquerda ela passa por trás dos sobrados
+BARRACAS = (('verde', 716, 450), ('rosa', 777, 446), ('laranja', 631, 454), ('azul', 670, 478), ('vermelho', 754, 540))       # guarda-sóis, do mais longe para o mais perto: cor, x e pé
+CADEIRAS = (('amarelo', 691, 480), ('azul', 779, 554))
+ESPUMA = (604, 364, 203, 46)                                            # a faixa em que a espuma vai e vem, da parede do sobrado até a coluna: x, y, largura e altura
 
 
 def calcadao(faixa=.185, onda=.55, alto=.215):
@@ -90,6 +95,53 @@ def bruma(img, arquivo, x, y, w, cor, quanto):
     return over(cola(img, arquivo, x, y, w), rgb(cor), alfa * quanto)
 
 
+def orla():
+    """Altura da beira d'água em cada coluna do quadro, com a mesma suavidade que chao() dá à areia."""
+    return cv2.GaussianBlur(np.interp(np.arange(W), *zip(*ORLA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]
+
+
+def praia(img):
+    """A areia e o raso: a água clareia perto da beira, quebra em duas ondinhas e molha a areia. A espuma da frente se mexe em vida.mjs."""
+    beira = orla()[None]
+    mar = beira - yy
+    img = over(img, rgb('#a4f0de'), np.exp(-(mar.clip(0) / 17) ** 1.4) * (mar > 0) * .8)
+    for longe, grossa, forca in ((15, 1.5, .8), (29, 1.1, .55)):
+        crista = longe + 1.6 * np.sin(xx / 23 + longe) + .8 * np.sin(xx / 9.5 + longe * 2)
+        falha = np.clip(.62 + .8 * np.sin(xx / 31 + longe * 1.7), 0, 1)     # a onda não quebra inteira de uma vez
+        img = over(img, rgb('#f4fffb'), np.clip(grossa - np.abs(mar - crista) + .3, 0, 1) * falha * forca)
+        img = over(img, rgb('#1788ae'), np.clip(1 - np.abs(mar - crista + grossa + 1.2) / 2, 0, 1) * falha * forca * .35)
+    img = chao(img, (ORLA, '#fff0c4', '#f3ca80', 250, 5))
+    return over(img, rgb('#cf9c62'), np.exp(-((yy - beira - 2).clip(0) / 6.5) ** 2) * np.clip(yy - beira + .5, 0, 1) * .55)      # areia molhada
+
+
+def espuma(f=2, S=4):
+    """A beira da onda: um véu de água clara com a renda branca na ponta. Fica furada onde passa o mastro, que está na frente dela."""
+    x0, y0, w, h = ESPUMA
+    y, x = np.mgrid[:h * f * S, :w * f * S] / (f * S) + np.array([y0, x0])[:, None, None]
+    renda = 1.5 * np.sin(x / 8.3) + 1.1 * np.sin(x / 3.7 + 1) + .5 * np.sin(x / 1.9 + 2)
+    d = y - np.interp(x, np.arange(W), orla()) - renda                    # acima de zero já é areia
+    grossa = 3.6 + 1.3 * np.sin(x / 11 + 2) + .8 * np.sin(x / 4.3)
+    veu = np.exp(-(-d).clip(0) / 8) * (d < 1) * .55
+    branca = np.clip(1.4 - np.abs(d + grossa / 2) / (grossa / 2), 0, 1)
+    rastro = np.clip(1.1 - np.abs(d + 10.5 + .7 * renda) / .9, 0, 1) * np.clip(.5 + np.sin(x / 13), 0, 1) * .7
+    sombra = np.exp(-((d - 1) / 2.2) ** 2) * (d > 0) * .4
+    cor, a = np.zeros((*d.shape, 3)) + rgb('#9a6a3a'), sombra
+    for tom, quanto in (('#c4f5e8', veu), ('#ffffff', np.maximum(branca, rastro))):
+        total = quanto + a * (1 - quanto)
+        cor = (rgb(tom) * quanto[..., None] + cor * (a * (1 - quanto))[..., None]) / np.maximum(total, 1e-6)[..., None]
+        a = total
+    a = a * np.clip(np.abs(x - BRASIL[0]) - 2, 0, 1) * np.clip((y - y0) / 6, 0, 1)
+    pedaco = np.dstack([cor * a[..., None], a]).reshape(h * f, S, w * f, S, 4).mean((1, 3))
+    pedaco[..., :3] /= np.maximum(pedaco[..., 3:], 1e-6)
+    return Image.fromarray((pedaco.clip(0, 1) * 255 + .5).astype('uint8'))
+
+
+def planta(img, arquivo, x, pe, k, largura=3., sobra=.16):
+    """Finca uma peça da praia: x e pé no quadro, k = pontos por metro; o recorte tem 3 m de largura e 16 cm embaixo do pé."""
+    alto = largura * 280 / 300
+    return cola(img, arquivo, x - largura * k / 2, pe - (alto - sobra) * k, largura * k)
+
+
 def rio(png, d, e):
     img = ramp([(0, '#0f8fdc'), (120, '#2fb0ee'), (220, '#7fd3f0'), (300, '#d2efe2'), (BAIA, '#ffe6b4'), (1300, '#ffd49a')], yy)
     img = lay_clouds(img, [(-60, -40, 980, 420, False, .85)], '#ffffff', '#ffd9b0')
@@ -104,16 +156,32 @@ def rio(png, d, e):
         fio = y0 + (y1 - y0) * q + 9 * q * (1 - q) - 7.5 * atras
         img = over(img, rgb('#33405f'), np.clip(1.5 - np.abs(yy - fio) * .85, 0, 1) * (xx > x0 - 6) * (xx < x1 + 6) * (.6 if atras else .95))
     img = agua(img, BAIA, [(BAIA, '#8fe0e0'), (366, '#33b9d6'), (LARGO, '#1d9ccb'), (900, '#1789bd')], '#f2fffb', '#0f7fb0', .55, 90)
-    img = largo(img, LARGO, ('#f3d8b6', '#e6c19a', '#d9ab80'), '#a97a5c')
+    img = praia(img)
+    x, y = SOBRADO
+    guia = x + (yy - y) * np.where(yy < y, 1.37, .75)                    # a praça acaba numa guia que sai de trás do sobrado e entra atrás da roda
+    sombra = np.exp(-((xx - guia - 7).clip(0) / 5) ** 1.5) * .5
+    sombra = np.maximum(sombra, np.exp(-((xx - x).clip(0) / 9) ** 1.4) * smooth(404, 430, yy) * (yy < y) * .42)
+    img = over(img, rgb('#a9743e'), sombra * (yy > 400))                 # a sombra do sobrado e da guia na areia
+    img = largo(img, LARGO, ('#f3d8b6', '#e6c19a', '#d9ab80'), '#a97a5c', ate=np.clip(guia - xx + .5, 0, 1))
+    img = over(img, ramp([(y, '#fff3dc'), (y + 90, '#f0dcbc')], yy), np.clip(4 - np.abs(xx - guia - 3.5), 0, 1) * (yy > LARGO))
     img = rosa_dos_ventos(img, *ROSA)
     pe = ARCOS[1] + 109
-    img = over(img, rgb('#8a5a50'), np.exp(-((yy - pe + 5).clip(0) / 8) ** 1.3) * (yy > pe - 8) * (xx < 604) * .45)      # sombra no pé dos Arcos e dos sobrados
+    img = over(img, rgb('#8a5a50'), np.exp(-((yy - pe + 5).clip(0) / 8) ** 1.3) * (yy > pe - 8) * (xx < 603) * .45)      # sombra no pé dos Arcos e dos sobrados
     img = cola(img, png('arcos'), *ARCOS)
     img = cola(img, png('casario'), 490, 296, 122)
-    x, y, w = MARACANA
-    img = monte(img, x + 3, y + 113, w * .46, 38, ('#7a4a44', '#7a4a44'), .38, 4)
+    metro = lambda pe: .19 * (pe - BAIA)                                 # tudo na areia tem o tamanho da distância
+    x, _, pe = BRASIL
+    img = monte(img, x + 9, pe - 1, 11, 2.4, ('#b5793f', '#b5793f'), .5, 1)
     img = mastro(img, *BRASIL)
-    img = cola(img, png('maracana'), x - w / 2, y, w)
+    img = monte(img, x, pe, 5.5, 2.6, ('#fff0c4', '#e9bf78'))
+    for cor, x, pe in BARRACAS:
+        k = metro(pe)
+        img = monte(img, x + .55 * k, pe - .06 * k, 1.05 * k, .22 * k, ('#b5793f', '#b5793f'), .5, .05 * k)
+        img = planta(img, png(f'guardasol-{cor}'), x, pe, k)
+    for cor, x, pe in CADEIRAS:
+        k = metro(pe)
+        img = monte(img, x + .1 * k, pe - .04 * k, .42 * k, .1 * k, ('#a56a36', '#a56a36'), .5, .04 * k)
+        img = planta(img, png(f'cadeira-{cor}'), x, pe, k)
     return piso(img, c.layer(png, 'frame'), '#1d1f27', '#eee5d4', calcadao(), glow='#fff2d8', shine=.06, vein=.03)
 
 
@@ -441,6 +509,7 @@ def enfeites(folder, out):
     grava(recorte('rio-bonde', 220), 'tram')
     grava(recorte('rio-bondinho', 110), 'cablecar')
     grava(asa_delta(), 'glider')
+    grava(espuma(), 'foam')
     grava(recorte('mediterranean-veleiro', 168), 'sail')
     grava(gaivota(), 'gull')
     grava(bandeirola('brasil'), 'flag-brazil')
@@ -468,7 +537,7 @@ def anota(folder, out):
     moldura = json.loads((folder / 'dubai-frame.json').read_text())
     x, y, k = MAE
     pano = [[x + .4, y - .5] for x, y in BANDEIRAS]
-    medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [499, 354.4]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5]),
+    medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [499, 354.4]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5], espuma=ESPUMA),
                'dubai': dict(cobre=coberta('dubai'), torre=TORRE, beira=BEIRA, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], palacio=espelha(json.loads((folder / 'dubai-palacio.json').read_text()))),
                'sydney': dict(mae=[round(x - 52 * k, 1), round(y - 76 * k, 1), round(86 * k, 1), round(78 * k, 1)])}
     (out / 'novos.mjs').write_text('// Gerado por fundos_novos.py: medidas do que se mexe nos quatro lugares que só o teste tem.\nexport const NOVOS=' + json.dumps(medidas) + ';\n')
