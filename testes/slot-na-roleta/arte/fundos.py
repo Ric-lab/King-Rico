@@ -438,7 +438,7 @@ def atras_da_mureta(x, y, y0=436):
     return (1 - np.clip(y - y0 + 3.5, 0, 1)) * (1 - np.maximum(tapa(11, y0 - 12), tapa(8, y0 - 8)))
 
 
-GHERKIN = (54, 178, 92, 266)                                            # o 30 St Mary Axe no canto esquerdo, atrás da mureta, que tapa o pé dele (dono, 25/12): x, y, largura e altura
+GHERKIN = (67, 178, 92, 266)                                            # o 30 St Mary Axe no canto esquerdo, atrás da mureta, que tapa o pé dele (dono, 25/12): x, y, largura e altura
 
 
 def london(png, d, e):
