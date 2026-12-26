@@ -2,7 +2,6 @@
 // Medidas em unidades do palco (453 de largura), a partir do centro da roda.
 import {gem,shield} from './royal-art.mjs';
 import {instalaVizinhas} from './vizinhas.mjs';
-import {installAula} from './aula.mjs';
 
 const R=166,ARCO=242,FITA=2*R/3;
 // O miolo parado é o papel da slot: o círculo inteiro dividido em três fitas da mesma largura (dono), com uma linha dourada entre elas.
@@ -38,8 +37,8 @@ function telaCheia(stage){
 }
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
-// MIOLO: escala da slot em relação ao raio base R. ABERTA: roda 1,02 vezes miolo 1,03 (roda.css).
-const FECHA=700,MIOLO=1.0181,ABERTA=1.02*1.03*MIOLO;
+// MIOLO: escala da slot em relação ao raio base R. Aberta, a roda mede 1,02 e o miolo o que a câmera pedir (--tr-m, em roda.css).
+const FECHA=700,MIOLO=1.0181;
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
@@ -66,7 +65,7 @@ function abreNoGiro(fc,stage){
  const efeito=fc.spinFx;fc.spinFx=(...a)=>{if(a[0]!=='prebuild')pulso();return efeito.apply(fc,a);};
  // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo.
  const caixa=fc.reelFrameBox.bind(fc);
- fc.reelFrameBox=()=>{const b=caixa(),lado=2*R*ABERTA;return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};
+ fc.reelFrameBox=()=>{const b=caixa(),lado=2*R*1.02*MIOLO*(parseFloat(getComputedStyle(stage).getPropertyValue('--tr-m'))||1);return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};
 }
 
 // Conforme a altura da tela, a prévia desce ou sobe a máquina alguns pontos. Aqui ela tem de ficar no centro da roda: mede e corrige.
@@ -87,7 +86,7 @@ export function installRoda(stage,fc){
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  wheel.insertAdjacentHTML('beforebegin',trilhos);
  stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);
- instalaVizinhas(stage);installAula(stage);telaCheia(stage);abreNoGiro(fc,stage);centra(stage);
+ instalaVizinhas(stage);telaCheia(stage);abreNoGiro(fc,stage);centra(stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.
  function arco(counter,src,lado){
   const alvo=counter.querySelector('img'),texto=counter.querySelector('b'),pecas=[];

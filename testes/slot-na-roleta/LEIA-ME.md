@@ -2,7 +2,7 @@
 
 > **É só um teste, pedido pelo dono em 23/12/2026.** Não é a prévia, não é a oficial e não é tarefa aprovada. Nenhuma IA deve levar isto para `preview` ou `main` do jogo sem o dono pedir.
 
-O jogo é a prévia de 24/12/2026 (commit `bd7bcdd`, já com as colunas novas do Egito e a torre grande da Muralha), com as mesmas regras, peças, bis, vilões, troca, SURE WIN, lugares por nível, saldo de teste e efeitos. A primeira versão do teste partia da V-109. Muda só o formato: os rolos ficam dentro da roleta, como em [arte/referencia-do-dono.webp](arte/referencia-do-dono.webp). Resultado: [como-ficou.webp](como-ficou.webp).
+O jogo é a oficial de 25/12/2026 (commit `6dfcaed`, igual na prévia), com as mesmas regras, bis, vilões, troca, escudo, SURE WIN, lugares por nível, botão de fundo, saldo de teste e efeitos. Até 26/12 a base era `bd7bcdd`, que ainda não tinha a cena azul do escudo nem a troca verde nova. A primeira versão do teste partia da V-109. Muda só o formato: os rolos ficam dentro da roleta, como em [arte/referencia-do-dono.webp](arte/referencia-do-dono.webp). Resultado: [como-ficou.webp](como-ficou.webp).
 
 ## Isolamento
 
@@ -72,7 +72,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro, contadores em arco e botão de tela cheia |
 | `vaivem.mjs` | o vai e vem da roda no giro e a freada |
-| `aula.mjs` | os dois giros de aprendizado e as frases |
+| `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
 | `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante, o relógio e as janelas acesos e o 30 St Mary Axe |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
 | `POR-QUE-FUNCIONA.md` | o que os cenários de nota 9 e 10 têm em comum, com medidas, e a lista para passar antes de mostrar um cenário |
@@ -145,10 +145,14 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
   - Peça nova: pôr em `PECAS` (`simbolos.py`), rodar `python -B testes/slot-na-roleta/arte/simbolos.py` e conferir com `python -B testes/slot-na-roleta/arte/regua.py` (com `previa` no fim, mede as da prévia).
   - A coroa tinha um furo na haste direita, por onde o papel aparecia cinza: `tapa()` fecha com ouro.
 - **Cinco peças por fita (dono):** três valem e, em cada ponta, aparece um pedaço de outra, na sombra; na fita do meio aparece menos. `vizinhas.mjs` escolhe: nunca repete peça da linha vizinha nem entre as três fitas, e evita a mesma cor na própria fita. Não conta para prêmio. No SUPER, MEGA e MAX os seis pedaços explodem com a grade e os novos caem junto com as peças.
-- **Tranco no giro (dono):** no SPIN a roda avança e, um instante depois, só o miolo salta para a frente e assenta (`pulso` em `roda.mjs`). Até a rodada acabar, a roda fica 2% maior, até a beira da tela, e o miolo mais 3% por cima dela, sem cobrir número. O anel dos números é mais largo que na primeira versão.
+- **Tranco no giro (dono):** no SPIN a roda avança e, um instante depois, só o miolo salta para a frente e assenta (`pulso` em `roda.mjs`). Até a rodada acabar, a roda fica 2% maior, até a beira da tela.
+- **Zooms da oficial (dono, 26/12: "veja os efeitos da roleta, os zooms, o verde, o azul, o rosa por trás das pedras da slot [...] analisar tudo no oficial, trazer pra cá certinho [...] esses efeitos que dão o charme viciante"):** a primeira versão travava a câmera. Voltaram os níveis da oficial, com as mesmas medidas e os mesmos tempos: parado, 0,7%, 2,3% ou 3,5% enquanto as fitas correm (sorteio só de enfeite, não olha o resultado), 3,5% na trinca e o máximo no prêmio grande.
+  - Quem avança é o miolo, em volta do centro da roda, porque ela já está na beira da tela. O máximo aqui é 4,4%; na oficial é 5,2%, e com isso o aro daqui chegaria perto demais dos números.
+- **Rosa, verde e azul atrás das peças:** rosa é prêmio, verde é a esmeralda trocando, azul é o escudo defendendo. São as cenas da oficial, sem redesenho. A peça daqui ocupa mais da casa, então o medalhão foi de 124 para 137 e mede 1,3 vez a peça, como lá.
+- **Letreiro e número que salta:** SUPER, MEGA, MAX e o ×N mediam-se pela casa. A janela da oficial tem 3 casas de largura e o círculo daqui tem 4,3; vezes 1,3, eles voltam a tomar a janela inteira.
+- **Número sorteado na roda:** salta com a força da oficial, crescendo para fora a partir da base, e joga o ponteiro para cima. Antes pulava menos da metade, para o miolo não o cortar.
 - **Começa cheio (dono):** 5 escudos e 5 joias no primeiro acesso, para aprender a jogar. É uma vez por jogador.
-- **Dois giros de aprendizado (dono):** o 1º giro tem uma troca pronta e o 2º traz o Tony contra o escudo, cada um com uma frase em cima do visor (`aula.mjs`). Uma vez por jogador; para rever, 🎯 no menu e "Aulas do começo".
-- **Troca sozinha (dono):** as duas peças se mostram por quase 1 s e a joia troca sem toque, também no giro automático. Na prévia é preciso tocar, e no automático a joia fica guardada.
+- **Dois giros de aprendizado e troca sozinha:** nasceram aqui e a oficial já os tem; agora valem os dela. As regras da troca também são as da oficial.
 - **Efeitos:** clarão, sol do MEGA e do MAX, tremor, cometas da moldura, brilho do prêmio, respingos, voo do escudo e da joia e defesa miram a roda e a slot aberta.
 - **Ponteiro bem pequeno (dono, 26/12: "deixar o ponteiro bem pequeno, veja como temos ele na versão oficial"):** a mesma pedra de ouro lapidado da oficial, com 15 pontos de largura (o triângulo de rubi tinha 26), engastada no aro. A ponta nunca chega ao número, com a slot fechada ou aberta.
 - **Aros finos (dono, 26/12):** o de fora caiu de 8,6 para 5,2 e o de dentro, "um tiquinho", de 4,2 para 3,2. A roda e o miolo têm o mesmo tamanho; quem ganhou espaço foi a faixa dos números.
