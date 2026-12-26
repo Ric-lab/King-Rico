@@ -46,17 +46,17 @@ def foguete(path):
         fora = liso([(1.38, 4.35), (2.1, 3.7), (2.75, 2.85), (3.2, 1.8), (3.42, .7), (3.42, 0)]) + liso([(2.78, 0), (2.62, .7), (2.25, 1.35), (1.7, 1.85), (.95, 2.1)])
         m['vermelho'].prism([(s * x, z) for x, z in fora][::-s], -.2, .2)
         m['ouro'].prism([(s * x, z) for x, z in ((3.52, .42), (3.52, -.02), (2.72, -.02), (2.7, .42))][::s], -.27, .27)
-    m['vermelho'].prism([(-.19, 3.5), (0, 3.95), (.19, 3.5), (.24, .5), (.24, 0), (-.24, 0), (-.24, .5)][::-1], -2.9, -1.2)      # a da frente, vista de topo
+    m['vermelho'].prism([(-.19, 3.38), (0, 3.82), (.19, 3.38), (.24, .5), (.24, 0), (-.24, 0), (-.24, .5)][::-1], -2.9, -1.2)      # a da frente, vista de topo
     m['ouro'].box(-.31, .31, -2.96, -1.2, -.02, .42)
-    y = -raio(5.75) - .02
-    m['ouro'].prism(disco(.86, 48, 0, 5.75), y - .16, 0)                 # a janela
-    m['escuro'].prism(disco(.68, 48, 0, 5.75), y - .2, y)
-    m['vidro'].prism(disco(.62, 48, 0, 5.75), y - .24, y)
-    m['brilho'].prism([(-.4 + .34 * cos(a) * .55, 5.98 + .34 * sin(a)) for a in [tau * i / 24 for i in range(24)]], y - .27, y)
-    m['brilho'].prism(disco(.08, 20, .26, 5.5), y - .27, y)
-    m['ouro'].prism([(x, 3.98 + z) for x, z in ((-.5, 0), (.5, 0), (.62, .68), (.29, .36), (0, .8), (-.29, .36), (-.62, .68))], -raio(4.2) - .16, -1)      # a coroa
+    y, j = -raio(5.88) - .02, 5.88                                       # a janela fica alta para a coroa caber inteira entre ela e a aleta
+    m['ouro'].prism(disco(.86, 48, 0, j), y - .16, 0)
+    m['escuro'].prism(disco(.68, 48, 0, j), y - .2, y)
+    m['vidro'].prism(disco(.62, 48, 0, j), y - .24, y)
+    m['brilho'].prism([(-.4 + .34 * cos(a) * .55, j + .23 + .34 * sin(a)) for a in [tau * i / 24 for i in range(24)]], y - .27, y)
+    m['brilho'].prism(disco(.08, 20, .26, j - .25), y - .27, y)
+    m['ouro'].prism([(x * .9, 3.97 + z * .9) for x, z in ((-.5, 0), (.5, 0), (.62, .68), (.29, .36), (0, .8), (-.29, .36), (-.62, .68))], -raio(4.2) - .16, -1)      # a coroa, no modelo da moeda: três pontas, de frente
     for x, z in ((-.62, .73), (0, .86), (.62, .73)):
-        m['ouro'].ball((x, -raio(4.2) - .08, 3.98 + z), .115, 16)
+        m['ouro'].ball((x * .9, -raio(4.2) - .08, 3.97 + z * .9), .105, 16)
     retrato(path, m, dict(branco=dict(color='#fbf8ff', rough=.3), vermelho=dict(color='#ff2743', rough=.32), ouro=dict(color='#ffc02e', rough=.32, metal=.25, glow='#ff9a1a', power=.18),
                           vidro=dict(color='#1f9bff', rough=.12, glow='#1f8bff', power=.35), escuro=dict(color='#3b2f78', rough=.4), brilho=dict(color='#ffffff', rough=.4, glow='#ffffff', power=.8)), FOGUETE, 64)
 

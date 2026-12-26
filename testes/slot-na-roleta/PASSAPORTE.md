@@ -9,6 +9,7 @@
 - "Faça uma capa arte do passaporte caprichada, veja os padrões de arte que temos."
 - "Vamos ajustar os pontos que apresentou. Tira o escrito passaporte do passaporte. Coloca aquela linha curva tipo de viagem de foguete, tipo da NASA, por cima do globo no passaporte. Aí colocar ali pra gente testar."
 - "Essa coisa não é branca, é bolinha fina dourada com vermelho no meio."
+- Sobre as duas cenas que faltavam: "O penúltimo é na lua. E o último é no espaço."
 - Depois de jogar: "Sem vilão roubar carimbo. Não rouba nada do passaporte."
 - "Na hora de fechar e mudar de lugar, sem transição elaborada de pontinhos vermelhos e passaporte viajando. Apertou o viajar, já vai pra fase e pronto."
 - "O limite máximo de aposta também é algo que libera com os níveis."
@@ -20,7 +21,7 @@
 3. **Nenhum vilão mexe no passaporte.** Tony, Tucker e Ray continuam atrás do que sempre levaram; carimbos e moedas guardadas na página nunca saem.
 4. **Viagem.** Com o visto completo, o botão VIAJAR cobra a passagem e, no mesmo toque, o passaporte some e o lugar novo já está na tela. Ele só acende se sobrarem 20 apostas na carteira.
 5. **Aposta máxima.** Cada lugar tem a sua, da tabela abaixo. No limite, a tecla + vira um cadeado, e tocar nela mostra em que parada abre a próxima. O visto diz a aposta que a viagem libera, e a tecla + pulsa ao chegar. A carteira recusa valor acima do limite, e uma aposta guardada de antes desce sozinha para ele.
-6. **Depois do último lugar pronto** (Sydney, o 13º), a próxima parada aparece como "Em breve", e os carimbos continuam enchendo páginas de prêmio.
+6. **O fim da volta.** A penúltima parada é a Lua e a última, o Espaço (dono, 26/12). Do Espaço não sai viagem: os 150 carimbos dele fecham a volta, o visto recebe o carimbo COMPLETA, o contador diz COMPLETO e os carimbos seguintes continuam enchendo páginas de prêmio.
 
 A carteira decide tudo antes de a tela mostrar: recarregar no meio de um prêmio ou de uma viagem não perde nada. O contador de carimbos ficou no lugar do nível, na carteira, e tocar nele abre o passaporte.
 
@@ -67,7 +68,7 @@ A aposta não apressa a viagem, porque o carimbo conta giro. Quem joga sempre no
 
 ## O que falta
 
-- As cenas 14 e 15. Sugestão: México, com Chichén Itzá, e o Castelo do King Rico como final. Ao entrar cada uma, subir `PRONTOS` em `passaporte.cjs`, pôr o lugar em `PLACES` e tirá-lo da lista extra de `VOLTA`, em `passaporte.mjs`.
+- O prêmio de quem completa a volta: hoje sai só o da página. É decisão do dono.
 - Onde salvar: 150 horas de avanço precisam ficar na conta, porque o teste e a prévia guardam só no aparelho.
 - Quem já joga a oficial: hoje o botão de fundo abre os nove lugares para todo mundo. Se o passaporte for para lá, é preciso decidir o que essas pessoas mantêm aberto.
 

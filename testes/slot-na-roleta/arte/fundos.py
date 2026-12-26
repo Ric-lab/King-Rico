@@ -941,7 +941,7 @@ def carrossel(folder, out, w=104, h=130):
 
 if __name__ == '__main__':
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
-    import fundos_novos as novos                                        # Rio, Mediterrâneo, Dubai e Sydney
+    import fundos_novos as novos                                        # Rio, Mediterrâneo, Dubai, Sydney, Lua e Espaço
     GRUPOS.update(novos.GRUPOS)
     globals().update({lugar: getattr(novos, lugar) for lugar in novos.GRUPOS})
     if sys.argv[3:] == ['luzes']:

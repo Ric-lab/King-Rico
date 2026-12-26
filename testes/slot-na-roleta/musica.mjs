@@ -17,7 +17,9 @@ export const MUSICAS={
  rio:['/assets/music/roda-rio.mp3',volta(116,28,4)],
  mediterranean:['/assets/music/roda-mediterranean.mp3',volta(138,32,4)],
  dubai:['/assets/music/roda-dubai.mp3',volta(108,24,4)],
- sydney:['/assets/music/roda-sydney.mp3',volta(112,24,4)]
+ sydney:['/assets/music/roda-sydney.mp3',volta(112,24,4)],
+ moon:['/assets/music/roda-moon.mp3',volta(207,24,9)],
+ space:['/assets/music/roda-space.mp3',volta(118,30,4)]
 };
 export function installCircusMusic(fc){
  if(fc._music)return;
@@ -31,7 +33,8 @@ export function installCircusMusic(fc){
  };
  const target=()=>LEVELS[lvl]*(duck?.28:rolling?.52:1)*(document.hidden?0:1);
  const level=(ramp=.35)=>{const ac=fc._ac;if(!ac||!bus)return;const t=ac.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(Math.max(.0001,target()),t,ramp/3);};
- const lugar=()=>{const id=document.querySelector('.park-circus-scene')?.dataset.place;return MUSICAS[id]?id:'circus';};
+ // O lugar que está na tela ou, enquanto nada foi trocado, o escolhido: quem abre o jogo fora do circo não baixa a música do circo antes.
+ const lugar=()=>{const id=document.querySelector('.park-circus-scene')?.dataset.place||fc._fundos?.atual().id;return id&&(MUSICAS[id]?id:'circus');};
  const abre=async(ac,id)=>{
   const r=await fetch(MUSICAS[id][0],{priority:'low'});if(!r.ok)throw Error('música '+r.status);
   const dados=await r.arrayBuffer();return new Promise((ok,nao)=>ac.decodeAudioData(dados,ok,nao));
@@ -51,6 +54,7 @@ export function installCircusMusic(fc){
  const troca=async()=>{
   const ac=fc._ac,id=lugar();
   if(!ac||!bus||!lvl||document.hidden||id===quer)return;
+  if(!id){setTimeout(troca,250);return;}                    // o jogo ainda está montando a tela
   quer=id;if(atual?.id===id)return;
   try{
    const som=guardada?.id===id?guardada.som:await abre(ac,id),onde=guardada?.id===id?guardada.onde:0;

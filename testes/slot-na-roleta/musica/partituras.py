@@ -1,6 +1,7 @@
-"""As músicas de fundo do teste, uma por lugar. Melodias feitas para o jogo; de fora só entram três coisas:
+"""As músicas de fundo do teste, uma por lugar. Melodias feitas para o jogo; de fora só entram quatro coisas:
 o tema do Circo, que já era a música do King Rico (ui/park/circus-music.js), o carrilhão do Big Ben, de 1793, em Londres,
-e o tema de "Clair de lune", de Claude Debussy (morto em 1918, domínio público), na Lua. O arranjo é daqui, e o tema foi escrito de memória, sem partitura à vista.
+o tema de "Clair de lune", de Claude Debussy (morto em 1918), na Lua, e a chamada que abre "Assim falou Zaratustra", de Richard Strauss (morto em 1949), no Espaço.
+As duas últimas estão em domínio público no Brasil; os arranjos são daqui, e os temas foram escritos de memória, sem partitura à vista.
 
 Todas ficam em tons que têm dó, ré, mi, sol e lá, as notas dos sinos e das moedas do jogo: prêmio nenhum desafina com a música.
 """
@@ -864,5 +865,79 @@ def lua():
     return f, junta(ha, ha, hb)
 
 
+# ================================================================ Espaço: a fanfarra de "Assim falou Zaratustra", a do filme 2001, que vira disco espacial
+def espaco():
+    f = Faixa(118, 30, sala=(1.9, .22), brilho=.7)
+    h1, h2, h3 = cifras('C | C | Cm C5 | C5'), cifras('C | C | C | C'), cifras('C | C | F G | C')
+    ha, hb, hc = cifras('Am | F | C | G | Am | F | Dm7 | G'), cifras('F | G | Em7 | Am | F | G | C | C'), cifras('G | G7')
+    f.trilha('metais', 0, .05, 1.2)
+    f.trilha('trompas', -5, -.25, 1.3)
+    f.trilha('orgao', -8, 0, 1.2)
+    f.trilha('timpano', -1, .1, 1.)
+    f.trilha('onda', -2, -.1, .9)
+    f.trilha('violinos', -3, .15, 1.3)
+    f.trilha('cordas', -6, 0, 1.2)
+    f.trilha('arpejo', -7, .4, 1.)
+    f.trilha('cristal', -13, -.4, 1.5)
+    f.trilha('baixo', -3, 0, .2)
+    f.trilha('bumbo', -6, 0, .2)
+    f.trilha('palmas', -8, .05, .8)
+    f.trilha('chimbal', -11, .25, .5)
+    f.trilha('pratos', -11, -.15, 1.4)
+    # As três chamadas: dó, sol, dó. Na primeira o acorde cai de maior para menor, na segunda sobe de menor para maior e na terceira abre no dó maior.
+    # O dó menor dura só dois tempos: o mi bemol dele não combina com os sinos do jogo.
+    chamada = 'C4:2 G4 | C5:3.5! '
+    for em, topo, resto in ((0, chamada + 'E5:.5! | Eb5:2! -:2 | -:4', 'E4+G4:.5! | Eb4+G4:2! -:2 | -:4'), (4, chamada + 'Eb5:.5! | E5:3.5! -:.5 | -:4', 'Eb4+G4:.5! | E4+G4:3.5! -:.5 | -:4'),
+                            (8, chamada + 'E5:.5! | A5:1.5! B5:.5 C6:1 D6 | C6:3.5! -:.5', 'E4+G4:.5! | C5+F5:1.5! D5+G5:.5 E5+G5:1 G5+B5 | E5+G5:3.5! -:.5')):
+        k = .8 if em == 8 else 1.                                        # a terceira já é aguda e cheia: com a mesma força ela saltaria por cima do resto da música
+        f.toca('metais', 'trompete', topo, .95 * k, em=em, liga=.98)
+        f.toca('metais', 'metais', topo, .6 * k, em=em, liga=.98)
+        f.toca('metais', 'trombone', '-:4 | -:3.5 ' + resto, .75 * k, em=em, liga=.98)
+        f.toca('trompas', 'trompas', topo, .9, em=em, oitava=-1, liga=.98)
+        f.toca('cristal', 'cristal', topo, .6, em=em, oitava=1, liga=1.2)
+    for em, fim in ((0, 15), (4, 31)):                                   # os tímpanos respondem em tercinas, dó e sol, e fecham no dó
+        for k in range(10):
+            q, v = (em * 4 + 9 + k * 2 / 3, .8 + .02 * k) if k < 9 else (fim, 1.)
+            f.nota('timpano', 'timpano', q, (48, 43)[k % 2] if k < 9 else 48, .5 if k < 9 else 1.2, v)
+            f.golpe('timpano', 'taiko_agudo', q, v * .7)                 # a baqueta é o que se ouve no celular: o corpo do tímpano fica abaixo do alto-falante
+    for q, m in ((40, 41), (42, 43), (43, 43), (44, 48)):
+        f.nota('timpano', 'timpano', q, m, 1., 1.)
+    colchao(f, 'orgao', 'orgao', junta(h1, h2, h3), 57, 4, 0, .7)
+    # Daqui em diante a mesma ideia, a nota, a quinta e a oitava, dança sobre cada acorde.
+    a = ('A4:1! E5 A5:1.5 G5:.5 | F4:1! C5 F5:1.5 E5:.5 | C5:1! G5 C6:1.5 B5:.5 | G5:.5! A5 B5:1 A5:.5 G5 D5:1 |'
+         'A4:1! E5 A5:1.5 B5:.5 | C6:1! A5 F5:1.5 G5:.5 | A5:1! F5 D5:1.5 E5:.5 | G5:.5! A5 B5:1 D6:1! B5')
+    b = ('C6:2! A5:1 C6 | B5:1.5! A5:.5 G5:1 B5 | E6:2! D6:1 B5 | C6:2.5 A5:.5 B5 C6 |'
+         'F6:2! E6:1 C6 | D6:1.5! C6:.5 B5:1 D6 | C5:1! G5 C6:2 | C5:1! G5 C6:2')
+    f.toca('onda', 'onda', a, .8, em=12, liga=.92)
+    f.toca('onda', 'metais', a, .5, em=12, liga=.9)
+    f.toca('cristal', 'cristal', a, .55, em=12, oitava=1, liga=1.1)
+    f.toca('violinos', 'violinos', b, .85, em=20, liga=1.)
+    f.toca('onda', 'onda', b, .55, em=20, oitava=-1, liga=.95)
+    f.toca('metais', 'trompete', '-:4 | -:4 | -:4 | -:4 | -:4 | -:4 | C4:1! G4 C5:2 | C4:1! G4 C5:2', .75, em=20, liga=.95)
+    tudo = junta(h1, h2, h3, ha, hb, hc)
+    for c in range(30):                                                  # o arpejo de sintetizador corre em semicolcheias desde o começo, como luz de painel
+        for k in range(16):
+            raiz, inter = acorde(aqui(tudo, c * 4 + k / 4))
+            notas_ = sorted(m for i in inter[:3] for m in (raiz + i + 60, raiz + i + 72) if 62 <= m <= 86)
+            f.nota('arpejo', 'quadrada', c * 4 + k / 4, notas_[(0, 2, 1, 3, 2, 4, 3, 1)[k % 8] % len(notas_)], .085, (.75 if k % 4 == 0 else .5) * (.65 if c < 8 else 1.), solto=0)
+    for em, h in ((12, ha), (20, hb), (28, hc)):
+        baixo(f, 'baixo', 'baixo_synth', h, [(k / 2, .42, 1 if k % 2 == 0 else 8) for k in range(8)], 36, em, .9)
+        colchao(f, 'cordas', 'cordas_synth', h, 64, 3, em, .6)
+    f.nota('baixo', 'baixo_synth', 0, 36, 7.8 * f.seg, .6)
+    f.nota('baixo', 'baixo_synth', 16, 36, 7.8 * f.seg, .6)
+    baixo(f, 'baixo', 'baixo_synth', h3, [(k / 2, .42, 1 if k % 2 == 0 else 8) for k in range(8)], 36, 8, .8)
+    f.bate('bumbo', 'bumbo_synth', 'X...X...X...X...', em=8, compassos=20, v=.9)
+    f.bate('chimbal', 'chimbal', 'x.o.x.o.x.o.x.o.', em=4, compassos=4, v=.6)
+    f.bate('chimbal', 'chimbal', 'o.Xoo.Xoo.Xoo.Xo', em=8, compassos=21, v=.65)
+    f.bate('palmas', 'palmas', '....X.......X...', em=12, compassos=16, v=.85)
+    f.bate('palmas', 'caixa', 'o.o.x.x.xxxxXXXX', em=11, v=.42)
+    f.bate('palmas', 'caixa', 'x.x.x.x.xxxxXXXX', em=29, v=.6)
+    for em in (0, 4, 8, 12, 20):
+        f.bate('pratos', 'prato', 'X...............', em=em, v=.75)
+    f.bate('pratos', 'prato_choque', '........X.......', em=2, v=.6)
+    corre(f, 'cristal', 'cristal', 28 * 4, (103, 98, 95, 91, 86, 83, 79, 74, 79, 83, 86, 91, 95, 98, 103, 107), .5, .6, .8)      # a volta: a luz desce e sobe antes de a fanfarra recomeçar
+    return f, tudo
+
+
 MUSICAS = {'circus': circo, 'egypt': egito, 'paris': paris, 'new-york': nova_york, 'fuji': fuji, 'great-wall': muralha, 'taj-mahal': taj, 'london': londres, 'moscow': moscou,
-           'rio': rio, 'mediterranean': mediterraneo, 'dubai': dubai, 'sydney': sydney, 'moon': lua}
+           'rio': rio, 'mediterranean': mediterraneo, 'dubai': dubai, 'sydney': sydney, 'moon': lua, 'space': espaco}

@@ -20,7 +20,7 @@ test('a volta tem 15 lugares, e cada visto pede mais que o anterior',()=>{
   assert.ok(i===13?preco===0:preco>passe.VOLTA[i][3]);
   if(i>=1)assert.equal(carimbos%passe.PAGINA,0,'página pela metade no visto do lugar '+(i+2));
  });
- assert.equal(passe.PRONTOS,PLACES.length);
+ assert.equal(passe.VOLTA.length,PLACES.length);
 });
 test('cada carimbo tem a sua vaga; depois do visto as páginas são só de prêmio',()=>{
  assert.deepEqual(passe.vaga(2,3),{pagina:0,vaga:2,vagas:3,fora:false});
@@ -29,7 +29,7 @@ test('cada carimbo tem a sua vaga; depois do visto as páginas são só de prêm
  assert.deepEqual(passe.vaga(34,20),{pagina:1,vaga:4,vagas:10,fora:true});
 });
 test('todo destino tem o seu carimbo desenhado, e a página de prêmio tem a coroa',()=>{
- for(const nome of [...PLACES.slice(1).map(p=>p.id),'mexico','castle','coroa']){assert.ok(DESENHOS[nome],nome);assert.match(TINTAS[nome],/^#[\da-f]{6}$/);assert.match(carimbo(nome),/^<svg[^]*<\/svg>$/);assert.doesNotMatch(carimbo(nome),/undefined|NaN/);}
+ for(const nome of [...PLACES.slice(1).map(p=>p.id),'coroa']){assert.ok(DESENHOS[nome],nome);assert.match(TINTAS[nome],/^#[\da-f]{6}$/);assert.match(carimbo(nome),/^<svg[^]*<\/svg>$/);assert.doesNotMatch(carimbo(nome),/undefined|NaN/);}
 });
 test('três passaportes em linha valem um carimbo, saem dos rolos e não pagam moeda por si',async()=>{
  const m=em(2,0),r=await m.run(gira({grid:TRIO})),x=r.outcome;
@@ -67,7 +67,7 @@ test('a maior aposta sobe com os lugares, e a carteira recusa o que passar dela'
  assert.ok(teto.every((v,i)=>engine.BETS.includes(v)&&(!i||v>=teto[i-1])));
  assert.ok(teto[0]>=10,'a aposta com que todo mundo começa cabe no primeiro lugar');
  assert.ok(teto[1]>teto[0],'a primeira viagem já abre uma aposta maior');
- assert.equal(teto[passe.PRONTOS-1],engine.BETS.at(-1),'o último lugar pronto libera a maior de todas');
+ assert.equal(teto.at(-1),engine.BETS.at(-1),'o último lugar libera a maior de todas');
  for(const lugar of [1,2,4,9]){
   const m=em(lugar,0,99999999),max=passe.etapa(lugar).aposta;
   assert.equal(passe.limite(m.state()),max);
@@ -84,10 +84,18 @@ test('só embarca com visto, moeda que sobre para jogar e sem giro grátis esper
  await assert.rejects(em(3,19).run(pede('viagem')),/carimbos/);
  await assert.rejects(em(3,20,99999).run(pede('viagem')),/moedas/);
  await assert.rejects(em(3,20,100000).run(pede('viagem',25)),/moedas/,'a sobra acompanha a aposta');
- await assert.rejects(em(passe.PRONTOS,130,9999999).run(pede('viagem')),/ainda não abriu/);
  const g=em(3,20,900000);await g.run(gira({grid:[5,5,5,0,2,6,2,8,10],shields:5}));assert.ok(g.state().cloverFreeSpinId);await assert.rejects(g.run(pede('viagem')),/giro grátis/);
  const m=em(3,20,100000),pedido=pede('viagem'),r=await m.run(pedido);assert.equal(r.player.balance,200);assert.equal(r.park.viagem.lugar,4);assert.equal(r.park.coinLevel,4);
  assert.equal((await reabre(m).run(pedido)).player.balance,200,'repetir o pedido não cobra de novo');
+});
+test('a penúltima parada é a Lua, a última é o Espaço, e a volta termina ali',async()=>{
+ assert.deepEqual(PLACES.slice(-2).map(p=>p.name),['Lua','Espaço']);
+ assert.equal((await em(14,140,9999999).run(pede('viagem'))).park.viagem.lugar,15);
+ const m=em(15,149,9999999);assert.equal(passe.embarque(m.state(),9999999,1000).visto,false);
+ assert.deepEqual((await m.run(gira({grid:TRIO}))).outcome.passaporte,{carimbos:150,pede:150,lugar:15,cheia:true});
+ const e=passe.embarque(m.state(),9999999,1000);assert.ok(e.visto&&e.fim);assert.ok((await m.run(pede('pagina'))).premio.moedas>0);
+ await assert.rejects(m.run(pede('viagem')),/última parada/);
+ assert.deepEqual((await m.run(gira({grid:TRIO}))).outcome.passaporte,{carimbos:151,pede:150,lugar:15,cheia:false},'depois da volta as páginas de prêmio continuam');
 });
 test('viajar com prêmio esperando paga o prêmio antes, e a página incompleta devolve o que guardou',async()=>{
  const m=em(3,24,100000,{banco:8000,premio:20000}),r=await m.run(pede('viagem'));

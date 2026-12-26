@@ -458,31 +458,31 @@ function lua(tools,tela,{globo:[gx,gy,r],volta,meridiano,jipe:[chao,k],farol:[fx
  forever(piece(tela,{x:px-1.02*pk,y:py-h,w,h,art:'/assets/scenes/roda-astronaut.webp'}),onde({transform:'translateY(0px)'},{transform:`translateY(${-alto}px)`}),P);
 }
 
-// Espaço: o foguete liga, sobe, some no alto da tela e volta a pousar na mesma base, como os de hoje; Titã dá a volta em Saturno por fora dos anéis; o Sol bate de vez em quando
+// Espaço: o foguete liga, sobe, some no alto da tela e volta a pousar na mesma base, como os de hoje; Titã cruza na frente dos anéis de Saturno; o Sol bate de vez em quando
 // nos painéis da estação e a luz sobe pelos tubos das colunas.
-function espaco(tools,tela,{base:[bx,by],altura,vaga:[vx0,vy0,vx1,vy1],estacao:[ex,ey,ew],saturno:{centro:[sx,sy],r,torto,abre}}){
+function espaco(tools,tela,{base:[bx,by],altura,vaga:[vx0,vy0,vx1,vy1],estacao:[ex,ey,ew],saturno:{centro:[sx,sy],r,torto}}){
  const {piece,forever}=tools,[X0,X1]=[57,806],k=altura/10,T=30000,DEMORA={delay:-7200};
  const LIGA=11500,SOBE_=12700,FORA=15900,DESCE_=20600,POUSA=24400,APAGA=24800,q=(t,par,easing='linear')=>({...par,offset:t/T,easing});
- // Titã passa na frente do planeta da esquerda para a direita e, na volta, some atrás dele.
- const a=r*1.96,g=torto*Math.PI/180,b=Math.sin(abre*Math.PI/180),ceu=piece(tela,{x:X0,y:sy-150,w:X1-X0,h:300,css:'overflow:hidden;will-change:auto;'}),N=90;
- forever(piece(ceu,{x:-12,y:-12,w:24,h:24,art:'/assets/scenes/roda-titan.webp'}),Array.from({length:N+1},(_,i)=>{
-  const f=Math.PI-i/N*2*Math.PI,X=a*Math.cos(f),F=a*Math.sin(f),Y=F*b,atras=F<0&&Math.hypot(X/r,Y/(r*.91))<1.02;
-  return {transform:`translate(${(sx+X*Math.cos(g)-Y*Math.sin(g)-X0).toFixed(1)}px,${(X*Math.sin(g)+Y*Math.cos(g)+150).toFixed(1)}px) scale(${(1+.14*Math.sin(f)).toFixed(3)})`,opacity:atras?0:1,offset:i/N};
- }),52000,{delay:-3000});
+ // O foguete pintado some embaixo do pedaço de céu e base sem ele; o que voa entra no mesmo lugar.
+ piece(tela,{x:vx0,y:vy0,w:vx1-vx0,h:vy1-vy0,art:'/assets/scenes/roda-rocket-patch.webp',css:'will-change:auto;'});
+ // Titã cruza de coluna a coluna na frente dos anéis, bem acima do bico do foguete, e volta por trás do planeta, sem aparecer.
+ const a=r*2.06,g=torto*Math.PI/180,N=48,CRUZA=.62,ceu=piece(tela,{x:X0,y:sy-150,w:X1-X0,h:300,css:'overflow:hidden;will-change:auto;'});
+ forever(piece(ceu,{x:-12,y:-12,w:24,h:24,art:'/assets/scenes/roda-titan.webp'}),[...Array.from({length:N+1},(_,i)=>{
+  const f=Math.PI*(1-i/N),X=a*Math.cos(f),Y=a*Math.sin(f)*.1;
+  return {transform:`translate(${(sx+X*Math.cos(g)-Y*Math.sin(g)-X0).toFixed(1)}px,${(X*Math.sin(g)+Y*Math.cos(g)+150).toFixed(1)}px)`,offset:i/N*CRUZA,...(i===N&&{easing:'steps(1,end)'})};
+ }),{transform:'translate(-60px,60px)',offset:1}],54000,{delay:-9000});
  forever(piece(tela,{x:ex-ew/2,y:ey-ew*39/116,w:ew,h:ew*78/116,art:'/assets/scenes/roda-station-glint.webp',css:'will-change:opacity;'}),[{opacity:0,offset:0},{opacity:.9,offset:.06},{opacity:0,offset:.16},{opacity:0,offset:1}],9000,{easing:'ease-in-out',delay:-6500});
  for(const x of [24.5,863-36.5]){
   const tubo=piece(tela,{x,y:0,w:12,h:1184,css:'overflow:hidden;will-change:auto;'});
   forever(piece(tubo,{x:0,y:0,w:12,h:170,css:'background:linear-gradient(#ffffff00,#ffffffe6 22%,#ffffff66 50%,#ffffff00);'}),[{transform:'translateY(1190px)'},{transform:'translateY(-180px)'}],6200);
  }
- // O foguete pintado some embaixo do pedaço de céu e base sem ele; o que voa entra no mesmo lugar.
- piece(tela,{x:vx0,y:vy0,w:vx1-vx0,h:vy1-vy0,art:'/assets/scenes/roda-rocket-patch.webp',css:'will-change:auto;'});
  const pisca=piece(tela,{x:bx-84,y:by-24,w:168,h:48,css:'will-change:opacity;'});
  forever(pisca,[q(0,{opacity:0},'steps(1,end)'),q(LIGA-1800,{opacity:1},'steps(1,end)'),q(SOBE_+1500,{opacity:0},'steps(1,end)'),q(DESCE_,{opacity:1},'steps(1,end)'),q(APAGA,{opacity:0},'steps(1,end)'),q(T,{opacity:0})],T,DEMORA);
  forever(piece(pisca,{x:0,y:0,w:168,h:48,art:'/assets/scenes/roda-pad-lights.webp',css:'will-change:opacity;'}),[{opacity:.1},{opacity:1}],380,{easing:'ease-in-out',direction:'alternate'});
  // A sombra dele na base: encolhe e clareia enquanto sobe.
  const voa=(x0,x1,topo)=>[q(0,x0),q(SOBE_,x0,DESCE),q(FORA,x1,'steps(1,end)'),q(DESCE_,topo??x1,SOBE),q(POUSA,x0),q(T,x0)];
  forever(piece(tela,{x:bx-58,y:by-8,w:116,h:18,css:'border-radius:50%;background:radial-gradient(closest-side,#120a50c8,#120a5000);'}),voa({transform:'scale(1)',opacity:1},{transform:'scale(.3)',opacity:0}),T,DEMORA);
- const vapor=piece(tela,{x:X0,y:by-130,w:X1-X0,h:150,css:'overflow:hidden;will-change:auto;'}),bafo=(t,l)=>[q(t,{opacity:0,transform:`translateX(0px) scale(${l*.25},.25)`},'cubic-bezier(.2,.7,.4,1)'),q(t+600,{opacity:.96,transform:`translateX(${l*30}px) scale(${l*.8},.8)`}),q(t+1900,{opacity:.8,transform:`translateX(${l*54}px) scale(${l*1.1},1.1)`}),q(t+3300,{opacity:0,transform:`translateX(${l*72}px) scale(${l*1.25},1.25)`})];
+ const vapor=piece(tela,{x:X0,y:by-130,w:X1-X0,h:150,css:'overflow:hidden;will-change:auto;'}),bafo=(t,l)=>[q(t,{opacity:0,transform:`translateX(0px) scale(${l*.25},.25)`},'cubic-bezier(.2,.7,.4,1)'),q(t+600,{opacity:.96,transform:`translateX(${l*30}px) scale(${l*.8},.8)`}),q(t+1500,{opacity:.8,transform:`translateX(${l*48}px) scale(${l*1.05},1.05)`}),q(t+2300,{opacity:0,transform:`translateX(${l*62}px) scale(${l*1.3},1.3)`})];
  for(const l of [-1,1])forever(piece(vapor,{x:bx-X0-60,y:78,w:120,h:60,art:'/assets/scenes/roda-rocket-smoke.webp',css:'transform-origin:50% 90%;'}),[q(0,{opacity:0}),...bafo(LIGA,l),...bafo(POUSA-700,l),q(T,{opacity:0})],T,DEMORA);
  const nave=piece(tela,{x:bx-3.7*k,y:by+1-10.3*k,w:7.4*k,h:10.4*k}),longe=-(by+140);
  forever(nave,voa({transform:'translateY(0px)'},{transform:`translateY(${longe}px)`}),T,DEMORA);

@@ -107,6 +107,26 @@ Medido: cena x coluna, de 21 para 47; pilar x céu, de 45 para 64; vela x céu, 
 
 O que os cangurus ensinaram: bicho se reconhece pela cabeça, e no celular ela ocupa cerca de 1/25 da largura da tela. Orelha comprida e em pé fez o canguru virar coelho; redonda, virou rato; com ponta, aberta para os lados e com o focinho comprido, virou canguru. Vale provar a cabeça no tamanho da tela antes de renderizar todos os quadros. E o pé que está no chão não pode escorregar: o quanto ele recua em cada quadro é o quanto o corpo avança na tela (`PULO`, em `vida.mjs`).
 
+## O quinto e o sexto teste: Lua e Espaço, onde não há rua nem prédio
+
+Feitas em 26/12 ("o penúltimo é na lua e o último é no espaço"). Sem monumento famoso no chão, o herói de cada lado saiu de máquina e astro de verdade, desenhados por medida:
+
+| Regra | Lua | Espaço |
+|---|---|---|
+| 1. Um chão só | Solo cinza-lilás com crateras, de coluna a coluna e até o piso | Convés azul em perspectiva: no espaço não há chão, então ele foi construído |
+| 2. Um herói de cada lado | Módulo da Apollo e Terra | Saturno no centro, com os anéis saindo dos dois lados; foguete e Estação Espacial nas pontas |
+| 3. Cor oposta | Ouro e prata contra o céu quase preto; Terra azul-viva contra a areia clara | Ouro contra violeta |
+| 4. Longe é silhueta | Morros em dois tons de lilás | Estrelas, e nada mais |
+| 9. Coluna diferente da cena | Saturno V, branco com xadrez preto | Ouro liso com um tubo de luz |
+
+Medido: na Lua, cena x coluna 32 e chão da esquerda x direita 3; no Espaço, 51 e 0 (Paris: 23 e 0). O que se mexe nas duas pesa menos que em Paris. A nota do dono ainda falta.
+
+O que elas ensinaram:
+
+- **Textura pequena e repetida numa coluna estreita vira material de casa.** As colunas do Espaço foram asa solar de cobre (parecia tijolo), espelho de telescópio em hexágono (favo de mel) e célula solar azul (azulejo de piscina). Ouro liso, com um tubo de luz e anéis brancos, resolveu.
+- **Peça que passa rente à ponta de outra parece presa nela.** Titã passava por cima do bico do foguete e virava uma bolinha espetada. Conferir o caminho inteiro de tudo que anda, e não só a primeira foto.
+- **O que sobe precisa voltar.** O dono não gosta de coisa que some: o foguete sai pelo alto, por trás do placar, e pousa de ré na mesma base.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?

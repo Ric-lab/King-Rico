@@ -6,7 +6,7 @@ import {flyToCounter,counterCue} from '../../ui/park/motion.js';
 import estilo from './passaporte.css';
 // TESTE · tela do passaporte (dono, 26/12/2026): contador na carteira, passaporte que abre com o visto do próximo lugar e os carimbos,
 // prêmio da página cheia e a viagem. As contas são de passaporte.cjs; aqui só se mostra o que a carteira já confirmou.
-const {BETS}=engine,VOLTA=[...PLACES,{id:'mexico',name:'México'},{id:'castle',name:'Castelo do King Rico'}];
+const {BETS}=engine,VOLTA=PLACES;
 const PECA='/assets/symbols/roda-passaporte.webp',CAPA='/assets/symbols/roda-capa-passaporte.webp',FECHADA='/assets/machine/roda-tecla-fechada.svg',MOEDA='/assets/symbols/sym-coin.webp',ESCUDO='/assets/symbols/roda-escudo.webp',JOIA='/assets/symbols/roda-joia.webp';
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,espera=ms=>new Promise(r=>setTimeout(r,calmo()?Math.min(ms,60):ms));
 const numero=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2}),moedas=falta=>{const n=Math.ceil(falta/100);return n===1?'Falta 1 moeda.':`Faltam ${numero(n)} moedas.`;};
@@ -47,10 +47,10 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
  const botao=wallet.lastChild;
  function conta1(n=marcado){
   marcado=n;
-  const e=situa(),visto=n>=e.pede,texto=!visto?numero(n)+'/'+numero(e.pede):e.breve?'EM BREVE':e.falta?'FALTAM '+numero(Math.ceil(e.falta/100)):'VIAJAR';
+  const e=situa(),visto=n>=e.pede,texto=!visto?numero(n)+'/'+numero(e.pede):e.fim?'COMPLETO':e.falta?'FALTAM '+numero(Math.ceil(e.falta/100)):'VIAJAR';
   if(goal.lastChild.textContent!==texto){goal.lastChild.textContent=texto;goal.style.setProperty('--letra',texto.length>8?'10px':'12px');}
   goal.style.setProperty('--progress',Math.min(100,100*n/e.pede)+'%');
-  goal.toggleAttribute('data-pronto',visto&&!e.breve&&!e.falta);
+  goal.toggleAttribute('data-pronto',visto&&!e.fim&&!e.falta);
   goal.setAttribute('aria-valuemax',e.pede);goal.setAttribute('aria-valuenow',Math.min(n,e.pede));goal.setAttribute('aria-label','Carimbos do passaporte');
   botao.setAttribute('aria-label','Abrir o passaporte. '+(visto?'Visto pronto.':`${n} de ${e.pede} carimbos.`));
  }
@@ -107,10 +107,10 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
   const foto=el('div',{className:'foto'});
   if(destino.mini)foto.style.backgroundImage=`url("${destino.mini}")`;else foto.innerHTML=carimbo(destino.id);
   const nome=el('strong',{textContent:destino.name});nome.style.setProperty('--n',Math.max(...destino.name.split(' ').map(s=>s.length),destino.name.length/1.6));
-  visto.append(el('small',{textContent:v.lugar+1+'ª parada'}),nome,foto,e.breve?el('span',{className:'preco',textContent:'Em breve'}):el('span',{className:'preco'},'Passagem ',img(MOEDA),el('b',{textContent:numero(e.preco)})));
+  visto.append(el('small',{textContent:e.fim?'Última parada':v.lugar+1+'ª parada'}),nome,foto,e.fim?el('span',{className:'preco',textContent:'Final da volta'}):el('span',{className:'preco'},'Passagem ',img(MOEDA),el('b',{textContent:numero(e.preco)})));
   const libera=passe.etapa(v.lugar+1).aposta;
-  if(!e.breve&&libera>passe.etapa(v.lugar).aposta)visto.append(el('span',{className:'preco libera'},'Aposta até ',el('b',{textContent:numero(libera)})));
-  if(e.visto&&!nova)visto.append(aprovado());
+  if(!e.fim&&libera>passe.etapa(v.lugar).aposta)visto.append(el('span',{className:'preco libera'},'Aposta até ',el('b',{textContent:numero(libera)})));
+  if(e.visto&&!nova)visto.append(aprovado(e.fim));
   const [lado,onde]=VAGAS[p.vagas],paginas=Math.ceil(e.pede/passe.PAGINA);
   pagina.innerHTML='';
   pagina.append(el('small',{},p.fora?'Página de prêmio':`Página ${p.pagina+1} de ${paginas}`,el('b',{textContent:p.fora?p.cheias+'/'+p.vagas:numero(v.carimbos)+'/'+numero(e.pede)})));
@@ -120,11 +120,11 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
   tela.ultimo=nova?vagas.children[p.cheias-1]:null;if(tela.ultimo)tela.ultimo.style.visibility='hidden';
   // Recado e botão: uma coisa a fazer por vez.
   const resta=Math.max(0,e.pede-v.carimbos),gratis=!!cloud.park.cloverFreeSpinId;
-  recado.textContent=nova?'':!e.visto?`Três passaportes em linha valem um carimbo. ${resta===1?'Falta 1':'Faltam '+numero(resta)} para o visto.`
-   :e.breve?'Essa parada ainda está em construção. Os carimbos continuam enchendo páginas de prêmio.'
+  recado.textContent=nova?'':!e.visto?`Três passaportes em linha valem um carimbo. ${resta===1?'Falta 1':'Faltam '+numero(resta)} para ${e.fim?'completar a volta':'o visto'}.`
+   :e.fim?'Você completou a volta! Os carimbos continuam enchendo páginas de prêmio.'
    :e.falta?`${moedas(e.falta)} A passagem custa ${numero(e.preco)}, e é preciso chegar com ${numero(aposta()*passe.SOBRA)} para jogar.`
    :gratis?'Use o giro grátis antes de embarcar.':'Visto aprovado! Boa viagem.';
-  const parte=e.visto&&!e.breve&&!e.falta&&!gratis;
+  const parte=e.visto&&!e.fim&&!e.falta&&!gratis;
   if(parte)aquece(PLACES[v.lugar]);
   vai.className='vai'+(parte?' parte':'');vai.disabled=false;
   vai.replaceChildren(...parte?['VIAJAR',img(MOEDA),numero(e.preco)]:['CONTINUAR JOGANDO']);
@@ -140,7 +140,7 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
    mapa.append(b);
   });
  }
- const aprovado=()=>{const s=el('span',{className:'aprovado'});s.innerHTML='<svg viewBox="0 0 120 46" aria-label="Aprovado"><rect x="2" y="2" width="116" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="3.4"/><rect x="7" y="7" width="106" height="32" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="60" y="31" text-anchor="middle" textLength="94" lengthAdjust="spacingAndGlyphs" font-size="22">APROVADO</text></svg>';return s;};
+ const aprovado=fim=>{const s=el('span',{className:'aprovado'});s.innerHTML=`<svg viewBox="0 0 120 46" aria-label="${fim?'Completa':'Aprovado'}"><rect x="2" y="2" width="116" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="3.4"/><rect x="7" y="7" width="106" height="32" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="60" y="31" text-anchor="middle" textLength="94" lengthAdjust="spacingAndGlyphs" font-size="22">${fim?'COMPLETA':'APROVADO'}</text></svg>`;return s;};
 
  // Do bolso para a tela: o passaporte sobe da carteira fechado e abre.
  const daCarteira=()=>{const a=goal.firstChild.getBoundingClientRect(),b=tela.livro.getBoundingClientRect(),k=a.height/b.height;return {x:a.x+a.width/2-(b.x+b.width/2),y:a.y+a.height/2-(b.y+b.height/2),k};};
@@ -195,7 +195,7 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
    await soma(cloud.player.balance);
   }
   const e=situa();conta1(viagem().carimbos);
-  if(e.visto&&!t.visto.querySelector('.aprovado')){const s=aprovado();s.style.visibility='hidden';t.visto.append(s);await bate(s,1.4);}
+  if(e.visto&&!t.visto.querySelector('.aprovado')){const s=aprovado(e.fim);s.style.visibility='hidden';t.visto.append(s);await bate(s,1.4);}
   const guarda=t.recado.firstChild;escreve2(guarda);
   t.fecha.disabled=false;anda(t.vai,[{scale:.6,opacity:0},{scale:1.06,opacity:1,offset:.65},{scale:1,opacity:1}],300,{fill:'none'});t.vai.focus({preventScroll:true});
  }

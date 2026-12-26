@@ -356,7 +356,7 @@ def sydney(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#a23a1e', '#cc6434', telhas(), glow='#ffb070', shine=.2, vein=.03)
 
 
-# México, "Chichén Itzá" (a cena 14 da volta): a pirâmide de Kukulkán à direita, dourada, e a igreja rosa de San Miguel de Allende à esquerda, contra o céu turquesa. As duas pisam na mesma
+# México, "Chichén Itzá" (rascunho fora do jogo; a cena 14 é a Lua): a pirâmide de Kukulkán à direita, dourada, e a igreja rosa de San Miguel de Allende à esquerda, contra o céu turquesa. As duas pisam na mesma
 # praça de pedra; na frente passa um canal como os de Xochimilco, com as trajineras, e do lado de cá a praça continua (POR-QUE-FUNCIONA.md).
 PRACA, MARGEM, AGUA, BEIRINHA = 432, 470, 483, 566                       # onde a praça de lá começa e acaba, onde a água encosta no muro e onde começa a praça de cá
 
@@ -591,7 +591,7 @@ def space(png, d, e, foguete=True):
     img = nebulosa(img, 760, 330, 330, 190, '#ff4fb4', .62, 3)
     img = nebulosa(img, 150, 200, 260, 150, '#2f8dff', .5, 9)
     img = estrelas(img, 440, 260, 31)
-    for x, y, r in ((92, 196, 1.9), (214, 214, 1.4), (300, 52, 1.7), (560, 60, 2.), (628, 128, 1.4), (788, 208, 1.6), (668, 176, 1.3), (96, 402, 1.3), (216, 432, 1.5), (780, 442, 1.4)):
+    for x, y, r in ((92, 196, 1.9), (214, 214, 1.4), (300, 52, 1.7), (560, 60, 2.), (628, 128, 1.4), (788, 208, 1.6), (676, 134, 1.3), (96, 402, 1.3), (216, 432, 1.5), (780, 442, 1.4)):
         img = brilho(img, x, y, r)
     cor, a = saturno.pinta(W, CONVES + 20, **SATURNO)
     longe = np.hypot(xx - SATURNO['centro'][0], (yy - SATURNO['centro'][1]) / .93)
