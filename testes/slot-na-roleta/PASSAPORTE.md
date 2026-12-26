@@ -9,6 +9,8 @@
 - "Faça uma capa arte do passaporte caprichada, veja os padrões de arte que temos."
 - "Vamos ajustar os pontos que apresentou. Tira o escrito passaporte do passaporte. Coloca aquela linha curva tipo de viagem de foguete, tipo da NASA, por cima do globo no passaporte. Aí colocar ali pra gente testar."
 - "Essa coisa não é branca, é bolinha fina dourada com vermelho no meio."
+- Depois de ver as bolinhas: "O passaporte tem várias bolinhas vermelhas. Queria algo contínuo, com as pontas finas e o meio mais largo."
+- "Vamos padronizar a coroa com o modelo da moeda, 3 pontas. No King continua a que está com 5, mas passamos a representá-la com 3 pontas e em vista frontal, assim como o passaporte também, sem mostrar as folhas dele."
 - Depois de jogar: "Sem vilão roubar carimbo. Não rouba nada do passaporte."
 - "Na hora de fechar e mudar de lugar, sem transição elaborada de pontinhos vermelhos e passaporte viajando. Apertou o viajar, já vai pra fase e pronto."
 - "O limite máximo de aposta também é algo que libera com os níveis."
@@ -73,15 +75,16 @@ A aposta não apressa a viagem, porque o carimbo conta giro. Quem joga sempre no
 
 ## A capa
 
-`arte/passaporte/`: `capa.webp` é a capa inteira, `roda-passaporte.webp` é a peça da slot, com coroa e globo maiores, e `roda-capa-passaporte.webp` é a capa que abre na tela. A palavra PASSAPORTE saiu. A curva é a do emblema da NASA, um rastro que passa por cima do globo e sobe para fora dele, feita de bolinhas douradas finas com o centro vermelho; o mesmo rastro liga os lugares no mapa.
+`arte/passaporte/`: `capa.webp` é a capa inteira, `roda-passaporte.webp` é a peça da slot, com coroa e globo maiores, e `roda-capa-passaporte.webp` é a capa que abre na tela. A palavra PASSAPORTE saiu. A curva é a do emblema da NASA, um rastro que passa por cima do globo e sobe para fora dele, feito de um traço só, de ouro com o miolo vermelho, fino nas pontas e largo no meio; o mesmo traço liga os lugares no mapa. A capa é vista de frente, com a lombada marcada à esquerda e sem folhas aparecendo.
 
-Passaporte de verdade tem 88 × 125 mm, e a capa segue essa proporção; mais larga, ela tapava 60% do medalhão colorido, como a moeda redonda que o dono reprovou. Agora tapa 53%, com a cor à vista dos dois lados. A coroa segue as proporções da coroa da slot, a letra é a do letreiro aprovado e o acabamento é o de `arte/padrao.py`. Os continentes são os de verdade (Natural Earth, domínio público, pelo pacote world-atlas 2.0.2). O verde é mais fundo e mais frio que o da esmeralda.
+Passaporte de verdade tem 88 × 125 mm, e a capa segue essa proporção; mais larga, ela tapava 60% do medalhão colorido, como a moeda redonda que o dono reprovou. Agora tapa 53%, com a cor à vista dos dois lados. A coroa é a da moeda, três pontas e de frente, a mesma da peça da slot (`coroa.webp`, que sai do mesmo `capa.py`), a letra é a do letreiro aprovado e o acabamento é o de `arte/padrao.py`. Os continentes são os de verdade (Natural Earth, domínio público, pelo pacote world-atlas 2.0.2). O verde é mais fundo e mais frio que o da esmeralda.
 
 ```
 export PASTA=testes/slot-na-roleta/arte/passaporte
 python -B $PASTA/capa.py /tmp/capa 1600 32 && python -B $PASTA/acaba.py /tmp/capa $PASTA/capa.webp
 python -B $PASTA/capa.py /tmp/peca 900 32 versao=fita && python -B $PASTA/acaba.py /tmp/peca $PASTA/roda-passaporte.webp versao=fita
 python -B $PASTA/capa_da_tela.py $PASTA/capa.webp $PASTA/roda-capa-passaporte.webp
+python -B $PASTA/capa.py /tmp/coroa 1100 32 versao=coroa && python -B $PASTA/acaba.py /tmp/coroa $PASTA/coroa.webp versao=coroa      # depois, arte/simbolos.py põe na folha
 ```
 
 A foto do visto e a do mapa são as mesmas do botão de fundo (`arte/minis/`); mudou um cenário, rodar `minis.cjs` de novo.
