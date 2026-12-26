@@ -8,5 +8,6 @@ fx, fa, bx = .042, A - IN - .040, B - IN                         # filete: centr
 QA, QB = (1.16, 1.16) if COROA else (2 * A + .26, 2.20)                                       # quadro da imagem, com folga para o contorno
 K, S, gy = (1.12, .58, -.262) if FITA else (1.06, .45, -.235)    # globo, coroa e a altura do centro do globo
 PALAVRAS = () if FITA or COROA else (('KING RICO', .772, .76, .020),)     # texto, altura do centro, largura, espaço entre as letras
-# O rastro da viagem, uma órbita em volta do globo: metade do comprimento e da altura (em raios do globo), inclinação, de onde a onde vai (em meias voltas) e a meia largura no meio, que afina até zero nas duas pontas
-OA, OB, OG, O0, O1, OL = [float(op.get(k, v)) for k, v in (('oa', 1.46), ('ob', .52), ('og', 36), ('o0', .775), ('o1', 1.885 if FITA else 1.94), ('ol', .062 if FITA else .052))]
+# O rastro da viagem, uma órbita em volta do globo: metade do comprimento e da altura (em raios do globo), inclinação, de onde a onde vai (em meias voltas) e a meia largura no meio, que afina até zero nas duas pontas.
+# As viradas ficam em 1 (à esquerda) e em 2 (à direita). O fim passa da virada o mesmo tanto que o começo, e as duas pontas entram atrás do aro (dono, 26/12: "não faz a curva certo do lado direito").
+OA, OB, OG, O0, OL = [float(op.get(k, v)) for k, v in (('oa', 1.38 if FITA else 1.46), ('ob', .52), ('og', 36), ('o0', .775), ('ol', .062 if FITA else .052))]; O1 = 3 - O0
