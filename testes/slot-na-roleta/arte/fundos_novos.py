@@ -1,4 +1,4 @@
-"""Os quatro lugares que a prévia não tem: Rio de Janeiro, Mediterrâneo (Acrópole e Coliseu), Dubai e Sydney.
+"""Os seis lugares que a prévia não tem: Rio de Janeiro, Mediterrâneo (Acrópole e Coliseu), Dubai, Sydney, Lua e Espaço.
 
 Quem chama é fundos.py, que empresta as ferramentas (água, rua, piso, cola); as peças saem de novas/<lugar>.py. As regras são as mesmas:
 chão do próprio lugar embaixo de cada peça, embaixo da roda só o piso do jogo, construção de traço simples e bicho pequeno e longe.
@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import compose as c
+import saturno
 import terra
 from compose import H, W, lay_clouds, orb, over, ramp, rgb, smooth, stars, xx, yy
 from fundos import FUNDO, INTEIRA, agua, chao, coberta, cola, liso, monte, moved, piso, riscos, rua
@@ -552,6 +553,148 @@ def enfeites_da_lua(folder, grava, recorte):
     grava(recorte('moon-astronauta', 96), 'astronaut', 92)
 
 
+# O Espaço, a última parada: a plataforma de uma estação, com Saturno gigante atrás do King e os anéis indo de coluna a coluna. À esquerda, o foguete na base de lançamento, com o céu
+# livre por cima para subir; à direita, a Estação Espacial ao longe. Embaixo da máquina, uma galáxia no chão.
+CONVES = 456                                                            # onde a plataforma começa
+SATURNO = dict(centro=(433, 290), r=200, longe=1.86, torto=12, abre=16)
+BASE, ALTURA_DO_FOGUETE = (136, 482), 168                               # o meio da base de lançamento e a altura do foguete
+ESTACAO = (722, 224, 148)                                               # meio e largura da Estação Espacial
+
+
+VAGA = (BASE[0] - 72, BASE[1] - ALTURA_DO_FOGUETE - 8, BASE[0] + 72, BASE[1] + 12)      # o pedaço da cena atrás do foguete: entra sem ele quando o foguete sobe
+
+
+def nebulosa(img, x, y, rx, ry, cor, forca, semente):
+    """Mancha de gás colorido no céu: macia, sem beirada."""
+    onde = np.exp(-(((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2))
+    return over(img, rgb(cor), smooth(.25, .85, c.noise((H, W), 190, semente, 4) * .8 + onde * .35) * onde * forca)
+
+
+def galaxia(voltas=2.1, semente=11):
+    """O piso da última parada: uma galáxia de dois braços vista de cima, com o miolo embaixo do SPIN e estrelas em volta."""
+    sorte = np.random.default_rng(semente)
+    pontos = [(sorte.uniform(-2.6, 2.6), sorte.uniform(-1.5, 7) , sorte.uniform(.006, .012), sorte.uniform(.6, 1.2)) for _ in range(420)]
+    def f(u, v):
+        r, a = np.hypot(u, v), np.arctan2(v, u)
+        fase = 2 * (a - voltas * np.log(r + .12))
+        braco = (.5 + .5 * np.cos(fase)) ** 2.2
+        tom = .06 + (.74 * braco + .1) * np.exp(-(r / 1.75) ** 2.4) + .5 * np.exp(-(r / .3) ** 2)
+        for x, y, q, k in pontos:
+            perto = (np.abs(u - x) < q * 3) & (np.abs(v - y) < q * 3)
+            tom[perto] += 1.5 * k * np.exp(-((u[perto] - x) ** 2 + (v[perto] - y) ** 2) / q ** 2) * np.exp(-max(y, 0) / 5)
+        return np.zeros_like(u), tom
+    return f
+
+
+def space(png, d, e, foguete=True):
+    img = ramp([(0, '#0a0630'), (120, '#190b52'), (260, '#32148a'), (380, '#5424ae'), (CONVES, '#7a35c4'), (1300, '#7a35c4')], yy)
+    img = nebulosa(img, 760, 330, 330, 190, '#ff4fb4', .62, 3)
+    img = nebulosa(img, 150, 200, 260, 150, '#2f8dff', .5, 9)
+    img = estrelas(img, 440, 260, 31)
+    for x, y, r in ((92, 196, 1.9), (214, 214, 1.4), (300, 52, 1.7), (560, 60, 2.), (628, 128, 1.4), (788, 208, 1.6), (668, 176, 1.3), (96, 402, 1.3), (216, 432, 1.5), (780, 442, 1.4)):
+        img = brilho(img, x, y, r)
+    cor, a = saturno.pinta(W, CONVES + 20, **SATURNO)
+    longe = np.hypot(xx - SATURNO['centro'][0], (yy - SATURNO['centro'][1]) / .93)
+    img = over(img, rgb('#ffb36a'), np.exp(-((longe - SATURNO['r']).clip(0) / 30) ** 1.1) * .34)
+    img[:CONVES + 20] = over(img[:CONVES + 20], cor, a)
+    x, y, w = ESTACAO
+    img = cola(img, png('estacao'), x - w / 2, y - w * 78 / 116 / 2, w)
+    img = largo(img, CONVES, ('#6a86f2', '#4350cc', '#241c78'), '#a8e4ff', .34)
+    img = over(img, ramp([(CONVES - 4, '#eafcff'), (CONVES, '#6fe6ff'), (CONVES + 6, '#2b7fe0')], yy), np.clip(5.5 - np.abs(yy - CONVES - 1), 0, 1))
+    img = over(img, rgb('#5fdcff'), np.exp(-np.abs(yy - CONVES) / 9.) * .4)
+    x, y = BASE
+    d_ = np.hypot((xx - x) / 78, (yy - y) / 13.5)
+    img = over(img, rgb('#1d1666'), np.clip((1.12 - d_) * 26, 0, 1) * .5)
+    img = over(img, ramp([(y - 14, '#c7d2ff'), (y + 14, '#8f9cf0')], yy), np.clip((1 - d_) * 26, 0, 1))
+    img = over(img, rgb('#ffc53a'), np.clip((.055 - np.abs(d_ - .86)) * 40, 0, 1))
+    img = over(img, rgb('#3a2f9c'), np.clip((.7 - d_) * 26, 0, 1) * .85)
+    for a, b in LUZES_DA_BASE:
+        img = over(img, rgb('#ff6a80'), np.clip(2.9 - np.hypot(xx - a, (yy - b) * 1.15), 0, 1))
+    if foguete:
+        img = no_foguete(img, png)
+    cor, a = c.layer(png, 'frame')                                       # o brilho do ouro nas colunas: um fio de luz de um lado e a beira de dentro mais escura
+    lado = np.minimum(xx, W - 1 - xx)
+    ouro = np.clip((cor[..., 0] - cor[..., 2] - .3) / .2, 0, 1) * (yy < 1186)
+    cor = cor * (1 - ouro * smooth(40, 54, lado) * .3)[..., None] * (1 + ouro * .1)[..., None] + rgb('#ffe9a8') * (ouro * .62 * np.exp(-((lado - 14) / 3.4) ** 2))[..., None]
+    return piso(img, (cor.clip(0, 1), a), '#211a78', '#a56cff', galaxia(), glow='#ff9ae6', shine=.3, vein=0)
+
+
+def no_foguete(img, png):
+    """O foguete em pé na base, com a sombra de contato das três aletas."""
+    k = ALTURA_DO_FOGUETE / 10
+    x, y = BASE
+    for dx in (-3.1, 0, 3.1):
+        img = monte(img, x + dx * k + 2, y + (4 if dx == 0 else 0) + .5, 9, 2.2, ['#120a50', '#120a50'], .7, 1)
+    return cola(img, png('foguete'), x - 3.7 * k, y + 1 - 10.3 * k, 7.4 * k)
+
+
+def chama(w=44, h=104, s=3):
+    """O fogo do motor, de cima para baixo: miolo quase branco, corpo dourado e beira vermelha. No jogo ele treme esticando e encolhendo."""
+    v, u = (np.mgrid[:h * s, :w * s] + .5) / s
+    t, x = v / h, (u - w / 2) / (w / 2)
+    larga = lambda a, ponta: a * np.clip(1 - (t / ponta).clip(0, 1) ** 1.7, 0, 1) ** .8 * (.8 + .2 * np.clip(t / .18, 0, 1))
+    dentro = lambda a, ponta, macio: np.clip((larga(a, ponta) - np.abs(x)) / macio + .5, 0, 1) * (t < ponta)
+    cor, soma = np.zeros((*t.shape, 3)), np.zeros_like(t)
+    for a, ponta, macio, tom, k in ((.92, .97, .34, '#ff4a3a', .8), (.72, .8, .2, '#ffa21f', 1.), (.5, .62, .18, '#ffe25a', 1.), (.32, .42, .2, '#fffdf0', 1.)):
+        f = dentro(a, ponta, macio) * k
+        cor, soma = rgb(tom) * f[..., None] + cor * (1 - f)[..., None], f + soma * (1 - f)
+    return solta(cor / np.maximum(soma, 1e-4)[..., None], soma * np.clip(v / 3, 0, 1)).resize((w * 2, h * 2), Image.LANCZOS)
+
+
+def fumaca(w=120, h=60, s=3):
+    """Bafo de vapor que o motor solta para o lado, em bolas redondas com a barriga lilás."""
+    v, u = (np.mgrid[:h * s, :w * s] + .5) / s
+    cor, soma = np.zeros((*u.shape, 3)), np.zeros_like(u)
+    for x, y, r in ((96, 40, 13), (22, 41, 14), (74, 33, 19), (44, 32, 22), (60, 43, 15)):
+        d = np.hypot(u - x, v - y) / r
+        f = np.clip((1 - d) * 5, 0, 1)
+        luz = np.clip(.62 - ((u - x) * .35 + (v - y) * .8) / r * .55, 0, 1)[..., None]
+        cor, soma = (rgb('#b6a2ec') * (1 - luz) + rgb('#ffffff') * luz) * f[..., None] + cor * (1 - f)[..., None], f + soma * (1 - f)
+    return solta(cor / np.maximum(soma, 1e-4)[..., None], soma * .94).resize((w * 2, h * 2), Image.LANCZOS)
+
+
+def titan(r=9, s=8):
+    """Titã, a maior lua de Saturno, na proporção de verdade com o planeta (raio de 2.575 km contra 60.268): alaranjada, com a névoa em volta."""
+    n = (r + 3) * 2 * s
+    v, u = ((np.mgrid[:n, :n] + .5) / s - r - 3) / r
+    d = np.hypot(u, v)
+    z = np.sqrt((1 - d * d).clip(0))
+    luz = np.clip((-.52 * u - .34 * v + .78 * z + .12) / .95, 0, 1)[..., None]
+    cor = rgb('#a8406a') * (1 - luz) + rgb('#ffcf7a') * luz
+    disco_, nevoa = np.clip((1 - d) * r * 1.4 + .5, 0, 1), np.exp(-((d - 1).clip(0) / .13) ** 1.3) * .5
+    a = disco_ + (1 - disco_) * nevoa
+    return solta(cor * disco_[..., None] + rgb('#ffb56a') * (1 - disco_)[..., None], a).resize(((r + 3) * 6, (r + 3) * 6), Image.LANCZOS)
+
+
+LUZES_DA_BASE = [(BASE[0] + 67 * np.cos(a), BASE[1] + 11.6 * np.sin(a)) for a in np.arange(12) / 12 * 2 * np.pi + .26]
+
+
+def base_acesa():
+    """As luzes em volta da base de lançamento, acesas: piscam quando o foguete vai subir ou pousar."""
+    w, h, s = 168, 48, 3
+    v, u = (np.mgrid[:h * s, :w * s] + .5) / s
+    forca, miolo = np.zeros_like(u), np.zeros_like(u)
+    for x, y in LUZES_DA_BASE:
+        d = np.hypot(u - (x - BASE[0] + w / 2), (v - (y - BASE[1] + h / 2)) * 1.15)
+        forca, miolo = np.maximum(forca, np.exp(-(d / 6.4) ** 1.5) * .8), np.maximum(miolo, np.clip(3.4 - d, 0, 1))
+    return solta(rgb('#ff3d5c') * (1 - miolo)[..., None] + rgb('#fff2d8') * miolo[..., None], np.maximum(forca, miolo)).resize((w * 2, h * 2), Image.LANCZOS)
+
+
+def enfeites_do_espaco(folder, out, grava, recorte):
+    """O que se mexe no Espaço: o foguete, o fogo e a fumaça dele, as luzes da base, a lua Titã e o Sol batendo nos painéis da estação."""
+    grava(recorte('space-foguete', 220), 'rocket', 90)
+    grava(chama(), 'rocket-fire', 88)
+    grava(fumaca(), 'rocket-smoke', 86)
+    grava(base_acesa(), 'pad-lights', 84)
+    grava(titan(), 'titan', 92)
+    estacao = np.array(recorte('space-estacao', ESTACAO[2] * 2)).astype('float32') / 255
+    painel = np.clip((estacao[..., 0] - estacao[..., 2] - .28) / .25, 0, 1) * estacao[..., 3]
+    halo = cv2.GaussianBlur(painel, (0, 0), 5)
+    grava(solta(np.broadcast_to(rgb('#fff3b0'), estacao[..., :3].shape), np.clip(painel * .9 + halo * .5, 0, 1)), 'station-glint', 84)
+    c.finish(space(lambda n: folder / f'space-{n}.png', None, None, foguete=False), folder / 'space-sem-foguete.png')
+    Image.open(folder / 'space-sem-foguete.png').convert('RGB').crop(VAGA).save(out / 'roda-rocket-patch.webp', quality=92, method=6)
+
+
 def remendo(folder, out):
     """O pedaço da cena que fica atrás da mãe, sem ela: a mãe pintada some embaixo dele e a animada entra no lugar, sem orelha dobrada."""
     png = lambda n: folder / f'sydney-{n}.png'
@@ -560,7 +703,7 @@ def remendo(folder, out):
     Image.open(folder / 'sydney-sem-mae.png').convert('RGB').crop(REMENDO).save(out / 'roda-roo-patch.webp', quality=90, method=6)
 
 
-GRUPOS = {lugar: dict(d=INTEIRA, e=INTEIRA) for lugar in ('rio', 'mediterranean', 'dubai', 'sydney', 'moon')}
+GRUPOS = {lugar: dict(d=INTEIRA, e=INTEIRA) for lugar in ('rio', 'mediterranean', 'dubai', 'sydney', 'moon', 'space')}
 
 
 def solta(cor, alfa):
@@ -741,6 +884,8 @@ def enfeites(folder, out, so=()):
         return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
     if not so or 'moon' in so:
         enfeites_da_lua(folder, grava, recorte)
+    if not so or 'space' in so:
+        enfeites_do_espaco(folder, out, grava, recorte)
     if so:
         return
     grava(recorte('rio-bonde', 220), 'tram')
@@ -786,5 +931,6 @@ def anota(folder, out):
     medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [431, 353.7]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5], espuma=ESPUMA),
                'dubai': dict(cobre=coberta('dubai'), torre=TORRE, vela=VELA, jatos=JATOS, lago=LAGO, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], hotel=espelha(json.loads((folder / 'dubai-atlantis.json').read_text()))),
                'sydney': dict(mae=peca(MAE, 50, 84, 84, 86), placa=peca(PLACA, 42, 130, 84, 134), remendo=REMENDO),
-               'moon': dict(globo=GLOBO, volta=round(2 * np.pi * GLOBO[2]), meridiano=MERIDIANO, jipe=JIPE, farol=[MODULO[0] - 1.75 * MODULO[2], round(MODULO[1] - 6.98 * MODULO[2] * MODULO[3], 1)], pulador=PULADOR)}
-    (out / 'novos.mjs').write_text('// Gerado por fundos_novos.py: medidas do que se mexe nos quatro lugares que só o teste tem.\nexport const NOVOS=' + json.dumps(medidas) + ';\n')
+               'moon': dict(globo=GLOBO, volta=round(2 * np.pi * GLOBO[2]), meridiano=MERIDIANO, jipe=JIPE, farol=[MODULO[0] - 1.75 * MODULO[2], round(MODULO[1] - 6.98 * MODULO[2] * MODULO[3], 1)], pulador=PULADOR),
+               'space': dict(base=BASE, altura=ALTURA_DO_FOGUETE, vaga=VAGA, estacao=ESTACAO, saturno=SATURNO)}
+    (out / 'novos.mjs').write_text('// Gerado por fundos_novos.py: medidas do que se mexe nos seis lugares que só o teste tem.\nexport const NOVOS=' + json.dumps(medidas) + ';\n')

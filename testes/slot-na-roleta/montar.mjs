@@ -101,7 +101,7 @@ await troca('Fortune Circus.dc.html',['const r = 6, X = PAD + 1','const r = fram
 await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button'],
  // O site do teste não tem o sw.js: pedi-lo só deixava um erro 404 em toda abertura.
  ["if ('serviceWorker' in navigator) {\n    addEventListener('load', () => navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).catch(() => {}), {once:true});\n  }\n",'']);
-// Fundos recompostos para a roda (arte/fundos.py): as nove cenas da prévia, com luzes e recortes próprios, e quatro lugares novos (arte/fundos_novos.py). O que se mexe acompanha o lado em que está.
+// Fundos recompostos para a roda (arte/fundos.py): as nove cenas da prévia, com luzes e recortes próprios, e seis lugares novos (arte/fundos_novos.py). O que se mexe acompanha o lado em que está.
 const LUGARES=['circus','egypt','paris','new-york','fuji','great-wall','taj-mahal','london','moscow'],cenas='assets/scenes/';
 // storm, clock e gherkin-rain são só matéria da pintura do temporal (arte/chuva.py): não vão para o site.
 for(const f of await readdir(path.join(aqui,'arte/cenas')))if(!/^roda-(storm|clock|gherkin-rain)\.webp$/.test(f))await cp(path.join(aqui,'arte/cenas',f),path.join(jogo,f.endsWith('.mjs')?P+(f==='luzes.mjs'?'place-lights.mjs':f):cenas+f));
@@ -111,13 +111,14 @@ await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/ro
  // O próximo lugar espera já aberto na memória: ao viajar, ele aparece no mesmo toque.
  ['const ready=async src=>{const image=new Image();','let quente=[];\n const ready=async src=>{const image=new Image();quente.push(image);'],
  ['if(asked!==place)return;\n  if(!loaded)','if(asked!==place)return;\n  quente=[];\n  if(!loaded)'],['if(place!==shown)load(place);','if(place!==shown){quente=[];return load(place);}'],
- // Depois de Moscou a viagem segue por quatro lugares que a prévia não tem.
+ // Depois de Moscou a viagem segue por seis lugares que a prévia não tem; a penúltima parada é a Lua e a última, o Espaço (dono, 26/12).
  ["mini:'/assets/scenes/roda-mini-moscow.webp'}];",`mini:'/assets/scenes/roda-mini-moscow.webp'},
  {id:'rio',name:'Rio de Janeiro',art:'/assets/scenes/roda-rio.webp',mini:'/assets/scenes/roda-mini-rio.webp'},
  {id:'mediterranean',name:'Mediterrâneo',art:'/assets/scenes/roda-mediterranean.webp',mini:'/assets/scenes/roda-mini-mediterranean.webp'},
  {id:'dubai',name:'Dubai',art:'/assets/scenes/roda-dubai.webp',mini:'/assets/scenes/roda-mini-dubai.webp'},
  {id:'sydney',name:'Sydney',art:'/assets/scenes/roda-sydney.webp',mini:'/assets/scenes/roda-mini-sydney.webp'},
- {id:'moon',name:'Lua',art:'/assets/scenes/roda-moon.webp',mini:'/assets/scenes/roda-mini-moon.webp'}];`]);
+ {id:'moon',name:'Lua',art:'/assets/scenes/roda-moon.webp',mini:'/assets/scenes/roda-mini-moon.webp'},
+ {id:'space',name:'Espaço',art:'/assets/scenes/roda-space.webp',mini:'/assets/scenes/roda-mini-space.webp'}];`]);
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 // O teste dos lugares cobra as mesmas regras, com os nomes daqui. O Fuji não tem folha de janelas acesas: no lugar do pagode está a Skytree.
 await troca('tests/places.test.mjs',["art.replace('royal-','mini-')","art.replace('roda-','roda-mini-')"],["['fuji','moscow',","['moscow',"],["'life-lights-'+id","'roda-lights-'+id"]);
