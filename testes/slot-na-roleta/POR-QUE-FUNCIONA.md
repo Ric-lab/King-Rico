@@ -1,0 +1,144 @@
+# Por que alguns cenários funcionam
+
+Engenharia reversa pedida pelo dono em 25/12/2026, para usar em todo cenário novo ou refeito. As notas são dele: **Paris, Monte Fuji e Muralha 10; Egito e Nova York 9**. O Circo, que "chegou em algum lugar, mas precisa melhorar", serviu de contraexemplo e foi refeito com o que está aqui.
+
+Como foi feito: as seis artes sem King, placar e roda, lado a lado, e medidas nas duas janelas que o celular mostra (à esquerda e à direita do King). São só cinco cenários bons, e as amostras de cor foram escolhidas à mão: os números confirmam o que se vê, mas não substituem olhar a tela do celular.
+
+## O que os cinco têm em comum
+
+1. **Um lugar só.** O chão e a linha do horizonte são os mesmos de coluna a coluna e passam por trás do King. Na rua de Paris, no cais do Fuji, na areia do Egito e na água de Nova York, o chão da esquerda e o da direita são a mesma cor (diferença de 0 a 2). Na Muralha quem faz esse papel é a própria parede.
+2. **Um herói de cada lado, de tamanhos diferentes.** O da direita é o maior e passa da cabeça do King (Torre Eiffel, Fuji, torre do panda, pirâmide, Estátua). O da esquerda tem de metade a dois terços da altura dele, enche a largura da janela e começa **abaixo do placar**, com céu livre em cima (Arco, gato e Skytree, torre menor, Esfinge e pirâmide pequena, prédios).
+3. **O herói se solta do fundo pela cor.** Diferença de cor entre ele e o que está atrás: de 52 a 117 em quase todos (a treliça da Torre Eiffel, que deixa ver o céu, dá 36). Quase sempre é quente contra frio: laranja no violeta, ocre no azul, verde no roxo, neve no azul.
+4. **O fundo distante é silhueta.** Os prédios de Paris e de Nova York e os morros da Muralha têm um tom só, perto da cor do céu, com janelinhas acesas ou nada. Dão profundidade sem disputar.
+5. **Poucas massas grandes.** Apertando os olhos, cada lado vira duas ou três manchas. O detalhe mora **dentro** do herói (tijolo, treliça, janela) e nunca espalhado em cinco objetos do mesmo tamanho.
+6. **O chão descansa.** É a parte mais lisa da cena (detalhe de 1 a 4; nos heróis, de 9 a 15), em faixas deitadas: calçada, rua, calçada; cais, água; duna atrás de duna. Linhas finas, sem padrão que grite.
+7. **Uma faixa de outra temperatura corta a tela.** O asfalto roxo de Paris, a água azul do Fuji, a água violeta de Nova York. Separa o fundo da frente e refresca as cores quentes.
+8. **Duas famílias de cor e um acento.** Laranja e violeta com a bandeira; azul e rosa com o vermelho do torii; ocre e azul com os nós vermelhos; laranja e violeta com o turquesa; violeta e laranja com o verde da Estátua. O acento é pequeno, vivo e típico do lugar.
+9. **A moldura não se confunde com a cena.** Coluna e cena diferem de 21 a 88: vermelho liso no Fuji, prédio escuro em Nova York, pedra clara no Egito.
+10. **O que se mexe é pequeno e tem motivo.** Farol da torre, bandeira no vão, aceno do gato, tsurus, caravana, barquinho. Um movimento principal por cena, nunca em cima do herói inteiro.
+11. **O símbolo se reconhece em um segundo**, pela silhueta, sem ler detalhe.
+12. **Uma câmera só, de frente.** Arco e Torre, Fuji e gatos, pirâmides e Esfinge são vistos da mesma altura, a de quem está em pé diante da máquina. Peça vista de cima ao lado de peça vista de frente denuncia a montagem. O dono pegou isso na primeira versão do Circo novo (25/12): o carrossel estava de frente, a tenda e o carrinho, de cima. Só o chão e a beira de baixo do que é redondo mostram um pouco de fundura.
+
+## Os números
+
+| | Paris | Fuji | Muralha | Egito | Nova York | Circo antes | Circo agora |
+|---|---|---|---|---|---|---|---|
+| Nota do dono | 10 | 10 | 10 | 9 | 9 | "precisa melhorar" | a dar |
+| Chão da esquerda x da direita (0 = o mesmo) | 0 | 0 | 10 | 1 | 2 | **19** | 0 |
+| Herói da esquerda x fundo (maior solta mais) | 61 | 52 | 58 | 62 | 55 | **32** | 59 |
+| Cena x coluna | 21 | 88 | 28 | 27 | 39 | **8** | 18 |
+| Detalhe no chão (menor descansa mais) | 4,1 | 2,4 | 7,5 | 1,1 | 2,8 | **6,8** | 1,5 |
+| Contraste entre as massas, à esquerda | 25 | 22 | 21 | 20 | 15 | **12** | 26 |
+| Cores quentes / frias (%) | 50 / 31 | 15 / 48 | 70 / 25 | 79 / 9 | 26 / 47 | 79 / 14 | 68 / 21 |
+
+Para medir de novo: `so-a-arte.cjs` tira as fotos e `arte/medir.py` faz as contas.
+
+## O que estava errado no Circo e o que mudou
+
+| Antes | Agora | Aprendido com |
+|---|---|---|
+| Praça distante à esquerda e, à direita, uma parede listrada até a roda: dois lugares colados | Uma praça só; a tenda e o carrossel pisam nela | Paris (regra 1) |
+| Tenda, montanha-russa, carrinho, tapete e cordões, todos pequenos e do mesmo tamanho | Tenda grande como herói, da largura da janela, com poucos gomos largos | o Arco (2 e 5) |
+| Montanha-russa de treliça branca, com o mesmo destaque da tenda | Silhueta violeta com lâmpadas, atrás; só o trem é colorido | os prédios de Paris (4) |
+| Vermelho e rosa em cima de rosa | Céu do violeta ao pêssego, vermelho e creme na frente, azul e ouro de acento | Egito (3 e 8) |
+| Ladrilho xadrez rosa | Chão liso de linhas finas e a mureta azul do picadeiro, com estrelas, de lado a lado | a rua de Paris e a água do Fuji (6 e 7) |
+| Tenda e carrinho vistos de cima, carrossel visto de frente | Os três de frente, na mesma câmera (`de_frente` em `arte/novas/circus.py`) | todos (12) |
+| Colunas da mesma cor da tenda | Colunas mais escuras que a cena | Nova York (9) |
+
+O carrossel, que o dono já tinha aprovado, ficou como era; só ganhou uma beira redonda no lugar da parede listrada.
+
+## Taj Mahal e Moscou: quando o herói vai no centro
+
+A regra é um herói de cada lado, porque o King tampa o meio. O Taj é a exceção (dono, 25/12: "talvez ele no centro fique melhor"), e funciona por três motivos:
+
+- **Ele é simétrico e mais largo que o King.** Com o monumento a 1,37 de largura por 1 de altura, os quatro minaretes caem dentro das duas janelas laterais e a cúpula aparece acima da coroa. Quem olha só para um lado já sabe onde está.
+- **O que se perde é repetição.** Atrás do King ficam a porta e os arcos do meio; os da ponta continuam à vista.
+- **A cena vira um lugar só.** Antes, o rio de um lado e o jardim do outro se encontravam numa margem em diagonal, o mesmo defeito do Circo antigo. Visto do rio, há um muro e uma água só, de coluna a coluna.
+
+Moscou seguiu o mesmo caminho no mesmo dia (dono: "deixa o Kremlin no centro da tela"). As duas cúpulas grandes da catedral foram abertas 15% para caberem inteiras entre o King e as torres do Kremlin, e o que ficou nas pontas é silhueta de fim de tarde: tijolo violeta atrás de tijolo vermelho, para as torres não se misturarem nem com a catedral nem com a coluna.
+
+Monumento alto e estreito (Torre Eiffel, Big Ben) não serve para o centro: some inteiro atrás do King.
+
+## O segundo teste da receita: Mediterrâneo
+
+Refeito em 25/12 ("melhore o mediterrâneo"), mantendo o pedido original de dois países na mesma cena. Era o Circo antigo outra vez:
+
+| Antes | Agora | Regra |
+|---|---|---|
+| Praça e água de um lado; do outro, um paredão com quatro fileiras de casinhas até o meio da tela | Um cais e um mar só, de coluna a coluna | 1 |
+| Partenon virado e visto de cima, casas vistas de cima, Coliseu de frente | Tudo de frente, da altura de quem está no cais | 12 |
+| Pedra creme em céu creme, com coluna creme na frente | Pedra laranja e mármore contra céu azul até o horizonte; coluna branca | 3 e 9 |
+| Paredão bege liso ao lado do King | Muro, escadaria e casas: construção no lugar de pedra | 5 |
+| Coliseu cortado pela coluna, com 40 vãos miúdos | Inteiro na janela, com 28 vãos largos | 2 e 11 |
+
+Medido: herói da esquerda x fundo, de 37 para 101; chão da esquerda x da direita, de 15 para 1; cena x coluna, de 7 para 23 (Paris: 23). A nota do dono ainda falta.
+
+## O terceiro teste: Dubai, a cena de noite
+
+Refeita em 25/12 ("melhore dubai"), com o pedido original de volta à mesa: Burj Khalifa, outra coisa do Oriente Médio, "meio cassino, brilhante, noite, luzes, grandioso". O chão já era um só; o problema estava nos heróis e na moldura:
+
+| Antes | Agora | Regra |
+|---|---|---|
+| À esquerda, um palácio inventado, que não tem nome | O Atlantis The Palm, com as duas torres e o arco aberto para o céu, enchendo a janela | 2 e 11 |
+| Burj Khalifa listrado na horizontal, com cara de pilha de andares | Filetes de ouro em pé, recuos em espiral e poucas faixas escuras, como o prédio de verdade | 5 e 11 |
+| Hotel em vela branco, liso e cortado pela coluna | Inteiro, com o mastro, o heliponto e o vidro que muda de cor | 2 |
+| Prédios de fundo cheios de janela, disputando com o palácio | Silhueta de um tom, com poucas janelas, e nada atrás do arco | 4 |
+| Coluna rosa com medalhões colados, mais viva que a cena | Azul-noite com estrelas espaçadas | 9 |
+| Água com riscos em zigue-zague e piso com fio de ouro, que brigava com os botões | Reflexos deitados e macios; estrela árabe em azul sobre azul | 6 |
+
+Medido: passeio da esquerda x da direita, de 4 para 1; detalhe no chão, de 4,2 para 1,7; hotel x céu, 106 (o Arco, em Paris: 70). As camadas que se mexem somam 9 MB (Paris: 16) e, com a memória de vídeo limitada, Dubai perde tanto quanto Paris, Fuji e Muralha. Coluna x cena dá 19, no limite de baixo: quem separa as duas é a fileira de lâmpadas. A nota do dono ainda falta.
+
+O que a noite ensinou: cor com cor oposta em listra fina vira cinza na tela do celular (ouro sobre azul, no Burj), então a listra tem de ser larga e pouca; e a luz é o movimento principal, com uma onda que sobe o prédio, em vez de tudo piscando ao mesmo tempo.
+
+## O quarto teste: Sydney, bicho e monumento no mesmo chão
+
+Refeita em 25/12 ("melhore sydney"), com o pedido original de volta à mesa: "Opera de sydney e cangurus". A Ópera já era grande, mas a cena juntava dois lugares e os cangurus sumiam:
+
+| Antes | Agora | Regra |
+|---|---|---|
+| Areia à esquerda, cais e água à direita: diferença de 93 | A mesma baía e a mesma margem de terra vermelha, de coluna a coluna: diferença de 0 | 1 |
+| Ponte pequena e apagada, só do lado esquerdo | A Harbour Bridge inteira por trás do King, com o pilar de pedra enchendo a janela da esquerda | 2 e 11 |
+| Ópera laranja, da cor da areia | Velas brancas contra o azul, com o vidro escuro por dentro, como ela é | 3 e 11 |
+| Cangurus miúdos, da cor do chão, no meio de pedras e moitas | Uma mãe com o filhote na bolsa, contra a água, e três que atravessam a tela pulando | 3, 5 e 10 |
+| Coluna de pedra bege, da cor da areia | Aço treliçado azul, como o da ponte | 9 |
+| Piso em V, creme e marrom, brigando com os botões | O mesmo desenho em terracota escura, quase tom sobre tom | 6 |
+
+Medido: cena x coluna, de 21 para 47; pilar x céu, de 45 para 64; vela x céu, 61 (o Arco, em Paris: 61). As camadas que se mexem somam 7 MB (Paris: 16) e, com a memória de vídeo limitada, Sydney perde tanto quanto Paris e Fuji. A nota do dono ainda falta.
+
+O que os cangurus ensinaram: bicho se reconhece pela cabeça, e no celular ela ocupa cerca de 1/25 da largura da tela. Orelha comprida e em pé fez o canguru virar coelho; redonda, virou rato; com ponta, aberta para os lados e com o focinho comprido, virou canguru. Vale provar a cabeça no tamanho da tela antes de renderizar todos os quadros. E o pé que está no chão não pode escorregar: o quanto ele recua em cada quadro é o quanto o corpo avança na tela (`PULO`, em `vida.mjs`).
+
+## O quinto e o sexto teste: Lua e Espaço, onde não há rua nem prédio
+
+Feitas em 26/12 ("o penúltimo é na lua e o último é no espaço"). Sem monumento famoso no chão, o herói de cada lado saiu de máquina e astro de verdade, desenhados por medida:
+
+| Regra | Lua | Espaço |
+|---|---|---|
+| 1. Um chão só | Solo cinza-lilás com crateras, de coluna a coluna e até o piso | Convés azul em perspectiva: no espaço não há chão, então ele foi construído |
+| 2. Um herói de cada lado | Módulo da Apollo e Terra | Saturno no centro, com os anéis saindo dos dois lados; foguete e Estação Espacial nas pontas |
+| 3. Cor oposta | Ouro e prata contra o céu quase preto; Terra azul-viva contra a areia clara | Ouro contra violeta |
+| 4. Longe é silhueta | Morros em dois tons de lilás | Estrelas, e nada mais |
+| 9. Coluna diferente da cena | Saturno V, branco com xadrez preto | Ouro liso com um tubo de luz |
+
+Medido: na Lua, cena x coluna 32 e chão da esquerda x direita 3; no Espaço, 51 e 0 (Paris: 23 e 0). O que se mexe nas duas pesa menos que em Paris. A nota do dono ainda falta.
+
+O que elas ensinaram:
+
+- **Textura pequena e repetida numa coluna estreita vira material de casa.** As colunas do Espaço foram asa solar de cobre (parecia tijolo), espelho de telescópio em hexágono (favo de mel) e célula solar azul (azulejo de piscina). Ouro liso, com um tubo de luz e anéis brancos, resolveu.
+- **Peça que passa rente à ponta de outra parece presa nela.** Titã passava por cima do bico do foguete e virava uma bolinha espetada. Conferir o caminho inteiro de tudo que anda, e não só a primeira foto.
+- **O que sobe precisa voltar.** O dono não gosta de coisa que some: o foguete sai pelo alto, por trás do placar, e pousa de ré na mesma base.
+
+## Lista para passar antes de mostrar um cenário
+
+- [ ] Tampando o King, os dois lados parecem o mesmo lugar?
+- [ ] Todas as peças são vistas de frente, da mesma altura? (Procure tampo, telhado ou degrau aparecendo por cima em uma e na outra não.)
+- [ ] Dá para dizer o nome do herói de cada lado em um segundo, no celular?
+- [ ] O herói da esquerda enche a janela e tem céu livre entre ele e o placar?
+- [ ] Apertando os olhos, ele ainda se separa do fundo?
+- [ ] O que está longe é silhueta de um tom só?
+- [ ] O chão é a parte mais calma, e toda peça pisa nele?
+- [ ] Cada base aparece inteira, com um pedaço de chão entre ela e o degrau ou a mureta da frente? (No Circo, a faixa reta cortava a base redonda do carrossel e parecia um piso torto; dono, 25/12.)
+- [ ] Existe uma faixa de outra temperatura atravessando a tela?
+- [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
+- [ ] A coluna se separa da cena?
+- [ ] Se tirar uma peça, a cena piora? Se não piora, ela sai.
+- [ ] O que se mexe cabe na memória do celular? Camada grande e transparente pesa igual a uma cheia. Paris soma 16 MB numa tela de 1170 × 2532 e vai bem; Londres somava 35 e a tela piscava (dono, 25/12).

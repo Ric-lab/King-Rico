@@ -1,0 +1,88 @@
+/* TESTE · contador da carteira e tela do passaporte. As medidas do livro saem de --w, a largura dele aberto. */
+/* Carteira: barra mais alta com a conta de carimbos dentro, e o passaporte no lugar do nível. */
+.park-circus-scene .kr-hud-row .kr-hud-balance:has(.kr-carimbos){height:43px!important;padding-bottom:15px}
+.kr-carimbos i{bottom:4px;height:12px;right:31px;border-radius:7px}
+.kr-carimbos b,.kr-carimbos b:before{content:none;border:0;box-shadow:none}
+.kr-carimbos b{right:-9px;top:-4px;width:36px;min-width:0;height:47px;border-radius:0;background:url('/assets/symbols/roda-passaporte.webp') center/47px 47px no-repeat;filter:drop-shadow(0 2px 2px #130c42)}
+.kr-carimbos span{position:absolute;left:35px;right:31px;bottom:4px;height:12px;margin:0!important;font:800 var(--letra,12px)/13px 'Baloo 2',sans-serif!important;text-align:center;color:#fff;letter-spacing:.2px;text-shadow:0 1px 1px #04121f,0 0 3px #04121f}
+.kr-carimbos[data-pronto] i:before{background:linear-gradient(#fff3a6,#ffc62e 45%,#f09a12)}
+.kr-carimbos[data-pronto] span{color:#5a2500;text-shadow:none}
+.kr-carimbos[data-pronto] b{animation:krPronto 1.5s ease-in-out infinite}
+.kr-passe-abre{position:absolute;inset:-7px -12px;padding:0;border:0;background:none;border-radius:26px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@keyframes krPronto{50%{scale:1.14}}
+
+.kr-passe{--w:min(94vw,520px,calc((100dvh - 205px)*.85));--u:calc(var(--w)/366);position:fixed;inset:0;z-index:2147483400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;padding:8px 0;overflow:hidden;
+ background-color:#14052eeb;color:#fff3c4;font:800 15px/1.2 'Baloo 2',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:contain;touch-action:manipulation}
+.kr-passe *{box-sizing:border-box}
+.kr-passe button{font:inherit;padding:0;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kr-passe button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.kr-passe .topo{width:max(var(--w),300px);display:flex;justify-content:space-between;align-items:center}
+.kr-passe .moedas{display:flex;align-items:center;gap:7px;height:42px;padding:0 17px 0 3px;border:2px solid transparent;border-radius:22px;color:#fff;font-size:21px;font-variant-numeric:tabular-nums;
+ background:linear-gradient(#37216d,#170f40) padding-box,linear-gradient(#fff8ad,#f4a123 66%,#ffda68) border-box;box-shadow:0 2px #9b4514}
+.kr-passe .moedas img{width:36px;height:36px}
+.kr-passe .fecha{width:44px;height:44px;border-radius:50%;font-size:20px;color:#6b2e05;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd257 45%,#c27a0a);box-shadow:0 0 0 2px #6b2e05,0 3px 0 #6b2e05}
+.kr-passe .fecha:disabled{visibility:hidden;opacity:1}
+
+.kr-passe .palco{position:relative;z-index:1;flex:none;width:var(--w);height:calc(var(--w)*.71);perspective:1500px}
+.kr-passe .livro{position:relative;width:100%;height:100%;transform-style:preserve-3d;filter:none}
+.kr-passe .meio,.kr-passe .face{background:linear-gradient(105deg,#14914a,#0c7038 55%,#095a2c);box-shadow:inset 0 2.5px #2b1a14,inset 0 -2.5px #2b1a14,inset var(--fora,2.5px) 0 #2b1a14}
+.kr-passe .meio{--fora:-2.5px}
+.kr-passe .meio{position:absolute;left:50%;top:0;width:50%;height:100%;border-radius:0 15px 15px 0}
+.kr-passe .vira{position:absolute;left:0;top:0;width:50%;height:100%;transform-origin:100% 50%;transform-style:preserve-3d}
+.kr-passe .face{position:absolute;inset:0;border-radius:15px 0 0 15px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.kr-passe .capa{background:none;box-shadow:none;transform:rotateY(180deg) translateZ(1px)}
+.kr-passe .capa img{position:absolute;left:0;top:-.5%;width:101.5%;height:101%}
+/* Papel de segurança: ondas finas em verde e ouro, claras o bastante para não brigar com o carimbo. */
+.kr-passe .folha{position:absolute;inset:8px 0 8px 8px;display:flex;flex-direction:column;padding:7px 9px 8px;border-radius:9px 0 0 9px;color:#0b5a2e;
+ background:linear-gradient(270deg,#8a6a3a4d,#8a6a3a00 13%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22' fill='none' stroke-width='.8'%3E%3Cpath d='M0 5.5Q15-3 30 5.5T60 5.5M0 11Q15 2.500 30 11T60 11M0 16.500Q15 8 30 16.500T60 16.500' stroke='%230b7a3c' stroke-opacity='.17'/%3E%3Cpath d='M0 5.500Q15 14 30 5.500T60 5.500M0 11Q15 19.500 30 11T60 11M0 16.500Q15 25 30 16.500T60 16.500' stroke='%23c98a12' stroke-opacity='.19'/%3E%3C/svg%3E"),#fbf3dc;
+ box-shadow:-1px 1px #e8dbb6,-2px 2px #c9b688}
+.kr-passe .meio .folha{inset:8px 8px 8px 0;border-radius:0 9px 9px 0;background-image:linear-gradient(90deg,#8a6a3a4d,#8a6a3a00 13%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22' fill='none' stroke-width='.8'%3E%3Cpath d='M0 5.5Q15-3 30 5.5T60 5.5M0 11Q15 2.500 30 11T60 11M0 16.500Q15 8 30 16.500T60 16.500' stroke='%230b7a3c' stroke-opacity='.17'/%3E%3Cpath d='M0 5.500Q15 14 30 5.500T60 5.500M0 11Q15 19.500 30 11T60 11M0 16.500Q15 25 30 16.500T60 16.500' stroke='%23c98a12' stroke-opacity='.19'/%3E%3C/svg%3E");box-shadow:1px 1px #e8dbb6,2px 2px #c9b688}
+.kr-passe .folha small{display:flex;justify-content:space-between;font-size:calc(var(--u)*12);line-height:1.25;color:#2d7a4e}
+.kr-passe .folha small b{font-size:calc(var(--u)*13);color:#0b5a2e}
+.kr-passe .visto strong{font-size:min(calc(var(--u)*25),calc(var(--w)*.86/var(--n)));line-height:1.05;margin:1px 0 5px}
+.kr-passe .foto{flex:1;min-height:0;border-radius:8px;background:#e4efe0 50% 30%/cover no-repeat;box-shadow:0 0 0 2px #c98a12,0 0 0 3.5px #6b2e05;display:grid;place-items:center}
+.kr-passe .foto svg{height:82%}
+.kr-passe .preco{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:calc(var(--u)*8);font-size:calc(var(--u)*14);line-height:calc(var(--u)*20);white-space:nowrap}
+.kr-passe .preco img{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+.kr-passe .preco b{font-size:calc(var(--u)*18)}
+.kr-passe .libera{margin-top:0;gap:5px}
+.kr-passe .vagas{position:relative;flex:1;margin-top:3px}
+.kr-passe .vaga{position:absolute;width:var(--lado);aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;border:1.5px dashed #0b5a2e66;border-radius:50%;font-size:calc(var(--u)*13);color:#0b5a2e80}
+.kr-passe .vaga[data-tinta]{border:0}
+.kr-passe .vaga svg{width:100%;height:100%;rotate:var(--gira);opacity:.92}
+.kr-passe .aprovado{position:absolute;left:12%;right:9%;bottom:19%;rotate:-9deg;color:#c21c2b;background:#fbf3dce6;border-radius:9px;line-height:0}
+.kr-passe .visto:has(.libera) .aprovado{bottom:27%}
+.kr-passe .aprovado svg{width:100%;fill:currentColor}
+
+.kr-passe .recado{width:max(var(--w),300px);min-height:42px;margin:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;line-height:1.3;color:#ffe9b0;text-wrap:balance}
+.kr-passe .premio{display:flex;gap:9px}
+.kr-passe .premio span{display:flex;align-items:center;gap:4px;height:42px;padding:0 12px 0 6px;border:2px solid #f0b41f;border-radius:22px;background:#2a0a52;color:#fff;font-size:19px}
+.kr-passe .premio img{width:31px;height:31px;object-fit:contain}
+.kr-passe .vai{width:min(330px,88vw);min-height:54px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:18px;font-size:20px;color:#fff;background:linear-gradient(#4a9bf0,#1f62c4);box-shadow:0 0 0 2px #ffd257,0 5px 0 2px #0f3a7c,inset 0 2px #bfe0ff80;text-shadow:0 2px #174a92}
+.kr-passe .vai img{width:28px;height:28px}
+.kr-passe .vai:active:not(:disabled){translate:0 3px;box-shadow:0 0 0 2px #ffd257,0 2px 0 2px #0f3a7c}
+.kr-passe .vai:disabled{visibility:hidden}
+.kr-passe .parte{font-size:23px;color:#5a2500;text-shadow:0 1px #ffffff8c;background:linear-gradient(#fff3a6,#ffc62e 48%,#f09a12);box-shadow:0 0 0 2px #7a3a05,0 5px 0 2px #8a4a05,inset 0 2px #fffbe0;animation:krParte 1.4s ease-in-out infinite}
+@keyframes krParte{50%{scale:1.035}}
+
+.kr-passe .mapa{position:relative;width:var(--w);aspect-ratio:370/172;flex:none;margin-top:5px}
+.kr-passe .mapa>svg{position:absolute;inset:0;width:100%;height:100%}
+.kr-passe .mapa button{position:absolute;width:12.4%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#55308f,#2c1258);box-shadow:0 0 0 2px #a47ad0}
+.kr-passe .mapa button>*{grid-area:1/1}
+.kr-passe .mapa img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.kr-passe .mapa button>svg{width:56%;z-index:1}
+.kr-passe .mapa [data-lugar=aberto]{box-shadow:0 0 0 2px #ffd257}
+.kr-passe .mapa [data-lugar=proximo]{box-shadow:0 0 0 2px #ffd257}
+.kr-passe .mapa [data-lugar=proximo] img{filter:brightness(.5)}
+.kr-passe .mapa [data-lugar=fechado] img{display:none}
+.kr-passe .mapa [aria-current]{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #ffb52a,0 0 13px 6px #ffc33899}
+
+/* Limite da aposta: cadeado na tecla + e a placa sobre o visor que diz o que abre, e onde. */
+.park-circus-stage .park-bet-plus[data-teto]>.park-bet-key-face{background-image:url('/assets/machine/roda-tecla-fechada.svg');filter:saturate(.62) brightness(.86)}
+.kr-cadeado{position:absolute;left:35px;top:5px;width:52px;height:52px;pointer-events:none;filter:drop-shadow(0 2px 1px #04174f);transition:transform 130ms ease-out}
+.park-bet-step:active .kr-cadeado{transform:translateY(12px);transition-duration:45ms}
+.kr-cadeado svg{width:100%;height:100%;display:block}
+.kr-teto{position:fixed;z-index:2147483000;translate:-50% -50%;box-sizing:border-box;margin:0;padding:3px 14px 4px;white-space:nowrap;border:2px solid transparent;border-radius:15px;pointer-events:none;text-align:center;color:#fff;font:800 17px/1.15 'Baloo 2',system-ui,sans-serif;
+ background:linear-gradient(#46298a,#1c1150) padding-box,linear-gradient(#fff8ad,#f4a123 60%,#c27a0a) border-box;box-shadow:0 3px 8px #0008}
+.kr-teto b{display:block;font-size:14px;color:#ffd34a}
+@media(prefers-reduced-motion:reduce){.kr-carimbos b,.kr-passe .parte{animation:none!important}}
