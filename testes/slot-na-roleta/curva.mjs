@@ -23,9 +23,7 @@ for(let j=0;j<+quantos;j++){
    if(!q.visto||m.state().cloverFreeSpinId)continue;
    if(lugar===passe.VOLTA.length)break;
    if(q.falta){espera++;continue;} // a viagem só acende quando sobra moeda para mais 20 giros
-   if(!q.breve){saldo=(await m.run(act('viagem',{bet}))).player.balance;break;}
-   // Lugar que ainda não tem cena: a conta segue como se tivesse.
-   const st=m.exportState();saldo-=q.preco;const agora=Math.round(saldo*100);Object.assign(st.park.viagem,{lugar:lugar+1,carimbos:0,banco:0});Object.assign(st.park.director,{phase:'sobe',anchor:agora,last:agora,dry:0});st.records.find(r=>r[0]==='players/preview')[1].balanceUnits=agora;m=createPreview(st,rng);break;
+   saldo=(await m.run(act('viagem',{bet}))).player.balance;break;
   }
   t.cenas.push({horas:nesta/HORA,espera,saldo});
  }

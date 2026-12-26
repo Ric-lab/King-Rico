@@ -4,7 +4,6 @@
 const PASSE=9,PAGINA=10; // o número da peça e quantos carimbos cabem numa página
 const SOBRA=20;          // apostas que têm de sobrar na carteira: sem isto, conta nova zerava ao viajar
 const POR_CARIMBO=2;     // apostas que cada carimbo guarda para o prêmio da página
-const PRONTOS=13;        // lugares com cena pronta: México e Castelo do King Rico ainda vão ser feitos
 // Uma linha por lugar: de quantos em quantos giros cai a trinca, quantos carimbos o visto pede, quanto custa a viagem que sai dali e a maior
 // aposta que o lugar libera.
 // Medido em curva.mjs: a volta inteira leva umas 150 horas, a primeira viagem uns três minutos, e cada uma demora mais que a anterior.
@@ -41,10 +40,10 @@ function recebe(p,park,stake){
  p.peachBank={count:5,units:(p.peachBank?.units||0)+joias*stake};p.peaches=5;park.cedros=5;p.balanceUnits+=moedas;delete v.premio;
  return {moedas,escudos,joias};
 }
-// O que falta para embarcar, na aposta de agora. `falta` é quantas moedas ainda precisam entrar.
+// O que falta para embarcar, na aposta de agora. `falta` é quantas moedas ainda precisam entrar; no último lugar (`fim`) o visto fecha a volta.
 function embarque(park,balance,stake){
  const v=jornada(park),e=etapa(v.lugar),custo=e.preco*100;
- return {...e,carimbos:v.carimbos,pede:e.carimbos,destino:v.lugar+1,breve:v.lugar>=PRONTOS,visto:v.carimbos>=e.carimbos,falta:Math.max(0,custo+SOBRA*stake-balance)};
+ return {...e,carimbos:v.carimbos,pede:e.carimbos,destino:v.lugar+1,fim:v.lugar>=VOLTA.length,visto:v.carimbos>=e.carimbos,falta:Math.max(0,custo+SOBRA*stake-balance)};
 }
 const nega=message=>{throw Object.assign(new Error(message),{code:'king-rico/failed-precondition'});};
 function viaja(p,park,stake){
@@ -52,7 +51,7 @@ function viaja(p,park,stake){
  if(park.cloverFreeSpinId)nega('Use o giro grátis antes de viajar.');
  const premio=recebe(p,park,stake),e=embarque(park,p.balanceUnits,stake);
  if(!e.visto)nega('Ainda faltam carimbos para essa viagem.');
- if(e.breve)nega('Esse lugar ainda não abriu.');
+ if(e.fim)nega('Essa é a última parada: a volta está completa.');
  if(e.falta)nega('Faltam moedas para essa viagem.');
  p.balanceUnits+=v.banco-e.preco*100; // o que uma página incompleta guardou volta para o dono
  park.viagem={lugar:v.lugar+1,carimbos:0,banco:0};
@@ -60,4 +59,4 @@ function viaja(p,park,stake){
  if(park.director)Object.assign(park.director,{phase:'sobe',anchor:p.balanceUnits,last:p.balanceUnits,dry:0});
  return {de:v.lugar,para:v.lugar+1,preco:e.preco,...(premio?{premio}:{})};
 }
-module.exports={PASSE,PAGINA,SOBRA,POR_CARIMBO,PRONTOS,VOLTA,etapa,novo,jornada,vaga,limite,agora,carimba,recebe,embarque,viaja};
+module.exports={PASSE,PAGINA,SOBRA,POR_CARIMBO,VOLTA,etapa,novo,jornada,vaga,limite,agora,carimba,recebe,embarque,viaja};

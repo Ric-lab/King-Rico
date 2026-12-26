@@ -2,7 +2,7 @@
 //   node testes/slot-na-roleta/minis.cjs http://127.0.0.1:4181/site/ [lugar,lugar]      grava arte/minis/roda-mini-<lugar>.webp
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');const [,,url='http://127.0.0.1:4181/site/',so,prova]=process.argv;
 // Meio, topo e lado do recorte, em pontos da tela de 390 x 844: o monumento fica no centro.
-const CORTE={circus:[284,10,186],egypt:[282,0,196],paris:[296,8,180],'new-york':[286,0,186],fuji:[258,10,200],'great-wall':[292,8,186],'taj-mahal':[195,2,238],london:[288,0,186],moscow:[195,2,238],rio:[290,74,170],mediterranean:[306,62,150],dubai:[290,14,186],sydney:[268,40,196]},TAM=400; // o visto do passaporte usa a mesma foto, em 160 pontos de lado
+const CORTE={circus:[284,10,186],egypt:[282,0,196],paris:[296,8,180],'new-york':[286,0,186],fuji:[258,10,200],'great-wall':[292,8,186],'taj-mahal':[195,2,238],london:[288,0,186],moscow:[195,2,238],rio:[290,74,170],mediterranean:[306,62,150],dubai:[290,14,186],sydney:[268,40,196],moon:[300,76,126],space:[160,14,250]},TAM=400; // o visto do passaporte usa a mesma foto, em 160 pontos de lado
 const lugares=so&&so!=='todos'?so.split(','):Object.keys(CORTE),fila=[...lugares];
 (async()=>{const b=await chromium.launch(),pasta=path.join(__dirname,'arte/minis');fs.mkdirSync(pasta,{recursive:true});
  await Promise.all([0,1,2,3].map(async()=>{for(let id;id=fila.shift();){

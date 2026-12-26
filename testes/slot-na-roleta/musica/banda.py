@@ -30,6 +30,7 @@ INSTRUMENTOS = {
     'cavaquinho': (8, 24, .004, 0, 0, 14), 'violao_aco': (0, 25, .005, 0, 0, 12), 'bouzouki': (8, 25, .005, 0, 0, 12), 'rabeca': (0, 110, .04, 7, -.3, 0), 'gaita': (0, 22, .015, 4, 0, 0),
     'sax_tenor': (0, 66, .015, 6, -.2, 0), 'abafada': (0, 28, .005, 0, 0, 0),
     'piano_eletrico': (0, 4, 0, 0, 0, 0), 'baixo_eletrico': (0, 33, .008, 0, 0, 0), 'veu': (0, 89, .1, 0, 0, 0),
+    'timpano': (0, 47, 0, 0, 0, 0), 'orgao': (0, 19, .02, 0, 0, 0), 'onda': (0, 81, .004, 5, 0, 0), 'quadrada': (0, 80, .004, 0, 0, 0), 'baixo_synth': (0, 38, .004, 0, 0, 0), 'cordas_synth': (0, 50, .05, 0, 0, 0), 'cristal': (0, 98, 0, 0, 0, 0),
 }
 # nome: (banco, programa, tecla)
 PECAS = {
