@@ -152,11 +152,12 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 - **Efeitos:** clarão, sol do MEGA e do MAX, tremor, cometas da moldura, brilho do prêmio, respingos, voo do escudo e da joia e defesa miram a roda e a slot aberta.
 - **Ponteiro bem pequeno (dono, 26/12: "deixar o ponteiro bem pequeno, veja como temos ele na versão oficial"):** a mesma pedra de ouro lapidado da oficial, com 15 pontos de largura (o triângulo de rubi tinha 26), engastada no aro. A ponta nunca chega ao número, com a slot fechada ou aberta.
 - **Aros finos (dono, 26/12):** o de fora caiu de 8,6 para 5,2 e o de dentro, "um tiquinho", de 4,2 para 3,2. A roda e o miolo têm o mesmo tamanho; quem ganhou espaço foi a faixa dos números.
-- **Vai e vem no giro (dono, 26/12):** a roda gira rápido, vira o lado num estalo, volta mais de uma volta na mesma pressa, vira de novo e para, com os números sempre nítidos (`vaivem.mjs`).
+- **Vai e vem no giro (dono, 26/12):** "gira, gira revés (mais tempo), gira (rapidinho para parar)", com os números sempre nítidos (`vaivem.mjs`). São cerca de 0,45 s para a frente, 1,1 s no revés e 0,5 s da arrancada até parar.
   - A primeira versão imitava a ilusão do fidget spinner com um borrão e doze riscos, e ele recusou: "não precisava disso, era só fazer o normal, com os números fazendo esse vai e vem". Nada de borrão, risco ou brilho por cima da roda.
-  - A segunda versão freava antes de voltar, e ele pediu: "tem que fazer girar mais rápido". Agora vai a 1,05 grau por ms (era 0,62) e volta a 0,9 (era 0,42); cada virada dura 110 ms, para ela não parecer parar no meio.
-  - A velocidade nunca dá salto. Não decide nada: o vão da parada continua sendo o do valor confirmado, e o giro inteiro leva cerca de 2,2 s (0,1 s a mais que sem o vai e vem).
+  - A segunda versão freava antes de voltar, e ele pediu: "tem que fazer girar mais rápido". Foi de 0,62 para 1,05 grau por ms, e na terceira ele pediu para dobrar: hoje são 2,1 para a frente e 2 no revés, com viradas de 130 ms, para ela não parecer parar no meio.
+  - Em tela de 60 quadros a roda anda 35 graus por quadro. Pela energia de movimento entre quadros, o olho ainda lê o sentido certo nessa faixa (1,8 a 2,2); perto de 1,6 o sentido se perde e em 3 ela parece girar ao contrário. Mudar a velocidade pede refazer essa conta.
+  - A velocidade nunca dá salto. Não decide nada: o vão da parada continua sendo o do valor confirmado, e o giro inteiro leva cerca de 2,1 s, como sem o vai e vem.
   - Quem pediu menos movimento no aparelho continua sem giro.
-  - `conferir.cjs` cobra as duas coisas: a roda tem de voltar para trás no meio do giro e parar no valor confirmado.
+  - `conferir.cjs` cobra as duas coisas: o revés tem de ser o trecho mais longo do giro, e a roda tem de parar no valor confirmado.
 - **Fora da placa (pedido do dono):** escudos e joias nos dois cantos de baixo, visor entre a roda e o SPIN.
 - **Tela cheia:** liga no primeiro toque em qualquer aparelho que ofereça, e há um botão para voltar a ela. Na prévia é só em Android e só ao tocar no palco.

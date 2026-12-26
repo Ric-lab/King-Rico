@@ -41,11 +41,11 @@ async function tela(b,w,h){
    if(performance.now()-R.desde<450||R.grades.has(k))return;R.grades.add(k);
    if([0,1].some(q=>new Set(v[q]).size<3||v[q].some(x=>g.slice(q*6,q*6+3).includes(x)))){R.repete++;(R.quais??=[]).push(k);}
   },40);
-  // A roda, quadro a quadro: no meio do giro ela volta para trás e, parado, o vão do ponteiro é o do valor confirmado.
+  // A roda, quadro a quadro: ela gira, volta para trás por mais tempo, gira de novo e, parada, o vão do ponteiro é o do valor confirmado.
   const m=s.querySelector('.kr-wheel .park-wheel-machine'),w=m.querySelector('.park-wheel'),vaos=[...w.querySelectorAll('span')];Object.assign(R,{paradas:0,inverteu:0,errou:0,demorou:0});let q=null;
   (function olha(){
-   if(m.classList.contains('is-spinning')){const a=+w.style.transform.match(/-?[\d.]+/)[0];q??={a,t:performance.now(),tras:0};if(a<q.a)q.tras+=q.a-a;q.a=a;}
-   else if(q){const g=(360-(+w.style.transform.match(/-?[\d.]+/)[0]%360)+360)%360,i=Math.round(g/30)%12,x=vaos[i].textContent.trim();R.paradas++;if(q.tras>200)R.inverteu++;R.demorou=Math.max(R.demorou,performance.now()-q.t);
+   if(m.classList.contains('is-spinning')){const a=+w.style.transform.match(/-?[\d.]+/)[0];const agora=performance.now();q??={a,t:agora,u:agora,tras:0,ida:0,reves:0,fim:0};if(a<q.a){q.tras+=q.a-a;q.reves+=agora-q.u;}else q[q.reves?'fim':'ida']+=agora-q.u;q.a=a;q.u=agora;}
+   else if(q){const g=(360-(+w.style.transform.match(/-?[\d.]+/)[0]%360)+360)%360,i=Math.round(g/30)%12,x=vaos[i].textContent.trim();R.paradas++;if(q.tras>700&&q.reves>q.ida&&q.reves>q.fim)R.inverteu++;R.demorou=Math.max(R.demorou,performance.now()-q.t);
     if(Math.abs(g/30-Math.round(g/30))>.01||!vaos[i].classList.contains('is-drawn')||s.querySelector('.kr-wheel').getAttribute('aria-label')!=='Multiplicador '+x||+x.slice(1)!==(__fc._cloudSpin?.outcome?.cascade?.spinX||1))R.errou++;q=null;}
    requestAnimationFrame(olha);})();
   __fc.toggleAuto();});
@@ -53,7 +53,7 @@ async function tela(b,w,h){
  const r=await p.evaluate(()=>({...__r,grades:__r.grades.size}));
  diz(t,'pedaços nunca repetem a linha vizinha',r.grades>2&&!r.repete,r.grades+' grades, '+r.repete+' repetidas '+(r.quais||''));
  diz(t,'círculo da troca sai e chega na casa',!r.verde||r.verdeCerto/r.verde>.5,(r.verdeCerto||0)+' de '+(r.verde||0)+' medidas no centro da casa');
- diz(t,'a roda vai e volta no giro e para no valor confirmado',r.paradas>2&&r.inverteu===r.paradas&&!r.errou,r.paradas+' giros, '+r.inverteu+' com a volta, '+r.errou+' errados, o mais longo '+Math.round(r.demorou)+' ms');
+ diz(t,'a roda gira, volta por mais tempo, gira e para no valor confirmado',r.paradas>2&&r.inverteu===r.paradas&&!r.errou,r.paradas+' giros, '+r.inverteu+' com a volta, '+r.errou+' errados, o mais longo '+Math.round(r.demorou)+' ms');
  diz(t,'luz do prêmio em cima da peça',r.desvio<1.5,r.luz+' medidas, maior desvio '+r.desvio.toFixed(2));
 }
 (async()=>{const b=await chromium.launch();await Promise.all([[390,844],[360,640],[430,932],[768,1024]].map(([w,h])=>tela(b,w,h)));await b.close();console.log(erros.length?erros.length+' ERRO(S)':'TUDO CERTO');process.exit(erros.length?1:0);})().catch(e=>{console.log(e);process.exit(1);});

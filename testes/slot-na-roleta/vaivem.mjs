@@ -1,26 +1,24 @@
-// TESTE · o vai e vem da roda no giro (dono, 26/12): ela gira rápido, vira o lado num estalo, volta na mesma pressa, vira de novo e para.
-// A roda é a de sempre, com os números nítidos; só o movimento muda. Quem dá a sensação de velocidade é a virada curta: ela nunca parece frear no meio.
+// TESTE · o vai e vem da roda no giro (dono, 26/12): "gira, gira revés (mais tempo), gira (rapidinho para parar)".
+// A roda é a de sempre, com os números nítidos; só o movimento muda, e as viradas são curtas para ela nunca parecer parar no meio.
 // Ele não decide nada: a parada continua no vão do valor que a carteira confirmou.
-const SOBE=140,VAI=1.05,VOLTA=-.9;
-// Graus que faltam, no mínimo, quando ela começa a parar: quase uma volta, para a chegada não ser seca.
-export const FOLGA=300;
-// O ciclo depois da arrancada: [ms, graus por ms]. Se a rodada demora, ele se repete.
-const CICLO=[[0,VAI],[340,VAI],[450,VOLTA],[880,VOLTA],[990,VAI],[1450,VAI]],FIM=CICLO.at(-1)[0];
-const trecho=t=>{const i=CICLO.findIndex(([a],k)=>k&&t<=a),[a,v]=CICLO[i-1],[b,w]=CICLO[i];return {i,u:t-a,v,k:(w-v)/(b-a)};};
-const area=t=>{const {i,u,v,k}=trecho(t);let s=v*u+k*u*u/2;for(let j=1;j<i;j++)s+=(CICLO[j][0]-CICLO[j-1][0])*(CICLO[j][1]+CICLO[j-1][1])/2;return s;},VOLTA_INTEIRA=area(FIM);
-// Velocidade com a roda solta há t ms.
+const SOBE=110,VIRA=380,VIRADA=130,VAI=2.1,VOLTA=-2;
+// Graus que faltam, no mínimo, quando ela arranca para parar: pouco mais de uma volta.
+export const FOLGA=400;
+// Velocidade em graus por ms, com a roda solta há t ms: gira, vira e fica no revés até a hora de parar, mesmo que a rodada demore.
 export function solta(t){
  if(t<SOBE)return VAI*t/SOBE;
- const {u,v,k}=trecho((t-SOBE)%FIM);return v+k*u;
+ if(t<VIRA)return VAI;
+ return VAI+(VOLTA-VAI)*Math.min(1,(t-VIRA)/VIRADA);
 }
 // Quantos graus ela já andou nesse tempo. Sai do relógio, e não dos quadros: em celular lento o vai e vem tem o mesmo tamanho.
 export function percurso(t){
  if(t<SOBE)return VAI*t*t/(2*SOBE);
- return VAI*SOBE/2+Math.floor((t-SOBE)/FIM)*VOLTA_INTEIRA+area((t-SOBE)%FIM);
+ const ida=VAI*(Math.min(t,VIRA)-SOBE/2),u=Math.min(VIRADA,Math.max(0,t-VIRA));
+ return ida+VAI*u+(VOLTA-VAI)*u*u/(2*VIRADA)+VOLTA*Math.max(0,t-VIRA-VIRADA);
 }
-// Freada: de onde estiver, para trás ou para a frente, ela retoma o embalo e para no vão escolhido.
+// Parada: de onde estiver, no revés ou não, ela vira, arranca para a frente e para no vão escolhido.
 export function freada({angulo,v},agora,vao){
- const ms=56*(VAI-v),meio=angulo+(v+VAI)/2*ms,n=vao(meio);
+ const ms=VIRADA*(VAI-v)/(VAI-VOLTA),meio=angulo+(v+VAI)/2*ms,n=vao(meio);
  return {...n,t:agora,de:angulo,v,ms,meio,fim:2*(n.to-meio)/VAI};
 }
 export function freando(f,agora){
