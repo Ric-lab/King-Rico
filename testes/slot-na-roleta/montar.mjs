@@ -46,11 +46,11 @@ await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles
  // Endereço completo: a mesma variável é lida por folhas de estilo de pastas diferentes.
  [`'url("'+gem+'")'`,`'url("'+new URL(gem,document.baseURI)+'")'`]);
 // Vai e vem da roda no giro (vaivem.mjs): muda só o caminho. O vão da parada continua sendo o do valor confirmado.
-await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {solta,percurso,freada,freando} from './vaivem.mjs';\nexport const POCKETS="],
+await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,percurso,freada,freando} from './vaivem.mjs';\nexport const POCKETS="],
  ['let angle=landing(0,1,0),at=0,','let sai=0,parte=0,angle=landing(0,1,0),at=0,'],
  ['const u=Math.min(1,(now-brake.t)/brake.ms);\n   angle=brake.from+(brake.to-brake.from)*u*(2-u);paint();\n   if(u>=1)return rest();','const q=freando(brake,now);angle=q.angulo;paint();\n   if(q.parou)return rest();'],
  ['speed=Math.min(SPEED,speed+dt*SPEED/220);angle+=speed*dt;paint();','speed=Math.min(SPEED,speed+dt*SPEED/220);angle=parte+percurso(now-sai);paint();'],
- ['const n=nearest(angle,x);index=n.index;\n  brake={t:fc.now(),from:angle,to:n.to,ms:2*(n.to-angle)/Math.max(.2,speed)};','const t=fc.now();brake=freada(brake?freando(brake,t):{angulo:parte+percurso(t-sai),v:solta(t-sai)},t,meio=>nearest(meio,x));index=brake.index;'],
+ ['const n=nearest(angle,x);index=n.index;\n  brake={t:fc.now(),from:angle,to:n.to,ms:2*(n.to-angle)/Math.max(.2,speed)};','const t=fc.now();brake=freada(brake?freando(brake,t):{angulo:parte+percurso(t-sai),v:solta(t-sai)},t,meio=>nearest(meio,x,FOLGA));index=brake.index;'],
  ['brake=null;speed=raf?speed:0;','brake=null;speed=raf?speed:0;sai=fc.now();parte=angle;']);
 await troca(P+'royal-swap.mjs',// Troca automática (dono): as duas peças se mostram e a joia age sozinha. Tocar nelas só adianta.
  ['let live=null,busy=false;','let live=null,busy=false,forced=false,timer=0;'],['fc.state.feature||fc.state.auto||','fc.state.feature||fc.state.auto&&!forced||'],

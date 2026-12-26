@@ -45,7 +45,7 @@ async function tela(b,w,h){
   const m=s.querySelector('.kr-wheel .park-wheel-machine'),w=m.querySelector('.park-wheel'),vaos=[...w.querySelectorAll('span')];Object.assign(R,{paradas:0,inverteu:0,errou:0,demorou:0});let q=null;
   (function olha(){
    if(m.classList.contains('is-spinning')){const a=+w.style.transform.match(/-?[\d.]+/)[0];q??={a,t:performance.now(),tras:0};if(a<q.a)q.tras+=q.a-a;q.a=a;}
-   else if(q){const g=(360-(+w.style.transform.match(/-?[\d.]+/)[0]%360)+360)%360,i=Math.round(g/30)%12,x=vaos[i].textContent.trim();R.paradas++;if(q.tras>60)R.inverteu++;R.demorou=Math.max(R.demorou,performance.now()-q.t);
+   else if(q){const g=(360-(+w.style.transform.match(/-?[\d.]+/)[0]%360)+360)%360,i=Math.round(g/30)%12,x=vaos[i].textContent.trim();R.paradas++;if(q.tras>200)R.inverteu++;R.demorou=Math.max(R.demorou,performance.now()-q.t);
     if(Math.abs(g/30-Math.round(g/30))>.01||!vaos[i].classList.contains('is-drawn')||s.querySelector('.kr-wheel').getAttribute('aria-label')!=='Multiplicador '+x||+x.slice(1)!==(__fc._cloudSpin?.outcome?.cascade?.spinX||1))R.errou++;q=null;}
    requestAnimationFrame(olha);})();
   __fc.toggleAuto();});
