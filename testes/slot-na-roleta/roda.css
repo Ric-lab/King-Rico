@@ -2,7 +2,7 @@
    Tudo parte do centro da roda: --tr-x e --tr-y, em unidades do palco (453 de largura). */
 .park-circus-stage:has(.kr-wheel){--tr-x:226.5px;--tr-y:434px;--tr-r:221px;--kr-rim:221px;--kr-wheel-size:1;--kr-hub:0px}
 /* O King espia por trás do topo da roda e sobe um pouco quando ela cresce. A roda e a slot escondem o resto do corpo. */
-.park-circus-stage:has(.kr-wheel) .park-mascot{z-index:-1!important;translate:1.9px calc(12px - var(--tr-desce)*.5);scale:.9;transform-origin:164.6px 215px;transition:translate .34s}
+.park-circus-stage:has(.kr-wheel) .park-mascot{z-index:-1!important;translate:1.9px calc(12px + var(--tr-rei));scale:.9;transform-origin:164.6px 215px}
 /* Roda */
 .park-circus-stage .kr-wheel.kr-wheel{left:var(--tr-x);top:var(--tr-y);width:0;height:0;overflow:visible;transform-origin:0 0;scale:var(--tr-z)}
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{left:0;top:0;transform:translate(-50%,-50%)}
@@ -10,6 +10,8 @@
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{--kr-disc:calc(var(--kr-rim) - 5.2px)}
 .kr-wheel.kr-wheel .park-wheel{left:5.2px;top:5.2px}
 .kr-wheel.kr-wheel .park-wheel-rim{box-shadow:0 0 0 1.6px #792e10,0 5px 15px #33082288}
+/* Forro: o meio da roda, que a slot sempre tapa, tem a cor do papel. Quando a slot muda de tamanho, o celular às vezes leva um quadro para repintar o papel, e os gomos da roda piscavam atrás das peças. */
+.kr-wheel.kr-wheel .park-wheel:after{display:block;z-index:3;inset:calc(var(--kr-disc) - 167px);background:#fffdf8}
 /* O número ocupa pouco mais da metade da faixa e fica no meio dela. Com a slot aberta a faixa estreita por dentro: ele anda 2,6 pontos para fora, de uma vez, e nem sorteado encosta no aro. */
 .kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-0.9034 - .5em);font-size:33px;translate:0 0;transition:translate 0s .25s,scale .3s}
 .tr-aberta .kr-wheel.kr-wheel .park-wheel>span>b{translate:0 -2.6px;transition-delay:0s}
@@ -33,40 +35,43 @@
 /* Rolos: o miolo da roda É a slot (roda.mjs desenha papel, divisas e aro). O círculo inteiro são três fitas da mesma largura, de aro a aro, e mais nada
    (dono, 25/12: "o meio fica só com as fitas"). Medidas com a roda parada, em pontos do palco a partir do centro: raio 169, divisas a 56,3, peças laterais a 100,6, linhas a 76,2.
    A peça lateral fica mais perto da divisa que do aro (folga de 10): é o que deixa a do canto caber no círculo.
-   Do toque no SPIN até a rodada acabar, a roda cresce (--tr-z) só até a beira da tela e o miolo cresce mais que ela (--tr-m), por cima da faixa dos números.
    O tranco do começo do giro é o pulso de roda.mjs, somado a isto. */
-.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1;--tr-desce:0px}
-.park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.02;--tr-m:1.008;--tr-desce:5px}
-/* Câmera (dono, 26/12). A base é a da oficial (ui/park/spin-v7.css e royal.css): a cada giro o jogo sorteia um de quatro níveis de aproximação, só de enfeite;
-   a slot avança devagar enquanto as fitas correm, recua quando a segunda trava, avança na trinca e avança mais no prêmio grande.
-   Aqui quem avança é o miolo (--tr-m), por cima da faixa, porque a roda já está na beira da tela, e o fundo (--tr-f) avança junto, em volta do mesmo centro.
-   O limite do miolo é 1,055: dali em diante o aro encosta no contorno dos números. Por isso, na trinca, a roda também avança (--tr-z, até 1,048) e só o fio de ouro
-   de fora passa da beira da tela. A slot cresce 6,2% na trinca (eram 3,5%), 6,9% na segunda cascata e 7,5% da terceira em diante. Girando, a roda continua inteira na tela.
-   Os trancos, que vão e voltam, ficam em zoom.mjs. */
-/* O fundo só avança no prêmio: ampliar a tela inteira o tempo todo pesa no celular simples, e guardado para a hora certa ele faz a trinca parecer maior. */
-.park-circus-scene:has(.kr-wheel){--tr-f:1}
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1;--tr-arco:0px;--tr-visor:0px;--tr-rei:0px;--tr-ad:0px}
+.park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.02;--tr-m:1.008;--tr-arco:5px;--tr-visor:5px;--tr-rei:-3px}
+/* Câmera (dono, 26/12: "na hora do spin tem que valorizar mais a slot, crescendo bastante ela na tela"). Parada, a roda ocupa a largura da tela; do toque no SPIN
+   até a rodada acabar, quem ocupa é a slot. Para isso a câmera avança na cena (--tr-z): os números dos lados saem da tela, e o sorteado, no alto, fica sempre inteiro.
+   A slot cresce de 25% a 29% no giro, 34% na trinca, 36% na segunda cascata e 38% da terceira em diante e no MAX.
+   Por cima disso continua a base da oficial (ui/park/spin-v7.css e royal.css): a cada giro o jogo sorteia um de quatro níveis de aproximação, só de enfeite, e o miolo
+   avança devagar sobre a faixa (--tr-m) enquanto as fitas correm. O limite dele é 1,055: dali em diante o aro encosta no contorno dos números.
+   O que mora embaixo da roda dá lugar a ela: contadores (--tr-arco), visor (--tr-visor), +1.000 (--tr-ad); o King sobe (--tr-rei). Os trancos, que vão e voltam, ficam em zoom.mjs.
+   Quem pede menos movimento no celular fica só com os 2%. */
+/* O fundo fica parado: é contra ele que a slot parece vir para a frente, e ampliar a tela inteira junto custava um quarto dos quadros na abertura e na trinca. */
 @media(prefers-reduced-motion:no-preference){
+ .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.24;--tr-arco:66px;--tr-visor:34px;--tr-rei:-31px;--tr-ad:10px}
  .park-circus-stage.tr-aberta:is([data-camera="roll"],[data-camera="prize"])[data-zoom="small"]:has(.kr-wheel){--tr-m:1.015}
  .park-circus-stage.tr-aberta:is([data-camera="roll"],[data-camera="prize"])[data-zoom="medium"]:has(.kr-wheel){--tr-m:1.031}
  .park-circus-stage.tr-aberta:is([data-camera="roll"],[data-camera="prize"])[data-zoom="large"]:has(.kr-wheel){--tr-m:1.043}
  .park-circus-stage.tr-aberta.tr-suspense:has(.kr-wheel){--tr-m:1.05}
  .park-circus-stage.tr-aberta.tr-poder:has(.kr-wheel){--tr-m:1.045}
- .park-circus-stage.tr-aberta.kr-trio-zoom:has(.kr-wheel){--tr-m:1.05;--tr-z:1.04}
- .park-circus-stage.tr-aberta.kr-trio-zoom[data-tr-cascata="2"]:has(.kr-wheel){--tr-m:1.052;--tr-z:1.045}
- .park-circus-stage.tr-aberta:is(.kr-trio-zoom[data-tr-cascata="3"],[data-camera="prize"][data-zoom="max"]):has(.kr-wheel){--tr-m:1.055;--tr-z:1.048}
- .park-circus-scene:has(.tr-aberta.kr-trio-zoom){--tr-f:1.06}
- .park-circus-scene:has(.tr-aberta.kr-trio-zoom[data-tr-cascata="2"]){--tr-f:1.075}
- .park-circus-scene:has(.tr-aberta:is(.kr-trio-zoom[data-tr-cascata="3"],[data-camera="prize"][data-zoom="max"])){--tr-f:1.09}
+ .park-circus-stage.tr-aberta.kr-trio-zoom:has(.kr-wheel){--tr-m:1.05;--tr-z:1.28;--tr-arco:71px;--tr-visor:38px;--tr-rei:-34px}
+ .park-circus-stage.tr-aberta.kr-trio-zoom[data-tr-cascata="2"]:has(.kr-wheel){--tr-m:1.052;--tr-z:1.295;--tr-arco:73px;--tr-visor:39px;--tr-rei:-36px}
+ .park-circus-stage.tr-aberta:is(.kr-trio-zoom[data-tr-cascata="3"],[data-camera="prize"][data-zoom="max"]):has(.kr-wheel){--tr-m:1.055;--tr-z:1.31;--tr-arco:75px;--tr-visor:40px;--tr-rei:-38px}
 }
-.park-circus-scene:has(.kr-wheel) .park-circus-ambient{scale:var(--tr-f);transform-origin:var(--tr-mira,50% 45%);transition:scale .4s cubic-bezier(.25,.8,.4,1);will-change:scale}
-.park-circus-scene:has(.tr-aberta:is(.kr-trio-zoom,[data-camera="prize"])) .park-circus-ambient{transition:scale .29s cubic-bezier(.2,.65,.35,1)}
-.park-circus-stage:has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .34s cubic-bezier(.3,1.5,.5,1)}
-.park-circus-stage:not(.tr-aberta):has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .42s cubic-bezier(.4,0,.2,1)}
-.park-circus-stage.tr-aberta[data-camera="roll"]:has(.kr-wheel) .kr-cabinet-impact{transition:scale .83s ease-in-out}
-.park-circus-stage.tr-aberta.tr-suspense:has(.kr-wheel) .kr-cabinet-impact{transition:scale 1.1s cubic-bezier(.45,0,.75,.75)}
-.park-circus-stage.tr-aberta.tr-poder:has(.kr-wheel) .kr-cabinet-impact{transition:scale .8s ease-in-out}
+/* Abrir é um salto: passa um pouco do tamanho e assenta. Fechar é calmo. O que abre lugar anda no mesmo compasso, sempre por translate, sem refazer a página. */
+.park-circus-stage:has(.kr-wheel){--tr-anda:.46s cubic-bezier(.3,1.4,.5,1)}
+.park-circus-stage:not(.tr-aberta):has(.kr-wheel){--tr-anda:.5s cubic-bezier(.4,0,.2,1)}
+/* O King já traz uma transição própria no elemento (some e volta), por isso o !important. */
+.park-circus-stage:has(.kr-wheel) .park-mascot{transition:opacity .45s,translate var(--tr-anda)!important}
+.park-circus-stage:has(.kr-wheel) :is(.tr-trilhos,.kr-factor.kr-factor,.tr-contador.tr-contador.tr-contador,.kr-aula),.park-circus-scene:has(.kr-wheel) .kr-hud-ad{transition:translate var(--tr-anda,.46s)}
+.park-circus-stage:has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale var(--tr-anda)}
 .park-circus-stage.tr-aberta:is(.kr-trio-zoom,[data-camera="prize"]):has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .29s cubic-bezier(.2,.65,.35,1)}
-.park-circus-stage:has(.kr-wheel) .kr-cabinet-impact{transform-origin:226.5px 476.7px;scale:calc(var(--tr-k)*var(--tr-z)*var(--tr-m));translate:.2px calc(var(--tr-y) - 476.7px - var(--tr-ajuste,2.1px)*var(--tr-z)*var(--tr-m))}
+/* Roda e slot crescem juntas pelo mesmo número (--tr-z), na mesma curva. O avanço da slot sobre a roda (--tr-m) fica na caixa de dentro, como na oficial: com os dois na mesma medida, em celular lento a slot abria atrasada e encolhia por um quadro. */
+.park-circus-stage:has(.kr-wheel) .kr-cabinet-impact{--tr-c:calc(476.7px + var(--tr-ajuste,2.1px)/var(--tr-k));transform-origin:226.5px var(--tr-c);scale:calc(var(--tr-k)*var(--tr-z));translate:.2px calc(var(--tr-y) - var(--tr-c))}
+.park-circus-stage.park-circus-stage.park-circus-stage:has(.kr-wheel) .park-cabinet-body{scale:var(--tr-m);translate:0 calc((var(--tr-c) - 267.5px)*(1 - var(--tr-m)));--tr-avanca:.46s cubic-bezier(.3,1.2,.5,1);transition:scale var(--tr-avanca),translate var(--tr-avanca)}
+.park-circus-stage.park-circus-stage.park-circus-stage.tr-aberta[data-camera="roll"]:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.83s ease-in-out}
+.park-circus-stage.park-circus-stage.park-circus-stage.tr-aberta.tr-suspense:has(.kr-wheel) .park-cabinet-body{--tr-avanca:1.1s cubic-bezier(.45,0,.75,.75)}
+.park-circus-stage.park-circus-stage.park-circus-stage.tr-aberta.tr-poder:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.8s ease-in-out}
+.park-circus-stage.park-circus-stage.park-circus-stage.tr-aberta:is(.kr-trio-zoom,[data-camera="prize"]):has(.kr-wheel) .park-cabinet-body{--tr-avanca:.29s cubic-bezier(.2,.65,.35,1)}
 .park-circus-stage:has(.kr-wheel) :is(.kr-grid,.park-reel-window-back,.park-reel-separator){display:none}
 .park-circus-stage:has(.kr-wheel) .park-reel-shell{background:none!important}
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body{--kr-x0:0px!important;--kr-x1:0px!important;--kr-x2:0px!important}
@@ -107,11 +112,12 @@
 /* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
 .park-circus-stage:has(.kr-wheel) .park-reels>.park-reel-cell{overflow:visible!important}
 /* Visor e contadores: todos fora da placa */
-.tr-trilhos{position:absolute;z-index:6;left:0;top:calc(var(--tr-y) + 90px + var(--tr-desce));transition:top .34s;width:453px;height:160px;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 3px #2a0a3c80)}
-.park-circus-stage .kr-factor.kr-factor{top:calc(var(--tr-y) + 234px + var(--tr-desce));transition:top .34s;left:var(--tr-x);width:176px;height:50px;border:0;background:none;box-shadow:none}
+.tr-trilhos{position:absolute;z-index:6;left:0;top:calc(var(--tr-y) + 90px);translate:0 var(--tr-arco);width:453px;height:160px;pointer-events:none}
+.tr-trilhos svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 3px #2a0a3c80)}
+.park-circus-stage .kr-factor.kr-factor{top:calc(var(--tr-y) + 234px);translate:0 var(--tr-visor);left:var(--tr-x);width:176px;height:50px;border:0;background:none;box-shadow:none}
 .kr-factor.kr-factor:before,.kr-factor.kr-factor:after{width:100%;left:0;transform:none;top:0;bottom:0;border-radius:25px}
 .kr-factor.kr-factor output{left:calc(50% - 100px);top:calc(50% - 26px);transform:scale(.9)}
-.park-circus-stage:has(.kr-wheel) .park-key-count.park-key-count.tr-contador{top:calc(var(--tr-y) + 100px + var(--tr-desce))!important;transition:top .34s;width:140px!important;height:145px!important;display:block!important;scale:none}
+.park-circus-stage:has(.kr-wheel) .park-key-count.park-key-count.tr-contador{top:calc(var(--tr-y) + 100px)!important;translate:0 var(--tr-arco);width:140px!important;height:145px!important;display:block!important;scale:none}
 .park-circus-stage:has(.kr-wheel) .park-key-count-shield.tr-contador.tr-contador{left:0!important}
 .park-circus-stage:has(.kr-wheel) .park-key-count-wheel.tr-contador.tr-contador{left:313px!important}
 /* Medalhão atrás da peça premiada: rosa na trinca, verde na esmeralda, azul no escudo. A peça daqui é maior dentro da casa que a da oficial;
@@ -123,21 +129,16 @@
 .park-circus-stage:has(.kr-wheel) .park-machine-lights{display:none}
 @media(prefers-reduced-motion:no-preference){.park-circus-stage[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:trMoldura .58s ease-in-out 2}}
 @keyframes trMoldura{50%{filter:brightness(1.25) drop-shadow(0 0 14px #ffc338)}}
-/* O +1.000 desce para o canto livre embaixo da roda: o lado direito do King fica inteiro para o monumento. A tela cheia, quando aparece, vai no outro canto.
+/* O +1.000 desce para o canto livre embaixo da roda: o lado direito do King fica inteiro para o monumento. 
    A conta desfaz a escala própria do HUD: em tela curta ele anda junto com a roda, sem descer para cima do +. */
-.park-circus-stage:has(.kr-wheel) .kr-hud-ad.kr-hud-ad{top:calc((681px - var(--kr-hud-offset,0px))/var(--kr-hud-ratio,1))!important}
-/* Tela cheia */
-.tr-tela-cheia{position:absolute;z-index:70;left:11px;top:692px;width:58px;height:58px;padding:10px;border:4px solid #ffcf5c;border-radius:50%;background:linear-gradient(#9b45f0,#5a1cae);box-shadow:0 0 0 1px #6d350a,0 3px 5px #2a0a3c80;cursor:pointer}
-:is(.tr-tela-cheia,.tr-recado)[hidden]{display:none}.tr-tela-cheia svg{display:block;width:100%;height:100%}
-.tr-tela-cheia:not(.tr-sair) svg+svg,.tr-tela-cheia.tr-sair svg:first-child{display:none}
-.tr-recado{position:absolute;z-index:71;left:11px;bottom:278px;width:300px;margin:0;padding:12px 16px;border:3px solid #ffcf5c;border-radius:18px;background:#5a1cae;box-shadow:0 3px 8px #2a0a3c90;color:#fff;font-size:17px;font-weight:600;line-height:1.25}
+.park-circus-stage:has(.kr-wheel) .kr-hud-ad.kr-hud-ad{top:calc((681px - var(--kr-hud-offset,0px))/var(--kr-hud-ratio,1))!important;translate:0 var(--tr-ad,0px)}
 .park-circus-stage .tr-contador.tr-contador b{position:absolute;opacity:0}
 .park-circus-stage .tr-contador.tr-contador :is(i,img){position:absolute;margin:-13px 0 0 -13px!important;width:26px!important;height:26px!important}
 .park-circus-stage .tr-contador.tr-contador img{opacity:0}
 .tr-contador i{background:center/contain no-repeat;filter:grayscale(1) brightness(.9);opacity:.38;transition:opacity .2s}
 .tr-contador i.tr-cheia{filter:drop-shadow(0 1px 1px #0a0424);opacity:1}
 /* Frase das aulas do começo, da oficial (aula.mjs), em cima do visor, que aqui fica embaixo da roda. */
-.park-circus-stage:has(.kr-wheel) .kr-aula{left:calc(var(--tr-x) - 146px);top:calc(var(--tr-y) + 251px);width:292px;height:63px;translate:none;gap:7px;padding:0 8px 0 7px;border-radius:24px;font-size:20px;line-height:1.08;text-align:left;flex-direction:row}
+.park-circus-stage:has(.kr-wheel) .kr-aula{left:calc(var(--tr-x) - 146px);top:calc(var(--tr-y) + 234px);width:292px;height:63px;translate:0 var(--tr-visor);gap:7px;padding:0 8px 0 7px;border-radius:24px;font-size:20px;line-height:1.08;text-align:left;flex-direction:row}
 .park-circus-stage:has(.kr-wheel) .kr-aula img{width:44px;height:44px}
 /* Aviso permanente de que isto é um teste. */
 .tr-aviso{position:fixed;left:0;right:0;bottom:0;z-index:99999;pointer-events:none;background:#b3123f;color:#fff;text-align:center;font:800 11px/16px 'Baloo 2',sans-serif}

@@ -20,34 +20,18 @@ const aro=`<svg class="tr-aro" viewBox="${-R} ${-R} ${2*R} ${2*R}" preserveAspec
  <radialGradient id="trSombra" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"><stop offset=".9" stop-color="#7a3f0c" stop-opacity="0"/><stop offset=".96" stop-color="#7a3f0c" stop-opacity=".14"/><stop offset="1" stop-color="#7a3f0c" stop-opacity=".46"/></radialGradient>
  <linearGradient id="trFundo" gradientUnits="userSpaceOnUse" x1="0" y1="${-R}" x2="0" y2="${R}">${/* Em cima e embaixo a luz cai: ali a peça não vale prêmio. */[[0,.7],[.045,.46],[.09,.2],[.13,0]].flatMap(([p,o])=>[[p,o],[1-p,o]]).sort((p,q)=>p[0]-q[0]).map(([p,o])=>`<stop offset="${p}" stop-color="#b8720f" stop-opacity="${o}"/>`).join('')}</linearGradient></defs>
  <circle r="${R}" fill="url(#trFundo)"/><circle r="${R}" fill="url(#trSombra)"/><circle r="${R+2.6}" fill="none" stroke="#6d350a" stroke-width="4.8"/><circle r="${R+2.6}" fill="none" stroke="url(#trAro)" stroke-width="3.2"/></svg>`;
-// Trilhos dos contadores: seguem a borda da roda por fora, nos dois cantos de baixo.
+// Trilhos dos contadores: seguem a borda da roda por fora, nos dois cantos de baixo. Quem anda é a caixa, e não o desenho: o navegador move svg por outro caminho, e ele chegava atrasado em relação aos escudos e joias.
 const ponto=(lado,g)=>[lado*ARCO*Math.cos(g*Math.PI/180),ARCO*Math.sin(g*Math.PI/180)],GRAUS=[63.5,56,48.5,41,33.5];
 const risco=lado=>{const [a,b]=ponto(lado,65.5),[c,d]=ponto(lado,31.5);return `M${a} ${b}A${ARCO} ${ARCO} 0 0 ${lado>0?0:1} ${c} ${d}`;};
-const trilhos=`<svg class="tr-trilhos" viewBox="-226.5 90 453 160" aria-hidden="true"><g fill="none" stroke-linecap="round">${[-1,1].map(l=>`<path d="${risco(l)}" stroke="#6d350a" stroke-width="37"/><path d="${risco(l)}" stroke="#ffcf5c" stroke-width="34"/><path d="${risco(l)}" stroke="#2c1c5e" stroke-width="28"/>`).join('')}</g></svg>`;
+const trilhos=`<div class="tr-trilhos" aria-hidden="true"><svg viewBox="-226.5 90 453 160"><g fill="none" stroke-linecap="round">${[-1,1].map(l=>`<path d="${risco(l)}" stroke="#6d350a" stroke-width="37"/><path d="${risco(l)}" stroke="#ffcf5c" stroke-width="34"/><path d="${risco(l)}" stroke="#2c1c5e" stroke-width="28"/>`).join('')}</g></svg></div>`;
 // Ponteiro: a pedra de ouro lapidado da oficial (assets/circus/wheel-gold-v1.svg), sem as abas, engastada no aro fino.
 const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-hidden="true"><defs><linearGradient id="trP" x1=".1" x2=".8" y2="1"><stop stop-color="#fff6bd"/><stop offset=".35" stop-color="#ffd457"/><stop offset=".75" stop-color="#ee9a17"/><stop offset="1" stop-color="#b8610a"/></linearGradient></defs>
  <path d="M20 1.200L31 8L20 20.500L9 8Z" fill="#7a2e0c" stroke="#7a2e0c" stroke-width="2.800" stroke-linejoin="round"/><path d="M20 1.200L31 8L20 20.500L9 8Z" fill="url(#trP)" stroke="url(#trP)" stroke-width=".8" stroke-linejoin="round"/><path d="M20 2.560L28.800 8L20 18L11.200 8Z" fill="#e2860f" stroke="#a5520a" stroke-width=".9" stroke-linejoin="round"/>
  <path d="M11.200 8L20 2.560V5.550L16.040 8Z" fill="#ffe680"/><path d="M20 2.560L28.800 8H23.960L20 5.550Z" fill="#ffc233"/><path d="M28.800 8L20 18V12.200L23.960 8Z" fill="#b75c06"/><path d="M20 5.550L23.960 8L20 12.200L16.040 8Z" fill="#ffe680"/><path d="M16.040 8L20 5.550V8Z" fill="#fffbe0"/></svg>`;
 
-// Botão de tela cheia (dono, 26/12: "um botão para que force tela cheia"): fica sempre à vista, entra e sai. Só some no jogo instalado, que já abre assim.
-// Se o aparelho não deixar a página abrir em tela cheia (iPhone), o toque mostra o caminho em vez de não fazer nada.
-function telaCheia(stage){
- const app=window.KingRicoApp;if(!app)return;
- const b=document.createElement('button'),recado=document.createElement('p');let some=0;
- b.type='button';b.className='tr-tela-cheia';recado.className='tr-recado';recado.setAttribute('role','status');recado.hidden=true;
- const seta=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
- b.innerHTML=seta('M9 4H4V9M15 4H20V9M9 20H4V15M15 20H20V15')+seta('M4 9H9V4M20 9H15V4M4 15H9V20M20 15H15V20');
- b.onclick=async()=>{
-  const texto=await app.toggleFullscreen();clearTimeout(some);recado.textContent=texto;recado.hidden=!texto;
-  if(texto)some=setTimeout(()=>{recado.hidden=true;},7000);
- };
- stage.append(b,recado);
- app.watch(s=>{b.hidden=s.installed||s.displayFullscreen&&!s.fullscreen;b.classList.toggle('tr-sair',s.fullscreen);b.setAttribute('aria-label',s.fullscreen?'Sair da tela cheia':'Tela cheia');if(s.fullscreen)recado.hidden=true;});
-}
-
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
-// MIOLO: escala da slot em relação ao raio base R. Aberta, a roda mede 1,02 e o miolo o que a câmera pedir (--tr-m, em roda.css).
-const FECHA=700,MIOLO=1.0181;
+// MIOLO: escala da slot em relação ao raio base R. Aberta, a roda e o miolo medem o que a câmera pedir (--tr-z e --tr-m, em roda.css).
+const FECHA=700,MIOLO=1.0181,ABERTA=1.24*1.02; // ABERTA: a roda (--tr-z) vezes o avanço médio do miolo durante o giro
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
@@ -59,22 +43,24 @@ function abreNoGiro(fc,stage){
  },80);
  addEventListener('pagehide',()=>clearInterval(vigia),{once:true});
  const gira=fc.spin;fc.spin=(...a)=>{const r=gira(...a);if(ocupado())abre();return r;};
- // Tranco do giro (dono): a roda inteira avança e, um instante depois, só o miolo salta para a frente e assenta.
+ // Tranco do giro (dono): a roda inteira avança e, um instante depois, só o miolo salta para a frente e assenta. É curto porque se soma ao salto da câmera (--tr-z).
  const roda=stage.querySelector('.kr-wheel'),miolo=stage.querySelector('.kr-cabinet-impact');let ultimo=-1e4;
  const s=(...v)=>v.map(([k,offset,easing])=>({transform:`scale(${k})`,offset,easing}));
  function pulso(){
   if(performance.now()-ultimo<600||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   ultimo=performance.now();fc._zoom.abre();
   const fora='cubic-bezier(.15,.8,.3,1)',volta='cubic-bezier(.45,0,.3,1)';
-  roda.animate(s([1,0,fora],[1.09,.3,volta],[.985,.72,volta],[1,1]),{duration:620,composite:'add'});
+  roda.animate(s([1,0,fora],[1.035,.3,volta],[.992,.72,volta],[1,1]),{duration:620,composite:'add'});
   // A slot acompanha o avanço da roda e soma o salto dela, 110 ms depois.
-  miolo.animate(s([1,0,fora],[1.09,.3,volta],[.985,.72,volta],[1,1]),{duration:620,composite:'add'});
-  miolo.animate(s([1,0,fora],[1.13,.34,volta],[.975,.74,volta],[1,1]),{duration:680,delay:110,composite:'add'});
+  miolo.animate(s([1,0,fora],[1.035,.3,volta],[.992,.72,volta],[1,1]),{duration:620,composite:'add'});
+  miolo.animate(s([1,0,fora],[1.03,.34,volta],[.992,.74,volta],[1,1]),{duration:680,delay:110,composite:'add'});
  }
  const efeito=fc.spinFx;fc.spinFx=(...a)=>{if(a[0]!=='prebuild')pulso();return efeito.apply(fc,a);};
- // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo.
- const caixa=fc.reelFrameBox.bind(fc);
- fc.reelFrameBox=()=>{const b=caixa(),lado=2*R*1.02*MIOLO*(parseFloat(getComputedStyle(stage).getPropertyValue('--tr-m'))||1);return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};
+ // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo. A medida é sempre a mesma, para o desenho deles não ser refeito a cada giro.
+ const caixa=fc.reelFrameBox.bind(fc),lado=2*R*MIOLO*ABERTA;
+ fc.reelFrameBox=()=>{const b=caixa();return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};
+ // As cem lâmpadas do palco antigo estão escondidas (display:none), mas acendiam a cada giro: 200 animações que ninguém via, somando memória a cada rodada.
+ fc.buildLights=()=>null;
 }
 
 // Conforme a altura da tela, a prévia desce ou sobe a máquina alguns pontos. Aqui ela tem de ficar no centro da roda: mede e corrige.
@@ -95,7 +81,7 @@ export function installRoda(stage,fc){
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  wheel.insertAdjacentHTML('beforebegin',trilhos);
  stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);
- instalaVizinhas(stage);telaCheia(stage);fc._zoom=installZoom(fc,stage);abreNoGiro(fc,stage);centra(stage);
+ instalaVizinhas(stage);fc._zoom=installZoom(fc,stage);abreNoGiro(fc,stage);centra(stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.
  function arco(counter,src,lado){
   const alvo=counter.querySelector('img'),texto=counter.querySelector('b'),pecas=[];

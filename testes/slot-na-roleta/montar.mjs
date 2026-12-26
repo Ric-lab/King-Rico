@@ -1,11 +1,11 @@
-// TESTE · monta a oficial de 25/12/2026 (commit fixo, a mesma da prévia) com o formato "slot dentro da roleta".
+// TESTE · monta a prévia de 26/12/2026 (commit fixo: a oficial de 25/12 mais a aba Escolhas) com o formato "slot dentro da roleta".
 // Trabalha numa cópia em work/slot-na-roleta/: não escreve na prévia, na oficial nem em dist/.
 //   node testes/slot-na-roleta/montar.mjs   ->   work/slot-na-roleta/site/
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile,rm,mkdir,cp,access,readdir,rename} from 'node:fs/promises';
 import path from 'node:path';
-const BASE='6dfcaed97bf5807bdc4375c141f540e10c2af272';
+const BASE='70f4e0dbefcfde76da6c69f2f5c940810e3c2ce1';
 const aqui=import.meta.dirname,raiz=path.resolve(aqui,'../..'),obra=path.join(raiz,'work/slot-na-roleta'),jogo=path.join(obra,'jogo'),site=path.join(obra,'site');
 const git=(...a)=>execFileSync('git',a,{cwd:raiz,encoding:'utf8',maxBuffer:1<<28});
 const existe=f=>access(f).then(()=>true,()=>false);
@@ -56,8 +56,10 @@ await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.3/95']);
 await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.classList.add('kr-trio-zoom');fc._zoom?.trinca(depth);"],
  ['boom();lamps();quake();','boom();lamps();quake();fc._zoom?.estouro(times);'],
  ['struck=cash=true;coins.hit(multiplied);lamps();','struck=cash=true;coins.hit(multiplied);lamps();fc._zoom?.total(multiplied?fc._cloudSpin?.outcome?.cascade?.spinX:1);']);
+// Animação sem fim continua viva fora da tela e segura a cena inteira na memória: ela é encerrada antes de a cena sair.
+const SOLTA='layer.remove=()=>{for(const a of layer.getAnimations({subtree:true}))if(a.effect.getTiming().iterations===Infinity)a.cancel();Element.prototype.remove.call(layer);};';
 await troca(P+'royal-power.mjs',["fit();front.append(layer);coins.offer();","fit();front.append(layer);fc._zoom?.poder(true);coins.offer();"],
- ['off(){live=false;','off(){live=false;fc._zoom?.poder(false);'],
+ ['off(){live=false;','off(){live=false;fc._zoom?.poder(false);'],["layer.className='kr-trio kr-power';","layer.className='kr-trio kr-power';"+SOLTA],
  ["await later(CROSS);\n  coins.land();","await later(CROSS);\n  fc._zoom?.poder(false);fc._zoom?.pousa();coins.land();"]);
 await troca(P+'royal-wheel.mjs',["if(q.parou)return rest();","if(q.parou){rest();fc._zoom?.parou();return;}"]);
 // Escudo e joia voam maiores e pousam no tamanho da vaga; o escudo da defesa sai da vaga nesse mesmo tamanho.
@@ -78,6 +80,12 @@ await troca('ui/park/reel-tape.js',
  ["dispose(){if(disposed)return;disposed=true;host.remove();","dispose(fica){if(disposed)return;disposed=true;const fim=performance.now()+130,sai=()=>!fica||performance.now()>fim||windows.some(n=>n.classList.contains('kr-out'))?host.remove():requestAnimationFrame(sai);sai();"]);
 await troca('Fortune Circus.dc.html',['c.onDone?.();tape?.dispose();','c.onDone?.();tape?.dispose(true);']);
 // SUPER, MEGA e MAX: os seis pedaços das pontas explodem junto com a grade.
+// A primeira trinca parava a tela uns 0,2 s: a folha das peças (6144x512) era aberta na hora de desenhar a luz, no meio da festa. Agora ela já fica aberta, fora da linha principal, desde a entrada.
+await troca(P+'royal-trio.mjs',
+ ["const i=new Image();i.src=url;images.set(url,i);","const i=new Image();i.src=url;images.set(url,i);fetch(url).then(r=>r.blob()).then(createImageBitmap).then(b=>{i.aberta=b;},()=>{});"],
+ ["s.clip();s.drawImage(image,","s.clip();s.drawImage(image.aberta||image,"],
+ // O raio da trinca corre sem fim: ficava uma trinca na memória por prêmio.
+ ["layer.className='kr-trio';","layer.className='kr-trio';"+SOLTA]);
 await troca(P+'royal-trio.mjs',
  ["const core=piece('kr-core',meet,layer)","const pontas=(window.KingRicoVizinhas?.alvos()||[]).map(v=>{const light=halo(v.peca,null,true),own=numbers(getComputedStyle(v.peca).scale);light.style.cssText+=`;left:${v.x-PAD}px;top:${v.y-PAD}px;scale:${own[0]*v.k} ${own[1]*v.k};visibility:hidden`;layer.append(light);return {light,at:[v.x+v.w/2,v.y+v.h/2]};});\n   const core=piece('kr-core',meet,layer)"],
  ["cells.forEach(cell=>cell.classList.add('kr-out'));","cells.forEach(cell=>cell.classList.add('kr-out'));window.KingRicoVizinhas?.estoura();"],
@@ -88,7 +96,9 @@ await troca('Fortune Circus.dc.html',['const r = 6, X = PAD + 1','const r = fram
  ['K(R - 6, B + 6, f(lead), 1),\n        K(R, B, f(lead) + (1 - f(lead)) * o1 * .15, 1), K(R, T, f(lead) + (1 - f(lead)) * o2, 1), K(CX + 8, T, .97, 1)','...volta(f(lead), .97)'],
  ["opacity: op });\n      if (late)","opacity: op }), volta = (a, b) => Array.from({ length: 13 }, (_, n) => { const g = Math.PI * (.04 + .94 * n / 12); return K(CX + s1 * Math.sin(g), (T + B) / 2 + s1 * Math.cos(g), a + (b - a) * n / 12, 1); });\n      if (late)"]);
 // Tela cheia no primeiro toque, onde quer que ele caia (o presente do dia vem antes da slot), e não só em Android.
-await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button,.tr-tela-cheia']);
+await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button'],
+ // O site do teste não tem o sw.js: pedi-lo só deixava um erro 404 em toda abertura.
+ ["if ('serviceWorker' in navigator) {\n    addEventListener('load', () => navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).catch(() => {}), {once:true});\n  }\n",'']);
 // Fundos recompostos para a roda (arte/fundos.py): as nove cenas da prévia, com luzes e recortes próprios, e quatro lugares novos (arte/fundos_novos.py). O que se mexe acompanha o lado em que está.
 const LUGARES=['circus','egypt','paris','new-york','fuji','great-wall','taj-mahal','london','moscow'],cenas='assets/scenes/';
 // storm, clock e gherkin-rain são só matéria da pintura do temporal (arte/chuva.py): não vão para o site.
@@ -163,7 +173,8 @@ await troca(P+'place-life.mjs',["import {GRUPOS} from './grupos.mjs';","import {
  ["art:['/assets/scenes/life-snow.webp','/assets/scenes/roda-lights-moscow.webp','/assets/scenes/life-bell.webp','/assets/scenes/roda-cover-moscow.webp']",`art:['/assets/scenes/roda-lights-moscow.webp',${CUPULAS.map(n=>`'/assets/scenes/roda-cupula-${n}.webp'`)}]`]);
 // Saldo e fundo escolhido próprios, para nunca se misturar com os da prévia.
 await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
-await troca(P+'place-button.mjs',["'kingRico.fundo.v1'","'kingRico.teste.fundo.v1'"]);
+// O fundo se escolhe só na aba Escolhas (dono, 26/12): o botão ao lado da engrenagem tapava o monumento.
+await troca(P+'place-button.mjs',["'kingRico.fundo.v1'","'kingRico.teste.fundo.v1'"],[" scene.querySelector('.kr-hud-row').append(button);\n",'']);
 await troca(P+'wallet-client.js',["'kingRico.cascata.pending'","'kingRico.teste.slotNaRoleta.pending'"]);
 await troca('scripts/build-preview.mjs',["'V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD')","'TESTE'"],["badge.textContent='PRÉVIA · MOEDAS DE TESTE'","badge.className='tr-aviso';badge.textContent='TESTE · SLOT NA ROLETA · MOEDAS DE TESTE'"],["badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999;pointer-events:none';",'']);
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
