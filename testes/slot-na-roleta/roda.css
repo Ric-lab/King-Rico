@@ -95,7 +95,7 @@
    --kr-dy centra o desenho na casa; só o baú, que é quadrado, sobe 3 pontos para as quatro pontas ficarem longe do aro. Vale na casa e na fita, senão a peça pula ao parar. */
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.1192;--kr-dy:0.0px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.1274;--kr-dy:-2.4px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--kr-big:1.1284;--kr-dy:-1.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--reel-position:63.639700% 50.000000%;--reel-clip:0.200000% 0.200000% 0.200000% 0.200000%;--kr-big:1.0975;--kr-dy:0.0px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.1284;--kr-dy:-1.9px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.2475;--kr-dy:-4.9px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.2733;--kr-dy:-0.4px}
@@ -146,7 +146,7 @@
 /* Tabela de prêmios: mesma regra dos rolos, o lado maior da parte pintada mede 50 em todas as peças, centradas no quadro. */
 div[style*="symbols-v7"][style*="position: 0%"][style*="width: 54px"]{scale:0.960;translate:0.3px 0.0px} /* capa */
 div[style*="symbols-v7"][style*="54.5455%"][style*="width: 54px"]{scale:1.159;translate:1.2px 0.2px} /* moeda */
-div[style*="symbols-v7"][style*="63.6364%"][style*="width: 54px"]{scale:1.028;translate:0.8px -0.1px} /* coroa */
+div[style*="symbols-v7"][style*="63.6364%"][style*="width: 54px"]{scale:1.000;translate:0.0px 0.0px} /* coroa */
 div[style*="symbols-v7"][style*="72.7273%"][style*="width: 54px"]{scale:1.153;translate:0.2px -0.8px} /* diamante */
 div[style*="roda-bau"][style*="width: 54px"]{scale:1.024;translate:0.2px -0.1px} /* baú */
 div.park-pay-bonus[style*="width: 54px"]{scale:1.002;translate:-0.1px 0.1px} /* joia */

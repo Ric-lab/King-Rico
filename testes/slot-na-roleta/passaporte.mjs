@@ -17,10 +17,14 @@ const anda=(n,quadros,ms,op={})=>n?.animate?.(quadros,{duration:calmo()?1:ms,eas
 const VAGAS={
  3:[47,[[26,27],[74,27],[50,70]]],6:[38,[[28,20],[72,20],[28,50],[72,50],[28,80],[72,80]]],
  10:[31,[[19,17],[50,14],[81,17],[19,41],[50,38],[81,41],[19,65],[50,62],[81,65],[50,86]]]};
-// O mapa: três fileiras em zigue-zague, ligadas pelo rastro de contas da capa.
+// O mapa: três fileiras em zigue-zague, ligadas pelo mesmo rastro da capa: um traço só da primeira à última viagem, de ouro com o miolo vermelho, fino nas pontas e largo no meio.
 const PONTO=VOLTA.map((_,i)=>{const linha=Math.floor(i/5),c=i%5;return [35+75*(linha%2?4-c:c),27+59*linha];});
-const conta=(x,y,on)=>`<g opacity="${on?1:.32}"><circle cx="${x}" cy="${y}" r="4.3" fill="#ffc62e" stroke="#6b2e05" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2" fill="#e8342b"/></g>`;
-const TRILHA=ate=>PONTO.slice(1).map(([x,y],i)=>{const [a,b]=PONTO[i],vira=a===x;return (vira?[.44,.56]:[.38,.5,.62]).map(t=>conta(a+(x-a)*t,b+(y-b)*t,i+1<ate)).join('');}).join('');
+const LARGO=i=>.7+4.5*Math.sin(Math.PI*i/(PONTO.length-1));      // meia largura em cada lugar da volta
+const TRILHA=ate=>PONTO.slice(1).map(([x,y],i)=>{
+ const [a,b]=PONTO[i],l=Math.hypot(x-a,y-b),u=(x-a)/l,v=(y-b)/l,p=(s,w)=>`${(a+u*s-v*w).toFixed(1)} ${(b+v*s+u*w).toFixed(1)}`;
+ const faixa=(k,cor)=>{const w=s=>k*(LARGO(i)+(LARGO(i+1)-LARGO(i))*s/l);return `<path d="M${p(23,w(23))}L${p(l-23,w(l-23))}L${p(l-23,-w(l-23))}L${p(23,-w(23))}Z" ${cor}/>`;};
+ return `<g opacity="${i+1<ate?1:.32}">${faixa(1,'fill="#ffc62e" stroke="#6b2e05" stroke-width="1"')}${faixa(.5,'fill="#e0201a"')}</g>`;
+}).join('');
 const CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#ffe9a8" stroke-width="2.6"/><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="#ffc62e" stroke="#6b2e05" stroke-width="1.2"/><circle cx="12" cy="15.4" r="1.7" fill="#6b2e05"/></svg>';
 
 export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
