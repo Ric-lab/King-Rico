@@ -6,8 +6,14 @@
 /* Roda */
 .park-circus-stage .kr-wheel.kr-wheel{left:var(--tr-x);top:var(--tr-y);width:0;height:0;overflow:visible;transform-origin:0 0;scale:var(--tr-z)}
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{left:0;top:0;transform:translate(-50%,-50%)}
+/* Aro de fora fino (dono, 26/12): 5,2 em vez de 8,6. O diâmetro da roda não muda; quem ganha é a faixa dos números. */
+.park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{--kr-disc:calc(var(--kr-rim) - 5.2px)}
+.kr-wheel.kr-wheel .park-wheel{left:5.2px;top:5.2px}
+.kr-wheel.kr-wheel .park-wheel-rim{box-shadow:0 0 0 1.6px #792e10,0 5px 15px #33082288}
+/* Giro de fidget spinner (helice.mjs): a roda borrada, por cima da nítida. */
+.tr-vulto{position:absolute;z-index:5;inset:0;width:100%;height:100%;border-radius:50%;opacity:0;visibility:hidden;pointer-events:none;will-change:opacity}
 /* O número ocupa pouco mais da metade da faixa e fica no meio dela. Com a slot aberta a faixa estreita por dentro: ele anda 2,6 pontos para fora, de uma vez, e nem sorteado encosta no aro. */
-.kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-0.9122 - .5em);font-size:31px;translate:0 0;transition:translate 0s .25s,scale .3s}
+.kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-0.9034 - .5em);font-size:33px;translate:0 0;transition:translate 0s .25s,scale .3s}
 .tr-aberta .kr-wheel.kr-wheel .park-wheel>span>b{translate:0 -2.6px;transition-delay:0s}
 .kr-wheel.kr-wheel .is-drawn>b{scale:1.05;transform-origin:50% 50%;animation-name:trSorteado}
 .kr-wheel.kr-wheel .is-winning>b{animation-name:trVence;transform-origin:50% 50%}
@@ -15,9 +21,9 @@
 @keyframes trSorteado{0%{scale:1}45%{scale:1.18}70%{scale:1.02}}
 @keyframes trVence{40%{transform:scale(1.06)}}
 /* O papel anda na mesma camada das fitas e do aro. Preso à roda, ele se desencontrava do aro por alguns quadros ao abrir e a faixa aparecia no vão. */
-.tr-placa{position:absolute;left:50%;top:474.6px;width:563.4px;height:616.2px;margin:-308.1px 0 0 -281.7px;border-radius:50%;box-shadow:0 5px 12px #2a0a3cd0;pointer-events:none}
-/* A ponta termina no aro dourado e nunca chega ao número. */
-.kr-wheel.kr-wheel .park-wheel-pointer{left:calc(50% - 13px);top:-15px;width:26px;height:23px;background:none;z-index:4}
+.tr-placa{position:absolute;left:50%;top:474.6px;width:560.1px;height:612.6px;margin:-306.3px 0 0 -280.05px;border-radius:50%;box-shadow:0 5px 12px #2a0a3cd0;pointer-events:none}
+/* Ponteiro bem pequeno, como o da oficial (dono, 26/12): a pedra fica engastada no aro e nunca chega ao número. */
+.kr-wheel.kr-wheel .park-wheel-pointer{left:calc(50% - 7.5px);top:-4.5px;width:15px;height:14px;background:none;z-index:4;filter:drop-shadow(0 1px 1px #1c065080)}
 .tr-ponteiro{display:block;width:100%;height:100%}
 /* Rolos: o miolo da roda É a slot (roda.mjs desenha papel, divisas e aro). O círculo inteiro são três fitas da mesma largura, de aro a aro, e mais nada
    (dono, 25/12: "o meio fica só com as fitas"). Medidas com a roda parada, em pontos do palco a partir do centro: raio 169, divisas a 56,3, peças laterais a 100,6, linhas a 76,2.

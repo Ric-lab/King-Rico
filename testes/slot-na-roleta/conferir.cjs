@@ -12,7 +12,7 @@ async function tela(b,w,h){
   if(aberta){await p.evaluate(()=>{window.__auto=true;document.querySelector('.park-circus-stage').classList.add('tr-aberta');const c=DOMTokenList.prototype.remove;DOMTokenList.prototype.remove=function(...a){if(window.__auto&&a[0]==='tr-aberta')return;return c.apply(this,a);};});await p.waitForTimeout(600);await p.waitForFunction(()=>!document.getAnimations().some(a=>a.transitionProperty==='scale'));}
   const m=await p.evaluate(()=>({numero:Math.min(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>{const q=__q(n);return Math.hypot(q[0],q[1])})),placa:__q('.tr-placa'),aro:__q('.tr-aro'),roda:__q('.park-wheel-rim'),ponta:__q('.park-wheel-pointer'),casas:[...document.querySelectorAll('.park-reels>.park-reel-cell')].map(__q),fitas:[0,1,2].map(i=>__q('.park-reel-fx-column.park-reel-shell-'+i)),pedacos:[...document.querySelectorAll('.tr-espia .park-tape-symbol')].map(__q),moldura:__fc.reelFrameBox(),visor:__q('.kr-factor'),}));
   const zr=aberta?1.02:1,z=1.0181*zr*(aberta?1.03:1),L=2*166/3*z,T=t+(aberta?' aberta':' parada'),f=v=>v.map(n=>n.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
-  diz(T,'aro no centro da roda',perto(m.aro[0],m.roda[0])&&perto(m.aro[1],m.roda[1])&&perto(m.placa[0],m.aro[0])&&perto(m.placa[1],m.aro[1])&&perto(m.placa[2],344*z,1.5)&&perto(m.aro[2],332*z,1.5)&&perto(m.aro[3],332*z,1.5),f(m.aro));
+  diz(T,'aro no centro da roda',perto(m.aro[0],m.roda[0])&&perto(m.aro[1],m.roda[1])&&perto(m.placa[0],m.aro[0])&&perto(m.placa[1],m.aro[1])&&perto(m.placa[2],342*z,1.5)&&perto(m.aro[2],332*z,1.5)&&perto(m.aro[3],332*z,1.5),f(m.aro));
   diz(T,'peça do meio no centro da roda',perto(m.casas[4][0],0)&&perto(m.casas[4][1],0),f(m.casas[4].slice(0,2)));
   diz(T,'colunas e linhas simétricas',[0,3,6].every(i=>perto(-m.casas[i][0],m.casas[i+2][0]))&&[0,1,2].every(i=>perto(-m.casas[i][1],m.casas[i+6][1])),f([m.casas[0][0],m.casas[2][0],m.casas[0][1],m.casas[6][1]]));
   // Três fitas da mesma largura (dono), de aro a aro.
@@ -20,7 +20,9 @@ async function tela(b,w,h){
   diz(T,'as três fitas vão de aro a aro',perto(m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2],1.5),f([m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2]]));
   diz(T,'peças laterais à mesma distância do meio',m.casas.every((c,i)=>perto(c[0],(i%3-1)*100.6/1.0181*z,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
   if(aberta)diz(T,'roda inteira dentro da tela',m.roda[2]/2<=226.5,f([m.roda[2]/2]));
-  diz(T,'miolo não cobre os números',m.numero-15*zr>=172*z-.3,f([m.numero-15*zr,172*z]));
+  diz(T,'miolo não cobre os números',m.numero-16*zr>=171*z-.3,f([m.numero-16*zr,171*z]));
+  // Ponteiro engastado no aro: a ponta entra pouco na faixa e nunca chega ao número.
+  diz(T,'ponteiro pequeno e longe do número',m.ponta[2]<=17*zr&&-(m.ponta[1]+m.ponta[3]/2)>=m.numero+13*zr,f([m.ponta[2],-(m.ponta[1]+m.ponta[3]/2),m.numero+13*zr]));
   diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.0181*1.02*1.03,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
   diz(T,'visor fora da roda',m.visor[1]-m.visor[3]/2>=219*zr-14,f([m.visor[1]-m.visor[3]/2,m.ponta[1]-m.ponta[3]/2]));
  }
@@ -38,11 +40,20 @@ async function tela(b,w,h){
    if(k!==R.ant){R.ant=k;R.desde=performance.now();return;}
    if(performance.now()-R.desde<450||R.grades.has(k))return;R.grades.add(k);
    if([0,1].some(q=>new Set(v[q]).size<3||v[q].some(x=>g.slice(q*6,q*6+3).includes(x)))){R.repete++;(R.quais??=[]).push(k);}
-  },40);__fc.toggleAuto();});
+  },40);
+  // A roda, quadro a quadro: no meio do giro o desenho anda para trás e, parado, o vão do ponteiro é o do valor confirmado.
+  const m=s.querySelector('.kr-wheel .park-wheel-machine'),w=m.querySelector('.park-wheel'),vaos=[...w.querySelectorAll('span')];Object.assign(R,{paradas:0,inverteu:0,errou:0,demorou:0});let q=null;
+  (function olha(){
+   if(m.classList.contains('is-spinning')){const a=+w.style.transform.match(/-?[\d.]+/)[0];q??={a,t:performance.now(),tras:0};if(a<q.a)q.tras+=q.a-a;q.a=a;}
+   else if(q){const g=(360-(+w.style.transform.match(/-?[\d.]+/)[0]%360)+360)%360,i=Math.round(g/30)%12,x=vaos[i].textContent.trim();R.paradas++;if(q.tras>60)R.inverteu++;R.demorou=Math.max(R.demorou,performance.now()-q.t);
+    if(Math.abs(g/30-Math.round(g/30))>.01||!vaos[i].classList.contains('is-drawn')||s.querySelector('.kr-wheel').getAttribute('aria-label')!=='Multiplicador '+x||+x.slice(1)!==(__fc._cloudSpin?.outcome?.cascade?.spinX||1))R.errou++;q=null;}
+   requestAnimationFrame(olha);})();
+  __fc.toggleAuto();});
  await p.waitForTimeout(28000);
  const r=await p.evaluate(()=>({...__r,grades:__r.grades.size}));
  diz(t,'pedaços nunca repetem a linha vizinha',r.grades>2&&!r.repete,r.grades+' grades, '+r.repete+' repetidas '+(r.quais||''));
  diz(t,'círculo da troca sai e chega na casa',!r.verde||r.verdeCerto/r.verde>.5,(r.verdeCerto||0)+' de '+(r.verde||0)+' medidas no centro da casa');
+ diz(t,'a roda inverte no giro e para no valor confirmado',r.paradas>2&&r.inverteu===r.paradas&&!r.errou,r.paradas+' giros, '+r.inverteu+' com inversão, '+r.errou+' errados, o mais longo '+Math.round(r.demorou)+' ms');
  diz(t,'luz do prêmio em cima da peça',r.desvio<1.5,r.luz+' medidas, maior desvio '+r.desvio.toFixed(2));
 }
 (async()=>{const b=await chromium.launch();await Promise.all([[390,844],[360,640],[430,932],[768,1024]].map(([w,h])=>tela(b,w,h)));await b.close();console.log(erros.length?erros.length+' ERRO(S)':'TUDO CERTO');process.exit(erros.length?1:0);})().catch(e=>{console.log(e);process.exit(1);});

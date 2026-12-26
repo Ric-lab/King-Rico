@@ -70,7 +70,8 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 | `roda.css` | lugar, tamanho e moldura; tudo parte de `--tr-x` e `--tr-y`, o centro da roda |
 | `vizinhas.mjs` | pedaços de peça nas pontas das fitas |
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
-| `roda.mjs` | papel e aro da slot, centralização, ponteiro de rubi, contadores em arco e botão de tela cheia |
+| `roda.mjs` | papel e aro da slot, centralização, ponteiro, contadores em arco e botão de tela cheia |
+| `helice.mjs` | o giro de fidget spinner: velocidade que o olho vê, freada e o borrão da roda |
 | `aula.mjs` | os dois giros de aprendizado e as frases |
 | `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante, o relógio e as janelas acesos e o 30 St Mary Axe |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
@@ -127,7 +128,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
   - Grade: colunas a 100,6 e linhas a 76,2 do centro. Com as fitas de aro a aro, a peça lateral não fica no meio da própria fita: ela sairia do círculo na casa do canto. Fica a 10 pontos da divisa.
   - Luz: o papel é quase branco embaixo de cada peça, porque ouro em cima de bege perdia contraste, e a luz cai em cima e embaixo, onde a peça só passa. Claro é onde vale prêmio. Nenhuma peça escurece (regra do dono).
   - Roda: no giro ela crescia 8% e o aro dourado saía da tela dos dois lados. Agora cresce 2%, até a beira. O tranco do começo continua igual.
-  - Números: 31 (já foram 39 e 34), centrados na faixa com a slot fechada e aberta. Antes o aro interno comia a base do número sorteado.
+  - Números: 33 (já foram 39, 34 e 31), centrados na faixa com a slot fechada e aberta. Antes o aro interno comia a base do número sorteado.
   - Papel, fitas e aro andam na mesma camada (`.kr-cabinet-impact`). Com o papel preso à roda, o navegador animava os dois à parte e, por alguns quadros ao abrir e ao fechar, a faixa aparecia no vão entre eles.
   - Etiqueta de prêmio (×2, ×5, ×10): recuada para caber inteira na casa do canto, com 4 pontos ou mais até o aro.
   - Terceira fita: depois do suspense ela piscava vazia por um instante antes de mostrar a peça (`reel-tape.js`). A fita agora espera uns quadros atrás da peça.
@@ -149,6 +150,12 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 - **Dois giros de aprendizado (dono):** o 1º giro tem uma troca pronta e o 2º traz o Tony contra o escudo, cada um com uma frase em cima do visor (`aula.mjs`). Uma vez por jogador; para rever, 🎯 no menu e "Aulas do começo".
 - **Troca sozinha (dono):** as duas peças se mostram por quase 1 s e a joia troca sem toque, também no giro automático. Na prévia é preciso tocar, e no automático a joia fica guardada.
 - **Efeitos:** clarão, sol do MEGA e do MAX, tremor, cometas da moldura, brilho do prêmio, respingos, voo do escudo e da joia e defesa miram a roda e a slot aberta.
-- **Ponteiro:** pequeno, com a ponta no aro dourado, sem encostar no número.
+- **Ponteiro bem pequeno (dono, 26/12: "deixar o ponteiro bem pequeno, veja como temos ele na versão oficial"):** a mesma pedra de ouro lapidado da oficial, com 15 pontos de largura (o triângulo de rubi tinha 26), engastada no aro. A ponta nunca chega ao número, com a slot fechada ou aberta.
+- **Aros finos (dono, 26/12):** o de fora caiu de 8,6 para 5,2 e o de dentro, "um tiquinho", de 4,2 para 3,2. A roda e o miolo têm o mesmo tamanho; quem ganhou espaço foi a faixa dos números.
+- **Giro de fidget spinner (dono, 26/12: "ele gira, vem rápido e aí inverte o lado, dá um efeito maneiro"):** a roda acelera para a frente, vira um borrão com doze riscos claros, o desenho inverte e anda para trás cada vez mais devagar e, na freada, volta ao lado certo e para (`helice.mjs`).
+  - É a ilusão de quem gira rápido demais para o olho. Ela é desenhada, em vez de deixada por conta da tela, porque com 120 quadros por segundo não apareceria.
+  - Não decide nada: o vão da parada continua sendo o do valor confirmado, e o giro dura o mesmo que antes.
+  - Quem pediu menos movimento no aparelho continua sem giro.
+  - `conferir.cjs` cobra as duas coisas: o desenho tem de andar para trás no meio do giro e parar no valor confirmado.
 - **Fora da placa (pedido do dono):** escudos e joias nos dois cantos de baixo, visor entre a roda e o SPIN.
 - **Tela cheia:** liga no primeiro toque em qualquer aparelho que ofereça, e há um botão para voltar a ela. Na prévia é só em Android e só ao tocar no palco.

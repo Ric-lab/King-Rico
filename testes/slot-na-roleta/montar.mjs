@@ -21,7 +21,7 @@ async function troca(arquivo,...pares){
  await writeFile(f,t);
 }
 const P='prototypes/circus-preview/';
-for(const f of ['roda.mjs','vizinhas.mjs','aula.mjs','vida.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
+for(const f of ['roda.mjs','helice.mjs','vizinhas.mjs','aula.mjs','vida.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
 // Uma música por lugar, no lugar da música única da base.
 await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
 await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
@@ -45,6 +45,14 @@ await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles
  ['toque nos rolos: o King troca duas peças vizinhas e faz','a joia troca sozinha duas peças vizinhas e faz'],
  // Endereço completo: a mesma variável é lida por folhas de estilo de pastas diferentes.
  [`'url("'+gem+'")'`,`'url("'+new URL(gem,document.baseURI)+'")'`]);
+// Giro de fidget spinner (helice.mjs): muda só o que o olho vê enquanto a roda corre. O vão da parada continua sendo o do valor confirmado.
+await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {aparente,borrao,freada,freando,vulto} from './helice.mjs';\nexport const POCKETS="],
+ ['let angle=landing(0,1,0),at=0,','const nevoa=vulto(rotor);let solta=0,angle=landing(0,1,0),at=0,'],
+ ['angle%=360;brake=null;raf=0;paint();','angle%=360;brake=null;raf=0;nevoa(0);paint();'],
+ ['const u=Math.min(1,(now-brake.t)/brake.ms);\n   angle=brake.from+(brake.to-brake.from)*u*(2-u);paint();\n   if(u>=1)return rest();','const q=freando(brake,now);angle=q.angulo;nevoa(q.borrao);paint();\n   if(q.parou)return rest();'],
+ ['speed=Math.min(SPEED,speed+dt*SPEED/220);angle+=speed*dt;paint();','speed=Math.min(SPEED,speed+dt*SPEED/220);angle+=aparente(solta+dt/2)*dt;solta+=dt;nevoa(borrao(solta));paint();'],
+ ['const n=nearest(angle,x);index=n.index;\n  brake={t:fc.now(),from:angle,to:n.to,ms:2*(n.to-angle)/Math.max(.2,speed)};','brake=freada(angle,solta,fc.now(),meio=>nearest(meio,x));index=brake.index;'],
+ ['brake=null;speed=raf?speed:0;','brake=null;speed=raf?speed:0;solta=0;']);
 await troca(P+'royal-swap.mjs',// Troca automática (dono): as duas peças se mostram e a joia age sozinha. Tocar nelas só adianta.
  ['let live=null,busy=false;','let live=null,busy=false,forced=false,timer=0;'],['fc.state.feature||fc.state.auto||','fc.state.feature||fc.state.auto&&!forced||'],
  ['function offer(o){\n  hide();','function offer(o,force=false){\n  hide();forced=force;'],

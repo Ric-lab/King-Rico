@@ -10,22 +10,24 @@ const R=166,ARCO=242,FITA=2*R/3;
 const LINHAS=[-FITA/2,FITA/2];
 const divisa=x=>`<path d="M${x} ${-R}V${R}" stroke="#8a4a0e" stroke-width="2.4"/><path d="M${x} ${-R}V${R}" stroke="#ffd257" stroke-width="1.4"/><path d="M${x-.25} ${-R}V${R}" stroke="#fffbd3" stroke-width=".5"/>`;
 const sulco=x=>`<rect x="${x-6}" y="${-R}" width="12" height="${2*R}" fill="url(#trSulco)"/>`;
-const placa=`<svg class="tr-placa" viewBox="-172 -172 344 344" preserveAspectRatio="none" aria-hidden="true"><defs>
+const placa=`<svg class="tr-placa" viewBox="-171 -171 342 342" preserveAspectRatio="none" aria-hidden="true"><defs>
  <linearGradient id="trSulco"><stop stop-color="#8a5a14" stop-opacity="0"/><stop offset=".5" stop-color="#8a5a14" stop-opacity=".3"/><stop offset="1" stop-color="#8a5a14" stop-opacity="0"/></linearGradient>
  <clipPath id="trMiolo"><circle r="${R+1}"/></clipPath></defs>
- <circle r="172" fill="#6d350a"/><g clip-path="url(#trMiolo)"><circle r="${R+1}" fill="#fffdf8"/>${LINHAS.map(sulco).join('')}${LINHAS.map(divisa).join('')}</g></svg>`;
+ <circle r="171" fill="#6d350a"/><g clip-path="url(#trMiolo)"><circle r="${R+1}" fill="#fffdf8"/>${LINHAS.map(sulco).join('')}${LINHAS.map(divisa).join('')}</g></svg>`;
 // Aro e sombra da borda ficam por cima das fitas: a peça que passa some atrás do aro.
 const aro=`<svg class="tr-aro" viewBox="${-R} ${-R} ${2*R} ${2*R}" preserveAspectRatio="none" aria-hidden="true"><defs>
  <linearGradient id="trAro" x2=".7" y2="1"><stop stop-color="#fff3b0"/><stop offset=".25" stop-color="#f6b73a"/><stop offset=".5" stop-color="#b9700f"/><stop offset=".75" stop-color="#ffdf7a"/><stop offset="1" stop-color="#a9610b"/></linearGradient>
  <radialGradient id="trSombra" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R}"><stop offset=".9" stop-color="#7a3f0c" stop-opacity="0"/><stop offset=".96" stop-color="#7a3f0c" stop-opacity=".14"/><stop offset="1" stop-color="#7a3f0c" stop-opacity=".46"/></radialGradient>
  <linearGradient id="trFundo" gradientUnits="userSpaceOnUse" x1="0" y1="${-R}" x2="0" y2="${R}">${/* Em cima e embaixo a luz cai: ali a peça não vale prêmio. */[[0,.7],[.045,.46],[.09,.2],[.13,0]].flatMap(([p,o])=>[[p,o],[1-p,o]]).sort((p,q)=>p[0]-q[0]).map(([p,o])=>`<stop offset="${p}" stop-color="#b8720f" stop-opacity="${o}"/>`).join('')}</linearGradient></defs>
- <circle r="${R}" fill="url(#trFundo)"/><circle r="${R}" fill="url(#trSombra)"/><circle r="${R+3.2}" fill="none" stroke="#6d350a" stroke-width="6"/><circle r="${R+3.2}" fill="none" stroke="url(#trAro)" stroke-width="4.2"/></svg>`;
+ <circle r="${R}" fill="url(#trFundo)"/><circle r="${R}" fill="url(#trSombra)"/><circle r="${R+2.6}" fill="none" stroke="#6d350a" stroke-width="4.8"/><circle r="${R+2.6}" fill="none" stroke="url(#trAro)" stroke-width="3.2"/></svg>`;
 // Trilhos dos contadores: seguem a borda da roda por fora, nos dois cantos de baixo.
 const ponto=(lado,g)=>[lado*ARCO*Math.cos(g*Math.PI/180),ARCO*Math.sin(g*Math.PI/180)],GRAUS=[63.5,56,48.5,41,33.5];
 const risco=lado=>{const [a,b]=ponto(lado,65.5),[c,d]=ponto(lado,31.5);return `M${a} ${b}A${ARCO} ${ARCO} 0 0 ${lado>0?0:1} ${c} ${d}`;};
 const trilhos=`<svg class="tr-trilhos" viewBox="-226.5 90 453 160" aria-hidden="true"><g fill="none" stroke-linecap="round">${[-1,1].map(l=>`<path d="${risco(l)}" stroke="#6d350a" stroke-width="37"/><path d="${risco(l)}" stroke="#ffcf5c" stroke-width="34"/><path d="${risco(l)}" stroke="#2c1c5e" stroke-width="28"/>`).join('')}</g></svg>`;
-const ponteiro=`<svg class="tr-ponteiro" viewBox="0 0 46 40" aria-hidden="true"><defs><linearGradient id="trP" x2="0" y2="1"><stop stop-color="#fff6bd"/><stop offset=".45" stop-color="#ffc13a"/><stop offset="1" stop-color="#a65c0a"/></linearGradient></defs>
- <path d="M4 2H42Q46 2 44 6L25.5 37Q23 40.500 20.500 37L2 6Q0 2 4 2Z" fill="url(#trP)" stroke="#6d350a" stroke-width="1.500"/><path d="M9.500 7.500H36.500L23 30.500Z" fill="#a30d1b"/><path d="M9.500 7.500H36.500L23 15Z" fill="#ff5a5a"/><path d="M9.500 7.500L23 15V30.500Z" fill="#d81c2e"/></svg>`;
+// Ponteiro: a pedra de ouro lapidado da oficial (assets/circus/wheel-gold-v1.svg), sem as abas, engastada no aro fino.
+const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-hidden="true"><defs><linearGradient id="trP" x1=".1" x2=".8" y2="1"><stop stop-color="#fff6bd"/><stop offset=".35" stop-color="#ffd457"/><stop offset=".75" stop-color="#ee9a17"/><stop offset="1" stop-color="#b8610a"/></linearGradient></defs>
+ <path d="M20 1.200L31 8L20 20.500L9 8Z" fill="#7a2e0c" stroke="#7a2e0c" stroke-width="2.800" stroke-linejoin="round"/><path d="M20 1.200L31 8L20 20.500L9 8Z" fill="url(#trP)" stroke="url(#trP)" stroke-width=".8" stroke-linejoin="round"/><path d="M20 2.560L28.800 8L20 18L11.200 8Z" fill="#e2860f" stroke="#a5520a" stroke-width=".9" stroke-linejoin="round"/>
+ <path d="M11.200 8L20 2.560V5.550L16.040 8Z" fill="#ffe680"/><path d="M20 2.560L28.800 8H23.960L20 5.550Z" fill="#ffc233"/><path d="M28.800 8L20 18V12.200L23.960 8Z" fill="#b75c06"/><path d="M20 5.550L23.960 8L20 12.200L16.040 8Z" fill="#ffe680"/><path d="M16.040 8L20 5.550V8Z" fill="#fffbe0"/></svg>`;
 
 // Botão de tela cheia: some quando ela está ligada ou quando o aparelho não oferece.
 function telaCheia(stage){
