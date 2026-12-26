@@ -354,6 +354,62 @@ def sydney(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#a23a1e', '#cc6434', telhas(), glow='#ffb070', shine=.2, vein=.03)
 
 
+# México, "Chichén Itzá" (a cena 14 da volta): a pirâmide de Kukulkán à direita, dourada, e a igreja rosa de San Miguel de Allende à esquerda, contra o céu turquesa. As duas pisam na mesma
+# praça de pedra; na frente passa um canal como os de Xochimilco, com as trajineras, e do lado de cá a praça continua (POR-QUE-FUNCIONA.md).
+PRACA, MARGEM, AGUA, BEIRINHA = 432, 470, 483, 566                       # onde a praça de lá começa e acaba, onde a água encosta no muro e onde começa a praça de cá
+
+
+def mata(img, y0, cor, bruma, ate, semente=3, alto=(12, 30)):
+    """A selva ao longe, num tom só: copas redondas em fila, sem uma árvore que se destaque."""
+    sorte = np.random.default_rng(semente)
+    topo = np.full(W, float(ate))
+    x, linha = -20., np.arange(W)
+    while x < W + 20:
+        r = sorte.uniform(11, 21)
+        sobe = y0 - sorte.uniform(*alto)
+        topo = np.minimum(topo, np.where(np.abs(linha - x) < r, sobe - np.sqrt((r * r - (linha - x) ** 2).clip(0)) * .62 + r * .62, ate))
+        x += r * sorte.uniform(.55, .95)
+    topo = cv2.GaussianBlur(topo.astype('float32')[None], (0, 0), 1.1)
+    return over(img, ramp([(y0 - alto[1] - 8, cor), (ate, bruma)], yy), np.clip(yy - topo + .5, 0, 1) * (yy <= ate))
+
+
+def losangos(casa=.082, n=3):
+    """Losangos em degraus, um dentro do outro, como nos tapetes zapotecas de Oaxaca; o menor fica embaixo do SPIN."""
+    passos = (np.arange(n) + .5) / n - .5
+    def f(u, v):
+        (uy, ux), (vy, vx) = np.gradient(u), np.gradient(v)
+        tom = np.zeros_like(u)
+        for a in passos:
+            for b in passos:
+                s, t = (u + a * uy + b * ux) / casa, (v + a * vy + b * vx) / casa
+                d = np.abs(np.floor(s + .5)) + np.abs(np.floor(t + .5))
+                tom += np.array([.56, .1, .32, .1])[(d // 2 % 4).astype(int)]      # cada degrau tem duas casas: com uma só virava xadrez
+        return np.zeros_like(u), tom / n ** 2
+    return f
+
+
+def mexico(png, d, e):
+    img = ramp([(0, '#0787ad'), (110, '#12aec4'), (220, '#5bd3d0'), (310, '#bdeed2'), (375, '#ffeec0'), (PRACA, '#ffcf9c'), (1300, '#ffcf9c')], yy)
+    img = lay_clouds(img, [(-60, -10, 980, 400, False, .9), (-200, 120, 1100, 330, True, .5)], '#ffe9ec', '#ff9cc4')
+    img = mata(img, 404, '#5cc4b8', '#a9e2cc', PRACA + 2, 5, (10, 26))
+    img = mata(img, 424, '#2f9f92', '#6cc7ae', PRACA + 2, 8, (8, 22))
+    t = (yy - PRACA).clip(0)
+    longe = t + 60
+    fuga = (xx - 431.5) / longe
+    juntas = np.clip(1.1 - np.minimum(np.abs(fuga * 3 - np.round(fuga * 3)) / 3 * longe / np.sqrt(1 + fuga ** 2), np.minimum(np.abs(t - 9), np.abs(t - 24))), 0, 1)
+    img = over(img, over(ramp([(PRACA, '#f7cf9a'), (PRACA + 14, '#ffe2b2'), (MARGEM, '#ffeecb')], yy), rgb('#c98f62'), juntas * .4), np.clip(yy - PRACA + .5, 0, 1) * np.clip(MARGEM - yy + .5, 0, 1))
+    img = monte(img, 170 - 14, 446, 122, 7, ['#a0583c', '#a0583c'], .5, 3)
+    img = over(img, *moved(png, 'igreja', INTEIRA))
+    img = monte(img, 674 - 20, 451, 232, 8, ['#a0583c', '#a0583c'], .5, 3)
+    img = over(img, *moved(png, 'piramide', INTEIRA))
+    img = agua(img, AGUA, [(AGUA, '#6fe0d2'), (510, '#2fc0c4'), (BEIRINHA, '#1599b0'), (900, '#1599b0')], '#f4fffb', '#0c7f99', .34, 70)
+    img = over(img, ramp([(MARGEM - 2, '#fff8e4'), (MARGEM + 2.5, '#ffdf9f'), (MARGEM + 3, '#e2437e'), (MARGEM + 6, '#c42e6c'), (MARGEM + 6.5, '#e0a06c'), (AGUA, '#a0603c')], yy), np.clip(yy - MARGEM + 2.5, 0, 1) * np.clip(AGUA - yy + .5, 0, 1))
+    img = over(img, rgb('#0a6a80'), np.exp(-((yy - AGUA).clip(0) / 8) ** 1.2) * (yy > AGUA) * .45)
+    img = largo(img, BEIRINHA, ('#ffe9c6', '#f8d2a4', '#f0bd8a'), '#b97f58', .45)
+    img = over(img, ramp([(BEIRINHA - 9, '#a86a48'), (BEIRINHA - 5, '#fff8e4'), (BEIRINHA + 3, '#ffedc8')], yy), np.clip(yy - BEIRINHA + 9, 0, 1) * np.clip(BEIRINHA + 3 - yy, 0, 1))
+    return piso(img, c.layer(png, 'frame'), '#8c0d4c', '#ee4c98', losangos(), glow='#ffb0d2', shine=.22, vein=.03)
+
+
 def remendo(folder, out):
     """O pedaço da cena que fica atrás da mãe, sem ela: a mãe pintada some embaixo dele e a animada entra no lugar, sem orelha dobrada."""
     png = lambda n: folder / f'sydney-{n}.png'
