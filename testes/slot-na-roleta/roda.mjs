@@ -22,8 +22,8 @@ const aro=`<svg class="tr-aro" viewBox="${-R} ${-R} ${2*R} ${2*R}" preserveAspec
  <circle r="${R}" fill="url(#trFundo)"/><circle r="${R}" fill="url(#trSombra)"/><circle r="${R+2.6}" fill="none" stroke="#6d350a" stroke-width="4.8"/><circle r="${R+2.6}" fill="none" stroke="url(#trAro)" stroke-width="3.2"/></svg>`;
 // Contadores: cinco peças num trilho de cada lado, encostado no aro por fora. Trilho e peças são uma coisa só, presa à roda: quando ela cresce, o conjunto se afasta do centro na mesma medida
 // e escorrega um pouco pela borda, para não sair da tela (--tr-gx, --tr-gy e --tr-gira, em roda.css). A caixa é um quadrado de 140 em volta da peça do meio.
-// O arco do trilho tem um raio entre o da roda parada (240,5) e o da roda aberta (293,5): nas duas a sobra é de menos de um ponto.
-const MEIO=49,ARCO=240.5,CURVA=268,PASSO=28;
+// O arco do trilho tem um raio entre o da roda parada (240,5) e o da roda aberta (255,5): nas duas a sobra é de menos de um ponto.
+const MEIO=49,CURVA=248,PASSO=28;
 const noTrilho=(lado,d)=>{const a=MEIO*Math.PI/180+d/CURVA;return [70+lado*(CURVA*Math.cos(a)-CURVA*Math.cos(MEIO*Math.PI/180)),70+CURVA*Math.sin(a)-CURVA*Math.sin(MEIO*Math.PI/180)];};
 const trilho=lado=>{const [a,b]=noTrilho(lado,2*PASSO+7),[c,d]=noTrilho(lado,-2*PASSO-7),risco=`M${a} ${b}A${CURVA} ${CURVA} 0 0 ${lado>0?0:1} ${c} ${d}`;return `<svg class="tr-trilho" viewBox="0 0 140 140" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="${risco}" stroke="#6d350a" stroke-width="35"/><path d="${risco}" stroke="#ffcf5c" stroke-width="32"/><path d="${risco}" stroke="#2c1c5e" stroke-width="26.5"/></g></svg>`;};
 // Ponteiro: a pedra de ouro lapidado da oficial (assets/circus/wheel-gold-v1.svg), sem as abas, engastada no aro fino.
@@ -33,7 +33,7 @@ const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
 // MIOLO: escala da slot em relação ao raio base R. Aberta, a roda e o miolo medem o que a câmera pedir (--tr-z e --tr-m, em roda.css).
-const FECHA=700,MIOLO=1.0181,ABERTA=1.24*1.02; // ABERTA: a roda (--tr-z) vezes o avanço médio do miolo durante o giro
+const FECHA=700,MIOLO=1.0181,ABERTA=1.068*1.015; // ABERTA: a roda (--tr-z) vezes o avanço médio do miolo durante o giro
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
@@ -52,11 +52,11 @@ function abreNoGiro(fc,stage){
   if(performance.now()-ultimo<600||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   ultimo=performance.now();
   const fora='cubic-bezier(.15,.8,.3,1)',volta='cubic-bezier(.45,0,.3,1)';
-  fc._zoom.abre([{k:0,offset:0,easing:fora},{k:.035,offset:.3,easing:volta},{k:-.008,offset:.72,easing:volta},{k:0,offset:1}],620);
-  roda.animate(s([1,0,fora],[1.035,.3,volta],[.992,.72,volta],[1,1]),{duration:620,composite:'add'});
+  fc._zoom.abre([{k:0,offset:0,easing:fora},{k:.025,offset:.3,easing:volta},{k:-.006,offset:.72,easing:volta},{k:0,offset:1}],620);
+  roda.animate(s([1,0,fora],[1.025,.3,volta],[.994,.72,volta],[1,1]),{duration:620,composite:'add'});
   // A slot acompanha o avanço da roda e soma o salto dela, 110 ms depois.
-  miolo.animate(s([1,0,fora],[1.035,.3,volta],[.992,.72,volta],[1,1]),{duration:620,composite:'add'});
-  miolo.animate(s([1,0,fora],[1.03,.34,volta],[.992,.74,volta],[1,1]),{duration:680,delay:110,composite:'add'});
+  miolo.animate(s([1,0,fora],[1.025,.3,volta],[.994,.72,volta],[1,1]),{duration:620,composite:'add'});
+  miolo.animate(s([1,0,fora],[1.02,.34,volta],[.994,.74,volta],[1,1]),{duration:680,delay:110,composite:'add'});
  }
  const efeito=fc.spinFx;fc.spinFx=(...a)=>{if(a[0]!=='prebuild')pulso();return efeito.apply(fc,a);};
  // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo. A medida é sempre a mesma, para o desenho deles não ser refeito a cada giro.
@@ -66,12 +66,16 @@ function abreNoGiro(fc,stage){
  fc.buildLights=()=>[];
 }
 
-// Conforme a altura da tela, a prévia desce ou sobe a máquina alguns pontos. Aqui ela tem de ficar no centro da roda: mede e corrige.
+// O terceiro aro do piso, contando do círculo dos botões: a beira de cima da linha dourada, em parte da altura do fundo. É o mesmo lugar em todos os cenários (arte/fundos.py desenha um piso só).
+const ARO3=1371.8/1823;
+// Conforme a altura da tela, a prévia desce ou sobe a máquina alguns pontos. Aqui ela tem de ficar no centro da roda, e o visor encostado no terceiro aro do piso: mede e corrige.
 function centra(stage){
- const casa=stage.querySelectorAll('.park-reels>.park-reel-cell')[4],roda=stage.querySelector('.kr-wheel .park-wheel-machine');let ajuste=2.1;
+ const casa=stage.querySelectorAll('.park-reels>.park-reel-cell')[4],roda=stage.querySelector('.kr-wheel .park-wheel-machine'),fundo=document.querySelector('.park-circus-ambient');let ajuste=2.1,aro=0;
  const mede=()=>{
   if(stage.classList.contains('tr-aberta')||!casa.offsetWidth)return;
-  const t=stage.getBoundingClientRect(),a=casa.getBoundingClientRect(),b=roda.getBoundingClientRect(),erro=(a.y+a.height/2-b.y-b.height/2)*stage.offsetWidth/t.width;
+  const t=stage.getBoundingClientRect(),f=fundo.getBoundingClientRect(),y=(f.y+f.height*ARO3-t.y)*stage.offsetWidth/t.width;
+  if(Math.abs(y-aro)>.2){aro=y;stage.style.setProperty('--tr-aro3',y.toFixed(1)+'px');}
+  const a=casa.getBoundingClientRect(),b=roda.getBoundingClientRect(),erro=(a.y+a.height/2-b.y-b.height/2)*stage.offsetWidth/t.width;
   if(Math.abs(erro)<.15)return;
   ajuste+=erro;stage.style.setProperty('--tr-ajuste',ajuste.toFixed(2)+'px');
  };
