@@ -76,6 +76,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 | `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
 | `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante, o relógio e as janelas acesos e o 30 St Mary Axe |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
+| `PASSAPORTE.md`, `curva.mjs`, `arte/passaporte/` | ideia do dono ainda fora do jogo: abrir os lugares com passaportes. A curva de 15 cenas e 150 horas, o simulador e a capa |
 | `POR-QUE-FUNCIONA.md` | o que os cenários de nota 9 e 10 têm em comum, com medidas, e a lista para passar antes de mostrar um cenário |
 | `so-a-arte.cjs`, `arte/medir.py` | a foto da arte sem King e roda, e as contas dessa análise |
 | `arte/letreiro.py` | as lâmpadas de Dubai em três levas prontas |
