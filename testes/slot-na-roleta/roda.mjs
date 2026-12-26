@@ -2,6 +2,7 @@
 // Medidas em unidades do palco (453 de largura), a partir do centro da roda.
 import {gem,shield} from './royal-art.mjs';
 import {instalaVizinhas} from './vizinhas.mjs';
+import {installZoom} from './zoom.mjs';
 
 const R=166,ARCO=242,FITA=2*R/3;
 // O miolo parado é o papel da slot: o círculo inteiro dividido em três fitas da mesma largura (dono), com uma linha dourada entre elas.
@@ -28,12 +29,20 @@ const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-
  <path d="M20 1.200L31 8L20 20.500L9 8Z" fill="#7a2e0c" stroke="#7a2e0c" stroke-width="2.800" stroke-linejoin="round"/><path d="M20 1.200L31 8L20 20.500L9 8Z" fill="url(#trP)" stroke="url(#trP)" stroke-width=".8" stroke-linejoin="round"/><path d="M20 2.560L28.800 8L20 18L11.200 8Z" fill="#e2860f" stroke="#a5520a" stroke-width=".9" stroke-linejoin="round"/>
  <path d="M11.200 8L20 2.560V5.550L16.040 8Z" fill="#ffe680"/><path d="M20 2.560L28.800 8H23.960L20 5.550Z" fill="#ffc233"/><path d="M28.800 8L20 18V12.200L23.960 8Z" fill="#b75c06"/><path d="M20 5.550L23.960 8L20 12.200L16.040 8Z" fill="#ffe680"/><path d="M16.040 8L20 5.550V8Z" fill="#fffbe0"/></svg>`;
 
-// Botão de tela cheia: some quando ela está ligada ou quando o aparelho não oferece.
+// Botão de tela cheia (dono, 26/12: "um botão para que force tela cheia"): fica sempre à vista, entra e sai. Só some no jogo instalado, que já abre assim.
+// Se o aparelho não deixar a página abrir em tela cheia (iPhone), o toque mostra o caminho em vez de não fazer nada.
 function telaCheia(stage){
- const b=document.createElement('button');b.type='button';b.className='tr-tela-cheia';b.setAttribute('aria-label','Tela cheia');b.hidden=true;
- b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4V9M15 4H20V9M9 20H4V15M15 20H20V15"/></svg>';
- b.onclick=()=>window.KingRicoApp?.toggleFullscreen();stage.append(b);
- window.KingRicoApp?.watch(s=>{b.hidden=s.fullscreen||s.displayFullscreen||!s.canFullscreen;});
+ const app=window.KingRicoApp;if(!app)return;
+ const b=document.createElement('button'),recado=document.createElement('p');let some=0;
+ b.type='button';b.className='tr-tela-cheia';recado.className='tr-recado';recado.setAttribute('role','status');recado.hidden=true;
+ const seta=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+ b.innerHTML=seta('M9 4H4V9M15 4H20V9M9 20H4V15M15 20H20V15')+seta('M4 9H9V4M20 9H15V4M4 15H9V20M20 15H15V20');
+ b.onclick=async()=>{
+  const texto=await app.toggleFullscreen();clearTimeout(some);recado.textContent=texto;recado.hidden=!texto;
+  if(texto)some=setTimeout(()=>{recado.hidden=true;},7000);
+ };
+ stage.append(b,recado);
+ app.watch(s=>{b.hidden=s.installed||s.displayFullscreen&&!s.fullscreen;b.classList.toggle('tr-sair',s.fullscreen);b.setAttribute('aria-label',s.fullscreen?'Sair da tela cheia':'Tela cheia');if(s.fullscreen)recado.hidden=true;});
 }
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
@@ -55,7 +64,7 @@ function abreNoGiro(fc,stage){
  const s=(...v)=>v.map(([k,offset,easing])=>({transform:`scale(${k})`,offset,easing}));
  function pulso(){
   if(performance.now()-ultimo<600||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  ultimo=performance.now();
+  ultimo=performance.now();fc._zoom.abre();
   const fora='cubic-bezier(.15,.8,.3,1)',volta='cubic-bezier(.45,0,.3,1)';
   roda.animate(s([1,0,fora],[1.09,.3,volta],[.985,.72,volta],[1,1]),{duration:620,composite:'add'});
   // A slot acompanha o avanço da roda e soma o salto dela, 110 ms depois.
@@ -86,7 +95,7 @@ export function installRoda(stage,fc){
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  wheel.insertAdjacentHTML('beforebegin',trilhos);
  stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);
- instalaVizinhas(stage);telaCheia(stage);abreNoGiro(fc,stage);centra(stage);
+ instalaVizinhas(stage);telaCheia(stage);fc._zoom=installZoom(fc,stage);abreNoGiro(fc,stage);centra(stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.
  function arco(counter,src,lado){
   const alvo=counter.querySelector('img'),texto=counter.querySelector('b'),pecas=[];

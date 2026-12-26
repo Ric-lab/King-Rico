@@ -37,20 +37,35 @@
    O tranco do começo do giro é o pulso de roda.mjs, somado a isto. */
 .park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1;--tr-desce:0px}
 .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.02;--tr-m:1.008;--tr-desce:5px}
-/* Câmera da oficial (ui/park/spin-v7.css e royal.css), com as mesmas medidas: a cada giro o jogo sorteia um de quatro níveis de aproximação, só de enfeite;
+/* Câmera (dono, 26/12). A base é a da oficial (ui/park/spin-v7.css e royal.css): a cada giro o jogo sorteia um de quatro níveis de aproximação, só de enfeite;
    a slot avança devagar enquanto as fitas correm, recua quando a segunda trava, avança na trinca e avança mais no prêmio grande.
-   Aqui quem avança é o miolo, por cima da faixa: a roda já está na beira da tela. O limite (1,043) é o ponto em que o aro encosta nos números. */
+   Aqui quem avança é o miolo (--tr-m), por cima da faixa, porque a roda já está na beira da tela, e o fundo (--tr-f) avança junto, em volta do mesmo centro.
+   O limite do miolo é 1,055: dali em diante o aro encosta no contorno dos números. Por isso, na trinca, a roda também avança (--tr-z, até 1,048) e só o fio de ouro
+   de fora passa da beira da tela. A slot cresce 6,2% na trinca (eram 3,5%), 6,9% na segunda cascata e 7,5% da terceira em diante. Girando, a roda continua inteira na tela.
+   Os trancos, que vão e voltam, ficam em zoom.mjs. */
+/* O fundo só avança no prêmio: ampliar a tela inteira o tempo todo pesa no celular simples, e guardado para a hora certa ele faz a trinca parecer maior. */
+.park-circus-scene:has(.kr-wheel){--tr-f:1}
 @media(prefers-reduced-motion:no-preference){
  .park-circus-stage.tr-aberta:is([data-camera="roll"],[data-camera="prize"])[data-zoom="small"]:has(.kr-wheel){--tr-m:1.015}
  .park-circus-stage.tr-aberta:is([data-camera="roll"],[data-camera="prize"])[data-zoom="medium"]:has(.kr-wheel){--tr-m:1.031}
  .park-circus-stage.tr-aberta:is([data-camera="roll"],[data-camera="prize"])[data-zoom="large"]:has(.kr-wheel){--tr-m:1.043}
- .park-circus-stage.tr-aberta.kr-trio-zoom:has(.kr-wheel){--tr-m:1.043}
- .park-circus-stage.tr-aberta[data-camera="prize"][data-zoom="max"]:has(.kr-wheel){--tr-m:1.052}
+ .park-circus-stage.tr-aberta.tr-suspense:has(.kr-wheel){--tr-m:1.05}
+ .park-circus-stage.tr-aberta.tr-poder:has(.kr-wheel){--tr-m:1.045}
+ .park-circus-stage.tr-aberta.kr-trio-zoom:has(.kr-wheel){--tr-m:1.05;--tr-z:1.04}
+ .park-circus-stage.tr-aberta.kr-trio-zoom[data-tr-cascata="2"]:has(.kr-wheel){--tr-m:1.052;--tr-z:1.045}
+ .park-circus-stage.tr-aberta:is(.kr-trio-zoom[data-tr-cascata="3"],[data-camera="prize"][data-zoom="max"]):has(.kr-wheel){--tr-m:1.055;--tr-z:1.048}
+ .park-circus-scene:has(.tr-aberta.kr-trio-zoom){--tr-f:1.06}
+ .park-circus-scene:has(.tr-aberta.kr-trio-zoom[data-tr-cascata="2"]){--tr-f:1.075}
+ .park-circus-scene:has(.tr-aberta:is(.kr-trio-zoom[data-tr-cascata="3"],[data-camera="prize"][data-zoom="max"])){--tr-f:1.09}
 }
+.park-circus-scene:has(.kr-wheel) .park-circus-ambient{scale:var(--tr-f);transform-origin:var(--tr-mira,50% 45%);transition:scale .4s cubic-bezier(.25,.8,.4,1);will-change:scale}
+.park-circus-scene:has(.tr-aberta:is(.kr-trio-zoom,[data-camera="prize"])) .park-circus-ambient{transition:scale .29s cubic-bezier(.2,.65,.35,1)}
 .park-circus-stage:has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .34s cubic-bezier(.3,1.5,.5,1)}
 .park-circus-stage:not(.tr-aberta):has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .42s cubic-bezier(.4,0,.2,1)}
 .park-circus-stage.tr-aberta[data-camera="roll"]:has(.kr-wheel) .kr-cabinet-impact{transition:scale .83s ease-in-out}
-.park-circus-stage.tr-aberta:is(.kr-trio-zoom,[data-camera="prize"]):has(.kr-wheel) .kr-cabinet-impact{transition:scale .29s cubic-bezier(.2,.65,.35,1)}
+.park-circus-stage.tr-aberta.tr-suspense:has(.kr-wheel) .kr-cabinet-impact{transition:scale 1.1s cubic-bezier(.45,0,.75,.75)}
+.park-circus-stage.tr-aberta.tr-poder:has(.kr-wheel) .kr-cabinet-impact{transition:scale .8s ease-in-out}
+.park-circus-stage.tr-aberta:is(.kr-trio-zoom,[data-camera="prize"]):has(.kr-wheel) :is(.kr-cabinet-impact,.kr-wheel.kr-wheel){transition:scale .29s cubic-bezier(.2,.65,.35,1)}
 .park-circus-stage:has(.kr-wheel) .kr-cabinet-impact{transform-origin:226.5px 476.7px;scale:calc(var(--tr-k)*var(--tr-z)*var(--tr-m));translate:.2px calc(var(--tr-y) - 476.7px - var(--tr-ajuste,2.1px)*var(--tr-z)*var(--tr-m))}
 .park-circus-stage:has(.kr-wheel) :is(.kr-grid,.park-reel-window-back,.park-reel-separator){display:none}
 .park-circus-stage:has(.kr-wheel) .park-reel-shell{background:none!important}
@@ -112,8 +127,10 @@
    A conta desfaz a escala própria do HUD: em tela curta ele anda junto com a roda, sem descer para cima do +. */
 .park-circus-stage:has(.kr-wheel) .kr-hud-ad.kr-hud-ad{top:calc((681px - var(--kr-hud-offset,0px))/var(--kr-hud-ratio,1))!important}
 /* Tela cheia */
-.tr-tela-cheia{position:absolute;z-index:70;left:11px;top:692px;width:58px;height:58px;padding:13px;border:4px solid #ffcf5c;border-radius:50%;background:linear-gradient(#9b45f0,#5a1cae);box-shadow:0 0 0 1px #6d350a,0 3px 5px #2a0a3c80;cursor:pointer}
-.tr-tela-cheia[hidden]{display:none}.tr-tela-cheia svg{display:block;width:100%;height:100%}
+.tr-tela-cheia{position:absolute;z-index:70;left:11px;top:692px;width:58px;height:58px;padding:10px;border:4px solid #ffcf5c;border-radius:50%;background:linear-gradient(#9b45f0,#5a1cae);box-shadow:0 0 0 1px #6d350a,0 3px 5px #2a0a3c80;cursor:pointer}
+:is(.tr-tela-cheia,.tr-recado)[hidden]{display:none}.tr-tela-cheia svg{display:block;width:100%;height:100%}
+.tr-tela-cheia:not(.tr-sair) svg+svg,.tr-tela-cheia.tr-sair svg:first-child{display:none}
+.tr-recado{position:absolute;z-index:71;left:11px;bottom:278px;width:300px;margin:0;padding:12px 16px;border:3px solid #ffcf5c;border-radius:18px;background:#5a1cae;box-shadow:0 3px 8px #2a0a3c90;color:#fff;font-size:17px;font-weight:600;line-height:1.25}
 .park-circus-stage .tr-contador.tr-contador b{position:absolute;opacity:0}
 .park-circus-stage .tr-contador.tr-contador :is(i,img){position:absolute;margin:-13px 0 0 -13px!important;width:26px!important;height:26px!important}
 .park-circus-stage .tr-contador.tr-contador img{opacity:0}

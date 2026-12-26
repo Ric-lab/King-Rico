@@ -72,6 +72,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro, contadores em arco e botão de tela cheia |
 | `vaivem.mjs` | o vai e vem da roda no giro e a freada |
+| `zoom.mjs` | a câmera: os trancos de zoom em cada momento da rodada e os avisos de suspense, trinca e esmeralda |
 | `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
 | `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante, o relógio e as janelas acesos e o 30 St Mary Axe |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
@@ -117,7 +118,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
   - Os instrumentos são gravações da biblioteca MuseScore General (S. Christian Collins, a partir da FluidR3 de Frank Wen e Michael Cowgill), com licença MIT e partes em domínio público e CC0: pode ser usada em jogo comercial, mantendo o crédito de `musica/LICENCA-INSTRUMENTOS.txt`.
   - Onde a biblioteca não tem o instrumento do lugar, toca o parente mais próximo: violão com um toque de banjo no alaúde, flauta de Pã na flauta de cana, saltério na balalaica, banjo com saltério na pipa, violino no erhu, flauta no bansuri e na dizi, conga e bongô na darbuca e na tabla, sino de prato bem mais lento no gongo.
   - Nos quatro lugares novos: cavaquinho feito de ukulele e bandolim, surdo de bumbo de concerto afinado mais alto com pele de tom, tamborim de bongô com aro, coro de vozes em "á" e "u" passadas por um filtro que põe o l do "lá" e o i do "iá", bouzouki de viola de doze cordas e saltério, varas australianas de uma clave mais grave, e didjeridu de trompa e sax barítono passados por um filtro que imita a boca mudando de vogal.
-- **+1.000 no canto de baixo:** saiu do lado direito do King para o monumento aparecer inteiro. Fica embaixo da roda, à direita; o botão de tela cheia, quando aparece, fica no canto da esquerda. É uma regra em `roda.css`, fácil de desfazer.
+- **+1.000 no canto de baixo:** saiu do lado direito do King para o monumento aparecer inteiro. Fica embaixo da roda, à direita; o botão de tela cheia fica no canto da esquerda. É uma regra em `roda.css`, fácil de desfazer.
 - **Vãos da roleta:** os mesmos da prévia, com um ×10 só. A imagem do dono tinha três, e isso fazia o ×10 parecer mais comum do que é.
 - **Cores:** ×5 rosa e ×10 laranja, como na prévia e nos letreiros MEGA e MAX. Na imagem estão trocadas.
 - **O miolo é a slot (dono):** o centro da roda é dividido em três fitas verticais, sem quadrado. As nove peças que valem cabem inteiras no círculo.
@@ -147,6 +148,13 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 - **Cinco peças por fita (dono):** três valem e, em cada ponta, aparece um pedaço de outra, na sombra; na fita do meio aparece menos. `vizinhas.mjs` escolhe: nunca repete peça da linha vizinha nem entre as três fitas, e evita a mesma cor na própria fita. Não conta para prêmio. No SUPER, MEGA e MAX os seis pedaços explodem com a grade e os novos caem junto com as peças.
 - **Tranco no giro (dono):** no SPIN a roda avança e, um instante depois, só o miolo salta para a frente e assenta (`pulso` em `roda.mjs`). Até a rodada acabar, a roda fica 2% maior, até a beira da tela.
 - **Zooms da oficial (dono, 26/12: "veja os efeitos da roleta, os zooms, o verde, o azul, o rosa por trás das pedras da slot [...] analisar tudo no oficial, trazer pra cá certinho [...] esses efeitos que dão o charme viciante"):** a primeira versão travava a câmera. Voltaram os níveis da oficial, com as mesmas medidas e os mesmos tempos: parado, 0,7%, 2,3% ou 3,5% enquanto as fitas correm (sorteio só de enfeite, não olha o resultado), 3,5% na trinca e o máximo no prêmio grande.
+- **Mais zoom (dono, 26/12: "aumenta um pouco o zoom na trinca", "dá mais efeitos de zoom"):** daqui em diante a trinca e o prêmio grande se afastam da oficial de propósito. Nada novo é desenhado; só se aproxima o que já está na tela, sempre em volta do centro da roda. O que fica está em `roda.css`, o que vai e volta em `zoom.mjs`.
+  - Trinca: a slot cresce 6,2% (eram 3,5%), com um tranco da cena inteira na chegada. A segunda cascata vai a 6,9% e a terceira a 7,5%. A roda e o fundo avançam junto, porque só o miolo não podia crescer mais sem o aro encostar nos números.
+  - Cada fita que trava empurra a slot, a terceira com mais força. Com duas peças iguais travadas, a slot avança devagar até a terceira parar: é o mesmo suspense que a oficial marca com o som, e vale ganhe ou não.
+  - Esmeralda e escudo: a slot avança enquanto as peças brilham, e a cena dá um tranco quando elas pousam.
+  - A roda dá um passinho ao parar no número, igual em todo giro, para não festejar giro perdido. Quando o número bate no visor, o tranco acompanha o multiplicador pago.
+  - SUPER, MEGA e MAX: um, dois e três trancos, no compasso dos clarões. No toque do SPIN, o fundo e o King acompanham o pulso.
+  - Limites medidos em `conferir.cjs`: o aro nunca chega ao número, todo número fica inteiro na tela e o fundo nunca descobre a beira. O fundo só avança no prêmio, porque ampliar a tela inteira o tempo todo derrubava os quadros por segundo no teste de celular lento. Com movimento reduzido no aparelho, tudo isto fica desligado.
   - Quem avança é o miolo, em volta do centro da roda, porque ela já está na beira da tela. O máximo aqui é 4,4%; na oficial é 5,2%, e com isso o aro daqui chegaria perto demais dos números.
 - **Rosa, verde e azul atrás das peças:** rosa é prêmio, verde é a esmeralda trocando, azul é o escudo defendendo. São as cenas da oficial, sem redesenho. A peça daqui ocupa mais da casa, então o medalhão foi de 124 para 137 e mede 1,3 vez a peça, como lá.
 - **Letreiro e número que salta:** SUPER, MEGA, MAX e o ×N mediam-se pela casa. A janela da oficial tem 3 casas de largura e o círculo daqui tem 4,3; vezes 1,3, eles voltam a tomar a janela inteira.
@@ -164,4 +172,4 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
   - Quem pediu menos movimento no aparelho continua sem giro.
   - `conferir.cjs` cobra as duas coisas: o revés tem de ser o trecho mais longo do giro, e a roda tem de parar no valor confirmado.
 - **Fora da placa (pedido do dono):** escudos e joias nos dois cantos de baixo, visor entre a roda e o SPIN.
-- **Tela cheia:** liga no primeiro toque em qualquer aparelho que ofereça, e há um botão para voltar a ela. Na prévia é só em Android e só ao tocar no palco.
+- **Tela cheia:** liga no primeiro toque em qualquer aparelho que ofereça, e há um botão no canto da esquerda, sempre à vista, que entra e sai dela (dono, 26/12: "um botão para que force tela cheia"). Em aparelho que não deixa a página abrir assim, como o iPhone, o toque mostra o caminho. Só some no jogo instalado, que já abre em tela cheia. Na prévia é só em Android e só ao tocar no palco.
