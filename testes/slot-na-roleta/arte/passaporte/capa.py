@@ -1,10 +1,10 @@
 """Capa do passaporte do King Rico (Blender/Cycles), de frente, com o ouro e os painéis de luz da moeda aprovada (art-source/king-rico-coin/coin.py).
 python -B capa.py saida largura amostras [versao=capa|fita] [nucleos=4]
-Grava saida-luz.png (a peça) e saida-m1.png, -m2.png, -m3.png (que parte é cada ponto, para o acabamento em acaba.py)."""
+Grava saida-luz.png (a peça) e saida-m1.png a -m4.png (que parte é cada ponto, para o acabamento em acaba.py)."""
 import bpy, math, sys
 import numpy as np
 from mathutils import Vector
-from medidas import A, B, E2, IN, K, LOMBO, QA, QB, S, bx, fa, fx, gy, op
+from medidas import A, B, C0, C1, E2, IN, K, LOMBO, O0, O1, OA, OB, OG, QA, QB, S, bx, fa, fx, gy, op
 out, W, samples = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); AQUI = __file__.rsplit('/', 1)[0]; CHIP = op.get('versao', 'capa') == 'capa'
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 GRUPO = {}
@@ -98,6 +98,15 @@ g = bpy.data.objects.new('globo', me); g.location = (gx, gy, Z - .004); sc.colle
 plate('fundo do globo', circ(R * 1.10), Z - .006, .004, .003, GOLD, 'aro', gx, gy)
 tube('aro', circ(R * 1.080), Z + .030, .037 * K, GOLD, 'aro', .95, gx, gy)
 
+# ---- o rastro da viagem: contas de ouro com o miolo vermelho, em fila, como a curva de uma viagem de foguete. Sai miúdo de trás do globo, cruza pela frente e cresce até a ponta
+RUBI = mat('rubi', (.74, .006, .014), .34, 0, .10, ((.80, .01, .02), .45), .2); ca, sa = math.cos(math.radians(OG)), math.sin(math.radians(OG))
+def orbita(q): t = math.pi * (O0 + (O1 - O0) * q); u, v = OA * R * math.cos(t), OB * R * math.sin(t); return Vector((gx + u * ca - v * sa, gy + u * sa + v * ca, Z + .092 - .080 * math.sin(t)))
+q = 0; raio = lambda q: (C0 + (C1 - C0) * q ** 1.25) * K; onde = orbita(0)
+while q < 1:
+    r = raio(q); x, y, z = onde; bola(x, y, z, r, GOLD, 'conta', .62); bola(x, y, z + .28 * r, .64 * r, RUBI, 'rubi', .80)
+    while q < 1 and (orbita(q) - onde).length < (r + raio(q)) * 1.04: q += .0005
+    onde = orbita(q)
+
 # ---- a coroa do jogo, nas proporções do símbolo da fita: cones com bolas, faixa e safira sextavada
 s = S * K; cx, cy = gx, gy + R * 1.080 + .305 * s; cz = Z + .055
 CLARO = ouro_desce('ouro da coroa', (1., .76, .22), (.92, .42, .04), cy - .10 * s, cy + .34 * s, .30); FAIXA = ouro_desce('ouro da faixa', (1., .72, .18), (.94, .44, .05), cy - .34 * s, cy - .10 * s, .30)
@@ -137,7 +146,7 @@ sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 def grava(nome, n, limpa): sc.cycles.samples = n; sc.cycles.use_denoising = limpa; sc.render.filepath = f'{out}-{nome}.png'; bpy.ops.render.render(write_still=True)
 grava('luz', samples, True)
-# ---- que parte é cada ponto: três fotos de cor chapada, uma cor por grupo
+# ---- que parte é cada ponto: quatro fotos de cor chapada, uma cor por grupo
 for o in list(bpy.data.objects):
     if o.type == 'LIGHT': bpy.data.objects.remove(o)
 bg.inputs[1].default_value = 0; sc.view_settings.view_transform = 'Raw'; sc.cycles.max_bounces = 0
@@ -145,7 +154,7 @@ def chapada(cor, terra=None):
     m = bpy.data.materials.new('m'); m.use_nodes = True; nt = m.node_tree; em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*cor, 1); saida = em
     if terra is not None: e2 = nt.nodes.new('ShaderNodeEmission'); e2.inputs[0].default_value = (*terra, 1); an = nt.nodes.new('ShaderNodeAttribute'); an.attribute_name = 'terra'; saida = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(an.outputs['Fac'], saida.inputs[0]); nt.links.new(em.outputs[0], saida.inputs[1]); nt.links.new(e2.outputs[0], saida.inputs[2])
     nt.links.new(saida.outputs[0], nt.nodes['Material Output'].inputs[0]); return m
-for n, canais in (('m1', (('papel',), ('verde', 'fundo'), ('mar',))), ('m2', (('filete', 'placa', 'traço'), ('aro',), ('coroa', 'faixa', 'engaste', 'gema'))), ('m3', (('terra',), ('engaste', 'gema'), ('gema', 'faixa')))):
+for n, canais in (('m1', (('papel',), ('verde', 'fundo'), ('mar',))), ('m2', (('filete', 'placa', 'traço'), ('aro',), ('coroa', 'faixa', 'engaste', 'gema'))), ('m3', (('terra',), ('engaste', 'gema'), ('gema', 'faixa'))), ('m4', (('conta',), ('rubi',), ()))):
     cor = lambda g: tuple(float(g in c) for c in canais); feito = {}
     for o in bpy.data.objects:
         if o.name in GRUPO: g = GRUPO[o.name]; m = feito.setdefault(g, chapada(cor('mar'), cor('terra')) if g == 'globo' else chapada(cor(g))); o.data.materials[0] = m

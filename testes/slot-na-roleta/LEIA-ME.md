@@ -2,7 +2,7 @@
 
 > **É só um teste, pedido pelo dono em 23/12/2026.** Não é a prévia, não é a oficial e não é tarefa aprovada. Nenhuma IA deve levar isto para `preview` ou `main` do jogo sem o dono pedir.
 
-O jogo é a prévia de 26/12/2026 (commit `70f4e0d`: a oficial de 25/12 mais a aba Escolhas), com as mesmas regras, bis, vilões, troca, escudo, SURE WIN, lugares por nível, saldo de teste e efeitos. Até 26/12 a base era `bd7bcdd`, que ainda não tinha a cena azul do escudo nem a troca verde nova. A primeira versão do teste partia da V-109. Muda só o formato: os rolos ficam dentro da roleta, como em [arte/referencia-do-dono.webp](arte/referencia-do-dono.webp). Resultado: [como-ficou.webp](como-ficou.webp).
+O jogo é a prévia de 26/12/2026 (commit `70f4e0d`: a oficial de 25/12 mais a aba Escolhas), com as mesmas regras, bis, vilões, troca, escudo, SURE WIN, saldo de teste e efeitos. Até 26/12 a base era `bd7bcdd`, que ainda não tinha a cena azul do escudo nem a troca verde nova. A primeira versão do teste partia da V-109. Muda o formato: os rolos ficam dentro da roleta, como em [arte/referencia-do-dono.webp](arte/referencia-do-dono.webp). Desde 26/12 muda também o jeito de abrir os lugares, que era por saldo e aqui é pelo passaporte ([PASSAPORTE.md](PASSAPORTE.md)). Resultado: [como-ficou.webp](como-ficou.webp).
 
 ## Isolamento
 
@@ -76,7 +76,8 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 | `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
 | `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante, o relógio e as janelas acesos e o 30 St Mary Axe |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
-| `PASSAPORTE.md`, `curva.mjs`, `arte/passaporte/` | ideia do dono ainda fora do jogo: abrir os lugares com passaportes. A curva de 15 cenas e 150 horas, o simulador e a capa |
+| `PASSAPORTE.md` | o passaporte que abre os lugares: regras, curva de 15 lugares e umas 150 horas, medidas e capa |
+| `passaporte.cjs`, `passaporte.mjs`, `passaporte.css`, `carimbos.mjs`, `passaporte.test.mjs`, `curva.mjs`, `arte/passaporte/` | regras, tela, carimbos, testes, simulador e arte do passaporte |
 | `POR-QUE-FUNCIONA.md` | o que os cenários de nota 9 e 10 têm em comum, com medidas, e a lista para passar antes de mostrar um cenário |
 | `so-a-arte.cjs`, `arte/medir.py` | a foto da arte sem King e roda, e as contas dessa análise |
 | `arte/letreiro.py` | as lâmpadas de Dubai em três levas prontas |
@@ -188,3 +189,5 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
   - `conferir.cjs` cobra as duas coisas: o revés tem de ser o trecho mais longo do giro, e a roda tem de parar no valor confirmado.
 - **Fora da placa (pedido do dono):** escudos e joias nos dois cantos de baixo, visor no piso, entre a roda e o SPIN.
 - **Tela cheia e fundo na aba Escolhas (dono, 26/12: "coloca essas funções na parte onde eu já escolho os resultados, vamos chamar de Escolhas essa aba"):** engrenagem, Escolhas. Ali ficam o botão de tela cheia, os treze fundos e os resultados do próximo giro. É a mesma aba da prévia. Aqui saíram o botão de tela cheia solto e o botão de fundo ao lado da engrenagem, e os monumentos ficam livres; na prévia o de fundo continua. A tela cheia também liga no primeiro toque em qualquer aparelho que ofereça; na prévia é só em Android e só ao tocar no palco. Em aparelho que não deixa a página abrir assim, o botão mostra um aviso.
+- **Passaporte (dono, 26/12: "ele é a forma de liberar os cenários", "aí colocar ali pra gente testar"):** peça nova nas fitas. Três em linha valem um carimbo, os carimbos completam o visto do próximo lugar e as moedas pagam a viagem. O contador fica na carteira, no lugar do nível, e abre o passaporte. Regras, curva e medidas em [PASSAPORTE.md](PASSAPORTE.md).
+- **MAX a volta inteira (26/12):** na prévia, festa e MAX param de sair depois da primeira meia hora, porque a descida da onda de sorte só acaba se o saldo voltar ao começo. Aqui ela acaba também por tempo, e sai um MAX por hora. O defeito continua na prévia.

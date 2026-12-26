@@ -92,5 +92,20 @@ async function tela(b,w,h){
  diz(t,'círculos da troca e do escudo saem e chegam na casa',!r.verde||r.verdeCerto/r.verde>.5,(r.verdeCerto||0)+' de '+(r.verde||0)+' medidas no centro da casa');
  diz(t,'a roda gira, volta por mais tempo, gira e para no valor confirmado',r.paradas>2&&r.inverteu===r.paradas&&!r.errou,r.paradas+' giros, '+r.inverteu+' com a volta, '+r.errou+' errados, o mais longo '+Math.round(r.demorou)+' ms');
  diz(t,'luz do prêmio em cima da peça',r.desvio<1.5,r.luz+' medidas, maior desvio '+r.desvio.toFixed(2));
+ // Passaporte: a peça do tamanho das outras, a tela inteira à vista em cada tipo de página, e a viagem do toque até o lugar novo com o giro liberado.
+ await p.evaluate(()=>__fc.setState({auto:false}));await p.waitForFunction(()=>!__fc.cloudBusy()&&!__fc.state.spinning&&!document.querySelector('.kr-passe,.park-modal'),null,{timeout:20000}).catch(()=>{});
+ const cabe=()=>p.evaluate(()=>{const r=q=>[...document.querySelectorAll('.kr-passe '+q)].map(n=>n.getBoundingClientRect()),partes=['.topo','.livro','.recado','.vai','.mapa'].map(q=>r(q)[0]),v=r('.vaga').map(b=>[b.x+b.width/2,b.y+b.height/2,b.width/2]),f=r('.pagina')[0],perto=[];
+  v.forEach((a,i)=>v.slice(i+1).forEach(b=>perto.push(Math.hypot(a[0]-b[0],a[1]-b[1])/(a[2]+b[2]))));
+  return {beira:Math.min(...partes.map(b=>Math.min(b.x,b.y,innerWidth-b.right,innerHeight-b.bottom))),vao:Math.min(...partes.slice(1).map((b,i)=>b.y-partes[i].bottom)),carimbos:v.length,perto:Math.min(...perto),dentro:v.every(a=>a[0]-a[2]>=f.x-1&&a[0]+a[2]<=f.right+1&&a[1]+a[2]<=f.bottom+1),texto:[...document.querySelectorAll('.kr-passe .folha>*')].every(n=>n.scrollWidth<=n.clientWidth+1)};});
+ const ve=[];
+ for(const lugar of [1,2,3]){
+  await p.evaluate(async lugar=>{const C=KingRicoCloud;if(C.park.viagem.premio)await C.pagina(10);while(C.park.viagem.lugar<lugar){await C.volta(10,'pronta');await C.viagem(10);}__fc._passe.sincroniza();},lugar);
+  await p.locator('.kr-passe-abre').tap();await p.waitForTimeout(1100);ve.push(await cabe());await p.locator('.kr-passe .fecha').tap();await p.waitForFunction(()=>!document.querySelector('.kr-passe'));
+ }
+ diz(t,'passaporte inteiro na tela, sem uma parte por cima da outra',ve.every(m=>m.beira>=0&&m.vao>=4&&m.texto),ve.map(m=>m.beira.toFixed(0)+'/'+m.vao.toFixed(0)+(m.texto?'':' texto cortado')).join(' '));
+ diz(t,'carimbos dentro da página e separados',ve.map(m=>m.carimbos).join()==='3,6,10'&&ve.every(m=>m.dentro&&m.perto>=1),ve.map(m=>m.carimbos+' a '+m.perto.toFixed(2)).join(', '));
+ await p.evaluate(()=>__fc._passe.teste('pronta'));await p.waitForTimeout(1100);await p.locator('.kr-passe .vai.parte').tap({force:true});
+ const foi=await p.waitForFunction(()=>KingRicoCloud.park.viagem.lugar===4&&!__fc.cloudBusy()&&!document.querySelector('.kr-passe,.kr-chegada')&&document.querySelector('.kr-life')?.dataset.life==='new-york',null,{timeout:12000}).then(()=>true,()=>false);
+ diz(t,'a viagem leva ao lugar novo e libera o giro',foi,await p.evaluate(()=>KingRicoCloud.park.viagem.lugar+'º lugar, '+document.querySelector('.kr-life')?.dataset.life+', contador '+document.querySelector('.kr-carimbos span').textContent));
 }
 (async()=>{const b=await chromium.launch();await Promise.all((process.argv[3]?process.argv[3].split(',').map(x=>x.split('x').map(Number)):[[390,844],[360,640],[430,932],[768,1024]]).map(([w,h])=>tela(b,w,h)));await b.close();console.log(erros.length?erros.length+' ERRO(S)':'TUDO CERTO');process.exit(erros.length?1:0);})().catch(e=>{console.log(e);process.exit(1);});

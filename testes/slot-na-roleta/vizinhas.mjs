@@ -1,6 +1,6 @@
 // TESTE · peças que aparecem pela metade em cima e embaixo de cada fita. São só enfeite: não decidem nem contam prêmio.
 // Regra do dono: ali a peça é sempre claramente diferente das que estão perto, para nunca parecer uma quarta linha.
-const FAMILIA={10:'vermelho',8:'vermelho',2:'ouro',6:'ouro',0:'azul',5:'azul',11:'verde'},PECAS=Object.keys(FAMILIA).map(Number);
+const FAMILIA={10:'vermelho',8:'vermelho',2:'ouro',6:'ouro',0:'azul',5:'azul',11:'verde',9:'verde'},PECAS=Object.keys(FAMILIA).map(Number).filter(s=>s!==9); // cortado, o passaporte vira só um retângulo verde: ele não enfeita as pontas
 const TRIOS=PECAS.flatMap(a=>PECAS.flatMap(b=>PECAS.map(c=>[a,b,c]))).filter(([a,b,c])=>a!==b&&b!==c&&a!==c);
 const guarda=new Map();
 // linha = as três peças que valem, encostadas nesta ponta. Devolve uma peça por fita.

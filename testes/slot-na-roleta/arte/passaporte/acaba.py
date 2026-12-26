@@ -10,14 +10,14 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur, zoom
 from medidas import E2, FITA, PALAVRAS, QA, QB, fx
 ARTE = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ARTE))
-from padrao import OURO, de_lab, padrao, para_lab, rampa
+from padrao import OURO, VERMELHO, de_lab, padrao, para_lab, rampa
 from simbolos import BASE
 FONTE = subprocess.check_output(['git', 'show', f'{BASE}:art-source/king-rico-letreiros/lilita-one.ttf'], cwd=ARTE)      # Lilita One, licença OFL, a mesma do letreiro do jogo
 ent, sai = sys.argv[1:3]
 VERDE = np.array([(0, 152, 8), (10, 152, 20), (20, 151, 34), (30, 150, 44), (40, 149, 52), (50, 148, 57), (60, 147, 58), (75, 146, 45), (90, 144, 20), (100, 140, 4)], float)
 AZUL = np.array([(0, 296, 10), (10, 296, 36), (20, 296, 58), (30, 292, 61), (40, 283, 57), (50, 274, 54), (60, 266, 50), (70, 256, 45), (85, 244, 24), (100, 235, 3)], float)
 le = lambda n: np.asarray(Image.open(f'{ent}-{n}.png').convert('RGBA'), float) / 255
-im = le('luz'); H, W = im.shape[:2]; m1, m2, m3 = (le(n) for n in ('m1', 'm2', 'm3')); U = H / 1180                  # U: medida das linhas, a mesma nas duas versões
+im = le('luz'); H, W = im.shape[:2]; m1, m2, m3, m4 = (le(n) for n in ('m1', 'm2', 'm3', 'm4')); conta, rubi = m4[..., 0], m4[..., 1]; U = H / 1180                  # U: medida das linhas, a mesma nas duas versões
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255
 papel, verde, azul = m1[..., 0], m1[..., 1], m1[..., 2]; moldura, aro, coroa = m2[..., 0], m2[..., 1], m2[..., 2]; terra, miudo = m3[..., 0], m3[..., 1]; gema = m3[..., 2] * miudo
 engaste = np.clip(miudo * coroa, 0, 1); c = im[..., :3].copy()
@@ -38,6 +38,8 @@ ouro = np.clip(moldura + aro + coroa, 0, 1); capa = np.clip(verde, 0, 1)
 sombra(ouro, 3, 6, 5, .55, capa); linha(ouro, 3.2, '#1c1204', .92, capa)
 linha(coroa, 3.2, '#3a1a04', .92, aro + azul + terra); linha(aro, 2.6, '#0a1236', .75, azul * (1 - coroa)); linha(terra, 2.4, '#0a1646', .80, azul * (1 - coroa))
 linha(np.clip(m3[..., 2] * (1 - m3[..., 1]), 0, 1), 1.7, '#5a2806', .62, coroa * (1 - engaste)); linha(engaste, 2.2, '#4a2204', .80, coroa); linha(gema, 1.8, '#0a1236', .80, engaste)
+
+fila = np.clip(conta + rubi, 0, 1); sombra(fila, 3, 6, 5, .50, 1 - fila); linha(fila, 2.8, '#1c1204', .92, 1 - fila); linha(rubi, 1.6, '#4a0a08', .60, conta)      # as contas do rastro, por cima de tudo
 
 # ---- letra balão do letreiro aprovado (art-source/king-rico-letreiros), com contorno escuro fino no lugar da chapa roxa
 def letra(texto, cx, cy, larg, espaco=.0):
@@ -65,10 +67,11 @@ def letra(texto, cx, cy, larg, espaco=.0):
 # ---- a receita das peças da fita; papel fora do ajuste do ouro; verde e azul com a vivacidade medida nas peças aprovadas
 peca = Image.fromarray((np.dstack([c, im[..., 3]]).clip(0, 1) * 255 + .5).astype('uint8')); a, b = (np.asarray(padrao(peca, ouro=o), float) for o in (True, False))
 beira = np.clip(edt(im[..., 3] > .5) / (H * .0072) - .55, 0, 1)                     # o contorno escuro de fora continua quente, como nas outras peças
-safira = gema; ouro_ = np.clip(moldura + aro + coroa + terra - safira, 0, 1); livre = (1 - blur(ouro_, H / 2130)) * beira
-papel, verde, azul = (blur(np.clip(q * 1.4 - .2, 0, 1), H / 1520)[..., None] for q in (papel, verde, np.maximum(azul, safira))); r = (a * (1 - papel) + b * papel)[..., :3] / 255; q = para_lab(r); L = q[..., 0]
-for onde, Rm in ((verde, VERDE), (azul, AZUL)): x, y = rampa(L, Rm); q = q + (np.stack([L, x, y], -1) - q) * onde * livre[..., None] * .92
-q[..., 1:] *= 1 - .45 * papel; c = de_lab(q)                                        # papel creme, sem o laranja da luz de baixo
+safira = gema; ouro_ = np.clip(moldura + aro + coroa + terra + conta - safira - rubi, 0, 1); livre = (1 - blur(ouro_, H / 2130)) * beira
+papel, verde, azul, rubi = (blur(np.clip(q * 1.4 - .2, 0, 1), H / 1520)[..., None] for q in (papel, verde * (1 - fila), np.maximum(azul, safira) * (1 - fila), rubi)); r = (a * (1 - papel) + b * papel)[..., :3] / 255; q = para_lab(r); L = q[..., 0]
+for onde, Rm in ((verde, VERDE), (azul, AZUL), (rubi, VERMELHO)): x, y = rampa(L, Rm); q = q + (np.stack([L, x, y], -1) - q) * onde * livre[..., None] * .92
+q[..., 1:] *= 1 - .45 * papel                                                       # papel creme, sem o laranja da luz de baixo
+c = de_lab(q)
 for texto, y, larg, espaco in PALAVRAS: letra(texto, (fx - E2 / 2 + QA / 2) / QA, (QB / 2 - E2 / 2 - y) / QB, larg / QA, espaco)
 peca = Image.fromarray(np.dstack([c * 255 + .5, a[..., 3]]).clip(0, 255).astype('uint8'))
 if FITA:                                                         # o quadro das outras peças da slot: 512 x 512, com o lado maior da parte pintada em 474
