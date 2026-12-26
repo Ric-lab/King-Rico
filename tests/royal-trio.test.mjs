@@ -17,7 +17,7 @@ test('clarão e anel somem sozinhos e a casa não herda a escala da peça',()=>{
  assert.match(trio,/if\(!gone\)cell\.classList\.add\('kr-out'\)/);
  assert.match(ui,/cells\.forEach\(c=>c\.classList\.remove\('kr-out'\)\)/);
  assert.match(trio,/if\(still\)\{back\(\);return;\}/);
- assert.match(trio,/const back=\(\)=>layer\.remove\(\)/);
+ assert.match(trio,/const back=\(\)=>solta\(layer\)/);
 });
 test('a luz da trinca fica na frente da moldura, sem recorte',()=>{
  assert.match(trio,/querySelector\('\.park-reel-frame'\)\.after\(front\)/);
@@ -42,4 +42,15 @@ test('escudo e joia usam o mesmo ritual e o mesmo voo',()=>{
  assert.match(ui,/send\(gem,s\.ammo\[0\],'wheel'\)/);
  assert.match(ui,/send\(shield,armor\[0\],'shield'\)/);
  assert.doesNotMatch(trio,/stay/);
+});
+test('cena que sai da tela encerra as animações sem fim e não fica na memória',async()=>{
+ const {solta}=await import('../prototypes/circus-preview/royal-trio.mjs');
+ const fim=iterations=>({parada:false,effect:{getTiming:()=>({iterations})},cancel(){this.parada=true;}}),raio=fim(Infinity),salto=fim(1);let fora=false;
+ solta({getAnimations:o=>(assert.equal(o.subtree,true),[raio,salto]),remove(){fora=true;}});
+ assert.ok(raio.parada&&!salto.parada&&fora);
+ // Toda cena com animação sem fim sai por aqui: nenhuma volta a ser só retirada da página.
+ for(const nome of ['royal-trio','royal-power','place-life']){
+  const fonte=await readFile('prototypes/circus-preview/'+nome+'.mjs','utf8');
+  assert.match(fonte,nome==='royal-trio'?/export function solta\(/:/import \{solta[^}]*\} from '\.\/royal-trio\.mjs'/,nome);assert.doesNotMatch(fonte,/\b(layer|old)\??\.remove\(\)/,nome);
+ }
 });

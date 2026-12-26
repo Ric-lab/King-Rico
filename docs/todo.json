@@ -4,6 +4,16 @@
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
     {
+      "id": "t-slot-sem-travar-na-prime",
+      "title": "Slot · sem travar na primeira trinca e sem pesar com o tempo",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 26/12: verificar travamentos e erros. Primeira trinca sem a parada longa; trinca, esmeralda, escudo e troca de cenário saem da memória; cem animações de lâmpadas escondidas desligadas. Visual, sorteio e prêmios iguais. A oficial ainda tem os quatro defeitos."
+    },
+    {
       "id": "t-aba-escolhas-tela-cheia-",
       "title": "Aba Escolhas: tela cheia, fundo e próximos giros no mesmo lugar",
       "status": "preview",

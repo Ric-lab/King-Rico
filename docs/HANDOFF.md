@@ -2,6 +2,16 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Travamentos e memória: quatro correções · 26/12/2026 · Claude
+
+- **Pedido do dono:** "verifique travamentos, erros etc." e, sobre os quatro defeitos achados, "arrume os erros".
+- **Primeira trinca:** a folha das peças era aberta na hora de desenhar a luz e a tela parava. Agora abre na entrada, fora da linha principal (`royal-trio.mjs`). No mesmo computador, com o processador pela metade, a parada caiu de 0,29 s para 0,14 s.
+- **Memória:** animação sem fim continua viva fora da página e segura a cena inteira. Trinca, esmeralda, escudo e troca de cenário saem agora por `solta` (`royal-trio.mjs`), que encerra a animação antes. Em 65 trocas de lugar os elementos iam de 3.758 para 4.836; agora ficam em 3.440.
+- **Lâmpadas do palco antigo:** estavam escondidas pelo estilo e mesmo assim acendiam a cada giro, cem animações por vez. Desligadas em `royal-ui.mjs`.
+- **Nada muda** no visual, no tempo dos efeitos, no sorteio ou nos prêmios.
+- **Cena nova com animação sem fim:** tirar da tela com `solta`, nunca com `remove`. `royal-trio.test.mjs` cobra.
+- **Próximo passo:** o dono conferir no celular; a oficial tem os mesmos quatro defeitos e recebe quando ele aprovar.
+
 ## Aba Escolhas: tela cheia e fundo junto dos próximos giros · 26/12/2026 · Claude
 
 - **Pedido do dono:** "coloca o botão de tela cheia na prévia também, mas coloca essas funções na parte onde eu já escolho os resultados. Vamos chamar de Escolhas essa aba".

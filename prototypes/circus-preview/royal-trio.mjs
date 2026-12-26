@@ -5,6 +5,13 @@ const PAD=34,SCALE=2;
 // Explosão, em ms: juntar, inchar e abrir a grade para as nove peças novas caírem.
 export const GATHER=300,SWELL=300,CLEAR=330;
 
+// Tira uma cena da tela. Animação sem fim continua viva mesmo fora da página e segura a cena inteira na memória:
+// cada trinca, esmeralda e troca de cenário ficava guardada até o jogo fechar. Por isso ela é encerrada antes de sair.
+export function solta(cena){
+ for(const a of cena.getAnimations({subtree:true}))if(a.effect.getTiming().iterations===Infinity)a.cancel();
+ cena.remove();
+}
+
 export function installTrio({cells,reduced}){
  const images=new Map(),halos=new Map(),reels=cells[0].parentElement;
  // A luz e a peça premiada ficam numa camada na frente da moldura e sem recorte:
@@ -14,7 +21,11 @@ export function installTrio({cells,reduced}){
  reels.parentElement.querySelector('.park-reel-frame').after(front);
  for(const link of document.querySelectorAll('link[data-reel-preload]'))picture(link.href);
  function picture(url){
-  if(!images.has(url)){const i=new Image();i.src=url;images.set(url,i);}
+  if(!images.has(url)){
+   const i=new Image();i.src=url;images.set(url,i);
+   // A folha das peças é grande. Aberta só na hora de desenhar a luz, ela parava a tela uns 0,2 s na primeira trinca: fica aberta desde a entrada, fora da linha principal.
+   fetch(url).then(r=>r.blob()).then(createImageBitmap).then(b=>{i.aberta=b;}).catch(()=>{});
+  }
   return images.get(url);
  }
  // A peça com o contorno de luz: a silhueta dela borrada em camadas. Desenhado uma vez por símbolo.
@@ -34,7 +45,7 @@ export function installTrio({cells,reduced}){
    const place=[(w-size[0])*percent(style.backgroundPosition,0),(h-size[1])*percent(style.backgroundPosition,1)];
    const art=target=>{
     const s=target.getContext('2d');s.scale(SCALE,SCALE);s.translate(PAD,PAD);
-    s.beginPath();s.rect(0,0,w,h);s.clip();s.drawImage(image,...place,...size);
+    s.beginPath();s.rect(0,0,w,h);s.clip();s.drawImage(image.aberta||image,...place,...size);
    };
    if(bare){art(canvas);return;}
    if(!halos.has(key)){
@@ -139,7 +150,7 @@ export function installTrio({cells,reduced}){
   const burst=pace=>{
    // Desenho que chegasse depois daqui esconderia a peça nova da casa.
    gone=true;
-   const back=()=>layer.remove();
+   const back=()=>solta(layer);
    if(still){back();return;}
    for(const {i,orb,light,ring,flash} of parts){
     sparks(middle(i),layer,pace);
@@ -160,7 +171,7 @@ export function installTrio({cells,reduced}){
   // Em tempo real também no turbo: é o momento mais raro da tela e precisa dar tempo de ver.
   async function explode({cells:joined,center,times},boom){
    gone=true;
-   if(still){boom();layer.remove();return;}
+   if(still){boom();solta(layer);return;}
    const grand=times>=5,gather=grand?460:GATHER,swell=grand?640:SWELL;
    const meet=middle(center),heart=middle(4),jump=[heart[0]-meet[0],heart[1]-meet[1]],hero=parts.find(p=>p.i===center),others=[];
    const later=ms=>new Promise(resolve=>setTimeout(resolve,ms)),end={fill:'both'};
@@ -223,7 +234,7 @@ export function installTrio({cells,reduced}){
      setTimeout(()=>confetti([1,3,5,7],2.8),550);
     }
    }
-   setTimeout(()=>layer.remove(),times===10?1600:grand?1240:720);
+   setTimeout(()=>solta(layer),times===10?1600:grand?1240:720);
    await later(CLEAR);
   }
  }

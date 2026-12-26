@@ -3,6 +3,7 @@
 // 1. acende: medalhão da cor atrás da peça e o ícone pulsando. 2. solta: o ícone salta para a joia do King, ela estoura em luz
 // e o facho varre os rolos. 3. cruza: as peças trocam de lugar em arco. 4. assenta: bate, amassa e o medalhão se apaga.
 
+import {solta as tira} from './royal-trio.mjs';
 // Milissegundos, sempre em tempo real, também no turbo: é o momento de o olho seguir a joia.
 const FLY=380,HIT=130,CROSS=560,REST=150;
 // O tempo de o olho achar as peças acesas antes de a joia ou o escudo agir.
@@ -28,7 +29,7 @@ export function installPower(fc,{stage,cells,kit,coins,beam,reduced}){
   const icon=piece('kr-jewel kr-'+tone,at,layer);icon.innerHTML=`<img alt="" src="${src}">`;
   run(icon,[{scale:.25,opacity:0},{scale:1.22,opacity:1,offset:.6},{scale:1}],320);
   fit();front.append(layer);coins.offer();fc.kingSet('happy');
-  return {tone,src,layer,parts,icon,off(){live=false;layer.remove();for(const {i} of parts)cells[i].classList.remove('kr-out');}};
+  return {tone,src,layer,parts,icon,off(){live=false;tira(layer);for(const {i} of parts)cells[i].classList.remove('kr-out');}};
  }
  async function solta({tone,src,parts,icon},counter){
   fc.hap?.('spinPress');run(counter,[{scale:1},{scale:.86},{scale:1}],240,{fill:'none'});
@@ -84,7 +85,7 @@ export function installPower(fc,{stage,cells,kit,coins,beam,reduced}){
   }
   await later(REST);
   for(const {i,light,orb} of parts){cells[i].classList.remove('kr-out');light.remove();orb.remove();}
-  setTimeout(()=>layer.remove(),320);
+  setTimeout(()=>tira(layer),320);
  }
  // Uma peça a mais dentro da cena: a que o King manda no lugar do vilão.
  const nova=({tone,layer},i)=>({i,orb:piece('kr-orb kr-'+tone,middle(i),layer),light:lift(i,layer,()=>{})});

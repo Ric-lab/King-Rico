@@ -2,6 +2,7 @@
 // Tudo é medido no quadro da arte (863 × 1823) e estica junto com ela.
 // Caminhos por extenso: o empacotador do Pages e a busca por arte órfã leem estes textos.
 import {LIGHTS} from './place-lights.mjs';
+import {solta} from './royal-trio.mjs';
 const W=863,H=1823;
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -244,11 +245,11 @@ export function installLife(ambient){
   ambient.append(layer);fit();
   stop=LIFE[id].build(layer.firstChild)||null;
   if(still()){                                               // sem movimento: a mesma cena, parada
-   old?.remove();
+   if(old)solta(old);
    for(const a of layer.getAnimations({subtree:true}))a.pause();
    return;
   }
   layer.animate([{opacity:0},{opacity:1}],{duration:650,easing:'ease-in-out'});
-  if(old)old.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).finished.finally(()=>old.remove());
+  if(old)old.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).finished.finally(()=>solta(old));
  };
 }

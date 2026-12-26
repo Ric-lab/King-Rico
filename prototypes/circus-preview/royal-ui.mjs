@@ -261,14 +261,10 @@ export function installRoyal(fc,cloud){
  function lamps(){
   factor.classList.remove('kr-struck');void factor.offsetWidth;if(!reduced())factor.classList.add('kr-struck');
   if(!reduced())glow.animate([{opacity:0,scale:.7},{opacity:1,scale:1,offset:.16},{opacity:0,scale:1.12}],{duration:620,easing:'ease-out'});
-  const lights=fc.buildLights();if(!lights)return;
-  for(const b of lights){
-   fc.lightStop(b);
-   b.dA=b.dim.animate([{opacity:0},{opacity:0}],{duration:1,fill:'forwards'});
-   b.gA=b.glow.animate([{opacity:.2},{opacity:1,offset:.12},{opacity:1,offset:.4},{opacity:.35}],{duration:700,easing:'ease-out',fill:'forwards'});
-  }
-  fc._lightsHeld=true;clearTimeout(fc._flashT);fc._flashT=setTimeout(()=>fc.lightsRest(),900);
  }
+ // As cinquenta lâmpadas do palco antigo estão escondidas pelo estilo, mas acendiam a cada giro e a cada prêmio: cem animações que ninguém via.
+ for(const b of fc._lights||[]){fc.lightStop(b);b.dim.remove();b.glow.remove();}
+ fc._lights=undefined;fc.buildLights=()=>null;clearTimeout(fc._ib);fc.introBulbs=()=>{};
  const flash=fc.lightsFlash.bind(fc),bar=fc.barPrize.bind(fc),count=fc.countUp.bind(fc);
  fc.lightsFlash=big=>{if(struck)struck=false;else flash(big);};
  // As moedas contam o prêmio. O contador antigo não aparece aqui, apitava por cima e pesava no voo.
