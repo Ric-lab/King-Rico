@@ -1,12 +1,13 @@
 import passe from '../../cloud/passaporte.cjs';
+import engine from '../../cloud/engine.cjs';
 import {PLACES} from './places.mjs';
 import {carimbo} from './carimbos.mjs';
 import {flyToCounter,counterCue} from '../../ui/park/motion.js';
 import estilo from './passaporte.css';
 // TESTE · tela do passaporte (dono, 26/12/2026): contador na carteira, passaporte que abre com o visto do próximo lugar e os carimbos,
 // prêmio da página cheia e a viagem. As contas são de passaporte.cjs; aqui só se mostra o que a carteira já confirmou.
-const VOLTA=[...PLACES,{id:'mexico',name:'México'},{id:'castle',name:'Castelo do King Rico'}];
-const PECA='/assets/symbols/roda-passaporte.webp',CAPA='/assets/symbols/roda-capa-passaporte.webp',MOEDA='/assets/symbols/sym-coin.webp',ESCUDO='/assets/symbols/roda-escudo.webp',JOIA='/assets/symbols/roda-joia.webp';
+const {BETS}=engine,VOLTA=[...PLACES,{id:'mexico',name:'México'},{id:'castle',name:'Castelo do King Rico'}];
+const PECA='/assets/symbols/roda-passaporte.webp',CAPA='/assets/symbols/roda-capa-passaporte.webp',FECHADA='/assets/machine/roda-tecla-fechada.svg',MOEDA='/assets/symbols/sym-coin.webp',ESCUDO='/assets/symbols/roda-escudo.webp',JOIA='/assets/symbols/roda-joia.webp';
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,espera=ms=>new Promise(r=>setTimeout(r,calmo()?Math.min(ms,60):ms));
 const numero=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2}),moedas=falta=>{const n=Math.ceil(falta/100);return n===1?'Falta 1 moeda.':`Faltam ${numero(n)} moedas.`;};
 const el=(tag,props={},...filhos)=>{const n=Object.assign(document.createElement(tag),props);n.append(...filhos.filter(f=>f!=null));return n;};
@@ -22,13 +23,13 @@ const conta=(x,y,on)=>`<g opacity="${on?1:.32}"><circle cx="${x}" cy="${y}" r="4
 const TRILHA=ate=>PONTO.slice(1).map(([x,y],i)=>{const [a,b]=PONTO[i],vira=a===x;return (vira?[.44,.56]:[.38,.5,.62]).map(t=>conta(a+(x-a)*t,b+(y-b)*t,i+1<ate)).join('');}).join('');
 const CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#ffe9a8" stroke-width="2.6"/><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="#ffc62e" stroke="#6b2e05" stroke-width="1.2"/><circle cx="12" cy="15.4" r="1.7" fill="#6b2e05"/></svg>';
 
-export function installPasse(fc,{cloud,scene,wallet,goal,pinta}){
+export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
  document.head.append(el('style',{textContent:estilo}));
- for(const src of [PECA,CAPA]){const i=new Image();i.src=src;}
+ for(const src of [PECA,CAPA,FECHADA]){const i=new Image();i.src=src;}
  const viagem=()=>cloud.park?.viagem,ocupado=fc.cloudBusy.bind(fc);
- let tela=null,marcado=null,lugar=0,aguarda=false,mostrando=false;
+ let tela=null,marcado=null,lugar=0,aguarda=false;
  // Passaporte na tela, ou página cheia esperando a rodada acabar: ninguém gira por baixo.
- fc.cloudBusy=(...a)=>!!(tela||aguarda||mostrando)||ocupado(...a);
+ fc.cloudBusy=(...a)=>!!(tela||aguarda)||ocupado(...a);
  // O presente do dia abre sozinho pouco depois da página. Até ele ser recolhido e as moedas pousarem, o passaporte não passa na frente.
  let recolhido=false,folga=0;
  const presente=()=>{
@@ -56,9 +57,11 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta}){
  // Chamado a cada 160 ms por royal-ui.mjs. O contador só anda com a tela parada; no giro, quem o move é o carimbo que pousa.
  function sincroniza(){
   const v=viagem();if(!v)return;
+  // Aposta guardada acima do que o lugar libera desce para o limite.
+  if(aposta()>limite()&&!fc.cloudBusy())fc.setState({betIdx:topo()},()=>fc.save());
+  mede();
   if(!lugar){lugar=v.lugar;pinta();conta1(v.carimbos);}
-  if(!parado()||tela||mostrando)return;
-  if(v.carimbos<marcado&&v.lugar===lugar){for(const n of goal.children)n.animate?.([{translate:'0 0'},{translate:'-4px 0'},{translate:'4px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:420});goal.firstChild.animate?.([{filter:'none'},{filter:'brightness(.5) sepia(1) hue-rotate(-50deg) saturate(6)'},{filter:'none'}],{duration:900});}
+  if(!parado()||tela)return;
   if(v.lugar!==lugar){lugar=v.lugar;pinta();}
   conta1(v.carimbos);
   if(!v.premio)aguarda=false;
@@ -105,6 +108,8 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta}){
   if(destino.mini)foto.style.backgroundImage=`url("${destino.mini}")`;else foto.innerHTML=carimbo(destino.id);
   const nome=el('strong',{textContent:destino.name});nome.style.setProperty('--n',Math.max(...destino.name.split(' ').map(s=>s.length),destino.name.length/1.6));
   visto.append(el('small',{textContent:v.lugar+1+'ª parada'}),nome,foto,e.breve?el('span',{className:'preco',textContent:'Em breve'}):el('span',{className:'preco'},'Passagem ',img(MOEDA),el('b',{textContent:numero(e.preco)})));
+  const libera=passe.etapa(v.lugar+1).aposta;
+  if(!e.breve&&libera>passe.etapa(v.lugar).aposta)visto.append(el('span',{className:'preco libera'},'Aposta até ',el('b',{textContent:numero(libera)})));
   if(e.visto&&!nova)visto.append(aprovado());
   const [lado,onde]=VAGAS[p.vagas],paginas=Math.ceil(e.pede/passe.PAGINA);
   pagina.innerHTML='';
@@ -120,6 +125,7 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta}){
    :e.falta?`${moedas(e.falta)} A passagem custa ${numero(e.preco)}, e é preciso chegar com ${numero(aposta()*passe.SOBRA)} para jogar.`
    :gratis?'Use o giro grátis antes de embarcar.':'Visto aprovado! Boa viagem.';
   const parte=e.visto&&!e.breve&&!e.falta&&!gratis;
+  if(parte)aquece(PLACES[v.lugar]);
   vai.className='vai'+(parte?' parte':'');vai.disabled=false;
   vai.replaceChildren(...parte?['VIAJAR',img(MOEDA),numero(e.preco)]:['CONTINUAR JOGANDO']);
   vai.onclick=()=>{fc.sfxClick();parte?embarca():sai();};
@@ -130,7 +136,7 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta}){
    b.style.cssText=`left:${PONTO[i][0]/3.7}%;top:${PONTO[i][1]/1.72}%`;
    if(l.mini)b.append(img(l.mini));if(!aberto)b.insertAdjacentHTML('beforeend',CADEADO);
    b.dataset.lugar=aberto?'aberto':i===v.lugar?'proximo':'fechado';if(l===aqui)b.setAttribute('aria-current','location');
-   b.onclick=()=>{fc.sfxClick();if(aberto){fc._fundos?.escolhe(l);sai();}else recado.textContent=`${l.name}: ${i+1}ª parada da volta.`;};
+   b.onclick=()=>{fc.sfxClick();if(aberto){fc._fundos?.escolhe(l);sai();}else recado.textContent=`${l.name}: ${i+1}ª parada, aposta até ${numero(passe.etapa(i+1).aposta)}.`;};
    mapa.append(b);
   });
  }
@@ -197,50 +203,38 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta}){
  function escreve2(guarda){
   const t=tela,velha=[...t.pagina.childNodes],folha=[...t.visto.childNodes];escreve();t.pagina.replaceChildren(...velha);t.visto.replaceChildren(...folha);if(guarda)t.recado.replaceChildren(guarda);
  }
- // A viagem: paga, fecha o passaporte e ele volta para a carteira deixando o rastro de contas; o lugar novo aparece por trás.
+ // A viagem é um toque: paga, o passaporte some e o lugar novo já está lá (dono, 26/12). Nada segura o próximo giro.
  async function embarca(){
   const t=tela;t.vai.disabled=t.fecha.disabled=true;t.mapa.inert=true;
   let r;try{r=(await cloud.viagem(aposta())).viagem;}catch(erro){cloud.error(erro);t.fecha.disabled=false;t.mapa.inert=false;escreve();return;}
-  mostrando=true;
-  try{await parte(t,r);}finally{some();mostrando=false;}
+  const subiu=passe.etapa(r.para).aposta>passe.etapa(r.de).aposta;
+  try{[659,988,1319].forEach((f,i)=>fc.bell(f,.4,.06,i*.07));fc.hap('winMid');}catch{}
+  // Quem tinha voltado a um lugar antigo segue viagem também. O passaporte sai quando o lugar já está pintado, sem um aparecer por dentro do outro.
+  lugar=r.para;fc._fundos?.escolhe(PLACES[lugar-1]);pinta();conta1(0);
+  for(let i=0;i<14&&scene.dataset.place!==PLACES[lugar-1].id;i++)await espera(30);
+  const fundo=scene.querySelector('.park-circus-ambient');fundo.removeAttribute('data-enter');
+  fundo.querySelectorAll('.kr-life').forEach(n=>n.getAnimations().forEach(a=>a.finish()));some();
+  mede();
+  if(subiu){const n=tecla(),k=+getComputedStyle(n).scale||1;n.animate?.([{scale:k},{scale:k*1.13},{scale:k}],{duration:520,iterations:3,easing:'ease-in-out'});} // a tecla + abriu mais um degrau
  }
- async function parte(t,r){
-  const novo=VOLTA[r.para-1];
-  t.vai.classList.add('foi');
-  try{fc.hap('winMid');}catch{}
-  await soma(cloud.player.balance,520);fc.setState({balance:cloud.player.balance});
-  const calma=[...t.raiz.children].filter(n=>!n.classList.contains('palco'));calma.forEach(n=>anda(n,[{opacity:1},{opacity:0}],240));
-  t.vira.style.transform=FECHADO;
-  await Promise.all([anda(t.vira,[{transform:'rotateY(0deg)'},{transform:FECHADO}],460,{easing:'cubic-bezier(.5,0,.4,1)'}),anda(t.livro,[{transform:'none'},{transform:LADO}],460,{easing:'cubic-bezier(.5,0,.4,1)'})]);
-  try{fc.pluck(98,.12,.14);fc.hap('impact');}catch{}
-  await espera(260);
-  // O lugar muda enquanto o fundo da tela clareia. Quem tinha voltado a um lugar antigo segue viagem também.
-  lugar=r.para;fc._fundos?.escolhe(PLACES[r.para-1]);pinta();conta1(0);
-  anda(t.raiz,[{backgroundColor:getComputedStyle(t.raiz).backgroundColor},{backgroundColor:'#0a021400'}],700);t.raiz.dataset.voo='';
-  await voo(t);
-  some();await chegada(novo,r.para);
+ // A maior aposta abre com os lugares. No limite, a tecla + ganha um cadeado, e o toque diz por cima do visor onde abre a próxima.
+ const tecla=()=>scene.querySelector('.park-bet-plus'),limite=()=>passe.limite(cloud.park);
+ function mede(){
+  const n=tecla();if(!n)return;
+  const fechada=aposta()>=limite()&&limite()<BETS.at(-1);
+  if(n.hasAttribute('data-teto')===fechada)return;
+  n.toggleAttribute('data-teto',fechada);n.querySelector('.kr-cadeado')?.remove();
+  if(fechada)n.insertAdjacentHTML('beforeend','<i class="kr-cadeado">'+CADEADO+'</i>');
  }
- // Arco de foguete, como o da capa: sai do globo, sobe por fora e termina na carteira.
- async function voo(t){
-  const a=t.livro.getBoundingClientRect(),b=goal.firstChild.getBoundingClientRect(),x0=innerWidth/2,y0=a.y+a.height/2,x3=b.x+b.width/2,y3=b.y+b.height/2;
-  const x1=innerWidth*1.02,y1=y0+a.height*.42,x2=innerWidth*.9,y2=y3-20,ponto=u=>{const w=1-u;return [w*w*w*x0+3*w*w*u*x1+3*w*u*u*x2+u*u*u*x3,w*w*w*y0+3*w*w*u*y1+3*w*u*u*y2+u*u*u*y3];};
-  const ms=1180,n=34,fim=b.height/a.height,quadros=[...Array(25)].map((_,i)=>{const u=i/24,[x,y]=ponto(u),k=1+(fim-1)*Math.min(1,u*1.18);return {offset:u,transform:`translate(${x-x0}px,${y-y0}px) scale(${k}) ${LADO}`};});
-  if(!calmo())for(let i=1;i<n;i++){
-   const u=i/n,[x,y]=ponto(u),c=el('i',{className:'conta'}),s=8+7*u;c.style.cssText=`left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px`;t.raiz.prepend(c);
-   anda(c,[{scale:0,opacity:1},{scale:1.25,opacity:1,offset:.12},{scale:1,opacity:1,offset:.2},{scale:1,opacity:1,offset:.72},{scale:.3,opacity:0}],1250,{delay:u*ms});
-  }
-  try{[523,587,659,784,880,1047,1175,1319].forEach((f,i)=>fc.bell(f,.25,.035,i*.11));}catch{}
-  await anda(t.livro,quadros,ms,{easing:'cubic-bezier(.45,.05,.55,1)'});
-  t.livro.style.visibility='hidden';counterCue(fc,goal.firstChild);
-  await espera(520);
- }
- async function chegada(l,n){
-  const placa=el('div',{className:'kr-chegada'},el('span',{},el('small',{textContent:n+'ª parada'}),el('strong',{textContent:l.name})));placa.style.setProperty('--n',Math.max(7,l.name.length));
-  placa.setAttribute('role','status');document.body.append(placa);
-  try{fc.kingSet('cheer');[659,784,988,1319].forEach((f,i)=>fc.bell(f,.6,.07,i*.09));fc.hap('jackpot');}catch{}
-  await anda(placa,[{scale:.4,opacity:0},{scale:1.1,opacity:1,offset:.7},{scale:1,opacity:1}],420);
-  await espera(1300);await anda(placa,[{opacity:1,scale:1},{opacity:0,scale:1.08}],300);
-  placa.remove();fc.kingSet('idle');
+ let aviso=null;
+ function teto(){
+  if(!viagem()||aposta()<limite()||limite()>=BETS.at(-1))return false;
+  const proxima=VOLTA.findIndex((_,i)=>passe.etapa(i+1).aposta>limite()),n=tecla(),b=scene.querySelector('.kr-factor').getBoundingClientRect();
+  fc.sfxClick();n.querySelector('.kr-cadeado')?.animate([{rotate:'0deg'},{rotate:'-16deg'},{rotate:'14deg'},{rotate:'-9deg'},{rotate:'0deg'}],{duration:380});
+  aviso?.remove();aviso=el('p',{className:'kr-teto'},'Aposta '+numero(passe.etapa(proxima+1).aposta),el('b',{textContent:'abre na '+(proxima+1)+'ª parada'}));
+  aviso.setAttribute('role','status');aviso.style.cssText=`left:${b.x+b.width/2}px;top:${b.y+b.height/2}px;min-width:${b.width+4}px`;document.body.append(aviso);
+  const meu=aviso;anda(meu,[{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.88},{opacity:0}],1900).then(()=>meu.remove());
+  return true;
  }
  // Aba Escolhas.
  async function teste(faz){
@@ -248,7 +242,7 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta}){
   await cloud.volta(aposta(),faz);fc.setState({balance:cloud.player.balance});
   if(faz==='zero'){lugar=0;fc._fundos?.escolhe(PLACES[0]);sincroniza();}else{conta1(viagem().carimbos);abre();}
  }
- // O carimbo que está em jogo, para a tela do Tucker mostrar o que ele quis levar.
- const desenho=()=>{const v=viagem();return carimbo(passe.agora(v).fora?'coroa':(VOLTA[v.lugar]||VOLTA.at(-1)).id);};
- return fc._passe={sincroniza,voa,abre,teste,desenho};
+ // Até onde a tecla + vai, na lista de apostas.
+ const topo=()=>viagem()?BETS.indexOf(limite()):BETS.length-1;
+ return fc._passe={sincroniza,voa,abre,teste,topo,teto};
 }

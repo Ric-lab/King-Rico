@@ -9,54 +9,58 @@
 - "Faça uma capa arte do passaporte caprichada, veja os padrões de arte que temos."
 - "Vamos ajustar os pontos que apresentou. Tira o escrito passaporte do passaporte. Coloca aquela linha curva tipo de viagem de foguete, tipo da NASA, por cima do globo no passaporte. Aí colocar ali pra gente testar."
 - "Essa coisa não é branca, é bolinha fina dourada com vermelho no meio."
+- Depois de jogar: "Sem vilão roubar carimbo. Não rouba nada do passaporte."
+- "Na hora de fechar e mudar de lugar, sem transição elaborada de pontinhos vermelhos e passaporte viajando. Apertou o viajar, já vai pra fase e pronto."
+- "O limite máximo de aposta também é algo que libera com os níveis."
 
 ## Como funciona
 
 1. **Ganhar.** O passaporte é a décima primeira peça das fitas. Três em linha valem 1 carimbo e não pagam moeda; solto, ele só enfeita. Todo passaporte sai da gráfica com 2 carimbos, e a primeira viagem pede só mais um.
 2. **Prêmio da página.** Cabem 10 carimbos por página (3 no primeiro lugar, 6 no segundo). Página cheia paga 2 apostas por carimbo e enche os escudos e as joias. A primeira paga pelo menos 100 moedas, o preço da primeira passagem.
-3. **Tucker.** Do segundo lugar em diante, quando há carimbo na página, é atrás dele que o Tucker vem, com metade de chance no dado. Leva no máximo um por página e nunca mexe em página cheia. O escudo barra.
-4. **Viagem.** Com o visto completo, o botão VIAJAR cobra a passagem e abre o lugar seguinte. Ele só acende se sobrarem 20 apostas na carteira.
-5. **Depois do último lugar pronto** (Sydney, o 13º), a próxima parada aparece como "Em breve", e os carimbos continuam enchendo páginas de prêmio.
+3. **Nenhum vilão mexe no passaporte.** Tony, Tucker e Ray continuam atrás do que sempre levaram; carimbos e moedas guardadas na página nunca saem.
+4. **Viagem.** Com o visto completo, o botão VIAJAR cobra a passagem e, no mesmo toque, o passaporte some e o lugar novo já está na tela. Ele só acende se sobrarem 20 apostas na carteira.
+5. **Aposta máxima.** Cada lugar tem a sua, da tabela abaixo. No limite, a tecla + vira um cadeado, e tocar nela mostra em que parada abre a próxima. O visto diz a aposta que a viagem libera, e a tecla + pulsa ao chegar. A carteira recusa valor acima do limite, e uma aposta guardada de antes desce sozinha para ele.
+6. **Depois do último lugar pronto** (Sydney, o 13º), a próxima parada aparece como "Em breve", e os carimbos continuam enchendo páginas de prêmio.
 
 A carteira decide tudo antes de a tela mostrar: recarregar no meio de um prêmio ou de uma viagem não perde nada. O contador de carimbos ficou no lugar do nível, na carteira, e tocar nele abre o passaporte.
 
-Atalhos na aba Escolhas, no grupo Passaporte: ganhar carimbo, encher a página, Tucker leva um, escudo protege, viagem pronta e volta do começo. Os quatro primeiros valem no próximo giro.
+Atalhos na aba Escolhas, no grupo Passaporte: ganhar carimbo, encher a página, viagem pronta e volta do começo. Os dois primeiros valem no próximo giro.
 
 | Arquivo | O que é |
 |---|---|
 | `passaporte.cjs` | as regras e a curva, sem desenho |
-| `passaporte.mjs`, `passaporte.css` | contador, passaporte aberto, página cheia, viagem e mapa |
+| `passaporte.mjs`, `passaporte.css` | contador, passaporte aberto, página cheia, viagem, mapa e limite da aposta |
 | `carimbos.mjs` | os 15 carimbos, todos preenchendo o mesmo círculo |
 | `passaporte.test.mjs` | as regras testadas pelo motor do jogo |
 | `curva.mjs` | joga a volta inteira e mede |
 
 ## A curva
 
-| Lugar | Tempo | Carimbos | Passagem |
-|---|---|---|---|
-| 1 | 3 min | 1 (pede 3, começa com 2) | 100 |
-| 2 | 20 min | 6 | 300 |
-| 3 | 1 h | 20 | 800 |
-| 4 | 2 h | 30 | 1.500 |
-| 5 | 4 h | 50 | 3.000 |
-| 6 | 6 h | 60 | 5.000 |
-| 7 | 8 h | 70 | 6.500 |
-| 8 | 10 h | 80 | 8.000 |
-| 9 | 12 h | 90 | 10.000 |
-| 10 | 14 h | 100 | 11.500 |
-| 11 | 16 h | 110 | 13.000 |
-| 12 | 17 h | 120 | 14.000 |
-| 13 | 18 h | 130 | 15.000 |
-| 14 | 20 h | 140 | 17.000 |
-| 15 | 21 h | 150 | final da volta |
+| Lugar | Tempo | Carimbos | Passagem | Aposta até |
+|---|---|---|---|---|
+| 1 | 3 min | 1 (pede 3, começa com 2) | 100 | 25 |
+| 2 | 20 min | 6 | 300 | 50 |
+| 3 | 1 h | 20 | 800 | 100 |
+| 4 | 2 h | 30 | 1.500 | 250 |
+| 5 | 4 h | 50 | 3.000 | 500 |
+| 6 | 6 h | 60 | 5.000 | 500 |
+| 7 | 8 h | 70 | 6.500 | 1.000 |
+| 8 | 10 h | 80 | 8.000 | 1.000 |
+| 9 | 12 h | 90 | 10.000 | 2.500 |
+| 10 | 14 h | 100 | 11.500 | 2.500 |
+| 11 | 16 h | 110 | 13.000 | 5.000 |
+| 12 | 17 h | 120 | 14.000 | 5.000 |
+| 13 | 18 h | 130 | 15.000 | 10.000 |
+| 14 | 20 h | 140 | 17.000 | 10.000 |
+| 15 | 21 h | 150 | final da volta | 10.000 |
 
-Medido com `curva.mjs` em 8 voltas completas, com as regras que estão no jogo (Tucker, escudo e prêmio de página incluídos): apostas de 5, 10 e 100 com 5.000 moedas e aposta de 10 com 1.000, dois jogadores cada. O total ficou entre 146,6 e 150,5 horas, ninguém zerou e ninguém esperou por moeda. A hora vale 554 giros, o ritmo do automático medido no ar; quem gira na mão demora mais.
+Medido com `curva.mjs` em 4 voltas completas, com as regras que estão no jogo: apostas de 5 e 100 com 5.000 moedas, aposta de 10 com 1.000 e a aposta máxima de cada lugar com 5.000. O total ficou entre 148,7 e 150 horas, ninguém zerou e ninguém esperou por moeda. A hora vale 554 giros, o ritmo do automático medido no ar; quem gira na mão demora mais. Sem o roubo de carimbos a volta tinha encolhido para 142 horas, e o vão entre as trincas subiu uns 5% para devolver a meta.
 
-Numa volta, o Tucker leva de 47 a 63 carimbos e o escudo barra de 374 a 424 tentativas.
+A aposta não apressa a viagem, porque o carimbo conta giro. Quem joga sempre no limite chega a cada lugar com mais de 100 apostas novas na carteira.
 
 ## O que as medidas mostram
 
-- **Quem segura o jogador é o passaporte, e o preço é simbólico.** O saldo cresce uns 0,45 da aposta por giro, prêmio de página incluído. Quem aposta 10 chega ao fim com uns 295 mil, e quem aposta 100, com 3,8 milhões. Nenhum preço fixo pesa para todos.
+- **Quem segura o jogador é o passaporte, e o preço é simbólico.** O saldo cresce uns 0,45 da aposta por giro, prêmio de página incluído. Quem aposta 10 chega ao fim com uns 290 mil, quem aposta 100, com 3,8 milhões, e quem joga no limite, com uns 220 milhões. Nenhum preço fixo pesa para todos.
 - **Pagar a viagem recomeça a onda do diretor** (`phase:'sobe'`, `anchor` no saldo que sobrou). Sem isso o diretor lê a compra como azar, fica no modo de saldo baixo e o ganho dobra.
 - **A trava das 20 apostas é necessária.** Sem ela, contas novas zeravam ao viajar.
 - **MAX e festa sumiam depois do primeiro pico.** A onda entrava em `desce` e só voltava a subir quando o saldo caía até perto do começo, o que não acontecia, porque ele continuava subindo. Em 181 mil giros simulados depois da primeira meia hora não saiu nenhum MAX. Aqui a descida acaba também por tempo (120 a 180 giros, com prêmios menores), e depois de seis festas sem MAX a próxima é certa: sai um MAX por hora, com no máximo 2,5 horas de espera, até o fim da volta. **A prévia continua com o defeito**, porque usa o mesmo `director.mjs`; o conserto só entra lá se o dono pedir. A regra da oficial é outra e não foi medida.
@@ -69,7 +73,7 @@ Numa volta, o Tucker leva de 47 a 63 carimbos e o escudo barra de 374 a 424 tent
 
 ## A capa
 
-`arte/passaporte/`: `capa.webp` é a capa inteira, `roda-passaporte.webp` é a peça da slot, com coroa e globo maiores, e `roda-capa-passaporte.webp` é a capa que abre na tela. A palavra PASSAPORTE saiu. A curva é a do emblema da NASA, um rastro que passa por cima do globo e sobe para fora dele, feita de bolinhas douradas finas com o centro vermelho; o mesmo rastro aparece na viagem e no mapa.
+`arte/passaporte/`: `capa.webp` é a capa inteira, `roda-passaporte.webp` é a peça da slot, com coroa e globo maiores, e `roda-capa-passaporte.webp` é a capa que abre na tela. A palavra PASSAPORTE saiu. A curva é a do emblema da NASA, um rastro que passa por cima do globo e sobe para fora dele, feita de bolinhas douradas finas com o centro vermelho; o mesmo rastro liga os lugares no mapa.
 
 Passaporte de verdade tem 88 × 125 mm, e a capa segue essa proporção; mais larga, ela tapava 60% do medalhão colorido, como a moeda redonda que o dono reprovou. Agora tapa 53%, com a cor à vista dos dois lados. A coroa segue as proporções da coroa da slot, a letra é a do letreiro aprovado e o acabamento é o de `arte/padrao.py`. Os continentes são os de verdade (Natural Earth, domínio público, pelo pacote world-atlas 2.0.2). O verde é mais fundo e mais frio que o da esmeralda.
 
