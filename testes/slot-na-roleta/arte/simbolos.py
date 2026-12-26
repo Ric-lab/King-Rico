@@ -129,6 +129,23 @@ def capa(a, tecido=1.66, barra=1.0):
     return fecha(torce(a, lambda x, y: (x, np.interp(y - pe, ny, vy))))
 
 
+# ---- Moeda -----------------------------------------------------------------------------------------------------------------
+def moedas(q, disco=.56):
+    """três moedas de frente, uma atrás e duas na frente (dono, 26/12: "a moeda não funciona bem porque, por ser redonda, encobre os efeitos azuis, verdes e rosa").
+    Um disco só tapava o medalhão inteiro; entre as três sobram vãos por onde a cor aparece. A arte é a da moeda aprovada, reduzida, e o conjunto ocupa o mesmo lugar e o mesmo lado maior."""
+    a = np.asarray(q, float) / 255; y, x = np.where(a[..., 3] > .5); lado = max(np.ptp(x), np.ptp(y)) + 1; cx, cy = (x.min() + x.max() + 1) / 2, (y.min() + y.max() + 1) / 2
+    a = a.copy(); a[..., :3] *= a[..., 3:]; r = lado; lado *= 1.018; d = lado * disco; s = lado - d; alto = s * .866 + d; topo = cy - alto / 2 + d / 2; r /= d
+    n = Q * K; yy, xx = np.mgrid[0:n, 0:n]; X, Y = (xx + .5) / K, (yy + .5) / K; tudo = np.zeros((n, n, 4))
+    suave = np.stack([gaussian_filter(a[..., c], .42 * r) for c in range(4)], -1)      # reduzir sem serrilhar
+    for px, py in ((cx, topo), (cx + s / 2, topo + s * .866), (cx - s / 2, topo + s * .866)):
+        m = np.stack([map_coordinates(suave[..., c], [(Y - py) * r + cy - .5, (X - px) * r + cx - .5], order=3, mode='constant').clip(0, 1) for c in range(4)], -1)
+        # contorno e sombra curta: separam uma moeda da outra, no mesmo marrom do contorno das peças
+        disc = np.hypot(X - px, Y - py); borda = np.clip(d / 2 + lado * .010 - disc + .5, 0, 1); sombra = np.clip((d / 2 + lado * .045 - np.hypot(X - px, Y - py - lado * .012)) / (lado * .05), 0, 1) * .55
+        k = np.maximum(borda, sombra)[..., None] * tudo[..., 3:]; tudo[..., :3] = tudo[..., :3] * (1 - k) + np.array([.24, .09, .02]) * k
+        tudo = m + tudo * (1 - m[..., 3:])
+    return fecha(tudo)
+
+
 # ---- As dez peças, com a receita de padrao.py ------------------------------------------------------------------------------
 PECAS = {'coroa': (7, dict(ouro=True)), 'capa': (0, dict(ouro=True, vermelho=True)), 'moeda': (6, dict(ouro=True)), 'diamante': (8, {}),
          'bau': ('symbols/treasure-chest-red-v4.webp', dict(ouro=True, vermelho=True)), 'escudo': ('symbols/shield-defense-blue-cross-v1.png', dict(ouro=True)),
@@ -141,7 +158,7 @@ def faz(nome):
     onde, ajuste = PECAS[nome]
     if nome in ('coroa', 'capa'):
         q = quadro(da_previa('symbols-v7.png'), onde); q = coroa(tapa(q)) if nome == 'coroa' else capa(q)      # pintura sem perda
-    elif isinstance(onde, int): q = da_previa('symbols-v7.webp').crop((onde * Q, 0, onde * Q + Q, Q))
+    elif isinstance(onde, int): q = da_previa('symbols-v7.webp').crop((onde * Q, 0, onde * Q + Q, Q)); q = moedas(q) if nome == 'moeda' else q
     else:
         lado = 640 if ajuste.get('vilao') else Q; q = da_previa(onde)
         if q.width != lado: q = q.convert('RGBa').resize((lado, lado), Image.LANCZOS).convert('RGBA')

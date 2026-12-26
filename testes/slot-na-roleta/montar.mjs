@@ -64,6 +64,8 @@ await troca(P+'royal-power.mjs',["fit();front.append(layer);coins.offer();","fit
 await troca(P+'royal-wheel.mjs',["if(q.parou)return rest();","if(q.parou){rest();fc._zoom?.parou();return;}"]);
 // Escudo e joia voam maiores e pousam no tamanho da vaga; o escudo da defesa sai da vaga nesse mesmo tamanho.
 await troca('ui/park/motion.js',['scale(${(1.15-.55*e).toFixed(2)})','scale(${(1.4-.99*e).toFixed(2)})'],['translate(${tx-H}px,${ty-H}px) scale(.6)','translate(${tx-H}px,${ty-H}px) scale(.41)']);
+// O contador agora traz o trilho junto: o pulo de quando a peça chega é menor, para o trilho não subir na roda.
+await troca('ui/park/motion.js',["{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:230","{transform:'scale(1.07)'},{transform:'scale(1)'}],{duration:230"]);
 // Respingos do prêmio nas casas da slot aberta.
 await troca('ui/park/circus-aaa-fx.js',['return { x: 78 + col * 148, y: 260 + row * 134 };','return { x: 120.8 + col * 105.7, y: 353.9 + row * 80.1 };']);
 // Peças das pontas da fita: quem escolhe é vizinhas.mjs. O recorte do giro parcial acompanha o círculo, mais alto e mais largo que a janela antiga.
