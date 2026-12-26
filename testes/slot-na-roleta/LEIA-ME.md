@@ -71,7 +71,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 | `vizinhas.mjs` | pedaços de peça nas pontas das fitas |
 | `conferir.cjs` | mede centro, fitas, simetria, luzes e repetição em quatro telas |
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro, contadores em arco e botão de tela cheia |
-| `helice.mjs` | o giro de fidget spinner: velocidade que o olho vê, freada e o borrão da roda |
+| `vaivem.mjs` | o vai e vem da roda no giro e a freada |
 | `aula.mjs` | os dois giros de aprendizado e as frases |
 | `vida.mjs` | o que se mexe só aqui: a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante, o relógio e as janelas acesos e o 30 St Mary Axe |
 | `arte/pecas.py`, `arte/fundos.py` | fundos dos nove lugares para a roda: peças do Blender e composição |
@@ -152,10 +152,10 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `tenda pip
 - **Efeitos:** clarão, sol do MEGA e do MAX, tremor, cometas da moldura, brilho do prêmio, respingos, voo do escudo e da joia e defesa miram a roda e a slot aberta.
 - **Ponteiro bem pequeno (dono, 26/12: "deixar o ponteiro bem pequeno, veja como temos ele na versão oficial"):** a mesma pedra de ouro lapidado da oficial, com 15 pontos de largura (o triângulo de rubi tinha 26), engastada no aro. A ponta nunca chega ao número, com a slot fechada ou aberta.
 - **Aros finos (dono, 26/12):** o de fora caiu de 8,6 para 5,2 e o de dentro, "um tiquinho", de 4,2 para 3,2. A roda e o miolo têm o mesmo tamanho; quem ganhou espaço foi a faixa dos números.
-- **Giro de fidget spinner (dono, 26/12: "ele gira, vem rápido e aí inverte o lado, dá um efeito maneiro"):** a roda acelera para a frente, vira um borrão com doze riscos claros, o desenho inverte e anda para trás cada vez mais devagar e, na freada, volta ao lado certo e para (`helice.mjs`).
-  - É a ilusão de quem gira rápido demais para o olho. Ela é desenhada, em vez de deixada por conta da tela, porque com 120 quadros por segundo não apareceria.
-  - Não decide nada: o vão da parada continua sendo o do valor confirmado, e o giro dura o mesmo que antes.
+- **Vai e vem no giro (dono, 26/12):** a roda vai rápido, freia, volta para trás e segue para a frente até parar, com os números sempre nítidos (`vaivem.mjs`).
+  - A primeira versão imitava a ilusão do fidget spinner com um borrão e doze riscos, e ele recusou: "não precisava disso, era só fazer o normal, com os números fazendo esse vai e vem". Nada de borrão, risco ou brilho por cima da roda.
+  - A velocidade nunca dá salto. Não decide nada: o vão da parada continua sendo o do valor confirmado, e o giro dura o mesmo que antes.
   - Quem pediu menos movimento no aparelho continua sem giro.
-  - `conferir.cjs` cobra as duas coisas: o desenho tem de andar para trás no meio do giro e parar no valor confirmado.
+  - `conferir.cjs` cobra as duas coisas: a roda tem de voltar para trás no meio do giro e parar no valor confirmado.
 - **Fora da placa (pedido do dono):** escudos e joias nos dois cantos de baixo, visor entre a roda e o SPIN.
 - **Tela cheia:** liga no primeiro toque em qualquer aparelho que ofereça, e há um botão para voltar a ela. Na prévia é só em Android e só ao tocar no palco.
