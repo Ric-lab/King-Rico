@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import compose as c
+import terra
 from compose import H, W, lay_clouds, orb, over, ramp, rgb, smooth, stars, xx, yy
 from fundos import FUNDO, INTEIRA, agua, chao, coberta, cola, liso, monte, moved, piso, riscos, rua
 
@@ -410,6 +411,147 @@ def mexico(png, d, e):
     return piso(img, c.layer(png, 'frame'), '#8c0d4c', '#ee4c98', losangos(), glow='#ffb0d2', shine=.22, vein=.03)
 
 
+# Lua, a penúltima parada ("O penúltimo é na lua", dono, 26/12): o módulo da Apollo à esquerda, dourado contra o céu escuro, e a Terra girando à direita, por cima da bandeira. Os dois lados
+# são o mesmo chão prateado, com crateras, e por ele passa a trilha do jipe, de coluna a coluna. As colunas são o foguete Saturno V (POR-QUE-FUNCIONA.md).
+MODULO = (168, 454, 21.4, 1.14)                                          # como em novas/moon.py: meio, chão, pontos por metro e quanto a altura cresce
+SOLO, TRILHA_DO_JIPE = 430, 511                                          # onde o chão encontra os montes e por onde o jipe passa
+GLOBO, MERIDIANO = (690, 292, 99), -30                                   # meio e raio da Terra, e o meridiano que fica de frente quando a cena abre: o Brasil está chegando ao meio
+JIPE = (513, 23.)                                                        # linha do chão e pontos por metro
+MASTRO_LUA, PULADOR = (738, 447, 22.), (694, 449, 20.)                   # a bandeira e o astronauta: x, pé e pontos por metro
+
+
+def recorte(x0, x1, y0, y1):
+    """Só o pedaço do quadro em que a peça pequena aparece: pintar o quadro inteiro para cada estrela custa caro."""
+    return np.s_[max(0, int(y0)):min(H, int(y1) + 1), max(0, int(x0)):min(W, int(x1) + 1)]
+
+
+def cratera(img, x, y, rx, ry, escuro='#5b54a0', claro='#ffffff', forca=1.):
+    """Cratera vista de quem está em pé: o Sol vem da esquerda, por isso a parede da esquerda fica na sombra e a da direita acende; a beira faz o contrário."""
+    k = recorte(x - rx * 1.4, x + rx * 1.4, y - ry * 1.4 - 2, y + ry * 1.4 + 2)
+    a, b = (xx[k] - x) / rx, (yy[k] - y) / ry
+    r = np.hypot(a, b)
+    lado = (a * .9 - b * .35)
+    parede = smooth(.15, .85, r) * np.clip((1 - r) * rx * .5 + .5, 0, 1)
+    fora = np.clip((r - 1) * rx * .5 + .5, 0, 1) * np.clip(1 - (r - 1) / .24, 0, 1)
+    q = over(img[k], rgb(escuro), np.clip(np.clip(-lado * 1.5, 0, 1) * parede + np.clip(lado, 0, 1) * fora * .5 + (r < 1) * .16, 0, 1) * .85 * forca)
+    img[k] = over(q, rgb(claro), np.clip(np.clip(lado, 0, 1) * parede * .75 + np.clip(-lado * 1.3, 0, 1) * fora, 0, 1) * forca)
+    return img
+
+
+def brilho(img, x, y, r, cor='#ffffff'):
+    """Estrela grande: miolo redondo e quatro pontas finas."""
+    k = recorte(x - 5 * r, x + 5 * r, y - 5 * r, y + 5 * r)
+    dx, dy = np.abs(xx[k] - x), np.abs(yy[k] - y)
+    pontas = np.maximum(np.clip(1 - dx / (r * 4), 0, 1) ** 2 * np.exp(-(dy / .8) ** 2), np.clip(1 - dy / (r * 4), 0, 1) ** 2 * np.exp(-(dx / .8) ** 2))
+    img[k] = over(img[k], rgb(cor), np.clip(np.exp(-(dx ** 2 + dy ** 2) / r ** 2) + pontas * .8, 0, 1))
+    return img
+
+
+def estrelas(img, ate, quantas, semente, cor='#fff4d8'):
+    """Céu estrelado, com as estrelas mais juntas no alto (o mesmo desenho de compose.stars, pintado só onde cada uma cai)."""
+    sorte = np.random.default_rng(semente)
+    for x, y, r in zip(sorte.uniform(0, W, quantas), sorte.uniform(0, 1, quantas) ** 1.3 * ate, sorte.uniform(.5, 1.6, quantas)):
+        k = recorte(x - 5, x + 5, y - 5, y + 5)
+        if r > 1.1:
+            img[k] = over(img[k], rgb(cor), np.exp(-((xx[k] - x) ** 2 + (yy[k] - y) ** 2) / r ** 2) * .9)
+        img[int(y), int(x)] = img[int(y), int(x)] * .3 + rgb(cor) * .7
+    return img
+
+
+def solo_lunar(semente=6):
+    """O chão da Lua embaixo da máquina: crateras rasas de vários tamanhos, quase no mesmo tom, que somem ao longe."""
+    sorte = np.random.default_rng(semente)
+    furos = [(-.43, .02, .12), (.47, -.16, .1), (.4, .3, .075), (-.33, .36, .06), (-.62, -.5, .17), (.7, -.44, .13), (.05, -.62, .11), (-.98, .3, .2), (.92, .42, .17), (-.55, .78, .08), (.62, .84, .1), (.02, 1.02, .07)]
+    for r in (.24, .2, .18, .16, .15) + (.12,) * 8 + (.085,) * 20 + (.06,) * 30:
+        for _ in range(60):
+            u, v = sorte.uniform(-2.2, 2.2), sorte.uniform(1.2, 6)
+            if all(np.hypot(u - a, v - b) > (r + q) * 1.3 for a, b, q in furos):
+                furos.append((u, v, r))
+                break
+    def f(u, v):
+        tom = np.full_like(u, .36)
+        for a, b, r in furos:
+            x, y = (u - a) / r, (v - b) / r
+            perto = (np.abs(x) < 1.4) & (np.abs(y) < 1.4)
+            x, y = x[perto], y[perto]
+            d = np.hypot(x, y)
+            lado, some = x * .9 + y * .35, np.exp(-max(b, 0) / 4)
+            parede, fora = smooth(.2, .9, d) * (d < 1), (d >= 1) * np.clip(1 - (d - 1) / .26, 0, 1)
+            tom[perto] += (lado * parede * .4 - lado * fora * .34 - (d < 1) * .06) * some
+        return np.zeros_like(u), tom.clip(0, 1)
+    return f
+
+
+def moon(png, d, e):
+    img = ramp([(0, '#04051c'), (130, '#0a0c36'), (260, '#161452'), (370, '#2a2378'), (SOLO, '#4a3c9c'), (1300, '#4a3c9c')], yy)
+    img = estrelas(img, 400, 300, 23)
+    for x, y, r in ((98, 236, 1.5), (258, 196, 1.9), (300, 60, 1.6), (452, 62, 2.), (560, 130, 1.5), (610, 44, 1.8), (232, 262, 1.3), (776, 214, 1.4)):
+        img = brilho(img, x, y, r)
+    x, y, r = GLOBO
+    longe = np.hypot(xx - x, yy - y)
+    img = over(img, rgb('#3f9bff'), np.exp(-((longe - r).clip(0) / 17) ** 1.1) * .62 * (1 + .35 * (x - xx) / 200).clip(.4, 1.3))      # o ar em volta do planeta
+    planeta = terra.janela(r, MERIDIANO, 3)
+    cor, a = terra.sombra(r, 3)
+    planeta = cv2.resize((planeta * (1 - a[..., None]) + cor * a[..., None]).astype('float32'), (2 * r, 2 * r), interpolation=cv2.INTER_AREA)
+    img[y - r:y + r, x - r:x + r] = over(img[y - r:y + r, x - r:x + r], planeta, np.clip(r - longe[y - r:y + r, x - r:x + r], 0, 1))
+    img = serra(img, [(0, 366), (60, 356), (120, 372), (190, 392), (270, 380), (340, 396), (440, 402), (540, 398), (620, 408), (720, 404), (800, 398), (863, 402)], '#44399a', '#6156b4', SOLO + 6)
+    img = serra(img, [(0, 398), (70, 404), (150, 414), (240, 404), (330, 414), (460, 420), (600, 418), (700, 416), (790, 410), (863, 414)], '#6a5fb8', '#8d83d2', SOLO + 6)
+    img = chao(img, ([(0, SOLO), (200, SOLO + 2), (431, SOLO - 2), (640, SOLO + 1), (863, SOLO - 1)], '#dfdaf8', '#aba4dc', 120, 5),
+               ([(0, 566), (120, 556), (260, 566), (431, 574), (600, 566), (740, 555), (863, 562)], '#cdc7f0', '#8f88c6', 300, 12))
+    for q in ((112, 470, 26, 4.2), (300, 466, 40, 5), (438, 480, 60, 8), (610, 474, 34, 5), (716, 480, 22, 3.6), (792, 470, 20, 3.2)):
+        img = cratera(img, *q)
+    # O vale por onde passa o jipe, como o de Hadley, onde a Apollo 15 andou: uma faixa mais funda e azulada de coluna a coluna, que solta o jipe branco do chão claro.
+    cima, baixo = (np.interp(np.arange(W), *zip(*q))[None] for q in ([(0, 486), (150, 491), (330, 484), (560, 488), (720, 493), (863, 487)], [(0, 531), (130, 527), (330, 536), (560, 530), (735, 526), (863, 532)]))
+    fundo = np.clip((yy - cima) / 7, 0, 1) * np.clip((baixo - yy) / 5, 0, 1)
+    img = over(img, ramp([(486, '#6f69c4'), (505, '#8a86d8'), (534, '#a09be2')], yy), smooth(0, 1, fundo) * .92)
+    img = over(img, rgb('#ffffff'), np.exp(-((yy - cima + 1) / 1.6) ** 2) * .55 + np.exp(-((yy - baixo - 2) / 2.2) ** 2) * .8)
+    for y0, k in ((TRILHA_DO_JIPE - 4, .5), (TRILHA_DO_JIPE + 4, .7)):      # os dois sulcos das rodas, com as marcas da tela de arame
+        linha = y0 + 1.6 * np.sin(xx / 67) + .8 * np.sin(xx / 23 + 1)
+        img = over(img, rgb('#5b55ac'), np.exp(-((yy - linha) / 2.1) ** 2) * k * (.72 + .28 * np.sign(np.sin(xx * 1.3 + yy))))
+    for q in ((96, 549, 30, 7), (178, 592, 58, 15), (60, 640, 70, 20), (330, 640, 90, 25), (520, 700, 120, 36), (700, 600, 52, 14), (784, 547, 34, 8), (800, 650, 80, 23), (250, 780, 130, 42), (660, 800, 150, 50)):
+        img = cratera(img, *q)
+    x, chao_ = MODULO[:2]
+    img = monte(img, x + 34, chao_ - 1, 128, 6, ['#5d56a0', '#5d56a0'], .6, 2.5)
+    for dx in (-92, 0, 92):
+        img = monte(img, x + dx + 8, chao_ + (3 if dx == 0 else 0), 20, 3, ['#4a438c', '#4a438c'], .6, 1.2)
+    img = over(img, *moved(png, 'modulo', INTEIRA))
+    x, pe, k = MASTRO_LUA
+    img = monte(img, x + 9, pe, 12, 2, ['#5d56a0', '#5d56a0'], .6, 1)
+    img = cola(img, png('bandeira'), x - .12 * k, pe - 2.75 * k, 1.98 * k)
+    return piso(img, c.layer(png, 'frame'), '#8c86c8', '#f4f1ff', solo_lunar(), glow='#ffffff', shine=.16, vein=0)
+
+
+def poeira(n=8, w=52, h=30, s=2):
+    """A poeira que a roda de trás levanta, em n quadros que se repetem: sem ar, cada grão sobe e cai em arco, sem virar nuvem."""
+    sorte = np.random.default_rng(3)
+    grao = np.stack([sorte.random(170), sorte.uniform(8, 40, 170), sorte.uniform(8, 24, 170), sorte.uniform(.5, 1.15, 170)], 1)
+    v, u = np.mgrid[:h * s, :w * s].astype(float) / s
+    quadros = []
+    for k in range(n):
+        claro, escuro = np.zeros((h * s, w * s)), np.zeros((h * s, w * s))
+        for fase, longe, alto, r in grao:
+            t = (fase + k / n) % 1
+            x, y = w - 6 - longe * t, h - 4 - alto * 4 * t * (1 - t)
+            forca = min(1, t * 6) * (1 - t) ** .6
+            claro += np.exp(-((u - x) ** 2 + (v - y) ** 2) / (r * 1.1) ** 2) * forca
+            escuro += np.exp(-((u - x - .7) ** 2 + (v - y - .8) ** 2) / (r * 1.5) ** 2) * forca
+        a, b = np.clip(claro, 0, 1) * .95, np.clip(escuro, 0, 1) * .5
+        soma = a + b * (1 - a)
+        quadros.append(np.array(solta((rgb('#ffffff') * a[..., None] + rgb('#7d76bb') * (b * (1 - a))[..., None]) / np.maximum(soma, 1e-4)[..., None], soma)))
+    return Image.fromarray(np.concatenate(quadros, 1))
+
+
+def enfeites_da_lua(folder, grava, recorte):
+    """O que se mexe na Lua: o planeta que gira, o jipe com as rodas soltas e a poeira, e o astronauta que pula."""
+    r = GLOBO[2]
+    grava(Image.fromarray((terra.fita(r, 2) * 255 + .5).clip(0, 255).astype('uint8')), 'earth', 84)
+    grava(solta(*terra.sombra(r, 2)), 'earth-shade', 90)
+    grava(recorte('moon-jipe', 236), 'rover', 90)
+    grava(recorte('moon-roda', 60), 'rover-wheel', 92)
+    grava(poeira(), 'moondust', 88)
+    grava(recorte('moon-astronauta', 96), 'astronaut', 92)
+
+
 def remendo(folder, out):
     """O pedaço da cena que fica atrás da mãe, sem ela: a mãe pintada some embaixo dele e a animada entra no lugar, sem orelha dobrada."""
     png = lambda n: folder / f'sydney-{n}.png'
@@ -418,7 +560,7 @@ def remendo(folder, out):
     Image.open(folder / 'sydney-sem-mae.png').convert('RGB').crop(REMENDO).save(out / 'roda-roo-patch.webp', quality=90, method=6)
 
 
-GRUPOS = {lugar: dict(d=INTEIRA, e=INTEIRA) for lugar in ('rio', 'mediterranean', 'dubai', 'sydney')}
+GRUPOS = {lugar: dict(d=INTEIRA, e=INTEIRA) for lugar in ('rio', 'mediterranean', 'dubai', 'sydney', 'moon')}
 
 
 def solta(cor, alfa):
@@ -589,14 +731,18 @@ def tiras(folder, nome, quadros, w, h):
 PULOS, MAES = 18, 11
 
 
-def enfeites(folder, out):
-    """O que se mexe nos quatro lugares."""
+def enfeites(folder, out, so=()):
+    """O que se mexe nos lugares novos: em todos, ou só nos que vierem em so."""
     def grava(im, nome, q=86):
         im.save(out / f'roda-{nome}.webp', quality=q, alpha_quality=88, method=6)
         print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)
     def recorte(peca, w):
         im = Image.open(folder / f'{peca}.png').convert('RGBA')
         return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    if not so or 'moon' in so:
+        enfeites_da_lua(folder, grava, recorte)
+    if so:
+        return
     grava(recorte('rio-bonde', 220), 'tram')
     grava(recorte('rio-bondinho', 110), 'cablecar')
     grava(asa_delta(), 'glider')
@@ -639,5 +785,6 @@ def anota(folder, out):
     pano = [[x + .4, y - .5] for x, y in BANDEIRAS]
     medidas = {'mediterranean': dict(italia=pano[0], grecia=pano[1]), 'rio': dict(cabo=BONDINHO, trilho=[[57, 349.6], [431, 353.7]], mastro=[BRASIL[0] + .4, BRASIL[1] - .5], espuma=ESPUMA),
                'dubai': dict(cobre=coberta('dubai'), torre=TORRE, vela=VELA, jatos=JATOS, lago=LAGO, colunas=[espelha(moldura), espelha([(W - x, y) for x, y in moldura])], hotel=espelha(json.loads((folder / 'dubai-atlantis.json').read_text()))),
-               'sydney': dict(mae=peca(MAE, 50, 84, 84, 86), placa=peca(PLACA, 42, 130, 84, 134), remendo=REMENDO)}
+               'sydney': dict(mae=peca(MAE, 50, 84, 84, 86), placa=peca(PLACA, 42, 130, 84, 134), remendo=REMENDO),
+               'moon': dict(globo=GLOBO, volta=round(2 * np.pi * GLOBO[2]), meridiano=MERIDIANO, jipe=JIPE, farol=[MODULO[0] - 1.75 * MODULO[2], round(MODULO[1] - 6.98 * MODULO[2] * MODULO[3], 1)], pulador=PULADOR)}
     (out / 'novos.mjs').write_text('// Gerado por fundos_novos.py: medidas do que se mexe nos quatro lugares que só o teste tem.\nexport const NOVOS=' + json.dumps(medidas) + ';\n')

@@ -948,8 +948,8 @@ if __name__ == '__main__':
         sys.exit(luzes(folder, out))
     if sys.argv[3:] == ['enfeites']:
         sys.exit(enfeites(folder, out) or novos.enfeites(folder, out))
-    if sys.argv[3:] == ['novos']:                                      # só o que se mexe nos quatro lugares novos
-        sys.exit(novos.enfeites(folder, out))
+    if sys.argv[3:4] == ['novos']:                                     # só o que se mexe nos lugares novos, em todos ou nos que vierem depois
+        sys.exit(novos.enfeites(folder, out, sys.argv[4:]))
     if sys.argv[3:] == ['carrossel']:
         sys.exit(carrossel(folder, out))
     if sys.argv[3:] == ['festa']:
@@ -980,6 +980,8 @@ if __name__ == '__main__':
                 c.finish(scene(city, folder, on), folder / f"{city}-{'acesa' if on else 'apagada'}.png")
         print(city, (out / f'roda-{city}.webp').stat().st_size, flush=True)
     novos.anota(folder, out)
+    if sys.argv[3:] and all(city in novos.GRUPOS for city in sys.argv[3:]):      # lugar novo não mexe nas medidas dos outros nove
+        sys.exit()
     medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('circus', 'london', 'egypt', 'taj-mahal') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]

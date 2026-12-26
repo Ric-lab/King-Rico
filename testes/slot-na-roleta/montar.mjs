@@ -116,7 +116,8 @@ await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/ro
  {id:'rio',name:'Rio de Janeiro',art:'/assets/scenes/roda-rio.webp',mini:'/assets/scenes/roda-mini-rio.webp'},
  {id:'mediterranean',name:'Mediterrâneo',art:'/assets/scenes/roda-mediterranean.webp',mini:'/assets/scenes/roda-mini-mediterranean.webp'},
  {id:'dubai',name:'Dubai',art:'/assets/scenes/roda-dubai.webp',mini:'/assets/scenes/roda-mini-dubai.webp'},
- {id:'sydney',name:'Sydney',art:'/assets/scenes/roda-sydney.webp',mini:'/assets/scenes/roda-mini-sydney.webp'}];`]);
+ {id:'sydney',name:'Sydney',art:'/assets/scenes/roda-sydney.webp',mini:'/assets/scenes/roda-mini-sydney.webp'},
+ {id:'moon',name:'Lua',art:'/assets/scenes/roda-moon.webp',mini:'/assets/scenes/roda-mini-moon.webp'}];`]);
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 // O teste dos lugares cobra as mesmas regras, com os nomes daqui. O Fuji não tem folha de janelas acesas: no lugar do pagode está a Skytree.
 await troca('tests/places.test.mjs',["art.replace('royal-','mini-')","art.replace('roda-','roda-mini-')"],["['fuji','moscow',","['moscow',"],["'life-lights-'+id","'roda-lights-'+id"]);

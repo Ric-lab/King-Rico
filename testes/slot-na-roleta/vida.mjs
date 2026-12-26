@@ -431,10 +431,38 @@ function sydney(tools,tela,{mae:[x,y,w,h],placa:[px,py,pw,ph],remendo:[a,b,c,d]}
  revoada(tools,ceu,'/assets/scenes/roda-gull.webp',[80,68,12],[[-60,214],[102,226],[242,214],[382,180],[522,158],[652,150],[752,112],[852,70]],[[0,0,.4,72],[52,16,.35,78]],29000,.62,9800);
 }
 
-// Os quatro lugares que só o teste tem, prontos para entrar na lista de place-life.mjs.
+// Lua: a Terra gira devagar, o jipe sai de trás de uma coluna, some atrás da outra e volta pela mesma trilha, e o astronauta pula duas vezes batendo continência para a bandeira, como na Apollo 16.
+const SOBE='cubic-bezier(.333,.667,.667,1)',DESCE='cubic-bezier(.333,0,.667,.333)';      // a parábola exata de quem pula sem ar
+function lua(tools,tela,{globo:[gx,gy,r],volta,meridiano,jipe:[chao,k],farol:[fx,fy],pulador:[px,py,pk]}){
+ const {piece,forever}=tools,[X0,X1]=[57,806],L=X1-X0,D=2*r;
+ const disco=piece(tela,{x:gx-r,y:gy-r,w:D,h:D,css:'overflow:hidden;border-radius:50%;isolation:isolate;'}),GIRO=72000,comeca=1-((meridiano+180)/360*volta-r)/volta;
+ forever(piece(disco,{x:0,y:0,w:volta+D,h:D,art:'/assets/scenes/roda-earth.webp'}),[{transform:`translateX(${-volta}px)`},{transform:'translateX(0px)'}],GIRO,{delay:-comeca*GIRO});
+ piece(disco,{x:0,y:0,w:D,h:D,art:'/assets/scenes/roda-earth-shade.webp',css:'will-change:auto;'});
+ // A luz do módulo: acende, apaga e espera.
+ forever(piece(tela,{x:fx-11,y:fy-11,w:22,h:22,css:'will-change:opacity;border-radius:50%;background:radial-gradient(closest-side,#fff 0 14%,#ff5a3c 26%,#ff3a2a66 46%,#ff3a2a00);'}),[{opacity:0,offset:0},{opacity:1,offset:.06},{opacity:1,offset:.2},{opacity:0,offset:.3},{opacity:0,offset:1}],2200);
+ // O jipe: 4,2 m de recorte, rodas a 1 e 3,3 m da beira. Cada volta da roda anda o tanto certo de chão.
+ const W=4.2*k,H=2.9*k,pista=piece(tela,{x:X0,y:chao-H-6,w:L,h:H+16,css:'overflow:hidden;'}),T=46000,anda=.4,passo=(L+W+60)/(anda*T),uma=Math.PI*2*.43*k/passo;
+ const x=(q,lado,offset)=>({transform:`translateX(${q}px) scaleX(${lado})`,offset,easing:offset===anda||offset===.5+anda?'steps(1,end)':'linear'});
+ const carro=piece(pista,{x:0,y:6,w:W,h:H});
+ forever(carro,[x(-W-30,1,0),x(L+30,1,anda),x(L+30,-1,.5),x(-W-30,-1,.5+anda),x(-W-30,1,1)],T,{delay:-1500});
+ piece(carro,{x:W*.04,y:H-5,w:W*.9,h:9,css:'will-change:auto;border-radius:50%;background:radial-gradient(closest-side,#433c86b8,#433c8600);'});
+ folha(tools,carro,{x:k*.86-46,y:H-28,w:52,h:30,art:'/assets/scenes/roda-moondust.webp'},8,Array.from({length:8},(_,q)=>[q,95]));
+ const salta=piece(carro,{x:0,y:0,w:W,h:H});
+ forever(salta,[{transform:'translateY(.6px) rotate(-.7deg)'},{transform:'translateY(-1.8px) rotate(.8deg)'}],820,{easing:'ease-in-out',direction:'alternate'});
+ for(const m of [1,3.3])forever(piece(carro,{x:(m-.45)*k,y:H-.88*k,w:.9*k,h:.9*k,art:'/assets/scenes/roda-rover-wheel.webp'}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],uma);
+ piece(salta,{x:0,y:0,w:W,h:H,art:'/assets/scenes/roda-rover.webp',css:'will-change:auto;'});
+ // O astronauta: a sombra fica no chão e encolhe enquanto ele está no ar.
+ const w=1.84*pk,h=2.3*pk,alto=.8*pk,pulo=1500,P=14000,em=[600,600+pulo*1.12];
+ const onde=(par,ar)=>[{...par,offset:0},...em.flatMap(t=>[{...par,offset:t/P,easing:SOBE},{...ar,offset:(t+pulo/2)/P,easing:DESCE},{...par,offset:(t+pulo)/P}]),{...par,offset:1}];
+ forever(piece(tela,{x:px-13,y:py-4,w:30,h:7,css:'border-radius:50%;background:radial-gradient(closest-side,#433c86c8,#433c8600);'}),onde({transform:'scale(1)',opacity:1},{transform:'scale(.62)',opacity:.5}),P);
+ forever(piece(tela,{x:px-1.02*pk,y:py-h,w,h,art:'/assets/scenes/roda-astronaut.webp'}),onde({transform:'translateY(0px)'},{transform:`translateY(${-alto}px)`}),P);
+}
+
+// Os lugares que só o teste tem, prontos para entrar na lista de place-life.mjs.
 export const novos=(tools,onde)=>({
  rio:{build:tela=>rio(tools,tela,onde.rio),art:['/assets/scenes/roda-cablecar.webp','/assets/scenes/roda-tram.webp','/assets/scenes/roda-flag-brazil.webp','/assets/scenes/roda-glider.webp','/assets/scenes/roda-foam.webp']},
  mediterranean:{build:tela=>mediterraneo(tools,tela,onde.mediterranean),art:['/assets/scenes/roda-flag-italy.webp','/assets/scenes/roda-flag-greece.webp','/assets/scenes/roda-sail.webp','/assets/scenes/roda-gull.webp']},
  dubai:{build:tela=>dubai(tools,tela,onde.dubai),art:['/assets/scenes/roda-beam.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-cover-dubai.webp','/assets/scenes/roda-tower.webp','/assets/scenes/roda-fountain.webp','/assets/scenes/roda-bulb.webp','/assets/scenes/roda-bulbs-arch.webp','/assets/scenes/roda-bulbs-hotel.webp','/assets/scenes/roda-glass.webp']},
- sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-patch.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-roo-sign.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']}
+ sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-patch.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-roo-sign.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']},
+ moon:{build:tela=>lua(tools,tela,onde.moon),art:['/assets/scenes/roda-earth.webp','/assets/scenes/roda-earth-shade.webp','/assets/scenes/roda-rover.webp','/assets/scenes/roda-rover-wheel.webp','/assets/scenes/roda-moondust.webp','/assets/scenes/roda-astronaut.webp']}
 });

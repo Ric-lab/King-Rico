@@ -1,5 +1,6 @@
-"""As treze músicas de fundo do teste, uma por lugar. Melodias feitas para o jogo; de fora só entram duas coisas:
-o tema do Circo, que já era a música do King Rico (ui/park/circus-music.js), e o carrilhão do Big Ben, de 1793, em Londres.
+"""As músicas de fundo do teste, uma por lugar. Melodias feitas para o jogo; de fora só entram três coisas:
+o tema do Circo, que já era a música do King Rico (ui/park/circus-music.js), o carrilhão do Big Ben, de 1793, em Londres,
+e o tema de "Clair de lune", de Claude Debussy (morto em 1918, domínio público), na Lua. O arranjo é daqui, e o tema foi escrito de memória, sem partitura à vista.
 
 Todas ficam em tons que têm dó, ré, mi, sol e lá, as notas dos sinos e das moedas do jogo: prêmio nenhum desafina com a música.
 """
@@ -805,5 +806,63 @@ def sydney():
     return f, junta(ha, hb, ha)
 
 
+# ================================================================ Lua: "Clair de lune" em compasso de 9 por 8, com celesta, harpa, flauta e cordas, e uma batida leve de quem anda sem peso
+def lua():
+    f = Faixa(207, 24, 9, sala=(2.1, .24), brilho=.8)                    # cada tempo é uma colcheia: nove por compasso
+    ha = cifras('C | G#dim | Am7 | Em7 | Fmaj7 | C | Dm7 | G7', 9)
+    hb = cifras('F | G | Em7 | Am7 | F | G | C | G7', 9)
+    tema = ('-:1 E5+G5:3! C5+E5:5 | B4+D5:1 C5+E5:1 B4+D5:7 | A4+C5:1 B4+D5:1 A4+C5:2 C5+E5:2! A4+C5:3 | G4+B4:1 A4+C5:1 G4+B4:7 |'
+            'F4+A4:1 G4+B4:1 F4+A4:2 A4+D5:2! F4+A4:3 | E4+G4:1 F4+A4:1 E4+G4:7 | D4+F4:1 E4+G4:1 D4+F4:2 F4+A4:2! D4+F4:3 | F4+B4:3 B4+D5:3 D5+F5:3')
+    voz = ('-:1 G5:3! E5:5 | D5:1 E5:1 D5:7 | C5:1 D5:1 C5:2 E5:2! C5:3 | B4:1 C5:1 B4:7 |'
+           'A4:1 B4:1 A4:2 D5:2! A4:3 | G4:1 A4:1 G4:7 | F4:1 G4:1 F4:2 A4:2! F4:3 | B4:3 D5:3 F5:3')
+    b = 'A4:3 C5:3 F5:3! | G5:6! F5:1 E5 D5 | E5:6 D5:3 | C5:6 B4:3 | A4:3 C5:3 F5:3! | A5:6! G5:3 | G5:4! E5:5 | D5:3 F5:3 B5:3'
+    f.trilha('celesta', 0, .12, 1.2)
+    f.trilha('flauta', -2, -.15, 1.3)
+    f.trilha('violinos', -3, -.05, 1.3)
+    f.trilha('harpa', -3, -.35, 1.1)
+    f.trilha('cordas', -8, .1, 1.2)
+    f.trilha('veu', -10, 0, 1.)
+    f.trilha('vibrafone', -9, .4, 1.2)
+    f.trilha('baixo', -7, 0, .3)
+    f.trilha('batida', -12, .1, .7)
+    f.trilha('bumbo', -13, 0, .3)
+    f.trilha('brilhos', -17, .45, 1.5)
+    # O tema: primeiro na celesta, em terças; depois na flauta, com a celesta uma oitava acima; no meio, os violinos cantam a parte feita para o jogo.
+    f.toca('celesta', 'celesta', tema, .9, liga=1.15)
+    f.toca('celesta', 'caixinha', voz, .5, oitava=1, liga=1.1)
+    f.toca('flauta', 'flauta', voz, .8, em=8, liga=.98)
+    f.toca('celesta', 'celesta', voz, .7, em=8, oitava=1, liga=1.15)
+    f.toca('violinos', 'violinos', b, .85, em=16, liga=1.02)
+    f.toca('celesta', 'celesta', b, .55, em=16, oitava=1, liga=1.1)
+    # A harpa: solta uma nota por tempo no começo e depois corre em colcheias.
+    for em, h, cheio in ((0, ha, False), (8, ha, True), (16, hb, True)):
+        for t, d, nome in h:
+            raiz, inter = acorde(nome)
+            sobe = sorted(m for i in inter[:4] for m in (raiz + i + 48, raiz + i + 60) if 50 <= m <= 74)
+            grave = 43 + (raiz - 43) % 12
+            f.nota('baixo', 'baixo', em * 9 + t, grave, 5.4 * f.seg, .85)
+            f.nota('baixo', 'baixo', em * 9 + t + 6, grau(nome, 5, 43), 2.6 * f.seg, .62)
+            if cheio:
+                volta = [0, 2, 4, 1, 3, 5, 4, 3, 2]
+                for k in range(9):
+                    f.nota('harpa', 'harpa', em * 9 + t + k, sobe[volta[k] % len(sobe)], 1.6, .72 if k % 3 == 0 else .5)
+            else:
+                for k, q in ((3, 1), (4, 2), (5, 3), (7, 2), (8, 4)):
+                    f.nota('harpa', 'harpa', em * 9 + t + k, sobe[q % len(sobe)], 1.8, .55)
+        colchao(f, 'cordas', 'cordas_lentas', h, 64, 3, em, .6)
+        colchao(f, 'veu', 'veu', h, 60, 3, em, .6)
+    for em, h in ((8, ha), (16, hb)):                                    # acordes de vibrafone no contratempo: é o passo leve de quem pula na Lua
+        batida(f, 'vibrafone', 'vibrafone', h, [(2, 1.6), (5, 1.6), (8, .9)], 67, 3, em, .6, rola=.012, curto=1.)
+    f.bate('bumbo', 'bumbo_synth', 'x.....o..', em=8, compassos=16, v=.8)
+    f.bate('batida', 'escova_leve', 'o.xo.xo.x', em=4, compassos=20, v=.7)
+    f.bate('batida', 'aro', '...x.....', em=8, compassos=16, v=.5)
+    f.bate('brilhos', 'triangulo', 'x........', em=0, compassos=1, v=.8)
+    f.bate('brilhos', 'triangulo', 'x........', em=8, compassos=1, v=.8)
+    f.bate('brilhos', 'triangulo', 'x........', em=16, compassos=1, v=.8)
+    for em in (7, 15, 23):                                               # três notas que sobem como poeira de estrela antes de o tema voltar
+        corre(f, 'brilhos', 'carrilhao', em * 9 + 6, (79, 83, 86, 91, 95, 98), .5, .5, 1.2)
+    return f, junta(ha, ha, hb)
+
+
 MUSICAS = {'circus': circo, 'egypt': egito, 'paris': paris, 'new-york': nova_york, 'fuji': fuji, 'great-wall': muralha, 'taj-mahal': taj, 'london': londres, 'moscow': moscou,
-           'rio': rio, 'mediterranean': mediterraneo, 'dubai': dubai, 'sydney': sydney}
+           'rio': rio, 'mediterranean': mediterraneo, 'dubai': dubai, 'sydney': sydney, 'moon': lua}
