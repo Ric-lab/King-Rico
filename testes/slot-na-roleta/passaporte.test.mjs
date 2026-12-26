@@ -1,8 +1,9 @@
-// Passaporte do teste da roleta: carimbos, prêmio da página, Tucker, escudo e viagem paga.
+// Passaporte do teste da roleta: carimbos, prêmio da página, viagem paga e maior aposta de cada lugar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import passe from '../cloud/passaporte.cjs';
+import engine from '../cloud/engine.cjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 import {PLACES} from '../prototypes/circus-preview/places.mjs';
 import {DESENHOS,TINTAS,carimbo} from '../prototypes/circus-preview/carimbos.mjs';
@@ -53,23 +54,31 @@ test('o prêmio da página soma a aposta de cada carimbo: subir a aposta só no 
  assert.equal(passe.carimba(park,10000).cheia,true);
  assert.equal(park.viagem.premio,(9*1000+10000)*passe.POR_CARIMBO);assert.equal(park.viagem.banco,0);
 });
-test('o Tucker leva no máximo um carimbo por página, e nunca da página que acabou de encher',()=>{
- const park={viagem:{lugar:3,carimbos:4,banco:8000}};
- assert.equal(passe.furtavel(park),true);passe.furta(park);assert.deepEqual(park.viagem,{lugar:3,carimbos:3,banco:6000,levado:true});assert.equal(passe.furtavel(park),false);
- for(let i=0;i<7;i++)passe.carimba(park,1000);
- assert.equal(park.viagem.carimbos,10);assert.equal(passe.furtavel(park),false);
- passe.carimba(park,1000);assert.equal(passe.furtavel(park),true);
- assert.equal(passe.furtavel({viagem:{lugar:1,carimbos:2,banco:0}}),false,'no primeiro lugar ele não mexe no passaporte');assert.equal(passe.furtavel({}),false);
-});
-test('sem escudo o Tucker leva o que o dado mostra; com escudo o carimbo fica',async()=>{
- let levou=0,guardou=0;
- for(let i=0;i<40;i++){
-  const m=em(3,5),r=await m.run(gira({villain:'tucker',shields:0,shots:0,carimbos:'tem'})),e=r.outcome.tucker;
-  assert.ok([0,1].includes(e.carimbo));assert.equal(e.dice.value,e.carimbo);assert.equal(r.park.viagem.carimbos,5-e.carimbo);e.carimbo?levou++:guardou++;
-  const s=em(3,5),d=await s.run(gira({villain:'tucker',shields:2,shots:0,carimbos:'tem'}));
-  assert.equal(d.outcome.defense.against,'tucker');assert.ok(d.park.viagem.carimbos>=5);
+test('nenhum vilão mexe no passaporte: carimbos e moedas guardadas na página ficam inteiros',async()=>{
+ for(const villain of ['tony','tucker','ray'])for(const shields of [0,2])for(const joias of [0,3])for(let i=0;i<12;i++){
+  const s=veterano(500000);s.park.viagem={lugar:3,carimbos:5,banco:9000};const m=createPreview(s);
+  if(joias)await m.run(gira({grid:[11,11,11,0,2,6,2,8,10]}));
+  const antes=m.state().viagem,r=await m.run(gira({villain,shields,shots:0}));
+  assert.deepEqual(r.park.viagem,antes,villain);
  }
- assert.ok(levou&&guardou,`levou ${levou}, guardou ${guardou}`);
+});
+test('a maior aposta sobe com os lugares, e a carteira recusa o que passar dela',async()=>{
+ const teto=passe.VOLTA.map((_,i)=>passe.etapa(i+1).aposta);
+ assert.ok(teto.every((v,i)=>engine.BETS.includes(v)&&(!i||v>=teto[i-1])));
+ assert.ok(teto[0]>=10,'a aposta com que todo mundo começa cabe no primeiro lugar');
+ assert.ok(teto[1]>teto[0],'a primeira viagem já abre uma aposta maior');
+ assert.equal(teto[passe.PRONTOS-1],engine.BETS.at(-1),'o último lugar pronto libera a maior de todas');
+ for(const lugar of [1,2,4,9]){
+  const m=em(lugar,0,99999999),max=passe.etapa(lugar).aposta;
+  assert.equal(passe.limite(m.state()),max);
+  await m.run(gira(undefined,max));
+  await assert.rejects(m.run(gira(undefined,engine.BETS[engine.BETS.indexOf(max)+1])),/Aposta inválida/);
+  await assert.rejects(m.run(pede('pagina',engine.BETS[engine.BETS.indexOf(max)+1])),/Aposta inválida/);
+ }
+});
+test('carteira guardada pela versão com roubo abre sem perder nada, e a viagem limpa o que sobrou dela',async()=>{
+ const m=em(3,20,900000,{levado:true,alvo:true});assert.equal(m.state().viagem.carimbos,20);
+ assert.deepEqual((await m.run(pede('viagem'))).park.viagem,{lugar:4,carimbos:0,banco:0});
 });
 test('só embarca com visto, moeda que sobre para jogar e sem giro grátis esperando',async()=>{
  await assert.rejects(em(3,19).run(pede('viagem')),/carimbos/);

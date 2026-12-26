@@ -108,6 +108,9 @@ for(const f of await readdir(path.join(aqui,'arte/cenas')))if(!/^roda-(storm|clo
 for(const f of await readdir(path.join(aqui,'arte/minis')))await cp(path.join(aqui,'arte/minis',f),path.join(jogo,cenas+f));      // miniaturas do botão de fundo (minis.cjs)
 const lugares=await readFile(path.join(jogo,P,'places.mjs'),'utf8'),antigas=LUGARES.map(id=>lugares.match(new RegExp(`/assets/scenes/royal-${id}-v\\d+\\.webp`))[0]);
 await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/roda-${id}.webp`]),...LUGARES.map((id,i)=>[antigas[i].replace('royal-','mini-'),`/assets/scenes/roda-mini-${id}.webp`]),
+ // O próximo lugar espera já aberto na memória: ao viajar, ele aparece no mesmo toque.
+ ['const ready=async src=>{const image=new Image();','let quente=[];\n const ready=async src=>{const image=new Image();quente.push(image);'],
+ ['if(asked!==place)return;\n  if(!loaded)','if(asked!==place)return;\n  quente=[];\n  if(!loaded)'],['if(place!==shown)load(place);','if(place!==shown){quente=[];return load(place);}'],
  // Depois de Moscou a viagem segue por quatro lugares que a prévia não tem.
  ["mini:'/assets/scenes/roda-mini-moscow.webp'}];",`mini:'/assets/scenes/roda-mini-moscow.webp'},
  {id:'rio',name:'Rio de Janeiro',art:'/assets/scenes/roda-rio.webp',mini:'/assets/scenes/roda-mini-rio.webp'},
@@ -191,7 +194,6 @@ export const DESCIDA=[120,180];`],
   const max=(d.jejum=(d.jejum||0)+1)>6||rng()<.25;
   if(max)d.jejum=0;
   return max?'max':k;`],
- ["if(p.peaches>0)kinds.push('tucker');","if(p.peaches>0||passe.furtavel(park))kinds.push('tucker'); // atrás de joia ou de carimbo"],
  // A trinca de passaportes vem montada, como o MAX: solto, ele só enfeita, e nunca há três na grade.
  ['function candidate(p,park,data,rng,scene){',`function trinca(rng){
  const grid=engine.roll(rng);
@@ -208,13 +210,7 @@ function candidate(p,park,data,rng,scene){`],
   "const ready=scene==='max'?Array(9).fill(rng()<.5?10:2):scene==='passaporte'?trinca(rng):null;\n const x=parkRules.spin(p,state,data.bet,data.requestId,rng,{villain,ready,stock:true});\n if(!villain&&!ready)solta(x,rng);\n return {x,state};"],
  ["if(scene==='bala'||scene==='escudo'){\n  if(scene==='bala'?!ammo||shield:!shield||ammo)return false;","if(scene==='bala'||scene==='escudo'||scene==='passaporte'){\n  if(scene==='passaporte'?ammo||shield||x.grid.includes(engine.SHOT):scene==='bala'?!ammo||shield:!shield||ammo)return false;"],
  ["if(EVERY[visit])d.next[visit]=between(EVERY[visit==='bala'&&x.peaches>=STOCK?'escudo':visit],rng);","if(EVERY[visit])d.next[visit]=between(visit==='passaporte'?passe.etapa(passe.jornada(park).lugar).vao:EVERY[visit==='bala'&&x.peaches>=STOCK?'escudo':visit],rng);"],
- [" d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);"," if(d.phase!=='desce')delete d.resta;\n else{d.resta??=between(DESCIDA,rng);if(--d.resta<0){d.phase='sobe';d.anchor=balance;delete d.resta;}}\n d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);"],
- // Cena de teste "Vilão leva carimbo": joga o dado de novo até ele levar.
- ["const x=parkRules.spin(p,park,data.bet,data.requestId,rng,{ready:grid,stock:true,villain:villain?()=>({kind:villain}):null});","let x;\n for(let i=0;i<60&&(!x||data.force.leva&&!x.tucker?.carimbo);i++)x=parkRules.spin(p,park,data.bet,data.requestId,rng,{ready:grid,stock:true,villain:villain?()=>({kind:villain}):null});"]);
-await troca('cloud/villains.cjs',["const {resourceDie}=require('./villain-dice.cjs');","const {resourceDie}=require('./villain-dice.cjs');\nconst passe=require('./passaporte.cjs');"],
- ["const shielded=before>0&&(kind==='tony'||kind==='tucker'&&p.peaches>0);","const carimbo=kind==='tucker'&&passe.furtavel(s),shielded=before>0&&(kind==='tony'||kind==='tucker'&&(p.peaches>0||carimbo));"],
- // Com carimbo na página, é atrás dele que o Tucker vem: o dado tem três lados com 1 e três com 0. O escudo barra, como sempre.
- [" }else if(kind==='tucker'){"," }else if(carimbo){\n  const dice=shielded?null:resourceDie(1,rng);\n  if(dice?.value)passe.furta(s);\n  x.tucker=shielded?{version:3,stolen:0,carimbo:0}:{version:5,dice,stolen:0,carimbo:dice.value};\n }else if(kind==='tucker'){"]);
+ [" d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);"," if(d.phase!=='desce')delete d.resta;\n else{d.resta??=between(DESCIDA,rng);if(--d.resta<0){d.phase='sobe';d.anchor=balance;delete d.resta;}}\n d.last=balance-cost+x.winUnits-(x.tony?.stolenUnits||0);"]);
 await troca(P+'cascade.mjs',["import engine from '../../cloud/engine.cjs';","import engine from '../../cloud/engine.cjs';\nimport passe from '../../cloud/passaporte.cjs';"],
  ['armor=n?[]:trios(grid,engine.SHIELD);','armor=n?[]:trios(grid,engine.SHIELD),passes=n?[]:trios(grid,passe.PASSE);'],
  ['...armor.flat()])];','...armor.flat(),...passes.flat()])];'],['const step={ammo,armor,','const step={ammo,armor,...(passes.length?{passes}:{}),']);
@@ -228,17 +224,17 @@ export function updateLevel(park,balance){
  park.nextLevelCoins=(FIRST_UNLOCK+(park.coinLevel-1)*LEVEL_STEP)/100;`,`export function updateLevel(park){
  park.coinLevel=passe.jornada(park).lugar;
  delete park.nextLevelCoins;`],
- [' // Girar de novo deixa a troca anterior para trás.'," if(engine.ALL_LINES.some(l=>l.every(c=>outcome.grid[c]===passe.PASSE)))outcome.passaporte=passe.carimba(park,engine.units(data.bet));\n if(park.viagem)delete park.viagem.alvo;\n // Girar de novo deixa a troca anterior para trás."]);
+ ["if(!engine.BETS.includes(data.bet))fail('invalid-argument','Aposta inválida.');","if(!engine.BETS.includes(data.bet)||data.bet>passe.limite(park))fail('invalid-argument','Aposta inválida.');"],
+ [' // Girar de novo deixa a troca anterior para trás.'," if(engine.ALL_LINES.some(l=>l.every(c=>outcome.grid[c]===passe.PASSE)))outcome.passaporte=passe.carimba(park,engine.units(data.bet));\n // Girar de novo deixa a troca anterior para trás."]);
 await troca(P+'model.mjs',["import parkRules from '../../cloud/park.cjs';","import parkRules from '../../cloud/park.cjs';\nimport engine from '../../cloud/engine.cjs';\nimport passe from '../../cloud/passaporte.cjs';"],
  ['function prepare(park,p,{shields,shots,luck},stake){','function prepare(park,p,{shields,shots,luck,carimbos},stake){'],
  [' if(luck){park.spins=10-10/LUCK_GOAL;',` if(carimbos){
-  const v=passe.jornada(park),onde=passe.agora(v);
-  if(carimbos==='quase'){const n=onde.vagas-1-onde.vaga;v.carimbos+=n;v.banco+=n*stake*passe.POR_CARIMBO;} // a próxima trinca enche a página
-  else{v.alvo=true;delete v.levado;if(!onde.vaga)v.carimbos+=3;} // há o que levar, em qualquer lugar da volta
+  const v=passe.jornada(park),onde=passe.agora(v),n=onde.vagas-1-onde.vaga;
+  v.carimbos+=n;v.banco+=n*stake*passe.POR_CARIMBO; // a próxima trinca enche a página
  }
  if(luck){park.spins=10-10/LUCK_GOAL;`],
  ["  }else if(data.action==='swap'){",`  }else if(['pagina','viagem','volta'].includes(data.action)){
-   if(!engine.BETS.includes(data.bet))fail('Aposta inválida.');
+   if(!engine.BETS.includes(data.bet)||data.bet>passe.limite(park))fail('Aposta inválida.');
    const stake=engine.units(data.bet);
    if(data.action==='pagina')result={premio:passe.recebe(p,park,stake)};
    else if(data.action==='viagem')result={viagem:passe.viaja(p,park,stake)};
@@ -255,17 +251,17 @@ await troca('cloud/engine.cjs',["'chest','','cape'","'chest','passe','cape'"]);
 await troca('ui/park/reel-symbols.css',[':is([data-reel-symbol="10"],',':is([data-reel-symbol="9"],[data-reel-symbol="10"],'],
  ['.park-reels [data-reel-symbol="5"]{--reel-art:',`.park-reels [data-reel-symbol="9"]{--reel-art:url('/assets/symbols/roda-passaporte.webp');--reel-size:88.573840% 88.573840%;--reel-position:50.000000% 50.000000%;--reel-clip:5.713080% 5.713080% 5.713080% 5.713080%;}\n.park-reels [data-reel-symbol="5"]{--reel-art:`]);
 await troca(P+'royal-ui.mjs',["import {installRoda} from './roda.mjs';","import {installRoda} from './roda.mjs';\nimport {installPasse} from './passaporte.mjs';"],
- [" const factor=document.createElement('div'),sure="," const passaporte=installPasse(fc,{cloud,scene,wallet,goal,pinta:paintPhase});\n const factor=document.createElement('div'),sure="],
+ [" const factor=document.createElement('div'),sure="," const passaporte=installPasse(fc,{cloud,scene,wallet,goal,pinta:paintPhase,aquece:places.warm});\n const factor=document.createElement('div'),sure="],
  ['function refresh(){\n  syncLevel();','function refresh(){\n  passaporte.sincroniza();'],
  ['const armor=s.armor||[],kept=[...s.ammo,...armor],','const armor=s.armor||[],passes=s.passes||[],kept=[...s.ammo,...armor,...passes],'],
  ["s.ammo.length?'+1 JOIA':'+1 ESCUDO'","s.ammo.length?'+1 JOIA':armor.length?'+1 ESCUDO':'+1 CARIMBO'"],
  ["const landed=Promise.all([s.ammo.length&&","const landed=Promise.all([passes.length&&passaporte.voa(cells[passes[0][1]],x.passaporte),\n    s.ammo.length&&"]);
 await troca(P+'wallet-client.js',["Cloud.swap=spinId=>call({action:'swap',spinId,requestId:id()});","Cloud.swap=spinId=>call({action:'swap',spinId,requestId:id()});\n// Passaporte: prêmio da página, viagem e os atalhos da aba Escolhas.\nCloud.pagina=bet=>call({action:'pagina',bet,requestId:id()});\nCloud.viagem=bet=>call({action:'viagem',bet,requestId:id()});\nCloud.volta=(bet,faz)=>call({action:'volta',bet,do:faz,requestId:id()});"]);
-await troca(P+'browser-wallet.mjs',[" lose:{grid:"," passe:{grid:trio(9)},'passe-pagina':{grid:trio(9),carimbos:'quase'},'passe-tucker':{villain:'tucker',shields:0,shots:0,carimbos:'tem',leva:true},'passe-escudo':{villain:'tucker',shields:2,shots:0,carimbos:'tem'},\n lose:{grid:"],
+await troca(P+'browser-wallet.mjs',[" lose:{grid:"," passe:{grid:trio(9)},'passe-pagina':{grid:trio(9),carimbos:'quase'},\n lose:{grid:"],
  ["['aula','full-clover','full-gem']","['aula','full-clover','full-gem','passe-pagina']"]);
-await troca(P+'test-picker.mjs',[" ['Trinca',3,[['cape',"," ['Passaporte',3,[['passe','Ganhar carimbo',whole(passe)],['passe-pagina','Encher a página',whole(passe)],['passe-tucker','Tucker leva um',whole(heads.tucker)],['passe-escudo','Escudo protege',whole(shield)]]],\n ['Trinca',3,[['cape',"],
+await troca(P+'test-picker.mjs',[" ['Trinca',3,[['cape',"," ['Passaporte',3,[['passe','Ganhar carimbo',whole(passe)],['passe-pagina','Encher a página',whole(passe)]]],\n ['Trinca',3,[['cape',"],
  ["gem='/assets/symbols/roda-joia.webp';","gem='/assets/symbols/roda-joia.webp',passe='/assets/symbols/roda-passaporte.webp';"],
- // O passaporte vem primeiro e num grupo só: ganhar, encher, roubar e proteger pedem um giro; os dois últimos pulam a espera ou voltam ao começo.
+ // O passaporte vem primeiro e num grupo só: ganhar e encher pedem um giro; os dois últimos pulam a espera ou voltam ao começo.
  ["  // Fundo: a mesma escolha",`  const item=([id,label,art])=>button(label,get()===id,choose(id),art,'pic'),passaporte=globalThis.__fc?._passe;
   if(passaporte){
    const aviso=el('p',{className:'aviso',hidden:true}),faz=qual=>async()=>{try{await passaporte.teste(qual);close();}catch(e){aviso.textContent=e.message;aviso.hidden=false;}};
@@ -275,8 +271,13 @@ await troca(P+'test-picker.mjs',[" ['Trinca',3,[['cape',"," ['Passaporte',3,[['p
   }
   // Fundo: a mesma escolha`],
  ["for(const [title,n,items]of GROUPS)group(title,n,...items.map(([id,label,art])=>button(label,get()===id,choose(id),art,'pic')));","for(const [title,n,items]of GROUPS)if(title!=='Passaporte')group(title,n,...items.map(item));"]);
+// A maior aposta abre com os lugares: a tecla + para no limite e explica; a carteira recusa o que passar dele. Fechada, é a mesma tecla sem o sinal.
+const tecla=await readFile(path.join(jogo,'assets/machine/bet-key-right-cap-v7.svg'),'utf8'),lisa=tecla.split('opacity=".5"/></g></g>\n');
+if(lisa.length!==2)throw Error('A tecla + mudou de desenho.');
+await writeFile(path.join(jogo,'assets/machine/roda-tecla-fechada.svg'),lisa[0]+'opacity=".5"/></g></g></svg>\n');
+await troca('Fortune Circus.dc.html',['incBet = () => { if (!this.state.spinning && !this.state.feature) {','incBet = () => { if (!this.state.spinning && !this.state.feature && !this._passe?.teto()) {'],
+ ['const next = cur === 0 ? 2 : Math.min(BETS.length - 1, cur + 1);','const next = cur === 0 ? 2 : Math.min(this._passe?.topo() ?? BETS.length - 1, cur + 1);']);
 await troca('Fortune Circus.dc.html',["background-image: url('assets/symbols/roda-escudo.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n      </div>","background-image: url('assets/symbols/roda-escudo.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n        <div style=\"display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);\"><div style=\"width: 54px; height: 54px; background-image: url('assets/symbols/roda-passaporte.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n      </div>"]);
-await troca('ui/park/tucker.js',['<strong class="park-tony-total">${event.stolen ? \'−\'+event.stolen : \'0\'}</strong>','${event.carimbo!=null?\'<span class="kr-furto">\'+(window.__fc?._passe?.desenho()||\'\')+\'</span>\':\'\'}<strong class="park-tony-total">${event.stolen||event.carimbo ? \'−\'+(event.stolen||event.carimbo) : \'0\'}</strong>']);
 // O nível por saldo saiu: os testes cobram o lugar do passaporte. A fita decorativa ganhou uma peça, então cabe uma esmeralda a menos.
 await troca('tests/preview-balance.test.mjs',['{...reply.park,coinLevel:before.coinLevel,nextLevelCoins:before.nextLevelCoins}','{...reply.park}'],['  // A fase só sobe com o saldo; todo o resto fica igual.\n  assert.ok(reply.park.coinLevel>=before.coinLevel);\n','']);
 await troca('tests/reel-tape.test.cjs',['assert.equal(gems.length,6);','assert.ok(gems.length>=5);']);

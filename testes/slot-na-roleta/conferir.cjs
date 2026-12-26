@@ -100,12 +100,20 @@ async function tela(b,w,h){
  const ve=[];
  for(const lugar of [1,2,3]){
   await p.evaluate(async lugar=>{const C=KingRicoCloud;if(C.park.viagem.premio)await C.pagina(10);while(C.park.viagem.lugar<lugar){await C.volta(10,'pronta');await C.viagem(10);}__fc._passe.sincroniza();},lugar);
-  await p.locator('.kr-passe-abre').tap();await p.waitForTimeout(1100);ve.push(await cabe());await p.locator('.kr-passe .fecha').tap();await p.waitForFunction(()=>!document.querySelector('.kr-passe'));
+  await p.locator('.kr-passe-abre').tap();await p.waitForTimeout(900);await p.waitForFunction(()=>['.livro','.vira'].every(q=>!document.querySelector('.kr-passe '+q).getAnimations().length));ve.push(await cabe());await p.locator('.kr-passe .fecha').tap();await p.waitForFunction(()=>!document.querySelector('.kr-passe'));
  }
  diz(t,'passaporte inteiro na tela, sem uma parte por cima da outra',ve.every(m=>m.beira>=0&&m.vao>=4&&m.texto),ve.map(m=>m.beira.toFixed(0)+'/'+m.vao.toFixed(0)+(m.texto?'':' texto cortado')).join(' '));
  diz(t,'carimbos dentro da página e separados',ve.map(m=>m.carimbos).join()==='3,6,10'&&ve.every(m=>m.dentro&&m.perto>=1),ve.map(m=>m.carimbos+' a '+m.perto.toFixed(2)).join(', '));
- await p.evaluate(()=>__fc._passe.teste('pronta'));await p.waitForTimeout(1100);await p.locator('.kr-passe .vai.parte').tap({force:true});
- const foi=await p.waitForFunction(()=>KingRicoCloud.park.viagem.lugar===4&&!__fc.cloudBusy()&&!document.querySelector('.kr-passe,.kr-chegada')&&document.querySelector('.kr-life')?.dataset.life==='new-york',null,{timeout:12000}).then(()=>true,()=>false);
+ // Aposta máxima do lugar: a tecla + para nela, ganha o cadeado, e o toque a mais só mostra a placa.
+ const toca=async q=>{const b=await p.locator(q).boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await p.waitForTimeout(260);};
+ for(let i=0;i<6;i++)await toca('.park-bet-plus');
+ const teto=await p.evaluate(()=>{const r=q=>{const b=document.querySelector(q)?.getBoundingClientRect();return b&&[b.x,b.y,b.right,b.bottom];};return {aposta:__fc.bet(),cadeado:document.querySelectorAll('.park-bet-plus .kr-cadeado').length,placas:document.querySelectorAll('.kr-teto').length,placa:r('.kr-teto'),mais:r('.park-bet-plus'),w:innerWidth};});
+ diz(t,'a aposta para no limite do lugar e a tecla explica',teto.aposta===100&&teto.cadeado===1&&teto.placas===1&&teto.placa[0]>=0&&teto.placa[2]<=teto.w&&teto.placa[3]<=teto.mais[1]+6,'aposta '+teto.aposta+', placa '+teto.placa?.map(Math.round));
+ await p.evaluate(()=>__fc._passe.teste('pronta'));await p.waitForTimeout(1100);
+ await p.evaluate(()=>{const v=document.querySelector('.kr-passe .vai.parte'),R=window.__v={};v.addEventListener('click',()=>{const t=performance.now(),olha=()=>{const fora=!document.querySelector('.kr-passe');if(fora){R.ms=Math.round(performance.now()-t);R.lugar=document.querySelector('.park-circus-scene').dataset.place;R.livre=!__fc.cloudBusy();R.resto=document.querySelectorAll('body>.conta,.kr-chegada').length;}else if(performance.now()-t<4000)requestAnimationFrame(olha);};olha();},true);});
+ await p.locator('.kr-passe .vai.parte').tap({force:true});
+ const foi=await p.waitForFunction(()=>KingRicoCloud.park.viagem.lugar===4&&!__fc.cloudBusy()&&!document.querySelector('.kr-passe')&&document.querySelector('.kr-life')?.dataset.life==='new-york',null,{timeout:12000}).then(()=>true,()=>false);
  diz(t,'a viagem leva ao lugar novo e libera o giro',foi,await p.evaluate(()=>KingRicoCloud.park.viagem.lugar+'º lugar, '+document.querySelector('.kr-life')?.dataset.life+', contador '+document.querySelector('.kr-carimbos span').textContent));
+ const v=await p.evaluate(()=>__v);diz(t,'VIAJAR cai direto no lugar novo, sem nada no caminho',v.ms<=500&&v.lugar==='new-york'&&v.livre&&!v.resto,v.ms+' ms, '+v.lugar);
 }
 (async()=>{const b=await chromium.launch();await Promise.all((process.argv[3]?process.argv[3].split(',').map(x=>x.split('x').map(Number)):[[390,844],[360,640],[430,932],[768,1024]]).map(([w,h])=>tela(b,w,h)));await b.close();console.log(erros.length?erros.length+' ERRO(S)':'TUDO CERTO');process.exit(erros.length?1:0);})().catch(e=>{console.log(e);process.exit(1);});

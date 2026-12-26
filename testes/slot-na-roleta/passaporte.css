@@ -45,11 +45,13 @@
 .kr-passe .preco{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:calc(var(--u)*8);font-size:calc(var(--u)*14);line-height:calc(var(--u)*20);white-space:nowrap}
 .kr-passe .preco img{width:calc(var(--u)*20);height:calc(var(--u)*20)}
 .kr-passe .preco b{font-size:calc(var(--u)*18)}
+.kr-passe .libera{margin-top:0;gap:5px}
 .kr-passe .vagas{position:relative;flex:1;margin-top:3px}
 .kr-passe .vaga{position:absolute;width:var(--lado);aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;border:1.5px dashed #0b5a2e66;border-radius:50%;font-size:calc(var(--u)*13);color:#0b5a2e80}
 .kr-passe .vaga[data-tinta]{border:0}
 .kr-passe .vaga svg{width:100%;height:100%;rotate:var(--gira);opacity:.92}
 .kr-passe .aprovado{position:absolute;left:12%;right:9%;bottom:19%;rotate:-9deg;color:#c21c2b;background:#fbf3dce6;border-radius:9px;line-height:0}
+.kr-passe .visto:has(.libera) .aprovado{bottom:27%}
 .kr-passe .aprovado svg{width:100%;fill:currentColor}
 
 .kr-passe .recado{width:max(var(--w),300px);min-height:42px;margin:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;line-height:1.3;color:#ffe9b0;text-wrap:balance}
@@ -59,9 +61,8 @@
 .kr-passe .vai{width:min(330px,88vw);min-height:54px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:18px;font-size:20px;color:#fff;background:linear-gradient(#4a9bf0,#1f62c4);box-shadow:0 0 0 2px #ffd257,0 5px 0 2px #0f3a7c,inset 0 2px #bfe0ff80;text-shadow:0 2px #174a92}
 .kr-passe .vai img{width:28px;height:28px}
 .kr-passe .vai:active:not(:disabled){translate:0 3px;box-shadow:0 0 0 2px #ffd257,0 2px 0 2px #0f3a7c}
-.kr-passe .vai:disabled:not(.foi){visibility:hidden}
+.kr-passe .vai:disabled{visibility:hidden}
 .kr-passe .parte{font-size:23px;color:#5a2500;text-shadow:0 1px #ffffff8c;background:linear-gradient(#fff3a6,#ffc62e 48%,#f09a12);box-shadow:0 0 0 2px #7a3a05,0 5px 0 2px #8a4a05,inset 0 2px #fffbe0;animation:krParte 1.4s ease-in-out infinite}
-.kr-passe .parte.foi{animation:none;opacity:1}
 @keyframes krParte{50%{scale:1.035}}
 
 .kr-passe .mapa{position:relative;width:var(--w);aspect-ratio:370/172;flex:none;margin-top:5px}
@@ -75,14 +76,13 @@
 .kr-passe .mapa [data-lugar=proximo] img{filter:brightness(.5)}
 .kr-passe .mapa [data-lugar=fechado] img{display:none}
 .kr-passe .mapa [aria-current]{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #ffb52a,0 0 13px 6px #ffc33899}
-.kr-passe .conta{position:fixed;border-radius:50%;background:radial-gradient(circle,#ff5140 0 27%,#c4201c 34% 40%,#ffe07a 46%,#ffbe2a 62%,#c27a0a 80%,#6b2e05 88%);pointer-events:none}
 
-.kr-chegada{position:fixed;left:0;right:0;top:41%;translate:0 -50%;z-index:2147483401;pointer-events:none;text-align:center;font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;line-height:1}
-/* Placa de chegada: cobre os rolos, que estão parados, e deixa o lugar novo inteiro à vista. */
-.kr-chegada span{display:inline-block;padding:9px 26px 13px;border:4px solid transparent;border-radius:24px;background:linear-gradient(#46298a,#1c1150) padding-box,linear-gradient(#fff8ad,#f4a123 60%,#c27a0a) border-box;box-shadow:0 0 0 2px #5a2500,0 7px 0 #7a3a05,0 14px 22px #0009}
-.kr-chegada small{display:block;font-size:19px;color:#ffe9b0}
-.kr-chegada strong{display:block;font-size:min(56px,calc(134vw/var(--n)));line-height:1.08;color:#ffd34a;text-shadow:0 3px 0 #6b2e05,0 5px 8px #0008}
-/* Tucker atrás do carimbo: a peça ao lado do que ele levou. */
-.kr-furto{display:block;width:86px;height:86px;margin:8px auto -4px}
-.kr-furto svg{width:100%;height:100%;rotate:-7deg}
+/* Limite da aposta: cadeado na tecla + e a placa sobre o visor que diz o que abre, e onde. */
+.park-circus-stage .park-bet-plus[data-teto]>.park-bet-key-face{background-image:url('/assets/machine/roda-tecla-fechada.svg');filter:saturate(.62) brightness(.86)}
+.kr-cadeado{position:absolute;left:35px;top:5px;width:52px;height:52px;pointer-events:none;filter:drop-shadow(0 2px 1px #04174f);transition:transform 130ms ease-out}
+.park-bet-step:active .kr-cadeado{transform:translateY(12px);transition-duration:45ms}
+.kr-cadeado svg{width:100%;height:100%;display:block}
+.kr-teto{position:fixed;z-index:2147483000;translate:-50% -50%;box-sizing:border-box;margin:0;padding:3px 14px 4px;white-space:nowrap;border:2px solid transparent;border-radius:15px;pointer-events:none;text-align:center;color:#fff;font:800 17px/1.15 'Baloo 2',system-ui,sans-serif;
+ background:linear-gradient(#46298a,#1c1150) padding-box,linear-gradient(#fff8ad,#f4a123 60%,#c27a0a) border-box;box-shadow:0 3px 8px #0008}
+.kr-teto b{display:block;font-size:14px;color:#ffd34a}
 @media(prefers-reduced-motion:reduce){.kr-carimbos b,.kr-passe .parte{animation:none!important}}

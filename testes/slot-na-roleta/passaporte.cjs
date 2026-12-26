@@ -5,14 +5,17 @@ const PASSE=9,PAGINA=10; // o número da peça e quantos carimbos cabem numa pá
 const SOBRA=20;          // apostas que têm de sobrar na carteira: sem isto, conta nova zerava ao viajar
 const POR_CARIMBO=2;     // apostas que cada carimbo guarda para o prêmio da página
 const PRONTOS=13;        // lugares com cena pronta: México e Castelo do King Rico ainda vão ser feitos
-// Uma linha por lugar: de quantos em quantos giros cai a trinca, quantos carimbos o visto pede e quanto custa a viagem que sai dali.
+// Uma linha por lugar: de quantos em quantos giros cai a trinca, quantos carimbos o visto pede, quanto custa a viagem que sai dali e a maior
+// aposta que o lugar libera.
 // Medido em curva.mjs: a volta inteira leva umas 150 horas, a primeira viagem uns três minutos, e cada uma demora mais que a anterior.
-const VOLTA=[[21,34,3,100],[23,39,6,300],[21,34,20,800],[28,46,30,1500],[33,56,50,3000],[40,65,60,5000],[44,75,70,6500],[49,81,80,8000],
- [52,87,90,10000],[55,91,100,11500],[56,95,110,13000],[55,92,120,14000],[55,93,130,15000],[55,93,140,17000],[55,91,150,0]];
-const etapa=lugar=>{const [de,ate,carimbos,preco]=VOLTA[Math.max(1,Math.min(VOLTA.length,lugar))-1];return {vao:[de,ate],carimbos,preco};};
+const VOLTA=[[21,34,3,100,25],[23,39,6,300,50],[22,35,20,800,100],[30,48,30,1500,250],[35,59,50,3000,500],[42,69,60,5000,500],[46,79,70,6500,1000],[52,85,80,8000,1000],
+ [55,92,90,10000,2500],[58,96,100,11500,2500],[59,100,110,13000,5000],[58,97,120,14000,5000],[58,98,130,15000,10000],[58,98,140,17000,10000],[58,96,150,0,10000]];
+const etapa=lugar=>{const [de,ate,carimbos,preco,aposta]=VOLTA[Math.max(1,Math.min(VOLTA.length,lugar))-1];return {vao:[de,ate],carimbos,preco,aposta};};
 // Todo passaporte sai da gráfica com dois carimbos: a primeira viagem pede só mais um, e ensina o caminho inteiro.
 const novo=()=>({lugar:1,carimbos:2,banco:0});
 const jornada=park=>park.viagem??=novo();
+// A maior aposta sobe com os lugares (dono, 26/12): quem viaja joga mais alto.
+const limite=park=>etapa(jornada(park).lugar).aposta;
 // Em que página e em que vaga cai o carimbo de número n, contando do zero. Depois do visto pronto, as páginas são só de prêmio.
 function vaga(n,pede){
  const fora=n>=pede,k=fora?n-pede:n,pagina=Math.floor(k/PAGINA);
@@ -25,17 +28,11 @@ function carimba(park,stake){
  v.carimbos++;v.banco+=stake*POR_CARIMBO;
  const cheia=onde.vaga+1===onde.vagas;
  if(cheia){
-  v.premio=(v.premio||0)+v.banco;v.banco=0;delete v.levado;
+  v.premio=(v.premio||0)+v.banco;v.banco=0;
   // A primeira página paga pelo menos a primeira passagem: quem começa viaja sem gastar o que tinha.
   if(v.lugar===1&&!onde.fora)v.premio=Math.max(v.premio,etapa(1).preco*100);
  }
  return {carimbos:v.carimbos,pede:etapa(v.lugar).carimbos,lugar:v.lugar,cheia};
-}
-// O Tucker leva no máximo um carimbo por página, e nunca de página cheia. No primeiro lugar ele não mexe no passaporte.
-const furtavel=park=>{const v=park.viagem;return !!v&&(v.lugar>1||!!v.alvo)&&!v.levado&&agora(v).vaga>0;};
-function furta(park){
- const v=park.viagem,{vaga:cheias}=agora(v);
- v.banco=Math.round(v.banco*(cheias-1)/cheias);v.carimbos--;v.levado=true;
 }
 // O prêmio da página: escudos e joias cheios e as moedas que os carimbos guardaram.
 function recebe(p,park,stake){
@@ -58,9 +55,9 @@ function viaja(p,park,stake){
  if(e.breve)nega('Esse lugar ainda não abriu.');
  if(e.falta)nega('Faltam moedas para essa viagem.');
  p.balanceUnits+=v.banco-e.preco*100; // o que uma página incompleta guardou volta para o dono
- Object.assign(v,{lugar:v.lugar+1,carimbos:0,banco:0});delete v.levado;
+ park.viagem={lugar:v.lugar+1,carimbos:0,banco:0};
  // Pagar baixa o saldo. Sem recomeçar a onda, o diretor lê a compra como azar e o ganho dobra.
  if(park.director)Object.assign(park.director,{phase:'sobe',anchor:p.balanceUnits,last:p.balanceUnits,dry:0});
- return {de:v.lugar-1,para:v.lugar,preco:e.preco,...(premio?{premio}:{})};
+ return {de:v.lugar,para:v.lugar+1,preco:e.preco,...(premio?{premio}:{})};
 }
-module.exports={PASSE,PAGINA,SOBRA,POR_CARIMBO,PRONTOS,VOLTA,etapa,novo,jornada,vaga,agora,carimba,furtavel,furta,recebe,embarque,viaja};
+module.exports={PASSE,PAGINA,SOBRA,POR_CARIMBO,PRONTOS,VOLTA,etapa,novo,jornada,vaga,limite,agora,carimba,recebe,embarque,viaja};
