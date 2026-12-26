@@ -2,6 +2,14 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Aba Escolhas: tela cheia e fundo junto dos próximos giros · 26/12/2026 · Claude
+
+- **Pedido do dono:** "coloca o botão de tela cheia na prévia também, mas coloca essas funções na parte onde eu já escolho os resultados. Vamos chamar de Escolhas essa aba".
+- **Só na prévia:** ⚙ → 🎯 Escolhas abre, de cima para baixo, Tela cheia, Fundo e os próximos giros. A engrenagem fecha sozinha ao abrir a aba.
+- **Tela cheia:** entra e sai por `KingRicoApp.toggleFullscreen`. No iPhone, que não deixa a página abrir assim, aparece o caminho para instalar.
+- **Fundo:** é a mesma escolha do botão ao lado da engrenagem (`fc._fundos`, em `place-button.mjs`). Aquele botão continua, porque é o que a oficial tem.
+- **Próximo passo:** o dono testar no celular. A oficial não muda.
+
 ## Botão de fundo ao lado da engrenagem, e a versão atual na oficial · 25/12/2026 · Claude
 
 - **Pedido do dono:** levar a versão atual ao jogo e pôr, ao lado da configuração, um botão que só escolhe o fundo, sem mais nada.

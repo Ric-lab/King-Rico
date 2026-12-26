@@ -22,5 +22,5 @@
 **https://ric-lab.github.io/King-Rico/Preview**
 - É o único link que se manda ao dono. Nunca `/circus`, `?v=`, `?demo=` nem outro caminho.
 - Ele sempre abre o Circus na versão mais nova (cache furado automaticamente).
-- Eventos a testar: dono usa ⚙ → 🎯 (escolher próximos giros). Se faltar uma opção, acrescentar no 🎯.
+- Eventos a testar: dono usa ⚙ → 🎯 Escolhas (tela cheia, fundo e próximos giros). Se faltar uma opção, acrescentar ali.
 - Antes de mandar o link: confirmar que o workflow "Prévia no GitHub Pages" terminou com SUCESSO e que a mudança está nos arquivos publicados.

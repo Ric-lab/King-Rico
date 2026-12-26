@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-aba-escolhas-tela-cheia-",
+      "title": "Aba Escolhas: tela cheia, fundo e próximos giros no mesmo lugar",
+      "status": "preview",
+      "category": "Visual & Ritmo",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": ""
+    },
     {
       "id": "t-slot-botao-de-fundo-ao-l",
       "title": "Slot · botão de fundo ao lado da engrenagem: nove imagens, um toque troca",

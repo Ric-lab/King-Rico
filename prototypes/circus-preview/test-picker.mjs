@@ -1,4 +1,4 @@
-// Seletor 🎯 da prévia: escolhe o que o próximo giro mostra. Não existe na versão oficial.
+// Escolhas (🎯), só da prévia: tela cheia, fundo e o que o próximo giro mostra (dono, 26/12: tudo na mesma aba). Não existe na versão oficial.
 // Só entra aqui o que está no jogo de hoje. O que for desligado sai desta lista no mesmo dia.
 const strip=x=>['/assets/symbols-v7.webp','1200% 100%',x+'% 50%'],whole=url=>[url,'contain','50% 50%'];
 const shield='/assets/symbols/shield-defense-blue-cross-v1.webp',gem='/assets/symbols/gem-swap-emerald-v1.webp';
@@ -28,7 +28,13 @@ const CSS=`#kr-preview-picker{position:fixed;inset:0;z-index:99999;display:flex;
 #kr-preview-picker .pic{flex-direction:column;gap:3px}
 #kr-preview-picker .pic i{width:38px;height:38px;background-repeat:no-repeat;display:grid;place-items:center;font:800 26px/1 system-ui}
 #kr-preview-picker button[aria-pressed=true]{color:#4a1a00;background:linear-gradient(#fff1a8,#f0a018);box-shadow:inset 0 0 0 2px #fff}
-#kr-preview-picker .normal{width:100%;font-size:16px}
+#kr-preview-picker .normal,#kr-preview-picker .tela{width:100%;font-size:16px}
+#kr-preview-picker .tela{min-height:48px;gap:9px}
+#kr-preview-picker .tela svg{width:22px;height:22px;fill:none;stroke:#ffd257;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#kr-preview-picker .aviso{margin:8px 2px 0;font-size:15px;line-height:1.35}
+#kr-preview-picker .fundo{min-height:0;aspect-ratio:1;padding:0;overflow:hidden;box-shadow:0 0 0 1.5px #ffd25780}
+#kr-preview-picker .fundo img{display:block;width:100%;height:100%}
+#kr-preview-picker .fundo[aria-pressed=true]{box-shadow:0 0 0 4px #ffdf57}
 #kr-preview-picker form{display:grid;grid-template-columns:1fr auto;gap:7px}
 #kr-preview-picker input{min-width:0;padding:8px 10px;border-radius:11px;border:2px solid #d9a630;font:inherit;font-size:18px;color:#4a1a00;background:#fff9e8}
 #kr-preview-picker form button{color:#4a1a00;background:linear-gradient(#ffe27a,#f0a018);box-shadow:none;padding:6px 14px}
@@ -46,7 +52,7 @@ export function installPicker({get,set,parseBalance}){
  function open(){
   document.getElementById('kr-preview-picker')?.remove();
   const root=el('div',{id:'kr-preview-picker'}),close=()=>root.remove(),list=el('div',{className:'list'});
-  root.setAttribute('role','dialog');root.setAttribute('aria-label','Testar a prévia');root.onclick=e=>{if(e.target===root)close();};
+  root.setAttribute('role','dialog');root.setAttribute('aria-label','Escolhas');root.onclick=e=>{if(e.target===root)close();};
   const status=el('output',{ariaLive:'polite'}),busy=()=>{const fc=globalThis.__fc;return fc?.cloudBusy?.()||fc?._parkCollecting;};
   const group=(title,n,...buttons)=>{const row=el('div',{className:'row'},...buttons);row.style.setProperty('--n',n);list.append(el('section',{},el('h3',{textContent:title}),row));};
   const button=(label,on,onclick,art,className='')=>{
@@ -55,6 +61,20 @@ export function installPicker({get,set,parseBalance}){
    b.append(label);return b;
   };
   const choose=id=>()=>{set(id);close();badge();};
+  // Tela cheia: entra e sai. Quando o aparelho não deixa (iPhone), mostra o caminho em vez de não fazer nada. No jogo instalado, que já abre assim, não aparece.
+  const app=globalThis.KingRicoApp,tela=app?.snapshot();
+  if(tela&&(tela.fullscreen||!tela.displayFullscreen)){
+   const aviso=el('p',{className:'aviso',hidden:true}),b=el('button',{type:'button',className:'tela',onclick:async()=>{const texto=await app.toggleFullscreen();if(!texto)return close();aviso.textContent=texto;aviso.hidden=false;}});
+   aviso.setAttribute('role','status');
+   b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${tela.fullscreen?'M4 9H9V4M20 9H15V4M4 15H9V20M20 15H15V20':'M9 4H4V9M15 4H20V9M9 20H4V15M15 20H20V15'}"/></svg>`;
+   b.append(tela.fullscreen?'Sair da tela cheia':'Tela cheia');list.append(el('section',{},b,aviso));
+  }
+  // Fundo: a mesma escolha do botão ao lado da engrenagem (place-button.mjs).
+  const fundos=globalThis.__fc?._fundos;
+  if(fundos)group('Fundo',5,...fundos.lista.map(p=>{
+   const b=el('button',{type:'button',className:'fundo',ariaLabel:p.name,onclick(){fundos.escolhe(p);close();}},el('img',{src:p.mini,alt:'',draggable:false}));
+   b.setAttribute('aria-pressed',String(p===fundos.atual()));return b;
+  }));
   const normal=button('Sorteio normal',!get(),choose(null));normal.classList.add('normal');list.append(normal);
   for(const [title,n,items]of GROUPS)group(title,n,...items.map(([id,label,art])=>button(label,get()===id,choose(id),art,'pic')));
 
@@ -68,7 +88,7 @@ export function installPicker({get,set,parseBalance}){
    try{await globalThis.KingRicoCloud.previewBalance(units);status.textContent='Saldo aplicado. Feche e teste o jogo.';}catch(error){status.textContent=error.message;}finally{apply.disabled=false;}
   };
   list.append(el('section',{},el('h3',{textContent:'Saldo de teste'}),form));
-  root.append(el('div',{className:'card'},el('h2',{textContent:'O que testar?'}),list,el('button',{type:'button',className:'close',textContent:'FECHAR',onclick:close})));
+  root.append(el('div',{className:'card'},el('h2',{textContent:'Escolhas'}),list,el('button',{type:'button',className:'close',textContent:'FECHAR',onclick:close})));
   document.body.append(root);
  }
  globalThis.KingRicoPreviewPicker=open;

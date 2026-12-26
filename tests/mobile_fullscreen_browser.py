@@ -23,6 +23,18 @@ with sync_playwright() as p:
  page.evaluate('document.exitFullscreen()');page.wait_for_function('!document.fullscreenElement')
  page.evaluate('''()=>{const button=document.createElement('button');button.id='fullscreen-qa';button.textContent='QA';button.style='position:absolute;top:0;left:0;z-index:999';document.querySelector('.park-circus-stage').append(button)}''')
  page.locator('#fullscreen-qa').click();assert page.evaluate('fullscreenRequests.length')==1
+ page.evaluate('document.querySelector("#fullscreen-qa").remove()')
+ # Escolhas (dono, 26/12): a tela cheia mora na mesma aba dos resultados. Entra, sai e fecha a aba e o menu.
+ page.wait_for_function('!__fc.state.spinning&&!__fc.cloudBusy()&&!__fc.state.balPending',timeout=25000)
+ for label,on in [('Tela cheia','true'),('Sair da tela cheia','false')]:
+  page.get_by_role('button',name='Abrir menu',exact=True).click();page.get_by_role('dialog').get_by_role('button',name='Escolhas',exact=True).click()
+  assert page.locator('.kr-menu-dialog').count()==0
+  page.locator('#kr-preview-picker').get_by_role('button',name=label,exact=True).click()
+  page.wait_for_function('on=>!!document.fullscreenElement===on&&!document.querySelector("#kr-preview-picker")',arg=on=='true')
+ # Aparelho que não deixa a página abrir em tela cheia: a aba fica aberta e mostra o caminho.
+ page.evaluate('Object.defineProperty(document,"fullscreenEnabled",{value:false,configurable:true});Object.defineProperty(document,"webkitFullscreenEnabled",{value:false,configurable:true});KingRicoPreviewPicker()')
+ page.locator('#kr-preview-picker .tela').click();page.wait_for_function('document.querySelector("#kr-preview-picker .aviso")?.textContent.includes("tela inicial")')
+ page.get_by_role('button',name='FECHAR',exact=True).click()
  manifest=page.evaluate('async()=>await(await fetch(document.querySelector("link[rel=manifest]").href)).json()')
  assert manifest['display']=='fullscreen' and manifest['display_override']==['fullscreen','standalone']
  assert not errors,errors

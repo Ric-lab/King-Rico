@@ -8,6 +8,8 @@ const el=(tag,props,...kids)=>{const n=Object.assign(document.createElement(tag)
 export function installPlaceButton(fc,scene,own,change){
  let picked=PLACES.find(p=>p.id===read())||null;
  const place=()=>picked||own();
+ const pick=p=>{picked=p===own()?null:p;write(picked?.id);change();};
+ fc._fundos={lista:PLACES,atual:place,escolhe:pick};          // a aba Escolhas da prévia usa a mesma escolha
  const button=el('button',{type:'button',className:'kr-place-button',ariaLabel:'Escolher o fundo',onclick:open});
  button.setAttribute('aria-haspopup','dialog');
  scene.querySelector('.kr-hud-row').append(button);
@@ -15,7 +17,7 @@ export function installPlaceButton(fc,scene,own,change){
   fc.sfxClick();
   const box=el('dialog',{className:'kr-places',ariaLabel:'Escolher o fundo'});
   const grid=el('div',{},...PLACES.map(p=>{
-   const b=el('button',{type:'button',ariaLabel:p.name,onclick(){fc.sfxClick();picked=p===own()?null:p;write(picked?.id);box.close();change();}},el('img',{src:p.mini,alt:'',draggable:false}));
+   const b=el('button',{type:'button',ariaLabel:p.name,onclick(){fc.sfxClick();box.close();pick(p);}},el('img',{src:p.mini,alt:'',draggable:false}));
    b.setAttribute('aria-pressed',String(p===place()));return b;
   }));
   box.append(el('button',{type:'button',className:'close',ariaLabel:'Fechar',textContent:'✕',onclick:()=>box.close()}),grid);

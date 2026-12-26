@@ -79,7 +79,12 @@ with sync_playwright() as pw:
     page.evaluate('KingRicoPreviewPicker()')
     # Ninguém passa mais no fundo (dono, 23/12): nem na tela, nem no seletor.
     assert page.locator('[data-cameo-test],.park-aaa-cameo-canvas').count()==0
-    page.get_by_role('button',name='FECHAR',exact=True).click()
+    # Escolhas (dono, 26/12) troca o fundo pela mesma escolha do botão da engrenagem.
+    places=page.locator('#kr-preview-picker .fundo')
+    assert places.count()==9 and page.locator('#kr-preview-picker .fundo[aria-pressed=true]').get_attribute('aria-label')=='Londres'
+    page.locator('#kr-preview-picker').get_by_role('button',name='Paris',exact=True).click()
+    page.wait_for_function('document.querySelector(".park-circus-scene").dataset.place==="paris"&&!document.querySelector("#kr-preview-picker")')
+    assert page.evaluate(chosen)=='paris'
     # Quem pede menos movimento no celular vê a mesma cena, parada.
     page.emulate_media(reduced_motion='reduce')
     pick('Moscou')

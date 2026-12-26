@@ -20,7 +20,7 @@ test('production publishes only Circus and safe redirects for the old addresses'
   assert.doesNotMatch(await readFile(file,'utf8'),/mobile-preview|mock-wallet|test-wallet|data-preview-preset|Trevos cheios|PRÉVIA · MOEDAS DE TESTE|testFill/,'Production must never include preview controls or local balance');
  }
  await assert.rejects(access('dist/prototypes/circus-preview/browser-wallet.mjs'));
- assert.doesNotMatch(await readFile('dist/ui/menu.js','utf8'),/KingRicoPreviewPicker|Prévia: escolher próximos giros/);
+ assert.doesNotMatch(await readFile('dist/ui/menu.js','utf8'),/KingRicoPreviewPicker|Escolhas/);
  assert.doesNotMatch(await readFile('dist/cloud/firebase-config.js','utf8'),/emulators|demo-king-rico/);
  const manifest=JSON.parse(await readFile('dist/manifest.webmanifest','utf8'));assert.equal(manifest.start_url.split('?')[0],'/circus');for(const icon of manifest.icons)await access(path.join('dist',icon.src));
  assert.deepEqual(manifest.icons.map(icon=>icon.purpose),['any','any','maskable'],'A capa do celular usa o ícone inteiro; o recorte redondo tem arquivo próprio');

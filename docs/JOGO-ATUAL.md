@@ -83,7 +83,7 @@ Violeta, com o cajado de esmeralda já desenhado na mão em cada pose: a esmeral
 | Começo cheio e as duas aulas: giros, frases e tempo de leitura | `aula.mjs` |
 | Saldo, níveis, recibos, pagamento da troca | `model.mjs` |
 | Carteira local da prévia | `browser-wallet.mjs` |
-| Seletor 🎯 | `test-picker.mjs` |
+| Aba 🎯 Escolhas da prévia: tela cheia, fundo e próximos giros | `test-picker.mjs` |
 | Fitas, giro e parada | `Fortune Circus.dc.html`, `ui/park/reel-tape.js` |
 | Botões, câmera e teclas | `ui/park/spin-v7.css`, `ui/park/cabinet.css` |
 | Cenários por nível | `prototypes/circus-preview/places.mjs`, arte em `assets/scenes/`, gerador em `art-source/scenes/` |
