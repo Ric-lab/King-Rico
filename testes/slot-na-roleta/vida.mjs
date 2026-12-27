@@ -18,12 +18,13 @@ function fogos({piece,forever},tela,T,flores){
 // a luz passeia pelas janelas do castelo e, de vez em quando, um estouro abre por trás das torres.
 // As medidas (parque.mjs) saem da mesma câmera que pintou a cena: o cavalo passa por trás do tambor e da barra da lona sem descolar deles.
 // Cada animação que não para custa um pouco a cada quadro do jogo. Por isso só os cavalos e as lâmpadas têm uma; o resto acontece no passo do relógio, três vezes por segundo, e custa só na hora.
-export function parque({piece,forever},tela,{cobre,caixa,barra,miolo,volta,roda,janelas,cachoeiras=[]}){
- // Cachoeiras do horizonte: véu d'água descendo macio e névoa clara respirando na queda, só por transform e opacity.
- for(const [i,[x,y,w,h]] of cachoeiras.entries()){
-  const veu=piece(tela,{x,y,w,h,css:'overflow:hidden;border-radius:10px;-webkit-mask:linear-gradient(#0000,#000 18%,#000 82%,#0000);mask:linear-gradient(#0000,#000 18%,#000 82%,#0000);'});
-  forever(piece(veu,{x:0,y:-h,w,h:h*2,css:'background:repeating-linear-gradient(180deg,#ffffff00 0px,#fffaf04d 14px,#b8f4ff66 26px,#ffffff00 42px);filter:blur(1.2px);'}),[{transform:'translateY(0px)'},{transform:`translateY(${h}px)`}],2200+i*350);
-  forever(piece(tela,{x:x-10,y:y+h-16,w:w+20,h:24,css:'background:radial-gradient(closest-side,#fffaf280,#c8f4ff38 58%,#ffffff00);'}),[{opacity:.45,transform:'scale(.94)'},{opacity:.92,transform:'scale(1.06)'},{opacity:.45,transform:'scale(.94)'}],3400+i*500,{easing:'ease-in-out'});
+export function parque({piece,forever},tela,{cobre,caixa,barra,miolo,volta,roda,janelas,queda}){
+ // Cachoeira da esquerda: o movimento fica recortado só na máscara exata da água (roda-waterfall.webp), sem faixa nem borda na pedra ou no carrossel.
+ if(queda){
+  const [x,y,w,h]=queda,m="url('/assets/scenes/roda-waterfall.webp') 0 0/100% 100% no-repeat";
+  const agua=piece(tela,{x,y,w,h,css:`overflow:hidden;-webkit-mask:${m};mask:${m};`});
+  forever(piece(agua,{x:0,y:-h,w,h:h*2,css:'background:radial-gradient(18px 26px at 46% 18%,#ffffffb3,#ffffff00),radial-gradient(22px 34px at 54% 44%,#d6fbffa6,#ffffff00),radial-gradient(20px 30px at 48% 68%,#ffffffb3,#ffffff00),radial-gradient(24px 34px at 52% 92%,#d6fbffa6,#ffffff00);'}),[{transform:'translateY(0px)'},{transform:`translateY(${h}px)`}],2600);
+  forever(piece(tela,{x:x+26,y:y+h-30,w:48,h:28,css:'background:radial-gradient(closest-side,#fffaf273,#d2f6ff33 60%,#ffffff00);'}),[{opacity:.35,transform:'scale(.92)'},{opacity:.85,transform:'scale(1.06)'},{opacity:.35,transform:'scale(.92)'}],3600,{easing:'ease-in-out'});
  }
  const quadro=([x,y,a,b])=>({x,y,w:a-x,h:b-y});
  // Fogos: duas flores, ouro e rosa, que se revezam em quatro lugares por trás das torres.
