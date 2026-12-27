@@ -1,12 +1,8 @@
-"""Londres: a roda-gigante, apagada e acesa no mesmo traço, o relógio do Big Ben e as janelas do palácio acesos e o 30 St Mary Axe.
+"""Londres: as luzes da roda-gigante e as pernas dela. A roda apagada é pintada e tem as mesmas medidas (arte/londres/gerada.py).
 
-roda_de_dia(), pernas_de_dia(): a roda apagada, como ela fica com sol (pedido do dono, 25/12).
 neon(): o aro é um tubo aceso só, contínuo, com as cores passando de uma para a outra. No jogo ele corre em volta da roda.
 cabines(): as cabines de vidro acesas por dentro, a treliça e os raios claros e o cubo.
-pernas(): um filete de luz em cada perna, do cubo até a mureta.
-janelas(): as janelas do Palácio de Westminster acesas, em três grupos.
-predio(): o 30 St Mary Axe de dia e com o céu fechado.
-relogio(): os dois mostradores do render com luz amarela por trás, para quando chove.
+pernas(), pernas_de_dia(): um filete de luz em cada perna, do cubo até a mureta, e as mesmas pernas apagadas.
 """
 import numpy as np
 import cv2
@@ -46,6 +42,9 @@ def grava(im, q, final=2):
 ARO, DENTRO, CABINE, QUANTAS = 77.5, 69.5, 85.4, 24
 
 
+ACO = rgb('#53658f'), rgb('#7386ad'), rgb('#a9b9d6')                      # contorno, raios e treliça, e a face do aço
+
+
 def polar(q, lado):
     x, y = tela(q, lado, lado)
     x, y = x - lado / 2, y - lado / 2
@@ -67,18 +66,6 @@ def esqueleto(x, y):
     trelica = np.min([risco(x, y, p(DENTRO, k + v, n), p(ARO, k + .5, n)) for k in range(n) for v in (0, 1)], 0)
     cabines_ = np.min([np.hypot(x - a, y - b) for a, b in (p(CABINE, k, QUANTAS) for k in range(QUANTAS))], 0)
     return raios, trelica, cabines_
-
-
-def roda_de_dia(q=6):
-    """A roda apagada: aço branco de contorno azulado, treliça entre os dois aros, raios finos e cabines de vidro. Tem 184 de lado."""
-    x, y, r = polar(q, 184)
-    raios, trelica, cab = esqueleto(x, y)
-    dentro = lambda d, w: np.clip((w - d) * q + .5, 0, 1)
-    fio, sombra, aco = rgb('#5b77b4'), rgb('#8ea4d2'), rgb('#fbfcff')
-    vidro = np.dstack([np.interp(cab, (0, 1.6, 3.7), [rgb(c)[k] for c in ('#dff3ff', '#a5d3fa', '#4f93dc')]) for k in range(3)])
-    return grava(junta([(sombra, dentro(raios, .62)), (sombra, dentro(trelica, .6)), (fio, dentro(np.abs(r - DENTRO), 1.55)), (aco, dentro(np.abs(r - DENTRO), .8)),
-                        (fio, dentro(cab, 6.)), (fio, dentro(np.abs(r - ARO), 2.7)), (aco, dentro(np.abs(r - ARO), 1.9)), (aco, dentro(cab, 5.1)), (vidro, dentro(cab, 3.7)),
-                        (fio, dentro(r, 7.4)), (aco, dentro(r, 6.4)), (rgb('#7fa2e0'), dentro(r, 3.4)), (rgb('#e6f0ff'), dentro(r, 1.8))]), q, 1.9)
 
 
 def neon(q=4):
@@ -124,78 +111,9 @@ def pernas_de_dia(q=6):
     """As duas pernas de aço apagadas: afinam para cima, com contorno azulado, e o eixo da roda na frente delas. Acabam na mureta."""
     x, y = tela(q, *CAIXA[2:])
     x, y = x + CAIXA[0], y + CAIXA[1]
-    d = np.min([risco(x, y, a, b) for a, b in PERNAS], 0) - np.interp(y, (268, 440), (0, 1.3))
+    d = np.min([risco(x, y, a, b) for a, b in PERNAS], 0) - np.interp(y, (268, 440), (0, 1.1))
     r = np.hypot(x - PERNAS[0][0][0], y - PERNAS[0][0][1])
     dentro = lambda d, w: np.clip((w - d) * q + .5, 0, 1)
-    fio, chao = rgb('#5b77b4'), dentro(y, 432.5)
-    return grava(junta([(fio, dentro(d, 2.7) * chao), (rgb('#e3eafb'), dentro(d, 1.9) * chao), (rgb('#ffffff'), dentro(d, 1.) * chao),
-                        (fio, dentro(r, 7.4)), (rgb('#fbfcff'), dentro(r, 6.4)), (rgb('#7fa2e0'), dentro(r, 3.4)), (rgb('#e6f0ff'), dentro(r, 1.8))]), q)
-
-
-RELOGIO, FRENTE, LADO_ESQ = (648, 148, 132, 132), (866.8, 468, 44.4), (800, 472.4, 7.6, 44)      # recorte no quadro; no render: mostrador da frente (x, y, raio) e o de lado (x, y, raios)
-
-
-def relogio(png, grupo, q=4):
-    """Os mostradores acesos: disco amarelo mais claro no meio, com os riscos e o aro das horas do próprio render por cima, e a luz que se espalha na pedra."""
-    s, _, _, dx, dy = grupo
-    k = 420 * s / 884                                                    # a mesma escala de fundos.london
-    a = np.array(Image.open(png).convert('RGB')).astype('float32') / 255
-    n = a.shape[1] / 1000
-    x, y = tela(q, *RELOGIO[2:])
-    u, v = 866 + (x + RELOGIO[0] - dx) / k, 468 + (y + RELOGIO[1] - dy) / k
-    cena = cv2.remap(a, (u * n - .5).astype('float32'), (v * n - .5).astype('float32'), cv2.INTER_CUBIC).clip(0, 1)
-    escuro = np.clip((.80 - cena.mean(2)) / .42, 0, 1)
-    r = np.hypot(u - FRENTE[0], v - FRENTE[1]) / FRENTE[2]
-    e = np.hypot((u - LADO_ESQ[0]) / LADO_ESQ[2], (v - LADO_ESQ[1]) / LADO_ESQ[3])
-    frente, lado = np.clip((1 - r) * FRENTE[2] * k * q + .5, 0, 1), np.clip((1 - e) * LADO_ESQ[2] * k * q + .5, 0, 1) * np.clip((cena[..., 2] - .3) * 6 + escuro, 0, 1)
-    tom = lambda d: np.dstack([np.interp(d, (0, .55, 1), [rgb(c)[i] for c in ('#fff6bd', '#ffe571', '#ffc842')]) for i in range(3)])
-    longe = ((r - 1) * FRENTE[2] * k).clip(0)
-    tinta = rgb('#4a2608')
-    return grava(junta([(rgb('#ffb636'), .62 * np.exp(-(longe / 9) ** 1.3)), (rgb('#ffa62a'), .34 * np.exp(-(longe / 24) ** 1.6)), (rgb('#ffb636'), .5 * np.exp(-((e - 1).clip(0) / .5) ** 1.3)),
-                        (tom(e), lado), (tinta, lado * escuro), (tom(r), frente), (tinta, frente * escuro * (r < .98))]), q)
-
-
-PALACIO, ANDARES = (436, 344, 260, 112), ((753, 796.5), (810, 854), (875, 919))      # recorte no quadro; no render: de que altura a que altura vai cada fila de janelas
-
-
-def janelas(png, grupo, desde, grupos=3, q=6):
-    """As janelas do Palácio de Westminster acesas (pedido do dono, 25/12): cada vão escuro do render vira vidro com luz quente por trás. Saem em grupos, para acender e apagar aos poucos."""
-    s, _, _, dx, dy = grupo
-    k = 420 * s / 884
-    a = np.array(Image.open(png).convert('RGB')).astype(int)
-    n = a.shape[1] / 1000
-    x, y = tela(q, *PALACIO[2:])
-    x, y = x + PALACIO[0], y + PALACIO[1]
-    sorte = np.random.default_rng(3)
-    vidro, halo = ([np.zeros(x.shape) for _ in range(grupos)] for _ in range(2))
-    claro = np.zeros(x.shape)
-    for v0, v1 in ANDARES:
-        escura = a[round((v0 + v1) / 2 * n), :, 0] < 214
-        bordas = np.flatnonzero(np.diff(escura.astype(int)))
-        fila = [(u0 / n + 2.2, u1 / n + .6) for u0, u1 in zip(bordas, bordas[1:]) if escura[u0 + 1] and 12 < (u1 - u0) / n < 22 and desde < u0 / n and u1 / n < 800]
-        ordem = np.concatenate([sorte.permutation(grupos) for _ in range(len(fila) // grupos + 1)])
-        for (u0, u1), g in zip(fila, ordem):
-            meio, alto, l, h = dx + ((u0 + u1) / 2 - 866) * k, dy + ((v0 + v1) / 2 - 468) * k, (u1 - u0) / 2 * k, (v1 - v0) / 2 * k
-            fx, fy = l - np.abs(x - meio), h - np.abs(y - alto)
-            cheio = np.clip(fx * q + .5, 0, 1) * np.clip(fy * q + .5, 0, 1)
-            cheio *= 1 - .5 * np.clip(.9 - np.abs(y - alto + h * .25) * 1.4, 0, 1)      # a travessa do caixilho
-            vidro[g] = np.maximum(vidro[g], cheio)
-            claro = np.maximum(claro, cheio * np.clip(1 - np.hypot((x - meio) / l, (y - alto - h * .2) / h) * .8, 0, 1))
-            halo[g] = np.maximum(halo[g], np.exp(-(np.hypot(np.clip(-fx, 0, None), np.clip(-fy, 0, None)) / 3.2) ** 1.4))
-    cor = np.dstack([np.interp(claro, (0, .8), (rgb('#ffbf45')[i], rgb('#fff2ae')[i])) for i in range(3)])
-    return [grava(junta([(rgb('#ffae3a'), o * .42), (cor, w)]), q) for w, o in zip(vidro, halo)]
-
-
-def predio(dia, noite, aparece):
-    """O 30 St Mary Axe de dia, e na sombra da chuva com algumas salas acesas. aparece vale 0 onde a mureta passa na frente dele."""
-    d, n = (np.array(Image.open(p).convert('RGBA')).astype('float32') / 255 for p in (dia, noite))
-    acesa = np.clip((np.abs(n[..., :3] - d[..., :3]).max(2) - .12) * 8, 0, 1)
-    n[..., :3] += (rgb('#1b2850') - n[..., :3]) * (.36 * (1 - acesa))[..., None]
-    saida = []
-    for a in (d, n):
-        a[..., :3] *= a[..., 3:]
-        a = cv2.resize(a, aparece.shape[::-1], interpolation=cv2.INTER_AREA)
-        a[..., :3] /= np.maximum(a[..., 3:], 1e-4)
-        a[..., 3] *= aparece
-        saida.append(Image.fromarray((a.clip(0, 1) * 255 + .5).astype('uint8')))
-    return saida
+    (fio, _, aco), chao = ACO, dentro(y, 432.5)
+    return grava(junta([(fio, dentro(d, 1.7) * chao), (aco * .92, dentro(d, 1.1) * chao), (aco + (1 - aco) * .5, dentro(d, .4) * chao),
+                        (fio, dentro(r, 5.2)), (aco, dentro(r, 4.4)), (rgb('#d9a94a'), dentro(r, 2.6)), (rgb('#fff0c0'), dentro(r, 1.2))]), q)

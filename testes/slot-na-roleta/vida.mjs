@@ -165,21 +165,43 @@ export function rioDoTaj(tools,tela,{barco,lamparina,chamas}){
  for(const l of [[566,130000,.02],[574,118000,.95],[588,108000,.05],[602,100000,.9]])solta(l);
 }
 
-// Londres: as nuvens atravessam o céu da esquerda para a direita, atrás da roda-gigante e do Big Ben. As de longe são menores, mais claras e mais lentas, e se desfazem antes do temporal.
-export function nuvens({piece,forever},tela,arte){
- const W=863,H=436;
- return [[760,338,98,96000,.62,true,.3],[854,380,-8,56000,1,false,.62]].map(([largo,alto,y,tempo,forca,vira,sai],k)=>{
-  const ceu=piece(tela,{x:0,y:0,w:W,h:H,css:`overflow:hidden;${vira?'transform:scaleX(-1);':''}`});
-  if(!k)forever(ceu,clima([4400,6800,33800,36400],{opacity:0},{opacity:1}),VIRA);
-  const tira=piece(ceu,{x:-largo,y,w:W+largo,h:alto,art:arte,css:`opacity:${forca};background-size:${largo}px ${alto}px;background-repeat:repeat-x;`}),anda=[{transform:'translateX(0)'},{transform:`translateX(${largo}px)`}];
-  forever(tira,vira?anda.reverse():anda,tempo,{delay:-sai*tempo});
-  return ceu;
- });
+// Londres (dono, 27/12: "faça Londres com imagem"): a cidade é pintura de gerador de imagem, uma com sol e outra com chuva, feita em cima da primeira (arte/londres).
+// O que se mexe, de trás para a frente: o que é do sol (as nuvens, o que passa na frente delas e a roda-gigante), a pintura do temporal, os ponteiros do Big Ben, as luzes da roda e a chuva.
+const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',roda:'/assets/scenes/roda-eye.webp',pe:'/assets/scenes/roda-stand.webp',temporal:'/assets/scenes/roda-london-storm.webp',
+ neon:'/assets/scenes/roda-neon.webp',cabines:'/assets/scenes/roda-cabins.webp',pernas:'/assets/scenes/roda-legs.webp'};
+export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,k],relogio,degrau,piso}){
+ const {piece,forever}=tools,sol=piece(tela,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),arte=LONDRES_ARTE;
+ const recorte=(pai,folha,[W,H],[u,v,w,h],x,y,s=1,css='')=>piece(pai,{x,y,w:w*s,h:h*s,art:folha,css:`background-size:${W*s}px ${H*s}px;background-position:${-u*s}px ${-v*s}px;${css}`});
+ // Cada nuvem é uma peça pequena que atravessa o céu devagar, da esquerda para a direita. Uma faixa de céu inteira ocupava 5 MB de memória de vídeo.
+ const ceu=piece(sol,{x:0,y:0,w:863,h:436,css:'overflow:hidden;will-change:auto;'});
+ for(const [qual,y,s,T,sai,luz] of nuvens.voo){
+  const peca=nuvens.pecas[qual],W=peca[2]*s;
+  forever(recorte(ceu,arte.nuvens,nuvens.folha,peca,-W,y,s,`opacity:${luz};`),[{transform:'translateX(0)'},{transform:`translateX(${863+W}px)`}],T,{delay:-sai*T});
+ }
+ for(const peca of frente.pecas)recorte(sol,arte.frente,frente.folha,peca,peca[0],peca[1],1,'will-change:auto;');
+ // A roda-gigante, nas medidas do desenho dela: o cubo em (134, 268).
+ const eixo=pai=>piece(pai,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${rx-k*134}px,${ry-k*268}px) scale(${k});`}),dia=eixo(sol);
+ forever(piece(dia,{x:42,y:176,w:184,h:184,art:arte.roda}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
+ piece(dia,{x:72,y:256,w:124,h:184,art:arte.pe,css:'will-change:auto;'});
+ const chuvoso=temporal(tools,tela,arte.temporal,degrau,piso);
+ ponteiros(tools,tela,relogio);
+ const luzes=eixo(tela);
+ rodaAcesa(tools,luzes,arte.roda,arte);
+ return tempo(tools,tela,{temporal:chuvoso,sol,luzes});
+}
+// O Big Ben anda: doze pulos por volta, e o das horas acompanha.
+function ponteiros({piece,forever},tela,[x,y,r]){
+ const eixo=piece(tela,{x,y,w:0,h:0}),ponteiro=(alto,largo)=>piece(eixo,{x:-largo/2,y:-alto,w:largo,h:alto+r*.18,css:`background:#2a2148;border-radius:${largo}px;transform-origin:50% ${alto}px;`});
+ const hora=ponteiro(r*.52,r*.16),minuto=ponteiro(r*.82,r*.115),pulos=[];
+ piece(eixo,{x:-r*.13,y:-r*.13,w:r*.26,h:r*.26,css:'border-radius:50%;background:#2a2148;'});
+ for(let k=0;k<12;k++)pulos.push({transform:`rotate(${k*30}deg)`,offset:k/12,easing:'linear'},{transform:`rotate(${k*30}deg)`,offset:(k+.72)/12,easing:'cubic-bezier(.5,0,.3,1.6)'});
+ forever(minuto,[...pulos,{transform:'rotate(360deg)',offset:1}],21600,{delay:-3600});
+ forever(hora,[{transform:'rotate(300deg)'},{transform:'rotate(660deg)'}],21600*12);
 }
 
 // Londres: de tempos em tempos o tempo vira. O céu fecha, a cidade acende, chove, e o sol volta. Quem abre a cena vê sol.
 // O temporal não pode travar o jogo nem fazer a tela piscar (dono, 25/12). Folha grande de imagem ocupa memória de vídeo mesmo transparente, e quando ela acaba o celular solta pedaços da tela e redesenha.
-// Por isso a cidade na chuva é uma pintura só (arte/chuva.py), sol e temporal só existem juntos na passagem de um para o outro (`tempo`) e a chuva é riscada gota a gota numa tela pequena (`chuva`).
+// Por isso a cidade na chuva é uma pintura só, sol e temporal só existem juntos na passagem de um para o outro (`tempo`) e a chuva é riscada gota a gota numa tela pequena (`chuva`).
 const VIRA=58000,clima=(quando,dentro,fora)=>[0,...quando,VIRA].map((ms,k)=>({...(k===2||k===3?dentro:fora),offset:ms/VIRA,easing:'ease-in-out'}));
 const FECHA=[9000,13000,28200,33000],CHOVE=[13000,14600,26600,28200],aparece=(forever,node,quando)=>{forever(node,clima(quando,{opacity:1},{opacity:0}),VIRA);return node;};
 const veste=(node,art,ms)=>setTimeout(async()=>{
@@ -187,20 +209,21 @@ const veste=(node,art,ms)=>setTimeout(async()=>{
  const im=new Image();im.src=art;
  try{await im.decode();node.style.backgroundImage=`url("${art}")`;node.dataset.pronta=1;}catch{}
 },ms);
-export function temporal({piece,forever},tela,arte){
- const ceu=aparece(forever,piece(tela,{x:0,y:0,w:863,h:640}),FECHA);
+// A pintura vai até o degrau; dali para baixo o piso só escurece, porque cor lisa não ocupa memória de vídeo. A sombra entra um pouco por baixo da pintura, para não sobrar um fio claro na emenda.
+function temporal({piece,forever},tela,arte,degrau,cor){
+ const piso=aparece(forever,piece(tela,{x:0,y:degrau-3,w:863,h:1826-degrau,css:`background:${cor};`}),FECHA),ceu=aparece(forever,piece(tela,{x:0,y:0,w:863,h:degrau}),FECHA);
  veste(ceu,arte,2400);
- return ceu;
+ return [ceu,piso];
 }
 // Quem está em cena em cada hora do ciclo, contada pela animação do próprio temporal. Tudo entra com folga, ainda transparente ou tapado, e sai quando já não se vê.
-export function tempo({piece},tela,{temporal,sol,longe,luzes}){
- const relogio=temporal.getAnimations()[0],agora=()=>(relogio.currentTime||0)%VIRA,agua=chuva({piece},tela,agora);
+function tempo({piece},tela,{temporal,sol,luzes}){
+ const [ceu]=temporal,relogio=ceu.getAnimations()[0],agora=()=>(relogio.currentTime||0)%VIRA,agua=chuva({piece},tela,agora);
  let vem=false;                                              // sem a pintura carregada (internet lenta) o céu não fecha nesta volta
  const cena=()=>{
   const t=agora(),mostra=(node,sim)=>{const d=sim?'':'none';if(node.style.display!==d)node.style.display=d;};
-  if(t<7200||t>33100)vem=!!temporal.dataset.pronta;
-  mostra(sol,!vem||t<13600||t>26200);mostra(longe,t<6900||t>33500);
-  const escuro=vem&&t>7200&&t<33100;mostra(temporal,escuro);mostra(luzes,escuro);
+  if(t<7200||t>33100)vem=!!ceu.dataset.pronta;
+  mostra(sol,!vem||t<13600||t>26200);
+  const escuro=vem&&t>7200&&t<33100;for(const node of [...temporal,luzes])mostra(node,escuro);
   agua(vem&&t>CHOVE[0]-200&&t<CHOVE[3]+200);
  };
  cena();
@@ -244,32 +267,14 @@ function chuva({piece},tela,agora){
   else{cancelAnimationFrame(raf);raf=0;tela2.width=tela2.height=0;}      // devolve a memória
  };
 }
-// O que fica na frente das nuvens (moldura, 30 St Mary Axe, palácio e Big Ben) em pedaços da mesma pintura: só onde ela tem tinta, porque o vazio também ocupa memória de vídeo.
-export function frenteDaCidade({piece},tela,art){
- for(const [x,y,w,h] of [[0,0,240,108],[0,108,160,328],[160,424,280,12],[440,268,232,168],[672,0,191,436]])piece(tela,{x,y,w,h,art,css:`background-size:863px 436px;background-position:${-x}px ${-y}px;`});
-}
-// As pernas de aço da roda-gigante, na frente dela e dos prédios, embaixo da sombra da chuva.
-export function pernasDaRoda({piece},esq,art){
- piece(esq,{x:72,y:256,w:124,h:184,art});
-}
 // A roda-gigante (arte/luzes_de_londres.py) fica apagada com sol (dono, 25/12) e acende junto com o relógio quando o céu fecha: o aro vira um tubo de neon só,
 // as cabines e os raios ganham luz quente e cada perna um filete. A cópia da roda por baixo das luzes a deixa clara em cima da sombra. Tudo gira junto, uma volta por minuto.
-export function rodaAcesa({piece,forever},esq,arte,{neon,cabines,pernas}){
+function rodaAcesa({piece,forever},esq,arte,{neon,cabines,pernas}){
  const acesa=(x,y,w,h,art,ms)=>{const n=piece(aparece(forever,piece(esq,{x:0,y:0,w:0,h:0}),FECHA),{x,y,w,h});veste(n,art,ms);return n;};
  forever(acesa(42,176,184,184,arte,6000),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
  forever(acesa(18,152,232,232,neon,6300),[{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],22000);
  forever(acesa(18,152,232,232,cabines,6600),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
  acesa(72,256,124,184,pernas,6900);
-}
-
-// O 30 St Mary Axe fica no canto esquerdo, atrás da mureta (dono, 25/12): o recorte já vem sem o que ela tapa. A versão na sombra, com salas acesas, está na pintura do temporal.
-export function predio({piece},tela,art){piece(tela,{x:67,y:178,w:92,h:266,art});}
-// As janelas do Palácio de Westminster em três grupos, que acendem e apagam cada um no seu tempo. Na chuva estão todas acesas, na pintura do temporal.
-export function janelasAcesas({piece,forever},tela,artes){
- const onde={x:436,y:344,w:260,h:112};
- for(const [k,art] of artes.entries()){
-  forever(piece(tela,{...onde,art}),[{opacity:1,offset:0},{opacity:1,offset:.62},{opacity:0,offset:.7},{opacity:0,offset:.9},{opacity:1,offset:1}],[13000,17000,21000][k],{delay:-k*2300});
- }
 }
 
 // Paris: a bandeira da França pendurada no vão do Arco do Triunfo. A folha tem 24 passos do mesmo vento e a última emenda na primeira.

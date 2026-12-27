@@ -76,16 +76,6 @@ TOWERS = ((13, 13.8, 38), (8, 11, 25))
 ''' + tail
 
 
-def bandeira(text):
-    """Londres é a da prévia. A bandeira sobe para o vão entre o canto e a roda, que cortava ela no meio, e as quinas do
-    Big Ben deixam de ter duas faces no mesmo lugar, que viravam risco preto (aqui a torre aparece até o pé)."""
-    text = once(once(text, "u + (.75 if k in (0, 8) else .28), 0, 57,", "u + (.75 if k == 0 else 0 if k == 8 else .28), 0, 57,"), 'bar(stone, -w - 1, w + 1, 57, 75, 0, 1)', 'bar(stone, -w - 1, w, 57, 75, 0, 1)')
-    head, rest = text.split('    # estandarte com a cruz britânica\n')
-    body, tail = rest.split('    # bandeirinhas\n')
-    body = re.sub(r'\b(4[89]\d|62\d|75\d|77\d)\b', lambda m: str(int(m[1]) - 172), body)
-    return head + body + '    # bandeirinhas\n' + tail
-
-
 def separa(text):
     """Egito: as duas pirâmides viram uma peça e a Esfinge outra (novas/egypt.py). Dela saem os olhos brancos e pretos, a sobrancelha grossa e a boca laranja."""
     fora = [k for k in text.split('\n') if any(c in k for c in ("'#1b1430'", "'#ffffff', .2 * s", "'#d9784e'"))]
@@ -124,7 +114,6 @@ def catedral(text):
 EDIT = {
     'moscow': catedral,
     'egypt': separa,
-    'london': bandeira,
     'great-wall': abraco,
     # Os lampiões ficam no vão entre o canto e a roda.
     'paris': lambda t: once(t, 'x, z, top = 79, 34, 268', 'x, z, top = 79, 34, 332'),

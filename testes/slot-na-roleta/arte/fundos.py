@@ -19,10 +19,9 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.environ['ORIGEM'])
 import compose as c
 from bandeira import bandeira
-from chuva import nuvem_carregada
 from franca import francesa
-from luzes_de_londres import cabines, janelas, neon, pernas, pernas_de_dia, predio, relogio, roda_de_dia
-from compose import H, W, checker, deco, floor, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
+from luzes_de_londres import cabines, neon, pernas
+from compose import H, W, deco, floor, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
 
 # lugar: {d: monumento à direita, e: peça da esquerda}, cada um (escala, x e y de origem, x e y de destino)
 GRUPOS = {
@@ -32,7 +31,6 @@ GRUPOS = {
     'fuji': dict(d=(1.3, 505, 68, 645, 58), e=(1, 0, 0, 0, 0)),
     'great-wall': dict(d=(1.5, 485, 150, 530, 178), e=(1.5, 485, 150, 530, 178)),
     'taj-mahal': dict(d=(2.34, 590, 26, 431.5, 0), e=(1, 0, 0, 0, 0)),
-    'london': dict(d=(1.076, 663.5, 199.5, 718, 214), e=(.6, 134, 268, 246, 334.3)),
     'moscow': dict(d=(2.1, 590, 11, 431.5, 6), e=(1, 0, 0, 0, 0)),
 }
 
@@ -339,75 +337,6 @@ def taj_mahal(png, d, e):
     return piso(img, (moldura * rgb('#f0c8c0'), a), '#07404a', '#1b9c98', star8(), glow='#ffe0b0', shine=.3, vein=.05)      # moldura mais rosada que o mármore do Taj
 
 
-PALACIO = 333                                                           # onde o Parlamento acaba no render (0 a 1000): num pilar que fica atrás do King em qualquer tela
-
-
-def parlamento(png):
-    """O render do Parlamento segue para a esquerda até sair do quadro. Aqui ele acaba num pilar atrás do King: daquele lado ficam só a roda-gigante e o céu."""
-    im = Image.open(png('monument')).convert('RGBA')
-    k = im.width / 1000
-    a = np.array(im).astype('float32') / 255
-    a[..., :3] *= a[..., 3:]
-    a[:, :round(PALACIO * k)] = 0
-    u0, u1, v, passo = (round(n * k) for n in (494, 588, 735, 116))      # a torre do meio aparecia só como uma lasca atrás da orelha do King: ali o telhado segue reto
-    a[:v, u0:u1] = a[:v, u0 + passo:u1 + passo]
-    return a, k
-
-
-def nuvens(w=980, h=436):
-    """As nuvens pintadas da prévia numa tira que emenda nela mesma, para andarem no céu de Londres sem fim nem corte."""
-    a, luz = (cv2.GaussianBlur(k.astype('float32'), (0, 0), .9) for k in c.clouds())
-    alto, largo = a.shape
-    y, x = np.mgrid[:alto, :largo]
-    a = np.clip((a - .1) / .9, 0, 1) * np.clip((y - 30) / 40, 0, 1) * np.clip((alto - 8 - y) / 40, 0, 1)
-    a = a * (1 - np.clip(1 - (np.minimum(x, largo - 1 - x) / 60) ** 2 - (y / 85) ** 2, 0, 1) ** .3)      # sem os capitéis que apareciam nos cantos da pintura
-    m = 90                                                              # a ponta direita se funde com a esquerda
-    t = np.linspace(0, 1, m)[None]
-    fecha = lambda k: np.hstack([k[:, :m] * t + k[:, -m:] * (1 - t), k[:, m:-m]]).astype('float32')
-    a, luz = (cv2.resize(np.hstack([k] * 3), (3 * w, h + 40), interpolation=cv2.INTER_CUBIC)[20:-20, w:2 * w].clip(0, 1) for k in map(fecha, (a, luz)))
-    tom = np.clip((luz - .45) / .4, 0, 1)[..., None]
-    a = a * np.minimum(1, np.minimum(np.arange(h), np.arange(h)[::-1]) / 36)[:, None]
-    return Image.fromarray((np.dstack([rgb('#c9d2f4') * (1 - tom) + rgb('#ffffff') * tom, a]) * 255 + .5).astype('uint8'))
-
-
-def mureta(img, y0, y1):
-    """Mureta de pedra no fim da calçada de lá: vãos rebaixados, capa clara e um pilarete a cada tanto."""
-    vao = np.clip(5.2 - np.abs((xx + 4) % 16 - 8), 0, 1) * np.clip(yy - y0 - 4, 0, 1)
-    img = over(img, over(ramp([(y0, '#f7dfb2'), (y1, '#dcb680')], yy), rgb('#b98d5c'), vao * .55), np.clip(yy - y0, 0, 1) * np.clip(y1 - yy, 0, 1))
-    pilar = np.clip(8.5 - np.abs((xx + 22) % 96 - 48), 0, 1)
-    img = over(img, ramp([(y0 - 8, '#fff0cc'), (y1, '#e6c08a')], yy), pilar * np.clip(yy - y0 + 8, 0, 1) * np.clip(y1 - yy, 0, 1))
-    capa = np.maximum(np.clip(yy - y0 + 3, 0, 1) * np.clip(y0 + 3 - yy, 0, 1), np.clip(11.5 - np.abs((xx + 22) % 96 - 48), 0, 1) * np.clip(yy - y0 + 12, 0, 1) * np.clip(y0 - 7 - yy, 0, 1))
-    return over(img, rgb('#fff6de'), capa)
-
-
-def atras_da_mureta(x, y, y0=436):
-    """1 onde se vê o que fica atrás da mureta, 0 onde ela tapa: a capa corrida e os pilaretes, nas medidas de mureta()."""
-    poste = np.abs((x + 22) % 96 - 48)
-    tapa = lambda meia, topo: np.clip(meia + .5 - poste, 0, 1) * np.clip(y - topo + .5, 0, 1)
-    return (1 - np.clip(y - y0 + 3.5, 0, 1)) * (1 - np.maximum(tapa(11, y0 - 12), tapa(8, y0 - 8)))
-
-
-GHERKIN = (67, 178, 92, 266)                                            # o 30 St Mary Axe no canto esquerdo, atrás da mureta, que tapa o pé dele (dono, 25/12): x, y, largura e altura
-
-
-def london(png, d, e):
-    img = ramp([(0, '#1f6fd8'), (140, '#5aa9f0'), (290, '#b5dcf6'), (430, '#ffe6b8'), (1300, '#ffe0b4')], yy)
-    img = png.away(img)                                                 # as nuvens passam aqui; a roda-gigante inteira é do jogo (rodaAcesa, em vida.mjs)
-    x, y, w, h = GHERKIN
-    img = cola(img, png('gherkin'), x, y, w)
-    img = mureta(img, 436, 458)
-    s, ax, ay, dx, dy = d
-    a, k = parlamento(png)
-    q = 420 * s / (884 * k)                                             # o relógio do render fica em (866, 468) e cai no ponto dos ponteiros
-    m = np.array([[q, 0, dx - 866 * k * q], [0, q, dy - 468 * k * q]], 'float32')
-    a = cv2.warpAffine(cv2.GaussianBlur(a, (0, 0), .35 / q) if q < .8 else a, m, (W, H), flags=cv2.INTER_AREA).clip(0, 1)
-    img = over(img, (a[..., :3] / np.maximum(a[..., 3:], 1e-4)).clip(0, 1), a[..., 3])
-    img = rua(img, 456, (('#fff0cf', '#ecd2a4'), '#c9a87a', ('#8d96b6', '#737da0')), faixa=(486, 566), nitida=True)
-    for y in (497, 502):                                                # a faixa amarela dupla de rua inglesa
-        img = over(img, rgb('#ffd23c'), np.clip(1.5 - np.abs(yy - y), 0, 1) * .95)
-    return piso(img, c.layer(png, 'frame'), '#1c2a5e', '#c9cbe6', checker(), glow='#fff0d0', shine=.25, vein=.05)
-
-
 NEVE = ('#ffffff', '#b3b6ee')
 PRACA = 474                                                             # onde a neve da praça começa, de coluna a coluna
 PINHEIROS = [(752, 532, 138), (112, 526, 118)]                          # os pinheiros de Ano-Novo: x, pé e altura
@@ -475,8 +404,6 @@ def coberta(city):
         return [40, 150, 340, 350]                                      # a coluna, o prédio vermelho, os minaretes e a ponta do Taj, na frente do cometa
     if city == 'dubai':
         return [0, 0, W, 470]                                           # os prédios, o palácio e as colunas, na frente dos fogos
-    if city == 'london':
-        return [0, 0, W, 436]                                           # tudo o que fica na frente do céu, até a mureta
     raise KeyError(city)
 
 
@@ -648,7 +575,7 @@ def panda(folder, w=106, h=102):
 
 
 def enfeites(folder, out):
-    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda e as bandeiras da Muralha, as nuvens e a chuva de Londres e a caravana, que aqui passa mais perto e perde a bruma."""
+    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda e as bandeiras da Muralha, a caravana, que aqui passa mais perto e perde a bruma."""
     panda(folder).save(out / 'roda-panda.webp', quality=88, method=6)
     print('panda', (out / 'roda-panda.webp').stat().st_size)
     pano = bandeira(*PANO)
@@ -657,10 +584,6 @@ def enfeites(folder, out):
     pano[..., :3] /= np.maximum(pano[..., 3:], 1e-4)
     Image.fromarray((pano.clip(0, 1) * 255 + .5).astype('uint8')).save(out / 'roda-flag.webp', quality=88, method=6)
     print('flag', (out / 'roda-flag.webp').stat().st_size)
-    nuvens().save(out / 'roda-clouds.webp', quality=80, alpha_quality=80, method=6)
-    print('clouds', (out / 'roda-clouds.webp').stat().st_size)
-    nuvem_carregada().save(out / 'roda-storm.webp', quality=82, alpha_quality=85, method=6)
-    print('storm', (out / 'roda-storm.webp').stat().st_size)
     cometa().save(out / 'roda-comet.webp', quality=88, method=6)
     print('comet', (out / 'roda-comet.webp').stat().st_size)
     tsuru().save(out / 'roda-tsuru.webp', quality=88, method=6)
@@ -679,13 +602,8 @@ def enfeites(folder, out):
 
 
 def festa(folder, out):
-    """A bandeira da França no vão do Arco e as peças de Londres: a roda-gigante apagada, as luzes do aro, das cabines e das pernas dela o relógio do Big Ben, as janelas do Palácio de Westminster
-    e o 30 St Mary Axe (pede pecas.py london monument gherkin gherkin_noite)."""
-    pecas = dict(france=francesa(), eye=roda_de_dia(), stand=pernas_de_dia(), neon=neon(), cabins=cabines(), legs=pernas(), clock=relogio(folder / 'london-monument.png', GRUPOS['london']['d']))
-    pecas.update(zip(('windows-a', 'windows-b', 'windows-c'), janelas(folder / 'london-monument.png', GRUPOS['london']['d'], PALACIO)))
-    x, y, w, h = GHERKIN
-    v, u = (np.mgrid[:h * 2, :w * 2] + .5) / 2
-    pecas.update(zip(('gherkin', 'gherkin-rain'), predio(folder / 'london-gherkin.png', folder / 'london-gherkin_noite.png', atras_da_mureta(u + x, v + y))))
+    """A bandeira da França no vão do Arco e as luzes da roda-gigante de Londres: o aro, as cabines e as pernas. O resto de Londres é pintura (arte/londres)."""
+    pecas = dict(france=francesa(), neon=neon(), cabins=cabines(), legs=pernas())
     for nome, im in pecas.items():
         im.save(out / f'roda-{nome}.webp', quality=86, alpha_quality=88, method=6)
         print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)
@@ -807,8 +725,8 @@ if __name__ == '__main__':
             pesa(cena, out / f'roda-{city}.webp', q)
             if (out / f'roda-{city}.webp').stat().st_size < 250_000:
                 break
-        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('london', 'egypt', 'dubai', 'taj-mahal') else None
-        if city in ('london', 'egypt', 'dubai', 'taj-mahal'):
+        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('egypt', 'dubai', 'taj-mahal') else None
+        if city in ('egypt', 'dubai', 'taj-mahal'):
             seen = (scene(city, folder, False, 1.) - scene(city, folder, False, 0.)).mean(2).clip(0, 1)
             box = coberta(city)
             im = Image.open(folder / f'{city}.webp').convert('RGB').crop(box)
@@ -823,7 +741,7 @@ if __name__ == '__main__':
     novos.anota(folder, out)
     if sys.argv[3:] and all(city in novos.GRUPOS for city in sys.argv[3:]):      # lugar novo não mexe nas medidas dos outros
         sys.exit()
-    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'taj-mahal') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
+    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('egypt', 'taj-mahal') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
     onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]

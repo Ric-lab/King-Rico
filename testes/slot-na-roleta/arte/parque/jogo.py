@@ -87,14 +87,14 @@ def fogos(n=200, f=4):
     return Image.fromarray(olho(folha))
 
 
-def cavalos(pasta):
-    """48 rumos em quatro filas de 12, para a folha caber na placa de vídeo de celular antigo, com a cor revelada como a da cena e reduzidos junto com ela."""
+def cavalos(pasta, tom=(1, 1, 1)):
+    """48 rumos em quatro filas de 12, para a folha caber na placa de vídeo de celular antigo, com a cor revelada como a da cena e reduzidos junto com ela. O tom acerta a cor com a de outra pintura."""
     fotos = [np.load(f'{pasta}/cavalo-{k:02d}.npy').astype('f4') for k in range(48)]
     w, h = 93, 130
     folha = np.zeros((h * 4, w * 12, 4), 'uint8')
     for k, a in enumerate(fotos):
         alfa = a[..., 3:].clip(0, 1)
-        cor = revela(np.where(alfa > 1e-3, a[..., :3] / np.maximum(alfa, 1e-3), 0)) * alfa
+        cor = (revela(np.where(alfa > 1e-3, a[..., :3] / np.maximum(alfa, 1e-3), 0)) * np.array(tom, 'f4')).clip(0, 1) * alfa
         p = cv2.resize(np.dstack([cor, alfa]).astype('f4'), (w, h), interpolation=cv2.INTER_AREA)
         i, j = divmod(k, 12)
         folha[h * i:h * (i + 1), w * j:w * (j + 1)] = olho(np.dstack([p[..., :3] / np.maximum(p[..., 3:], 1e-3), p[..., 3:]]))

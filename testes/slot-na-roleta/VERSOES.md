@@ -4,7 +4,8 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
-- V-82 · 27/12 · Parque Real sem a cachoeira da direita e com a cachoeira da esquerda refeita em garganta de pedra, com brilho recortado só na água
+- V-83 · 27/12 · Londres pintada, com sol e com chuva: prédio alto ao longe entre outros prédios de vidro, roda-gigante que acende na chuva, nuvens e relógio andando; volta o diamante com moldura de ouro
+- V-82 · 27/12 · Diamante com moldura de ouro; Parque Real sem a cachoeira da direita e com a cachoeira da esquerda refeita em garganta de pedra, com brilho recortado só na água
 - V-81 · 27/12 · Plaquinhas dos multiplicadores nas cores novas da roda (×2 azul)
 - V-80 · 27/12 · O jogo volta a abrir: a tela de carregamento pedia três imagens do parque com o nome antigo
 - V-79 · 27/12 · Parque Real estilo Disney em pintura AAA leve: castelo colorido com vitrais, jardins floridos na praça, horizonte com cachoeiras vivas e carrossel com os seis cavalos
