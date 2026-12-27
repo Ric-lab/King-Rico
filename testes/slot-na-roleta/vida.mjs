@@ -18,11 +18,17 @@ function fogos({piece,forever},tela,T,flores){
 // a luz passeia pelas janelas do castelo e, de vez em quando, um estouro abre por trás das torres.
 // As medidas (parque.mjs) saem da mesma câmera que pintou a cena: o cavalo passa por trás do tambor e da barra da lona sem descolar deles.
 // Cada animação que não para custa um pouco a cada quadro do jogo. Por isso só os cavalos e as lâmpadas têm uma; o resto acontece no passo do relógio, três vezes por segundo, e custa só na hora.
-export function parque({piece,forever},tela,{cobre,caixa,barra,miolo,volta,roda,janelas}){
+export function parque({piece,forever},tela,{cobre,caixa,barra,miolo,volta,roda,janelas,cachoeiras=[]}){
+ // Cachoeiras do horizonte: véu d'água descendo macio e névoa clara respirando na queda, só por transform e opacity.
+ for(const [i,[x,y,w,h]] of cachoeiras.entries()){
+  const veu=piece(tela,{x,y,w,h,css:'overflow:hidden;border-radius:10px;-webkit-mask:linear-gradient(#0000,#000 18%,#000 82%,#0000);mask:linear-gradient(#0000,#000 18%,#000 82%,#0000);'});
+  forever(piece(veu,{x:0,y:-h,w,h:h*2,css:'background:repeating-linear-gradient(180deg,#ffffff00 0px,#fffaf04d 14px,#b8f4ff66 26px,#ffffff00 42px);filter:blur(1.2px);'}),[{transform:'translateY(0px)'},{transform:`translateY(${h}px)`}],2200+i*350);
+  forever(piece(tela,{x:x-10,y:y+h-16,w:w+20,h:24,css:'background:radial-gradient(closest-side,#fffaf280,#c8f4ff38 58%,#ffffff00);'}),[{opacity:.45,transform:'scale(.94)'},{opacity:.92,transform:'scale(1.06)'},{opacity:.45,transform:'scale(.94)'}],3400+i*500,{easing:'ease-in-out'});
+ }
  const quadro=([x,y,a,b])=>({x,y,w:a-x,h:b-y});
  // Fogos: duas flores, ouro e rosa, que se revezam em quatro lugares por trás das torres.
  const flores=[74,56].map((r,cor)=>piece(tela,{x:-r,y:-r,w:2*r,h:2*r,art:'/assets/scenes/roda-sparks.webp',css:`background-size:200% 100%;background-position:${cor*100}% 0;opacity:0;`}));
- const estoura=n=>{const [x,y,s]=[[506,92,1],[604,66,1],[716,70,.8],[492,112,1]][n%4],em=(k,cai=0)=>`translate(${x}px,${y+cai}px) scale(${s*k})`;
+ const estoura=n=>{const [x,y,s]=[[526,96,1],[618,62,1],[728,74,.82],[552,118,.95]][n%4],em=(k,cai=0)=>`translate(${x}px,${y+cai}px) scale(${s*k})`;
   flores[n%2].animate([{opacity:1,transform:em(.06),easing:'cubic-bezier(.1,.7,.25,1)'},{opacity:1,transform:em(.96),offset:.44,easing:'ease-in'},{opacity:0,transform:em(1,7)}],1900);};
  piece(tela,{...quadro(cobre),art:'/assets/scenes/roda-cover-circus.webp'});
  // Janelas: um halo pequeno por vão, só luz por cima da pintura. Metade começa forte, e uma de cada vez acende ou descansa.
