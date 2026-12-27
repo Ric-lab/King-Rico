@@ -21,31 +21,48 @@ Como foi feito: as seis artes sem King, placar e roda, lado a lado, e medidas na
 
 ## Os números
 
-| | Paris | Fuji | Muralha | Egito | Nova York | Circo antes | Circo agora |
-|---|---|---|---|---|---|---|---|
-| Nota do dono | 10 | 10 | 10 | 9 | 9 | "precisa melhorar" | a dar |
-| Chão da esquerda x da direita (0 = o mesmo) | 0 | 0 | 10 | 1 | 2 | **19** | 0 |
-| Herói da esquerda x fundo (maior solta mais) | 61 | 52 | 58 | 62 | 55 | **32** | 59 |
-| Cena x coluna | 21 | 88 | 28 | 27 | 39 | **8** | 18 |
-| Detalhe no chão (menor descansa mais) | 4,1 | 2,4 | 7,5 | 1,1 | 2,8 | **6,8** | 1,5 |
-| Contraste entre as massas, à esquerda | 25 | 22 | 21 | 20 | 15 | **12** | 26 |
-| Cores quentes / frias (%) | 50 / 31 | 15 / 48 | 70 / 25 | 79 / 9 | 26 / 47 | 79 / 14 | 68 / 21 |
+| | Paris | Fuji | Muralha | Egito | Nova York | Circo antes | Circo de 25/12 | Parque de 26/12 |
+|---|---|---|---|---|---|---|---|---|
+| Nota do dono | 10 | 10 | 10 | 9 | 9 | "precisa melhorar" | "melhorou bastante" | a dar |
+| Chão da esquerda x da direita (0 = o mesmo) | 0 | 0 | 10 | 1 | 2 | **19** | 0 | 0 |
+| Herói da esquerda x fundo (maior solta mais) | 61 | 52 | 58 | 62 | 55 | **32** | 59 | 70 |
+| Cena x coluna | 21 | 88 | 28 | 27 | 39 | **8** | 18 | 32 |
+| Detalhe no chão (menor descansa mais) | 4,1 | 2,4 | 7,5 | 1,1 | 2,8 | **6,8** | 1,5 | 1,4 |
+| Contraste entre as massas, à esquerda | 25 | 22 | 21 | 20 | 15 | **12** | 26 | 24 |
+| Cores quentes / frias (%) | 50 / 31 | 15 / 48 | 70 / 25 | 79 / 9 | 26 / 47 | 79 / 14 | 68 / 21 | 55 / 35 |
 
 Para medir de novo: `so-a-arte.cjs` tira as fotos e `arte/medir.py` faz as contas.
 
-## O que estava errado no Circo e o que mudou
+## O que estava errado no Circo e o que mudou em 25/12
 
-| Antes | Agora | Aprendido com |
+| Antes | Depois | Aprendido com |
 |---|---|---|
 | Praça distante à esquerda e, à direita, uma parede listrada até a roda: dois lugares colados | Uma praça só; a tenda e o carrossel pisam nela | Paris (regra 1) |
 | Tenda, montanha-russa, carrinho, tapete e cordões, todos pequenos e do mesmo tamanho | Tenda grande como herói, da largura da janela, com poucos gomos largos | o Arco (2 e 5) |
 | Montanha-russa de treliça branca, com o mesmo destaque da tenda | Silhueta violeta com lâmpadas, atrás; só o trem é colorido | os prédios de Paris (4) |
 | Vermelho e rosa em cima de rosa | Céu do violeta ao pêssego, vermelho e creme na frente, azul e ouro de acento | Egito (3 e 8) |
 | Ladrilho xadrez rosa | Chão liso de linhas finas e a mureta azul do picadeiro, com estrelas, de lado a lado | a rua de Paris e a água do Fuji (6 e 7) |
-| Tenda e carrinho vistos de cima, carrossel visto de frente | Os três de frente, na mesma câmera (`de_frente` em `arte/novas/circus.py`) | todos (12) |
+| Tenda e carrinho vistos de cima, carrossel visto de frente | Os três de frente, na mesma câmera (`cena` em `arte/novas/circus.py`) | todos (12) |
 | Colunas da mesma cor da tenda | Colunas mais escuras que a cena | Nova York (9) |
 
 O carrossel, que o dono já tinha aprovado, ficou como era; só ganhou uma beira redonda no lugar da parede listrada.
+
+## O parque mais Disney (dono, 26/12)
+
+O pedido foi "o parque tem que ficar mais disney". O que diz "Disney" em um segundo é castelo com fogos atrás, e não a quantidade de brinquedos. Três arrumações foram provadas na tela do celular antes de caprichar em qualquer peça:
+
+| Arrumação | O que aconteceu |
+|---|---|
+| Castelo no centro, atrás do King | O King tapa o portão e o placar tapa as torres: sobram pedaços de parede |
+| Castelo à esquerda, no lugar da tenda | Cabe só abaixo do placar e fica com metade do tamanho do carrossel |
+| **Castelo à direita, carrossel à esquerda** | A torre sobe livre entre a orelha e a engrenagem, o portão aparece inteiro, e o carrossel, que passava por baixo da engrenagem, fica inteiro |
+
+- **Monumento alto e estreito vai de um lado; largo e simétrico, no centro.** É a mesma conta do Taj Mahal, agora ao contrário.
+- **Telhado azul em céu violeta some.** O céu escureceu no alto e os gomos do telhado clarearam. Diferença medida: telhado 41, muro 54, toldo do carrossel 70.
+- **Quatro peças saíram** (tenda, pipoca, montanha-russa e balão). Nenhuma fazia falta ao lado do castelo, e as quatro disputavam com ele.
+- **Beira com beira incomoda.** O toldo do carrossel parava rente à ponta da orelha do King. Ou a peça passa claramente por trás, ou fica longe: agora passa por trás.
+- **O que se mexe é desenhado por cima da moldura.** Cavalo e lâmpada não podem cair em cima da coluna: o carrossel começa depois do capitel, e as lâmpadas que a coluna taparia ficam de fora.
+- **15,4 MB de camadas** (eram 24,6 na primeira montagem). A mesma flor de fogo estoura em três lugares por volta, as lâmpadas das torres altas ficam em folha separada das de baixo, e a capa cobre só onde os fogos passam por trás de alguma coisa.
 
 ## Taj Mahal e Moscou: quando o herói vai no centro
 

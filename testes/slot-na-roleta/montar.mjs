@@ -122,16 +122,20 @@ await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/ro
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 // O teste dos lugares cobra as mesmas regras, com os nomes daqui. O Fuji não tem folha de janelas acesas: no lugar do pagode está a Skytree.
 await troca('tests/places.test.mjs',["art.replace('royal-','mini-')","art.replace('roda-','roda-mini-')"],["['fuji','moscow',","['moscow',"],["'life-lights-'+id","'roda-lights-'+id"]);
-const vida=id=>id==='moscow'?'':`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
-await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {trem,caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,nuvens,temporal,tempo,frenteDaCidade,rodaAcesa,pernasDaRoda,predio,janelasAcesas,francesa,luzinhas,neve,cupulas,relogio,estrelas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+const vida=id=>id==='moscow'?'':id==='circus'?`const frame=lado(tela,'circus','e');`:`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
+await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {castelo,caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,nuvens,temporal,tempo,frenteDaCidade,rodaAcesa,pernasDaRoda,predio,janelasAcesas,francesa,luzinhas,neve,cupulas,relogio,estrelas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
  ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
- // Carrossel maior: cavalos redesenhados no tamanho novo, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
+ // Carrossel do outro lado da tela, no tamanho novo: os cavalos vêm em duas filas de 24, para a folha caber na placa de vídeo de celular antigo.
  ['/assets/scenes/life-horse.webp','/assets/scenes/roda-horse.webp'],['/assets/scenes/life-carousel.webp','/assets/scenes/roda-carousel.webp'],
  ['acted(horse,48,Array.from({length:48},(_,q)=>[(48-q)%48,time/48]),{delay:delay-time/96});',"horse.style.backgroundSize='2400% 200%';\n  forever(horse,Array.from({length:49},(_,q)=>{const k=(48-q)%48;return {backgroundPosition:`${(k%24/23*100).toFixed(4)}% ${k>23?100:0}%`,offset:q/48,easing:'steps(1,end)'};}),time,{delay:delay-time/96});"],
- ['const balloon=piece(frame,','const balloon=piece(esq,'],
- // Circo: o trem da montanha-russa passa atrás da coluna e da tenda.
- [' // Carrossel: seis cavalos dão a volta'," trem({piece,forever},tela,'/assets/scenes/roda-train.webp',GRUPOS.circus);\n coberta(tela,'circus','/assets/scenes/roda-cover-circus.webp');\n // Carrossel: seis cavalos dão a volta"],
- ["'/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp']","'/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp','/assets/scenes/roda-train.webp','/assets/scenes/roda-cover-circus.webp']"],
+ // Parque (dono, 26/12: "tem que ficar mais disney"): o castelo com fogos, flâmulas e lâmpadas entra no lugar da tenda, do balão e do trem.
+ [' // Carrossel: seis cavalos dão a volta'," castelo({piece,forever},tela,GRUPOS.circus,coberta);\n // Carrossel: seis cavalos dão a volta"],
+ [` // Ao longe, à esquerda, um balão real sobe e desce com a brisa.
+ const balloon=piece(frame,{x:70,y:190,w:96,h:140});
+ forever(balloon,[{transform:'translateX(-7px)'},{transform:'translateX(8px)'}],13000,{easing:'ease-in-out',direction:'alternate',delay:-5000});
+ forever(piece(balloon,{x:0,y:0,w:96,h:140,art:'/assets/scenes/life-balloon.webp',css:'transform-origin:50% 40%;'}),[{transform:'translateY(7px) rotate(-1.4deg)'},{transform:'translateY(-8px) rotate(1.4deg)'}],8200,{easing:'ease-in-out',direction:'alternate',delay:-2600});
+`,''],
+ ["'/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp']","'/assets/scenes/life-bulbs.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-pennant.webp','/assets/scenes/roda-cover-circus.webp']"],
  // Egito: a caravana atravessa a tela inteira, em vez de rodar sem fim no canto.
  [`// Uma caravana cruza a crista da duna: viajante e carga se revezam. O pé pisa por 20 px em 62% do passo,
  // e a volta tem seis passos certos: não escorrega na areia nem dá pulo na emenda.

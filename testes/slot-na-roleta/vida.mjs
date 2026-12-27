@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, as bandeiras e o panda da Muralha, o cometa do Taj Mahal, a bandeira de Paris, as nuvens, a chuva, o relógio, as janelas e a roda-gigante acesos e o 30 St Mary Axe de Londres e as luzinhas de Moscou.
+// TESTE · o que se mexe só nos fundos da slot redonda: os fogos, as flâmulas e as luzes do castelo no parque, a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, as bandeiras e o panda da Muralha, o cometa do Taj Mahal, a bandeira de Paris, as nuvens, a chuva, o relógio, as janelas e a roda-gigante acesos e o 30 St Mary Axe de Londres e as luzinhas de Moscou.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -7,13 +7,20 @@ function folha({piece,forever},onde,{x,y,w,h,art},n,roteiro,mais){
  let t=0;forever(tira,[...roteiro.map(([k,ms])=>{const offset=t/T;t+=ms;return {transform:em(k),offset,easing:'steps(1,end)'};}),{transform:em(roteiro[0][0]),offset:1}],T,mais);
 }
 
-// Circo: o trem da montanha-russa sai de trás da coluna, sobe, passa por trás da tenda e some atrás do King. Os três carros seguem o mesmo trilho, um atrás do outro.
-export function trem({piece,forever},tela,arte,{pontos,passa}){
- const T=15000,W=29,H=22.9,q=passa/T;
- for(const [k,rota] of pontos.entries()){
-  const rumo=rota.map(([x,y,g],i)=>({transform:`translate(${(x-W/2).toFixed(1)}px,${(y-H).toFixed(1)}px) rotate(${g}deg)`,offset:i/(rota.length-1)*q}));
-  forever(piece(tela,{x:0,y:0,w:W,h:H,art:arte,css:`transform-origin:50% 100%;background-size:300% 100%;background-position:${k*50}% 0;`}),[...rumo,{...rumo.at(-1),offset:1}],T,{delay:2600-T});
- }
+// Fogos: cada flor [raio, cor, [[x, y, quando, tamanho]…]] abre depressa, cai um pouco e se apaga. A mesma flor estoura em mais de um lugar por volta, porque cada uma ocupa memória de vídeo. As três cores estão lado a lado na mesma imagem.
+function fogos({piece,forever},tela,T,flores){
+ const abre=825/T,em=([x,y,,s=1],k,opacity,offset,easing='linear')=>({opacity,transform:`translate(${x}px,${y}px) scale(${s*k})`,offset,easing});
+ for(const [r,cor,lugares] of flores)forever(piece(tela,{x:-r,y:-r,w:2*r,h:2*r,art:'/assets/scenes/roda-fireworks.webp',css:`background-size:300% 100%;background-position:${cor*50}% 0;`}),[em(lugares[0],.06,0,0),
+  ...lugares.flatMap(l=>{const q=l[2]/T;return [em(l,.06,0,q-.0001),em(l,.06,1,q,'cubic-bezier(.1,.7,.25,1)'),em(l,.96,1,q+abre,'ease-in'),em([l[0],l[1]+7,0,l[3]],1,0,q+abre*2.3)];}),em(lugares.at(-1),1,0,1)],T);
+}
+
+// Parque: os fogos estouram por trás das torres do castelo, as flâmulas balançam ao vento e as lâmpadas dos beirais e do portão acendem em duas levas.
+export function castelo(tools,tela,{lampadas,mastros,d:[s]},coberta){
+ fogos(tools,tela,17000,[[76,0,[[470,84,900],[704,72,6600,.8],[552,74,10200,.9]]],[52,1,[[566,48,1900],[436,118,5700],[748,198,11300]]],[52,2,[[742,212,3100],[590,146,5300,.8],[466,62,10800,.92]]]]);
+ coberta(tela,'circus','/assets/scenes/roda-cover-circus.webp');
+ for(const [k,[x,y]] of mastros.entries())folha(tools,tela,{x:x-33*s,y:y-s,w:34*s,h:26*s,art:'/assets/scenes/roda-pennant.webp'},12,Array.from({length:12},(_,q)=>[(q+k*5)%12,125]));
+ // As das torres altas ficam numa folha só delas: juntas com as de baixo, a folha carregava o vazio entre umas e outras.
+ for(const alta of [true,false])luzinhas(tools,tela,lampadas.filter(p=>p[1]<230===alta),.8);
 }
 
 // Egito: um grupo só atravessa a tela da esquerda para a direita, pela crista da duna, some atrás da coluna e o deserto fica vazio por um tempo.
@@ -244,13 +251,13 @@ export function francesa({piece,forever},tela,arte){
  folha({piece,forever},tela,{x:165,y:354,w:60,h:104,art:arte},24,Array.from({length:24},(_,k)=>[k,96]));
 }
 
-// Moscou: as lâmpadas do pinheiro e dos cordões de Ano-Novo piscam em três levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada.
+// As lâmpadas do pinheiro e dos cordões de Moscou e as do castelo do parque piscam em levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada; pontos é [x, y, leva].
 export function luzinhas({piece,forever},tela,pontos,tam=1){
  // A bolinha que carrega as luzes fica logo acima delas: presa no canto da tela, cada folha ocupava na memória de vídeo tudo o que há entre o canto e a última luz.
- const d=2*tam,xs=pontos.map(p=>p[0]),X=Math.round((Math.min(...xs)+Math.max(...xs))/2),Y=Math.floor(Math.min(...pontos.map(p=>p[1])))-9;
+ const d=2*tam,n=Math.max(...pontos.map(p=>p[2]))+1,xs=pontos.map(p=>p[0]),X=Math.round((Math.min(...xs)+Math.max(...xs))/2),Y=Math.floor(Math.min(...pontos.map(p=>p[1])))-9;
  const luz=(x,y,[borra,cresce],cor)=>`${+(x-X-tam).toFixed(1)}px ${+(y-Y-tam).toFixed(1)}px ${borra*tam}px ${cresce*tam}px ${cor}`;
- for(let k=0;k<3;k++)forever(piece(tela,{x:X,y:Y,w:d,h:d,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>luz(x,y,[1,.8],'#fffbe0')+','+luz(x,y,[6,2.4],'#ffcf5cb0')).join()};`}),
-  [{opacity:1},{opacity:0},{opacity:1}],3300,{easing:'ease-in-out',delay:-k*1100});
+ for(let k=0;k<n;k++)forever(piece(tela,{x:X,y:Y,w:d,h:d,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>luz(x,y,[1,.8],'#fffbe0')+','+luz(x,y,[6,2.4],'#ffcf5cb0')).join()};`}),
+  [{opacity:1},{opacity:0},{opacity:1}],1100*n,{easing:'ease-in-out',delay:-k*1100});
 }
 
 // Moscou: neve mansa riscada floco a floco numa tela só. Cada um nasce num lugar sorteado, balança, pousa na praça e recomeça noutro; os de longe são menores e mais lentos.
@@ -366,12 +373,7 @@ function mediterraneo(tools,tela,{italia:[a,b],grecia:[c,d]}){
 function dubai({piece,forever,coberta},tela,{torre:[x,y,w,h],vela,jatos,lago,colunas}){
  for(const [k,[u,v,s,de,ate,ms]] of [[118,372,.92,-26,6,9400],[238,392,.95,-6,30,11200],[556,410,1,-34,-6,10300],[748,404,.9,4,30,12600]].entries())
   forever(piece(tela,{x:u-45*s,y:v-420*s,w:90*s,h:420*s,art:'/assets/scenes/roda-beam.webp',css:'transform-origin:50% 100%;'}),[{transform:`rotate(${de}deg)`},{transform:`rotate(${ate}deg)`}],ms,{easing:'ease-in-out',direction:'alternate',delay:-k*3100});
- const T=15000;
- for(const [u,v,r,cor,quando] of [[500,84,92,0,900],[744,196,58,2,1900],[438,46,62,1,2700],[552,132,76,2,4300],[240,184,56,0,5000],[742,190,50,1,6300]]){
-  const q=quando/T,abre=.055,centro=piece(tela,{x:u-r,y:v-r,w:2*r,h:2*r,css:'overflow:hidden;'});
-  const flor=piece(centro,{x:0,y:0,w:2*r,h:2*r,art:'/assets/scenes/roda-fireworks.webp',css:`background-size:300% 100%;background-position:${cor*50}% 0;`});
-  forever(flor,[{opacity:0,transform:'scale(.06)',offset:0},{opacity:0,transform:'scale(.06)',offset:q-.0001},{opacity:1,transform:'scale(.06)',offset:q,easing:'cubic-bezier(.1,.7,.25,1)'},{opacity:1,transform:'scale(.96)',offset:q+abre,easing:'ease-in'},{opacity:0,transform:'translateY(7px) scale(1)',offset:q+abre*2.3},{opacity:0,transform:'scale(.06)',offset:1}],T);
- }
+ fogos({piece,forever},tela,15000,[[92,0,[[500,84,900]]],[58,2,[[744,196,1900]]],[62,1,[[438,46,2700]]],[76,2,[[552,132,4300]]],[56,0,[[240,184,5000]]],[50,1,[[742,190,6300]]]]);
  coberta(tela,'dubai','/assets/scenes/roda-cover-dubai.webp');
  // A onda: uma janela sobe pelo prédio e o prédio aceso, dentro dela, desce o mesmo tanto, por isso fica parado no lugar.
  const faixa=170,onda=9000,anda=[{offset:0,k:0},{offset:.34,k:1},{offset:1,k:1}],desce=k=>h-(h+faixa)*k,art='/assets/scenes/roda-tower.webp';
