@@ -217,6 +217,15 @@ O que elas ensinaram:
 - **Peça que passa rente à ponta de outra parece presa nela.** Titã passava por cima do bico do foguete e virava uma bolinha espetada. Conferir o caminho inteiro de tudo que anda, e não só a primeira foto.
 - **O que sobe precisa voltar.** O dono não gosta de coisa que some: o foguete sai pelo alto, por trás do placar, e pousa de ré na mesma base.
 
+## Londres pintada por gerador de imagem
+
+Feita em 27/12 ("faça Londres com imagem"), com o método do Parque Real: uma imagem de partida segura a composição, o gerador pinta, e o que se mexe entra por cima. O que ela ensinou:
+
+- **Duas pinturas valem por um clima inteiro.** A cidade na chuva foi pintada em cima da cidade com sol, então tudo cai no mesmo lugar e a passagem de uma para a outra não treme. As camadas que se mexem somam 0,4 MB com sol e 6 MB na chuva (antes, 13).
+- **Peça de linha fina precisa de céu limpo atrás.** O gerador pôs um prédio exatamente no lugar da roda-gigante e ela sumia na frente dele; tirado o prédio, ela aparece de longe. E, contra céu claro, o aço tem de ser mais escuro que o céu.
+- **Rua molhada vira rio.** Reflexo comprido no asfalto lê como água; ele ficou só na calçada, e a rua guarda a faixa branca e a linha amarela.
+- **Longe não é pequeno.** O prédio alto continua alto: o que o afasta é a névoa na frente, a cor perto da do céu e os vizinhos menores tapando o pé.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?
