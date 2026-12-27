@@ -57,8 +57,8 @@ async function tela(b,w,h){
   diz(t,'zoom em volta do centro da roda',Object.values(c).every(m=>Math.hypot(m[0],m[1])<.8),Object.values(c).map(m=>Math.hypot(m[0],m[1]).toFixed(2)).join(' '));
     diz(t,'cada número dentro da casa dele em todo zoom (aro/slot/divisa)',Object.values(c).every(m=>m[14]>=4&&m[15]>=.4&&m[16]>=8),Object.values(c).map(m=>m.slice(14,17).map(x=>x.toFixed(1)).join('/')).join(' '));
   diz(t,'os doze números inteiros na tela em todo zoom',Object.values(c).every(m=>m[17]>=.5),Object.values(c).map(m=>m[17].toFixed(1)).join(' '));
-  // Visor (dono, 27/12: "descer só o suficiente para acomodar a roleta"): o terceiro aro passa atrás da parte de baixo dele, de 7 a 12 pontos acima da beira.
-  {const k=(await p.evaluate(()=>document.querySelector('.park-circus-stage').getBoundingClientRect().width))/453;diz(t,'visor parado, com o terceiro aro do piso atrás dele, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18]-c.still[18])<=.6&&m[18]>=7*k&&m[18]<=12*k&&m[19]>=8),Object.values(c).map(m=>(m[18]/k).toFixed(1)+'/'+m[19].toFixed(0)).join(' '));}
+  // Visor (dono, 27/12: "descer só o suficiente para acomodar a roleta"): o terceiro aro passa atrás da parte de baixo dele, até 12 pontos acima da beira, ou encosta nela (telas 20:9).
+  {const k=(await p.evaluate(()=>document.querySelector('.park-circus-stage').getBoundingClientRect().width))/453;diz(t,'visor parado, com o terceiro aro do piso atrás dele, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18]-c.still[18])<=.6&&m[18]>=-k&&m[18]<=12*k&&m[19]>=8),Object.values(c).map(m=>(m[18]/k).toFixed(1)+'/'+m[19].toFixed(0)).join(' '));}
     diz(t,'+1.000 não cobre o botão de mais',Object.values(c).every(m=>m[7]>=0),Object.values(c).map(m=>m[7].toFixed(0)).join(' '));
   diz(t,'contadores presos ao aro em todo zoom',Object.values(c).every(m=>m[9]>=17&&m[10]<=22),Object.values(c).map(m=>m[9].toFixed(1)+'-'+m[10].toFixed(1)).join(' '));
   diz(t,'trilho inteiro na tela, sem tapar o visor nem o +1.000',Object.values(c).every(m=>m[11]>=0&&m[12]>=-3&&m[13]>=-3),Object.values(c).map(m=>m.slice(11,14).map(x=>x.toFixed(0)).join('/')).join(' '));
@@ -160,4 +160,4 @@ async function tela(b,w,h){
  diz(t,'a viagem leva ao lugar novo e libera o giro',foi,await p.evaluate(()=>KingRicoCloud.park.viagem.lugar+'º lugar, '+document.querySelector('.kr-life')?.dataset.life+', contador '+document.querySelector('.kr-carimbos span').textContent));
  const v=await p.evaluate(()=>__v);diz(t,'VIAJAR cai direto no lugar novo, sem nada no caminho',v.ms<=500&&v.lugar==='new-york'&&v.livre&&!v.resto,v.ms+' ms, '+v.lugar);
 }
-(async()=>{const b=await chromium.launch();await Promise.all((process.argv[3]?process.argv[3].split(',').map(x=>x.split('x').map(Number)):[[390,844],[360,640],[430,932],[768,1024]]).map(([w,h])=>tela(b,w,h)));await b.close();console.log(erros.length?erros.length+' ERRO(S)':'TUDO CERTO');process.exit(erros.length?1:0);})().catch(e=>{console.log(e);process.exit(1);});
+(async()=>{const b=await chromium.launch();await Promise.all((process.argv[3]?process.argv[3].split(',').map(x=>x.split('x').map(Number)):[[390,844],[360,640],[430,932],[768,1024],[360,800],[412,915]]).map(([w,h])=>tela(b,w,h)));await b.close();console.log(erros.length?erros.length+' ERRO(S)':'TUDO CERTO');process.exit(erros.length?1:0);})().catch(e=>{console.log(e);process.exit(1);});

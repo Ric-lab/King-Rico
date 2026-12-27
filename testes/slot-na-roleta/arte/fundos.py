@@ -1,6 +1,6 @@
-"""Os nove lugares recompostos para a slot redonda (tintas e peças são as da prévia, em compose.py).
+"""Oito lugares da prévia recompostos para a slot redonda (tintas e peças são as dela, em compose.py). O nono, o Parque Real, é todo daqui: ver parque/.
 
-ORIGEM=.../art-source/scenes python fundos.py /tmp/pecas pasta-de-saída [lugar ... | luzes | carrossel | enfeites | festa | ganges]
+ORIGEM=.../art-source/scenes python fundos.py /tmp/pecas pasta-de-saída [lugar ... | luzes | enfeites | festa | ganges]
 Regras do dono: embaixo da máquina só aparece o piso do jogo, que vai até atrás da roda; toda peça pisa num chão visível
 (rua, areia, neve, cais ou jardim), nunca em nuvem nem em gramado grande; de preferência construção de traço simples, e
 bicho ou gente só pequeno, longe e discreto; partir do que já está bom na prévia.
@@ -22,11 +22,10 @@ from bandeira import bandeira
 from chuva import nuvem_carregada
 from franca import francesa
 from luzes_de_londres import cabines, janelas, neon, pernas, pernas_de_dia, predio, relogio, roda_de_dia
-from compose import H, W, checker, deco, floor, gleam, harlequin, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
+from compose import H, W, checker, deco, floor, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
 
 # lugar: {d: monumento à direita, e: peça da esquerda}, cada um (escala, x e y de origem, x e y de destino)
 GRUPOS = {
-    'circus': dict(d=(.97, 655, 484, 666, 472), e=(.92, 604, 36, 193, 232)),
     'egypt': dict(d=(1.4, 604, 22, 650, 20), e=(1.5, 40, 176, 44, 208)),
     'paris': dict(d=(1.72, 628, 8, 676, 14), e=(1.45, 150, 238, 172, 290)),
     'new-york': dict(d=(1.4, 634, 8, 672, 12), e=(1.27, 130, 330, 120, 396)),
@@ -132,80 +131,6 @@ def monte(img, x, y, rx, ry, tons, alfa=1., macio=0.):
     a = np.clip(np.sqrt(k.clip(0)) * ry - np.abs(yy - y) + .5, 0, 1) * (k > 0)
     a = cv2.GaussianBlur(a, (0, 0), macio) if macio else a
     return over(img, ramp([(y - ry + i * 2 * ry / (len(tons) - 1), t) for i, t in enumerate(tons)], yy), a * alfa)
-
-
-# Parque (Circo Real): um chão só, de coluna a coluna, com o carrossel à esquerda e o castelo à direita, de pé nele (POR-QUE-FUNCIONA.md).
-PRACA = 448                                                             # onde a praça encontra o céu, atrás do castelo e do carrossel
-MURETA = (513, 543)                                                     # a mureta da praça, que atravessa a tela inteira; o castelo e o carrossel terminam antes dela, com chão à vista no meio (dono, 25/12)
-
-
-def cheia(pontos, q=4):
-    a = np.zeros((620 * q, W * q), 'uint8')
-    cv2.fillPoly(a, [np.round(np.array(pontos) * q * 16).astype('int32')], 255, cv2.LINE_AA, 4)
-    return np.pad(cv2.resize(a, (W, 620), interpolation=cv2.INTER_AREA) / 255., ((0, H - 620), (0, 0)))
-
-
-def praca(img):
-    """Chão calmo, num tom quente só, com as juntas correndo para o fundo."""
-    a, b = MURETA
-    t = (yy - PRACA).clip(0)
-    fuga = (xx - 431.5) / (t + 60)
-    placas = np.minimum(np.abs(fuga * 2.4 - np.round(fuga * 2.4)) / 2.4 * (t + 60), np.abs(yy - np.where(yy < b, PRACA + 19, b + 38 * np.round((yy - b) / 38).clip(1))))
-    chao = over(ramp([(PRACA, '#ffc79a'), (b, '#ffd3a0'), (FUNDO, '#f6b487')], yy), rgb('#d98a78'), np.clip(1.2 - placas, 0, 1) * .5)
-    img = over(img, chao, np.clip(yy - PRACA + .5, 0, 1))
-    return over(img, rgb('#a8508a'), np.exp(-(t / 5) ** 1.2) * (yy >= PRACA) * .35)
-
-
-def mureta_da_praca(img):
-    """Azul com estrelas de ouro, de lado a lado, entre a praça e a roda."""
-    a, b = MURETA
-    dentro = lambda y0, y1: np.clip(yy - y0 + .5, 0, 1) * np.clip(y1 - yy + .5, 0, 1)
-    img = over(img, rgb('#a8508a'), np.exp(-((yy - b).clip(0) / 9) ** 1.2) * (yy >= b - 1) * .5)            # sombra dela na praça
-    img = over(img, ramp([(a, '#5a48d8'), (b, '#3426a0')], yy), dentro(a, b))
-    img = over(img, ramp([(a - 5, '#fff3b8'), (a - 1, '#f6b530'), (a + 4, '#a8590c')], yy), dentro(a - 5, a + 4))
-    img = over(img, ramp([(b - 4, '#ffd95e'), (b + 1, '#b8660f')], yy), dentro(b - 4, b + 1))
-    meio = (a + b) / 2 + 1
-    ang, estrela = np.arange(10) * np.pi / 5, []
-    for x in range(26, W, 54):
-        q = np.where(np.arange(10) % 2 == 0, 9.5, 4.1)
-        estrela.append(cheia(np.stack([x + q * np.sin(ang), meio - q * np.cos(ang)], 1)))
-    return over(img, rgb('#ffd84a'), np.maximum.reduce(estrela))
-
-
-def lampadas_do_castelo(png, d):
-    """Lâmpadas dos beirais e do portão, cada uma numa das duas levas, e a ponta dos mastros: tudo no quadro. As que a coluna e a cortina tapam ficam de fora."""
-    s, ax, ay, dx, dy = d
-    fio = json.loads(Path(png('castelo')).with_suffix('.json').read_text())
-    x, y = lambda u: round(dx + s * (u - ax), 1), lambda v: round(dy + s * (v - ay), 1)
-    moldura = cv2.dilate(c.layer(png, 'frame')[1].astype('float32'), np.ones((13, 13)))
-    livres = [(x(u), y(v)) for u, v in fio['lampadas'] if moldura[int(y(v)), int(x(u))] < .1]
-    return [[u, v, k % 2] for k, (u, v) in enumerate(livres)], [[x(u), y(v)] for u, v in fio['mastros']]
-
-
-def circus(png, d, e):
-    img = ramp([(0, '#241b78'), (90, '#46279e'), (190, '#8a3cba'), (300, '#d85cb4'), (400, '#ff9aa0'), (470, '#ffc39a'), (1300, '#ffbe92')], yy)      # escuro no alto: telhado azul, muro claro e fogos se soltam dele
-    img = stars(img, 170, 120, 21)
-    img = lay_clouds(img, [(-60, -30, 980, 420, True, .5)], '#ff9ac0', '#7a3cc0')
-    img = over(img, rgb('#ff8fd8'), np.exp(-(((xx - d[3]) / 210) ** 2 + ((yy - 210) / 190) ** 2)) * .34)
-    img = png.away(img)                                                 # os fogos estouram aqui, atrás das torres
-    img = praca(img)
-    s, _, _, x, pe = d
-    img = monte(img, x + 4 * s, pe + 5, 186 * s, 8, ['#a8508a', '#a8508a'], .55, 5)
-    muro, a = moved(png, 'castelo', d)
-    img = over(img, over(muro, rgb('#ffb48a'), smooth(pe - 150, pe + 10, yy) * .16), a)      # a luz dos refletores sobe do chão
-    for u, v, _ in lampadas_do_castelo(png, d)[0]:
-        img = gleam(img, u, v, 5, '#ffd890', .4)
-        img = over(img, rgb('#fff6d0'), np.clip(1.9 - np.hypot(xx - u, yy - v), 0, 1))
-    s, _, _, x, topo = e
-    k = s / 1.65                                                        # o estrado foi modelado para o carrossel de 1,65
-    img = monte(img, x, topo + 446 * k, 290 * k, 9, ['#a8508a', '#a8508a'], .6, 5)
-    img = over(img, *moved(png, 'palco', (k, 650, 28, x, topo)))
-    roda, a = moved(png, 'monument', e)
-    base = topo + s * (207 - e[2])
-    img = over(img, roda, a * (1 - smooth(base + 1, base + 5, yy)))
-    img = mureta_da_praca(img)
-    moldura, a = c.layer(png, 'frame')
-    return piso(img, (moldura * rgb('#d89ab0'), a), '#4a0a4a', '#a8248c', harlequin(), glow='#ffc0e0', shine=.3)      # moldura mais escura que a cena
 
 
 TRILHA = [(0, 432), (170, 410), (330, 418), (520, 440), (700, 408), (863, 378)]
@@ -544,8 +469,6 @@ def moscow(png, d, e):
 
 # Só estes trechos da cena passam na frente do que se mexe (nuvem, duna, moldura): viram recorte com transparência.
 def coberta(city):
-    if city == 'circus':
-        return [546, 0, 808, 268]                                       # as torres do castelo e a cortina, na frente dos fogos
     if city == 'egypt':
         return [0, 296, W, 456]                                         # a duna da caravana e as colunas, de um lado ao outro
     if city == 'taj-mahal':
@@ -809,22 +732,6 @@ def do_rio(folder, out):
         print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)
 
 
-def flamula(quadros=12, w=34, h=26, f=2, fino=4):
-    """A flâmula das torres do castelo ao vento: a onda sai do mastro, à direita, e o último quadro emenda no primeiro. O mastro está pintado no castelo."""
-    folha, z = Image.new('RGBA', (w * f * quadros, h * f)), f * fino
-    u = np.linspace(0, 1, 41)
-    for k in range(quadros):
-        onda = 6.2 * u - 2 * np.pi * k / quadros
-        x, meio, meia = w - 1 - 31 * u, 9 + 5 * u + 3.4 * u * np.sin(onda), 8 * (1 - .93 * u)
-        im = Image.new('RGBA', (w * z, h * z), (255, 95, 170, 0))
-        lapis = ImageDraw.Draw(im)
-        for i in range(40):
-            tom = rgb('#ff5faa') + (rgb('#ffb0d6') - rgb('#ff5faa')) * max(0, np.cos(onda[i])) * .75 + (rgb('#c81e78') - rgb('#ff5faa')) * max(0, -np.cos(onda[i])) * .75
-            lapis.polygon([(x[j] * z, (meio[j] + l * meia[j]) * z) for j, l in ((i, -1), (i + 1, -1), (i + 1, 1), (i, 1))], fill=(*(int(v * 255) for v in tom), 255))
-        folha.paste(im.resize((w * f, h * f), Image.LANCZOS), (k * w * f, 0))
-    return folha
-
-
 def cupulas(folder, out):
     """As sete cúpulas de Moscou girando (pede pecas.py moscow giro): uma folha de quadros para cada, recortada da cena pronta, e o lugar dela no quadro."""
     import re
@@ -877,29 +784,6 @@ def natal(folder):
     return [[(round(x + (u * im.width - (a + c_) / 2) * h / (d_ - b), 1), round(y - h + (v * im.height - b) * h / (d_ - b), 1), k) for u, v, k in luzes] for x, y, h in PINHEIROS]
 
 
-def carrossel(folder, out, w=104, h=130):
-    """O que se mexe no parque: os cavalos (48 rumos em duas filas de 24), a sanefa que passa na frente deles, no tamanho do carrossel, e a flâmula do castelo."""
-    folha = Image.new('RGBA', (w * 24, h * 2))
-    for k in range(48):
-        a = np.array(Image.open(folder / f'circus-horse-{k:02d}.png').convert('RGBA').crop((0, 22, 176, 242)).resize((w, h), Image.LANCZOS)).astype(float)
-        fundo = max(0, -np.cos(np.pi * k / 24))                          # do outro lado, na sombra (a mesma conta de life.py)
-        a[..., :3] = a[..., :3] * (1 - .3 * fundo) + np.array([150, 60, 130]) * .3 * fundo
-        folha.paste(Image.fromarray(a.astype('uint8')), (w * (k % 24), h * (k // 24)))
-    folha.save(out / 'roda-horse.webp', quality=62, alpha_quality=70, method=6)
-    d = GRUPOS['circus']['e']
-    s, ax, ay, dx, dy = d
-    cena = np.array(Image.open(folder / 'circus.webp').convert('RGB')).astype('float32')
-    cena = np.dstack([cena, moved(lambda part: folder / f'circus-{part}.png', 'monument', d)[1] * 255]).astype('float32')
-    capa = np.zeros((round(96 * s), round(240 * s), 4), 'float32')
-    for (x0, y0, x1, y1), (u, v) in (((484, 108, 724, 123), (0, 0)), ((570, 110, 638, 186), (0, 18))):     # sanefa e miolo, como em life.py
-        yk, xk = np.mgrid[:round((y1 - y0) * s), :round((x1 - x0) * s)].astype('float32')
-        r = np.s_[round(v * s):round(v * s) + yk.shape[0], round(u * s):round(u * s) + yk.shape[1]]
-        capa[r] = cv2.remap(cena, xk + dx + s * (x0 - ax), yk + dy + s * (y0 - ay), cv2.INTER_CUBIC)[:capa[r].shape[0]]
-    Image.fromarray((capa.clip(0, 255) + .5).astype('uint8')).save(out / 'roda-carousel.webp', quality=90, method=6)
-    flamula().save(out / 'roda-pennant.webp', quality=88, alpha_quality=90, method=6)
-    print(*(f'{n} {(out / f"roda-{n}.webp").stat().st_size}' for n in ('horse', 'carousel', 'pennant')))
-
-
 if __name__ == '__main__':
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
     import fundos_novos as novos                                        # Rio, Mediterrâneo, Dubai, Sydney, Lua e Espaço
@@ -911,8 +795,6 @@ if __name__ == '__main__':
         sys.exit(enfeites(folder, out) or novos.enfeites(folder, out))
     if sys.argv[3:4] == ['novos']:                                     # só o que se mexe nos lugares novos, em todos ou nos que vierem depois
         sys.exit(novos.enfeites(folder, out, sys.argv[4:]))
-    if sys.argv[3:] == ['carrossel']:
-        sys.exit(carrossel(folder, out))
     if sys.argv[3:] == ['festa']:
         sys.exit(festa(folder, out))
     if sys.argv[3:] == ['ganges']:
@@ -925,8 +807,8 @@ if __name__ == '__main__':
             pesa(cena, out / f'roda-{city}.webp', q)
             if (out / f'roda-{city}.webp').stat().st_size < 250_000:
                 break
-        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('circus', 'london', 'egypt', 'dubai', 'taj-mahal') else None
-        if city in ('circus', 'london', 'egypt', 'dubai', 'taj-mahal'):
+        c.finish(scene(city, folder, False), folder / f'{city}.webp') if city in ('london', 'egypt', 'dubai', 'taj-mahal') else None
+        if city in ('london', 'egypt', 'dubai', 'taj-mahal'):
             seen = (scene(city, folder, False, 1.) - scene(city, folder, False, 0.)).mean(2).clip(0, 1)
             box = coberta(city)
             im = Image.open(folder / f'{city}.webp').convert('RGB').crop(box)
@@ -939,15 +821,14 @@ if __name__ == '__main__':
                 c.finish(scene(city, folder, on), folder / f"{city}-{'acesa' if on else 'apagada'}.png")
         print(city, (out / f'roda-{city}.webp').stat().st_size, flush=True)
     novos.anota(folder, out)
-    if sys.argv[3:] and all(city in novos.GRUPOS for city in sys.argv[3:]):      # lugar novo não mexe nas medidas dos outros nove
+    if sys.argv[3:] and all(city in novos.GRUPOS for city in sys.argv[3:]):      # lugar novo não mexe nas medidas dos outros
         sys.exit()
-    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('circus', 'london', 'egypt', 'taj-mahal') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
+    medidas = {k: {**v, **({'cobre': coberta(k)} if k in ('london', 'egypt', 'taj-mahal') else {})} for k, v in GRUPOS.items() if k not in novos.GRUPOS}
     linha = cv2.GaussianBlur(np.interp(np.arange(W), *zip(*TRILHA)).astype('float32')[None], (0, 0), 30, borderType=cv2.BORDER_REPLICATE)[0]      # a crista, como em compose.hill
     medidas['egypt']['crista'] = [(x, round(float(linha[min(x, W - 1)]), 1)) for x in range(0, W + 30, 30)]
     onde = lambda lado, x, z: [GATOS[lado] + (1 if lado == 'e' else -1) * x * GATO, SENTA - z * GATO]
     medidas['fuji'].update(aceno={lado: caixa(lado, *ACENO[lado]) for lado in GATOS}, medida=GATO, koban=onde('e', 10.5, 14.5), cristal=onde('d', 3.4, 13.6), torre=recorte_torre(), ponta=[TORRE[0], TORRE[1] - 199],
                            lampadas=lampadas(folder))
-    medidas['circus'].update(zip(('lampadas', 'mastros'), lampadas_do_castelo(lambda part: folder / f'circus-{part}.png', GRUPOS['circus']['d'])))
     medidas['great-wall'].update(enfeites_da_muralha(folder))
     medidas['moscow'].update(natal=natal(folder), cupulas=cupulas(folder, out))
     (out / 'grupos.mjs').write_text('// Gerado por fundos.py: d é o lado do monumento, e é o lado esquerdo (escala, origem x e y, destino x e y no quadro).\nexport const GRUPOS=' + json.dumps(medidas) + ';\n')

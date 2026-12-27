@@ -37,7 +37,7 @@
    (dono, 25/12: "o meio fica só com as fitas"). Medidas com a roda parada, em pontos do palco a partir do centro: raio 169, divisas a 56,3, peças laterais a 100,6, linhas a 76,2.
    A peça lateral fica mais perto da divisa que do aro (folga de 10): é o que deixa a do canto caber no círculo.
    O tranco do começo do giro é o pulso de roda.mjs, somado a isto. */
-.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1;--tr-gx:0px;--tr-gy:0px;--tr-gira:0deg;--tr-rei:0px;--tr-aro3:723px;--tr-visor:max(calc(var(--tr-aro3) - 38px),687.5px)}
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1;--tr-gx:0px;--tr-gy:0px;--tr-gira:0deg;--tr-rei:0px;--tr-aro3:723px;--tr-visor:clamp(687.5px,calc(var(--tr-aro3) - 38px),692px)}
 .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.02;--tr-m:1.008;--tr-gx:-.4px;--tr-gy:6.1px;--tr-gira:1deg;--tr-rei:-3px}
 /* Câmera. Parada, a roda ocupa a largura da tela. Do toque no SPIN até a rodada acabar ela cresce 6,8% (--tr-z), o máximo em que os doze números continuam inteiros na tela, e fica nesse tamanho em todas as cenas.
    Dali em diante quem avança é só a slot, por cima da faixa (--tr-m): a slot cresce de 8% a 9% no giro, 10% na trinca e 11% da terceira cascata em diante e no MAX.
@@ -111,7 +111,7 @@
 .park-circus-stage:has(.kr-wheel) .park-reels>.park-reel-cell{overflow:visible!important}
 /* A base é arrumada pelos círculos do piso, que ficam no mesmo lugar em todos os cenários (dono, 26/12): os botões no círculo do centro, o SPIN alto até o segundo aro e o visor parado, com o terceiro
    aro passando atrás da parte de baixo dele. --tr-aro3 é a altura desse aro em pontos do palco; roda.mjs mede em cada tela.
-   O visor desceu de 8 a 11 pontos (dono, 27/12: "só o suficiente para acomodar a roleta"): no maior tranco a roda chega a 683, e ele nunca começa antes de 687,5 (--tr-visor). */
+   O visor desceu até 11 pontos (dono, 27/12: "só o suficiente para acomodar a roleta"): no maior tranco a roda chega a 683, e ele nunca começa antes de 687,5 (--tr-visor). Nas telas 20:9 o aro já passa mais baixo e a roda não chegava nele: o teto de 692 guarda ali a folga até o SPIN. */
 .park-circus-stage .kr-factor.kr-factor{top:var(--tr-visor);left:var(--tr-x);width:164px;height:46px;border:0;background:none;box-shadow:none}
 .kr-factor.kr-factor:before,.kr-factor.kr-factor:after{width:100%;left:0;transform:none;top:0;bottom:0;border-radius:23px}
 .kr-factor.kr-factor output{left:calc(50% - 100px);top:calc(50% - 26px);transform:scale(.86)}

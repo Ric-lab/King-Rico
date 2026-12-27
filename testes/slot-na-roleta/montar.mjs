@@ -102,7 +102,7 @@ await troca('Fortune Circus.dc.html',['const r = 6, X = PAD + 1','const r = fram
 await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button'],
  // O site do teste não tem o sw.js: pedi-lo só deixava um erro 404 em toda abertura.
  ["if ('serviceWorker' in navigator) {\n    addEventListener('load', () => navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).catch(() => {}), {once:true});\n  }\n",'']);
-// Fundos recompostos para a roda (arte/fundos.py): as nove cenas da prévia, com luzes e recortes próprios, e seis lugares novos (arte/fundos_novos.py). O que se mexe acompanha o lado em que está.
+// Fundos recompostos para a roda: o Parque Real (arte/parque), oito cenas da prévia, com luzes e recortes próprios (arte/fundos.py), e seis lugares novos (arte/fundos_novos.py). O que se mexe acompanha o lado em que está.
 const LUGARES=['circus','egypt','paris','new-york','fuji','great-wall','taj-mahal','london','moscow'],cenas='assets/scenes/';
 // storm, clock e gherkin-rain são só matéria da pintura do temporal (arte/chuva.py): não vão para o site.
 for(const f of await readdir(path.join(aqui,'arte/cenas')))if(!/^roda-(storm|clock|gherkin-rain)\.webp$/.test(f))await cp(path.join(aqui,'arte/cenas',f),path.join(jogo,f.endsWith('.mjs')?P+(f==='luzes.mjs'?'place-lights.mjs':f):cenas+f));
@@ -112,6 +112,23 @@ await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/ro
  // O próximo lugar espera já aberto na memória: ao viajar, ele aparece no mesmo toque.
  ['const ready=async src=>{const image=new Image();','let quente=[];\n const ready=async src=>{const image=new Image();quente.push(image);'],
  ['if(asked!==place)return;\n  if(!loaded)','if(asked!==place)return;\n  quente=[];\n  if(!loaded)'],['if(place!==shown)load(place);','if(place!==shown){quente=[];return load(place);}'],
+ // A primeira cena se chama Parque Real (dono, 27/12) e tem duas pinturas: a leve abre na hora, e a de 4K entra no lugar dela já aberta na memória, sem piscar. Aparelho fraco ou em economia de dados fica com a leve.
+ ["name:'Circo Real',art:'/assets/scenes/roda-circus.webp'","name:'Parque Real',art:'/assets/scenes/roda-circus.webp',nitida:'/assets/scenes/roda-circus-nitida.webp'"],
+ [' async function show(place){',` const fraco=navigator.connection?.saveData||navigator.deviceMemory<3;
+ // O endereço da imagem vai numa regra de estilo. Numa variável de CSS, como era, cada passo de qualquer animação fazia o navegador achar que a imagem tinha mudado e redesenhar o fundo inteiro, umas doze vezes por segundo.
+ const regra=document.head.appendChild(document.createElement('style'));let emCima=shown.art;
+ const pinta=(cima,baixo)=>{emCima=cima;regra.textContent=[['',baixo],['::before',cima]].map(([onde,arte])=>\`.park-circus-scene .park-circus-ambient.park-circus-ambient.park-circus-ambient\${onde}{background-image:url("\${arte}")!important}\`).join('');};
+ async function afina(place){
+  if(!place.nitida||fraco||place!==asked)return;
+  const image=new Image(),entrou=new Promise(ok=>setTimeout(ok,700));image.fetchPriority='high';image.src=place.nitida;
+  try{await image.decode();}catch{return;}                    // sem internet: fica a leve
+  await entrou;                                                // a passagem de um lugar para o outro termina antes
+  if(shown===place)pinta(place.nitida,place.art);
+ }
+ setTimeout(()=>afina(shown),300);
+ async function show(place){`],
+ ["  ambient.style.setProperty('--kr-place-old',`url(\"${shown.art}\")`);\n  ambient.style.setProperty('--kr-place',`url(\"${place.art}\")`);","  pinta(place.art,emCima);"],
+ ["ambient.setAttribute('data-enter','');","ambient.setAttribute('data-enter','');afina(place);"],
  // Depois de Moscou a viagem segue por seis lugares que a prévia não tem; a penúltima parada é a Lua e a última, o Espaço (dono, 26/12).
  ["mini:'/assets/scenes/roda-mini-moscow.webp'}];",`mini:'/assets/scenes/roda-mini-moscow.webp'},
  {id:'rio',name:'Rio de Janeiro',art:'/assets/scenes/roda-rio.webp',mini:'/assets/scenes/roda-mini-rio.webp'},
@@ -123,20 +140,13 @@ await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/ro
 await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 // O teste dos lugares cobra as mesmas regras, com os nomes daqui. O Fuji não tem folha de janelas acesas: no lugar do pagode está a Skytree.
 await troca('tests/places.test.mjs',["art.replace('royal-','mini-')","art.replace('roda-','roda-mini-')"],["['fuji','moscow',","['moscow',"],["'life-lights-'+id","'roda-lights-'+id"]);
-const vida=id=>id==='moscow'?'':id==='circus'?`const frame=lado(tela,'circus','e');`:`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
-await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {castelo,caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,nuvens,temporal,tempo,frenteDaCidade,rodaAcesa,pernasDaRoda,predio,janelasAcesas,francesa,luzinhas,neve,cupulas,relogio,estrelas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
- ...[['circus','circus'],['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
- // Carrossel do outro lado da tela, no tamanho novo: os cavalos vêm em duas filas de 24, para a folha caber na placa de vídeo de celular antigo.
- ['/assets/scenes/life-horse.webp','/assets/scenes/roda-horse.webp'],['/assets/scenes/life-carousel.webp','/assets/scenes/roda-carousel.webp'],
- ['acted(horse,48,Array.from({length:48},(_,q)=>[(48-q)%48,time/48]),{delay:delay-time/96});',"horse.style.backgroundSize='2400% 200%';\n  forever(horse,Array.from({length:49},(_,q)=>{const k=(48-q)%48;return {backgroundPosition:`${(k%24/23*100).toFixed(4)}% ${k>23?100:0}%`,offset:q/48,easing:'steps(1,end)'};}),time,{delay:delay-time/96});"],
- // Parque (dono, 26/12: "tem que ficar mais disney"): o castelo com fogos, flâmulas e lâmpadas entra no lugar da tenda, do balão e do trem.
- [' // Carrossel: seis cavalos dão a volta'," castelo({piece,forever},tela,GRUPOS.circus,coberta);\n // Carrossel: seis cavalos dão a volta"],
- [` // Ao longe, à esquerda, um balão real sobe e desce com a brisa.
- const balloon=piece(frame,{x:70,y:190,w:96,h:140});
- forever(balloon,[{transform:'translateX(-7px)'},{transform:'translateX(8px)'}],13000,{easing:'ease-in-out',direction:'alternate',delay:-5000});
- forever(piece(balloon,{x:0,y:0,w:96,h:140,art:'/assets/scenes/life-balloon.webp',css:'transform-origin:50% 40%;'}),[{transform:'translateY(7px) rotate(-1.4deg)'},{transform:'translateY(-8px) rotate(1.4deg)'}],8200,{easing:'ease-in-out',direction:'alternate',delay:-2600});
-`,''],
- ["'/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp']","'/assets/scenes/life-bulbs.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-pennant.webp','/assets/scenes/roda-cover-circus.webp']"],
+const vida=id=>id==='moscow'?'':`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
+await troca(P+'place-life.mjs',
+ // Parque Real (dono, 27/12): a cena inteira é nova, pintada em 4K (arte/parque), e o que se mexe nela está em vida.mjs. Da prévia não sobra nada aqui.
+ [(await readFile(path.join(jogo,P,'place-life.mjs'),'utf8')).match(/function circus\(frame\)\{[\s\S]*?\n\}\n/)[0],"function circus(tela){\n parque({piece,forever},tela,PARQUE);\n}\n"],
+ ["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {PARQUE} from './parque.mjs';\nimport {parque,caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,nuvens,temporal,tempo,frenteDaCidade,rodaAcesa,pernasDaRoda,predio,janelasAcesas,francesa,luzinhas,neve,cupulas,relogio,estrelas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+ ...[['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
+ ["art:['/assets/scenes/life-horse.webp','/assets/scenes/life-carousel.webp','/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp']","art:['/assets/scenes/roda-horse.webp','/assets/scenes/roda-carousel.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-pennant.webp','/assets/scenes/roda-cover-circus.webp']"],
  // Egito: a caravana atravessa a tela inteira, em vez de rodar sem fim no canto.
  [`// Uma caravana cruza a crista da duna: viajante e carga se revezam. O pé pisa por 20 px em 62% do passo,
  // e a volta tem seis passos certos: não escorrega na areia nem dá pulo na emenda.
@@ -173,7 +183,7 @@ await troca(P+'place-life.mjs',["const W=863,H=1823;","import {GRUPOS} from './g
  ["piece(frame,{x:40,y:174,w:188,h:176,art:'/assets/scenes/life-cover-london.webp'})","frenteDaCidade({piece},sol,'/assets/scenes/roda-cover-london.webp')"],
  ...['paris','taj-mahal'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
  ['/assets/scenes/life-eye.webp','/assets/scenes/roda-eye.webp'],['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-egypt-v2.webp','/assets/scenes/roda-cover-egypt.webp'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
-for(const f of await readdir(path.join(jogo,cenas)))if(/^(mini-.*|royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|mill|caravan|eye|snow|bell))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||/^(life|mini)-/.test(f)))await rm(path.join(jogo,cenas,f));
+for(const f of await readdir(path.join(jogo,cenas)))if(/^(mini-.*|royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|bulbs|balloon|mill|caravan|eye|snow|bell))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||/^(life|mini)-/.test(f)))await rm(path.join(jogo,cenas,f));
 // Rio, Mediterrâneo, Dubai e Sydney: lugares que só o teste tem, com as próprias medidas.
 const CUPULAS=['ouro','vermelha','azul','verde','laranja','turquesa','rosa'];
 const feita=await readFile(path.join(jogo,P+'place-life.mjs'),'utf8'),sinos=feita.slice(feita.indexOf(' // Três sinos balançam'),feita.indexOf(' return stop;\n}\n\n// Fogos de verdade'));
