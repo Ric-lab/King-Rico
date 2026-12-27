@@ -10,10 +10,10 @@ from scipy.interpolate import PchipInterpolator
 EIXO, PE, S = 666, 472, .97
 CASA = lambda x, y, z: (EIXO + S * x, S * y, U(PE) + S * z)
 TINTAS = dict(
-    pedra=dict(cor=MARFIM, aspero=.7, quina=1., fresta=SOMBRA, fundo=.65, alcance=16),
-    longe=dict(cor=PEROLA, aspero=.75, quina=1., fresta=SOMBRA, fundo=.55, alcance=16),
-    guarnicao=dict(cor='#fbf2e8', aspero=.5, verniz=.1, quina=.8, fresta=SOMBRA, fundo=.55, alcance=9),
-    telha=dict(cor=ANIL, aspero=.42, verniz=.3, quina=.45, fresta=ANIL_FUNDO, fundo=.5, alcance=7),
+    pedra=dict(cor=MURO, aspero=.7, quina=1., fresta=SOMBRA, fundo=.65, alcance=16),
+    longe=dict(cor=MURO_LONGE, aspero=.75, quina=1., fresta=SOMBRA, fundo=.55, alcance=16),
+    guarnicao=dict(cor=GUARNICAO, aspero=.5, verniz=.1, quina=.8, fresta=SOMBRA, fundo=.55, alcance=9),
+    telha=dict(cor=TELHA, aspero=.42, verniz=.3, quina=.45, fresta=TELHA_FUNDO, fundo=.5, alcance=7),
     ouro=dict(OURO, cor=OURO_COR, aspero=.3),
     estrela=dict(OURO, cor='#ffd890', aspero=.3, luz='#ffb040', forca=.28),
     vidro=dict(cor='#000000', vitral=(LUZ, LUZ_BEIRA, 1.5)),

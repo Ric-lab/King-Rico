@@ -53,9 +53,9 @@ await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,pe
 // Vezes 1,3 eles voltam a tomar a janela inteira, com os raios terminando no aro.
 await troca(P+'royal-sign.mjs',['font-size:${m.width}px','font-size:${m.width*1.3}px']);
 await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.3/95']);
-// Roda em cores quentes (V-69, publicada direto no site em 27/12): vermelho, esmeralda, laranja e ouro, riscas cor de creme e contorno mais escuro no ×10 que voa.
+// Cores da roda (V-69 e V-71, publicadas direto no site em 27/12): azul-violeta no ×1, esmeralda, laranja e ouro, riscas cor de creme e contorno mais escuro no ×10 que voa.
 await troca(P+'royal-wheel.mjs',
- ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#ac0a18','#ed2316','#ff8060'],2:['#006344','#00b96b','#90ffb5'],5:['#cc4700','#ff8400','#ffcc4b'],10:['#cc8500','#ffd321','#fffdb1']"],
+ ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#4210a9','#5941f5','#91aaff'],2:['#006344','#00b96b','#90ffb5'],5:['#cc4700','#ff8400','#ffcc4b'],10:['#cc8500','#ffd321','#fffdb1']"],
  ['fill="#fff" opacity=".22"','fill="#fff3c9" opacity=".19"'],
  ["n.style.setProperty('--tone',TONES[x][0])","n.style.setProperty('--tone',x===10?'#874100':TONES[x][0])"]);
 // Câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.

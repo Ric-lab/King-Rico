@@ -19,3 +19,17 @@ def revela(cor):
     g = 1 - 1 / (tira * (pico - novo) + 1)
     c = np.where(pico < comeca, c, alto * (1 - g) + novo * g)
     return srgb(c)
+
+
+def desrevela(cor):
+    """O caminho de volta: a luz linear que sai da revelação com esta cor. Serve para o que é pintado, como o céu, chegar à tela na cor da paleta."""
+    t = np.asarray(cor, 'f4')
+    comeca = .8 - .04
+    d = 1 - comeca
+    pico = t.max(-1, keepdims=True)
+    cheio = np.minimum(pico, .93)
+    antes = np.where(pico < comeca, pico, d * d / (1 - cheio) - d + comeca)
+    g = 1 - 1 / (.15 * (antes - cheio) + 1)                                  # o quanto a revelação clareia para o branco: devolve antes
+    c = np.where(pico < comeca, t, ((t - cheio * g) / np.maximum(1 - g, 1e-6)).clip(0) * antes / cheio)
+    menor = c.min(-1, keepdims=True)
+    return c + np.where(menor < .04, np.sqrt(menor.clip(0) / 6.25) - menor, .04)
