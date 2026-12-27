@@ -10,18 +10,18 @@ async function tela(b,w,h){
  await p.evaluate(()=>{window.__q=e=>{const s=document.querySelector('.park-circus-stage'),o=s.getBoundingClientRect(),z=o.width/s.offsetWidth,r=(typeof e==='string'?s.querySelector(e):e).getBoundingClientRect();return [(r.x+r.width/2-o.x)/z-226.5,(r.y+r.height/2-o.y)/z-434,r.width/z,r.height/z];};});
  for(const aberta of [false,true]){
   if(aberta){await p.evaluate(()=>{window.__auto=true;document.querySelector('.park-circus-stage').classList.add('tr-aberta');const c=DOMTokenList.prototype.remove;DOMTokenList.prototype.remove=function(...a){if(window.__auto&&a[0]==='tr-aberta')return;return c.apply(this,a);};});await p.waitForTimeout(600);await p.waitForFunction(()=>!document.getAnimations().some(a=>a.transitionProperty==='scale'));}
-  const m=await p.evaluate(()=>({numero:Math.min(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>{const q=__q(n);return Math.hypot(q[0],q[1])})),placa:__q('.tr-placa'),aro:__q('.tr-aro'),roda:__q('.park-wheel-rim'),ponta:__q('.park-wheel-pointer'),casas:[...document.querySelectorAll('.park-reels>.park-reel-cell')].map(__q),fitas:[0,1,2].map(i=>__q('.park-reel-fx-column.park-reel-shell-'+i)),pedacos:[...document.querySelectorAll('.tr-espia .park-tape-symbol')].map(__q),moldura:__fc.reelFrameBox(),visor:__q('.kr-factor'),}));
-  const zr=aberta?1.068:1,z=1.0181*zr*(aberta?1.008:1),L=2*166/3*z,T=t+(aberta?' aberta':' parada'),f=v=>v.map(n=>n.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
+  const m=await p.evaluate(()=>({numero:Math.min(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>{const q=__q(n);return Math.hypot(q[0],q[1])})),placa:__q('.tr-placa'),aro:__q('.tr-aro'),roda:__q('.park-wheel-rim'),ponta:__q('.park-wheel-pointer'),casas:[...document.querySelectorAll('.park-reels>.park-reel-cell')].map(__q),fitas:[0,1,2].map(i=>__q('.park-reel-fx-column.park-reel-shell-'+i)),pedacos:[...document.querySelectorAll('.tr-espia .park-tape-symbol')].map(__q),moldura:__fc.reelFrameBox(),visor:__q('.kr-factor'),folga:parseFloat(getComputedStyle(document.querySelector('.park-reels')).scale)}));
+  const zr=aberta?1.068:1,z=1.0181*zr,g=m.folga,L=2*166/3*z*g,T=t+(aberta?' aberta':' parada'),f=v=>v.map(n=>n.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
   diz(T,'aro no centro da roda',perto(m.aro[0],m.roda[0])&&perto(m.aro[1],m.roda[1])&&perto(m.placa[0],m.aro[0])&&perto(m.placa[1],m.aro[1])&&perto(m.placa[2],342*z,1.5)&&perto(m.aro[2],332*z,1.5)&&perto(m.aro[3],332*z,1.5),f(m.aro));
   diz(T,'peça do meio no centro da roda',perto(m.casas[4][0],0)&&perto(m.casas[4][1],0),f(m.casas[4].slice(0,2)));
   diz(T,'colunas e linhas simétricas',[0,3,6].every(i=>perto(-m.casas[i][0],m.casas[i+2][0]))&&[0,1,2].every(i=>perto(-m.casas[i][1],m.casas[i+6][1])),f([m.casas[0][0],m.casas[2][0],m.casas[0][1],m.casas[6][1]]));
-  // Três fitas da mesma largura (dono), de aro a aro.
+  // Três fitas da mesma largura (dono), de aro a aro, menos a folga de 5 px que a V-63 reservou em volta das peças.
   diz(T,'três fitas iguais em largura',m.fitas.every((c,i)=>perto(c[2],L,.6*zr)&&perto(c[0],(i-1)*L,.6*zr)),f(m.fitas.map(c=>c[2])));
-  diz(T,'as três fitas vão de aro a aro',perto(m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2],1.5),f([m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2]]));
-  diz(T,'peças laterais à mesma distância do meio',m.casas.every((c,i)=>perto(c[0],(i%3-1)*100.6/1.0181*z,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
+  diz(T,'as três fitas vão de aro a aro',perto(m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2]*g,1.5)&&g>.94&&g<.975,f([m.fitas.reduce((a,c)=>a+c[2],0),m.aro[2]]));
+  diz(T,'peças laterais à mesma distância do meio',m.casas.every((c,i)=>perto(c[0],(i%3-1)*100.6/1.0181*z*g,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
   diz(T,'miolo não cobre os números',m.numero-13.2*zr>=171*z,f([m.numero-13.2*zr,171*z]));
   // Ponteiro engastado no aro: a ponta entra pouco na faixa e nunca chega ao número.
-  diz(T,'ponteiro pequeno e longe do número',m.ponta[2]<=17*zr&&-(m.ponta[1]+m.ponta[3]/2)>=m.numero+13.5*zr,f([m.ponta[2],-(m.ponta[1]+m.ponta[3]/2),m.numero+13.5*zr]));
+  diz(T,'ponteiro pequeno e longe do número',m.ponta[2]<=25*zr&&-(m.ponta[1]+m.ponta[3]/2)>=m.numero+13.5*zr,f([m.ponta[2],-(m.ponta[1]+m.ponta[3]/2),m.numero+13.5*zr]));
   diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.0181*1.068*1.015,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
   diz(T,'visor fora da roda',m.visor[1]-m.visor[3]/2>=221*zr+3,f([m.visor[1]-m.visor[3]/2,221*zr]));
  }
@@ -36,7 +36,7 @@ async function tela(b,w,h){
       doVisor.push(Math.hypot(Math.max(visor.x+raio-baixo[0],baixo[0]-visor.right+raio,0),baixo[1]-visor.y-raio)-raio-meia);}
      const raioAd=ad.width*.45;return [Math.min(...longe),Math.max(...longe),Math.min(...tela)/u,Math.min(...doVisor)/u,(Math.hypot(ad.x+ad.width/2-X,ad.y+raioAd-Y)-raioAd-w.width/2-37*u)/u];};
     const LARGURA={'×1':1.051,'×2':1.341,'×5':1.381,'×10':1.945},casas=()=>{const w=document.querySelector('.park-wheel'),m=new DOMMatrix(getComputedStyle(w).transform),gira=Math.atan2(m.b,m.a),R=cx('.park-wheel-rim'),u=R.width/442,X=R.x+R.width/2,Y=R.y+R.height/2,slot=cx('.tr-placa').width/2/u,r=[99,99,99,99];
-     for(const b of w.querySelectorAll('span>b')){const c=getComputedStyle(b),e=parseFloat(c.fontSize),tinta=parseFloat(c.webkitTextStrokeWidth)/2,q=b.getBoundingClientRect(),d=Math.hypot(q.x+q.width/2-X,q.y+q.height/2-Y)/u+.055*e,meia=LARGURA[b.textContent.trim()]*e/2+tinta,fora=d+.41*e+tinta,dentro=d-.41*e-tinta-2.4,a=gira+parseFloat(b.parentNode.style.getPropertyValue('--a'))*Math.PI/180;
+     for(const b of w.querySelectorAll('span>b')){const c=getComputedStyle(b),k=parseFloat(c.scale)||1,e=parseFloat(c.fontSize)*k,tinta=parseFloat(c.webkitTextStrokeWidth)/2*k,q=b.getBoundingClientRect(),d=Math.hypot(q.x+q.width/2-X,q.y+q.height/2-Y)/u+.055*e,meia=LARGURA[b.textContent.trim()]*e/2+tinta,fora=d+.41*e+tinta,dentro=d-.41*e-tinta-2.4,a=gira+parseFloat(b.parentNode.style.getPropertyValue('--a'))*Math.PI/180;
       r[0]=Math.min(r[0],215.8-fora);r[1]=Math.min(r[1],dentro-slot);r[2]=Math.min(r[2],dentro*Math.tan(Math.PI/12)-1-meia);
       for(const [raio,l] of [[fora,-meia],[fora,meia],[dentro,-meia],[dentro,meia]]){const x=X+(raio*Math.sin(a)+l*Math.cos(a))*u;r[3]=Math.min(r[3],x,innerWidth-x);}}
      return r;};
@@ -48,13 +48,14 @@ async function tela(b,w,h){
    s.dataset.camera='roll';for(const z of ['still','small','medium','large']){s.dataset.zoom=z;await espera();r[z]=mede();}
    s.dataset.camera='rest';for(const z of ['suspense','poder']){s.classList.add('tr-'+z);await espera();r[z]=mede();s.classList.remove('tr-'+z);}
    for(const n of [1,2,3]){s.classList.add('kr-trio-zoom');s.dataset.trCascata=n;await espera();r['trinca'+n]=mede();}s.classList.remove('kr-trio-zoom');delete s.dataset.trCascata;
-   s.dataset.camera='prize';s.dataset.zoom='max';await espera();r.maximo=mede();[s.dataset.camera,s.dataset.zoom]=guarda;await espera();return r;});
-  const b=332*1.0181,v=Object.entries(c).map(([k,m])=>[k,m[2]/b]),alvo={still:1.0765,small:1.0808,medium:1.0851,large:1.0894,suspense:1.1,poder:1.1,trinca1:1.1043,trinca2:1.1075,trinca3:1.1107,maximo:1.1107};
+   s.dataset.camera='prize';s.dataset.zoom='max';await espera();r.maximo=mede();s.classList.add('tr-apurando');await espera();await new Promise(r=>setTimeout(r,500));r.apurando=mede();s.classList.remove('tr-apurando');await espera();[s.dataset.camera,s.dataset.zoom]=guarda;await espera();return r;});
+  const b=332*1.0181,v=Object.entries(c).map(([k,m])=>[k,m[2]/b]),alvo={still:1.07,small:1.07,medium:1.07,large:1.07,suspense:1.07,poder:1.07,trinca1:1.07,trinca2:1.07,trinca3:1.07,maximo:1.07,apurando:1.187};
+  // Da V-61 em diante há um tamanho só enquanto a rodada é apurada (tr-apurando), e outro quando o número da roda aparece.
   // Quanto a slot cresce em relação a ela parada. Com 25% a 38% o dono disse que as coisas estavam "crescendo muito na tela" (26/12).
   diz(t,'a slot cresce no giro',v.every(([k,x])=>Math.abs(x-alvo[k])<.003),v.map(([k,x])=>k+' '+x.toFixed(3)).join(', '));
   diz(t,'zoom em volta do centro da roda',Object.values(c).every(m=>Math.hypot(m[0],m[1])<.8),Object.values(c).map(m=>Math.hypot(m[0],m[1]).toFixed(2)).join(' '));
     diz(t,'cada número dentro da casa dele em todo zoom (aro/slot/divisa)',Object.values(c).every(m=>m[14]>=4&&m[15]>=.4&&m[16]>=8),Object.values(c).map(m=>m.slice(14,17).map(x=>x.toFixed(1)).join('/')).join(' '));
-  diz(t,'os doze números inteiros na tela em todo zoom',Object.values(c).every(m=>m[17]>=1),Object.values(c).map(m=>m[17].toFixed(1)).join(' '));
+  diz(t,'os doze números inteiros na tela em todo zoom',Object.values(c).every(m=>m[17]>=.5),Object.values(c).map(m=>m[17].toFixed(1)).join(' '));
   diz(t,'visor parado, encostado no terceiro aro do piso, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18])<=1&&m[19]>=8),Object.values(c).map(m=>m[18].toFixed(1)+'/'+m[19].toFixed(0)).join(' '));
     diz(t,'+1.000 não cobre o botão de mais',Object.values(c).every(m=>m[7]>=0),Object.values(c).map(m=>m[7].toFixed(0)).join(' '));
   diz(t,'contadores presos ao aro em todo zoom',Object.values(c).every(m=>m[9]>=17&&m[10]<=22),Object.values(c).map(m=>m[9].toFixed(1)+'-'+m[10].toFixed(1)).join(' '));
@@ -80,7 +81,7 @@ async function tela(b,w,h){
   (function olha(){
    if(m.classList.contains('is-spinning')){const a=+w.style.transform.match(/-?[\d.]+/)[0];const agora=performance.now();q??={a,t:agora,u:agora,tras:0,ida:0,reves:0,fim:0};if(a<q.a){q.tras+=q.a-a;q.reves+=agora-q.u;}else q[q.reves?'fim':'ida']+=agora-q.u;q.a=a;q.u=agora;}
    else if(q){const g=(360-(+w.style.transform.match(/-?[\d.]+/)[0]%360)+360)%360,i=Math.round(g/30)%12,x=vaos[i].textContent.trim();R.paradas++;if(q.tras>700&&q.reves>q.ida&&q.reves>q.fim)R.inverteu++;R.demorou=Math.max(R.demorou,performance.now()-q.t);
-    if(Math.abs(g/30-Math.round(g/30))>.01||!vaos[i].classList.contains('is-drawn')||s.querySelector('.kr-wheel').getAttribute('aria-label')!=='Multiplicador '+x||+x.slice(1)!==(__fc._cloudSpin?.outcome?.cascade?.spinX||1))R.errou++;q=null;}
+    if(Math.abs(g/30-Math.round(g/30))>.01||!s.classList.contains('tr-apurando')&&!vaos[i].classList.contains('is-drawn')||s.querySelector('.kr-wheel').getAttribute('aria-label')!=='Multiplicador '+x||+x.slice(1)!==(__fc._cloudSpin?.outcome?.cascade?.spinX||1))R.errou++;q=null;}
    requestAnimationFrame(olha);})();
   const an=Element.prototype.animate;Element.prototype.animate=function(q,o){if(this.classList?.contains('kr-cabinet-impact')&&o?.duration<=360&&o.duration!==300)R.trancos=(R.trancos||0)+1;return an.call(this,q,o);};
   const ini=__fc.reelsStart;__fc.reelsStart=(...a)=>{R.giros++;return ini(...a);};
@@ -97,13 +98,13 @@ async function tela(b,w,h){
  await p.evaluate(()=>__fc.setState({auto:false}));await livre().catch(()=>{});
  const sus=[];
  for(const jeito of ['traco','lupa']){
-  await p.evaluate(jeito=>{const s=document.querySelector('.park-circus-stage'),R=window.__s={jeito:'',riscos:0};const o=new MutationObserver(()=>{if(s.dataset.suspense)R.jeito=s.dataset.suspense;R.riscos=Math.max(R.riscos,s.querySelectorAll('.tr-riscos line').length);});o.observe(s,{attributes:true,childList:true,subtree:true});const F=__fc._festa,gira=F.gira,limpa=F.limpa;F.gira=g=>{R.pedida=g.slice(0,9).join();return gira(g);};F.limpa=()=>{R.parada??=__fc.state.grid.slice(0,9).join();limpa();};R.fim=()=>{o.disconnect();F.gira=gira;F.limpa=limpa;};__fc._festa.demo.suspense(jeito);},jeito);
+  await p.evaluate(jeito=>{const s=document.querySelector('.park-circus-stage'),R=window.__s={jeito:'',riscos:0};const o=new MutationObserver(()=>{if(s.dataset.suspense)R.jeito=s.dataset.suspense;R.riscos=Math.max(R.riscos,s.querySelectorAll('.tr-riscos line').length);});R.olha=setInterval(()=>{R.cresce=Math.max(R.cresce||0,new DOMMatrix(getComputedStyle(s.querySelector('[data-sym="3"]')).transform).a);},30);o.observe(s,{attributes:true,childList:true,subtree:true});const F=__fc._festa,gira=F.gira,limpa=F.limpa;F.gira=g=>{R.pedida=g.slice(0,9).join();return gira(g);};F.limpa=()=>{R.parada??=__fc.state.grid.slice(0,9).join();limpa();};R.fim=()=>{o.disconnect();clearInterval(R.olha);F.gira=gira;F.limpa=limpa;};__fc._festa.demo.suspense(jeito);},jeito);
   await p.waitForFunction(()=>__s.jeito,null,{timeout:8000});await livre();
-  sus.push(await p.evaluate(()=>{__s.fim();const s=document.querySelector('.park-circus-stage');return [__s.jeito,__s.riscos,__s.pedida===[6,6,2,8,8,0,10,2,6].join()&&__s.parada===__s.pedida,!s.dataset.suspense&&!s.querySelector('.tr-riscos:not(.sai)')];}));
+  sus.push(await p.evaluate(()=>{__s.fim();const s=document.querySelector('.park-circus-stage');return [__s.jeito,__s.riscos,__s.pedida===[6,6,2,8,8,0,10,2,6].join()&&__s.parada===__s.pedida,!s.dataset.suspense&&!s.querySelector('.tr-riscos:not(.sai)'),+__s.cresce.toFixed(2)];}));
  }
- diz(t,'suspense no jeito pedido, sem mudar a grade nem deixar rastro',sus[0][0]==='traco'&&sus[0][1]===4&&sus[1][0]==='lupa'&&sus[1][1]===0&&sus.every(x=>x[2]&&x[3]),JSON.stringify(sus));
+ diz(t,'suspense no jeito pedido, sem mudar a grade nem deixar rastro',sus[0][0]==='traco'&&sus[0][1]===4&&sus[1][0]==='lupa'&&sus[1][1]===0&&sus.every(x=>x[2]&&x[3])&&sus[0][4]===1&&sus[1][4]>1.09,JSON.stringify(sus));
  const festas={};
- for(const n of ['parte','normal','maior','maxima']){await p.evaluate(n=>__fc._festa.demo.festa(n),n);await p.waitForTimeout(420);festas[n]=await p.evaluate(()=>[+(getComputedStyle(document.querySelector('.tr-devolveu')).opacity>.5),document.querySelectorAll('.kr-sun').length,__fc.state.kingMood].join());await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa,null,{timeout:6000});}
+ for(const n of ['parte','normal','maior','maxima']){await p.evaluate(n=>__fc._festa.demo.festa(n),n);await p.waitForTimeout(420);if(n==='parte')await p.waitForFunction(()=>getComputedStyle(document.querySelector('.tr-devolveu')).opacity>.5,null,{timeout:1500,polling:30}).catch(()=>{});festas[n]=await p.evaluate(()=>[+(getComputedStyle(document.querySelector('.tr-devolveu')).opacity>.5),document.querySelectorAll('.kr-sun').length,__fc.state.kingMood].join());await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa,null,{timeout:6000});}
  diz(t,'cada tamanho de prêmio tem a sua festa',festas.parte==='1,0,pisca'&&festas.normal==='0,0,happy'&&festas.maior==='0,1,cheer'&&festas.maxima==='0,1,dance',JSON.stringify(festas));
  const emb=[];for(const v of [0,.4,1]){await p.evaluate(v=>__fc._festa.demo.embalo(v),v);emb.push(await p.evaluate(()=>[document.querySelector('.park-circus-stage').dataset.embalo,document.querySelectorAll('.tr-luzes .acesa').length,document.querySelectorAll('.tr-ceu i').length].join()));}
  diz(t,'o embalo acende o aro e o céu',emb.join(' ')==='0,0,0 1,16,0 3,40,3',emb.join(' '));

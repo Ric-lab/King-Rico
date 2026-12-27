@@ -262,6 +262,56 @@ await troca(P+'royal-ui.mjs',["import {installRoda} from './roda.mjs';","import 
  ['const armor=s.armor||[],kept=[...s.ammo,...armor],','const armor=s.armor||[],passes=s.passes||[],kept=[...s.ammo,...armor,...passes],'],
  ["s.ammo.length?'+1 JOIA':'+1 ESCUDO'","s.ammo.length?'+1 JOIA':armor.length?'+1 ESCUDO':'+1 CARIMBO'"],
  ["const landed=Promise.all([s.ammo.length&&","const landed=Promise.all([passes.length&&passaporte.voa(cells[passes[0][1]],x.passaporte),\n    s.ammo.length&&"]);
+// O que entrou direto no site montado em 27/12, da V-60 à V-63, trazido para a fonte: sem isto a próxima montagem apagaria. roleta.css é o arquivo do site, sem mudança, e continua ligado no mesmo ponto da página.
+await cp(path.join(aqui,'roleta.css'),path.join(jogo,'ui/park/roleta.css'));
+await troca('Fortune Circus.dc.html',['<link rel="stylesheet" href="./ui/park/reel-symbols.css">','<link rel="stylesheet" href="./ui/park/reel-symbols.css">\n<link rel="stylesheet" href="./ui/park/roleta.css">'],
+ // A 60 quadros por segundo o último trecho da chegada pode cair entre dois quadros: a batida sai mesmo assim.
+ [' if (!c.hit && u > 0.985) { c.hit = true; c.onImpact && c.onImpact(); } }',' }'],
+ ['Math.sin(Math.PI * u) * (1 - u); v = 0; }\n          else { p = c.pf; v = 0; land = true; }\n        } else\n        if (t < e1)','Math.sin(Math.PI * u) * (1 - u); v = 0; }\n          else { p = c.pf; v = 0; land = true; }\n          if (!c.hit && t > e1 + .985 * c.S2) { c.hit = true; c.onImpact?.(); }\n        } else\n        if (t < e1)'],
+ ["details:'Gire os símbolos e veja os prêmios na tabela. Guarde 5 joias para abrir o bônus.',","receipt:s.menu ? this.lastSpinSummary() : null,\n        details:'Três joias em linha guardam uma joia. Se houver uma troca que forme trinca, o jogo usa uma joia para trocar duas peças vizinhas, no máximo uma vez por giro. Com 5 joias guardadas, outra trinca de joias dá um giro grátis.',"],
+ // A troca com joia põe no lugar de _cloudSpin um recibo de custo zero: o débito do giro fica guardado à parte.
+ ["catch (e) { this.setState({ spinning: false, auto: false }); cloud.error(e); return; }\n    finally { this._cloudRequest = false; }","catch (e) { this.setState({ spinning: false, auto: false }); cloud.error(e); return; }\n    finally { this._cloudRequest = false; }\n    this._spinDebit = { before: cloudResult.balanceBefore, debited: cloudResult.balanceDebited };"],
+ ['  lineLabels(res, bet, grid) {',`  lastSpinSummary() {
+    if (!this._spinDebit || this.cloudBusy() || this.state.balPending) return null;
+    const { before, debited } = this._spinDebit, final = this._cloudSpin?.baseBalance;
+    if (![before, debited, final].every(Number.isFinite)) return null;
+    const start = Math.round(before * 100), paid = Math.round(debited * 100), end = Math.round(final * 100);
+    return { cost: (start - paid) / 100, change: (end - start) / 100 };
+  }
+  lineLabels(res, bet, grid) {`]);
+await troca('ui/menu.js',["    .kr-menu-progress{",`    .kr-menu-receipt{margin:8px 18px 12px;padding:12px 14px;border-radius:14px;background:#1b0739;border:1px solid #ffd25770}
+    .kr-menu-receipt h3{font-size:17px;line-height:1.25;color:#ffdf86;margin:0 0 7px}
+    .kr-menu-receipt div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+    .kr-menu-receipt strong{color:#fff}
+    .kr-menu-progress{`],
+ ['screen,details,sfxLvl=2','screen,details,receipt,sfxLvl=2'],
+ ['  const [player,setPlayer]=React.useState(cloud?.player);',"  const localPreview=cloud?.uid==='park-preview';\n  const [player,setPlayer]=React.useState(cloud?.player);"],
+ ["      h('p',{className:'kr-menu-screen'},screen),",`      h('p',{className:'kr-menu-screen'},screen),
+      receipt && h('section',{className:'kr-menu-receipt','aria-label':'Último giro'},
+        h('h3',null,'Último giro em moedas'),
+        h('div',null,'Custo',h('strong',null,receipt.cost.toLocaleString('pt-BR'))),
+        h('div',null,'Variação do saldo',h('strong',null,receipt.change.toLocaleString('pt-BR',{signDisplay:'exceptZero'})))),`],
+ ["        h('p',null,cloud?.enabled\n","        localPreview && h('p',null,'Sure Win custa 5 vezes a aposta e garante uma trinca. O prêmio pode ser menor que o custo.'),\n        h('p',null,cloud?.enabled && !localPreview\n"]);
+// A roda para na casa sorteada, mas o número só acende depois da última trinca, quando a janela das fitas recua.
+await troca(P+'royal-wheel.mjs',["if(drawn){clear();pockets[index].classList.add('is-drawn');lit=performance.now();}","if(drawn&&!stage.classList.contains('tr-apurando'))destacar();"],
+ [' rest(false);\n return {\n  start(){\n   clear();if(reduced())return;',` function destacar(){clear();pockets[index].classList.add('is-drawn');lit=performance.now();}
+ async function revelar(){
+  if(!stage.classList.contains('tr-apurando'))return;
+  stage.classList.remove('tr-apurando');destacar();
+  if(reduced())return;
+  await stage.querySelector('.park-cabinet-body')?.getAnimations().find(a=>a.transitionProperty==='scale')?.finished.catch(()=>{});
+ }
+ rest(false);
+ return {
+  revelar,
+  start(){
+   clear();stage.classList.add('tr-apurando');if(reduced())return;`]);
+// Sem o tremor da máquina: com a slot ampliada até o fim, ele brigava com o recuo da janela. Na trinca, a peça e a etiqueta crescem só até onde cabem no círculo.
+await troca(P+'royal-ui.mjs',['boom();lamps();quake();','boom();lamps();'],['setTimeout(()=>{lamps();quake();},at)','setTimeout(lamps,at)'],['c.animate([{scale:0},{scale:1.5,offset:.6}','c.animate([{scale:0},{scale:1.12,offset:.6}'],
+ ["  if(!won.units)return display('Prêmio','0');\n","  await wheel.revelar();\n  if(!won.units)return display('Prêmio','0');\n"],
+ ['if(!r||!r.steps.length&&!x.offer){\n','if(!r||!r.steps.length&&!x.offer){\n   stopped.then(wheel.revelar);\n'],
+ ['stopped.then(()=>play(x,won)).catch(console.error)','stopped.then(()=>play(x,won)).catch(e=>{console.error(e);return wheel.revelar();})']);
+await troca(P+'royal-trio.mjs',['export function installTrio({cells,reduced}){',"// Nos quatro cantos, a peça premiada também precisa caber no círculo.\nconst impulso=i=>[0,2,6,8].includes(i)?'scale(1.05)':'scale(1.12)';\nexport function installTrio({cells,reduced}){"],["{transform:'scale(1.12)',offset:.4}",'{transform:impulso(part.i),offset:.4}'],["{transform:'scale(1.12)',offset:.3}",'{transform:impulso(i),offset:.3}']);
 // Contexto da sessão (dono, 27/12): festa do tamanho do prêmio, suspense, King pela sequência, embalo e ritmo. Contas em sessao.mjs, tela em festa.mjs. Nada aqui chega perto do sorteio.
 await troca(P+'royal-ui.mjs',["import {installPasse} from './passaporte.mjs';","import {installPasse} from './passaporte.mjs';\nimport {installFesta} from './festa.mjs';"],
  ['  strike(x.cascade.spinX>1);\n }',"  festa.total(won.units,won.custo,x.cascade.spinX>1,won.mega);\n }"],
@@ -270,7 +320,7 @@ await troca(P+'royal-ui.mjs',["import {installPasse} from './passaporte.mjs';","
  ['if(won.steps)fc._payLead=0;','fc._payLead=festa.fecha(won);if(!won.steps)fc._payLead=undefined;'],
  ['const pace=fc.state.turbo ? .58 : 1;','const pace=fc._sessao.ritmo().cena;'],
  [' const flash=fc.lightsFlash.bind(fc),',` fc._mostraTotal=u=>display(u?'TOTAL':'Prêmio',u?money(u/100):'0');
- const festa=installFesta(fc,{stage,factor,strike,calada:()=>{struck=cash=true;},lamps,quake,sunburst,fest,coins,cells,right,reduced});
+ const festa=installFesta(fc,{stage,factor,strike,calada:()=>{struck=cash=true;},lamps,sunburst,fest,coins,cells,right,reduced});
  const flash=fc.lightsFlash.bind(fc),`]);
 await troca('Fortune Circus.dc.html',
  // Suspense: a grade já está confirmada; daqui sai só como a última fita chega.

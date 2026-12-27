@@ -24,7 +24,6 @@
 .tr-riscos .dentro{stroke:#ffe03a;stroke-width:9px}
 .tr-riscos .fora.vilao{stroke:#e0182c}
 .tr-riscos .dentro.vilao{stroke:#ff8a8a}
-@media(prefers-reduced-motion:no-preference){.park-circus-stage.tr-aberta.tr-suspense[data-suspense="lupa"]:has(.kr-wheel){--tr-m:1.04}}
 /* A partir de 3 apostas os raios ficam em volta da roda; a tela inteira é só da festa máxima e de MEGA e MAX. */
 .park-circus-stage[data-festa="maior"] .kr-sun{-webkit-mask:radial-gradient(closest-side,#000 33%,#0000 52%);mask:radial-gradient(closest-side,#000 33%,#0000 52%)}
 /* Devolveu parte: a luz dá a volta no visor até onde o dinheiro voltou, em cor calma, e a moldura não pisca. */

@@ -95,6 +95,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `castelo p
 | `musica/faixas/` | os quinze MP3 que o jogo carrega, um de cada vez |
 | `sessao.mjs`, `sessao.test.mjs` | contas do contexto da sessão: tamanho da festa, suspense, humor do King, embalo e ritmo. Sem tela e sem acesso ao sorteio |
 | `festa.mjs`, `festa.css` | o que a tela e o som fazem com essas contas |
+| `roleta.css` | o que entrou direto no site montado entre a V-60 e a V-63: ponteiro, slot ampliada até a última trinca, folga de 5 px em volta das peças, movimento reduzido. As trocas de código dessas versões estão num bloco só de `montar.mjs`. Mexer no site montado sem trazer para cá faz a próxima montagem apagar |
 | `VERSOES.md` | todas as publicações do teste, contadas desde a primeira; o número da linha do alto aparece no menu, ao lado de "TESTE". Some uma linha antes de publicar |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
 
@@ -117,7 +118,7 @@ Pedido do dono em 27/12: "não altere a matemática da engine, apenas a apresent
 | `parte` | de 0,5 a menos de 1 | luz azul contorna o visor até a parte que voltou, duas notas calmas, piscadela do King; sem clarão, raios nem visor rosa |
 | `normal` | de 1 a menos de 3 | a comemoração de sempre |
 | `maior` | de 3 a menos de 10 | mais um clarão, raios em volta da roda, acorde e pulo do King |
-| `maxima` | 10 ou mais | raios na tela inteira, fogos, tremor, fanfarra e dança do King |
+| `maxima` | 10 ou mais | raios na tela inteira, fogos, fanfarra e dança do King |
 
 No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `parte` só aparecem no Garantido.
 

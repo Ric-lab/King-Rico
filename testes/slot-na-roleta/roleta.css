@@ -1,0 +1,114 @@
+/* Dimensões em unidades do palco. A ponta fica a 9,5 do topo do aro,
+   mantendo a distância até o multiplicador durante o giro e o zoom. */
+.park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer {
+  --altura: 20.5px;
+  width: calc(var(--altura) * 25.2 / 23.5);
+  height: var(--altura);
+  left: calc(50% - var(--altura) * 12.6 / 23.5);
+  top: calc(9.5px - var(--altura));
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px #260c45aa);
+}
+@media (max-height: 680px) {
+  .park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer { --altura: 23px; }
+}
+
+/* O número precisa ser legível com a barra cheia, em trânsito ou vazia. */
+.park-circus-stage .kr-carimbos span {
+  left: calc(50% + 2px);
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 0 6px;
+  background: #201346;
+  border-radius: 8px;
+  color: #fff;
+  text-shadow: none;
+}
+.park-circus-stage .kr-carimbos[data-pronto] span { color: #ffdf80; }
+.kr-passe .visto .preco.libera { line-height: calc(var(--u) * 18); gap: 3px; }
+.kr-passe .visto .preco.libera b { font-size: calc(var(--u) * 16); }
+
+/* Mantém as fitas e o sorteio. A câmera e os estoques não saltam quando
+   a pessoa prefere reduzir o movimento do sistema. */
+@media (prefers-reduced-motion: reduce) {
+  .park-circus-scene .park-circus-stage.tr-aberta:has(.kr-wheel) {
+    --tr-z: 1;
+    --tr-m: 1;
+    --tr-gx: 0px;
+    --tr-gy: 0px;
+    --tr-gira: 0deg;
+    --tr-rei: 0px;
+  }
+}
+
+/* A câmera abre a roda inteira. Só a janela interna recua para a
+   revelação. Os pulsos de impacto não devem alterar esses dois raios. */
+@media (prefers-reduced-motion: no-preference) {
+  .park-circus-stage:has(.kr-wheel) :is(.kr-wheel, .kr-cabinet-impact) {
+    transform: none !important;
+    transition: scale .62s cubic-bezier(.42, 0, .36, 1) !important;
+  }
+  .park-circus-stage:has(.kr-wheel) .park-cabinet-body {
+    --tr-m: 1;
+    --tr-avanca: .32s cubic-bezier(.42, 0, .28, 1) !important;
+  }
+  .park-circus-stage.tr-apurando .park-cabinet-body {
+    --tr-m: 1.109;
+    --tr-avanca: .48s cubic-bezier(.38, 0, .29, 1) !important;
+  }
+
+  /* Filete mais fino durante a apuração, com a janela das fitas intacta. */
+  .tr-aro > circle[stroke] { transition: r .28s ease-in-out, stroke-width .28s ease-in-out; }
+  .tr-placa { transition: scale .28s ease-in-out, box-shadow .28s ease-in-out; }
+  .tr-apurando .tr-aro > circle[stroke] { r: 167.3px; stroke-width: 2.8px; }
+  .tr-apurando .tr-aro > circle[stroke]:last-child { stroke-width: 1.8px; }
+  .tr-apurando .tr-placa {
+    scale: .985;
+    box-shadow: 0 0 4px #2a0a3c90;
+  }
+
+  /* Os números cedem espaço antes da aproximação e voltam acompanhando
+     o recuo. O sorteado chega diretamente à escala final de destaque. */
+  .kr-wheel.kr-wheel .park-wheel > span > b {
+    transition: scale .28s ease-in-out .055s, translate .28s ease-in-out .055s;
+  }
+  .tr-apurando .kr-wheel.kr-wheel .park-wheel > span > b {
+    scale: .64;
+    translate: 0 -6.4px;
+    transition: scale .38s ease-in-out, translate .38s ease-in-out;
+  }
+  .kr-wheel.kr-wheel .park-wheel .is-drawn:not(.is-winning) > b {
+    animation: none;
+    transform-origin: center;
+  }
+  .kr-wheel.kr-wheel .park-wheel .is-drawn:not(.is-calm) > b::before {
+    animation: trLuz .26s ease-in-out .07s backwards, krHalo 7s linear infinite;
+  }
+  @keyframes trLuz {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* Reserva 5 px de tela nas nove casas, mesmo com a câmera em repouso.
+   O raio útil sem zoom é 169 unidades do palco. A folga adicional cobre
+   o arredondamento de subpixels. O aro e as divisas não mudam de escala. */
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body {
+  --tr-margem: 5;
+  --tr-grade: calc(1 - (var(--tr-margem) + .75) / 169 / var(--park-view-scale, 1));
+}
+.park-circus-stage:has(.kr-wheel) :is(.park-reels, .park-reel-effects, .kr-front) {
+  scale: var(--tr-grade);
+  /* Centro da janela (474,6) menos a origem da transformação (219,5). */
+  translate: 0 calc(255.1px * (1 - var(--tr-grade)));
+}
+/* As fitas em trânsito continuam entrando pela borda original. */
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body :is(.park-reels, .park-reel-effects) {
+  clip-path: ellipse(calc(284.6px / var(--tr-grade)) calc(289.6px / var(--tr-grade)) at 227px 475.5px);
+}
+/* A cópia sobre a trinca usa o mesmo recuo da etiqueta da casa. */
+.park-circus-stage:has(.kr-wheel) .kr-front .kr-tag {
+  margin-left: -15px;
+  transform: translate(-100%, 10px);
+}

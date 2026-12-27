@@ -10,7 +10,7 @@ const CEU={egypt:[[428,92],[508,64],[452,150]],paris:[[430,80],[540,52],[520,146
  london:[[430,84],[538,56],[588,128]],'great-wall':[[430,84],[520,58],[566,120]],moscow:[[516,66],[626,92],[572,40]],dubai:[[430,80],[540,52],[526,146]],space:[[452,60],[640,56],[546,44]],circus:[[430,70],[520,110],[560,46]]},PADRAO=[[430,80],[548,56],[640,116]];
 const VOO=6400;                                         // uma volta dos fogos; no degrau 3 ela é mais curta e tem as três flores
 
-export function installFesta(fc,{stage,factor,strike,calada,lamps,quake,sunburst,fest,coins,cells,right,reduced}){
+export function installFesta(fc,{stage,factor,strike,calada,lamps,sunburst,fest,coins,cells,right,reduced}){
  let salvo={};try{salvo=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{}
  const sessao=criaSessao({salvo,guarda:x=>{try{localStorage.setItem(KEY,JSON.stringify(x));}catch{}}});
  const scene=stage.closest('.park-circus-scene'),ambiente=scene.querySelector('.park-circus-ambient'),roda=stage.querySelector('.kr-wheel'),rolos=stage.querySelector('.park-reels');
@@ -90,11 +90,14 @@ export function installFesta(fc,{stage,factor,strike,calada,lamps,quake,sunburst
    rolos.prepend(riscos);
   }
   if(reduced())return;
-  if(agora.estilo==='pulsa')for(const i of pecas)cells[i].firstElementChild?.animate([{scale:1},{scale:1.12,offset:.3},{scale:.98,offset:.55},{scale:1}],{duration:460,iterations:2,easing:'ease-out'});
-  // Lupa: o par cresce junto com a slot e fica grande até a última fita parar.
-  if(agora.estilo==='lupa')crescidas=pecas.map(i=>cells[i].firstElementChild?.animate([{scale:1},{scale:1.15}],{duration:520,easing:'cubic-bezier(.3,1.3,.5,1)',fill:'forwards'}));
+  // Nos cantos a peça cresce menos, para continuar dentro do círculo (V-63).
+  // O tamanho da peça é da folha de estilo e não se deixa animar (scale !important): o movimento vai por cima, em transform.
+  const cresce=i=>[0,2,6,8].includes(i)?1.05:1.12,anda=(i,quadros,o)=>cells[i].firstElementChild?.animate(quadros.map(([k,offset])=>({transform:`scale(${k})`,...(offset&&{offset})})),o);
+  if(agora.estilo==='pulsa')for(const i of pecas)anda(i,[[1],[cresce(i),.3],[.95,.55],[1]],{duration:460,iterations:2,easing:'ease-out'});
+  // Lupa: os pares crescem, as outras peças já paradas recuam, e tudo fica assim até a última fita parar.
+  if(agora.estilo==='lupa')crescidas=[0,1,3,4,6,7].map(i=>{const e=pecas.includes(i)?cresce(i):.8;return [i,e,anda(i,[[1],[e]],{duration:520,easing:'cubic-bezier(.3,1.2,.5,1)',fill:'forwards'})];});
  }
- function limpa(){delete stage.dataset.suspense;for(const a of crescidas)if(a){const alvo=a.effect.target;a.cancel();alvo.animate([{scale:1.15},{scale:1}],{duration:180,easing:'ease-out'});}crescidas=[];if(riscos){const r=riscos;riscos=null;r.classList.add('sai');setTimeout(()=>r.remove(),240);}agora=null;}
+ function limpa(){delete stage.dataset.suspense;for(const [i,e,a] of crescidas)if(a){a.cancel();cells[i].firstElementChild.animate([{transform:`scale(${e})`},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});}crescidas=[];if(riscos){const r=riscos;riscos=null;r.classList.add('sai');setTimeout(()=>r.remove(),240);}agora=null;}
 
  // ---------- tamanho da festa ----------
  let rodada=null,atual='nada';
@@ -118,7 +121,7 @@ export function installFesta(fc,{stage,factor,strike,calada,lamps,quake,sunburst
   }
   if(n==='maxima'){
    // MEGA e MAX já soltaram fogos no estouro: aqui não se repete a chuva por cima dela.
-   quake();sunburst(2500);if(!mega)fest(cells[4],1);
+   sunburst(2500);if(!mega)fest(cells[4],1);
    for(const at of [460,960])setTimeout(()=>{lamps();fc._zoom?.pousa();},at);
    toca(...[523.25,659.25,784,1046.5,1318.5,1568].map((f,i)=>['bell',f,.7,.075,.1+i*.1]));
   }

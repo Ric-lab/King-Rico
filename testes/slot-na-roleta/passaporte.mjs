@@ -116,7 +116,7 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
   const nome=el('strong',{textContent:destino.name});nome.style.setProperty('--n',Math.max(...destino.name.split(' ').map(s=>s.length),destino.name.length/1.6));
   visto.append(el('small',{textContent:e.fim?'Última parada':v.lugar+1+'ª parada'}),nome,foto,e.fim?el('span',{className:'preco',textContent:'Final da volta'}):el('span',{className:'preco'},'Passagem ',img(MOEDA),el('b',{textContent:numero(e.preco)})));
   const libera=passe.etapa(v.lugar+1).aposta;
-  if(!e.fim&&libera>passe.etapa(v.lugar).aposta)visto.append(el('span',{className:'preco libera'},'Aposta até ',el('b',{textContent:numero(libera)})));
+  if(!e.fim)visto.append(el('span',{className:'preco libera'},'Aposta atual até ',el('b',{textContent:numero(e.aposta)})),el('span',{className:'preco libera'},'No destino até ',el('b',{textContent:numero(libera)})));
   if(e.visto&&!nova)visto.append(aprovado(e.fim));
   const [lado,onde]=VAGAS[p.vagas],paginas=Math.ceil(e.pede/passe.PAGINA);
   pagina.innerHTML='';

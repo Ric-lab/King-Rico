@@ -4,7 +4,11 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
-- V-60 · 27/12 · Festa do tamanho do prêmio, suspense só com dois pares, King e embalo pela sequência, e ritmo calmo, normal ou rápido
+- V-64 · 27/12 · Festa do tamanho do prêmio, suspense só com dois pares, King e embalo pela sequência, e ritmo calmo, normal ou rápido
+- V-63 · 27/12 · Folga de 5 px entre a borda do miolo e as peças, etiquetas e círculos da trinca
+- V-62 · 27/12 · Slot ampliada até a última trinca; o número da roda só acende depois
+- V-61 · 27/12 · Slot maior no giro, no mesmo compasso da roda e dos números
+- V-60 · 27/12 · Ponteiro maior, limites de aposta no passaporte, custo e variação do último giro no menu, ajuda das joias e câmera parada com movimento reduzido
 - V-59 · 27/12 · O número da versão aparece no menu
 - V-58 · 27/12 · Parque com castelo, coroa nova com joia e passaporte com o encaixe no aro
 - V-57 · 26/12 · Lua e Espaço na volta, com música e carimbo, junto da coroa e do passaporte novos
