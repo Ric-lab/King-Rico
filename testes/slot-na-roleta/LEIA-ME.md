@@ -93,8 +93,33 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `castelo p
 | `musica/partituras.py` | as quinze partituras, em texto: notas, acordes e batidas |
 | `musica/banda.py`, `mesa.py`, `tambores.py`, `gravar.py` | instrumentos gravados, mesa de som, tambores e sinos com a altura mudada, e a gravação em MP3 |
 | `musica/faixas/` | os quinze MP3 que o jogo carrega, um de cada vez |
+| `sessao.mjs`, `sessao.test.mjs` | contas do contexto da sessão: tamanho da festa, suspense, humor do King, embalo e ritmo. Sem tela e sem acesso ao sorteio |
+| `festa.mjs`, `festa.css` | o que a tela e o som fazem com essas contas |
 | `VERSOES.md` | todas as publicações do teste, contadas desde a primeira; o número da linha do alto aparece no menu, ao lado de "TESTE". Some uma linha antes de publicar |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
+
+## Apresentação × motor
+
+Pedido do dono em 27/12: "não altere a matemática da engine, apenas a apresentação". O motor (`director.mjs`, `round.mjs`, `cascade.mjs`, `model.mjs`, `browser-wallet.mjs`) sorteia e paga; `sessao.mjs` e `festa.mjs` só leem o que ele já confirmou. `sessao.test.mjs` falha se um lado passar a usar o outro.
+
+| O que o jogador vê | Quem decide | De onde vem |
+|---|---|---|
+| peças, trincas, número da roda, prêmio, joia, escudo, vilão, carimbo | motor | recibo da carteira |
+| tamanho da festa | apresentação | prêmio ÷ o que o giro custou (no Garantido, 5 apostas; no giro grátis, a aposta) |
+| suspense na última fita | apresentação | só as duas primeiras fitas: dois pares, ou um par nos dois primeiros giros da volta. A última fita nunca é consultada |
+| reação do King | apresentação | tamanho do prêmio e quantos giros seguidos sem prêmio ou com prêmio |
+| luzes do aro, brilho atrás da roda, fogos e sorriso (embalo) | apresentação | prêmios e giros seguidos; perde metade em 20 minutos parado |
+| duração do giro e das cenas (ritmo) | jogador, no menu | `RITMOS` em `sessao.mjs`; o rápido são os tempos de sempre |
+
+| Festa | Voltou, sobre o que foi pago | O que acontece |
+|---|---|---|
+| `minima` | menos de 0,5 | número e um toque baixo |
+| `parte` | de 0,5 a menos de 1 | luz azul contorna o visor até a parte que voltou, duas notas calmas, piscadela do King; sem clarão, raios nem visor rosa |
+| `normal` | de 1 a menos de 3 | a comemoração de sempre |
+| `maior` | de 3 a menos de 10 | mais um clarão, raios em volta da roda, acorde e pulo do King |
+| `maxima` | 10 ou mais | raios na tela inteira, fogos, tremor, fanfarra e dança do King |
+
+No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `parte` só aparecem no Garantido.
 
 ## Diferenças em relação à prévia
 

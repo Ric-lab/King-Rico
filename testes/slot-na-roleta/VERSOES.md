@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-60 · 27/12 · Festa do tamanho do prêmio, suspense só com dois pares, King e embalo pela sequência, e ritmo calmo, normal ou rápido
 - V-59 · 27/12 · O número da versão aparece no menu
 - V-58 · 27/12 · Parque com castelo, coroa nova com joia e passaporte com o encaixe no aro
 - V-57 · 26/12 · Lua e Espaço na volta, com música e carimbo, junto da coroa e do passaporte novos

@@ -21,7 +21,7 @@ async function troca(arquivo,...pares){
  await writeFile(f,t);
 }
 const P='prototypes/circus-preview/';
-for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','zoom.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
+for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','zoom.mjs','sessao.mjs','festa.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
 // Uma música por lugar, no lugar da música única da base.
 await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
 await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
@@ -35,7 +35,7 @@ await troca('ui/park/reel-symbols.css',BAU,ESCUDO,...VILOES);await troca('ui/par
 await troca(P+'royal-art.mjs',ESCUDO,JOIA);await troca(P+'test-picker.mjs',BAU,ESCUDO,JOIA,...VILOES);await troca('ui/park/clover-free-spin.js',ESCUDO,JOIA);
 await troca('ui/art-manifest.json',ESCUDO);
 for(const f of ['cabinet.css','spin-v7.css','motion.js','index.js'])await troca('ui/park/'+f,ESCUDO);
-await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8'));
+await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8')+'\n'+await readFile(path.join(aqui,'festa.css'),'utf8'));
 await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage,fc);'],
  // Tremor da explosão: a roda treme junto com a slot.
  ["{duration:460,easing:'ease-out',composite:'add'});","{duration:460,easing:'ease-out',composite:'add'});\n  stage.querySelector('.kr-wheel').animate(hits,{duration:460,easing:'ease-out',composite:'add'});"],
@@ -262,6 +262,59 @@ await troca(P+'royal-ui.mjs',["import {installRoda} from './roda.mjs';","import 
  ['const armor=s.armor||[],kept=[...s.ammo,...armor],','const armor=s.armor||[],passes=s.passes||[],kept=[...s.ammo,...armor,...passes],'],
  ["s.ammo.length?'+1 JOIA':'+1 ESCUDO'","s.ammo.length?'+1 JOIA':armor.length?'+1 ESCUDO':'+1 CARIMBO'"],
  ["const landed=Promise.all([s.ammo.length&&","const landed=Promise.all([passes.length&&passaporte.voa(cells[passes[0][1]],x.passaporte),\n    s.ammo.length&&"]);
+// Contexto da sessão (dono, 27/12): festa do tamanho do prêmio, suspense, King pela sequência, embalo e ritmo. Contas em sessao.mjs, tela em festa.mjs. Nada aqui chega perto do sorteio.
+await troca(P+'royal-ui.mjs',["import {installPasse} from './passaporte.mjs';","import {installPasse} from './passaporte.mjs';\nimport {installFesta} from './festa.mjs';"],
+ ['  strike(x.cascade.spinX>1);\n }',"  festa.total(won.units,won.custo,x.cascade.spinX>1,won.mega);\n }"],
+ ['const boom=coins.explosion(times),grand=times>=5;','const boom=coins.explosion(times),grand=times>=5;fc._mega||=grand;'],
+ ['const won={steps:0,','fc._mega=false;const won={custo:festa.custo(),get mega(){return fc._mega;},steps:0,'],
+ ['if(won.steps)fc._payLead=0;','fc._payLead=festa.fecha(won);if(!won.steps)fc._payLead=undefined;'],
+ ['const pace=fc.state.turbo ? .58 : 1;','const pace=fc._sessao.ritmo().cena;'],
+ [' const flash=fc.lightsFlash.bind(fc),',` fc._mostraTotal=u=>display(u?'TOTAL':'Prêmio',u?money(u/100):'0');
+ const festa=installFesta(fc,{stage,factor,strike,calada:()=>{struck=cash=true;},lamps,quake,sunburst,fest,coins,cells,right,reduced});
+ const flash=fc.lightsFlash.bind(fc),`]);
+await troca('Fortune Circus.dc.html',
+ // Suspense: a grade já está confirmada; daqui sai só como a última fita chega.
+ ['const anticipate = LINES.slice(0,5).some(','this._festa?.comeca(); const cena = this._festa?.gira(target), anticipate = this._festa ? !!cena : LINES.slice(0,5).some('],
+ ["const suspense = k === columns.length - 1 && anticipate ? (this.state.auto ? 'big' : 'soft') : false;","const suspense = k === columns.length - 1 && anticipate ? (cena ? this._festa.parada() : this.state.auto ? 'big' : 'soft') : false;"],
+ ['(this.state.turbo ? 1190 : 1810) + k * 305, {\n        suspense,','(this._sessao ? this._sessao.ritmo().primeira + k * this._sessao.ritmo().passo : (this.state.turbo ? 1190 : 1810) + k * 305), {\n        suspense, ...(suspense && cena ? this._festa.tempos() : {}),'],
+ ["if (suspense === 'big') { this.sfxAntic(); this.hap('tease'); }","if (suspense === 'big' && !cena) { this.sfxAntic(); this.hap('tease'); }"],
+ ['if (k === 1 && anticipate) this.later(() => this.sfxAntic(), 40);','if (k === 1 && anticipate) this.later(() => this._festa ? this._festa.suspense() : this.sfxAntic(), 40);'],
+ ['this.later(() => this.payout(cloudResult.outcome.res, bet), 65);','this.later(() => { this._festa?.limpa(); this.payout(cloudResult.outcome.res, bet); }, 65);'],
+ // Festa e King: o tamanho vem do prêmio em relação ao que o giro custou, e o humor vem da sequência.
+ ["this.kingSet(res.win >= bet * 20 ? 'cheer' : res.win > 0 || hasSpecial ? 'happy' : 'sad');\n    const big = res.win >= bet * 20, got","const big = this._festa ? this._festa.grande(res.win, bet) : res.win >= bet * 20;\n    this.kingSet(this._festa ? this._festa.rei(res.win, bet, hasSpecial) : big ? 'cheer' : res.win > 0 || hasSpecial ? 'happy' : 'sad');\n    const got"],
+ ["if (res.win > 0) { if(!got)this.sfxWin(big); if (big&&!got) this.sfxCoins();","if (res.win > 0 && !this._festa?.quieta()) { if(!got)this.sfxWin(big); if (big&&!got) this.sfxCoins();"],
+ ["['happy','cheer'].includes(this.state.kingMood)","['happy','cheer','dance'].includes(this.state.kingMood)"],
+ // Ritmo: os números do rápido são os de sempre.
+ ['const turbo = !!this.state.turbo, spT = turbo ? 0.6 : 1;','const turbo = !!this.state.turbo, q = this._sessao?.ritmo(), spT = q ? q.giro : turbo ? 0.6 : 1;'],
+ ['v0: 3.35 * (turbo ? 1.35 : 1), A: turbo ? 115 : 155','v0: 3.35 * (q ? q.v : turbo ? 1.35 : 1), A: q ? q.A : turbo ? 115 : 155'],
+ ['this.doSpin(); }, 600);','this.doSpin(); }, this._sessao?.ritmo().vao ?? 600);'],
+ ['this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, 280);','this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, Math.max(280, this._sessao?.falta() ?? 0));']);
+// King: três reações novas com as poses que ele já tem. A sequência só regula a força do movimento; parado, ele continua parado.
+for(const f of ['KingRico.dc.html','King Rico.dc.html'])await troca(f,
+ ['this._api = { play:','this._api = { tom: { forca: 1, sorri: false }, play:'],
+ ["let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {","let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {\n      if (this._api?.tom.sorri) f = 'happy';"],
+ ["    } else if (m === 'sad') {",`    } else if (m === 'espera') {
+      // Expectativa: inclina para a slot, acompanha de um lado ao outro e volta.
+      if (u >= 1.5) return this.pose(t, u - 1.5, 'idle');
+      const h = Math.sin(u / 1.5 * Math.PI);
+      f = u < 1.34 ? 'look' : 'master'; y = 6 * h; r = 2.4 * h * Math.sin(u * 3.6); sx = 1 + .014 * h; sy = 1 - .016 * h;
+    } else if (m === 'torce') {
+      // Torcida: olha para a slot, dá dois pulinhos de punho erguido e pisca.
+      if (u >= 2.1) return this.pose(t, u - 2.1, 'idle');
+      if (u < .5) { const h = Math.sin(u / .5 * Math.PI / 2); f = 'look'; y = 6 * h; sy = 1 - .02 * h; sx = 1 + .016 * h; }
+      else if (u < 1.5) { const p = (u - .5) % .5 / .5, arc = Math.sin(Math.min(1, p / .72) * Math.PI); f = p < .8 ? 'cheerRise' : 'happy'; y = 3 - 17 * arc; r = (u < 1 ? -1.6 : 1.6) * arc; sx = 1 - .016 * arc; sy = 1 + .02 * arc; }
+      else f = u < 1.86 ? 'wink' : 'happy';
+    } else if (m === 'pisca') {
+      // Devolveu parte: acena de leve e pisca, sem pular.
+      if (u >= 1.1) return this.pose(t, u - 1.1, 'idle');
+      const h = Math.sin(Math.min(1, u / .5) * Math.PI);
+      f = u > .16 && u < .62 ? 'wink' : 'master'; y = 4 * h; r = 1.2 * h; sy = 1 - .014 * h; sx = 1 + .012 * h;
+    } else if (m === 'sad') {`],
+ ["    return {f,y,r,sx,sy};","    if (m === 'dance') r += 3.4 * Math.sin(u * 5);\n    return {f,y,r,sx,sy};"],
+ ["q = this.pose(now/1000,u,m);","q = this.pose(now/1000,u,m), forca = this._api.tom.forca; q.y *= forca; q.r *= forca;"]);
+await troca('ui/menu.js',["  const panel=React.useRef(null);","  const [,pinta]=React.useState(0),passo=window.KingRicoRitmo;\n  const panel=React.useRef(null);"],
+ ['const levels=(label,icon,value,change)=>','const levels=(label,icon,value,change,nomes=[\'OFF\',\'50%\',\'100%\'])=>'],["...['OFF','50%','100%'].map(","...nomes.map("],
+ ["        onMus && levels('Música'","        passo && levels('Ritmo','»',passo.valor(),i=>{passo.muda(i);pinta(n=>n+1);},passo.nomes),\n        onMus && levels('Música'"]);
 await troca(P+'wallet-client.js',["Cloud.swap=spinId=>call({action:'swap',spinId,requestId:id()});","Cloud.swap=spinId=>call({action:'swap',spinId,requestId:id()});\n// Passaporte: prêmio da página, viagem e os atalhos da aba Escolhas.\nCloud.pagina=bet=>call({action:'pagina',bet,requestId:id()});\nCloud.viagem=bet=>call({action:'viagem',bet,requestId:id()});\nCloud.volta=(bet,faz)=>call({action:'volta',bet,do:faz,requestId:id()});"]);
 await troca(P+'browser-wallet.mjs',[" lose:{grid:"," passe:{grid:trio(9)},'passe-pagina':{grid:trio(9),carimbos:'quase'},\n lose:{grid:"],
  ["['aula','full-clover','full-gem']","['aula','full-clover','full-gem','passe-pagina']"]);
@@ -276,7 +329,15 @@ await troca(P+'test-picker.mjs',[" ['Trinca',3,[['cape',"," ['Passaporte',3,[['p
    list.lastChild.append(aviso);
   }
   // Fundo: a mesma escolha`],
- ["for(const [title,n,items]of GROUPS)group(title,n,...items.map(([id,label,art])=>button(label,get()===id,choose(id),art,'pic')));","for(const [title,n,items]of GROUPS)if(title!=='Passaporte')group(title,n,...items.map(item));"]);
+ ["for(const [title,n,items]of GROUPS)group(title,n,...items.map(([id,label,art])=>button(label,get()===id,choose(id),art,'pic')));",`for(const [title,n,items]of GROUPS)if(title!=='Passaporte')group(title,n,...items.map(item));
+  // Contexto da sessão: ver cada nível sem esperar a sorte. A festa daqui não paga nem gasta moeda; o suspense gira uma vez.
+  const demo=globalThis.__fc?._festa?.demo;
+  if(demo){
+   const faz=f=>()=>{if(busy())return;close();f();},linha=(titulo,n,faixa)=>group(titulo,n,...faixa.map(([nome,f])=>button(nome,null,faz(f))));
+   linha('Festa do prêmio (só a animação)',2,[['Devolveu parte',()=>demo.festa('parte')],['A partir de 1 aposta',()=>demo.festa('normal')],['A partir de 3',()=>demo.festa('maior')],['A partir de 10',()=>demo.festa('maxima')]]);
+   linha('Suspense no próximo giro',4,[['Estrelas',()=>demo.suspense('estrelas')],['Traço',()=>demo.suspense('traco')],['Pulsa',()=>demo.suspense('pulsa')],['Lupa',()=>demo.suspense('lupa')]]);
+   linha('Embalo',4,[['Frio',()=>demo.embalo(0)],['Morno',()=>demo.embalo(.4)],['Quente',()=>demo.embalo(.6)],['No topo',()=>demo.embalo(1)]]);
+  }`]);
 // A maior aposta abre com os lugares: a tecla + para no limite e explica; a carteira recusa o que passar dele. Fechada, é a mesma tecla sem o sinal.
 const tecla=await readFile(path.join(jogo,'assets/machine/bet-key-right-cap-v7.svg'),'utf8'),lisa=tecla.split('opacity=".5"/></g></g>\n');
 if(lisa.length!==2)throw Error('A tecla + mudou de desenho.');
@@ -295,7 +356,7 @@ await troca('tests/royal-trio.test.mjs',['kept=\\[\\.\\.\\.s\\.ammo,\\.\\.\\.arm
 // Aqui o primeiro toque em qualquer ponto da página abre a tela cheia, e não há service worker: os testes da casca acompanham.
 await troca('tests/fullscreen.test.cjs',["selector.startsWith('.park-circus-stage')","selector==='body'"],["assert.equal(s.globalEvents.has('load'),true)","assert.equal(s.globalEvents.has('load'),false)"]);
 await troca('tests/places.test.mjs',['size<15_000','size<28_000']); // a miniatura também é a foto do visto, em tela cheia
-await cp(path.join(aqui,'passaporte.test.mjs'),path.join(jogo,'tests/passaporte.test.mjs'));
+for(const f of ['passaporte.test.mjs','sessao.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
 // Saldo e fundo escolhido próprios, para nunca se misturar com os da prévia.
 await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
 // O fundo se escolhe só na aba Escolhas (dono, 26/12): o botão ao lado da engrenagem tapava o monumento.
