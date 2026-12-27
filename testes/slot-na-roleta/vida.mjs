@@ -162,7 +162,7 @@ export function rioDoTaj(tools,tela,{barco,lamparina,chamas}){
 // O que se mexe, de trás para a frente: o que é do sol (as nuvens, o que passa na frente delas e a roda-gigante), a pintura do temporal, os ponteiros do Big Ben, as luzes da roda e a chuva.
 const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',roda:'/assets/scenes/roda-eye.webp',pe:'/assets/scenes/roda-stand.webp',temporal:'/assets/scenes/roda-london-storm.webp',
  neon:'/assets/scenes/roda-neon.webp',cabines:'/assets/scenes/roda-cabins.webp',pernas:'/assets/scenes/roda-legs.webp'};
-export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,k],relogio}){
+export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,k],relogio,degrau,piso}){
  const {piece,forever}=tools,sol=piece(tela,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),arte=LONDRES_ARTE;
  const recorte=(pai,folha,[W,H],[u,v,w,h],x,y,s=1,css='')=>piece(pai,{x,y,w:w*s,h:h*s,art:folha,css:`background-size:${W*s}px ${H*s}px;background-position:${-u*s}px ${-v*s}px;${css}`});
  // Cada nuvem é uma peça pequena que atravessa o céu devagar, da esquerda para a direita. Uma faixa de céu inteira ocupava 5 MB de memória de vídeo.
@@ -176,7 +176,7 @@ export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,k],relogio}){
  const eixo=pai=>piece(pai,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${rx-k*134}px,${ry-k*268}px) scale(${k});`}),dia=eixo(sol);
  forever(piece(dia,{x:42,y:176,w:184,h:184,art:arte.roda}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
  piece(dia,{x:72,y:256,w:124,h:184,art:arte.pe,css:'will-change:auto;'});
- const chuvoso=temporal(tools,tela,arte.temporal);
+ const chuvoso=temporal(tools,tela,arte.temporal,degrau,piso);
  ponteiros(tools,tela,relogio);
  const luzes=eixo(tela);
  rodaAcesa(tools,luzes,arte.roda,arte);
@@ -202,12 +202,11 @@ const veste=(node,art,ms)=>setTimeout(async()=>{
  const im=new Image();im.src=art;
  try{await im.decode();node.style.backgroundImage=`url("${art}")`;node.dataset.pronta=1;}catch{}
 },ms);
-// Embaixo da pintura o piso só escurece: cor lisa não ocupa memória de vídeo. Nas beiradas, onde a coluna segue para baixo, a sombra é maior e vai sumindo.
-function temporal({piece,forever},tela,arte){
- const ceu=aparece(forever,piece(tela,{x:0,y:0,w:863,h:640}),FECHA);
+// A pintura vai até o degrau; dali para baixo o piso só escurece, porque cor lisa não ocupa memória de vídeo. A sombra entra um pouco por baixo da pintura, para não sobrar um fio claro na emenda.
+function temporal({piece,forever},tela,arte,degrau,cor){
+ const piso=aparece(forever,piece(tela,{x:0,y:degrau-3,w:863,h:1826-degrau,css:`background:${cor};`}),FECHA),ceu=aparece(forever,piece(tela,{x:0,y:0,w:863,h:degrau}),FECHA);
  veste(ceu,arte,2400);
- const some=cor=>`linear-gradient(${cor},${cor.slice(0,7)}00)`,faixas=[[0,863,1183,'#0d144073'],[0,54,420,some('#040a10b3')],[54,46,420,some('#0b0f1061')],[763,46,420,some('#0b0f1061')],[809,54,420,some('#040a10b3')]];
- return [ceu,...faixas.map(([x,w,h,cor])=>aparece(forever,piece(tela,{x,y:640,w,h,css:`background:${cor};`}),FECHA))];
+ return [ceu,piso];
 }
 // Quem está em cena em cada hora do ciclo, contada pela animação do próprio temporal. Tudo entra com folga, ainda transparente ou tapado, e sai quando já não se vê.
 function tempo({piece},tela,{temporal,sol,luzes}){

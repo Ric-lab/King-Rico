@@ -24,6 +24,7 @@ RODA = (246, 334.3, .62)                                                    # o 
 FUGA = (641, 612)                                                           # para onde correm as juntas do calçamento da frente, na pintura
 COLUNA = (0, 560, 302, 1380)                                                # o pedaço em que a coluna de baixo foi pintada
 SOMBRA, LUZ = (.58, .645, .83), (.84, .79, .77)                              # quanto a pintura da coluna escurece embaixo da bandeira e no resto
+PISO_NA_CHUVA = (13, 20, 64, .45)                                           # a cor lisa que escurece o piso do jogo na chuva, e quanto dela
 NUVENS = 215                                                                # até onde as nuvens descem no quadro
 FRENTE = [[0, 0, 232, 104], [0, 94, 58, 121], [674, 4, 82, 211], [800, 92, 63, 123]]      # bandeirinhas, coluna da esquerda, Big Ben e coluna da direita
 CADA_NUVEM = [(174, 14, 404, 134, 6, 6), (1020, 26, 1234, 142, 6, 6), (2, 142, 496, 350, 8, 46), (450, 150, 800, 350, 46, 30), (782, 141, 1276, 350, 40, 8)]
@@ -72,8 +73,9 @@ def mostrador(p, claro, tinta, brilho=0.):
     return p
 
 
-def continua(p, alto):
-    """O calçamento segue até o piso na perspectiva da própria pintura: as linhas correm para o mesmo ponto (FUGA) e as fileiras têm a mesma fundura."""
+def continua(p, alto, molhada=False):
+    """O calçamento segue até o piso na perspectiva da própria pintura: as linhas correm para o mesmo ponto (FUGA) e as fileiras têm a mesma fundura.
+    Molhado, ele fica num tom só, e os reflexos das janelas descem retos e somem logo."""
     h = p.shape[0]
     fora = np.zeros((alto, p.shape[1], 3), 'f4')
     fora[:h] = p
@@ -81,6 +83,10 @@ def continua(p, alto):
     base = nd.gaussian_filter1d(p[908:950].mean(0), 24, axis=0)
     raio = FUGA[0] + (x - FUGA[0]) * (930 - FUGA[1]) / (y - FUGA[1])
     cor = cv2.remap(base[None], raio, np.zeros_like(raio), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if molhada:
+        chao = base[90:-90]
+        calmo = chao[np.argsort(chao[:, 0] - chao[:, 2])[:260]].mean(0) * np.array([.98, .98, .94], 'f4')      # onde não cai reflexo nenhum: o azul da noite
+        cor = calmo + np.maximum(base - calmo, 0)[None] * np.exp(-(np.maximum(y - h, 0) / 58) ** 1.3)[..., None]
     cor = cor * (1 - .10 * sobe(y, h, alto))[..., None]
     z, u = 1 / (y - FUGA[1]), (x - FUGA[0]) / (y - FUGA[1])
     fileira, linha = (.002933 - z) / .00053, u / .3513
@@ -99,8 +105,8 @@ def no_jogo(p, alto):
     return np.clip(g + (g - cv2.GaussianBlur(g, (0, 0), .9)) * .35, 0, 1)
 
 
-def coluna(fim, prova=None):
-    """A parte de baixo das colunas, pintada à parte: a esquerda, e a direita no espelho."""
+def coluna(fim, prova=None, escurece=None):
+    """A parte de baixo das colunas, pintada à parte: a esquerda, e a direita no espelho. `escurece` põe a luz da chuva nela."""
     kx, ky = TELA[0] / W, TELA[1] / H
     x0, y0, x1, y1 = (round(v * k) for v, k in zip(COLUNA, (kx, ky, kx, ky)))
     if prova:                                                               # o retrato que vai para o gerador
@@ -110,13 +116,18 @@ def coluna(fim, prova=None):
     # A mesma luz do pedaço de cima: logo abaixo da bandeira a pedra está na sombra, e clareia até o pé.
     desce = np.linspace(0, 1, y1 - y0, dtype='f4')[:, None, None]
     c = c * (np.array(SOMBRA, 'f4') * (1 - sobe(desce, .08, .42)) + np.array(LUZ, 'f4') * sobe(desce, .08, .42))
+    if escurece:
+        c = escurece(c, COLUNA[1] + desce * (COLUNA[3] - COLUNA[1]))
+    y1 = min(y1, fim.shape[0])
+    c, m = c[:y1 - y0], m[:y1 - y0]
     fim[y0:y1, x0:x1] = fim[y0:y1, x0:x1] * (1 - m) + c * m
     fim[y0:y1, TELA[0] - x1:TELA[0] - x0] = fim[y0:y1, TELA[0] - x1:TELA[0] - x0] * (1 - m[:, ::-1]) + c[:, ::-1] * m[:, ::-1]
     return fim
 
 
-def chuva(dia, p):
-    """Londres com chuva: a mesma cidade acesa. O asfalto molhado perde parte dos reflexos, para continuar rua e não virar rio (dono, 24/12)."""
+def chuva(dia, p, ate, alto):
+    """Londres com chuva: a mesma cidade acesa. O asfalto molhado perde parte dos reflexos, para continuar rua e não virar rio (dono, 24/12).
+    A pintura vai até o degrau, onde a sombra lisa do piso começa: quando ela parava no meio da calçada, a emenda aparecia nas telas largas."""
     p = mostrador(limpa(p), (1., .95, .70), (.30, .15, .06), .42)
     y, x = np.mgrid[:p.shape[0], :p.shape[1]].astype('f4')
     seco = cv2.GaussianBlur(dia, (0, 0), 1.2).mean(2, keepdims=True) * np.array([.42, .50, .78], 'f4') * .74
@@ -124,7 +135,15 @@ def chuva(dia, p):
     p = p * (1 - rua[..., None]) + seco * rua[..., None]
     faixa = sobe(dia.min(2), .60, .72) * (rua > .7) * sobe(y, 780, 786) * sobe(-y, -806, -800)
     p = p * (1 - faixa[..., None]) + np.array([.60, .65, .80], 'f4') * faixa[..., None]
-    return cv2.resize(p, (TELA[0], round(p.shape[0] / P * TELA[1] / H)), interpolation=cv2.INTER_AREA)
+    fim = cv2.resize(continua(p, alto, True), (TELA[0], ate), interpolation=cv2.INTER_AREA)
+    *cor, quanto = PISO_NA_CHUVA
+    pedra = (slice(908, 950), slice(10, 52))                                # a pedra da coluna, embaixo da bandeira, nas duas pinturas
+    quanta = p[pedra].mean((0, 1)) / dia[pedra].mean((0, 1))
+
+    def escurece(c, y):                                                     # da luz da pintura, em cima, até a do piso, no degrau
+        desce = sobe(y, 600, FUNDO - 10)
+        return c * quanta * (1 - desce) + (c * (1 - quanto) + np.array(cor, 'f4') / 255 * quanto) * desce
+    return coluna(fim, escurece=escurece)
 
 
 def nuvens(saida):
@@ -203,7 +222,7 @@ def main(saida, prova=None):
         return coluna(fim, prova)
     fim = coluna(fim)
     grava(saida / 'roda-london.webp', Image.fromarray(olho(fim)), 190_000, (88, 86, 84, 82, 80, 76))
-    grava(saida / 'roda-london-storm.webp', Image.fromarray(olho(chuva(abre('cena.webp'), abre('chuva.webp'))[:round(640 * ky)])), 90_000, (84, 82, 80, 76, 72))
+    grava(saida / 'roda-london-storm.webp', Image.fromarray(olho(chuva(abre('cena.webp'), abre('chuva.webp'), ate, alto))), 100_000, (84, 82, 80, 76, 72))
     # O que passa na frente das nuvens: uma folha só, da largura do quadro, e no jogo só entram os pedaços que elas atravessam.
     folha = justa((0, 0, W, NUVENS))
     frente = np.asarray(Image.open(AQUI / 'frente.png').convert('L'), 'f4') / 255
@@ -214,7 +233,8 @@ def main(saida, prova=None):
     grava(saida / 'roda-eye.webp', roda(), 60_000, (88, 84, 80), alpha_quality=92)
     grava(saida / 'roda-stand.webp', pernas_de_dia(), 12_000, (88, 84, 80), alpha_quality=92)
     x, y, r = RELOGIO
-    fora = dict(nuvens=dict(folha=pecas[0], pecas=pecas[1], voo=VOO), frente=dict(folha=no_quadro(folha)[2:], pecas=FRENTE), roda=RODA, relogio=[round(v / P, 2) for v in (x, y, r)])
+    fora = dict(nuvens=dict(folha=pecas[0], pecas=pecas[1], voo=VOO), frente=dict(folha=no_quadro(folha)[2:], pecas=FRENTE), roda=RODA, relogio=[round(v / P, 2) for v in (x, y, r)],
+                degrau=round(ate / ky, 2), piso='#%02x%02x%02x%02x' % (*PISO_NA_CHUVA[:3], round(PISO_NA_CHUVA[3] * 255)))
     (saida / 'londres.mjs').write_text('// Gerado por arte/londres/gerada.py: o que se mexe em Londres, em pontos do quadro (863 × 1823).\nexport const LONDRES=' + json.dumps(fora) + ';\n')
 
 
