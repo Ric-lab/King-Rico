@@ -1,4 +1,4 @@
-"""Ferramentas do Parque Real em 4K: malha com mapa de pedra e tom por ponto, materiais com quina macia e sombra de contato, luz e a câmera única da cena.
+"""Ferramentas do Parque Real: malha com mapa de pedra e tom por ponto, materiais com quina macia e sombra de contato, luz e a câmera única da cena.
 
 Tudo é medido em pontos do quadro (863 × 1823): x para a direita, y para o fundo e z para cima, com z = 1823 - y do quadro.
 """
@@ -13,7 +13,7 @@ from revela import revela
 
 W, H = 863, 1823
 U = lambda y: H - y
-OURO = dict(cor='#ffcb48', metal=1., aspero=.22, quina=.42, fresta='#d8761c', fundo=.55, alcance=5, luz='#ff9d1e', forca=.09)      # o mesmo ouro em tudo
+OURO = dict(cor='#ffcb48', metal=1., aspero=.22, quina=.42, fresta='#b8641c', fundo=.5, alcance=5, luz='#ff9d1e', forca=.05)      # o mesmo ouro em tudo
 OLHO, LONGE = 430, 2600                                                 # linha dos olhos de quem está na praça (y do quadro) e distância até o plano das peças
 
 

@@ -1,4 +1,4 @@
-"""Do quadro em alta para o jogo: a pintura nítida e a leve, o que passa na frente dos fogos e dos cavalos, a folha dos cavalos, as flâmulas e as medidas.
+"""Da pintura em dobro para o jogo: a cena numa imagem só, o que passa na frente dos fogos e dos cavalos, a folha dos cavalos, os fogos e as medidas.
 
 python jogo.py pasta densidade pasta-dos-cavalos saída
 """
@@ -10,11 +10,12 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from quadro import CAIXA, CENA, W, H, abre, junta
+from quadro import CAIXA, W, H, abre, junta
 from revela import revela
 
-CASTELO = (486, 0, 824, 300)                                              # onde os fogos podem passar por trás das torres e da cortina
-MIOLO = (160, 300, 226, 380)
+TELA = (1080, 2281)                                                       # a largura de tela mais comum em celular: lá ela sai ponto por ponto, e abre em 10 MB de memória
+CASTELO = (430, 0, 800, 210)                                              # até onde os fogos chegam por trás das torres e da cortina
+MIOLO = (164, 352, 222, 451)
 tau = 2 * np.pi
 
 
@@ -31,105 +32,113 @@ def grava(caminho, imagem, limite, qualidades, **mais):
     print(caminho.name, imagem.size, caminho.stat().st_size, 'qualidade', q, flush=True)
 
 
-def recorta(fim, alfa, caixa, q):
-    x0, y0, x1, y1 = (round(v * q) for v in caixa)
+def justa(caixa):
+    """A caixa em pontos inteiros da pintura, para o recorte cair em cima dela sem borrar."""
+    kx, ky = TELA[0] / W, TELA[1] / H
+    x0, y0, x1, y1 = caixa
+    return tuple(int(v) for v in (np.floor(x0 * kx), np.floor(y0 * ky), np.ceil(x1 * kx), np.ceil(y1 * ky)))
+
+
+def no_quadro(px):
+    """Pontos da pintura para pontos do quadro, que é como o jogo mede."""
+    return [round(v * W / TELA[0] if k % 2 == 0 else v * H / TELA[1], 3) for k, v in enumerate(px)]
+
+
+def recorta(fim, alfa, px):
+    x0, y0, x1, y1 = px
     return Image.fromarray(np.dstack([olho(fim[y0:y1, x0:x1]), olho(alfa[y0:y1, x0:x1])]))
 
 
-def encaixa(pequeno, caixa, tamanho, q):
-    """Máscara fotografada só na caixa, posta no quadro inteiro."""
-    cheio = np.zeros(tamanho, 'f4')
-    x0, y0 = round(caixa[0] * q), round(caixa[1] * q)
-    h, w = pequeno.shape
-    cheio[y0:y0 + h, x0:x0 + w] = pequeno
-    return cheio
+def cheia(foto, tamanho, x0=0, y0=0):
+    """A transparência de uma foto, posta no quadro inteiro e reduzida para a pintura do jogo."""
+    a = np.zeros(tamanho, 'f4')
+    h, w = min(foto.shape[0], tamanho[0] - y0), min(foto.shape[1], tamanho[1] - x0)
+    a[y0:y0 + h, x0:x0 + w] = foto[:h, :w, 3].clip(0, 1)
+    return cv2.resize(a, TELA, interpolation=cv2.INTER_AREA)
 
 
-def flamula(quadros=12, w=40, h=30, f=2.2, fino=4):
-    """A flâmula das torres ao vento: cetim rosa com barra e estrela de ouro. A onda sai do mastro, à direita, e o último quadro emenda no primeiro."""
-    z = round(f * fino)
-    n, m = 90, 24
-    u, v = np.linspace(0, 1, n), np.linspace(-1, 1, m)
-    L, A = round(w * f), round(h * f)
-    folha = np.zeros((A, L * quadros, 4), 'f4')
-    yy, xx = np.mgrid[0:h * z, 0:w * z].astype('f4')
-    for k in range(quadros):
-        fase = lambda t: 6.4 * t - tau * k / quadros
-        t = (w - 1.4 - (xx + .5) / z) / 36                                  # 0 no mastro, 1 na ponta
-        meio = 10.5 + 5.5 * t + 3.6 * t * np.sin(fase(t))
-        meia = 9.2 * (1 - .94 * t)
-        d = ((yy + .5) / z - meio) / np.maximum(meia, .05)
-        dentro = np.clip((1 - np.abs(d)) * meia * z + .5, 0, 1) * np.clip((t * 36) * z + .5, 0, 1) * (t < 1)
-        luz = np.cos(fase(t) + .5)                                          # frente da onda clara, costas escuras
-        lado = (.5 + .5 * luz)[..., None]
-        base = np.array([.70, .03, .36]) * (1 - lado) + np.array([1., .25, .58]) * lado + np.array([0, .42, .28]) * (np.clip(luz, 0, 1) ** 6)[..., None]
-        ouro = np.array([.86, .50, .10]) * (1 - lado) + np.array([1., .82, .36]) * lado
-        barra = np.clip((np.abs(d) - .74) * meia * z * .8, 0, 1)
-        r, a = np.hypot((t * 36 - 9.5), d * meia), np.arctan2(d * meia, t * 36 - 9.5)
-        q = np.abs(((a * 5 / tau + .25) % 1) - .5) * 2
-        estrela = np.clip((4.1 * (.46 + .54 * q ** 1.6) - r) * z + .5, 0, 1)
-        o = np.maximum(barra, estrela)[..., None]
-        cor = base * (1 - o) + ouro * o
-        rgba = np.dstack([cor * dentro[..., None], dentro])
-        folha[:, k * L:(k + 1) * L] = cv2.resize(rgba, (L, A), interpolation=cv2.INTER_AREA)
-    alfa = folha[..., 3:]
-    return Image.fromarray(olho(np.dstack([np.where(alfa > 1e-3, folha[..., :3] / np.maximum(alfa, 1e-3), 0), alfa])))
+def fogos(n=200, f=4):
+    """Dois estouros, ouro e rosa: fios de comprimentos soltos, que nascem apagados perto do meio, caem um nada e acabam em brasa, com um clarão macio atrás. Luz de pintura, sem contorno."""
+    cores = (('#fffaf0', '#ffd691', '#f08f4e'), ('#fff4f8', '#f7b3cc', '#b77ae0'))
+    tom = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], 'f4') / 255
+    folha = np.zeros((n, n * 2, 4), 'f4')
+    v, u = np.mgrid[0:n, 0:n].astype('f4') / (n - 1) * 2 - 1
+    for k, tons in enumerate(cores):
+        s, N = np.random.default_rng(40 + k), n * f
+        luz, brasa = np.zeros((N, N), 'f4'), np.zeros((N, N), 'f4')
+        for raios, alcance, forte in ((34, .88, 1.), (26, .66, .85), (16, .42, .7)):
+            for i in range(raios):
+                a = tau * (i + s.uniform(-.42, .42)) / raios
+                l = alcance * s.uniform(.72, 1.) * N / 2
+                p = [(N / 2 + np.cos(a) * l * t, N * .47 + np.sin(a) * l * t + .085 * N * t ** 2.2 * alcance) for t in np.linspace(.12, 1, 30)]
+                for j, (g, h) in enumerate(zip(p, p[1:])):
+                    cv2.line(luz, tuple(int(c * 8) for c in g), tuple(int(c * 8) for c in h), float(forte * (.04 + .8 * (j / 28) ** 1.5)), max(1, round(f * (.35 + .95 * j / 28))), cv2.LINE_AA, 3)
+                cv2.circle(brasa, tuple(int(c * 8) for c in p[-1]), int(s.uniform(.8, 1.5) * f * 8), float(forte), -1, cv2.LINE_AA, 3)
+        menor = lambda m: cv2.resize(m, (n, n), interpolation=cv2.INTER_AREA)
+        junto = np.maximum(luz, brasa)
+        perto, longe = (menor(cv2.GaussianBlur(junto, (0, 0), r * f)) for r in (1.8, 9.))
+        luz, brasa = menor(luz), menor(brasa)
+        clarao = .30 * np.exp(-((u ** 2 + v ** 2) / .30))                        # o meio aceso, para o estouro não virar um anel
+        alfa = 1 - (1 - np.maximum(luz * .85, brasa)) * (1 - np.clip(perto * .8, 0, .7)) * (1 - np.clip(longe * 1.1, 0, .3)) * (1 - clarao)
+        alfa *= np.clip((1 - np.maximum(np.abs(u), np.abs(v))) * 9, 0, 1)      # o brilho acaba antes da beira da imagem
+        t = np.clip(brasa * 1.1 + luz * .6 + perto * .25 + clarao * .5, 0, 1)[..., None]
+        claro, meio, fundo = (tom(c) for c in tons)
+        folha[:, k * n:(k + 1) * n] = np.dstack([fundo * (1 - t) ** 2 + meio * 2 * t * (1 - t) + claro * t ** 2, alfa])
+    return Image.fromarray(olho(folha))
 
 
 def cavalos(pasta):
-    """48 rumos em duas filas de 24, com a cor revelada como a da cena."""
+    """48 rumos em quatro filas de 12, para a folha caber na placa de vídeo de celular antigo, com a cor revelada como a da cena e reduzidos junto com ela."""
     fotos = [np.load(f'{pasta}/cavalo-{k:02d}.npy').astype('f4') for k in range(48)]
-    h, w = fotos[0].shape[:2]
-    folha = np.zeros((h * 2, w * 24, 4), 'uint8')
+    w, h = 93, 130
+    folha = np.zeros((h * 4, w * 12, 4), 'uint8')
     for k, a in enumerate(fotos):
         alfa = a[..., 3:].clip(0, 1)
-        cor = revela(np.where(alfa > 1e-3, a[..., :3] / np.maximum(alfa, 1e-3), 0))
-        folha[h * (k // 24):h * (k // 24 + 1), w * (k % 24):w * (k % 24 + 1)] = np.dstack([olho(cor), olho(alfa)])
+        cor = revela(np.where(alfa > 1e-3, a[..., :3] / np.maximum(alfa, 1e-3), 0)) * alfa
+        p = cv2.resize(np.dstack([cor, alfa]).astype('f4'), (w, h), interpolation=cv2.INTER_AREA)
+        i, j = divmod(k, 12)
+        folha[h * i:h * (i + 1), w * j:w * (j + 1)] = olho(np.dstack([p[..., :3] / np.maximum(p[..., 3:], 1e-3), p[..., 3:]]))
     return Image.fromarray(folha)
 
 
 def volta():
-    """Onde o cavalo aparece em cada passo da volta, no quadro: a mesma conta da câmera (oficina.projeta)."""
+    """O meio de cada foto do cavalo na volta, no quadro: a mesma conta da câmera (oficina.projeta). Na volta ele anda ao contrário da ordem das fotos."""
     import carrossel
     import cavalo
     from oficina import projeta
-    p = [projeta(*carrossel.CASA(cavalo.RAIO * np.sin(tau * k / 24), -cavalo.RAIO * np.cos(tau * k / 24), cavalo.PE + 13 * cavalo.TAMANHO)) for k in range(24)]
-    return [[round(float(v), 2) for v in q] for q in p], list(cavalo.QUADRO)
+    p = [projeta(*carrossel.CASA(cavalo.RAIO * np.sin(tau * k / 48), -cavalo.RAIO * np.cos(tau * k / 48), cavalo.PE + cavalo.MEIO)) for k in range(48)]
+    return [[round(float(v), 2) for v in q] for q in p]
 
 
 def main(pasta, q, manada, saida):
     pasta, saida = Path(pasta), Path(saida)
     saida.mkdir(parents=True, exist_ok=True)
-    fim = junta(str(pasta), q)
-    alto, largo = fim.shape[:2]
-    Image.fromarray(olho(fim)).save(pasta / 'quadro.png')
-    grava(saida / 'roda-circus-nitida.webp', Image.fromarray(olho(fim)), 1_200_000, (90, 86, 82, 78))
-    leve = cv2.resize(fim, (W, H), interpolation=cv2.INTER_AREA)
-    leve = np.clip(leve + (leve - cv2.GaussianBlur(leve, (0, 0), 1.)) * .35, 0, 1)
-    grava(saida / 'roda-circus.webp', Image.fromarray(olho(leve)), 250_000, (88, 84, 80, 76, 72, 68))
-    moldura = np.zeros((alto, largo), 'f4')
-    m = abre(pasta, 'moldura')[..., 3]
-    moldura[:len(m)] = m
-    cena = np.zeros((alto, largo), 'f4')
-    a = abre(pasta, 'cena')[..., 3]
-    cena[:len(a)] = a
-    cobre = 1 - (1 - cena.clip(0, 1)) * (1 - moldura.clip(0, 1))
-    grava(saida / 'roda-cover-circus.webp', recorta(fim, cobre, CASTELO, q), 100_000, (88, 84, 80, 74), alpha_quality=90)
-    frente, miolo = (encaixa(abre(pasta, f'mascara-{n}')[..., 3].clip(0, 1), CAIXA, (alto, largo), q) for n in ('frente', 'miolo'))
-    a, b = recorta(fim, frente, CAIXA, q), recorta(fim, miolo, MIOLO, q)
+    grande = junta(str(pasta), q, pasta / 'quadro.png')
+    alto = grande.shape[:2]
+    fim = cv2.resize(grande.astype('f4'), TELA, interpolation=cv2.INTER_AREA)
+    fim = np.clip(fim + (fim - cv2.GaussianBlur(fim, (0, 0), .9)) * .3, 0, 1)      # devolve o fio que a redução tira
+    Image.fromarray(olho(fim)).save(pasta / 'jogo.png')
+    grava(saida / 'roda-circus.webp', Image.fromarray(olho(fim)), 130_000, (88, 86, 84, 82, 80, 76))
+    moldura, cena = cheia(abre(pasta, 'moldura'), alto), cheia(abre(pasta, 'cena'), alto)
+    castelo, caixa, miolo = justa(CASTELO), justa(CAIXA), justa(MIOLO)
+    grava(saida / 'roda-cover-circus.webp', recorta(fim, 1 - (1 - cena) * (1 - moldura), castelo), 40_000, (86, 84, 80, 76), alpha_quality=90)
+    canto = round(CAIXA[0] * q), round(CAIXA[1] * q)
+    barra, tambor = (cheia(abre(pasta, f'mascara-{n}'), alto, *canto) for n in ('saia', 'miolo'))
+    pe = caixa[1] + int(np.nonzero(barra[caixa[1]:caixa[3], caixa[0]:caixa[2]].max(1) > .02)[0].max()) + 1      # onde a barra da lona acaba
+    frente = (caixa[0], caixa[1], caixa[2], pe)
+    a, b = recorta(fim, barra, frente), recorta(fim, tambor, miolo)
     junto = Image.new('RGBA', (a.width + b.width, max(a.height, b.height)))
     junto.paste(a, (0, 0))
     junto.paste(b, (a.width, 0))
-    grava(saida / 'roda-carousel.webp', junto, 100_000, (92, 88, 84), alpha_quality=95)
-    grava(saida / 'roda-horse.webp', cavalos(manada), 98_000, (80, 74, 68, 62, 56, 50, 44), alpha_quality=70)
-    grava(saida / 'roda-pennant.webp', flamula(), 100_000, (90,), alpha_quality=92)
+    grava(saida / 'roda-carousel.webp', junto, 30_000, (92, 88, 84), alpha_quality=95)
+    grava(saida / 'roda-horse.webp', cavalos(manada), 70_000, (72, 66, 60, 54), alpha_quality=50)
+    grava(saida / 'roda-sparks.webp', fogos(), 30_000, (84, 80, 76), alpha_quality=80)
     medidas = json.loads((pasta / 'medidas.json').read_text())
-    livre = lambda p: moldura[min(alto - 1, round(p[1] * q)), min(largo - 1, max(0, round(p[0] * q)))] < .05       # lâmpada atrás da coluna ou da cortina não acende por cima dela
-    passos, cavalo = volta()
-    fora = dict(cobre=list(CASTELO), caixa=list(CAIXA), miolo=list(MIOLO), folha=[junto.width / q, junto.height / q], cavalo=cavalo, volta=passos,
-                lampadas=[p for p in medidas['lampadas'] if livre(p)], roda=[p for p in medidas['roda'] if livre(p)], mastros=medidas['mastros'])
+    livre = lambda p: moldura[min(TELA[1] - 1, round(p[1] * TELA[1] / H)), min(TELA[0] - 1, max(0, round(p[0] * TELA[0] / W)))] < .05       # luz atrás da coluna ou da cortina não acende por cima dela
+    fora = dict(cobre=no_quadro(castelo), caixa=no_quadro(caixa), barra=no_quadro(frente), miolo=no_quadro(miolo), volta=volta(),
+                roda=[p for p in medidas['roda'] if livre(p)], janelas=[p for p in medidas['janelas'] if livre(p)])
     (saida / 'parque.mjs').write_text('// Gerado por arte/parque/jogo.py: o que se mexe no Parque Real, em pontos do quadro (863 × 1823).\nexport const PARQUE=' + json.dumps(fora) + ';\n')
-    print('lâmpadas', len(fora['lampadas']), 'no castelo e', len(fora['roda']), 'no carrossel; mastros', fora['mastros'])
+    print(len(fora['roda']), 'lâmpadas no carrossel e', len(fora['janelas']), 'janelas no castelo')
 
 
 if __name__ == '__main__':

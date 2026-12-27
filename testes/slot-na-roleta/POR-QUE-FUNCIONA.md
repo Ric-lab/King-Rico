@@ -21,15 +21,15 @@ Como foi feito: as seis artes sem King, placar e roda, lado a lado, e medidas na
 
 ## Os números
 
-| | Paris | Fuji | Muralha | Egito | Nova York | Circo antes | Circo de 25/12 | Parque de 26/12 | Parque em 4K |
-|---|---|---|---|---|---|---|---|---|---|
-| Nota do dono | 10 | 10 | 10 | 9 | 9 | "precisa melhorar" | "melhorou bastante" | a dar | a dar |
-| Chão da esquerda x da direita (0 = o mesmo) | 0 | 0 | 10 | 1 | 2 | **19** | 0 | 0 | 13 |
-| Herói da esquerda x fundo (maior solta mais) | 61 | 52 | 58 | 62 | 55 | **32** | 59 | 70 | 54 |
-| Cena x coluna | 21 | 88 | 28 | 27 | 39 | **8** | 18 | 32 | 31 |
-| Detalhe no chão (menor descansa mais) | 4,1 | 2,4 | 7,5 | 1,1 | 2,8 | **6,8** | 1,5 | 1,4 | 0,8 |
-| Contraste entre as massas, à esquerda | 25 | 22 | 21 | 20 | 15 | **12** | 26 | 24 | 30 |
-| Cores quentes / frias (%) | 50 / 31 | 15 / 48 | 70 / 25 | 79 / 9 | 26 / 47 | 79 / 14 | 68 / 21 | 55 / 35 | 47 / 36 |
+| | Paris | Fuji | Muralha | Egito | Nova York | Circo antes | Circo de 25/12 | Parque de 26/12 | Parque em 4K | Parque calmo |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Nota do dono | 10 | 10 | 10 | 9 | 9 | "precisa melhorar" | "melhorou bastante" | sem nota | "legal, mas" muita informação | a dar |
+| Chão da esquerda x da direita (0 = o mesmo) | 0 | 0 | 10 | 1 | 2 | **19** | 0 | 0 | 13 | 12 |
+| Herói da esquerda x fundo (maior solta mais) | 61 | 52 | 58 | 62 | 55 | **32** | 59 | 70 | 54 | 49 |
+| Cena x coluna | 21 | 88 | 28 | 27 | 39 | **8** | 18 | 32 | 31 | 33 |
+| Detalhe no chão (menor descansa mais) | 4,1 | 2,4 | 7,5 | 1,1 | 2,8 | **6,8** | 1,5 | 1,4 | 0,8 | 0,3 |
+| Contraste entre as massas, à esquerda | 25 | 22 | 21 | 20 | 15 | **12** | 26 | 24 | 30 | 42 |
+| Cores quentes / frias (%) | 50 / 31 | 15 / 48 | 70 / 25 | 79 / 9 | 26 / 47 | 79 / 14 | 68 / 21 | 55 / 35 | 47 / 36 | 51 / 42 |
 
 Para medir de novo: `so-a-arte.cjs` tira as fotos e `arte/medir.py` faz as contas.
 
@@ -66,20 +66,34 @@ O pedido foi "o parque tem que ficar mais disney". O que diz "Disney" em um segu
 
 ## O Parque Real em 4K (dono, 27/12)
 
-O pedido foi "uma imagem 4k para acompanhar o restante da estética", que continuasse se mexendo. Ampliar a pintura antiga não resolvia: o King, os botões e as peças têm verniz, quina clara, sombra de contato e ouro que reflete, e o fundo era cor chapada. A arrumação aprovada no teste de 26/12 ficou (castelo à direita, carrossel à esquerda, uma praça só); o que mudou foi o acabamento, com a cena inteira modelada e fotografada de uma vez.
+O pedido foi "uma imagem 4k para acompanhar o restante da estética", que continuasse se mexendo. Ampliar a pintura antiga não resolvia: o King, os botões e as peças têm verniz, quina clara, sombra de contato e ouro que reflete, e o fundo era cor chapada. A cena passou a ser modelada inteira em três dimensões e fotografada de uma vez. Dessa versão ficou o jeito de fazer:
 
 - **Uma câmera, uma luz, uma foto.** Sombra de uma peça na outra e reflexo no chão saem certos sem pintar nada à mão, e nenhuma peça parece colada.
 - **O ouro é o que ele reflete.** Com um céu claro inteiro em volta, ficou cor de pêssego. Passou a ouro quando entrou uma faixa escura entre a claridade do horizonte e a do piso.
 - **Tinta clara debaixo de luz forte desbota.** O vermelho do carrossel virou salmão até a tinta escurecer; a luz é que o acende.
-- **Brilho de lâmpada embaça.** O halo pintado ficou curto e fraco, porque o que pisca no jogo já traz o dele.
 - **O cavalo é fotografado no lugar dele.** Os 48 rumos foram feitos dentro do carrossel, cada um com a sombra da lona e o tamanho daquela distância. Recortado no estúdio e encolhido depois, ele parece figurinha.
 - **Beira com beira incomoda, também em cima.** A ponta da torre maior encostava no cordão da cortina: a cortina abriu.
-- **Ornamento liso.** Folha de acanto recortada virou borrão no celular; um cálice de pétalas lisas, no acabamento da coroa do King, se lê de longe.
-- **Muro claro pede céu fechado atrás.** Com o poente rosa-claro, o castelo se perdia (diferença de 24 a 32). O céu desceu um tom, do roxo ao coral, e o muro passou a 35 e 38, o toldo do carrossel a 54 e a orelha do King apareceu melhor.
-- **O chão reflete o que está em cima dele.** Por isso a esquerda e a direita diferem em 13, e não em 0: é a mesma pedra, com o vermelho do carrossel de um lado e o creme do castelo do outro.
-- **9,9 MB de camadas** (eram 15,4), mesmo com a pintura quatro vezes maior: ela fica parada, e só os cavalos, os fogos, as flâmulas e as lâmpadas se mexem.
-- **Duas pinturas, uma por cima da outra.** A leve abre a cena; a de 4K entra quando já está pronta para ser mostrada, sem piscar. Aparelho com menos de 3 GB de memória ou com economia de dados fica só com a leve.
+- **O chão reflete o que está em cima dele.** Por isso a esquerda e a direita diferem em 12 ou 13, e não em 0: é a mesma pedra, com o carrossel de um lado e o castelo do outro.
 - **O endereço do fundo não pode morar numa variável de CSS.** Cada passo de qualquer animação refazia a variável, e o navegador redesenhava o fundo inteiro umas doze vezes por segundo, com a tela parada (medido em Paris e em Moscou; a prévia, de onde a troca veio, usa a mesma variável). Agora ele fica numa regra de estilo (`pinta`, em `montar.mjs`) e o fundo só é desenhado quando muda.
+
+## O Parque Real calmo (dono, no mesmo dia)
+
+Ao ver o parque em 4K: "legal, mas pode ser um pouco menos colorida, tem muita informação na tela", "feito mais como uma imagem para que fique mais bonita, tipo algo super profissional AAA" e "o mais leve possível que abra em todo celular". A lição é que **mais resolução não é mais beleza**: cada telha, lâmpada, flâmula e estrela tinha saído nítida e com o mesmo destaque, e tudo gritava junto.
+
+- **As cores se escolhem antes das peças.** Anil no céu, nos telhados e no piso; marfim no muro e na praça; vinho na cortina e na lona; o ouro só como fio. Estão num arquivo só (`arte/parque/paleta.py`), e cor fora dali é cor a mais. A parte de cima da cena foi de 118 para 81 na conta de colorido e de 6 para 4 famílias de cor (Paris: 95 e 6).
+- **Uma claridade só, no meio.** O poente fica atrás do King, e a luz cai para as bordas. O contorno dele aparece, e coluna, cortina e piso viram moldura escura.
+- **Cada peça tem uma face quieta.** O muro é liso, com três remendos de tijolo; a telha é larga; a lona tem gomos largos; a coluna não tem desenho; o losango do piso é quase do tom do fundo. O detalhe fino da tela caiu de 6,3 para 3,9.
+- **Saiu o que ninguém procura:** flâmulas, estandartes, lâmpadas do castelo, grade do portão, brasão, mureta de estrelas, os dois andares de cima do carrossel, torção e capitel das colunas, ouro nas quinas do piso. Ficaram castelo, carrossel, cavalos, fogos e janelas acesas.
+- **Uma pintura do tamanho da tela.** Ela é fotografada em dobro e reduzida, o que limpa o traço, e o jogo carrega 1080 × 2281. A de 4K ocupava 39 MB a mais de memória para uma nitidez que a tela do celular não mostra.
+- **Nuvem com a base reta parece recorte.** O pé e as pontas dela precisam sumir no céu. A coluna sobe por trás da cortina até sair da tela: a ponta à vista parecia defeito.
+- **Animação sem fim custa mesmo quando a placa de vídeo faz o trabalho.** Cada uma pesa em todo quadro do jogo. Só os seis cavalos andam sem parar; o rumo deles muda três vezes por segundo, num relógio só; janela e lâmpada mudam de brilho devagar, e o fogo só existe enquanto estoura. Desenhar tudo numa tela (`canvas`) foi provado e custou o triplo.
+
+| | Parque em 4K | Parque calmo |
+|---|---|---|
+| Para baixar, com tudo o que se mexe | 1.227 KB | 248 KB |
+| Pintura aberta na memória | 49 MB | 10 MB |
+| Camadas do que se mexe | 9,9 MB em 30 | 7,2 MB em 22 |
+| Trabalho a mais do processador, com o jogo parado | 60 ms por segundo | 20 a 30 ms por segundo |
 
 ## Taj Mahal e Moscou: quando o herói vai no centro
 

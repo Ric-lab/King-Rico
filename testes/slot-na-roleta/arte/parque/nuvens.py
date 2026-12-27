@@ -1,4 +1,4 @@
-"""Nuvens de volume para o céu do parque: algodão de verdade, iluminado pelo mesmo fim de tarde. Cada uma sai solta, com transparência, e o céu decide onde vai.
+"""Duas nuvens compridas de volume para o céu do parque, com o clarão pegando nelas pela direita. Saem soltas, com transparência e sem cor: quem dá o tom é o céu, no lugar onde cada uma fica.
 
 python nuvens.py pasta-de-saída [largura em pixels] [amostras] [números]
 """
@@ -6,7 +6,7 @@ import sys
 
 from oficina import *
 
-FORMAS = [dict(semente=3, larga=300, alta=62, n=30), dict(semente=11, larga=340, alta=44, n=30), dict(semente=23, larga=220, alta=70, n=24), dict(semente=31, larga=420, alta=34, n=34)]
+FORMAS = [dict(semente=11, larga=340, alta=44, n=30), dict(semente=31, larga=420, alta=34, n=34)]
 
 
 def algodao(semente, larga, alta, n):
@@ -42,7 +42,7 @@ def algodao(semente, larga, alta, n):
     novo, liga = rede(t)
     t.nodes.remove(t.nodes['Principled BSDF'])
     p = novo('VolumePrincipled')
-    p.inputs['Color'].default_value = (*lin('#fff0f2'), 1)
+    p.inputs['Color'].default_value = (*lin('#f4f4f4'), 1)
     p.inputs['Density'].default_value, p.inputs['Anisotropy'].default_value = 14. / alta, .25
     liga(p.outputs[0], t.nodes['Material Output'].inputs['Volume'])
     vol.data.materials.append(mat)
@@ -52,9 +52,8 @@ def faz(k, saida, largura, amostras):
     limpa()
     f = FORMAS[k]
     algodao(**f)
-    ambiente([(-1, '#c04a9a'), (-.1, '#ff86a0'), (.2, '#c478e0'), (1, '#6a5ae8')], [(-1, '#c04a9a'), (1, '#6a5ae8')], .85, .8)
-    sol((-.62, -.55, .62), '#ffe2c4', 7., 6)
-    sol((.8, .35, -.12), '#ff6a9a', 3., 10)
+    ambiente([(-1, '#a0a0a0'), (0, '#a8a8a8'), (1, '#c0c0c0')], [(-1, '#a0a0a0'), (1, '#c0c0c0')], 1.1, .5)
+    sol((.80, -.35, .30), '#ffffff', 3.4, 25)                                # de lado e macio: o corpo inteiro aparece, e a beira da direita recebe o clarão
     s = bpy.context.scene
     s.cycles.volume_bounces, s.cycles.volume_step_rate, s.cycles.volume_max_steps = 5, 2., 256
     w, h = f['larga'] * 1.16, f['alta'] * 2.

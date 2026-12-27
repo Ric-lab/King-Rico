@@ -1,4 +1,4 @@
-"""O cavalo do carrossel, em galope: porcelana branca, crina dourada, arreio vermelho com ouro, manta azul e penacho.
+"""O cavalo do carrossel, em galope: porcelana branca, crina e penacho dourados, sela e manta cor de vinho com barra de ouro.
 
 Cada um dos 48 rumos é fotografado no lugar dele na volta, dentro do carrossel de verdade: a sombra da lona, a luz quente do teto e a distância já saem certas.
 
@@ -8,19 +8,21 @@ import os
 import sys
 
 from oficina import *
+from paleta import *
+from carrossel import PISO
 
 sys.path.append(os.environ.get('ORIGEM', str(Path(__file__).resolve().parents[4] / 'work/slot-na-roleta/jogo/art-source/scenes')))
 from clay import Clay                                                      # a argila que funde as formas é a da receita da prévia
 
-RUMOS, RAIO, TAMANHO, PE = 48, 78, 1.8, 126.6                               # rumos numa volta, raio da volta, medida do cavalo e altura do zero dele, nas medidas do carrossel
-QUADRO = (68, 84)                                                          # largura e altura de cada foto, em pontos do quadro
+RUMOS, RAIO, TAMANHO, PE = 48, 84, 2.05, PISO + 3.8                               # rumos numa volta, raio da volta, medida do cavalo e altura do zero dele, nas medidas do carrossel
+QUADRO, MEIO = (93 * 863 / 1080, 130 * 863 / 1080), 26 * TAMANHO               # cada foto cabe certinha em 93 x 130 pontos da pintura do jogo; a altura do meio dela, a contar do zero do cavalo
 VERNIZ = dict(quina=0, verniz=.9, aspero=.2)
 TINTAS = dict(
-    corpo=dict(cor='#ffffff', fresta='#c8a0d0', fundo=.45, alcance=3, **VERNIZ),
-    crina=dict(cor='#ffb52e', fresta='#b0480c', fundo=.65, alcance=1.6, **VERNIZ),
-    vermelho=dict(cor='#e01030', fresta='#5a0428', fundo=.6, alcance=1.6, **VERNIZ),
-    azul=dict(cor='#1c50ec', fresta='#120c58', fundo=.6, alcance=1.6, **VERNIZ),
-    ouro=dict(OURO, quina=0, alcance=1.5),
+    corpo=dict(cor='#fff8f0', fresta='#b090c8', fundo=.5, alcance=3, **VERNIZ),
+    crina=dict(cor='#f0b45a', fresta='#a8541c', fundo=.65, alcance=1.6, **VERNIZ),
+    vermelho=dict(cor='#8c1a38', fresta='#38082a', fundo=.6, alcance=1.6, **VERNIZ),
+    azul=dict(cor='#7a1834', fresta='#30082a', fundo=.6, alcance=1.6, **VERNIZ),
+    ouro=dict(OURO, cor=OURO_COR, quina=0, alcance=1.5),
     preto=dict(cor='#1c1030', aspero=.12, verniz=1., quina=0),
     rosa=dict(cor='#e88aa0', aspero=.4, quina=0))
 
@@ -89,7 +91,7 @@ def molde(passo=.13):
         c.ball((3.1, 0, 15.2), .75, B)                                                                            # pomo da sela
 
     pecas = {}
-    for tinta_, faz, p in (('corpo', corpo, passo), ('crina', crina, passo), ('vermelho', sela, passo), ('azul', penacho, passo), ('preto', olhos, passo * .7), ('rosa', narinas, passo * .7), ('ouro', ouro, passo)):
+    for tinta_, faz, p in (('corpo', corpo, passo), ('crina', crina, passo), ('vermelho', sela, passo), ('crina', penacho, passo), ('preto', olhos, passo * .7), ('rosa', narinas, passo * .7), ('ouro', ouro, passo)):
         pecas.setdefault(tinta_, []).append(argila(p, faz))
     return pecas, pernas
 
@@ -132,9 +134,9 @@ def arreio(m):
         m['ouro'].bola((10.2, s * 1.98, 19.2), .5, 12)
         m['ouro'].bola((13.3, s * 1.4, 17.05), .42, 12)
         m['ouro'].tubo([(13.3, s * 1.4, 16.9), (9.4, s * 2.6, 14.4), (5.6, s * 2., 14.2), (3.1, s * .5, 15.)], .17, 6)      # rédea
-    m['ouro'].gira([(.62, -44), (.62, 60)], 0, 0, 16)
+    m['ouro'].gira([(.62, -5), (.62, 50)], 0, 0, 16)
     for fase in (0, pi):
-        z = np.arange(-44, 60, .28)
+        z = np.arange(-5, 50, .28)
         m['ouro'].tubo([(.55 * cos(b * 1.25 + fase), .55 * sin(b * 1.25 + fase), b) for b in z], .42, 7)
 
 
@@ -160,7 +162,7 @@ def ergue(casa):
         a = -tau * k / RUMOS
         eixo.location, eixo.rotation_euler = casa(RAIO * sin(a), -RAIO * cos(a), PE), (0, 0, a)
         bpy.context.view_layer.update()
-        return projeta(*casa(RAIO * sin(a), -RAIO * cos(a), PE + 13 * TAMANHO))
+        return projeta(*casa(RAIO * sin(a), -RAIO * cos(a), PE + MEIO))
     return rumo, obras
 
 
@@ -172,13 +174,10 @@ def fotografa(pasta, q, amostras, rumos=range(RUMOS)):
     praca.ergue()
     carrossel.ergue()
     outros = [o for o in bpy.data.objects if o.type == 'MESH']
-    luz.fim_de_tarde()
     rumo, _ = ergue(carrossel.CASA)
+    luz.fim_de_tarde()                                                     # depois do cavalo: a luz da frente só alcança o que já está em cena
     for o in outros:                                                       # só o cavalo sai na foto; o resto continua fazendo sombra e reflexo nele
         o.visible_camera = False
-    for luz_ in bpy.data.lights:                                           # a lâmpada do teto fica perto demais do cavalo: mais branca e mais fraca para ele
-        if luz_.type == 'POINT':
-            luz_.energy, luz_.color = luz_.energy * .3, lin('#ffe9cc')
     bpy.context.scene.render.use_persistent_data = True
     w, h = QUADRO
     for k in rumos:
