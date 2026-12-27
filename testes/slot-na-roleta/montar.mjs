@@ -301,7 +301,10 @@ await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slo
 // O fundo se escolhe só na aba Escolhas (dono, 26/12): o botão ao lado da engrenagem tapava o monumento.
 await troca(P+'place-button.mjs',["'kingRico.fundo.v1'","'kingRico.teste.fundo.v1'"],[" scene.querySelector('.kr-hud-row').append(button);\n",'']);
 await troca(P+'wallet-client.js',["'kingRico.cascata.pending'","'kingRico.teste.slotNaRoleta.pending'"]);
-await troca('scripts/build-preview.mjs',["'V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD')","'TESTE'"],["badge.textContent='PRÉVIA · MOEDAS DE TESTE'","badge.className='tr-aviso';badge.textContent='TESTE · SLOT NA ROLETA · MOEDAS DE TESTE'"],["badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999;pointer-events:none';",'']);
+// O número no menu é o da publicação, contado desde a primeira (dono, 27/12): a linha do alto de VERSOES.md.
+const versoes=[...(await readFile(path.join(aqui,'VERSOES.md'),'utf8')).matchAll(/^- V-(\d+) · /gm)].map(m=>+m[1]);
+if(!versoes.length||versoes.some((v,i)=>v!==versoes.length-i))throw Error('VERSOES.md: a conta tem buraco');
+await troca('scripts/build-preview.mjs',["'V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD')",`'TESTE V-${versoes[0]}'`],["badge.textContent='PRÉVIA · MOEDAS DE TESTE'","badge.className='tr-aviso';badge.textContent='TESTE · SLOT NA ROLETA · MOEDAS DE TESTE'"],["badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999;pointer-events:none';",'']);
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
 // Caminhos relativos: o teste abre em qualquer pasta, sem ocupar endereço da prévia nem da oficial.
 await rm(site,{recursive:true,force:true});await cp(path.join(jogo,'dist'),site,{recursive:true});

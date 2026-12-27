@@ -93,6 +93,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): circus `castelo p
 | `musica/partituras.py` | as quinze partituras, em texto: notas, acordes e batidas |
 | `musica/banda.py`, `mesa.py`, `tambores.py`, `gravar.py` | instrumentos gravados, mesa de som, tambores e sinos com a altura mudada, e a gravação em MP3 |
 | `musica/faixas/` | os quinze MP3 que o jogo carrega, um de cada vez |
+| `VERSOES.md` | todas as publicações do teste, contadas desde a primeira; o número da linha do alto aparece no menu, ao lado de "TESTE". Some uma linha antes de publicar |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
 
 ## Diferenças em relação à prévia

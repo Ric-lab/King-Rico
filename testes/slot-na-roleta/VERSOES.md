@@ -1,0 +1,65 @@
+# Versões do teste da slot redonda
+
+Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma versão, contada desde a primeira. O número aparece no jogo, no menu, ao lado de "TESTE" (dono, 27/12: "comece a escrever a V-X ao lado de menu teste", contando o que já foi feito).
+
+Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
+
+- V-59 · 27/12 · O número da versão aparece no menu
+- V-58 · 27/12 · Parque com castelo, coroa nova com joia e passaporte com o encaixe no aro
+- V-57 · 26/12 · Lua e Espaço na volta, com música e carimbo, junto da coroa e do passaporte novos
+- V-56 · 26/12 · Coroa no modelo da moeda, passaporte de frente e rastro contínuo
+- V-55 · 26/12 · Passaporte sem roubo, viagem direta e aposta máxima por lugar
+- V-54 · 26/12 · Passaporte na roleta: carimbos, prêmio de página, viagem paga e mapa de 15 lugares
+- V-53 · 26/12 · Números dentro da casa, crescimento menor e visor no terceiro aro do piso
+- V-52 · 26/12 · Contadores presos ao aro da roda e moeda em trio
+- V-51 · 26/12 · Trocar de cenário não deixa mais animação viva na memória
+- V-50 · 26/12 · Slot cresce bastante no giro, tela cheia e fundo na aba Escolhas, e correção de travamentos
+- V-49 · 26/12 · Mais zoom na trinca, câmera nos momentos da rodada e botão de tela cheia sempre à vista
+- V-48 · 26/12 · Zooms e efeitos da oficial na slot redonda
+- V-47 · 26/12 · Roda com o dobro da velocidade, em três tempos
+- V-46 · 26/12 · Roda mais rápida, com virada num estalo
+- V-45 · 26/12 · Roda normal com vai e vem no giro
+- V-44 · 26/12 · Aros finos, ponteiro pequeno e giro de fidget spinner
+- V-43 · 25/12 · Dez peças da slot com uma direção de arte só
+- V-42 · 25/12 · Divisa mais fina, peças com respiro e mesmo acabamento em todas
+- V-41 · 25/12 · Miolo só com as três fitas, maior
+- V-40 · 25/12 · As três fitas com a mesma largura
+- V-39 · 25/12 · Nova proporção da roda, das fitas e das peças
+- V-38 · 25/12 · Coroa e capa mais altas
+- V-37 · 25/12 · Símbolos com a mesma medida e nenhum passando do aro
+- V-36 · 25/12 · Sydney refeita, com a ponte, a Ópera de frente e os cangurus
+- V-35 · 25/12 · Símbolos da slot todos do mesmo tamanho
+- V-34 · 25/12 · Símbolos da slot maiores
+- V-33 · 25/12 · Dubai refeita, com Atlantis, Burj Khalifa e o hotel em vela
+- V-32 · 25/12 · Mediterrâneo refeito
+- V-31 · 25/12 · Em Moscou as cúpulas giram e o relógio anda
+- V-30 · 25/12 · Catedral de Moscou no centro, com o Kremlin ao longe
+- V-29 · 25/12 · Taj Mahal no centro, atrás do King, e samba novo no Rio
+- V-28 · 25/12 · Londres não pisca mais, temporal mais leve
+- V-27 · 25/12 · Base do carrossel do Circo inteira, com chão antes da mureta
+- V-26 · 25/12 · Tenda e carrinho do Circo vistos de frente, como o carrossel
+- V-25 · 25/12 · Circo refeito, com a tenda e o carrossel na mesma praça
+- V-24 · 25/12 · O temporal de Londres não trava mais
+- V-23 · 25/12 · Ganges no Taj Mahal, praça e montanha-russa no Circo, Ópera maior em Sydney, praia e calçadão novos no Rio, Dubai e Londres mais leves
+- V-22 · 25/12 · Treze lugares (Rio, Mediterrâneo, Dubai e Sydney) com música, e ajustes em Londres, Muralha, Paris e Egito
+- V-21 · 25/12 · Roda-gigante de Londres com luzes e, de tempos em tempos, céu nublado com chuva
+- V-20 · 25/12 · Bandeira do dragão, panda menor, Londres com nuvens que andam e uma música por lugar
+- V-19 · 25/12 · Muralha com portas nas torres e caminho entre a torre dos monges e a do panda
+- V-18 · 25/12 · Muralha com nós chineses, lanternas, leões, três monges e panda
+- V-17 · 25/12 · Na Muralha, o verde de dentro virou muralha
+- V-16 · 25/12 · Fuji com gatos ao fundo, peixe fixo na mão, martelo novo e Tokyo Skytree acesa
+- V-15 · 24/12 · Esfinge mais à esquerda e ao fundo, com rosto calmo
+- V-14 · 24/12 · Dois maneki-neko e tsurus no Fuji, Esfinge pequena, rua em Londres, terraços na Muralha e cometa no Taj
+- V-13 · 24/12 · Piso até atrás da máquina, caravana atravessando, Arco na rua, Londres da prévia, Fuji de volta e Taj com jardim
+- V-12 · 24/12 · Circo sem gramado, muralha em volta da roda, Arco do Triunfo, estátua nova com barcos, baleia e carpas, pavão, Tower Bridge e matrioscas
+- V-11 · 24/12 · Cada lugar no próprio chão e fundos no espaço da slot redonda
+- V-10 · 24/12 · Nove fundos recompostos para a roda
+- V-9 · 24/12 · Base na prévia atual, nove lugares, bis, roleta com um ×10 e King
+- V-8 · 24/12 · Dois giros de aprendizado
+- V-7 · 24/12 · Começa com escudos e joias cheios
+- V-6 · 24/12 · Anel mais largo e miolo saltando no giro
+- V-5 · 24/12 · Pedaços das pontas explodem junto com a grade
+- V-4 · 24/12 · Cinco peças por fita, tudo centralizado e medido
+- V-3 · 24/12 · Peças vizinhas da fita do meio também em conexão lenta
+- V-2 · 24/12 · O miolo da roda é a slot, em três fitas iguais
+- V-1 · 24/12 · Site publicado no Pages
