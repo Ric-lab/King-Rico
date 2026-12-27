@@ -119,6 +119,24 @@ A cor mais forte da cena estava no céu vazio e no piso, quase pretos, e o telha
 - **O que é pintado precisa chegar à tela na cor escolhida.** A revelação da foto escurece e satura; o céu passa antes pelo caminho de volta (`desrevela`, em `revela.py`). Sem isso, o violeta escolhido saía anil quase preto.
 - **Nuvem é fio.** As de Paris são compridas, deitadas e só um pouco mais claras que o céu. As de volume pareciam borrão.
 
+## O Parque Real pintado por gerador de imagem (dono, no mesmo dia)
+
+Sobre o caminho: "você usa soluções muito complexas e custosas para coisas simples, tipo fazer uma imagem, você fez um castelo inteiro em 3D", e, quando recebeu um pedido pronto para colar no ChatGPT: "não né, quero que você faça a imagem". A cena passou a ser pintada aqui mesmo por um modelo aberto (`arte/parque/pinta.py`), em quatro minutos, e o resultado tem mais acabamento que a versão modelada. O que ficou de método:
+
+- **A imagem de partida segura a composição.** Só com texto, o modelo pôs a câmera de lado, cavalos enormes e o castelo inclinado. Partindo da cena que já funcionava, devolveu castelo à direita, carrossel à esquerda, meio livre e tudo de frente.
+- **Cor se pede com todas as letras.** "Mesma composição, mais rico" voltou desbotado, no tom da partida. "Vibrante, saturado", com a cor de cada herói escrita, trouxe telhado azul, lona vermelha e céu do violeta ao rosa.
+- **Pintar no formato que aparece.** A roda tampa a metade de baixo; em 1280 × 960 os pontos vão para o que se vê. O fim da praça é esticado atrás da roda, cada vez mais, sem quebrar as linhas do chão.
+- **Para animar, pedir a mesma imagem sem o que se mexe.** O modelo pintou o carrossel vazio no mesmo lugar (0,1 ponto de diferença), e os cavalos animados giram entre o tambor e a barra da lona.
+- **O que continua à mão:** recortar o que passa na frente, marcar janelas e lâmpadas, vestir com a moldura do jogo e conferir na tela do celular.
+
+| | Paris | Fuji | Parque recolorido (3D) | Parque pintado |
+|---|---|---|---|---|
+| Colorido da parte de cima | 96 | 109 | 108 | 93 |
+| Cores quentes / frias (%) | 50 / 31 | 15 / 48 | não medido | 57 / 25 |
+| Detalhe à esquerda / à direita | 14 / 14 | 9 / 10 | não medido | 9 / 11 |
+| Chão da esquerda x da direita (0 = o mesmo) | 0 | 0 | não medido | 10 |
+| Para baixar, com tudo o que se mexe | não medido | não medido | 237 KB | 268 KB |
+
 ## Taj Mahal e Moscou: quando o herói vai no centro
 
 A regra é um herói de cada lado, porque o King tampa o meio. O Taj é a exceção (dono, 25/12: "talvez ele no centro fique melhor"), e funciona por três motivos:
