@@ -94,6 +94,10 @@ Violeta, com o cajado de esmeralda já desenhado na mão em cada pose: a esmeral
 
 `Fortune Circus.dc.html` + `ui/park/` são a base; `royal-*` é a camada da versão atual por cima dela.
 
+## Número da versão
+
+Cada envio na `preview` vale uma versão, contada desde o primeiro dia do projeto (07/10/2026). O número aparece ao lado do título do menu ⚙, só na prévia. Até 26/12 a contagem começava em 17/12: anotação com número até V-129 está na contagem antiga, e o número de hoje é **o antigo + 693** (V-127 antiga = V-820).
+
 ## Prévia e versão oficial
 
 É o mesmo jogo: mesma tela, mesmas regras, mesma rodada (`prototypes/circus-preview/round.mjs`). O que muda:

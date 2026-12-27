@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-numero-da-versao-conta-d",
+      "title": "Número da versão conta desde o primeiro dia: a V-127 virou V-820",
+      "status": "done",
+      "category": "Infra",
+      "agent": "Claude",
+      "commit": "",
+      "demoUrl": "https://ric-lab.github.io/King-Rico/Preview",
+      "notes": "Pedido do dono em 27/12. Número antigo + 693. As anotações até V-129 usam a contagem antiga."
+    },
     {
       "id": "t-slot-sem-travar-na-prime",
       "title": "Slot · sem travar na primeira trinca e sem pesar com o tempo",

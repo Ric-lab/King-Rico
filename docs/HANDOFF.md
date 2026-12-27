@@ -2,6 +2,12 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Contagem de versões desde o primeiro dia · 27/12/2026 · Claude
+
+- **Pedido do dono:** a V-127 passa a ser a V-820, e a contagem segue daí. Eram 693 versões antes de existir número.
+- **Como converter:** número antigo + 693. A V-129, última na contagem antiga, é a V-822. As anotações antigas ficam como estão.
+- **Onde:** `versionsBefore` em `scripts/build-preview.mjs`. Nada muda no jogo.
+
 ## Travamentos e memória: quatro correções · 26/12/2026 · Claude
 
 - **Pedido do dono:** "verifique travamentos, erros etc." e, sobre os quatro defeitos achados, "arrume os erros".

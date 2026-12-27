@@ -11,9 +11,11 @@ await mkdir('work',{recursive:true});
 const native=await readFile('ui/park/index.js','utf8');
 const imports=[...native.matchAll(/^import .*;$/gm)].map(m=>m[0].replace(/from '([^']+)'/,(_,p)=>'from '+JSON.stringify(path.resolve('ui/park',p))));
 // Count commits on the preview branch only. Rebuilding a SHA keeps its version.
+// O dono pediu a contagem desde o primeiro dia: 693 versões vieram antes deste commit, então a antiga V-127 é a V-820.
 const versionBase='1786cd42968b20c1ee94bdb5ea774ef154661d63';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
-const version='V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD');
+const versionsBefore=693;
+const version='V-'+(versionsBefore+Number(git('rev-list','--count','--first-parent',versionBase+'..HEAD')));
 console.log('Prévia '+version);
 if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMARY,'\nPrévia **'+version+'**\n',{flag:'a'});
 const prefix='window.KingRicoPreviewVersion='+JSON.stringify(version)+';\n'+await readFile('prototypes/circus-preview/wallet-client.js','utf8');
