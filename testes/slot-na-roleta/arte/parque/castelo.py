@@ -15,6 +15,7 @@ TINTAS = dict(
     telha=dict(cor='#2c78ff', aspero=.32, verniz=.5, quina=.2, fresta='#2a22a0', fundo=.55, alcance=4),
     forro=dict(cor='#1b3fb4', aspero=.6),
     ouro=OURO,
+    espigao=dict(OURO, aspero=.46, cor='#e2a02c'),                        # a quina do telhado pega o sol de frente: ouro fosco, para não virar um fio branco
     estrela=dict(cor='#ffc93c', metal=.35, aspero=.3, verniz=.5, quina=.35, luz='#ffb020', forca=.12),
     vidro=dict(cor='#000000', vitral=('#fff0a8', '#ff9d2e', 1.5)),
     porta=dict(cor='#000000', vitral=('#fff3b8', '#ffa234', 1.7)),
@@ -194,7 +195,7 @@ class Castelo:
         m['forro'].soma([p - normal * .8 for p in (A, B, C, D)] + [(-50, 60, 243), (54, 60, 243), (90, 60, 191.4), (-86, 60, 191.4)], [(0, 1, 2, 3), (3, 2, 5, 4), (1, 6, 5, 2), (0, 3, 4, 7)])
         self.fileiras('telha', ponto, L, lambda s: round(largura(s) / 6.2), 5.2, L - 2, lambda s, f: not 0 <= f <= 1)
         for a, b in ((A, D), (B, C)):
-            m['ouro'].tubo([a, b], 1.5, 10)
+            m['espigao'].tubo([a, b], 1.5, 14)
         m['ouro'].tubo([D + (-1, 0, 0), C + (1, 0, 0)], 1.9, 12)
         for x in np.linspace(-48, 52, 15):                                # crista do telhado
             m['ouro'].gira([(.9, 0), (1.5, 2.4), (.5, 3.8), (.15, 6.4)], x, 20, 12, 244.4)

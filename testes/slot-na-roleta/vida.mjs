@@ -14,13 +14,27 @@ function fogos({piece,forever},tela,T,flores){
   ...lugares.flatMap(l=>{const q=l[2]/T;return [em(l,.06,0,q-.0001),em(l,.06,1,q,'cubic-bezier(.1,.7,.25,1)'),em(l,.96,1,q+abre,'ease-in'),em([l[0],l[1]+7,0,l[3]],1,0,q+abre*2.3)];}),em(lugares.at(-1),1,0,1)],T);
 }
 
-// Parque: os fogos estouram por trás das torres do castelo, as flâmulas balançam ao vento e as lâmpadas dos beirais e do portão acendem em duas levas.
-export function castelo(tools,tela,{lampadas,mastros,d:[s]},coberta){
+// Parque Real: os fogos estouram por trás das torres, as flâmulas balançam, as lâmpadas acendem em levas e seis cavalos dão a volta no carrossel.
+// As medidas (parque.mjs) saem da mesma câmera que pintou a cena: o cavalo passa por trás do miolo e da lona sem descolar deles.
+export function parque(tools,tela,{cobre,caixa,miolo,folha:[fw,fh],cavalo:[cw,ch],volta,lampadas,roda,mastros}){
+ const {piece,forever}=tools,quadro=([x,y,a,b])=>({x,y,w:a-x,h:b-y}),[X,Y,A]=caixa;
  fogos(tools,tela,17000,[[76,0,[[470,84,900],[704,72,6600,.8],[552,74,10200,.9]]],[52,1,[[566,48,1900],[436,118,5700],[748,198,11300]]],[52,2,[[742,212,3100],[590,146,5300,.8],[466,62,10800,.92]]]]);
- coberta(tela,'circus','/assets/scenes/roda-cover-circus.webp');
- for(const [k,[x,y]] of mastros.entries())folha(tools,tela,{x:x-33*s,y:y-s,w:34*s,h:26*s,art:'/assets/scenes/roda-pennant.webp'},12,Array.from({length:12},(_,q)=>[(q+k*5)%12,125]));
+ piece(tela,{...quadro(cobre),art:'/assets/scenes/roda-cover-circus.webp'});
+ for(const [k,[x,y]] of mastros.entries())folha(tools,tela,{x:x-38.6,y:y-1,w:40,h:30,art:'/assets/scenes/roda-pennant.webp'},12,Array.from({length:12},(_,q)=>[(q+k*5)%12,125]));
  // As das torres altas ficam numa folha só delas: juntas com as de baixo, a folha carregava o vazio entre umas e outras.
  for(const alta of [true,false])luzinhas(tools,tela,lampadas.filter(p=>p[1]<230===alta),.8);
+ // Carrossel: a volta tem 48 rumos, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
+ const T=15000,n=volta.length,box=piece(tela,{...quadro(caixa),css:'overflow:hidden;'});
+ const capa=(onde,u,z)=>{const {x,y,w,h}=quadro(onde);piece(box,{x:x-X,y:y-Y,w,h,art:'/assets/scenes/roda-carousel.webp',css:`background-size:${fw}px ${fh}px;background-position:${-u}px 0;z-index:${z};`});};
+ capa(caixa,0,9);capa(miolo,A-X,5);
+ for(let k=0;k<6;k++){
+  const delay=-k*T/6,assento=piece(box,{x:0,y:0,w:cw,h:ch}),cavalo=piece(assento,{x:0,y:0,w:cw,h:ch,art:'/assets/scenes/roda-horse.webp',css:'background-size:2400% 200%;'});
+  forever(assento,[...volta,volta[0]].map(([x,y],q)=>({transform:`translate(${(x-X-cw/2).toFixed(2)}px,${(y-Y-ch/2).toFixed(2)}px)`,offset:q/n})),T,{delay});
+  forever(assento,[[7,0],[7,.25],[2,.25],[2,.75],[7,.75],[7,1]].map(([zIndex,offset])=>({zIndex,offset})),T,{delay});
+  forever(cavalo,Array.from({length:49},(_,q)=>{const r=(48-q)%48;return {backgroundPosition:`${(r%24/23*100).toFixed(4)}% ${r>23?100:0}%`,offset:q/48,easing:'steps(1,end)'};}),T,{delay:delay-T/96});
+  forever(cavalo,[{transform:'translateY(-3.7px)'},{transform:'translateY(4.6px)'}],1250,{easing:'ease-in-out',direction:'alternate',delay:k%2*-1250});
+ }
+ luzinhas(tools,tela,roda,.8);
 }
 
 // Egito: um grupo só atravessa a tela da esquerda para a direita, pela crista da duna, some atrás da coluna e o deserto fica vazio por um tempo.

@@ -40,8 +40,8 @@ def fiapos(q, y0, y1, semente, comprido=11.):
 
 def pinta(q, y1=900):
     x, y = grade(q, 0, y1)
-    img = degrade([(0, '#140d58'), (80, '#2f1c94'), (165, '#6128b4'), (250, '#a23cbc'), (330, '#e85ca8'), (400, '#ff9098'), (448, '#ffc4a0'), (900, '#ffc898')], y)
-    for cor, forca, cx, cy, rx, ry in (('#ff7ac8', .30, 666, 300, 210, 190), ('#ffa878', .46, 431, 356, 200, 120), ('#ffb27a', .26, 150, 400, 190, 110)):      # clarões do poente: atrás do castelo, do King e do carrossel
+    img = degrade([(0, '#140d58'), (80, '#2f1c94'), (165, '#6128b4'), (250, '#9838b6'), (330, '#c63c98'), (400, '#e8628e'), (448, '#ffa088'), (900, '#ffc898')], y)
+    for cor, forca, cx, cy, rx, ry in (('#ff7ac8', .08, 666, 300, 210, 190), ('#ffa878', .36, 431, 356, 200, 120), ('#ffb27a', .05, 150, 400, 190, 110)):      # clarões do poente: atrás do King; quase nada atrás do castelo e do carrossel, para o muro claro e o toldo se soltarem do céu
         img += lin(cor) * forca * np.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2))[..., None]
     f = fiapos(q, 0, 480, 12)
     forca = macio(.56, .80, f[:len(y)]) if len(f) >= len(y) else np.pad(macio(.56, .80, f), ((0, len(y) - len(f)), (0, 0)))
