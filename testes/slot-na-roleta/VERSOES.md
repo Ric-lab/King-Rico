@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-73 · 27/12 · Egito refeito numa pintura AAA leve (1080 × 2281), com Esfinge, pirâmides de ponta dourada, colunas de lótus, archotes alinhados e caravana
 - V-72 · 27/12 · Parque Real com cor viva no telhado, na lona, na cortina e no pôr do sol; muro, praça e piso calmos
 - V-71 · 27/12 · O ×1 da roleta em azul-violeta
 - V-70 · 27/12 · Parque Real mais calmo, numa pintura só e com um quinto do peso; o jogo abre em internet lenta e já no lugar em que a pessoa parou
