@@ -1,12 +1,13 @@
 """TESTE · as peças que caem na slot, prontas para a folha.
 A capa parte da pintura aprovada em assets/symbols-v7.png e cresce só no tecido, entre o broche e a barra dourada, para encher o mesmo quadrado do baú (dono, 25/12).
-A coroa é a do modelo da moeda, três pontas e de frente (dono, 26/12); vem pronta de passaporte/capa.py (versao=coroa).
+A coroa é igual à do escudo, três pontas e de frente (dono, 26/12), desenhada em coroa/coroa.mjs.
 A coroa de dentro do baú e a do medalhão do escudo ficam como estavam (dono, 26/12).
 Depois, as dez peças que caem na slot passam pela mesma direção de arte (padrao.py).
 uso: python -B testes/slot-na-roleta/arte/simbolos.py  ->  arte/symbols-v7.webp (folha da prévia com coroa, capa, moeda e diamante trocados) e arte/pecas/ (as outras seis)"""
 import io
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -73,8 +74,21 @@ def moedas(q, disco=.56):
     return fecha(tudo)
 
 
+# ---- Coroa -----------------------------------------------------------------------------------------------------------------
+def coroa(largura, *abraco):
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(['node', AQUI / 'coroa' / 'coroa.mjs', f'{d}/c.png', str(largura), *map(str, abraco)], check=True); return Image.open(f'{d}/c.png').convert('RGBA')
+
+
+def enquadra(q, lado=474):
+    """o quadro das peças da slot: 512 x 512, com o lado maior da parte pintada em 474"""
+    x0, y0, x1, y1 = q.getchannel('A').point(lambda v: 255 * (v > 128)).getbbox(); k = lado / max(y1 - y0, x1 - x0); m = 8
+    q = q.crop((x0 - m, y0 - m, x1 + m, y1 + m)).convert('RGBa'); q = q.resize((round(q.width * k), round(q.height * k)), Image.LANCZOS).convert('RGBA')
+    peca = Image.new('RGBA', (Q, Q)); peca.paste(q, ((Q - q.width) // 2, (Q - q.height) // 2)); return peca
+
+
 # ---- As dez peças, com a receita de padrao.py ------------------------------------------------------------------------------
-PECAS = {'coroa': (7, dict(ouro=True)), 'capa': (0, dict(ouro=True, vermelho=True)), 'moeda': (6, dict(ouro=True)), 'diamante': (8, {}),
+PECAS = {'coroa': (7, dict(ouro=True, media=70)), 'capa': (0, dict(ouro=True, vermelho=True)), 'moeda': (6, dict(ouro=True)), 'diamante': (8, {}),
          'bau': ('symbols/treasure-chest-red-v4.webp', dict(ouro=True, vermelho=True)), 'escudo': ('symbols/shield-defense-blue-cross-v1.png', dict(ouro=True)),
          'joia': ('symbols/gem-swap-emerald-v1.png', dict(ouro=True, aro=True)), 'tony': ('tony/head.webp', dict(vilao=True)),
          'tucker': ('tucker/head.webp', dict(vilao=True)), 'ray': ('ray/head-v1.webp', dict(vilao=True, frio=True))}
@@ -83,8 +97,8 @@ PECAS = {'coroa': (7, dict(ouro=True)), 'capa': (0, dict(ouro=True, vermelho=Tru
 def faz(nome):
     from padrao import padrao
     onde, ajuste = PECAS[nome]
-    if nome == 'coroa': return nome, Image.open(AQUI / 'passaporte' / 'coroa.webp').convert('RGBA')      # já sai de acaba.py com a mesma receita
-    if nome == 'capa': q = capa(quadro(da_previa('symbols-v7.png'), onde))      # pintura sem perda
+    if nome == 'coroa': q = enquadra(coroa(1536))
+    elif nome == 'capa': q = capa(quadro(da_previa('symbols-v7.png'), onde))      # pintura sem perda
     elif isinstance(onde, int): q = da_previa('symbols-v7.webp').crop((onde * Q, 0, onde * Q + Q, Q)); q = moedas(q) if nome == 'moeda' else q
     else:
         lado = 640 if ajuste.get('vilao') else Q; q = da_previa(onde)

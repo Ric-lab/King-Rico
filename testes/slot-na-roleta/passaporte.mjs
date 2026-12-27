@@ -20,9 +20,12 @@ const VAGAS={
 // O mapa: três fileiras em zigue-zague, ligadas pelo mesmo rastro da capa: um traço só da primeira à última viagem, de ouro com o miolo vermelho, fino nas pontas e largo no meio.
 const PONTO=VOLTA.map((_,i)=>{const linha=Math.floor(i/5),c=i%5;return [35+75*(linha%2?4-c:c),27+59*linha];});
 const LARGO=i=>.7+4.5*Math.sin(Math.PI*i/(PONTO.length-1));      // meia largura em cada lugar da volta
+// Nas duas laterais ele sai por trás do lugar, dá a volta em meia-lua e entra no de baixo (dono, 26/12: "não faz a curva certo do lado direito").
 const TRILHA=ate=>PONTO.slice(1).map(([x,y],i)=>{
- const [a,b]=PONTO[i],l=Math.hypot(x-a,y-b),u=(x-a)/l,v=(y-b)/l,p=(s,w)=>`${(a+u*s-v*w).toFixed(1)} ${(b+v*s+u*w).toFixed(1)}`;
- const faixa=(k,cor)=>{const w=s=>k*(LARGO(i)+(LARGO(i+1)-LARGO(i))*s/l);return `<path d="M${p(23,w(23))}L${p(l-23,w(l-23))}L${p(l-23,-w(l-23))}L${p(23,-w(23))}Z" ${cor}/>`;};
+ const [a,b]=PONTO[i],vira=x===a,lado=a>185?1:-1,r=(y-b)/2,ini=vira?.22:.31,passos=vira?18:1;
+ const p=(t,w)=>{const g=Math.PI*(t-.5),[px,py,u,v]=vira?[a+lado*r*Math.cos(g),b+r+r*Math.sin(g),-lado*Math.sin(g),Math.cos(g)]:[a+(x-a)*t,b,Math.sign(x-a),0];return `${(px-v*w).toFixed(1)} ${(py+u*w).toFixed(1)}`;};
+ const T=Array.from({length:passos+1},(_,j)=>ini+(1-2*ini)*j/passos),largo=t=>LARGO(i)+(LARGO(i+1)-LARGO(i))*t;
+ const faixa=(k,cor)=>`<path d="M${T.map(t=>p(t,k*largo(t))).join('L')}L${[...T].reverse().map(t=>p(t,-k*largo(t))).join('L')}Z" ${cor}/>`;
  return `<g opacity="${i+1<ate?1:.32}">${faixa(1,'fill="#ffc62e" stroke="#6b2e05" stroke-width="1"')}${faixa(.5,'fill="#e0201a"')}</g>`;
 }).join('');
 const CADEADO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#ffe9a8" stroke-width="2.6"/><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="#ffc62e" stroke="#6b2e05" stroke-width="1.2"/><circle cx="12" cy="15.4" r="1.7" fill="#6b2e05"/></svg>';
