@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {criaSessao,nivel,humor,pares,ESTILOS,RITMOS,DEGRAUS,VOLTA} from '../prototypes/circus-preview/sessao.mjs';
+import {criaSessao,nivel,humor,vigor,pares,ESTILOS,PARCIAIS,RITMOS,DEGRAUS,VOLTA,CHEGADA} from '../prototypes/circus-preview/sessao.mjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 import {veterano} from './helpers/veterano.mjs';
 const dado=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -38,23 +38,53 @@ test('na volta ao jogo, um par já basta por dois giros; depois, só dois pares'
  assert.equal(x.s.volta(61e3),true);assert.ok(x.s.gira(UM));assert.ok(x.s.gira(UM));assert.equal(x.s.gira(UM),null);
  x.s.acaba({});x.t+=181e3;assert.ok(x.s.gira(UM));
 });
-test('os quatro jeitos passam antes de algum repetir, nunca dois iguais seguidos, com 300 a 500 ms',()=>{
- const {s}=nova(),lista=[],ms=new Set();
- for(let i=0;i<200;i++){const c=s.gira(DOIS);lista.push(c.estilo);ms.add(c.extra);assert.ok(c.extra>=300&&c.extra<=500);}
- for(let i=0;i<200;i+=4)assert.deepEqual(lista.slice(i,i+4).sort(),ESTILOS.slice().sort());
- for(let i=1;i<200;i++)assert.notEqual(lista[i],lista[i-1]);
- assert.ok(ms.size>40);
+test('o jeito do suspense nunca repete em seguida, nenhum some, e os dez últimos giros pesam na escolha; 300 a 500 ms',()=>{
+ const conta=ganho=>{
+  const x=nova(),lista=[],ms=new Set();
+  for(let i=0;i<600;i++){const c=x.s.gira(DOIS);lista.push(c.estilo);ms.add(c.extra);assert.ok(c.extra>=300&&c.extra<=500);x.t+=3000;x.s.acaba({ganho:ganho(i),custo:10});x.t+=1500;}
+  for(let i=1;i<600;i++)assert.notEqual(lista[i],lista[i-1]);
+  for(let i=0;i+8<=600;i++)assert.equal(new Set(lista.slice(i,i+8)).size,4,'algum jeito sumiu por mais de sete suspenses');
+  assert.ok(ms.size>40);
+  return lista.filter(e=>e==='lupa'||e==='pulsa').length/600;
+ };
+ const seco=conta(()=>0),bom=conta(i=>i%2?10:0);
+ assert.ok(seco>.54&&bom<.46,`seco ${seco} bom ${bom}`);
+});
+test('quando volta só parte, o King nunca responde igual duas vezes seguidas, e só com as três respostas calmas',()=>{
+ for(const ganho of [()=>6,i=>i%2?6:10,i=>i%3?0:6]){
+  const x=nova();let antes='',vistos=new Set();
+  for(let i=0;i<120;i++){x.s.gira(NENHUM);x.t+=3000;const g=ganho(i),r=x.s.acaba({ganho:g,custo:10});x.t+=1500;if(g!==6)continue;assert.ok(PARCIAIS[r.humor],r.humor);assert.notEqual(r.humor,antes);antes=r.humor;vistos.add(r.humor);}
+  assert.equal(vistos.size,3);
+ }
+});
+test('quem chega é bem recebido por quatro giros: sem suspiro, embalo mais rápido e quase sem cair',()=>{
+ const x=nova(),velho=nova();velho.s.poe(0);
+ assert.equal(x.s.chegando(),true);assert.equal(velho.s.chegando(),false);
+ const joga=(y,ganho)=>{y.s.gira(NENHUM);y.t+=3000;const r=y.s.acaba({ganho,custo:10});y.t+=1500;return r;};
+ const humores=[0,10,0,10].map(g=>[joga(x,g).humor,joga(velho,g).humor]);
+ assert.deepEqual(humores,[['espera','sad'],['cheer','happy'],['espera','sad'],['cheer','happy']]);
+ assert.ok(x.s.calor()>velho.s.calor()*1.5);assert.equal(x.s.chegando(),false);assert.equal(CHEGADA,4);
+ assert.equal(joga(x,0).humor,'sad','no quinto giro tudo volta ao normal');
+ x.s.volta(61e3);assert.equal(x.s.chegando(),true);
+});
+test('o embalo só aumenta a festa: frio é a de sempre, e a força do King tem teto',()=>{
+ assert.equal(vigor(0),0);assert.equal(vigor(.2),0);assert.ok(Math.abs(vigor(.5)-.5)<1e-9);assert.equal(vigor(1),1);
+ assert.equal(humor('normal',false,0,1,{v:0}),'happy');assert.equal(humor('normal',false,0,1,{v:1}),'cheer');assert.equal(humor('maior',false,0,1,{v:0}),'cheer');assert.equal(humor('maior',false,0,1,{v:1}),'dance');
+ const frio=nova(),quente=nova();frio.s.poe(0);quente.s.poe(1);
+ const f=[frio,quente].map(y=>{y.s.gira(NENHUM);y.t+=3000;return y.s.acaba({ganho:10,custo:10}).forca;});
+ assert.equal(f[0],1);assert.ok(f[1]>1.15);
+ for(let i=0;i<40;i++){quente.s.gira(NENHUM);quente.t+=500;assert.ok(quente.s.acaba({ganho:100,custo:10}).forca<=1.46);quente.t+=500;}
 });
 test('o King muda aos poucos com a sequência',()=>{
- assert.deepEqual([1,2,3,4,9].map(n=>humor('nada',false,n,0)),['sad','espera','espera','torce','torce']);
+ assert.deepEqual([1,2,3,4,9].map(n=>humor('nada',false,n,0)),['sad','espera','espera','torce','olha']);
  assert.deepEqual([1,2,3].map(n=>humor('normal',false,0,n)),['happy','happy','cheer']);
  assert.equal(humor('maxima',false,0,1),'dance');assert.equal(humor('parte',false,0,0),'pisca');assert.equal(humor('nada',true,0,0),'happy');
- const x=nova(),forcas=[];for(let i=0;i<12;i++){x.s.gira(NENHUM);x.t+=3000;forcas.push(x.s.acaba({}).forca);x.t+=5000;}
+ const x=nova(),forcas=[];x.s.poe(0);for(let i=0;i<12;i++){x.s.gira(NENHUM);x.t+=3000;forcas.push(x.s.acaba({}).forca);x.t+=5000;}
  for(let i=1;i<12;i++)assert.ok(forcas[i]>=forcas[i-1]&&forcas[i]-forcas[i-1]<=.08,'salto de força');
  assert.ok(forcas[11]>1.2&&forcas[11]<1.5);
 });
 test('o embalo sobe com prêmio e giros seguidos, desce devagar e volta salvo',()=>{
- let salvo;const x=nova({guarda:v=>{salvo=v;}});const joga=(ganho)=>{x.s.gira(NENHUM);x.t+=3000;x.s.acaba({ganho,custo:10});x.t+=1500;};
+ let salvo;const x=nova({guarda:v=>{salvo=v;}});x.s.poe(0);const joga=(ganho)=>{x.s.gira(NENHUM);x.t+=3000;x.s.acaba({ganho,custo:10});x.t+=1500;};
  joga(10);const um=x.s.calor();assert.ok(um>0);joga(100);assert.ok(x.s.calor()>um+.3);
  x.s.poe(1);assert.equal(x.s.degrau(),3);joga(0);assert.ok(x.s.calor()>.88&&x.s.degrau()===3,'um giro ruim não apaga');
  x.t+=60e3;assert.ok(x.s.calor()>.85,'um minuto parado quase não muda');x.t+=20*60e3;assert.ok(Math.abs(x.s.calor()-.43)<.03);

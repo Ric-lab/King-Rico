@@ -108,8 +108,12 @@ Pedido do dono em 27/12: "não altere a matemática da engine, apenas a apresent
 | peças, trincas, número da roda, prêmio, joia, escudo, vilão, carimbo | motor | recibo da carteira |
 | tamanho da festa | apresentação | prêmio ÷ o que o giro custou (no Garantido, 5 apostas; no giro grátis, a aposta) |
 | suspense na última fita | apresentação | só as duas primeiras fitas: dois pares, ou um par nos dois primeiros giros da volta. A última fita nunca é consultada |
-| reação do King | apresentação | tamanho do prêmio e quantos giros seguidos sem prêmio ou com prêmio |
+| qual dos quatro suspenses | apresentação | os dez últimos giros: fase seca pede pulsa e lupa, fase boa pede estrelas e traço. Nunca repete em seguida |
+| reação do King | apresentação | tamanho do prêmio e quantos giros seguidos sem prêmio ou com prêmio. Quando volta só parte, um de três jeitos, sem repetir em seguida |
+| recepção | apresentação | abrir o jogo, ficar 1 minuto fora ou 3 sem girar: o King acena (menos no último caso), e por quatro giros ele não suspira, há fogos no céu e o embalo sobe 1,7 vez mais rápido |
+| onda das peças com a tela parada | apresentação | 3 segundos sem jogar; repete a cada 8, quatro vezes. Não roda no automático nem com menu ou passaporte aberto |
 | fogos no céu e sorriso do King (embalo) | apresentação | prêmios e giros seguidos; perde metade em 20 minutos parado |
+| vigor da festa: moedas desenhadas (até 60% a mais), tranco, onda das peças, salva de fogos, notas a mais, pulo do King | apresentação | o embalo no momento do prêmio. Com ele baixo, a festa é a de sempre, nunca menor. As moedas a mais são só desenho: o valor creditado é o do recibo |
 | duração do giro e das cenas (ritmo) | jogador, no menu | `RITMOS` em `sessao.mjs`; o rápido são os tempos de sempre |
 
 | Festa | Voltou, sobre o que foi pago | O que acontece |
@@ -119,6 +123,10 @@ Pedido do dono em 27/12: "não altere a matemática da engine, apenas a apresent
 | `normal` | de 1 a menos de 3 | a comemoração de sempre |
 | `maior` | de 3 a menos de 10 | mais um clarão, raios em volta da roda, acorde e pulo do King |
 | `maxima` | 10 ou mais | raios na tela inteira, fogos, fanfarra e dança do King |
+
+**Faixa de 0,5 a menos de 1 no giro comum.** O tamanho da festa já é calculado pelo custo de qualquer giro, então ela apareceria sozinha. Ela não aparece porque o motor não paga isso: em 12 mil giros comuns simulados em 27/12, o menor prêmio foi 1 aposta. Criar esse prêmio seria mudar o motor.
+
+**Automático.** O intervalo entre giros é o do ritmo escolhido e não acelera com a sequência.
 
 No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `parte` só aparecem no Garantido.
 

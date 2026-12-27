@@ -334,6 +334,8 @@ await troca('Fortune Circus.dc.html',
  ["this.kingSet(res.win >= bet * 20 ? 'cheer' : res.win > 0 || hasSpecial ? 'happy' : 'sad');\n    const big = res.win >= bet * 20, got","const big = this._festa ? this._festa.grande(res.win, bet) : res.win >= bet * 20;\n    this.kingSet(this._festa ? this._festa.rei(res.win, bet, hasSpecial) : big ? 'cheer' : res.win > 0 || hasSpecial ? 'happy' : 'sad');\n    const got"],
  ["if (res.win > 0) { if(!got)this.sfxWin(big); if (big&&!got) this.sfxCoins();","if (res.win > 0 && !this._festa?.quieta()) { if(!got)this.sfxWin(big); if (big&&!got) this.sfxCoins();"],
  ["['happy','cheer'].includes(this.state.kingMood)","['happy','cheer','dance'].includes(this.state.kingMood)"],
+ // Embalo: só a quantidade de moedas desenhadas; o valor que elas levam é o mesmo.
+ ['const n = Math.min(P.max, amount >= bet * 12 ? 32 : amount >= bet * 4 ? 22 : 14);','const n = Math.min(P.max, Math.round((amount >= bet * 12 ? 32 : amount >= bet * 4 ? 22 : 14) * (this._festa?.moedas() ?? 1)));'],
  // Ritmo: os números do rápido são os de sempre.
  ['const turbo = !!this.state.turbo, spT = turbo ? 0.6 : 1;','const turbo = !!this.state.turbo, q = this._sessao?.ritmo(), spT = q ? q.giro : turbo ? 0.6 : 1;'],
  ['v0: 3.35 * (turbo ? 1.35 : 1), A: turbo ? 115 : 155','v0: 3.35 * (q ? q.v : turbo ? 1.35 : 1), A: q ? q.A : turbo ? 115 : 155'],
@@ -359,6 +361,16 @@ for(const f of ['KingRico.dc.html','King Rico.dc.html'])await troca(f,
       if (u >= 1.1) return this.pose(t, u - 1.1, 'idle');
       const h = Math.sin(Math.min(1, u / .5) * Math.PI);
       f = u > .16 && u < .62 ? 'wink' : 'master'; y = 4 * h; r = 1.2 * h; sy = 1 - .014 * h; sx = 1 + .012 * h;
+    } else if (m === 'assente') {
+      // Devolveu parte, depois de prêmio: aprova duas vezes com a cabeça, sem o sorriso aberto da vitória.
+      if (u >= 1.15) return this.pose(t, u - 1.15, 'idle');
+      const h = u < .9 ? Math.abs(Math.sin(u / .45 * Math.PI)) : 0;
+      f = u > .38 && u < .52 ? 'blink' : 'master'; y = 6 * h; sy = 1 - .016 * h; sx = 1 + .013 * h;
+    } else if (m === 'olha') {
+      // Olha para a slot, demora um pouco e pisca.
+      if (u >= 1.4) return this.pose(t, u - 1.4, 'idle');
+      const h = Math.sin(Math.min(1, u / .95) * Math.PI);
+      f = u < .95 ? 'look' : u < 1.32 ? 'wink' : 'master'; y = 5 * h; r = -2.2 * h; sy = 1 - .014 * h; sx = 1 + .012 * h;
     } else if (m === 'sad') {`],
  ["    return {f,y,r,sx,sy};","    if (m === 'dance') r += 3.4 * Math.sin(u * 5);\n    return {f,y,r,sx,sy};"],
  ["q = this.pose(now/1000,u,m);","q = this.pose(now/1000,u,m), forca = this._api.tom.forca; q.y *= forca; q.r *= forca;"]);
@@ -387,6 +399,7 @@ await troca(P+'test-picker.mjs',[" ['Trinca',3,[['cape',"," ['Passaporte',3,[['p
    linha('Festa do prêmio (só a animação)',2,[['Devolveu parte',()=>demo.festa('parte')],['A partir de 1 aposta',()=>demo.festa('normal')],['A partir de 3',()=>demo.festa('maior')],['A partir de 10',()=>demo.festa('maxima')]]);
    linha('Suspense no próximo giro',4,[['Estrelas',()=>demo.suspense('estrelas')],['Traço',()=>demo.suspense('traco')],['Pulsa',()=>demo.suspense('pulsa')],['Lupa',()=>demo.suspense('lupa')]]);
    linha('Embalo',4,[['Frio',()=>demo.embalo(0)],['Morno',()=>demo.embalo(.4)],['Quente',()=>demo.embalo(.6)],['No topo',()=>demo.embalo(1)]]);
+   linha('Volta ao jogo',1,[['Chegar agora: o King recebe',()=>demo.volta()]]);
   }`]);
 // A maior aposta abre com os lugares: a tecla + para no limite e explica; a carteira recusa o que passar dele. Fechada, é a mesma tecla sem o sinal.
 const tecla=await readFile(path.join(jogo,'assets/machine/bet-key-right-cap-v7.svg'),'utf8'),lisa=tecla.split('opacity=".5"/></g></g>\n');
