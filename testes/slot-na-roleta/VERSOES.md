@@ -4,6 +4,8 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-70 · 27/12 · Parque Real mais calmo, numa pintura só e com um quinto do peso; o jogo abre em internet lenta e já no lugar em que a pessoa parou
+- V-69 · 27/12 · Roleta em cores quentes: vermelho, esmeralda, laranja e ouro, com contorno mais escuro no ×10 que voa
 - V-68 · 27/12 · Parque Real refeito em 4K, com fogos, flâmulas, lâmpadas e os cavalos dando a volta; mostrador com mais folga até o SPIN
 - V-67 · 27/12 · Capa, baú, moedas, escudo e esmeralda no traço da coroa; luz nova na vitória; plaquinha dos multiplicadores; ponteiro menor; mostrador mais baixo; King, embalo e retorno parcial mais visíveis
 - V-66 · 27/12 · Embalo aumenta a festa, o King recebe quem chega, peças em onda na tela parada, suspense e retorno parcial escolhidos pelos últimos giros

@@ -1,4 +1,4 @@
-// TESTE · o que se mexe só nos fundos da slot redonda: os fogos, as flâmulas e as luzes do castelo no parque, a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, as bandeiras e o panda da Muralha, o cometa do Taj Mahal, a bandeira de Paris, as nuvens, a chuva, o relógio, as janelas e a roda-gigante acesos e o 30 St Mary Axe de Londres e as luzinhas de Moscou.
+// TESTE · o que se mexe só nos fundos da slot redonda: os fogos, as janelas do castelo e o carrossel do parque, a caravana do Egito, os barquinhos de Nova York, a Skytree, os maneki-neko, os tsurus e os peixes do Fuji, os monges, as lanternas, as bandeiras e o panda da Muralha, o cometa do Taj Mahal, a bandeira de Paris, as nuvens, a chuva, o relógio, as janelas e a roda-gigante acesos e o 30 St Mary Axe de Londres e as luzinhas de Moscou.
 // Tudo medido no quadro da arte (863 × 1823). place-life.mjs empresta as ferramentas: {piece, forever, acted}.
 const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Folha de n quadros lado a lado que anda por transform: quem troca o quadro é a placa de vídeo, sem repintar a cada passo como em acted.
@@ -14,27 +14,32 @@ function fogos({piece,forever},tela,T,flores){
   ...lugares.flatMap(l=>{const q=l[2]/T;return [em(l,.06,0,q-.0001),em(l,.06,1,q,'cubic-bezier(.1,.7,.25,1)'),em(l,.96,1,q+abre,'ease-in'),em([l[0],l[1]+7,0,l[3]],1,0,q+abre*2.3)];}),em(lugares.at(-1),1,0,1)],T);
 }
 
-// Parque Real: os fogos estouram por trás das torres, as flâmulas balançam, as lâmpadas acendem em levas e seis cavalos dão a volta no carrossel.
-// As medidas (parque.mjs) saem da mesma câmera que pintou a cena: o cavalo passa por trás do miolo e da lona sem descolar deles.
-export function parque(tools,tela,{cobre,caixa,miolo,folha:[fw,fh],cavalo:[cw,ch],volta,lampadas,roda,mastros}){
- const {piece,forever}=tools,quadro=([x,y,a,b])=>({x,y,w:a-x,h:b-y}),[X,Y,A]=caixa;
- fogos(tools,tela,17000,[[76,0,[[470,84,900],[704,72,6600,.8],[552,74,10200,.9]]],[52,1,[[566,48,1900],[436,118,5700],[748,198,11300]]],[52,2,[[742,212,3100],[590,146,5300,.8],[466,62,10800,.92]]]]);
+// Parque Real: a cena é uma pintura só, e pouca coisa se mexe (dono, 27/12: menos cor, menos informação e o mais leve possível). Seis cavalos dão a volta, as lâmpadas do carrossel acendem em duas levas,
+// a luz passeia pelas janelas do castelo e, de vez em quando, um estouro abre por trás das torres.
+// As medidas (parque.mjs) saem da mesma câmera que pintou a cena: o cavalo passa por trás do tambor e da barra da lona sem descolar deles.
+// Cada animação que não para custa um pouco a cada quadro do jogo. Por isso só os cavalos e as lâmpadas têm uma; o resto acontece no passo do relógio, três vezes por segundo, e custa só na hora.
+export function parque({piece,forever},tela,{cobre,caixa,barra,miolo,volta,roda,janelas}){
+ const quadro=([x,y,a,b])=>({x,y,w:a-x,h:b-y});
+ // Fogos: duas flores, ouro e rosa, que se revezam em quatro lugares por trás das torres.
+ const flores=[74,56].map((r,cor)=>piece(tela,{x:-r,y:-r,w:2*r,h:2*r,art:'/assets/scenes/roda-sparks.webp',css:`background-size:200% 100%;background-position:${cor*100}% 0;opacity:0;`}));
+ const estoura=n=>{const [x,y,s]=[[506,92,1],[604,66,1],[716,70,.8],[492,112,1]][n%4],em=(k,cai=0)=>`translate(${x}px,${y+cai}px) scale(${s*k})`;
+  flores[n%2].animate([{opacity:1,transform:em(.06),easing:'cubic-bezier(.1,.7,.25,1)'},{opacity:1,transform:em(.96),offset:.44,easing:'ease-in'},{opacity:0,transform:em(1,7)}],1900);};
  piece(tela,{...quadro(cobre),art:'/assets/scenes/roda-cover-circus.webp'});
- for(const [k,[x,y]] of mastros.entries())folha(tools,tela,{x:x-38.6,y:y-1,w:40,h:30,art:'/assets/scenes/roda-pennant.webp'},12,Array.from({length:12},(_,q)=>[(q+k*5)%12,125]));
- // As das torres altas ficam numa folha só delas: juntas com as de baixo, a folha carregava o vazio entre umas e outras.
- for(const alta of [true,false])luzinhas(tools,tela,lampadas.filter(p=>p[1]<230===alta),.8);
- // Carrossel: a volta tem 48 rumos, em duas filas de 24 para a folha caber na placa de vídeo de celular antigo.
- const T=15000,n=volta.length,box=piece(tela,{...quadro(caixa),css:'overflow:hidden;'});
- const capa=(onde,u,z)=>{const {x,y,w,h}=quadro(onde);piece(box,{x:x-X,y:y-Y,w,h,art:'/assets/scenes/roda-carousel.webp',css:`background-size:${fw}px ${fh}px;background-position:${-u}px 0;z-index:${z};`});};
- capa(caixa,0,9);capa(miolo,A-X,5);
- for(let k=0;k<6;k++){
-  const delay=-k*T/6,assento=piece(box,{x:0,y:0,w:cw,h:ch}),cavalo=piece(assento,{x:0,y:0,w:cw,h:ch,art:'/assets/scenes/roda-horse.webp',css:'background-size:2400% 200%;'});
-  forever(assento,[...volta,volta[0]].map(([x,y],q)=>({transform:`translate(${(x-X-cw/2).toFixed(2)}px,${(y-Y-ch/2).toFixed(2)}px)`,offset:q/n})),T,{delay});
-  forever(assento,[[7,0],[7,.25],[2,.25],[2,.75],[7,.75],[7,1]].map(([zIndex,offset])=>({zIndex,offset})),T,{delay});
-  forever(cavalo,Array.from({length:49},(_,q)=>{const r=(48-q)%48;return {backgroundPosition:`${(r%24/23*100).toFixed(4)}% ${r>23?100:0}%`,offset:q/48,easing:'steps(1,end)'};}),T,{delay:delay-T/96});
-  forever(cavalo,[{transform:'translateY(-3.7px)'},{transform:'translateY(4.6px)'}],1250,{easing:'ease-in-out',direction:'alternate',delay:k%2*-1250});
- }
- luzinhas(tools,tela,roda,.8);
+ // Janelas: um halo pequeno por vão, só luz por cima da pintura. Metade começa forte, e uma de cada vez acende ou descansa.
+ const halos=janelas.map(([x,y,r],k)=>{const d=r*2.6+6;return piece(tela,{x:x-d,y:y-d,w:2*d,h:2*d,css:`background:radial-gradient(closest-side,#ffd27a73,#ffb04a00);opacity:${k%2};transition:opacity 2.4s ease-in-out;`});});
+ luzinhas({piece,forever},tela,roda,.8);
+ // Carrossel: quem leva os cavalos é a placa de vídeo, com o sobe e desce já dentro do caminho (cinco por volta). A volta tem 48 rumos, em quatro filas de 12 para a folha caber na placa de vídeo de celular antigo.
+ const T=15000,N=volta.length,W=93*863/1080,H=130*863/1080,[X,Y]=caixa,box=piece(tela,{...quadro(caixa),css:'overflow:hidden;'}),largura=barra[2]-barra[0]+miolo[2]-miolo[0];
+ const capa=(onde,u,z)=>{const {x,y,w,h}=quadro(onde);piece(box,{x:x-X,y:y-Y,w,h,art:'/assets/scenes/roda-carousel.webp',css:`background-size:${largura}px auto;background-position:${-u}px 0;z-index:${z};`});};
+ capa(barra,0,10);capa(miolo,barra[2]-barra[0],5);
+ const caminho=[...volta,volta[0]].map(([x,y],q)=>({transform:`translate(${(x-X-W/2).toFixed(2)}px,${(y-Y-H/2+.5-3.1*Math.cos(q/N*Math.PI*10)).toFixed(2)}px)`,offset:q/N}));
+ const cavalos=Array.from({length:6},()=>piece(box,{x:0,y:0,w:W,h:H,art:'/assets/scenes/roda-horse.webp',css:'background-size:1200% 400%;'})),[relogio]=cavalos.map((c,k)=>forever(c,caminho,T,{delay:-k*T/6}));
+ const vira=()=>{const q=Math.round(relogio.currentTime/T*N);cavalos.forEach(({style},k)=>{const r=(q+k*N/6)%N,rumo=(N-r)%N,perto=Math.cos(r/N*2*Math.PI);style.backgroundPosition=`${rumo%12/11*100}% ${Math.floor(rumo/12)/3*100}%`;style.zIndex=(perto>0?6:4)+Math.round(perto*3);});};
+ vira();
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ let n=0;
+ const timer=setInterval(()=>{n++;vira();if(n%6===0){const {style}=halos[n/6%halos.length];style.opacity=1-style.opacity;}if(n%19===5)estoura((n-5)/19);},T/N);
+ return ()=>clearInterval(timer);
 }
 
 // Egito: um grupo só atravessa a tela da esquerda para a direita, pela crista da duna, some atrás da coluna e o deserto fica vazio por um tempo.
@@ -265,7 +270,7 @@ export function francesa({piece,forever},tela,arte){
  folha({piece,forever},tela,{x:165,y:354,w:60,h:104,art:arte},24,Array.from({length:24},(_,k)=>[k,96]));
 }
 
-// As lâmpadas do pinheiro e dos cordões de Moscou e as do castelo do parque piscam em levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada; pontos é [x, y, leva].
+// As lâmpadas do pinheiro e dos cordões de Moscou e as do carrossel do parque piscam em levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada; pontos é [x, y, leva].
 export function luzinhas({piece,forever},tela,pontos,tam=1){
  // A bolinha que carrega as luzes fica logo acima delas: presa no canto da tela, cada folha ocupava na memória de vídeo tudo o que há entre o canto e a última luz.
  const d=2*tam,n=Math.max(...pontos.map(p=>p[2]))+1,xs=pontos.map(p=>p[0]),X=Math.round((Math.min(...xs)+Math.max(...xs))/2),Y=Math.floor(Math.min(...pontos.map(p=>p[1])))-9;

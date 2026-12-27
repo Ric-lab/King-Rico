@@ -1,7 +1,7 @@
-"""O Parque Real em alta: fotografa cada parte da cena, guarda em luz linear e junta tudo num quadro só, com o clarão das lâmpadas.
+"""O Parque Real numa pintura só: fotografa cada parte da cena, guarda em luz linear e junta tudo, com as nuvens da cor do céu, a bruma no horizonte e o clarão do que está aceso.
 
 python quadro.py pasta densidade amostras cena|moldura|piso|nuvens|mascaras|junta ...
-Densidade 2,1064 dá o quadro de 1818 x 3840 (4K em pé).
+A densidade 2,5029 é o dobro da pintura do jogo (1080 x 2281): cada ponto dela nasce de quatro.
 """
 import json
 import sys
@@ -14,33 +14,25 @@ import numpy as np
 W, H = 863, 1823
 FUNDO, PE = 900, 1322                                                     # onde o piso do jogo começa e o pé dos pedestais
 CENA, MOLDURA, PISO = (0, 0, W, FUNDO + 4), (0, 0, W, PE + 8), (0, FUNDO - 12, W, H)
-CAIXA = (82, 294, 304, 380)                                               # onde os cavalos andam: da saia da lona à beira do estrado
-NUVENS = ((1, 110, 226, 210, .5, 0), (0, 400, 214, 170, .5, 1), (3, 600, 190, 260, .34, 0), (2, 350, 356, 200, .6, 0), (0, 470, 392, 240, .55, 1), (2, 806, 352, 200, .6, 1), (0, 52, 366, 210, .55, 0))      # forma, x e y do pé, largura, força e espelhada
-
-
-def fatias(recorte, n):
-    x0, y0, x1, y1 = recorte
-    xs = np.linspace(x0, x1, n + 1)
-    return [(a, y0, b, y1) for a, b in zip(xs[:-1], xs[1:])]
+CAIXA = (76, 352, 310, 451)                                               # onde os cavalos andam: da barra da lona ao piso do carrossel
+NUVENS = ((1, 140, 240, 300, .6, 0), (0, 90, 330, 280, .65, 0))      # forma, x e y do pé, largura, força e espelhada
 
 
 def fotografa(pasta, q, amostras, parte):
-    import bpy
     from oficina import foto, limpa
     if parte == 'nuvens':
         import nuvens
         for k in range(len(nuvens.FORMAS)):
-            nuvens.faz(k, pasta, round(300 * q), max(16, amostras // 2))
+            nuvens.faz(k, pasta, round(300 * q), max(12, amostras // 2))
         return
     limpa()
-    if parte == 'mascaras':                                                # o que passa na frente dos cavalos: a metade da frente da lona com o estrado, e o miolo
+    if parte == 'mascaras':                                                # o que passa na frente dos cavalos: a metade da frente da barra da lona e o tambor do meio
         import carrossel
         from oficina import LONGE, tinta
-        for nome, partes, ate in (('frente', ('sanefa', 'estrado'), LONGE + carrossel.FUNDO), ('miolo', ('miolo',), 1e5)):
+        for nome, ate in (('saia', LONGE + carrossel.FUNDO), ('miolo', 1e5)):
             limpa()
             c = carrossel.Carrossel()
-            for p in partes:
-                getattr(c, p)()
+            getattr(c, nome)()
             liso = tinta('liso', '#ffffff', quina=0)
             for k, malha in c.m.items():
                 ob = malha.poe(k, liso)
@@ -70,36 +62,37 @@ def abre(pasta, nome):
 
 def cobre(img, foto, y=0):
     """Foto já multiplicada pela transparência, por cima do quadro a partir da linha y."""
-    h = min(len(foto), len(img) - y)
-    img[y:y + h] = foto[:h, :, :3] + img[y:y + h] * (1 - foto[:h, :, 3:])
+    h, w = min(len(foto), len(img) - y), min(foto.shape[1], img.shape[1])
+    img[y:y + h, :w] = foto[:h, :w, :3] + img[y:y + h, :w] * (1 - foto[:h, :w, 3:])
+
+
+def ceu(pasta, q):
+    """O céu e as nuvens: cada uma é o próprio céu, um pouco mais claro onde o clarão pega."""
+    import ceu as c
+    img = c.pinta(q, FUNDO + 4)
+    for forma, x, y, larga, forca, vira in NUVENS:
+        a = abre(pasta, f'nuvem{forma}')[:, ::-1 if vira else 1]
+        k = larga * q / a.shape[1]
+        a = cv2.GaussianBlur(cv2.resize(a, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC).clip(0, None), (0, 0), 1.2 * q)
+        h, w = a.shape[:2]
+        X, Y = round((x - larga / 2) * q), round(y * q) - round(h * .68)
+        a0, a1, b0, b1 = max(0, Y), min(len(img), Y + h), max(0, X), min(img.shape[1], X + w)
+        u, v = np.arange(w, dtype='f4')[None] / w, np.arange(h, dtype='f4')[:, None] / h
+        a = a * ((1 - c.macio(.50, .72, v + .03 * np.sin(u * 19 + forma) + .015 * np.sin(u * 47))) * c.macio(.03, .3, u) * (1 - c.macio(.62, .9, u)))[..., None]      # o pé e as pontas se desmancham no ar: cortados, pareciam recorte
+        r = a[a0 - Y:a1 - Y, b0 - X:b1 - X]
+        alfa = r[..., 3:].clip(0, 1)
+        claro = (r[..., :3].mean(-1, keepdims=True) / np.maximum(alfa, 1e-3)).clip(0, 1.4)
+        fundo = img[a0:a1, b0:b1]
+        img[a0:a1, b0:b1] = fundo * (1 - alfa * forca) + (fundo * (.8 + 1.1 * claro) + c.lin('#ffc6a4') * .10 * claro) * alfa * forca
     return img
 
 
 def clarao(img, q):
-    """Só as lâmpadas e os vidros acesos vazam um pouco para o ar em volta: halo curto, para nada perder o fio."""
+    """O que está aceso derrama um pouco de luz no ar em volta."""
     pequeno = cv2.resize(img, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
-    sobra = np.clip(pequeno - 1.5, 0, 3)
-    halo = sum(cv2.GaussianBlur(sobra, (0, 0), s * q / 2) * p for s, p in ((1.6, .07), (4.5, .09), (13., .05)))
+    sobra = np.clip(pequeno - .95, 0, 2.5)
+    halo = sum(cv2.GaussianBlur(sobra, (0, 0), s * q / 2) * p for s, p in ((2., .10), (7., .16), (24., .16), (60., .10)))
     return img + cv2.resize(halo, img.shape[1::-1], interpolation=cv2.INTER_LINEAR)
-
-
-def ceu(pasta, q):
-    import ceu as c
-    img = c.pinta(q, FUNDO)
-    for forma, x, y, larga, forca, vira in NUVENS:
-        a = abre(pasta, f'nuvem{forma}')
-        if vira:
-            a = a[:, ::-1]
-        k = larga * q / a.shape[1]
-        a = cv2.resize(a, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC).clip(0, None)
-        h, w = a.shape[:2]
-        X, Y = round((x - larga / 2) * q), round(y * q) - round(h * .68)
-        a0, a1, b0, b1 = max(0, Y), min(len(img), Y + h), max(0, X), min(img.shape[1], X + w)
-        r = a[a0 - Y:a1 - Y, b0 - X:b1 - X]
-        baixo = np.clip((np.arange(a0, a1) - Y) / h, 0, 1)[:, None, None]
-        m = forca * (1 - .45 * baixo ** 2)
-        img[a0:a1, b0:b1] = img[a0:a1, b0:b1] * (1 - r[..., 3:] * m) + r[..., :3] * m
-    return img
 
 
 def junta(pasta, q, saida=None):
@@ -107,23 +100,23 @@ def junta(pasta, q, saida=None):
     from revela import revela
     w, h = round(W * q), round(H * q)
     img = np.zeros((h, w, 3), 'f4')
-    alto = ceu(pasta, q)
-    img[:len(alto)] = alto
-    img = cobre(img, abre(pasta, 'cena'))
+    cobre(img, np.dstack([ceu(pasta, q), np.ones((round((FUNDO + 4) * q), w), 'f4')]))
+    cobre(img, abre(pasta, 'cena'))
+    y, x = ((np.arange(h, dtype='f4') + .5) / q)[:, None], ((np.arange(w, dtype='f4') + .5) / q)[None]
+    veu = (.13 * np.exp(-((y - 452) / 46) ** 2) * (.55 + .45 * np.exp(-((x - 431) / 300) ** 2)))[..., None]      # a bruma quente no pé das peças
+    img = img * (1 - veu) + lin('#f0b6b4') * veu
     chao, y0 = abre(pasta, 'piso'), round(PISO[1] * q)
-    y = ((np.arange(len(chao)) + .5) / q + PISO[1])[:, None, None]
-    longe = .8 * (1 - macio(FUNDO + 40, 1250, y)) * (y > FUNDO + 1)                               # lá no fundo o piso acalma num tom só
-    chao = np.concatenate([chao[..., :3] * (1 - longe) + lin('#8a2a78') * longe * chao[..., 3:], chao[..., 3:]], -1)
-    img = cobre(img, chao[:h - y0], y0)
+    yp = ((np.arange(len(chao)) + .5) / q + PISO[1])[:, None, None]
+    longe = .85 * (1 - macio(FUNDO + 30, 1230, yp)) * (yp > FUNDO + 1.5)                           # lá no fundo o piso acalma num tom só
+    cobre(img, np.concatenate([chao[..., :3] * (1 - longe) + lin('#2b1a60') * longe * chao[..., 3:], chao[..., 3:]], -1), y0)
     m = abre(pasta, 'moldura')
-    pe = np.zeros((h, w), 'f4')                                             # sombra de contato no pé dos pedestais
     k = round(PE * q)
-    pe[k - 2:] = m[k - round(3 * q), :, 3] * np.exp(-(np.arange(h - k + 2)[:, None] / (13 * q)) ** 1.4)
-    img *= 1 - .7 * cv2.GaussianBlur(pe, (0, 0), 2.6 * q)[..., None]
+    pe = np.zeros((h, w), 'f4')                                             # sombra de contato no pé dos pedestais
+    pe[k - 2:] = m[k - round(3 * q), :w, 3] * np.exp(-(np.arange(h - k + 2)[:, None] / (13 * q)) ** 1.4)
+    img *= 1 - .6 * cv2.GaussianBlur(pe, (0, 0), 2.6 * q)[..., None]
     m[k:] = 0
-    img = cobre(img, m)
-    img = clarao(img, q)
-    fim = revela(img)
+    cobre(img, m)
+    fim = revela(clarao(img, q))
     if saida:
         from PIL import Image
         Image.fromarray((fim * 255 + .5).astype('uint8')).save(saida)

@@ -53,6 +53,11 @@ await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,pe
 // Vezes 1,3 eles voltam a tomar a janela inteira, com os raios terminando no aro.
 await troca(P+'royal-sign.mjs',['font-size:${m.width}px','font-size:${m.width*1.3}px']);
 await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.3/95']);
+// Roda em cores quentes (V-69, publicada direto no site em 27/12): vermelho, esmeralda, laranja e ouro, riscas cor de creme e contorno mais escuro no ×10 que voa.
+await troca(P+'royal-wheel.mjs',
+ ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#ac0a18','#ed2316','#ff8060'],2:['#006344','#00b96b','#90ffb5'],5:['#cc4700','#ff8400','#ffcc4b'],10:['#cc8500','#ffd321','#fffdb1']"],
+ ['fill="#fff" opacity=".22"','fill="#fff3c9" opacity=".19"'],
+ ["n.style.setProperty('--tone',TONES[x][0])","n.style.setProperty('--tone',x===10?'#874100':TONES[x][0])"]);
 // Câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
 await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.classList.add('kr-trio-zoom');fc._zoom?.trinca(depth);"],
  ['boom();lamps();quake();','boom();lamps();quake();fc._zoom?.estouro(times);'],
@@ -102,6 +107,19 @@ await troca('Fortune Circus.dc.html',['const r = 6, X = PAD + 1','const r = fram
 await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button'],
  // O site do teste não tem o sw.js: pedi-lo só deixava um erro 404 em toda abertura.
  ["if ('serviceWorker' in navigator) {\n    addEventListener('load', () => navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).catch(() => {}), {once:true});\n  }\n",'']);
+// Abertura (dono, 27/12: "o mais leve possível que abra em todo celular"). Antes de abrir, a base espera por doze desenhos da máquina quadrada que a slot redonda nunca mostra: 1,9 MB para baixar.
+// Aqui eles saem da fila e entra a cena do lugar em que a pessoa parou (places.mjs guarda a lista): o jogo só aparece com a pintura pronta, e já nela; o que se mexe vem junto, sem segurar a abertura. Na primeira vez, ou se a pintura mudou de nome numa publicação, abre pelo parque.
+const SOBRA=['stage-lit','stage-off6','reel-strip','reel-strip-blur','symbols/sym-candy','machine/reel-frame-v1','machine/reel-paper-v2','machine/gauge-v2','fx/machine-front5','fx/machine-front6-off'];
+await troca('ui/art-manifest.json',...SOBRA.map(n=>[`"assets/${n}.webp",`,'']),['assets/scenes/circus-garden-lawn-v2.webp",','assets/scenes/roda-circus.webp","assets/scenes/roda-horse.webp","assets/scenes/roda-carousel.webp","assets/scenes/roda-cover-circus.webp","assets/scenes/roda-sparks.webp",']);
+await troca('ui/park/park.css',["background-image:url('/assets/scenes/circus-garden-lawn-v2.webp')",'background-image:none']);
+await troca('Fortune Circus.dc.html',...['stage-lit','reel-strip','reel-strip-blur','stage-off6'].map(n=>[`<img data-asset="assets|${n}.webp" src="assets/${n}.webp" alt="">`,'']),['<img data-asset="assets|bleed|stage-bleed-v5.png" src="assets/bleed/stage-bleed-v5-lossless.webp" alt="">',''],
+ ["[FC_ASSET('assets/reel-strip.webp'), FC_ASSET('assets/reel-strip-blur.webp'), ...reelArts]",'reelArts'],["[FC_ASSET('assets/stage-lit.webp'), ...reelArts]",'reelArts']);
+// Cada desenho da fila tinha 15 s para chegar. Em internet de 2 megabits a fila inteira leva mais que isso, e o jogo não abria. O aviso de demora, com o botão de tentar de novo, continua aos 15 s.
+await troca('ui/loading.js',["reject(new Error('Image timeout')),15000)","reject(new Error('Image timeout')),90000)"],
+ ['  Promise.all([...art.map(loadImage),',`  const doParque=/\\/roda-(circus|horse|carousel|cover-circus|sparks)/,parque=art.filter(src=>doParque.test(src));let cena=parque;
+  try{cena=JSON.parse(localStorage.getItem('kingRico.teste.cena'))||parque;}catch{}
+  setTimeout(()=>cena.slice(1).forEach(src=>{new Image().src=src;}));
+  Promise.all([...art.filter(src=>!doParque.test(src)).map(loadImage),loadImage(cena[0]).catch(()=>loadImage(parque[0])),`]);
 // Fundos recompostos para a roda: o Parque Real (arte/parque), oito cenas da prévia, com luzes e recortes próprios (arte/fundos.py), e seis lugares novos (arte/fundos_novos.py). O que se mexe acompanha o lado em que está.
 const LUGARES=['circus','egypt','paris','new-york','fuji','great-wall','taj-mahal','london','moscow'],cenas='assets/scenes/';
 // storm, clock e gherkin-rain são só matéria da pintura do temporal (arte/chuva.py): não vão para o site.
@@ -112,23 +130,19 @@ await troca(P+'places.mjs',...LUGARES.map((id,i)=>[antigas[i],`/assets/scenes/ro
  // O próximo lugar espera já aberto na memória: ao viajar, ele aparece no mesmo toque.
  ['const ready=async src=>{const image=new Image();','let quente=[];\n const ready=async src=>{const image=new Image();quente.push(image);'],
  ['if(asked!==place)return;\n  if(!loaded)','if(asked!==place)return;\n  quente=[];\n  if(!loaded)'],['if(place!==shown)load(place);','if(place!==shown){quente=[];return load(place);}'],
- // A primeira cena se chama Parque Real (dono, 27/12) e tem duas pinturas: a leve abre na hora, e a de 4K entra no lugar dela já aberta na memória, sem piscar. Aparelho fraco ou em economia de dados fica com a leve.
- ["name:'Circo Real',art:'/assets/scenes/roda-circus.webp'","name:'Parque Real',art:'/assets/scenes/roda-circus.webp',nitida:'/assets/scenes/roda-circus-nitida.webp'"],
- [' async function show(place){',` const fraco=navigator.connection?.saveData||navigator.deviceMemory<3;
- // O endereço da imagem vai numa regra de estilo. Numa variável de CSS, como era, cada passo de qualquer animação fazia o navegador achar que a imagem tinha mudado e redesenhar o fundo inteiro, umas doze vezes por segundo.
+ ["name:'Circo Real'","name:'Parque Real'"],                   // a primeira cena mudou de nome (dono, 27/12)
+ [" let shown=PLACES[0],asked=PLACES[0];\n live(shown.id);",` // O jogo abre no lugar em que a pessoa parou: a tela de carregamento já esperou pela pintura dele (ui/loading.js), que fica guardada aqui, com o que se mexe nela.
+ const CENA='kingRico.teste.cena',guarda=place=>{try{place===PLACES[0]?localStorage.removeItem(CENA):localStorage.setItem(CENA,JSON.stringify([place.art,...LIFE[place.id].art]));}catch{}};
+ let guardada;try{guardada=JSON.parse(localStorage.getItem(CENA))?.[0];}catch{}
+ let shown=PLACES.find(p=>p.art===guardada)||PLACES[0],asked=shown;guarda(shown);`],
+ ['const loaded=place===PLACES[0]||await load(place);','const loaded=await load(place);'],
+ [' async function show(place){',` // O endereço da imagem vai numa regra de estilo. Numa variável de CSS, como era, cada passo de qualquer animação fazia o navegador achar que a imagem tinha mudado e redesenhar o fundo inteiro, umas doze vezes por segundo.
  const regra=document.head.appendChild(document.createElement('style'));let emCima=shown.art;
  const pinta=(cima,baixo)=>{emCima=cima;regra.textContent=[['',baixo],['::before',cima]].map(([onde,arte])=>\`.park-circus-scene .park-circus-ambient.park-circus-ambient.park-circus-ambient\${onde}{background-image:url("\${arte}")!important}\`).join('');};
- async function afina(place){
-  if(!place.nitida||fraco||place!==asked)return;
-  const image=new Image(),entrou=new Promise(ok=>setTimeout(ok,700));image.fetchPriority='high';image.src=place.nitida;
-  try{await image.decode();}catch{return;}                    // sem internet: fica a leve
-  await entrou;                                                // a passagem de um lugar para o outro termina antes
-  if(shown===place)pinta(place.nitida,place.art);
- }
- setTimeout(()=>afina(shown),300);
+ if(shown!==PLACES[0]){pinta(shown.art,shown.art);scene.dataset.place=shown.id;}
+ const abriu=shown;load(abriu).then(()=>{if(asked===abriu)live(abriu.id);});       // o que se mexe entra junto, macio, quando já chegou inteiro
  async function show(place){`],
- ["  ambient.style.setProperty('--kr-place-old',`url(\"${shown.art}\")`);\n  ambient.style.setProperty('--kr-place',`url(\"${place.art}\")`);","  pinta(place.art,emCima);"],
- ["ambient.setAttribute('data-enter','');","ambient.setAttribute('data-enter','');afina(place);"],
+ ["  ambient.style.setProperty('--kr-place-old',`url(\"${shown.art}\")`);\n  ambient.style.setProperty('--kr-place',`url(\"${place.art}\")`);","  pinta(place.art,emCima);guarda(place);"],
  // Depois de Moscou a viagem segue por seis lugares que a prévia não tem; a penúltima parada é a Lua e a última, o Espaço (dono, 26/12).
  ["mini:'/assets/scenes/roda-mini-moscow.webp'}];",`mini:'/assets/scenes/roda-mini-moscow.webp'},
  {id:'rio',name:'Rio de Janeiro',art:'/assets/scenes/roda-rio.webp',mini:'/assets/scenes/roda-mini-rio.webp'},
@@ -142,11 +156,11 @@ await troca(P+'royal.css',[antigas[0],'/assets/scenes/roda-circus.webp']);
 await troca('tests/places.test.mjs',["art.replace('royal-','mini-')","art.replace('roda-','roda-mini-')"],["['fuji','moscow',","['moscow',"],["'life-lights-'+id","'roda-lights-'+id"]);
 const vida=id=>id==='moscow'?'':`const esq=lado(tela,'${id}','e'),frame=lado(tela,'${id}','d');`;
 await troca(P+'place-life.mjs',
- // Parque Real (dono, 27/12): a cena inteira é nova, pintada em 4K (arte/parque), e o que se mexe nela está em vida.mjs. Da prévia não sobra nada aqui.
- [(await readFile(path.join(jogo,P,'place-life.mjs'),'utf8')).match(/function circus\(frame\)\{[\s\S]*?\n\}\n/)[0],"function circus(tela){\n parque({piece,forever},tela,PARQUE);\n}\n"],
+ // Parque Real (dono, 27/12): a cena inteira é nova, uma pintura só (arte/parque), e o pouco que se mexe nela está em vida.mjs. Da prévia não sobra nada aqui.
+ [(await readFile(path.join(jogo,P,'place-life.mjs'),'utf8')).match(/function circus\(frame\)\{[\s\S]*?\n\}\n/)[0],"function circus(tela){\n return parque({piece,forever},tela,PARQUE);\n}\n"],
  ["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {PARQUE} from './parque.mjs';\nimport {parque,caravana,barcos,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,nuvens,temporal,tempo,frenteDaCidade,rodaAcesa,pernasDaRoda,predio,janelasAcesas,francesa,luzinhas,neve,cupulas,relogio,estrelas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
  ...[['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['london','london'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
- ["art:['/assets/scenes/life-horse.webp','/assets/scenes/life-carousel.webp','/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp']","art:['/assets/scenes/roda-horse.webp','/assets/scenes/roda-carousel.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-pennant.webp','/assets/scenes/roda-cover-circus.webp']"],
+ ["art:['/assets/scenes/life-horse.webp','/assets/scenes/life-carousel.webp','/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp']","art:['/assets/scenes/roda-horse.webp','/assets/scenes/roda-carousel.webp','/assets/scenes/roda-sparks.webp','/assets/scenes/roda-cover-circus.webp']"],
  // Egito: a caravana atravessa a tela inteira, em vez de rodar sem fim no canto.
  [`// Uma caravana cruza a crista da duna: viajante e carga se revezam. O pé pisa por 20 px em 62% do passo,
  // e a volta tem seis passos certos: não escorrega na areia nem dá pulo na emenda.

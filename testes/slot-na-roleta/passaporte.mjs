@@ -52,11 +52,18 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
  goal.classList.add('kr-carimbos');goal.innerHTML='<b></b><i></i><span></span>';
  wallet.append(el('button',{type:'button',className:'kr-passe-abre',onclick:()=>{if(parado()){fc.sfxClick();abre();}}}));
  const botao=wallet.lastChild;
+ // A ponta da barra que passa só um fio da plaquinha do número parecia um parêntese ("2/3)"): nesse trecho ela para embaixo da plaquinha.
+ let ultima='';
+ const enche=(v,texto)=>{
+  if(ultima===(ultima=v+texto))return;
+  const [,trilho,placa]=goal.children,w=trilho.offsetWidth,fim=w&&(placa.offsetLeft+placa.offsetWidth/2-trilho.offsetLeft)/w*100;
+  goal.style.setProperty('--progress',(v<100&&v>fim-5&&v<fim+800/w?fim-5:v)+'%');
+ };
  function conta1(n=marcado){
   marcado=n;
   const e=situa(),visto=n>=e.pede,texto=!visto?numero(n)+'/'+numero(e.pede):e.fim?'COMPLETO':e.falta?'FALTAM '+numero(Math.ceil(e.falta/100)):'VIAJAR';
   if(goal.lastChild.textContent!==texto){goal.lastChild.textContent=texto;goal.style.setProperty('--letra',texto.length>8?'10px':'12px');}
-  goal.style.setProperty('--progress',Math.min(100,100*n/e.pede)+'%');
+  enche(Math.min(100,100*n/e.pede),texto);
   goal.toggleAttribute('data-pronto',visto&&!e.fim&&!e.falta);
   goal.setAttribute('aria-valuemax',e.pede);goal.setAttribute('aria-valuenow',Math.min(n,e.pede));goal.setAttribute('aria-label','Carimbos do passaporte');
   botao.setAttribute('aria-label','Abrir o passaporte. '+(visto?'Visto pronto.':`${n} de ${e.pede} carimbos.`));
