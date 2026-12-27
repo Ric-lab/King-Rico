@@ -1,16 +1,4 @@
 /* TESTE · embalo, suspense e tamanho da festa (festa.mjs). Entra depois de roda.css. Só opacity e transform mudam com a tela em movimento. */
-/* Luzes no aro da roda: apagada não aparece, e o aro continua liso. */
-.tr-luzes{position:absolute;left:-221px;top:-221px;width:442px;height:442px;overflow:visible;pointer-events:none;--luz:#fff3a0;--calor:#ff8a10}
-[data-embalo="2"] .tr-luzes{--luz:#fff3a0;--calor:#ff4a12}
-[data-embalo="3"] .tr-luzes{--luz:#fff6b8;--calor:#ff1f7a}
-.tr-luzes g{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .5s}
-.tr-luzes g circle:last-child{fill:var(--luz);stroke:var(--calor);stroke-width:1.1}
-.tr-luzes .acesa{opacity:1}
-/* Brilho atrás da roda: dourado, laranja e rosa, conforme o embalo. */
-.tr-halo{position:absolute;z-index:-2;pointer-events:none;left:calc(var(--tr-x) - 330px);top:calc(var(--tr-y) - 330px);width:660px;height:660px;border-radius:50%;opacity:0;transition:opacity 1.2s ease-in-out;background:radial-gradient(closest-side,#ffcf4a00 62%,#ffcf4ad9 69%,#ff9a2a80 80%,#ff9a2a00)}
-[data-embalo="1"] .tr-halo{opacity:.55}
-[data-embalo="2"] .tr-halo{opacity:.85;background:radial-gradient(closest-side,#ffb62a00 62%,#ffb62ae6 69%,#ff6a1f8c 81%,#ff6a1f00)}
-[data-embalo="3"] .tr-halo{opacity:1;background:radial-gradient(closest-side,#ffd24a00 62%,#ffd24af2 68%,#ff5a92a0 76%,#f0409a3d 85%,#e02aa000 94%)}
 /* Fogos no céu livre do lugar. */
 .tr-ceu{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .tr-ceu>div{position:absolute;left:0;top:0;width:863px;height:1823px;transform-origin:0 0}
@@ -26,16 +14,10 @@
 .tr-riscos .dentro.vilao{stroke:#ff8a8a}
 /* A partir de 3 apostas os raios ficam em volta da roda; a tela inteira é só da festa máxima e de MEGA e MAX. */
 .park-circus-stage[data-festa="maior"] .kr-sun{-webkit-mask:radial-gradient(closest-side,#000 33%,#0000 52%);mask:radial-gradient(closest-side,#000 33%,#0000 52%)}
-/* Devolveu parte: a luz dá a volta no visor até onde o dinheiro voltou, em cor calma, e a moldura não pisca. */
-.tr-devolveu{position:absolute;z-index:2;inset:-5px;pointer-events:none;opacity:0;transition:opacity .25s}
-.tr-devolveu svg{display:block;width:100%;height:100%;overflow:visible}
-.tr-devolveu path{fill:none;stroke:#2a1a55;stroke-width:4.8}
-.tr-devolveu .cheio{stroke:#8fd6ff;stroke-width:4.8;stroke-dasharray:calc(var(--parte,0)*1px) 100px}
-.tr-devolveu:before{content:'';position:absolute;inset:-15px -20px;border-radius:50%;background:radial-gradient(closest-side,#5cc4ff00 52%,#5cc4ff8c 74%,#5cc4ff00)}
-[data-festa="parte"] .tr-devolveu{opacity:1}
-/* O visor rosa é da vitória cheia: quando só uma parte voltou, ele fica na cor neutra. */
+/* O visor rosa é da vitória cheia. Voltou só uma parte: o mesmo visor, em azul. Voltou quase nada: fica como sempre. Nada é desenhado por cima da moldura. */
 .park-circus-stage:is([data-festa="parte"],[data-festa="minima"]) .kr-factor.kr-factor[data-win]:after{opacity:1;transition-duration:.3s}
+.park-circus-stage[data-festa="parte"] .kr-factor.kr-factor[data-win]:after{background:linear-gradient(#0a2f7a77,transparent 30%,transparent 75%,#0a2f7a70) padding-box,repeating-conic-gradient(from -9deg,#deeeff1c 0deg 13deg,transparent 13deg 26deg) padding-box,radial-gradient(ellipse,#4f9df5,#1f69d6 64%,#1748a6) padding-box,var(--metal) border-box}
 .park-circus-stage:is([data-festa="parte"],[data-festa="minima"])[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:none}
-@media(prefers-reduced-motion:reduce){.tr-luzes g,.tr-halo,.tr-devolveu,.tr-riscos{transition:none}}
+@media(prefers-reduced-motion:reduce){.tr-riscos{transition:none}}
 /* Menu, linha do ritmo: três palavras no lugar de "OFF 50% 100%". Em tela estreita elas apertam para caber. */
 @media(max-width:359px){.kr-menu-levels[aria-label="Ritmo"] button{min-width:0;padding-inline:5px;font-size:11px}}

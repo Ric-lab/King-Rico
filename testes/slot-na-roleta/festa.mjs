@@ -1,4 +1,4 @@
-// TESTE · o que a tela faz com o contexto da sessão (dono, 27/12): festa do tamanho do prêmio, quatro jeitos de suspense, embalo no aro da roda e no céu, e o King reagindo à sequência.
+// TESTE · o que a tela faz com o contexto da sessão (dono, 27/12): festa do tamanho do prêmio, quatro jeitos de suspense, embalo no céu e no King, e o King reagindo à sequência.
 // As contas estão em sessao.mjs. Aqui só se desenha e se toca som: nada mexe em giro, prêmio ou saldo.
 import {criaSessao,nivel,RITMOS} from './sessao.mjs';
 const KEY='kingRico.teste.slotNaRoleta.sessao';
@@ -10,26 +10,19 @@ const CEU={egypt:[[428,92],[508,64],[452,150]],paris:[[430,80],[540,52],[520,146
  london:[[430,84],[538,56],[588,128]],'great-wall':[[430,84],[520,58],[566,120]],moscow:[[516,66],[626,92],[572,40]],dubai:[[430,80],[540,52],[526,146]],space:[[452,60],[640,56],[546,44]],circus:[[430,70],[520,110],[560,46]]},PADRAO=[[430,80],[548,56],[640,116]];
 const VOO=6400;                                         // uma volta dos fogos; no degrau 3 ela é mais curta e tem as três flores
 
-export function installFesta(fc,{stage,factor,strike,calada,lamps,sunburst,fest,coins,cells,right,reduced}){
+export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,cells,right,reduced}){
  let salvo={};try{salvo=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{}
  const sessao=criaSessao({salvo,guarda:x=>{try{localStorage.setItem(KEY,JSON.stringify(x));}catch{}}});
- const scene=stage.closest('.park-circus-scene'),ambiente=scene.querySelector('.park-circus-ambient'),roda=stage.querySelector('.kr-wheel'),rolos=stage.querySelector('.park-reels');
+ const scene=stage.closest('.park-circus-scene'),ambiente=scene.querySelector('.park-circus-ambient'),rolos=stage.querySelector('.park-reels');
  const toca=(...notas)=>{for(const [tipo,...a] of notas)try{fc[tipo](...a);}catch{}};
 
  // ---------- embalo ----------
- // Luzes no aro: apagadas não aparecem, e o aro fica liso como sempre foi. Acendem de baixo para cima, dos dois lados, até o ponteiro.
- const LUZES=40,RAIO=218.4,luzes=svg('svg',{class:'tr-luzes',viewBox:'-221 -221 442 442','aria-hidden':'true'});
- for(let i=0;i<LUZES;i++){const lado=i%2?1:-1,a=Math.PI-(Math.floor(i/2)+.5)*(Math.PI-.16)/(LUZES/2);const g=svg('g',{}),onde={cx:(lado*RAIO*Math.sin(a)).toFixed(1),cy:(-RAIO*Math.cos(a)).toFixed(1)};g.append(svg('circle',{...onde,r:9.5,fill:'url(#trLuz)'}),svg('circle',{...onde,r:2.9}));luzes.append(g);}
- luzes.insertAdjacentHTML('afterbegin','<defs><radialGradient id="trLuz"><stop offset=".2" stop-color="var(--calor)" stop-opacity=".95"/><stop offset=".55" stop-color="var(--calor)" stop-opacity=".38"/><stop offset="1" stop-color="var(--calor)" stop-opacity="0"/></radialGradient></defs>');
- const lampadas=[...luzes.querySelectorAll('g')];
- roda.append(luzes);
- const halo=document.createElement('div');halo.className='tr-halo';halo.setAttribute('aria-hidden','true');roda.before(halo);
  const ceu=document.createElement('div');ceu.className='tr-ceu';ceu.setAttribute('aria-hidden','true');ceu.append(document.createElement('div'));ambiente.append(ceu);
  const cabe=()=>{ceu.firstChild.style.transform=`scale(${ambiente.clientWidth/863},${ambiente.clientHeight/1823})`;};
  new ResizeObserver(cabe).observe(ambiente);cabe();
- let acesas=-1,noCeu='';
+ let noCeu='';
  function fogos(n){
-  const lugar=scene.dataset.place||'circus',chave=n<2||reduced()?'':lugar+n;if(chave===noCeu)return;noCeu=chave;
+  const lugar=scene.dataset.place||'circus',chave=!n||reduced()?'':lugar+n;if(chave===noCeu)return;noCeu=chave;
   for(const a of ceu.getAnimations({subtree:true}))a.cancel();ceu.firstChild.replaceChildren();
   if(!chave)return;
   const T=n>2?VOO*.7:VOO,onde=CEU[lugar]||PADRAO;
@@ -41,14 +34,11 @@ export function installFesta(fc,{stage,factor,strike,calada,lamps,sunburst,fest,
   });
  }
  function embalo(){
-  const n=sessao.degrau(),quantas=Math.round(sessao.calor()*LUZES/2)*2;
+  const n=sessao.degrau();
   stage.dataset.embalo=n;fogos(n);
   if(window.KingRico?.tom)window.KingRico.tom.sorri=n>1;
-  if(quantas===acesas)return;
-  lampadas.forEach((c,i)=>{const liga=i<quantas;if(liga===c.classList.contains('acesa'))return;c.classList.toggle('acesa',liga);if(liga&&acesas>=0&&!reduced())c.animate([{scale:.2},{scale:2.4,offset:.4},{scale:1}],{duration:460,delay:Math.max(0,i-acesas)*28,fill:'backwards',easing:'ease-out'});});
-  acesas=quantas;
  }
- // O tempo parado também apaga luzes, bem devagar; e o lugar pode ter mudado.
+ // O tempo parado também baixa o embalo, bem devagar; e o lugar pode ter mudado.
  const relogio=setInterval(()=>{if(!document.hidden)embalo();},1500);addEventListener('pagehide',()=>clearInterval(relogio),{once:true});
 
  // ---------- volta ----------
@@ -103,15 +93,12 @@ export function installFesta(fc,{stage,factor,strike,calada,lamps,sunburst,fest,
  let rodada=null,atual='nada';
  // O que o giro custou de verdade: 5 apostas no Garantido. No giro grátis, que não custa nada, a medida é a aposta.
  const custo=()=>{const r=fc._cloudSpin,c=Math.round((r?.balanceBefore-r?.balanceDebited)*100)/100;return c>0?c:fc.bet();};
- const volta=document.createElement('span');volta.className='tr-devolveu';volta.setAttribute('aria-hidden','true');volta.innerHTML=`<svg viewBox="0 0 174 56">${['','cheio'].map(c=>`<path class="${c}" d="M87 49.5H28A21.5 21.5 0 0 1 28 6.5H146A21.5 21.5 0 0 1 146 49.5Z" pathLength="100"/>`).join('')}</svg>`;factor.append(volta);
  function total(units,pago,multiplicou,mega){
   const n=atual=nivel(units/100,pago);stage.dataset.festa=n;
   if(n==='minima'){calada();toca(['pluck',392,.035,.2]);return n;}
   if(n==='parte'){
-   // Devolveu parte: a luz contorna o visor só até onde o dinheiro voltou. Duas notas calmas, sem clarão, sem fogos e sem tremor.
+   // Devolveu parte: o visor fica azul em vez de rosa e o King pisca. Duas notas calmas, sem clarão e sem fogos.
    calada();toca(['bell',523.25,.5,.05],['bell',659.25,.6,.045,.16]);fc.hap?.('tap');
-   const parte=Math.min(99,units/pago);volta.style.setProperty('--parte',parte);
-   volta.querySelector('.cheio').animate([{strokeDasharray:'0 100'},{strokeDasharray:`${parte} 100`}],{duration:reduced()?1:620,easing:'ease-out'});
    return n;
   }
   strike(multiplicou);
@@ -147,6 +134,8 @@ export function installFesta(fc,{stage,factor,strike,calada,lamps,sunburst,fest,
  // Aba Escolhas: ver cada festa, suspense e embalo sem esperar a sorte. A festa mostrada aqui não paga nem gasta moeda.
  const demo={
   festa(n){const pago=100;comeca();const u={parte:6000,normal:15000,maior:45000,maxima:150000}[n];fc._mostraTotal(u);total(u,pago,false,false);fc.kingSet({parte:'pisca',normal:'happy',maior:'cheer',maxima:'dance'}[n]);
+   // Sem rodada em curso o visor volta sozinho à cor neutra; enquanto a festa é mostrada aqui, ele fica aceso.
+   const visor=stage.querySelector('.kr-factor'),acende=()=>{if(stage.dataset.festa===n)visor.toggleAttribute('data-win',true);else o.disconnect();},o=new MutationObserver(acende);o.observe(visor,{attributes:true,attributeFilter:['data-win']});acende();
    setTimeout(()=>{if(fc.cloudBusy())return;comeca();fc._mostraTotal(0);fc.kingSet('idle');},n==='maxima'?3600:2200);},
   suspense(n){estilo=n;globalThis.KingRicoForce={grid:[6,6,2,8,8,0,10,2,6]};fc.spin();},
   embalo(v){sessao.poe(v);embalo();}

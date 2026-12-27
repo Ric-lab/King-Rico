@@ -93,7 +93,7 @@ async function tela(b,w,h){
  diz(t,'círculos da troca e do escudo saem e chegam na casa',!r.verde||r.verdeCerto/r.verde>.5,(r.verdeCerto||0)+' de '+(r.verde||0)+' medidas no centro da casa');
  diz(t,'a roda gira, volta por mais tempo, gira e para no valor confirmado',r.paradas>2&&r.inverteu===r.paradas&&!r.errou,r.paradas+' giros, '+r.inverteu+' com a volta, '+r.errou+' errados, o mais longo '+Math.round(r.demorou)+' ms');
  diz(t,'luz do prêmio em cima da peça',r.desvio<1.5,r.luz+' medidas, maior desvio '+r.desvio.toFixed(2));
- // Contexto da sessão: cada suspense no seu jeito e a última fita parada na peça da carteira; cada festa com a sua cara; embalo que acende o aro; ritmo que se escolhe no menu.
+ // Contexto da sessão: cada suspense no seu jeito e a última fita parada na peça da carteira; cada festa com a sua cara; embalo que acende o céu, sem luz em volta da roda; ritmo que se escolhe no menu.
  const livre=()=>p.waitForFunction(()=>!__fc.cloudBusy()&&!__fc.state.spinning,null,{timeout:20000});
  await p.evaluate(()=>__fc.setState({auto:false}));await livre().catch(()=>{});
  const sus=[];
@@ -104,10 +104,10 @@ async function tela(b,w,h){
  }
  diz(t,'suspense no jeito pedido, sem mudar a grade nem deixar rastro',sus[0][0]==='traco'&&sus[0][1]===4&&sus[1][0]==='lupa'&&sus[1][1]===0&&sus.every(x=>x[2]&&x[3])&&sus[0][4]===1&&sus[1][4]>1.09,JSON.stringify(sus));
  const festas={};
- for(const n of ['parte','normal','maior','maxima']){await p.evaluate(n=>__fc._festa.demo.festa(n),n);await p.waitForTimeout(420);if(n==='parte')await p.waitForFunction(()=>getComputedStyle(document.querySelector('.tr-devolveu')).opacity>.5,null,{timeout:1500,polling:30}).catch(()=>{});festas[n]=await p.evaluate(()=>[+(getComputedStyle(document.querySelector('.tr-devolveu')).opacity>.5),document.querySelectorAll('.kr-sun').length,__fc.state.kingMood].join());await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa,null,{timeout:6000});}
+ for(const n of ['parte','normal','maior','maxima']){await p.evaluate(n=>__fc._festa.demo.festa(n),n);await p.waitForTimeout(420);festas[n]=await p.evaluate(()=>[+/79, 157, 245/.test(getComputedStyle(document.querySelector('.kr-factor'),':after').backgroundImage),document.querySelectorAll('.kr-sun').length,__fc.state.kingMood].join());await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa,null,{timeout:6000});}
  diz(t,'cada tamanho de prêmio tem a sua festa',festas.parte==='1,0,pisca'&&festas.normal==='0,0,happy'&&festas.maior==='0,1,cheer'&&festas.maxima==='0,1,dance',JSON.stringify(festas));
- const emb=[];for(const v of [0,.4,1]){await p.evaluate(v=>__fc._festa.demo.embalo(v),v);emb.push(await p.evaluate(()=>[document.querySelector('.park-circus-stage').dataset.embalo,document.querySelectorAll('.tr-luzes .acesa').length,document.querySelectorAll('.tr-ceu i').length].join()));}
- diz(t,'o embalo acende o aro e o céu',emb.join(' ')==='0,0,0 1,16,0 3,40,3',emb.join(' '));
+ const emb=[];for(const v of [0,.4,1]){await p.evaluate(v=>__fc._festa.demo.embalo(v),v);emb.push(await p.evaluate(()=>[document.querySelector('.park-circus-stage').dataset.embalo,document.querySelectorAll('.tr-luzes,.tr-halo,.tr-devolveu').length,document.querySelectorAll('.tr-ceu i').length].join()));}
+ diz(t,'o embalo acende só o céu, nada em volta da roda',emb.join(' ')==='0,0,0 1,0,1 3,0,3',emb.join(' '));
  const ritmo=await p.evaluate(()=>{const R=KingRicoRitmo,l=[R.valor()];R.muda(0);l.push(R.valor(),+__fc.state.turbo);R.muda(2);l.push(R.valor());return l.join();});
  diz(t,'ritmo começa no rápido e troca',ritmo.startsWith('2,0,')&&ritmo.endsWith(',2'),ritmo);
  // Passaporte: a peça do tamanho das outras, a tela inteira à vista em cada tipo de página, e a viagem do toque até o lugar novo com o giro liberado.

@@ -109,13 +109,13 @@ Pedido do dono em 27/12: "não altere a matemática da engine, apenas a apresent
 | tamanho da festa | apresentação | prêmio ÷ o que o giro custou (no Garantido, 5 apostas; no giro grátis, a aposta) |
 | suspense na última fita | apresentação | só as duas primeiras fitas: dois pares, ou um par nos dois primeiros giros da volta. A última fita nunca é consultada |
 | reação do King | apresentação | tamanho do prêmio e quantos giros seguidos sem prêmio ou com prêmio |
-| luzes do aro, brilho atrás da roda, fogos e sorriso (embalo) | apresentação | prêmios e giros seguidos; perde metade em 20 minutos parado |
+| fogos no céu e sorriso do King (embalo) | apresentação | prêmios e giros seguidos; perde metade em 20 minutos parado |
 | duração do giro e das cenas (ritmo) | jogador, no menu | `RITMOS` em `sessao.mjs`; o rápido são os tempos de sempre |
 
 | Festa | Voltou, sobre o que foi pago | O que acontece |
 |---|---|---|
 | `minima` | menos de 0,5 | número e um toque baixo |
-| `parte` | de 0,5 a menos de 1 | luz azul contorna o visor até a parte que voltou, duas notas calmas, piscadela do King; sem clarão, raios nem visor rosa |
+| `parte` | de 0,5 a menos de 1 | visor azul em vez de rosa, duas notas calmas, piscadela do King; sem clarão nem raios |
 | `normal` | de 1 a menos de 3 | a comemoração de sempre |
 | `maior` | de 3 a menos de 10 | mais um clarão, raios em volta da roda, acorde e pulo do King |
 | `maxima` | 10 ou mais | raios na tela inteira, fogos, fanfarra e dança do King |
