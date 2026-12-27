@@ -1,12 +1,12 @@
-"""A moldura do parque: duas colunas lisas com um anel de ouro em cima e outro embaixo, e a cortina de veludo vinho recolhida no alto. Mais escura que a cena, para o parque brilhar no meio. Sem perspectiva, espelhada."""
+"""A moldura do parque: duas colunas lisas, com anéis e pé de ouro, e a cortina de veludo recolhida no alto, tudo no mesmo carmim. Mais escura que a cena, para o parque brilhar no meio. Sem perspectiva, espelhada."""
 from oficina import *
 from paleta import *
 
 CX, TOPO, PE = 8, 262, 1246                                               # eixo da coluna da esquerda e onde o fuste começa e acaba (y do quadro)
 TINTAS = dict(
-    coluna=dict(cor='#46246e', fresta='#170a38', aspero=.34, verniz=.5, quina=.8, fundo=.7, alcance=14),
+    coluna=dict(cor=COLUNA, fresta=COLUNA_FUNDO, aspero=.34, verniz=.5, quina=.8, fundo=.7, alcance=14),
     ouro=dict(OURO, cor=OURO_COR, quina=.7, alcance=9, aspero=.3),
-    veludo=dict(cor=VINHO, aspero=.7, veludo=.4, quina=0, fresta='#1c0418', fundo=.8, alcance=30))
+    veludo=dict(cor=VELUDO, aspero=.7, veludo=.4, quina=0, fresta=VELUDO_FUNDO, fundo=.8, alcance=30))
 
 
 def curva_s(a, b, n=9):
@@ -35,7 +35,7 @@ class Moldura:
             self.anel('ouro', self.toro(r - .4, y + 9.4, 2.2))
         self.cornija('coluna', 48, 46, [(0, 1324), (0, 1260)])
         self.cornija('ouro', 48, 46, [(-30, 1247), (1.6, 1247), (3.4, 1248.6), (3.4, 1251), *curva_s((2.8, 1252), (.4, 1257)), (-1, 1257.4)])
-        self.cornija('coluna', 48, 46, [(0, 1308), *curva_s((.4, 1310), (4, 1314)), (4.4, 1315), (4.4, 1326)])
+        self.cornija('ouro', 48, 46, [(0, 1308), *curva_s((.4, 1310), (4, 1314)), (4.4, 1315), (4.4, 1326)])
 
     def cortina(self):
         """O pano desce da borda de cima em pregas largas e se recolhe num anel de ouro; um filete na beira, sem franja nem borla."""
@@ -86,8 +86,8 @@ def ergue(lados=(0, 1)):
 def luz():
     """A luz vem do meio do quadro, igual dos dois lados."""
     ambiente([(-1, '#4a2a6a'), (-.1, '#8a6aa8'), (.15, '#8f7cc8'), (1, '#4a48a8')],
-             [(-1, '#3a1c30'), (-.5, '#c88a4a'), (-.25, '#7a4038'), (-.06, '#c08a54'), (.06, '#ffe6c0'), (.2, '#e0b0b8'), (.5, '#8068c8'), (1, '#2c2878')], .42, .8)
+             [(-1, '#3a1c30'), (-.5, '#c88a4a'), (-.25, '#7a4038'), (-.06, '#c08a54'), (.06, '#ffe6c0'), (.2, '#e0b0b8'), (.5, '#8068c8'), (1, '#2c2878')], .46, .8)
     for x in (-1, 1):
-        sol((.80 * x, -.42, .32), '#ffc8a0', 1.5, 10)                        # o clarão do parque pega a beira de dentro
-        sol((.30 * x, -.72, .62), '#e9dcff', .7, 20)
+        sol((.80 * x, -.42, .32), *MOLDURA_CLARAO, 10)                        # o clarão do parque pega a beira de dentro
+        sol((.30 * x, -.72, .62), *MOLDURA_ALTO, 20)
         sol((.66 * x, -.62, .25), '#fff0dc', 1.6, 26, so_reflexo=True)

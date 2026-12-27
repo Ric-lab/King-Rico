@@ -1,5 +1,6 @@
 """O piso do jogo em 3D: losangos de pedra polida, um tom quase igual ao outro, e os quatro anéis do picadeiro, no mesmo lugar do piso pintado das outras cenas (é a régua dos botões, do SPIN e do visor)."""
 from oficina import *
+from paleta import *
 
 TOPO, HORIZONTE, PE = 900, 760, 1322                                      # onde o piso começa, a linha do horizonte dele e o pé dos pedestais (y do quadro)
 E, ACHATA, MEIO = 400., 2.87, 1.2425                                       # tamanho da cena por medida do desenho, achatado dos anéis e distância do centro deles
@@ -13,7 +14,7 @@ LADO = .34
 def losangos():
     """Cada losango é uma placa com a beira chanfrada; os dois tons se alternam e cada placa varia um nada."""
     m, s = Malha(), np.random.default_rng(5)
-    escuro, claro = lin('#2c1560'), lin('#3c2078')
+    escuro, claro = lin(PISO_ESCURO), lin(PISO_CLARO)
     junta, chanfro = .0042, .0062
     for p in range(-60, 70):
         for q in range(-60, 70):
@@ -46,7 +47,7 @@ def losangos():
     m.poe('pedra_do_piso', mat)
     b = Malha()
     b.folha([[(X(u), Y(v), CHAO - 1.5) for u in (-4.5, 4.5)] for v in (-1.8, 20)])
-    b.poe('junta_do_piso', tinta('junta_do_piso', '#160a34', aspero=.5, quina=0))
+    b.poe('junta_do_piso', tinta('junta_do_piso', PISO_JUNTA, aspero=.5, quina=0))
 
 
 def ouro():

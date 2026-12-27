@@ -11,12 +11,12 @@ PISO, SAIA, BEIRA, TOPO = 34, 126, 144, 212                               # altu
 R_LONA, R_PISO, R_MIOLO = 131, 120, 27
 BRILHO = dict(aspero=.4, verniz=.35, quina=.6, fundo=.55, alcance=8)
 TINTAS = dict(
-    lona=dict(cor=CREME, fresta='#c08a94', **BRILHO), gomo=dict(cor=ROSA, fresta='#6a2048', **BRILHO),
-    creme=dict(cor=CREME, fresta='#b08aa8', **BRILHO), vinho=dict(cor=VINHO, fresta='#38082a', **BRILHO),
-    tambor=dict(cor='#54122e', fresta='#2a0826', **BRILHO),
+    lona=dict(cor=CREME, fresta='#c08a94', **BRILHO), gomo=dict(cor=GOMO, fresta=GOMO_FUNDO, **BRILHO),
+    creme=dict(cor=CREME, fresta='#b08aa8', **BRILHO), vinho=dict(cor=RODAPE, fresta=RODAPE_FUNDO, **BRILHO),
+    tambor=dict(cor=TAMBOR, fresta=TAMBOR_FUNDO, **BRILHO),
     ouro=dict(OURO, cor=OURO_COR, aspero=.3),
-    espelho=dict(cor='#000000', vitral=('#ffd9a0', '#c46a30', .8)),
-    forro=dict(cor='#e8d0c4', aspero=.6),
+    espelho=dict(cor='#000000', vitral=ESPELHO),
+    forro=dict(cor=FORRO, aspero=.6),
     lampada=dict(cor='#fff2c8', luz='#ffcf80', forca=6., quina=0))
 _t = [(0, R_LONA), (.05, 122), (.16, 104), (.34, 76), (.55, 50), (.76, 30), (.92, 19.5), (1., 17)]
 GOMOS = 16

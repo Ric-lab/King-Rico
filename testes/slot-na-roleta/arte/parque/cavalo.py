@@ -1,4 +1,4 @@
-"""O cavalo do carrossel, em galope: porcelana branca, crina e penacho dourados, sela e manta cor de vinho com barra de ouro.
+"""O cavalo do carrossel, em galope: porcelana branca, crina e penacho dourados, sela vermelha e manta azul com barra de ouro.
 
 Cada um dos 48 rumos é fotografado no lugar dele na volta, dentro do carrossel de verdade: a sombra da lona, a luz quente do teto e a distância já saem certas.
 
@@ -19,9 +19,9 @@ QUADRO, MEIO = (93 * 863 / 1080, 130 * 863 / 1080), 26 * TAMANHO               #
 VERNIZ = dict(quina=0, verniz=.9, aspero=.2)
 TINTAS = dict(
     corpo=dict(cor='#fff8f0', fresta='#b090c8', fundo=.5, alcance=3, **VERNIZ),
-    crina=dict(cor='#f0b45a', fresta='#a8541c', fundo=.65, alcance=1.6, **VERNIZ),
-    vermelho=dict(cor='#8c1a38', fresta='#38082a', fundo=.6, alcance=1.6, **VERNIZ),
-    azul=dict(cor='#7a1834', fresta='#30082a', fundo=.6, alcance=1.6, **VERNIZ),
+    crina=dict(cor=CRINA, fresta='#a8541c', fundo=.65, alcance=1.6, **VERNIZ),
+    vermelho=dict(cor=SELA, fresta='#5c0828', fundo=.6, alcance=1.6, **VERNIZ),
+    azul=dict(cor=MANTA, fresta='#10186c', fundo=.6, alcance=1.6, **VERNIZ),
     ouro=dict(OURO, cor=OURO_COR, quina=0, alcance=1.5),
     preto=dict(cor='#1c1030', aspero=.12, verniz=1., quina=0),
     rosa=dict(cor='#e88aa0', aspero=.4, quina=0))

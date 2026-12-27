@@ -1,6 +1,9 @@
-"""O céu do anoitecer pintado por conta, em qualquer resolução: anil no alto, lilás no meio e um clarão de pêssego atrás do King. As nuvens de volume (nuvens.py) entram depois."""
+"""O céu do anoitecer pintado por conta, em qualquer resolução: azul-violeta no alto, rosa no meio, um clarão dourado atrás do King e poucas nuvens finas, deitadas."""
 import cv2
 import numpy as np
+
+from paleta import ARCO, CEU, FIOS
+from revela import desrevela
 
 W, H = 863, 1823
 
@@ -27,11 +30,26 @@ def degrade(tons, v):
     return (f(np.clip(v, ks[0], ks[-1])).clip(0, None) ** 2.2).astype('f4')
 
 
+def fios(x, y):
+    """Nuvens finas e compridas: quanto cada ponto tem de nuvem."""
+    s = np.random.default_rng(3)
+    ruido = 0
+    for k, (dx, dy, peso) in enumerate(((150, 15, .5), (62, 7, .3), (26, 3.4, .2))):                      # ruído esticado na horizontal, em três tamanhos
+        n = s.random((round((y[-1, 0] + 40) / dy) + 4, round(W / dx) + 4)).astype('f4')
+        ruido = ruido + peso * cv2.remap(n, x / dx + 1 + .35 * np.sin(y / 31 + k), y / dy + 1 + x / 420, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    a = np.zeros(x.shape, 'f4')
+    for cx, cy, larga, alta, sobe, forca in FIOS:
+        u, v = (x - cx) / larga, (y - cy + sobe * (x - cx) / larga) / alta
+        a = np.maximum(a, forca * np.exp(-np.abs(u) ** 2.6 - np.abs(v) ** 2.2))
+    return (a * macio(.40, .72, ruido))[..., None]
+
+
 def pinta(q, y1=900):
     x, y = grade(q, 0, y1)
-    arco = np.exp(-((x - 431) / 215) ** 2)                                   # o clarão sobe em arco atrás do King: a cor quente nunca atravessa o anil, segue o mesmo degradê
-    v = y + 225 * arco * macio(40, 330, y) - 46 * (1 - arco) * macio(200, 430, y)
-    img = degrade([(0, '#17114e'), (90, '#271d70'), (190, '#46369a'), (280, '#7356b8'), (345, '#ae7cc4'), (398, '#e097b8'), (446, '#f8b2a2'), (505, '#ffd0a4'), (590, '#ffe7c2'), (900, '#ffe7c2')], v)
+    arco = np.exp(-((x - 431) / ARCO[0]) ** 2)                               # o clarão sobe em arco atrás do King: a cor quente nunca atravessa o violeta, segue o mesmo degradê
+    v = y + ARCO[1] * arco * macio(40, 330, y) - 46 * (1 - arco) * macio(200, 430, y)
+    a = fios(x, y)
+    img = desrevela(degrade(CEU, v) * (1 - a) + degrade(CEU, v + 90) * a)       # a nuvem tem a cor que o céu só ganha mais embaixo
     s = np.random.default_rng(7)                                             # poucas estrelas, só no alto
     for k in range(70):
         sx, sy = s.uniform(0, W), s.random() ** 1.4 * 190

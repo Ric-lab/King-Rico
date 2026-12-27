@@ -23,7 +23,7 @@ Como foi feito: as seis artes sem King, placar e roda, lado a lado, e medidas na
 
 | | Paris | Fuji | Muralha | Egito | Nova York | Circo antes | Circo de 25/12 | Parque de 26/12 | Parque em 4K | Parque calmo |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Nota do dono | 10 | 10 | 10 | 9 | 9 | "precisa melhorar" | "melhorou bastante" | sem nota | "legal, mas" muita informação | a dar |
+| Nota do dono | 10 | 10 | 10 | 9 | 9 | "precisa melhorar" | "melhorou bastante" | sem nota | "legal, mas" muita informação | "ficou muito sem cor" |
 | Chão da esquerda x da direita (0 = o mesmo) | 0 | 0 | 10 | 1 | 2 | **19** | 0 | 0 | 13 | 12 |
 | Herói da esquerda x fundo (maior solta mais) | 61 | 52 | 58 | 62 | 55 | **32** | 59 | 70 | 54 | 49 |
 | Cena x coluna | 21 | 88 | 28 | 27 | 39 | **8** | 18 | 32 | 31 | 33 |
@@ -94,6 +94,30 @@ Ao ver o parque em 4K: "legal, mas pode ser um pouco menos colorida, tem muita i
 | Pintura aberta na memória | 49 MB | 10 MB |
 | Camadas do que se mexe | 9,9 MB em 30 | 7,2 MB em 22 |
 | Trabalho a mais do processador, com o jogo parado | 60 ms por segundo | 20 a 30 ms por segundo |
+
+## Onde fica a cor (dono, no mesmo dia)
+
+Sobre o parque calmo: "ficou muito sem cor", "escolher onde ter cor e onde não ter, como deixar bonito". **Menos informação não é menos cor.** Na versão calma saíram os desenhos a mais, o que era certo, e junto saiu a cor do que ficou, o que não era. Medido na tela do celular (claridade e força da cor, de 0 a 100):
+
+| Claridade / força da cor | Parque calmo | Parque recolorido | Paris | Fuji |
+|---|---|---|---|---|
+| Céu no alto | 12 / 69 | 34 / 87 | não medido | não medido |
+| Telhado do castelo | 37 / 48 | 61 / 64 | não tem | não tem |
+| Lona do carrossel | 41 / 46 | 45 / 76 | não tem | não tem |
+| Muro do castelo | 69 / 22 | 86 / 17 | não tem | não tem |
+| Coluna | 20 / 36 | 38 / 67 | não medido | 51 / 86 |
+| Praça à esquerda | 79 / 25 | 65 / 33 | 49 / 16 | 83 / 9 |
+| Piso | 15 / 62 | 20 / 53 | 30 / 43 | 30 / 55 |
+| Colorido da parte de cima | 80 | 108 | 96 | 109 |
+
+A cor mais forte da cena estava no céu vazio e no piso, quase pretos, e o telhado e a lona, que são os heróis, tinham menos cor que os dois. O que ficou de regra:
+
+- **A cor mora em quatro lugares:** no telhado azul-real, na lona vermelha e creme, na moldura carmim e no clarão dourado atrás do King. O ouro continua fio, e a sela e a manta dos cavalos repetem o vermelho e o azul em pequeno.
+- **O resto descansa de propósito.** Muro de porcelana, praça de pedra clara, colinas de um tom só, piso ameixa escuro. É o liso do muro que faz o telhado parecer azul.
+- **Claro contra escuro antes de cor contra cor.** O céu escurece para as pontas e a lona creme se solta dele; o muro claro se solta da coluna.
+- **A cor da luz soma com a da tinta.** Pedra lilás debaixo de luz laranja virou salmão, e telha azul debaixo da mesma luz virou cinza. Telhado e praça ganharam cada um a sua luz (`luz.py`).
+- **O que é pintado precisa chegar à tela na cor escolhida.** A revelação da foto escurece e satura; o céu passa antes pelo caminho de volta (`desrevela`, em `revela.py`). Sem isso, o violeta escolhido saía anil quase preto.
+- **Nuvem é fio.** As de Paris são compridas, deitadas e só um pouco mais claras que o céu. As de volume pareciam borrão.
 
 ## Taj Mahal e Moscou: quando o herói vai no centro
 
