@@ -21,9 +21,10 @@ async function tela(b,w,h){
   diz(T,'peças laterais à mesma distância do meio',m.casas.every((c,i)=>perto(c[0],(i%3-1)*100.6/1.0181*z*g,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
   diz(T,'miolo não cobre os números',m.numero-13.2*zr>=171*z,f([m.numero-13.2*zr,171*z]));
   // Ponteiro engastado no aro: a ponta entra pouco na faixa e nunca chega ao número.
-  diz(T,'ponteiro pequeno e longe do número',m.ponta[2]<=25*zr&&-(m.ponta[1]+m.ponta[3]/2)>=m.numero+13.5*zr,f([m.ponta[2],-(m.ponta[1]+m.ponta[3]/2),m.numero+13.5*zr]));
+  diz(T,'ponteiro pequeno e longe do número',m.ponta[2]<=18*zr&&-(m.ponta[1]+m.ponta[3]/2)>=m.numero+13.5*zr,f([m.ponta[2],-(m.ponta[1]+m.ponta[3]/2),m.numero+13.5*zr]));
   diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.0181*1.068*1.015,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
-  diz(T,'visor fora da roda',m.visor[1]-m.visor[3]/2>=221*zr+3,f([m.visor[1]-m.visor[3]/2,221*zr]));
+  // Folga para o maior tranco (5,4% somados ao zoom aberto): a roda não passa por trás do visor.
+  diz(T,'visor fora da roda, até no maior tranco',m.visor[1]-m.visor[3]/2>=221*1.068*1.054+3,f([m.visor[1]-m.visor[3]/2,221*zr]));
  }
  // Câmera: os quatro níveis da oficial, o suspense, a esmeralda, as três trincas seguidas e o prêmio grande, sempre em volta do centro e sem tapar os números.
  // Números (dono, 26/12: "estão invadindo espaços"): a menor folga dos doze, com contorno e sombra, até o aro, a slot e a divisa, em pontos da roda, e até a beira da tela, em px.
@@ -56,7 +57,8 @@ async function tela(b,w,h){
   diz(t,'zoom em volta do centro da roda',Object.values(c).every(m=>Math.hypot(m[0],m[1])<.8),Object.values(c).map(m=>Math.hypot(m[0],m[1]).toFixed(2)).join(' '));
     diz(t,'cada número dentro da casa dele em todo zoom (aro/slot/divisa)',Object.values(c).every(m=>m[14]>=4&&m[15]>=.4&&m[16]>=8),Object.values(c).map(m=>m.slice(14,17).map(x=>x.toFixed(1)).join('/')).join(' '));
   diz(t,'os doze números inteiros na tela em todo zoom',Object.values(c).every(m=>m[17]>=.5),Object.values(c).map(m=>m[17].toFixed(1)).join(' '));
-  diz(t,'visor parado, encostado no terceiro aro do piso, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18])<=1&&m[19]>=8),Object.values(c).map(m=>m[18].toFixed(1)+'/'+m[19].toFixed(0)).join(' '));
+  // Visor (dono, 27/12: "descer só o suficiente para acomodar a roleta"): o terceiro aro passa atrás da parte de baixo dele, de 7 a 12 pontos acima da beira.
+  {const k=(await p.evaluate(()=>document.querySelector('.park-circus-stage').getBoundingClientRect().width))/453;diz(t,'visor parado, com o terceiro aro do piso atrás dele, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18]-c.still[18])<=.6&&m[18]>=7*k&&m[18]<=12*k&&m[19]>=8),Object.values(c).map(m=>(m[18]/k).toFixed(1)+'/'+m[19].toFixed(0)).join(' '));}
     diz(t,'+1.000 não cobre o botão de mais',Object.values(c).every(m=>m[7]>=0),Object.values(c).map(m=>m[7].toFixed(0)).join(' '));
   diz(t,'contadores presos ao aro em todo zoom',Object.values(c).every(m=>m[9]>=17&&m[10]<=22),Object.values(c).map(m=>m[9].toFixed(1)+'-'+m[10].toFixed(1)).join(' '));
   diz(t,'trilho inteiro na tela, sem tapar o visor nem o +1.000',Object.values(c).every(m=>m[11]>=0&&m[12]>=-3&&m[13]>=-3),Object.values(c).map(m=>m.slice(11,14).map(x=>x.toFixed(0)).join('/')).join(' '));
@@ -106,6 +108,19 @@ async function tela(b,w,h){
  const festas={};await p.waitForFunction(()=>!document.querySelector('.kr-sun')&&!__fc.isCeleb(),null,{timeout:9000});await p.evaluate(()=>__fc._festa.demo.embalo(0));
  for(const n of ['parte','normal','maior','maxima']){await p.evaluate(n=>__fc._festa.demo.festa(n),n);await p.waitForTimeout(420);festas[n]=await p.evaluate(()=>[+/79, 157, 245/.test(getComputedStyle(document.querySelector('.kr-factor'),':after').backgroundImage),document.querySelectorAll('.kr-sun').length,__fc.state.kingMood].join());await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa,null,{timeout:6000});}
  diz(t,'cada tamanho de prêmio tem a sua festa',/^1,0,(pisca|assente|olha)$/.test(festas.parte)&&festas.normal==='0,0,happy'&&festas.maior==='0,1,cheer'&&festas.maxima==='0,1,dance',JSON.stringify(festas));
+ // Luz da vitória: três folhas carregadas, sem as faixas chapadas; atrás da roda. No retorno parcial o visor fica azul perto de dois segundos e volta sozinho.
+ const luz=await p.evaluate(async()=>{const F=__fc._festa;F.demo.festa('maior');await new Promise(r=>setTimeout(r,60));const s=document.querySelector('.kr-sun'),q=e=>getComputedStyle(s,e).backgroundImage,l=[getComputedStyle(s).backgroundImage,+getComputedStyle(s).zIndex<0,/roda-luz-rubi/.test(q(':before')),/roda-luz-ouro/.test(q(':after'))];
+  for(const u of [q(':before'),q(':after')]){const i=new Image();i.src=u.slice(5,-2);l.push(await i.decode().then(()=>i.naturalWidth,()=>0));}return l.join();});
+ diz(t,'luz da vitória nas folhas novas, atrás da roda',luz==='none,true,true,true,840,840',luz);
+ await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa&&!document.querySelector('.kr-sun')&&!__fc.isCeleb(),null,{timeout:9000});
+ const azul=await p.evaluate(async()=>{const v=document.querySelector('.kr-factor'),a=()=>v.hasAttribute('data-win')&&/79, 157, 245/.test(getComputedStyle(v,':after').backgroundImage);__fc._festa.demo.festa('parte');const t0=performance.now();let fim=0;while(performance.now()-t0<2600){await new Promise(r=>requestAnimationFrame(r));if(a())fim=performance.now()-t0;}return [Math.round(fim),v.hasAttribute('data-win')];});
+ diz(t,'retorno parcial: visor azul por perto de dois segundos',azul[0]>=1700&&azul[0]<=2300&&!azul[1],azul.join());
+ // Plaquinha dos multiplicadores nas nove casas, no maior texto (×10): dentro do miolo, sem tocar a do lado, e legível.
+ const placa=await p.evaluate(()=>{const l=[...document.querySelectorAll('.park-reels>.park-reel-cell')],guarda=l.map(c=>[c.classList.contains('kr-mark'),c.dataset.boost]);l.forEach(c=>{c.classList.add('kr-mark');c.dataset.boost='×10';});
+  const a=document.querySelector('.tr-aro').getBoundingClientRect(),k=a.width/2,X=a.x+k,Y=a.y+k,r=l.map(c=>{const s=getComputedStyle(c,':after'),b=c.getBoundingClientRect(),ex=b.width/c.offsetWidth,ey=b.height/c.offsetHeight,w=parseFloat(s.width)*.9145*ex/2,h=parseFloat(s.height)*ey/2;return [b.x+b.width/2,b.y+b.height/2+41*ey,w,h,parseFloat(s.fontSize)*ey];});
+  const fora=Math.max(...r.map(([x,y,w,h])=>Math.hypot(Math.abs(x-X)+w-h,y-Y)+h)),lado=Math.min(...[0,1,3,4,6,7].map(i=>r[i+1][0]-r[i+1][2]-r[i][0]-r[i][2]));
+  l.forEach((c,i)=>{c.classList.toggle('kr-mark',guarda[i][0]);if(guarda[i][1])c.dataset.boost=guarda[i][1];else delete c.dataset.boost;});return [fora/k,lado,r[0][4]];});
+ diz(t,'plaquinha ×N dentro do miolo nas nove casas e legível',placa[0]<=.97&&placa[1]>=8&&placa[2]>=13,placa.map(x=>x.toFixed(2)).join('/'));
  // Tela parada: três segundos depois, as peças fazem uma onda leve, sem passar do que cabe no círculo.
  const pico=await p.evaluate(async()=>{const c=[4,0].map(i=>document.querySelector('[data-sym="'+i+'"]')),k=[1,1],fim=performance.now()+7000;while(performance.now()<fim&&k[0]<1.06){await new Promise(r=>requestAnimationFrame(r));c.forEach((n,i)=>{k[i]=Math.max(k[i],new DOMMatrix(getComputedStyle(n).transform).a);});}return k;});
  diz(t,'com a tela parada as peças fazem uma onda leve',pico[0]>1.05&&pico[0]<1.08&&pico[1]<=1.04,pico.map(k=>k.toFixed(3)).join('/'));
@@ -114,6 +129,9 @@ async function tela(b,w,h){
  // A mesma vitória, fria e com o embalo no topo: mais moedas, salva no céu e o King um degrau acima. Quem chega é recebido pelo King.
  const vivo=[];for(const v of [0,1]){vivo.push(await p.evaluate(async v=>{const F=__fc._festa;F.demo.embalo(v);const antes=document.querySelectorAll('.tr-ceu i').length;F.demo.festa('normal');return [document.querySelectorAll('.tr-ceu i').length-antes,F.moedas(),__fc.state.kingMood].join();},v));await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa,null,{timeout:6000});}
  diz(t,'o embalo aumenta a festa da mesma vitória',vivo.join(' ')==='0,1,happy 3,1.6,cheer',vivo.join(' '));
+ // E a roda responde junto: fria, os números ficam quietos; quente, uma volta de pulos; no topo, duas.
+ const ola=[];for(const v of [0,.6,1]){ola.push(await p.evaluate(async v=>{const F=__fc._festa;F.demo.embalo(v);F.demo.festa('normal');await new Promise(r=>setTimeout(r,60));return [...document.querySelectorAll('.park-wheel>span>b')].reduce((n,b)=>n+b.getAnimations().filter(a=>!a.transitionProperty&&!a.animationName).length,0);},v));await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa,null,{timeout:6000});}
+ diz(t,'com embalo os números da roda pulam em sequência',ola[0]===0&&ola[1]===11&&ola[2]===22,ola.join());
  await p.evaluate(()=>{__fc._festa.demo.embalo(0);__fc._festa.demo.volta();});const recebeu=await p.waitForFunction(()=>__fc.state.kingMood==='wave',null,{timeout:6000,polling:30}).then(()=>1,()=>0);
  diz(t,'o King recebe quem chega',recebeu===1,String(recebeu));
  const ritmo=await p.evaluate(()=>{const R=KingRicoRitmo,l=[R.valor()];R.muda(0);l.push(R.valor(),+__fc.state.turbo);R.muda(2);l.push(R.valor());return l.join();});

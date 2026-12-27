@@ -29,6 +29,7 @@ await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursi
 // Os vilões só trocam na fita e na tabela de prêmios: nas cenas em que eles atacam, a cabeça continua a do corpo.
 await cp(path.join(aqui,'arte/symbols-v7.webp'),path.join(jogo,'assets/symbols-v7.webp'));
 await cp(path.join(aqui,'arte/pecas'),path.join(jogo,'assets/symbols'),{recursive:true});
+for(const n of ['ouro','rubi','numero'])await cp(path.join(aqui,`arte/luz/roda-luz-${n}.webp`),path.join(jogo,`assets/scenes/roda-luz-${n}.webp`));
 const BAU=['assets/symbols/treasure-chest-red-v4.webp','assets/symbols/roda-bau.webp'],ESCUDO=['assets/symbols/shield-defense-blue-cross-v1.webp','assets/symbols/roda-escudo.webp'],JOIA=['assets/symbols/gem-swap-emerald-v1.webp','assets/symbols/roda-joia.webp'];
 const VILOES=[['assets/tony/head.webp','assets/symbols/roda-tony.webp'],['assets/tucker/head.webp','assets/symbols/roda-tucker.webp'],['assets/ray/head-v1.webp','assets/symbols/roda-ray.webp']];
 await troca('ui/park/reel-symbols.css',BAU,ESCUDO,...VILOES);await troca('ui/park/park.css',...VILOES);await troca('Fortune Circus.dc.html',BAU,ESCUDO,...VILOES);
@@ -311,6 +312,10 @@ await troca(P+'royal-ui.mjs',['boom();lamps();quake();','boom();lamps();'],['set
  ["  if(!won.units)return display('Prêmio','0');\n","  await wheel.revelar();\n  if(!won.units)return display('Prêmio','0');\n"],
  ['if(!r||!r.steps.length&&!x.offer){\n','if(!r||!r.steps.length&&!x.offer){\n   stopped.then(wheel.revelar);\n'],
  ['stopped.then(()=>play(x,won)).catch(console.error)','stopped.then(()=>play(x,won)).catch(e=>{console.error(e);return wheel.revelar();})']);
+// Plaquinha ×N no pé da peça (festa.css): a cópia por cima do medalhão usa o mesmo ponto. Ao nascer ou subir de valor ela salta grande no meio da casa vazia e desce para o pé quando a peça nova chega.
+await troca(P+'royal-trio.mjs',["piece('kr-tag',[cell.offsetLeft+cell.offsetWidth,cell.offsetTop,i%3],layer)","piece('kr-tag',[cell.offsetLeft+cell.offsetWidth/2,cell.offsetTop+cell.offsetHeight/2+41,i%3],layer)"]);
+await troca(P+'royal-ui.mjs',["    if(s.blast&&!reduced())c.animate([{scale:0},{scale:1.12,offset:.6},{scale:1}],{pseudoElement:'::after',duration:300,delay:i*28,fill:'backwards',easing:'ease-out'});",
+ "    if(reduced())continue;\n    if(s.blast)c.animate([{scale:0},{scale:'1.1 1.2',offset:.6},{scale:'.9145 1'}],{pseudoElement:'::after',duration:300,delay:i*28,fill:'backwards',easing:'ease-out'});\n    else c.animate([{scale:0,translate:'0 -41px'},{scale:'1.75 1.91',translate:'0 -41px',offset:.34,easing:'ease-in-out'},{scale:'1.6 1.75',translate:'0 -41px',offset:.62,easing:'cubic-bezier(.5,0,.3,1)'},{scale:'.9145 1',translate:'0 0'}],{pseudoElement:'::after',duration:Math.max(520,700*pace),delay:150*pace+s.cells.indexOf(i)*40,fill:'backwards',easing:'cubic-bezier(.2,.9,.3,1.3)'});"]);
 await troca(P+'royal-trio.mjs',['export function installTrio({cells,reduced}){',"// Nos quatro cantos, a peça premiada também precisa caber no círculo.\nconst impulso=i=>[0,2,6,8].includes(i)?'scale(1.05)':'scale(1.12)';\nexport function installTrio({cells,reduced}){"],["{transform:'scale(1.12)',offset:.4}",'{transform:impulso(part.i),offset:.4}'],["{transform:'scale(1.12)',offset:.3}",'{transform:impulso(i),offset:.3}']);
 // Contexto da sessão (dono, 27/12): festa do tamanho do prêmio, suspense, King pela sequência, embalo e ritmo. Contas em sessao.mjs, tela em festa.mjs. Nada aqui chega perto do sorteio.
 await troca(P+'royal-ui.mjs',["import {installPasse} from './passaporte.mjs';","import {installPasse} from './passaporte.mjs';\nimport {installFesta} from './festa.mjs';"],
@@ -341,7 +346,7 @@ await troca('Fortune Circus.dc.html',
  ['v0: 3.35 * (turbo ? 1.35 : 1), A: turbo ? 115 : 155','v0: 3.35 * (q ? q.v : turbo ? 1.35 : 1), A: q ? q.A : turbo ? 115 : 155'],
  ['this.doSpin(); }, 600);','this.doSpin(); }, this._sessao?.ritmo().vao ?? 600);'],
  ['this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, 280);','this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, Math.max(280, this._sessao?.falta() ?? 0));']);
-// King: três reações novas com as poses que ele já tem. A sequência só regula a força do movimento; parado, ele continua parado.
+// King: reações novas com as poses que ele já tem. A sequência só regula a força do movimento; parado, ele continua parado.
 for(const f of ['KingRico.dc.html','King Rico.dc.html'])await troca(f,
  ['this._api = { play:','this._api = { tom: { forca: 1, sorri: false }, play:'],
  ["let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {","let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {\n      if (this._api?.tom.sorri) f = 'happy';"],
@@ -371,6 +376,22 @@ for(const f of ['KingRico.dc.html','King Rico.dc.html'])await troca(f,
       if (u >= 1.4) return this.pose(t, u - 1.4, 'idle');
       const h = Math.sin(Math.min(1, u / .95) * Math.PI);
       f = u < .95 ? 'look' : u < 1.32 ? 'wink' : 'master'; y = 5 * h; r = -2.2 * h; sy = 1 - .014 * h; sx = 1 + .012 * h;
+    } else if (m === 'ombro') {
+      // Primeiro giro sem prêmio: dá de ombros, fecha os olhos um instante e volta.
+      if (u >= .95) return this.pose(t, u - .95, 'idle');
+      const h = Math.sin(Math.min(1, u / .7) * Math.PI);
+      f = u > .20 && u < .46 ? 'blink' : 'master'; y = -7 * h; r = 1.6 * h; sy = 1 + .018 * h; sx = 1 - .012 * h;
+    } else if (m === 'nega') {
+      // Primeiro giro sem prêmio: balança a cabeça de um lado ao outro e termina com uma piscada.
+      if (u >= 1.2) return this.pose(t, u - 1.2, 'idle');
+      const h = Math.sin(Math.min(1, u / .8) * Math.PI);
+      f = u < .72 ? 'sad' : u < 1.08 ? 'wink' : 'master'; y = 4 * h; r = 2.6 * h * Math.sin(u / .8 * Math.PI * 4); sy = 1 - .01 * h;
+    } else if (m === 'anima') {
+      // Sem prêmio: olha para a slot e dá um pulinho de punho erguido, para o próximo.
+      if (u >= 1.35) return this.pose(t, u - 1.35, 'idle');
+      if (u < .42) { const h = Math.sin(u / .42 * Math.PI / 2); f = 'look'; y = 5 * h; sy = 1 - .018 * h; sx = 1 + .014 * h; }
+      else if (u < .92) { const p = (u - .42) / .5, arc = Math.sin(Math.min(1, p / .74) * Math.PI); f = p < .8 ? 'cheerRise' : 'happy'; y = 3 - 14 * arc; r = 1.4 * arc; sx = 1 - .014 * arc; sy = 1 + .018 * arc; }
+      else f = u < 1.22 ? 'wink' : 'master';
     } else if (m === 'sad') {`],
  ["    return {f,y,r,sx,sy};","    if (m === 'dance') r += 3.4 * Math.sin(u * 5);\n    return {f,y,r,sx,sy};"],
  ["q = this.pose(now/1000,u,m);","q = this.pose(now/1000,u,m), forca = this._api.tom.forca; q.y *= forca; q.r *= forca;"]);

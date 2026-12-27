@@ -2,8 +2,10 @@
 // (dono, 26/12: "quero igual a do escudo", "não vai recortar, você vai fazer"). Tudo aqui é curva e luz medidas naquela pintura; nada é recorte dela.
 //   node coroa.mjs saida.png largura [abraço]      encaixada no aro dourado da capa do passaporte: sem a boca, e com os cantos da base descendo tantos pontos, para a faixa ter a curva do aro
 import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
 const {chromium}=createRequire(import.meta.url)('playwright');
-const [,,saida,largura='1200',abraco]=process.argv;
+// Só grava quando é chamada direto; traco/pecas.mjs importa o desenho para pôr na moeda, no escudo e no baú.
+const direto=process.argv[1]===fileURLToPath(import.meta.url),[,,saida,largura='1200',abraco]=direto?process.argv:[];
 // Meio da coroa em x=0. Unidade: um quinto de ponto da pintura do escudo.
 const D=+(abraco||0),desceBase=(x,y,m)=>`M${-x} ${y+D}Q0 ${m-D} ${x} ${y+D}`;
 const CORPO=`M-355 ${866+D}L-424 558L-440 470L-380 470L-215 606Q-201 618 -190 606L-41 325L-32 290L32 290L41 325L190 606Q201 618 215 606L380 470L440 470L424 558L355 ${866+D}Q0 ${742-D} -355 ${866+D}Z`;
@@ -31,16 +33,17 @@ const boca=`<g id="boca">${contorno(BEIRA)}<clipPath id="ce"><path d="${BEIRA}"/
 // A ponta de baixo encosta na linha da faixa, sem passar (dono, 27/12: "quero que fique só tocando, sem passar"): 646 + 143 de altura + 11 de contorno = 800, o alto da faixa no meio.
 const JX=0,JY=646,hexa=(w,h)=>[[0,-h],[w,-h*.5],[w,h*.5],[0,h],[-w,h*.5],[-w,-h*.5]].map(([x,y])=>[JX+x,JY+y]),liga=l=>`M${l.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}Z`;
 const FORA=hexa(82,112),MESA=hexa(46,64);
-const FACETAS=['#2fb4ff','#0a6fe0','#0650bd','#0a5fd0','#1f9dff','#8fe0ff'];
-const joia=`<g id="joia"><path d="${liga(hexa(112,150))}" fill="#a85505" stroke="#a85505" stroke-width="14" stroke-linejoin="round" opacity=".55" ${borra(8)} transform="translate(5 9)"/>
+const AZUL={facetas:['#2fb4ff','#0a6fe0','#0650bd','#0a5fd0','#1f9dff','#8fe0ff'],fundo:'#04246e',mesa:['#3cb8ff','#0d78ea','#0550c4'],brilho:'#c8f1ff',fio:'#7fd4ff'};
+const RELEVO={facetas:['#ffe27a','#e39a1c','#b5670a','#c97c10','#f7c040','#fff2ae'],fundo:'#8a4305',mesa:['#ffd75a','#f3ae28','#d98a14'],brilho:'#fff6c4',fio:'#ffeea0'};
+const joia=({facetas:FACETAS,fundo,brilho,fio})=>`<g id="joia"><path d="${liga(hexa(112,150))}" fill="#a85505" stroke="#a85505" stroke-width="14" stroke-linejoin="round" opacity=".55" ${borra(8)} transform="translate(5 9)"/>
  <path d="${liga(hexa(106,143))}" fill="${MARROM}" stroke="${MARROM}" stroke-width="22" stroke-linejoin="round"/><path d="${liga(hexa(106,143))}" fill="url(#engaste)" stroke="url(#engaste)" stroke-width="6" stroke-linejoin="round"/>
  <path d="M${JX-103} ${JY+66}V${JY-68}L${JX} ${JY-137}L${JX+103} ${JY-68}" fill="none" stroke="#fff3a8" stroke-width="9" stroke-linejoin="round" ${borra(2.5)}/>
- <path d="${liga(FORA)}" fill="#04246e" stroke="#4a2100" stroke-width="13" stroke-linejoin="round"/>${FACETAS.map((c,i)=>`<path d="${liga([FORA[i],FORA[(i+1)%6],MESA[(i+1)%6],MESA[i]])}" fill="${c}" stroke="${c}" stroke-width="1.5"/>`).join('')}
- <path d="${liga(MESA)}" fill="url(#mesa)"/><path d="${liga([MESA[5],MESA[0],[JX+20,JY-50],[JX-46,JY+14]])}" fill="#c8f1ff" opacity=".55"/><path d="${liga(MESA)}" fill="none" stroke="#7fd4ff" stroke-width="4" stroke-linejoin="round" opacity=".8"/></g>`;
+ <path d="${liga(FORA)}" fill="${fundo}" stroke="#4a2100" stroke-width="13" stroke-linejoin="round"/>${FACETAS.map((c,i)=>`<path d="${liga([FORA[i],FORA[(i+1)%6],MESA[(i+1)%6],MESA[i]])}" fill="${c}" stroke="${c}" stroke-width="1.5"/>`).join('')}
+ <path d="${liga(MESA)}" fill="url(#mesa)"/><path d="${liga([MESA[5],MESA[0],[JX+20,JY-50],[JX-46,JY+14]])}" fill="${brilho}" opacity=".55"/><path d="${liga(MESA)}" fill="none" stroke="${fio}" stroke-width="4" stroke-linejoin="round" opacity=".8"/></g>`;
 // Os três contornos vêm antes de tudo: a faixa encosta na boca sem risco escuro no meio.
 const ENTALHE='M-380 470L-215 606Q-201 618 -190 606L-41 325L-32 290',ENTALHE2='M380 470L215 606Q201 618 190 606L41 325L32 290';
 const fora=`<g id="fora">${contorno(CORPO)}<path d="${FAIXA}" fill="${MARROM}" stroke="${MARROM}" stroke-width="${2*TRACO}" stroke-linejoin="round"/>${BOLAS.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+TRACO}" fill="${MARROM}"/>`).join('')}</g>`;
-const frente=`<g id="frente"><clipPath id="cc"><path d="${CORPO}"/></clipPath><g clip-path="url(#cc)">${leque(CONE)}<path d="${CORPO}" fill="url(#alto)"/><path d="${CORPO}" fill="url(#pe)"/>
+const frente=pedra=>`<g id="frente"><clipPath id="cc"><path d="${CORPO}"/></clipPath><g clip-path="url(#cc)">${leque(CONE)}<path d="${CORPO}" fill="url(#alto)"/><path d="${CORPO}" fill="url(#pe)"/>
   ${luz(`M-355 ${866+D}L-424 558L-440 470`,'#f5a83c',26,5,.85)}${luz(`M355 ${866+D}L424 558L440 470`,'#f8aa38',30,5,.9)}
   ${luz(ENTALHE,'#efbb4e',56,5,.95)}${luz(ENTALHE2,'#eeb248',50,5,.9)}
   ${luz('M-374 512L-236 625Q-203 652 -177 620L-26 335','#fdef93',26,7)}${luz('M-368 520L-238 627Q-203 654 -178 623L-32 350','#fff8b8',11,4,.8)}
@@ -49,13 +52,14 @@ const frente=`<g id="frente"><clipPath id="cc"><path d="${CORPO}"/></clipPath><g
  <clipPath id="cf"><path d="${FAIXA}"/></clipPath><g clip-path="url(#cf)"><path d="${FAIXA}" fill="url(#faixa)"/>
   ${luz(desceBase(372,862,742),'#b9780f',22,3,.95)}${luz(desceBase(364,887,767),'#fde57e',12,4,.75)}${luz(desceBase(350,948,831),'#fbdc6c',10,4,.45)}${luz(desceBase(348,967,850),'#ae5f12',20,2.5,.95)}
   ${luz(`M-368 ${870+D}V${950+D}`,'#f0ae55',18,5,.7)}${luz(`M368 ${870+D}V${950+D}`,'#f0a04a',18,5,.7)}</g>
- ${BOLAS.map(bola).join('')}${joia}</g>`;
-export const SVG=()=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-570 96 1140 964"><defs>${[2,2.5,3,4,5,6,7,8].map(n=>`<filter id="b${n}" x="-30%" y="-30%" width="160%" height="160%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${n}"/></filter>`).join('')}
+ ${BOLAS.map(bola).join('')}${pedra?joia(pedra):''}</g>`;
+// pedra: 'azul', 'relevo' (sem cor) ou nenhuma
+export const SVG=(pedra='azul')=>{const P={azul:AZUL,relevo:RELEVO}[pedra];return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-570 96 1140 964"><defs>${[2,2.5,3,4,5,6,7,8].map(n=>`<filter id="b${n}" x="-30%" y="-30%" width="160%" height="160%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${n}"/></filter>`).join('')}
 ${tons('faixa',[[-368,'#cf7f1e'],[-330,'#c86e07'],[-285,'#c46d08'],[-245,'#f0ae2a'],[-205,'#feea8c'],[-160,'#fff7b0'],[-120,'#fef29a'],[-80,'#fee368'],[-40,'#fddc59'],[0,'#fdd34a'],[40,'#f9bf32'],[80,'#f4ac25'],[120,'#ed9917'],[165,'#f0a321'],[205,'#d47d0d'],[245,'#a04900'],[285,'#973f00'],[325,'#d07208'],[368,'#cf7a1d']],-368,368)}
 ${tons('beira',[[-368,'#a95a18'],[-300,'#8f4410'],[-150,'#9e4f12'],[0,'#ae5e16'],[150,'#9f5012'],[300,'#8d4210'],[368,'#a25415']],-368,368)}
 ${tons('lados',[[-306,'#4a2100'],[-150,'#5a2a00'],[0,'#7a3a00'],[150,'#5c2b00'],[306,'#4a2100']],-306,306).replace(/#4a2100"/g,'#4a2100" stop-opacity=".75"').replace(/#5a2a00"|#5c2b00"/g,'$& stop-opacity=".5"').replace(/#7a3a00"/,'$& stop-opacity="0"')}
-${desce('engaste',[[466,'#ffe27a'],[560,'#fcc93a'],[650,'#e99a14'],[758,'#c06406']])}${desce('mesa',[[548,'#3cb8ff'],[610,'#0d78ea'],[676,'#0550c4']])}
+${desce('engaste',[[466,'#ffe27a'],[560,'#fcc93a'],[650,'#e99a14'],[758,'#c06406']])}${desce('mesa',(P||AZUL).mesa.map((c,i)=>[[548,610,676][i],c]))}
 ${desce('fundo',[[922,'#4a2100'],[952,'#653000'],[980,'#6d3503'],[1007,'#8e4705']])}
-${desce('alto',[[330,'#ffdc50',.38],[480,'#ffd548',.30],[660,'#ffd23c',0]])}${desce('pe',[[742,'#c06a04',0],[866,'#b45f04',.42]])}</defs>${fora+(abraco?'':boca)+frente}</svg>`;
+${desce('alto',[[330,'#ffdc50',.38],[480,'#ffd548',.30],[660,'#ffd23c',0]])}${desce('pe',[[742,'#c06a04',0],[866,'#b45f04',.42]])}</defs>${fora+(abraco?'':boca)+frente(P)}</svg>`;};
 if(saida){const w=+largura,h=Math.round(w*964/1140),b=await chromium.launch(),p=await b.newPage({viewport:{width:w,height:h}});
  await p.setContent(`<style>*{margin:0}svg{display:block;width:${w}px;height:${h}px}</style>${SVG()}`);await p.screenshot({path:saida,omitBackground:true});await b.close();}

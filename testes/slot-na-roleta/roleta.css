@@ -1,7 +1,8 @@
 /* Dimensões em unidades do palco. A ponta fica a 9,5 do topo do aro,
-   mantendo a distância até o multiplicador durante o giro e o zoom. */
+   mantendo a distância até o multiplicador durante o giro e o zoom.
+   Já teve 20,5; o dono pediu menor em 27/12. */
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer {
-  --altura: 20.5px;
+  --altura: 13.5px;
   width: calc(var(--altura) * 25.2 / 23.5);
   height: var(--altura);
   left: calc(50% - var(--altura) * 12.6 / 23.5);
@@ -10,7 +11,7 @@
   filter: drop-shadow(0 1px 1.5px #260c45aa);
 }
 @media (max-height: 680px) {
-  .park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer { --altura: 23px; }
+  .park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer { --altura: 15px; }
 }
 
 /* O número precisa ser legível com a barra cheia, em trânsito ou vazia. */
@@ -106,9 +107,4 @@
 /* As fitas em trânsito continuam entrando pela borda original. */
 .park-circus-stage:has(.kr-wheel) .park-cabinet-body :is(.park-reels, .park-reel-effects) {
   clip-path: ellipse(calc(284.6px / var(--tr-grade)) calc(289.6px / var(--tr-grade)) at 227px 475.5px);
-}
-/* A cópia sobre a trinca usa o mesmo recuo da etiqueta da casa. */
-.park-circus-stage:has(.kr-wheel) .kr-front .kr-tag {
-  margin-left: -15px;
-  transform: translate(-100%, 10px);
 }

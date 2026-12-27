@@ -21,6 +21,8 @@ export const ESTILOS=['estrelas','traco','pulsa','lupa'];
 // Qual dos quatro jeitos: os dez últimos giros dão o clima. Fase seca pede o que concentra na peça; fase boa, o que brilha. Nenhum jeito repete em seguida nem some por mais de seis suspenses.
 const CLIMA={seco:{lupa:3,pulsa:3,traco:1,estrelas:1},bom:{estrelas:3,traco:3,pulsa:1,lupa:1},neutro:{}},LEMBRA=10,SUMIU=5;
 // O mesmo para quando volta só parte: três jeitos de o King responder, sempre com o visor azul.
+// Giro sem prêmio, os três primeiros da sequência: o King tem mais de um jeito de reagir e nunca repete o último (V-67). Da quarta em diante vale humor().
+export const SUSPIROS={sad:['sad','ombro','nega'],espera:['espera','anima','ombro']};
 export const PARCIAIS={pisca:['assente','olha'],assente:['olha','pisca'],olha:['pisca','assente']};
 export const pares=grade=>LINHAS.flatMap((casas,i)=>grade[casas[0]]===grade[casas[1]]&&grade[casas[0]]!==JOIA?[{casas,peca:grade[casas[0]],diagonal:i>2,vilao:grade[casas[0]]>=12&&grade[casas[0]]<=14}]:[]);
 
@@ -37,7 +39,7 @@ export const vigor=calor=>Math.max(0,Math.min(1,(calor-.2)/.6));
 const FORCA_MAX=1.46;
 
 export function criaSessao({agora=()=>Date.now(),sorte=Math.random,salvo={},guarda=()=>{}}={}){
- let calor=salvo.calor>0?Math.min(1,salvo.calor):0,em=salvo.em||agora(),degrau=0,volta=VOLTA,chegada=CHEGADA,seca=0,seguidas=0,fim=0,energia=1,ultimo='',parcial='',idade={},giros=[],ritmo=RITMOS[salvo.ritmo]?salvo.ritmo:'rapido';
+ let calor=salvo.calor>0?Math.min(1,salvo.calor):0,em=salvo.em||agora(),degrau=0,volta=VOLTA,chegada=CHEGADA,seca=0,seguidas=0,fim=0,energia=1,ultimo='',parcial='',suspiro='',idade={},giros=[],ritmo=RITMOS[salvo.ritmo]?salvo.ritmo:'rapido';
  const grava=()=>guarda({calor:+calor.toFixed(4),em,ritmo});
  // O relógio do aparelho pode andar para trás: nunca esquenta por isso.
  function esfria(){const t=agora();calor*=.5**(Math.max(0,t-em)/MEIA);em=t;}
@@ -55,6 +57,7 @@ export function criaSessao({agora=()=>Date.now(),sorte=Math.random,salvo={},guar
   const partes=giros.filter(n=>n==='parte').length,antes=giros.at(-1),quer=partes>=2?'olha':antes==='normal'||antes==='maior'||antes==='maxima'?'assente':'pisca';
   return parcial=quer!==parcial?quer:PARCIAIS[quer][Math.floor(sorte()*2)];
  }
+ function suspira(base){const livres=SUSPIROS[base].filter(h=>h!==suspiro);return suspiro=livres[Math.floor(sorte()*livres.length)];}
  return {
   // Chamado uma vez no começo de cada giro, com a grade que vai parar.
   gira(grade){
@@ -76,7 +79,8 @@ export function criaSessao({agora=()=>Date.now(),sorte=Math.random,salvo={},guar
    if(perto||chega)calor+=(1-calor)*SEGUIDO*(chega?3:1);
    fim=t;const venceu=n==='normal'||n==='maior'||n==='maxima';
    if(venceu){seguidas++;seca=0;}else{seguidas=0;if(especial||n!=='nada')seca=0;else seca++;}
-   const reacao=n==='parte'&&!especial?responde():humor(n,especial,seca,seguidas,{chega,v});
+   let reacao=n==='parte'&&!especial?responde():humor(n,especial,seca,seguidas,{chega,v});
+   if(n==='nada'&&SUSPIROS[reacao]&&!chega)reacao=suspira(reacao);
    giros.push(n);if(giros.length>LEMBRA)giros.shift();grava();
    return {nivel:n,seca,seguidas,humor:reacao,forca:+Math.min(FORCA_MAX,(1+.22*v)*energia*(venceu?1+.1*Math.min(3,seguidas-1):1+.07*Math.min(5,Math.max(0,seca-2)))).toFixed(3)};
   },

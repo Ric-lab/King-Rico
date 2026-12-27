@@ -59,6 +59,8 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   saiu=0;embalo();
  });
  // Boas-vindas: o King acena e o céu solta uma salva, assim que a tela estiver livre. Vale ao voltar de outra tela e ao abrir o jogo, depois do presente do dia. Quem já saiu girando não espera por elas.
+ // As folhas de luz já ficam decodificadas: sem isto a primeira vitória saía sem luz.
+ for(const luz of ['/assets/scenes/roda-luz-ouro.webp','/assets/scenes/roda-luz-rubi.webp','/assets/scenes/roda-luz-numero.webp']){const i=new Image();i.src=new URL(luz,document.baseURI);i.decode?.().catch(()=>{});}
  let recebendo=0;
  function recebe(){
   clearInterval(recebendo);let livre=0,tenta=0;
@@ -79,6 +81,14 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  function onda(k,ms){
   if(reduced())return;
   cells.forEach((c,i)=>{const e=1+([0,2,6,8].includes(i)?.45:1)*k;c.firstElementChild?.animate([{transform:'scale(1)'},{transform:`scale(${e})`,offset:.4},{transform:`scale(${1-k*.2})`,offset:.75},{transform:'scale(1)'}],{duration:ms,delay:(i%3)*85+Math.floor(i/3)*45,easing:'ease-in-out'});});
+ }
+ // Os doze números da roda pulam em sequência, do sorteado para os dois lados. Só com embalo: uma volta quando está quente, duas no topo (V-67: a diferença entre embalo baixo e alto mal aparecia na roda).
+ const numeros=[...stage.querySelectorAll('.park-wheel>span')];
+ function ola(voltas){
+  if(reduced()||!numeros.length)return;
+  const daqui=Math.max(0,numeros.findIndex(n=>n.classList.contains('is-drawn')));
+  for(let k=0;k<voltas;k++)for(let j=1;j<=6;j++)for(const i of new Set([(daqui+j)%12,(daqui-j+12)%12]))
+   numeros[i]?.firstElementChild?.animate([{transform:'scale(1)'},{transform:'scale(1.22)',offset:.4},{transform:'scale(.96)',offset:.75},{transform:'scale(1)'}],{duration:300,delay:120+k*430+j*52,easing:'ease-in-out'});
  }
  function convida(){
   if(ocupado()){parou=Date.now();convites=0;return;}
@@ -127,6 +137,12 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  function limpa(){delete stage.dataset.suspense;for(const [i,e,a] of crescidas)if(a){a.cancel();cells[i].firstElementChild.animate([{transform:`scale(${e})`},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});}crescidas=[];if(riscos){const r=riscos;riscos=null;r.classList.add('sai');setTimeout(()=>r.remove(),240);}agora=null;}
 
  // ---------- tamanho da festa ----------
+ // O visor volta à cor neutra quando a rodada acaba, e no retorno parcial isso levava menos de um segundo. Aqui a cor fica o tempo pedido; o próximo giro apaga na hora.
+ function segura(n,ms){
+  const visor=stage.querySelector('.kr-factor'),vale=()=>stage.dataset.festa===n,acende=()=>{if(vale())visor.toggleAttribute('data-win',true);else o.disconnect();},o=new MutationObserver(acende);
+  o.observe(visor,{attributes:true,attributeFilter:['data-win']});acende();
+  setTimeout(()=>{o.disconnect();if(vale()&&!fc.cloudBusy()&&!fc.isCeleb())visor.removeAttribute('data-win');},ms);
+ }
  let rodada=null,atual='nada',v=0;
  // O que o giro custou de verdade: 5 apostas no Garantido. No giro grátis, que não custa nada, a medida é a aposta.
  const custo=()=>{const r=fc._cloudSpin,c=Math.round((r?.balanceBefore-r?.balanceDebited)*100)/100;return c>0?c:fc.bet();};
@@ -136,12 +152,12 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   if(n==='parte'){
    // Devolveu parte: o visor fica azul em vez de rosa, poucas moedas e duas notas calmas, sem clarão e sem fogos. O King responde de três jeitos (sessao.mjs), e as notas também mudam.
    const [a,b]=[[523.25,659.25],[659.25,783.99],[587.33,523.25]][partes++%3];
-   calada();toca(['bell',a,.5,.05],['bell',b,.6,.045,.16]);fc.hap?.('tap');
+   calada();toca(['bell',a,.5,.05],['bell',b,.6,.045,.16]);fc.hap?.('tap');segura('parte',1900);
    return n;
   }
   // Com embalo, a mesma festa fica mais viva: tranco maior, mais moedas, peças em onda e fogos que respondem na hora. Sem embalo ela é a de sempre, nunca menor.
   fc._vigor=v;strike(multiplicou);
-  if(v>.15){onda(.05+.07*v,420);salva(Math.ceil(v*3));if(n==='normal')toca(...[1046.5,1318.5,1568].slice(0,Math.ceil(v*3)).map((f,i)=>['bell',f,.4,.035+.015*v,.16+i*.08]));}
+  if(v>.15){onda(.05+.07*v,420);ola(v>.75?2:1);salva(Math.ceil(v*3));if(n==='normal')toca(...[1046.5,1318.5,1568].slice(0,Math.ceil(v*3)).map((f,i)=>['bell',f,.4,.035+.015*v,.16+i*.08]));}
   if(n==='maior'){
    setTimeout(()=>{lamps();fc._zoom?.pousa();},230);sunburst(1300+500*v);
    toca(...[784,1046.5,1318.5].map((f,i)=>['bell',f,.5,.06,.12+i*.09]));
@@ -177,7 +193,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  const demo={
   festa(n){const pago=100;comeca();const u={parte:6000,normal:15000,maior:45000,maxima:150000}[n];fc._mostraTotal(u);total(u,pago,false,false);fc.kingSet(n==='parte'?Object.keys(PARCIAIS)[partes%3]:humor(n,false,0,1,{v}));
    // Sem rodada em curso o visor volta sozinho à cor neutra; enquanto a festa é mostrada aqui, ele fica aceso.
-   const visor=stage.querySelector('.kr-factor'),acende=()=>{if(stage.dataset.festa===n)visor.toggleAttribute('data-win',true);else o.disconnect();},o=new MutationObserver(acende);o.observe(visor,{attributes:true,attributeFilter:['data-win']});acende();
+   segura(n,n==='maxima'?3600:2200);
    setTimeout(()=>{if(fc.cloudBusy())return;comeca();fc._mostraTotal(0);fc.kingSet('idle');},n==='maxima'?3600:2200);},
   suspense(n){estilo=n;globalThis.KingRicoForce={grid:[6,6,2,8,8,0,10,2,6]};fc.spin();},
   embalo(v){sessao.poe(v);embalo();},

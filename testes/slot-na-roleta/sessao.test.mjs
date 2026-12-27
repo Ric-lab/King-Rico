@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {criaSessao,nivel,humor,vigor,pares,ESTILOS,PARCIAIS,RITMOS,DEGRAUS,VOLTA,CHEGADA} from '../prototypes/circus-preview/sessao.mjs';
+import {criaSessao,nivel,humor,vigor,pares,ESTILOS,PARCIAIS,RITMOS,DEGRAUS,VOLTA,CHEGADA,SUSPIROS} from '../prototypes/circus-preview/sessao.mjs';
 import {createPreview} from '../prototypes/circus-preview/model.mjs';
 import {veterano} from './helpers/veterano.mjs';
 const dado=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -57,14 +57,24 @@ test('quando volta só parte, o King nunca responde igual duas vezes seguidas, e
   assert.equal(vistos.size,3);
  }
 });
+test('giro sem prêmio: o King tem mais de um jeito de reagir, nunca repete em seguida, e quem ganhou continua recebendo a festa',()=>{
+ const x=nova();x.s.poe(0);let antes='';const vistos={};
+ for(let i=0;i<300;i++){x.s.gira(NENHUM);x.t+=3000;const g=i%4===3?10:0,r=x.s.acaba({ganho:g,custo:10});x.t+=1500;
+  if(g){assert.ok(['happy','cheer'].includes(r.humor));continue;}
+  assert.ok([...SUSPIROS.sad,...SUSPIROS.espera].includes(r.humor),r.humor);assert.notEqual(r.humor,antes);antes=r.humor;vistos[r.humor]=(vistos[r.humor]||0)+1;}
+ assert.deepEqual(Object.keys(vistos).sort(),['anima','espera','nega','ombro','sad']);
+ assert.ok(vistos.sad<300*.14,`suspiro em ${vistos.sad} de 300`);
+});
 test('quem chega é bem recebido por quatro giros: sem suspiro, embalo mais rápido e quase sem cair',()=>{
  const x=nova(),velho=nova();velho.s.poe(0);
  assert.equal(x.s.chegando(),true);assert.equal(velho.s.chegando(),false);
  const joga=(y,ganho)=>{y.s.gira(NENHUM);y.t+=3000;const r=y.s.acaba({ganho,custo:10});y.t+=1500;return r;};
  const humores=[0,10,0,10].map(g=>[joga(x,g).humor,joga(velho,g).humor]);
- assert.deepEqual(humores,[['espera','sad'],['cheer','happy'],['espera','sad'],['cheer','happy']]);
+ assert.deepEqual(humores.map(h=>h[0]),['espera','cheer','espera','cheer']);
+ for(const i of [0,2])assert.ok(SUSPIROS.sad.includes(humores[i][1]),humores[i][1]);
+ for(const i of [1,3])assert.equal(humores[i][1],'happy');
  assert.ok(x.s.calor()>velho.s.calor()*1.5);assert.equal(x.s.chegando(),false);assert.equal(CHEGADA,4);
- assert.equal(joga(x,0).humor,'sad','no quinto giro tudo volta ao normal');
+ assert.ok(SUSPIROS.sad.includes(joga(x,0).humor),'no quinto giro tudo volta ao normal');
  x.s.volta(61e3);assert.equal(x.s.chegando(),true);
 });
 test('o embalo só aumenta a festa: frio é a de sempre, e a força do King tem teto',()=>{

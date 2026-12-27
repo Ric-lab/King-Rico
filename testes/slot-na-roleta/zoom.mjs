@@ -50,8 +50,8 @@ export function installZoom(fc,stage){
   // SUPER, MEGA e MAX: um, dois e três trancos, no compasso dos clarões da oficial.
   estouro(vezes){(ESTOURO[vezes]||ESTOURO[3]).forEach((k,i)=>tudo(k,520,[0,250,550][i]));},
   // O número da roleta bateu no visor: o tranco é do tamanho do multiplicador que foi pago.
-  // Com o embalo alto ele cresce até 60%, sem passar do maior tranco que já existe.
-  total(x){tudo(Math.min(.054,(TOTAL[x]||.018)*(1+.6*(fc._vigor||0))),440);},
+  // Com o embalo alto ele cresce até 60%, sem passar do maior tranco que já existe, e bate duas vezes.
+  total(x){const v=fc._vigor||0,k=Math.min(.054,(TOTAL[x]||.018)*(1+.6*v));tudo(k,440);if(v>.45)tudo(k*.6,420,330);},
   // Esmeralda e escudo: avança enquanto as duas peças brilham, segura no raio do King e bate quando elas pousam.
   poder(liga){stage.classList.toggle('tr-poder',liga);},
   pousa(){tudo(.024,380);},

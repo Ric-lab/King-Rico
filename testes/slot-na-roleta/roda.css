@@ -37,7 +37,7 @@
    (dono, 25/12: "o meio fica só com as fitas"). Medidas com a roda parada, em pontos do palco a partir do centro: raio 169, divisas a 56,3, peças laterais a 100,6, linhas a 76,2.
    A peça lateral fica mais perto da divisa que do aro (folga de 10): é o que deixa a do canto caber no círculo.
    O tranco do começo do giro é o pulso de roda.mjs, somado a isto. */
-.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1;--tr-gx:0px;--tr-gy:0px;--tr-gira:0deg;--tr-rei:0px;--tr-aro3:723px}
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1;--tr-gx:0px;--tr-gy:0px;--tr-gira:0deg;--tr-rei:0px;--tr-aro3:723px;--tr-visor:max(calc(var(--tr-aro3) - 38px),687.5px)}
 .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.02;--tr-m:1.008;--tr-gx:-.4px;--tr-gy:6.1px;--tr-gira:1deg;--tr-rei:-3px}
 /* Câmera. Parada, a roda ocupa a largura da tela. Do toque no SPIN até a rodada acabar ela cresce 6,8% (--tr-z), o máximo em que os doze números continuam inteiros na tela, e fica nesse tamanho em todas as cenas.
    Dali em diante quem avança é só a slot, por cima da faixa (--tr-m): a slot cresce de 8% a 9% no giro, 10% na trinca e 11% da terceira cascata em diante e no MAX.
@@ -79,7 +79,6 @@
 .park-circus-stage:has(.kr-wheel) .park-reel-frame{left:50%!important;top:474.6px!important;width:var(--tr-lado)!important;height:var(--tr-alto)!important;margin:calc(var(--tr-alto)/-2) 0 0 calc(var(--tr-lado)/-2)!important;border:0!important;transform:none!important;--tr-lado:544.8px;--tr-alto:595.1px}
 .park-circus-stage:has(.kr-wheel) .park-reel-frame>div:has(>img){display:none}
 /* A etiqueta do prêmio recua para caber inteira na casa do canto. */
-.park-circus-stage:has(.kr-wheel) .kr-mark:after{right:17px;top:12px}
 .tr-aro{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .park-circus-stage:has(.kr-wheel) :is(.park-physical-reel,.park-physical-window){overflow:visible;contain:none}
 /* O brilho de cada coluna ocupa a fita inteira. */
@@ -94,13 +93,13 @@
    A arte de cada uma enche a própria folha de um jeito, por isso o fator (--kr-big) muda; o que tem de ser igual é a medida na tela.
    --kr-dy centra o desenho na casa; só o baú, que é quadrado, sobe 3 pontos para as quatro pontas ficarem longe do aro. Vale na casa e na fita, senão a peça pula ao parar. */
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.1192;--kr-dy:0.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.1274;--kr-dy:-2.4px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.1774;--kr-dy:-0.6px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--reel-position:63.639700% 50.000000%;--reel-clip:0.200000% 0.200000% 0.200000% 0.200000%;--kr-big:1.0975;--kr-dy:0.0px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.1284;--kr-dy:-1.9px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.2475;--kr-dy:-4.9px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.2733;--kr-dy:-0.4px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.2210;--kr-dy:-5.2px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.1037;--kr-dy:0.0px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.2237;--kr-dy:-0.3px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.2869;--kr-dy:-0.1px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.2842;--kr-dy:0.0px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="9"][data-reel-symbol]{--kr-big:1.2896;--kr-dy:-0.1px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.2726;--kr-dy:-0.7px}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.1236;--kr-dy:-0.1px}
@@ -110,9 +109,10 @@
 .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell>[data-reel-symbol]{top:calc(2px + var(--kr-dy))!important}
 /* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
 .park-circus-stage:has(.kr-wheel) .park-reels>.park-reel-cell{overflow:visible!important}
-/* A base é arrumada pelos círculos do piso, que ficam no mesmo lugar em todos os cenários (dono, 26/12): os botões no círculo do centro, o SPIN alto até o segundo aro e o visor parado, com a beira de baixo
-   encostada no terceiro. --tr-aro3 é a altura desse aro em pontos do palco; roda.mjs mede em cada tela. */
-.park-circus-stage .kr-factor.kr-factor{top:calc(var(--tr-aro3) - 46px);left:var(--tr-x);width:164px;height:46px;border:0;background:none;box-shadow:none}
+/* A base é arrumada pelos círculos do piso, que ficam no mesmo lugar em todos os cenários (dono, 26/12): os botões no círculo do centro, o SPIN alto até o segundo aro e o visor parado, com o terceiro
+   aro passando atrás da parte de baixo dele. --tr-aro3 é a altura desse aro em pontos do palco; roda.mjs mede em cada tela.
+   O visor desceu de 8 a 11 pontos (dono, 27/12: "só o suficiente para acomodar a roleta"): no maior tranco a roda chega a 683, e ele nunca começa antes de 687,5 (--tr-visor). */
+.park-circus-stage .kr-factor.kr-factor{top:var(--tr-visor);left:var(--tr-x);width:164px;height:46px;border:0;background:none;box-shadow:none}
 .kr-factor.kr-factor:before,.kr-factor.kr-factor:after{width:100%;left:0;transform:none;top:0;bottom:0;border-radius:23px}
 .kr-factor.kr-factor output{left:calc(50% - 100px);top:calc(50% - 26px);transform:scale(.86)}
 /* Contadores: presos ao aro da roda, por fora. Crescem para fora junto com ela, na mesma medida e na mesma curva (dono, 26/12: "os mostradores inferiores precisam acompanhar melhor o crescimento da roleta").
@@ -139,16 +139,16 @@
 .tr-contador i{background:center/contain no-repeat;filter:grayscale(1) brightness(.9);opacity:.38;transition:opacity .2s,rotate var(--tr-anda)}
 .tr-contador i.tr-cheia{filter:drop-shadow(0 1px 1px #0a0424);opacity:1}
 /* Frase das aulas do começo, da oficial (aula.mjs), em cima do visor, com o mesmo centro que ele. */
-.park-circus-stage:has(.kr-wheel) .kr-aula{left:calc(var(--tr-x) - 146px);top:calc(var(--tr-aro3) - 51px);translate:none;width:292px;height:56px;gap:7px;padding:0 8px 0 7px;border-radius:24px;font-size:20px;line-height:1.08;text-align:left;flex-direction:row}
+.park-circus-stage:has(.kr-wheel) .kr-aula{left:calc(var(--tr-x) - 146px);top:calc(var(--tr-visor) - 5px);translate:none;width:292px;height:56px;gap:7px;padding:0 8px 0 7px;border-radius:24px;font-size:20px;line-height:1.08;text-align:left;flex-direction:row}
 .park-circus-stage:has(.kr-wheel) .kr-aula img{width:44px;height:44px}
 /* Aviso permanente de que isto é um teste. */
 .tr-aviso{position:fixed;left:0;right:0;bottom:0;z-index:99999;pointer-events:none;background:#b3123f;color:#fff;text-align:center;font:800 11px/16px 'Baloo 2',sans-serif}
 /* Tabela de prêmios: mesma regra dos rolos, o lado maior da parte pintada mede 50 em todas as peças, centradas no quadro. */
-div[style*="symbols-v7"][style*="position: 0%"][style*="width: 54px"]{scale:0.960;translate:0.3px 0.0px} /* capa */
-div[style*="symbols-v7"][style*="54.5455%"][style*="width: 54px"]{scale:1.159;translate:1.2px 0.2px} /* moeda */
+div[style*="symbols-v7"][style*="position: 0%"][style*="width: 54px"]{scale:1.003;translate:0.0px 0.0px} /* capa */
+div[style*="symbols-v7"][style*="54.5455%"][style*="width: 54px"]{scale:1.003;translate:0.0px 0.0px} /* moeda */
 div[style*="symbols-v7"][style*="63.6364%"][style*="width: 54px"]{scale:1.000;translate:0.0px 0.0px} /* coroa */
 div[style*="symbols-v7"][style*="72.7273%"][style*="width: 54px"]{scale:1.153;translate:0.2px -0.8px} /* diamante */
-div[style*="roda-bau"][style*="width: 54px"]{scale:1.024;translate:0.2px -0.1px} /* baú */
+div[style*="roda-bau"][style*="width: 54px"]{scale:1.003;translate:0.0px 0.0px} /* baú */
 div.park-pay-bonus[style*="width: 54px"]{scale:1.002;translate:-0.1px 0.1px} /* joia */
 div[style*="roda-escudo"][style*="width: 54px"]{scale:1.000;translate:0.0px 0.0px} /* escudo */
 div[style*="roda-tony"][style*="width: 54px"]{scale:0.987;translate:-0.4px 0.3px} /* Tony */

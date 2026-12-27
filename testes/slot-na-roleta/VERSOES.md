@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-67 · 27/12 · Capa, baú, moedas, escudo e esmeralda no traço da coroa; luz nova na vitória; plaquinha dos multiplicadores; ponteiro menor; mostrador mais baixo; King, embalo e retorno parcial mais visíveis
 - V-66 · 27/12 · Embalo aumenta a festa, o King recebe quem chega, peças em onda na tela parada, suspense e retorno parcial escolhidos pelos últimos giros
 - V-65 · 27/12 · Sem as luzes em volta da roda e sem o contorno no visor; o embalo aparece nos fogos do céu e no King
 - V-64 · 27/12 · Festa do tamanho do prêmio, suspense só com dois pares, King e embalo pela sequência, e ritmo calmo, normal ou rápido
