@@ -154,3 +154,6 @@ div[style*="roda-escudo"][style*="width: 54px"]{scale:1.000;translate:0.0px 0.0p
 div[style*="roda-tony"][style*="width: 54px"]{scale:0.987;translate:-0.4px 0.3px} /* Tony */
 div[style*="roda-tucker"][style*="width: 54px"]{scale:0.998;translate:-0.4px 0.5px} /* Tucker */
 div[style*="roda-ray"][style*="width: 54px"]{scale:0.986;translate:-0.4px -0.2px} /* Ray */
+
+/* Casa do ×10 em ouro claro: o número vai escuro, com contorno creme (V-78, 27/12). */
+.kr-wheel.kr-wheel .park-wheel>span>b[data-x="×10"]{color:#321833;-webkit-text-stroke:2.25px #fff4bf;text-shadow:none}

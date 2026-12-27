@@ -25,14 +25,14 @@
 .kr-beam.kr-beam{background:linear-gradient(#ff2f5a00,#ff2f5a40 18%,#ff6a3aa6 32%,#ffc247 43%,#fffbe2 50%,#ffc247 57%,#ff6a3aa6 68%,#ff2f5a40 82%,#ff2f5a00)}
 .kr-wheel-fly.kr-wheel-fly:before{width:560px;height:560px;margin:-280px;background:url('/assets/scenes/roda-luz-numero.webp') center/100% 100% no-repeat;-webkit-mask:none;mask:none}
 /* Multiplicador da casa nas cascatas (dono, 27/12: "o mostrador de multiplicadores dentro da slot nas cascatas precisa melhorar"). Era uma pílula escura com letra de 10 px no canto, em cima da peça.
-   Agora é uma plaquinha no pé da peça, com o dobro do tamanho, a letra dos números da roda e uma cor por valor: ×2, ×5 e ×10 como na roda (as da V-69: esmeralda, laranja e ouro), ×4 lima e ×8 vermelho-vivo. No pé ela também fica longe do aro nas nove casas.
+   Agora é uma plaquinha no pé da peça, com o dobro do tamanho, a letra dos números da roda e uma cor por valor: ×2, ×5 e ×10 como na roda (as da V-78: azul, laranja e ouro), ×4 lima e ×8 vermelho-vivo. No pé ela também fica longe do aro nas nove casas.
    A escala desfaz a diferença entre largura e altura do miolo, para a letra não sair esticada. */
 .park-circus-stage:has(.kr-wheel) .kr-mark:after,.kr-tag.kr-tag{box-sizing:border-box;min-width:66px;height:44px;margin:0;padding:0 9px;border:4px solid #0000;border-radius:22px;font:900 33px/35px 'Baloo 2',sans-serif;text-align:center;color:#fff8d4;-webkit-text-stroke:6px var(--fundo);paint-order:stroke;
  background:linear-gradient(var(--claro),var(--tom) 52%,var(--fundo)) padding-box,linear-gradient(#fff2a8,#ffcf47 38%,#e09a1c 78%,#c67a0c) border-box;box-shadow:0 0 0 2.5px #4a1a08,0 6px 7px 1px #2a0a3c66;transform:translate(-50%,-50%);scale:.9145 1}
 .park-circus-stage:has(.kr-wheel) .kr-mark:after{right:auto;left:50%;top:calc(50% + 41px)}
-:is(.kr-mark,.kr-tag){--claro:#5fe89c;--tom:#0db368;--fundo:#005a3b}
+:is(.kr-mark,.kr-tag){--claro:#7cc9ff;--tom:#258ee3;--fundo:#11407f}
 :is(.kr-mark,.kr-tag)[data-boost="×4"]{--claro:#b9ec5c;--tom:#6fb814;--fundo:#376400}
-:is(.kr-mark,.kr-tag)[data-boost="×5"]{--claro:#ffb84d;--tom:#ff8400;--fundo:#a83a00}
+:is(.kr-mark,.kr-tag)[data-boost="×5"]{--claro:#ffbc85;--tom:#fb7a30;--fundo:#a83a0a}
 :is(.kr-mark,.kr-tag)[data-boost="×8"]{--claro:#ff8a62;--tom:#f0401f;--fundo:#981607}
 :is(.kr-mark,.kr-tag)[data-boost="×10"]{--claro:#fff0a0;--tom:#ffc81c;--fundo:#874100}
 @media(prefers-reduced-motion:no-preference){.kr-tag{animation:trPlaca .62s cubic-bezier(.3,.7,.3,1) .16s}}

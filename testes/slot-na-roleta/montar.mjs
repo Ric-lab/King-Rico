@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile,rm,mkdir,cp,access,readdir,rename} from 'node:fs/promises';
 import path from 'node:path';
+import {faltam} from './inteiro.mjs';
 const BASE='70f4e0dbefcfde76da6c69f2f5c940810e3c2ce1';
 const aqui=import.meta.dirname,raiz=path.resolve(aqui,'../..'),obra=path.join(raiz,'work/slot-na-roleta'),jogo=path.join(obra,'jogo'),site=path.join(obra,'site');
 const git=(...a)=>execFileSync('git',a,{cwd:raiz,encoding:'utf8',maxBuffer:1<<28});
@@ -53,10 +54,10 @@ await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,pe
 // Vezes 1,3 eles voltam a tomar a janela inteira, com os raios terminando no aro.
 await troca(P+'royal-sign.mjs',['font-size:${m.width}px','font-size:${m.width*1.3}px']);
 await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.3/95']);
-// Cores da roda (V-69 e V-71, publicadas direto no site em 27/12): azul-violeta no ×1, esmeralda, laranja e ouro, riscas cor de creme e contorno mais escuro no ×10 que voa.
+// Cores da roda (V-78, publicada direto no site em 27/12 com a paleta que o dono aprovou): magenta no ×1, azul no ×2, laranja e ouro, riscas cor de creme bem leves e contorno mais escuro no ×10 que voa. O número do ×10 está em roda.css.
 await troca(P+'royal-wheel.mjs',
- ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#4210a9','#5941f5','#91aaff'],2:['#006344','#00b96b','#90ffb5'],5:['#cc4700','#ff8400','#ffcc4b'],10:['#cc8500','#ffd321','#fffdb1']"],
- ['fill="#fff" opacity=".22"','fill="#fff3c9" opacity=".19"'],
+ ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#a30550','#eb2176','#ff709b'],2:['#154a9d','#258ee3','#99dcff'],5:['#cf480e','#ff8b49','#ffd493'],10:['#df9208','#ffe077','#fffdd1']"],
+ ['fill="#fff" opacity=".22"','fill="#fff3c9" opacity=".085"'],
  ["n.style.setProperty('--tone',TONES[x][0])","n.style.setProperty('--tone',x===10?'#874100':TONES[x][0])"]);
 // Câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
 await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.classList.add('kr-trio-zoom');fc._zoom?.trinca(depth);"],
@@ -511,4 +512,5 @@ for(const nome of (await readdir(site)).filter(n=>n.endsWith('.html'))){
  for(const [,,rota] of de.matchAll(versao))novo[rota]??=createHash('sha1').update(await readFile(path.join(site,decodeURI(rota)))).digest('hex').slice(0,12);
  await writeFile(f,de.replace(versao,(_,p,rota)=>p+novo[rota]+'"'));
 }
+const falta=await faltam(site);if(falta.length)throw Error('O site pede arquivo que não existe:\n'+falta.join('\n'));
 console.log('Teste pronto em '+path.relative(raiz,site));

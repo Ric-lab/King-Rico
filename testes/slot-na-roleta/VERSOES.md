@@ -4,7 +4,14 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
-- V-74 · 27/12 · Parque Real estilo Disney em pintura AAA leve: castelo colorido com vitrais, jardins floridos na praça, horizonte com cachoeiras vivas e carrossel com os seis cavalos
+- V-81 · 27/12 · Plaquinhas dos multiplicadores nas cores novas da roda (×2 azul)
+- V-80 · 27/12 · O jogo volta a abrir: a tela de carregamento pedia três imagens do parque com o nome antigo
+- V-79 · 27/12 · Parque Real estilo Disney em pintura AAA leve: castelo colorido com vitrais, jardins floridos na praça, horizonte com cachoeiras vivas e carrossel com os seis cavalos
+- V-78 · 27/12 · Símbolos em relevo na slot e a paleta aprovada na roda: magenta, azul, laranja e ouro
+- V-77 · 27/12 · Número pulado: não foi ao site
+- V-76 · 27/12 · Número pulado: não foi ao site
+- V-75 · 27/12 · Número pulado: não foi ao site
+- V-74 · 27/12 · Número pulado: não foi ao site
 - V-73 · 27/12 · Egito refeito numa pintura AAA leve (1080 × 2281), com Esfinge, pirâmides de ponta dourada, colunas de lótus, archotes alinhados e caravana
 - V-72 · 27/12 · Parque Real com cor viva no telhado, na lona, na cortina e no pôr do sol; muro, praça e piso calmos
 - V-71 · 27/12 · O ×1 da roleta em azul-violeta
