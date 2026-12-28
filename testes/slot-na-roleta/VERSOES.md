@@ -4,6 +4,10 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-102 · 28/12 · O zoom voltou: a cena toma impulso no SPIN, e roda e slot dão tranco a cada fita que para, na trinca, no SUPER, MEGA e MAX, na joia, no escudo e quando o número sai; a slot parada continua do mesmo tamanho
+- V-101 · 28/12 · Medalhões de volta às lâmpadas de marquise, com luz mais limpa, e aviso dos vilões com um selo de alerta no canto
+- V-100 · 28/12 · Medalhões da trinca, da troca e da defesa lapidados em ouro e cristal, e aviso dos vilões que deixa o rosto deles livre
+- V-99 · 28/12 · Números da roleta centrados nas casas, aro inteiro dentro da tela no giro e zoom mais suave do número sorteado
 - V-98 · 28/12 · Luz de Nova York conferida hora por hora: os prédios das pontas recebem a luz do sol, do pôr do sol, da noite, da chuva e do amanhecer de cima até o pedestal; janelas douradas com lâmpada e cortina; pedestal da Estátua aceso à noite; céu da chuva sem estrelas
 - V-97 · 28/12 · Roleta mais estreita, casas facetadas presas ao disco e brilho só na casa sorteada
 - V-96 · 28/12 · Nova York pintada, com o dia inteiro: sol manso, sol forte, pôr do sol, noite, chuva e amanhecer; Empire State, Chrysler e One World Trade Center; janelas, tocha e barcos acesos; fogos só de noite

@@ -4,6 +4,7 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile,rm,mkdir,cp,access,readdir,rename} from 'node:fs/promises';
+import {REGRAS,EMPILHA} from './medalhoes.mjs';
 import path from 'node:path';
 import {faltam} from './inteiro.mjs';
 const BASE='70f4e0dbefcfde76da6c69f2f5c940810e3c2ce1';
@@ -53,7 +54,7 @@ await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,pe
 // Letreiros SUPER, MEGA e MAX e o número que salta da roda medem-se pela casa. Na oficial a janela tem 3 casas de largura; aqui o círculo tem 4,3.
 // Vezes 1,3 eles voltam a tomar a janela inteira, com os raios terminando no aro.
 await troca(P+'royal-sign.mjs',['font-size:${m.width}px','font-size:${m.width*1.3}px']);
-await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.3/95']);
+await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.16/95']);
 // Cores da roda (V-78, publicada direto no site em 27/12 com a paleta que o dono aprovou): magenta no ×1 e azul no ×2; o ×5 virou ametista e o ×10, verde-água, na V-93 e na V-94. As casas facetadas (disco.txt) são da V-97 e o aro de ouro, da V-92 à V-95, também direto no site; os números estão em roda.css.
 await troca(P+'royal-wheel.mjs',
  ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#a30550','#eb2176','#ff709b'],2:['#154a9d','#258ee3','#99dcff'],5:['#470483','#9524e2','#e899ff'],10:['#004853','#04c3ad','#9affed']"],
@@ -76,8 +77,10 @@ await troca(P+'royal.css',...trecho(/ \/\* Número sorteado: salta, vira ouro[\s
   .kr-wheel-fly.tr-centro:before{opacity:1}
  }
 `]);
-await troca(P+'royal-wheel.mjs',['{transform:p(a,.25)},{transform:p(m,big*1.18),offset:.72}','{transform:p(a,a.height/118),opacity:0},{transform:p(m,big*1.18),opacity:1,offset:.72}'],
- ["300,'ease-out');\n     await step(","300,'ease-out');\n     n.classList.add('tr-centro');\n     await step("],["HOLD[x],'ease-in-out');\n","HOLD[x],'ease-in-out');\n     n.classList.remove('tr-centro');\n"]);
+await troca(P+'royal-wheel.mjs',['{transform:p(a,.25)},{transform:p(m,big*1.18),offset:.72},{transform:p(m,big)}','{transform:p(a,a.height/118),opacity:0},{transform:p(m,big),opacity:1}'],
+ // Da V-99 (direto no site): o número chega, respira e mergulha sem passar do tamanho.
+ ["300,'ease-out');\n     await step(","300,'cubic-bezier(.32,0,.2,1)');\n     n.classList.add('tr-centro');\n     await step("],['{transform:p(m,big*1.07)}',"{transform:p(m,big*1.035),easing:'ease-in-out'}"],["HOLD[x],'ease-in-out');\n","HOLD[x],'ease-in-out');\n     n.classList.remove('tr-centro');\n"],
+ ["{transform:p(m,big*1.12),offset:.28},{transform:p(b,.3)}],300,'ease-in')","{transform:p(b,Math.min(.3,b.height/118))}],300,'cubic-bezier(.45,0,.55,1)')"]);
 // Câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
 await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.classList.add('kr-trio-zoom');fc._zoom?.trinca(depth);"],
  ['boom();lamps();quake();','boom();lamps();quake();fc._zoom?.estouro(times);'],
@@ -361,6 +364,18 @@ await troca(P+'royal-trio.mjs',["piece('kr-tag',[cell.offsetLeft+cell.offsetWidt
 await troca(P+'royal-ui.mjs',["    if(s.blast&&!reduced())c.animate([{scale:0},{scale:1.12,offset:.6},{scale:1}],{pseudoElement:'::after',duration:300,delay:i*28,fill:'backwards',easing:'ease-out'});",
  "    if(reduced())continue;\n    if(s.blast)c.animate([{scale:0},{scale:'1.1 1.2',offset:.6},{scale:'.9145 1'}],{pseudoElement:'::after',duration:300,delay:i*28,fill:'backwards',easing:'ease-out'});\n    else c.animate([{scale:0,translate:'0 -41px'},{scale:'1.75 1.91',translate:'0 -41px',offset:.34,easing:'ease-in-out'},{scale:'1.6 1.75',translate:'0 -41px',offset:.62,easing:'cubic-bezier(.5,0,.3,1)'},{scale:'.9145 1',translate:'0 0'}],{pseudoElement:'::after',duration:Math.max(520,700*pace),delay:150*pace+s.cells.indexOf(i)*40,fill:'backwards',easing:'cubic-bezier(.2,.9,.3,1.3)'});"]);
 await troca(P+'royal-trio.mjs',['export function installTrio({cells,reduced}){',"// Nos quatro cantos, a peça premiada também precisa caber no círculo.\nconst impulso=i=>[0,2,6,8].includes(i)?'scale(1.05)':'scale(1.12)';\nexport function installTrio({cells,reduced}){"],["{transform:'scale(1.12)',offset:.4}",'{transform:impulso(part.i),offset:.4}'],["{transform:'scale(1.12)',offset:.3}",'{transform:impulso(i),offset:.3}']);
+// V-100 e V-101, direto no site em 28/12 (conta do dono): medalhões da trinca, da troca e da defesa, e aviso dos vilões que deixa o rosto livre.
+await troca(P+'royal.css',...REGRAS);
+await troca(P+'royal-trio.mjs',["export function installTrio(",EMPILHA+"\nexport function installTrio("],["layer.className='kr-trio';","layer.className='kr-trio'+krStacked(winners);"]);
+await troca(P+'royal-power.mjs',["export function installPower(",EMPILHA+"\nexport function installPower("],["layer.className='kr-trio kr-power';","layer.className='kr-trio kr-power'+krStacked(list);"]);
+await cp(path.join(aqui,'avisos.js'),path.join(jogo,'ui/park/avisos.js'));
+for(const [f,b,rx] of [['tucker','b','45'],['ray','b','45'],['defense','r','44']])await troca(`ui/park/${f}.js`,
+ [`svg.innerHTML=\`<polyline points="\${boxes.map(${b}=>\`\${${b}.x+${b}.width/2},\${${b}.y+${b}.height/2}\`).join(' ')}"/>\`+boxes.map(${b}=>\`<ellipse cx="\${${b}.x+${b}.width/2}" cy="\${${b}.y+${b}.height/2}" rx="\${${b}.width*.${rx}}" ry="\${${b}.height*.43}"/>\`).join('')`,'avisa(svg,boxes)']);
+await troca('ui/park/tony.js',["const points=boxes.map(r=>[r.x+r.width/2,r.y+r.height/2]),svg=","const svg="],
+ [`svg.innerHTML=\`<polyline points="\${points.map(p=>p.join(',')).join(' ')}"/>\`+boxes.map((r,i)=>\`<ellipse cx="\${points[i][0]}" cy="\${points[i][1]}" rx="\${r.width*.45}" ry="\${r.height*.43}"/>\`).join('')`,'avisa(svg,boxes)']);
+for(const f of ['tony','tucker','ray','defense']){const t=path.join(jogo,`ui/park/${f}.js`);await writeFile(t,"import {avisa} from './avisos.js';\n"+await readFile(t,'utf8'));}
+await troca('ui/park/park.css',[".park-tony-lines polyline{fill:none;stroke:#ed3041;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #ffb3a5)}\n.park-tony-lines ellipse{fill:#ff354410;stroke:#e82839;stroke-width:3;filter:drop-shadow(0 0 3px #ffb3a5)}\n",""],
+ ["height:100%;fill:none;stroke:#ff3c50;stroke-width:4;filter:drop-shadow(0 0 6px #ff223388);transition:opacity .18s}","height:100%;filter:drop-shadow(0 1px 3px #b0003d80);transition:opacity .18s}"]);
 // Contexto da sessão (dono, 27/12): festa do tamanho do prêmio, suspense, King pela sequência, embalo e ritmo. Contas em sessao.mjs, tela em festa.mjs. Nada aqui chega perto do sorteio.
 await troca(P+'royal-ui.mjs',["import {installPasse} from './passaporte.mjs';","import {installPasse} from './passaporte.mjs';\nimport {installFesta} from './festa.mjs';"],
  ['  strike(x.cascade.spinX>1);\n }',"  festa.total(won.units,won.custo,x.cascade.spinX>1,won.mega);\n }"],

@@ -35,7 +35,7 @@ const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
 // MIOLO: escala da slot em relação ao raio base R. Aberta, a roda e o miolo medem o que a câmera pedir (--tr-z e --tr-m, em roda.css).
-const FECHA=700,MIOLO=1.0181,ABERTA=1.068*1.015; // ABERTA: a roda (--tr-z) vezes o avanço médio do miolo durante o giro
+const FECHA=700,MIOLO=1.0181,ABERTA=1.017*1.1225; // ABERTA: a roda (--tr-z) vezes a janela das fitas (--tr-m) durante o giro
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
@@ -47,19 +47,9 @@ function abreNoGiro(fc,stage){
  },80);
  addEventListener('pagehide',()=>clearInterval(vigia),{once:true});
  const gira=fc.spin;fc.spin=(...a)=>{const r=gira(...a);if(ocupado())abre();return r;};
- // Tranco do giro (dono): a roda inteira avança e, um instante depois, só o miolo salta para a frente e assenta. É curto porque se soma ao salto da câmera (--tr-z).
- const roda=stage.querySelector('.kr-wheel'),miolo=stage.querySelector('.kr-cabinet-impact');let ultimo=-1e4;
- const s=(...v)=>v.map(([k,offset,easing])=>({transform:`scale(${k})`,offset,easing}));
- function pulso(){
-  if(performance.now()-ultimo<600||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  ultimo=performance.now();
-  const fora='cubic-bezier(.15,.8,.3,1)',volta='cubic-bezier(.45,0,.3,1)';
-  fc._zoom.abre([{k:0,offset:0,easing:fora},{k:.025,offset:.3,easing:volta},{k:-.006,offset:.72,easing:volta},{k:0,offset:1}],620);
-  roda.animate(s([1,0,fora],[1.025,.3,volta],[.994,.72,volta],[1,1]),{duration:620,composite:'add'});
-  // A slot acompanha o avanço da roda e soma o salto dela, 110 ms depois.
-  miolo.animate(s([1,0,fora],[1.025,.3,volta],[.994,.72,volta],[1,1]),{duration:620,composite:'add'});
-  miolo.animate(s([1,0,fora],[1.02,.34,volta],[.994,.74,volta],[1,1]),{duration:680,delay:110,composite:'add'});
- }
+ // Impulso do giro (dono): a câmera inteira, em zoom.mjs. Um giro emendado no outro não soma dois.
+ let ultimo=-1e4;
+ function pulso(){if(performance.now()-ultimo<600)return;ultimo=performance.now();fc._zoom.abre();}
  const efeito=fc.spinFx;fc.spinFx=(...a)=>{if(a[0]!=='prebuild')pulso();return efeito.apply(fc,a);};
  // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo. A medida é sempre a mesma, para o desenho deles não ser refeito a cada giro.
  const caixa=fc.reelFrameBox.bind(fc),lado=2*R*MIOLO*ABERTA;
