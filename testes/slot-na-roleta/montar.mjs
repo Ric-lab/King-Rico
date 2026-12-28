@@ -59,7 +59,9 @@ await troca(P+'royal-wheel.mjs',
  ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#a30550','#eb2176','#ff709b'],2:['#154a9d','#258ee3','#99dcff'],5:['#cf480e','#ff8b49','#ffd493'],10:['#df9208','#ffe077','#fffdd1']"],
  [(await readFile(path.join(jogo,P,'royal-wheel.mjs'),'utf8')).match(/function disc\(\)\{[\s\S]*?\n\}\n/)[0],await readFile(path.join(aqui,'disco.txt'),'utf8')],
  ["n.style.setProperty('--tone',TONES[x][0])","n.style.setProperty('--tone',x===10?'#874100':TONES[x][0])"]);
-await troca(P+'royal.css',['background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}','background:linear-gradient(160deg,#fff1a3 2%,#ffcb48 47%,#e28b12 100%)}']);
+await troca(P+'royal.css',['background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}','background:linear-gradient(160deg,#fff1a3 2%,#ffcb48 47%,#e28b12 100%)}'],
+ // O tamanho das peças é todo de roda.css; o bloco da prévia sai para não disputar com ele.
+ [(await readFile(path.join(jogo,P,'royal.css'),'utf8')).match(/ \/\* Tamanho das artes: --kr-big[\s\S]*?var\(--kr-big,1\)\)!important\}\n/)[0],'']);
 // Câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
 await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.classList.add('kr-trio-zoom');fc._zoom?.trinca(depth);"],
  ['boom();lamps();quake();','boom();lamps();quake();fc._zoom?.estouro(times);'],

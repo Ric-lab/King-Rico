@@ -89,22 +89,24 @@
 .tr-espia[hidden]{display:none}
 /* A câmera da oficial aproxima a máquina inteira. Aqui a mesma aproximação é do miolo (--tr-m, acima), em volta do centro da roda. */
 .park-circus-stage.park-circus-stage[data-camera]:has(.kr-wheel),.park-circus-stage.kr-trio-zoom.kr-trio-zoom:has(.kr-wheel){--kr-push:1!important;--kr-lift:0px!important}
-/* Todas as peças têm o mesmo tamanho (dono, 25/12): o lado maior da parte pintada mede 66 pontos do palco em todas, e nenhuma encosta no aro, na divisa ou na vizinha.
-   A arte de cada uma enche a própria folha de um jeito, por isso o fator (--kr-big) muda; o que tem de ser igual é a medida na tela.
-   --kr-dy centra o desenho na casa; só o baú, que é quadrado, sobe 3 pontos para as quatro pontas ficarem longe do aro. Vale na casa e na fita, senão a peça pula ao parar. */
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol][data-reel-symbol]{--kr-big:1.1192;--kr-dy:0.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"][data-reel-symbol]{--kr-big:1.1774;--kr-dy:-0.6px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="6"][data-reel-symbol]{--reel-position:63.639700% 50.000000%;--reel-clip:0.200000% 0.200000% 0.200000% 0.200000%;--kr-big:1.0975;--kr-dy:0.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="7"][data-reel-symbol]{--kr-big:1.1284;--kr-dy:-1.9px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"][data-reel-symbol]{--kr-big:1.2210;--kr-dy:-5.2px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"][data-reel-symbol]{--kr-big:1.1037;--kr-dy:0.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"][data-reel-symbol]{--kr-big:1.2237;--kr-dy:-0.3px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"][data-reel-symbol]{--kr-big:1.2842;--kr-dy:0.0px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="9"][data-reel-symbol]{--kr-big:1.2896;--kr-dy:-0.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"][data-reel-symbol]{--kr-big:1.2726;--kr-dy:-0.7px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"][data-reel-symbol]{--kr-big:1.1236;--kr-dy:-0.1px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"][data-reel-symbol]{--kr-big:1.2089;--kr-dy:-0.6px}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"][data-reel-symbol]{--kr-big:1.1235;--kr-dy:-0.6px}
+/* Todas as peças com o mesmo peso na tela, sem encostar no aro, na divisa ou na vizinha (dono, 25/12). Medidas da V-86, publicada direto no site em 28/12.
+   A caixa de 103,87 x 124 e a escala do palco pedem fator vertical .831 para a arte não achatar; a esmeralda (11) usa escala igual nos dois sentidos.
+   --kr-big é o tamanho e --kr-dy centra a silhueta, sem contar a sombra. Valem na casa e na fita, senão a peça pula ao parar.
+   A coroa 7, da abertura, usa o mesmo encaixe da coroa 6, dos giros. */
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol]{--kr-big:1.1192;--kr-dy:0px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"]{--reel-position:-0.305% 74.397590%;--kr-big:1.164;--kr-dy:-2.3px;}
+.park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="6"],[data-reel-symbol="7"]){--reel-position:63.6397% 50%;--reel-clip:.2%;--kr-big:1.163;--kr-dy:-2.6px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"]{--kr-big:1.167;--kr-dy:-3.0px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"]{--reel-position:54.556% 38.653137%;--kr-big:1.094;--kr-dy:-2.8px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"]{--kr-big:1.206;--kr-dy:-0.3px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"]{--kr-big:1.248;--kr-dy:0.3px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="9"]{--kr-big:1.249;--kr-dy:-0.4px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"]{--kr-big:1.244;--kr-dy:0px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"]{--kr-big:1.121;--kr-dy:-0.6px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"]{--kr-big:1.193;--kr-dy:-1.2px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"]{--kr-big:1.135;--kr-dy:-0.9px;}
+.park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol]{scale:calc(var(--park-art-x) * var(--kr-big)) calc(.831 * var(--kr-big))!important}
+.park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol="11"]{scale:calc(.91 * var(--kr-big))!important}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell>[data-reel-symbol]{top:calc(50% + var(--kr-dy))!important}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell>[data-reel-symbol]{top:calc(2px + var(--kr-dy))!important}
 /* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
