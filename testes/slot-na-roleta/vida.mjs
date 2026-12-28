@@ -160,9 +160,8 @@ export function rioDoTaj(tools,tela,{barco,lamparina,chamas}){
 
 // Londres (dono, 27/12: "faça Londres com imagem"): a cidade é pintura de gerador de imagem, uma com sol e outra com chuva, feita em cima da primeira (arte/londres).
 // O que se mexe, de trás para a frente: o que é do sol (as nuvens, o que passa na frente delas e a roda-gigante), a pintura do temporal, os ponteiros do Big Ben, as luzes da roda e a chuva.
-const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',roda:'/assets/scenes/roda-eye.webp',pe:'/assets/scenes/roda-stand.webp',temporal:'/assets/scenes/roda-london-storm.webp',
- neon:'/assets/scenes/roda-neon.webp',cabines:'/assets/scenes/roda-cabins.webp',pernas:'/assets/scenes/roda-legs.webp'};
-export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,k],relogio,degrau,piso}){
+const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',roda:'/assets/scenes/roda-eye.webp',temporal:'/assets/scenes/roda-london-storm.webp',acesa:'/assets/scenes/roda-eye-lit.webp',neon:'/assets/scenes/roda-neon.webp'};
+export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,lado,clarao],relogio,degrau,piso}){
  const {piece,forever}=tools,sol=piece(tela,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),arte=LONDRES_ARTE;
  const recorte=(pai,folha,[W,H],[u,v,w,h],x,y,s=1,css='')=>piece(pai,{x,y,w:w*s,h:h*s,art:folha,css:`background-size:${W*s}px ${H*s}px;background-position:${-u*s}px ${-v*s}px;${css}`});
  // Cada nuvem é uma peça pequena que atravessa o céu devagar, da esquerda para a direita. Uma faixa de céu inteira ocupava 5 MB de memória de vídeo.
@@ -172,14 +171,12 @@ export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,k],relogio,degrau,
   forever(recorte(ceu,arte.nuvens,nuvens.folha,peca,-W,y,s,`opacity:${luz};`),[{transform:'translateX(0)'},{transform:`translateX(${863+W}px)`}],T,{delay:-sai*T});
  }
  for(const peca of frente.pecas)recorte(sol,arte.frente,frente.folha,peca,peca[0],peca[1],1,'will-change:auto;');
- // A roda-gigante, nas medidas do desenho dela: o cubo em (134, 268).
- const eixo=pai=>piece(pai,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${rx-k*134}px,${ry-k*268}px) scale(${k});`}),dia=eixo(sol);
- forever(piece(dia,{x:42,y:176,w:184,h:184,art:arte.roda}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
- piece(dia,{x:72,y:256,w:124,h:184,art:arte.pe,css:'will-change:auto;'});
+ // O London Eye (arte/londres/roda.py): aro, cabos e cabines giram, uma volta por minuto; as pernas e a plataforma estão pintadas na cena.
+ forever(piece(sol,{x:rx-lado/2,y:ry-lado/2,w:lado,h:lado,art:arte.roda}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
  const chuvoso=temporal(tools,tela,arte.temporal,degrau,piso);
  ponteiros(tools,tela,relogio);
- const luzes=eixo(tela);
- rodaAcesa(tools,luzes,arte.roda,arte);
+ const luzes=piece(tela,{x:0,y:0,w:0,h:0,css:'will-change:auto;'});
+ rodaAcesa(tools,luzes,arte,{x:rx-clarao/2,y:ry-clarao/2,w:clarao,h:clarao});
  return tempo(tools,tela,{temporal:chuvoso,sol,luzes});
 }
 // O Big Ben anda: doze pulos por volta, e o das horas acompanha.
@@ -260,14 +257,12 @@ function chuva({piece},tela,agora){
   else{cancelAnimationFrame(raf);raf=0;tela2.width=tela2.height=0;}      // devolve a memória
  };
 }
-// A roda-gigante (arte/luzes_de_londres.py) fica apagada com sol (dono, 25/12) e acende junto com o relógio quando o céu fecha: o aro vira um tubo de neon só,
-// as cabines e os raios ganham luz quente e cada perna um filete. A cópia da roda por baixo das luzes a deixa clara em cima da sombra. Tudo gira junto, uma volta por minuto.
-function rodaAcesa({piece,forever},esq,arte,{neon,cabines,pernas}){
- const acesa=(x,y,w,h,art,ms)=>{const n=piece(aparece(forever,piece(esq,{x:0,y:0,w:0,h:0}),FECHA),{x,y,w,h});veste(n,art,ms);return n;};
- forever(acesa(42,176,184,184,arte,6000),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
- forever(acesa(18,152,232,232,neon,6300),[{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],22000);
- forever(acesa(18,152,232,232,cabines,6600),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
- acesa(72,256,124,184,pernas,6900);
+// A roda-gigante fica apagada com sol (dono, 25/12) e acende junto com o relógio quando o céu fecha: as cabines em ouro e, no aro, um tubo de neon cujas cores correm em volta dela.
+function rodaAcesa({piece,forever},luzes,{acesa,neon},caixa){
+ for(const [art,volta,T,ms] of [[acesa,360,60000,6000],[neon,-360,22000,6400]]){
+  const peca=piece(aparece(forever,piece(luzes,{x:0,y:0,w:0,h:0}),FECHA),caixa);
+  veste(peca,art,ms);forever(peca,[{transform:'rotate(0deg)'},{transform:`rotate(${volta}deg)`}],T);
+ }
 }
 
 // Paris: a bandeira da França pendurada no vão do Arco do Triunfo. A folha tem 24 passos do mesmo vento e a última emenda na primeira.

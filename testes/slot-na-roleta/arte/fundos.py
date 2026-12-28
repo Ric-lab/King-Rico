@@ -20,7 +20,6 @@ sys.path.insert(0, os.environ['ORIGEM'])
 import compose as c
 from bandeira import bandeira
 from franca import francesa
-from luzes_de_londres import cabines, neon, pernas
 from compose import H, W, deco, floor, hill, lay_clouds, lit, lotus, octagons, orb, over, parquet, ramp, rgb, scales, smooth, star8, stars, tiles, xx, yy
 
 # lugar: {d: monumento à direita, e: peça da esquerda}, cada um (escala, x e y de origem, x e y de destino)
@@ -602,8 +601,8 @@ def enfeites(folder, out):
 
 
 def festa(folder, out):
-    """A bandeira da França no vão do Arco e as luzes da roda-gigante de Londres: o aro, as cabines e as pernas. O resto de Londres é pintura (arte/londres)."""
-    pecas = dict(france=francesa(), neon=neon(), cabins=cabines(), legs=pernas())
+    """A bandeira da França no vão do Arco."""
+    pecas = dict(france=francesa())
     for nome, im in pecas.items():
         im.save(out / f'roda-{nome}.webp', quality=86, alpha_quality=88, method=6)
         print(nome, im.size, (out / f'roda-{nome}.webp').stat().st_size)
