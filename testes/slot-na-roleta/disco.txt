@@ -1,42 +1,36 @@
 function disc(disco){
-  // Doze gemas lapidadas com moldura de ouro, uma por casa (V-92 a V-95, publicadas direto no site em 28/12). A roda é só o aro; cada casa recebe a sua gema em --gema (roda.css).
-  const pal={
-   1:['#ffbdd2','#ff4c91','#fa0759','#d00038','#840020','#4a0010'],
-   2:['#c0ffff','#00c9ff','#0075ff','#0034e1','#00197f','#060440'],
-   5:['#f7deff','#dc74ff','#ac25ff','#7600d4','#440089','#220052'],
-   10:['#f3fffe','#90fff0','#20ebcd','#02bca8','#007875','#004957']
+  // Faixa rígida em unidades do palco. Cada setor ocupa 30 graus em torno da abertura da slot.
+  const palette={
+    1:['#ffd7e7','#ff639d','#fa0759','#ce0039','#860021'],
+    2:['#d4ffff','#19caff','#0075ff','#003bd5','#06176f'],
+    5:['#fbe3ff','#dc74ff','#a21aff','#6a00c7','#40007e'],
+    10:['#ecfffd','#77ffec','#12dac0','#00a896','#005765']
   };
-  const stops=cs=>cs.map(([pos,color,opacity=1])=>`<stop offset="${pos}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('');
-  const lin=(id,cs,axis='x2="0" y2="1"')=>`<linearGradient id="${id}" ${axis}>${stops(cs)}</linearGradient>`;
-  const rad=(id,cs,axis='cx=".35" cy=".28" r=".72"')=>`<radialGradient id="${id}" ${axis}>${stops(cs)}</radialGradient>`;
-  const gold=[[0,'#9a2e00'],[.05,'#ff9300'],[.14,'#ffd109'],[.27,'#fff797'],[.37,'#ffcb00'],[.62,'#ff9b00'],[.8,'#da5100'],[.94,'#ffb700'],[1,'#9a2300']];
-  const image=svg=>`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-  const rim=rad('rim',[[.765,'#a02b00'],[.786,'#ffad00'],[.81,'#d85800'],[.85,'#ffa300'],[.91,'#ffca04'],[.975,'#ff9c00'],[.99,'#ffe355'],[1,'#ff8600']],'cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse"');
-  const cut='M-18 -9L-14 -17Q0 -19 14 -17L18 -9 13 -.8Q0 1 -13 -.8Z';
-  // As quatro gemas usam a mesma lapidação. Cada cor gera um único SVG.
-  const gems=Object.fromEntries(Object.entries(pal).map(([n,[a,b,c,d,e,f]])=>{
-   const defs=[
-    lin('relief',gold,'x1="0" y1=".12" x2=".9" y2=".72"'),
-    rad('spark',[[0,'white'],[.25,'#fff',.75],[1,'#fff',0]],'cx=".5" cy=".5" r=".5"'),
-    rad('t'+n,[[0,b],[.45,c],[.77,d],[.97,e],[1,f]],'cx=".41" cy=".36" r=".76"'),
-    lin('sh'+n,[[0,a],[.41,b],[.72,c],[1,d]],'x2=".8" y2=".52"'),
-    lin('side'+n,[[0,c],[.45,d],[.96,e]]),
-    lin('base'+n,[[0,d],[.4,f],[.91,e],[1,b]],'x2=".97" y2=".3"')
-   ].join('');
-   const gem=`<g transform="translate(0 -81.2) scale(.98 .90)">
-     <path d="${cut}" fill="#722000" stroke="#b54600" stroke-width="3.65" stroke-linejoin="round"/>
-     <path d="${cut}" fill="#792000" stroke="url(#relief)" stroke-width="3" stroke-linejoin="round"/>
-     <path d="${cut}" fill="url(#base${n})" stroke="#761d00" stroke-width=".85"/>
-     <path d="M-18 -9L-14 -17Q0 -19 14 -17L10 -13Q0 -14.5 -10 -13L-13 -9Z" fill="url(#sh${n})"/>
-     <path d="M-18 -9L-13 -9 -9 -4 -13 -.8Z" fill="url(#sh${n})"/>
-     <path d="M14 -17L18 -9 13 -.8 9 -4 13 -9 10 -13Z" fill="url(#side${n})"/>
-     <path d="M-13 -9L-10 -13 Q0 -14.5 10 -13L13 -9 9 -4 Q0 -3 -9 -4Z" fill="url(#t${n})" stroke="${b}" stroke-width=".25"/>
-     <path d="M-18 -9L-13 -9 -10 -13 -14 -17M-10 -13 Q0 -14.5 10 -13" fill="none" stroke="${a}" stroke-width=".25"/>
-     <ellipse cx="-12.25" cy="-13.5" rx="4" ry="1.85" transform="rotate(-29 -12 -13)" fill="url(#spark)"/>
-    </g>`;
-   const art=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -100 40 22"><defs>${defs}</defs>${gem}</svg>`;
-   return [n,image(art)];
+  const stops=colors=>colors.map(([offset,c])=>`<stop offset="${offset}" stop-color="${c}"/>`).join('');
+  const svg=(box,data)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${data}</svg>`)}")`;
+  const cut='M-54.5 -209.5 Q0 -223.5 54.5 -209.5 L48 -184 Q0 -196.5 -48 -184Z';
+  const tiles=Object.fromEntries(Object.entries(palette).map(([n,[glint,light,face,shade,deep]])=>{
+    const art=`<defs>
+      <radialGradient id="enamel" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="217">
+        ${stops([[.87,deep],[.897,shade],[.947,face],[.991,face],[1,shade]])}
+      </radialGradient>
+      <linearGradient id="bevel" x2="1" y2=".05">
+        ${stops([[0,face],[.1,glint],[.25,light],[.65,face],[.88,light],[1,shade]])}
+      </linearGradient>
+    </defs>
+    <path d="${cut}" fill="url(#enamel)"/>
+    <path d="M-54.5 -209.5 Q0 -223.5 54.5 -209.5 L37 -209 Q0 -215.5 -37 -209Z" fill="url(#bevel)"/>
+    <path d="M-48 -184 Q0 -196.5 48 -184 L36 -190 Q0 -197 -36 -190Z" fill="${deep}" opacity=".65"/>
+    <path d="M-54.5 -209.5 L-37 -209 -45 -198 -48 -184Z" fill="${light}"/>
+    <path d="M-48 -184 L-37 -209 -36 -190Z" fill="${shade}" opacity=".8"/>
+    <path d="M54.5 -209.5 L37 -209 48 -184Z" fill="${deep}" opacity=".66"/>
+    <path d="M48 -184 L37 -209 36 -190Z" fill="${light}" opacity=".43"/>
+    <path d="M-53 -209.4 L-37 -209 Q-18 -212.6 5 -212.2 M-37 -209 L-45 -194" fill="none" stroke="${glint}" stroke-width=".65" opacity=".77"/>
+    <path d="${cut}" fill="none" stroke="#8f3000" stroke-width="1.1" stroke-linejoin="round"/>`;
+    return [n,svg('-57 -220 114 40',art)];
   }));
-  POCKETS.forEach((n,i)=>disco.children[i].style.setProperty('--gema',gems[n]));
-  return image(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><defs>${rim}</defs><circle r="100" fill="url(#rim)"/></svg>`);
+  POCKETS.forEach((n,i)=>disco.children[i].style.setProperty('--tr-setor',tiles[n]));
+  return svg('-217 -217 434 434',`<defs><radialGradient id="gold">
+    ${stops([[.86,'#9e3800'],[.89,'#ffab00'],[.93,'#ffda3f'],[.979,'#fff493'],[1,'#ff9700']])}
+    </radialGradient></defs><circle r="217" fill="url(#gold)"/>`);
 }

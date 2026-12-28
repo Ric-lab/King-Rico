@@ -4,6 +4,8 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-98 · 28/12 · Luz de Nova York conferida hora por hora: os prédios das pontas recebem a luz do sol, do pôr do sol, da noite, da chuva e do amanhecer de cima até o pedestal; janelas douradas com lâmpada e cortina; pedestal da Estátua aceso à noite; céu da chuva sem estrelas
+- V-97 · 28/12 · Roleta mais estreita, casas facetadas presas ao disco e brilho só na casa sorteada
 - V-96 · 28/12 · Nova York pintada, com o dia inteiro: sol manso, sol forte, pôr do sol, noite, chuva e amanhecer; Empire State, Chrysler e One World Trade Center; janelas, tocha e barcos acesos; fogos só de noite
 - V-95 · 28/12 · A mesma cor e o mesmo contorno em todos os multiplicadores da roleta
 - V-94 · 28/12 · Gema do ×10 em verde-água

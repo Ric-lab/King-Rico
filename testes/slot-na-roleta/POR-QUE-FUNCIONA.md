@@ -243,6 +243,14 @@ Feita em 28/12 ("Faça nova york assim como fez Londres"). A cena já era nota 9
 - **Coluna que se repete dispensa pintura nova.** Da água até o pedestal ela desce copiando a própria faixa de janelas. Só o pedestal foi pedido ao gerador.
 - **O que já acendia continua acendendo.** Janelas das colunas, fogos e barcos vieram da cena antiga. Os fogos agora esperam a noite.
 
+A luz foi conferida no mesmo dia ("Confira a iluminacao dos prédios laterais e da cena como um todo"). O que estava errado e o que ensinou:
+
+- **Véu de cor não é luz.** As colunas eram a pintura de dia com uma cor lisa por cima, e pareciam coladas na cena. Agora o tijolo é o mesmo em todas as horas e o que muda é a luz: a quina que olha para o sol baixo doura, a frente fica na sombra, o vidro reflete o céu daquela hora.
+- **Uma pedra cinza mede a luz.** O pedestal da Estátua aparece nas seis pinturas. A cor dele em cada hora, dividida pela do sol, diz a cor e a força da luz que as outras peças têm de receber.
+- **Quem é aceso é aceso inteiro.** À noite a Estátua brilhava sobre um pedestal apagado. Os holofotes agora pegam os dois, de baixo para cima, com um reflexo curto na água.
+- **Janela acesa tem dentro.** Lâmpada em cima, sombra do caixilho, uma ou outra cortina, um pouco de luz no peitoril, e o dourado das janelas do Empire State. Quadrado creme liso parece adesivo, e janela a meia força fica cinza: ela fica acesa ou apagada.
+- **Céu fechado não tem estrela.** Na pintura da chuva sobravam estrelas, pingos parados e uma nuvem rosada.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?
@@ -256,5 +264,6 @@ Feita em 28/12 ("Faça nova york assim como fez Londres"). A cena já era nota 9
 - [ ] Existe uma faixa de outra temperatura atravessando a tela?
 - [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
 - [ ] A coluna se separa da cena?
+- [ ] De onde vem a luz nesta hora? Coluna, herói, base do herói e vidro contam a mesma história?
 - [ ] Se tirar uma peça, a cena piora? Se não piora, ela sai.
 - [ ] O que se mexe cabe na memória do celular? Camada grande e transparente pesa igual a uma cheia. Paris soma 16 MB numa tela de 1170 × 2532 e vai bem; Londres somava 35 e a tela piscava (dono, 25/12).

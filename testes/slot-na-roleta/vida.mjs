@@ -175,14 +175,24 @@ const DIA=108000,CHOVE=[70500,72500,85000,88000],LUZES=[[40500,0],[46500,1],[880
 const passa=(forever,node,pontos)=>{forever(node,[[0,0],...pontos,[DIA,0]].map(([ms,opacity])=>({opacity,offset:ms/DIA,easing:'ease-in-out'})),DIA);return node;};
 const veste=async(nos,art)=>{const im=new Image();im.src=art;try{await im.decode();for(const node of nos){node.style.backgroundImage=`url("${art}")`;node.dataset.pronta=1;}}catch{}};
 // pecas({chegam,vazia,acende}) monta o que é só daquele lugar, por cima das horas, e devolve o que só aparece com as luzes acesas, o que só aparece com elas apagadas e o que olha o relógio da cena.
-function cidade(tools,tela,arte,{nuvens,frente,degrau,piso},pecas){
+function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,pes},pecas){
  const {piece,forever}=tools,vazia=pai=>piece(pai,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),chegam=[];
  const recorte=(pai,folha,[W,H],[u,v,w,h],x,y,s=1,css='')=>piece(pai,{x,y,w:w*s,h:h*s,art:folha,css:`background-size:${W*s}px ${H*s}px;background-position:${-u*s}px ${-v*s}px;${css}`});
  // A pintura vai até o degrau; dali para baixo o piso só muda de cor, porque cor lisa não ocupa memória de vídeo. A cor entra um pouco por baixo da pintura, para não sobrar um fio claro na emenda.
+ const cores=Object.entries(HORAS).map(([nome,[pintura,cor=pintura]])=>passa(forever,piece(tela,{x:0,y:degrau-3,w:863,h:1826-degrau,css:`background:${piso[nome]};`}),cor));
+ // Onde a coluna é um prédio (Nova York), o pé dela muda de luz junto com a pintura: uma folha com o pé esquerdo e o direito de cada hora, o sol manso primeiro. Ele fica por cima das cores do piso, para não haver emenda no degrau enquanto uma hora vira a outra.
+ const pe=k=>{
+  if(!pes)return [];
+  const [y,w,h,quantos]=pes;
+  return [0,1].map(lado=>piece(tela,{x:lado*(863-w),y,w,h,css:`background-size:${quantos*100}% 100%;background-position:${(k*2+lado)/(quantos-1)*100}% 0;`}));
+ };
+ const pesDoSol=pe(0),todos=[...pesDoSol];
+ if(pes)chegam.push([todos,arte.pes]);
  const hora=nome=>{
-  const [pintura,cor=pintura]=HORAS[nome],chao=passa(forever,piece(tela,{x:0,y:degrau-3,w:863,h:1826-degrau,css:`background:${piso[nome]};`}),cor),folha=passa(forever,piece(tela,{x:0,y:0,w:863,h:degrau}),pintura);
+  const [pintura]=HORAS[nome],qual=Object.keys(HORAS).indexOf(nome),folha=passa(forever,piece(tela,{x:0,y:0,w:863,h:degrau}),pintura),pezinhos=pe(qual+1).map(node=>passa(forever,node,pintura));
+  todos.push(...pezinhos);
   chegam.push([[folha],arte[nome]]);
-  return {nos:[chao,folha],pinturas:[folha],de:pintura[0][0]-1500,cheia:pintura[1][0]+300,sai:pintura.at(-2)[0]-1500,ate:pintura.at(-1)[0]+300,vem:false};
+  return {nos:[cores[qual],folha,...pezinhos],pinturas:[folha,...pezinhos],de:pintura[0][0]-1500,cheia:pintura[1][0]+300,sai:pintura.at(-2)[0]-1500,ate:pintura.at(-1)[0]+300,vem:false};
  };
  const forte=hora('noon'),sol=vazia(tela);
  // Cada nuvem é uma peça pequena que atravessa o céu devagar, da esquerda para a direita. Uma faixa de céu inteira ocupava 5 MB de memória de vídeo.
@@ -242,7 +252,7 @@ export function londres(tools,tela,{roda:[rx,ry,lado,clarao,telhado],predio,relo
 // Nova York (dono, 28/12: "Faça nova york assim como fez Londres"): o porto pintado (arte/nova-york), com os dois barquinhos que já iam e voltavam entre a coluna e a roda, onde sobra rio.
 // Quando escurece acendem as janelas, a coroa do Empire State, a tocha e os barcos. `ceu` olha o relógio da cena: é ele que solta os fogos, só de noite.
 const NOVA_YORK_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-new-york.webp',frenteForte:'/assets/scenes/roda-cover-new-york-noon.webp',
- janelas:'/assets/scenes/roda-lights-new-york.webp',coroa:'/assets/scenes/roda-empire.webp',colunas:'/assets/scenes/roda-pillar-lit.webp',barco:'/assets/scenes/roda-boat.webp',barcoAceso:'/assets/scenes/roda-boat-lit.webp',balsa:'/assets/scenes/roda-ferry.webp',balsaAcesa:'/assets/scenes/roda-ferry-lit.webp',
+ janelas:'/assets/scenes/roda-lights-new-york.webp',coroa:'/assets/scenes/roda-empire.webp',colunas:'/assets/scenes/roda-pillar-lit.webp',pes:'/assets/scenes/roda-pillar-hours.webp',barco:'/assets/scenes/roda-boat.webp',barcoAceso:'/assets/scenes/roda-boat-lit.webp',balsa:'/assets/scenes/roda-ferry.webp',balsaAcesa:'/assets/scenes/roda-ferry-lit.webp',
  noon:'/assets/scenes/roda-new-york-noon.webp',dusk:'/assets/scenes/roda-new-york-dusk.webp',night:'/assets/scenes/roda-new-york-night.webp',storm:'/assets/scenes/roda-new-york-storm.webp',dawn:'/assets/scenes/roda-new-york-dawn.webp'};
 export function novaYork(tools,tela,{coroa,janelas,colunas,tocha,barco,balsa,...medidas},ceu){
  const {piece,forever}=tools,arte=NOVA_YORK_ARTE;
@@ -252,9 +262,10 @@ export function novaYork(tools,tela,{coroa,janelas,colunas,tocha,barco,balsa,...
   const folha=([x,y,w,h],k,quantas,css='')=>piece(luzes[0],{x,y,w,h,css:`background-size:${quantas*100}% 100%;background-position:${k/(quantas-1)*100}% 0;${css}`});
   const [x,y,w,h,direita]=colunas,vidros=[0,1,2].map(k=>folha(janelas,k,3)),lenta='transition:opacity 2.6s ease-in-out;',fuste=[folha([x,y,w,h],0,2,lenta),folha([direita,y,w,h],1,2,'transform:scaleX(-1);'+lenta)];
   vidros.forEach((node,k)=>respira(node,...[[.1,1,11000,0],[1,.15,14000,3000],[.2,1,17000,8000]][k]));
-  // As colunas vão de alto a baixo: respirando sem parar, elas faziam o celular redesenhar a tela inteira a cada quadro. Elas mudam só de nove em nove segundos, uma coluna de cada vez.
+  // Nas colunas, as janelas que ficam acesas já estão na pintura de cada hora; estas são as que acendem e apagam, de nove em nove segundos, uma coluna de cada vez.
+  // Elas vão de alto a baixo: respirando sem parar, faziam o celular redesenhar a tela inteira a cada quadro.
   let vez=-1;
-  const colunasMudam=t=>{const agora=Math.floor(t/9000);if(agora===vez)return;vez=agora;fuste.forEach((node,l)=>{node.style.opacity=(agora+l>>1)%2?.55:.95;});};
+  const colunasMudam=t=>{const agora=Math.floor(t/9000);if(agora===vez)return;vez=agora;fuste.forEach((node,l)=>{node.style.opacity=(agora+l>>1)%2?0:1;});};
   // A coroa do Empire State está pintada em branco dourado; de vez em quando ela passa ao azul, volta e passa ao vermelho.
   const cores=[0,1].map(k=>folha(coroa,k,2));
   cores.forEach((node,k)=>forever(node,[0,k?0:.9,0,k?.9:0,0].map(opacity=>({opacity,easing:'ease-in-out'})),26000));
