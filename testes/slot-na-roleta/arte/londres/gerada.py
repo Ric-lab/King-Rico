@@ -20,7 +20,8 @@ AQUI = Path(__file__).parent / 'gerada'
 W, H, FUNDO = 863, 1823, 900                                               # o quadro do jogo e onde o piso começa
 P = 1280 / W                                                                # pontos da pintura por ponto do quadro
 RELOGIO = (1069.8, 320.6, 33.)                                              # meio e raio do mostrador, na pintura
-RODA = (228, 351, 64)                                                       # o cubo da roda-gigante no quadro e o raio do aro
+RODA = (249.5, 350.5, 38)                                                   # o cubo da roda-gigante no quadro e o raio do aro: longe, no vão entre a torre de vidro e o King
+TELHADO = 398.                                                              # os prédios baixos que ficam na frente do pé dela
 RETRATO, GIRA, CLARAO = 1.30, 1.16, 1.5                                     # em raios: meia largura dos retratos de roda.py, até onde vão as cabines e até onde vai o clarão delas
 CORES = ('#ff2a8d', '#ff7a2e', '#ffc21f', '#ff5a6e', '#d63dff', '#6a4dff', '#2f9dff', '#8a4bff')      # o neon do aro, na volta
 FUGA = (641, 612)                                                           # para onde correm as juntas do calçamento da frente, na pintura
@@ -36,15 +37,20 @@ abre = lambda nome: np.asarray(Image.open(AQUI / nome).convert('RGB'), 'f4') / 2
 sobe = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
 
 
-def limpa(p):
+def limpa(p, firme=.13):
     """Tira o prédio que o gerador pôs onde fica a roda-gigante: ali o céu continua liso, de um lado ao outro."""
     y, x = np.mgrid[:p.shape[0], :p.shape[1]].astype('f4')
     e, d = p[:, 304:310].mean(1), p[:, 390:398].mean(1)
     e, d = (nd.gaussian_filter1d(v, 3, axis=0) for v in (e, d))
     t = sobe(x, 308, 392)[..., None]
     t = t * t * (3 - 2 * t)
-    onde = sobe(x, 308, 314) * sobe(-x, -392, -386) * sobe(y, 372, 384) * sobe(-y, -606, -578)
-    return p * (1 - onde[..., None]) + (e[:, None] * (1 - t) + d[:, None] * t) * onde[..., None]
+    onde = sobe(x, 308, 314) * sobe(-x, -392, -386) * sobe(y, 372, 384) * sobe(-y, -TELHADO * P - .7, -TELHADO * P + .7)
+    p = p * (1 - onde[..., None]) + (e[:, None] * (1 - t) + d[:, None] * t) * onde[..., None]
+    # A fileira de prédios baixos, da torre até o prédio da direita, ganha corpo: é nela que o pé da roda-gigante se esconde.
+    p[590:600, 378:400] = p[600:610, 378:400]                                # o telhado do meio vai um pouco mais para a direita, até embaixo do outro pé
+    telhado = np.interp(x[0], (302, 397, 398, 408, 409, 428), (TELHADO * P, TELHADO * P, 599, 599, 614, 614))
+    corpo = sobe(x, 302, 306) * sobe(-x, -428, -424) * sobe(y - telhado, -.7, .7) * sobe(-y, -645, -640)
+    return p * (1 - corpo * np.interp(y, (590, 645), (firme, firme * .45)))[..., None]
 
 
 def mostrador(p, claro, tinta, brilho=0.):
@@ -145,7 +151,7 @@ def chuva(dia, p, ate, alto):
     def escurece(c, y):                                                     # da luz da pintura, em cima, até a do piso, no degrau
         desce = sobe(y, 600, FUNDO - 10)
         return c * quanta * (1 - desce) + (c * (1 - quanto) + np.array(cor, 'f4') / 255 * quanto) * desce
-    return parada(coluna(fim, escurece=escurece), 'fixa-noite', (.05, .22))
+    return parada(coluna(fim, escurece=escurece), 'fixa-noite', (.12, .30))
 
 
 def nuvens(saida):
@@ -192,26 +198,27 @@ def retrato(nome, meia):
 
 
 def parada(fim, nome, longe):
-    """As pernas e a plataforma da roda-gigante entram na própria pintura, atrás da mureta, com a névoa da distância mais forte embaixo."""
+    """As pernas da roda-gigante entram na própria pintura, atrás dos prédios baixos, com a névoa da distância mais forte embaixo."""
     kx, ky = TELA[0] / W, TELA[1] / H
     x, y, raio = RODA
     x0, y0, x1, y1 = round((x - RETRATO * raio) * kx), round((y - RETRATO * raio) * ky), round((x + RETRATO * raio) * kx), round((y + RETRATO * raio) * ky)
     a = cv2.resize(retrato(nome, RETRATO), (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+    a *= sobe(-np.arange(y0, y1) - .5, -TELHADO * ky - .5, -TELHADO * ky + .5)[:, None, None]
     atras = fim[y0:y1, x0:x1]
     nevoa = np.interp(np.linspace(-RETRATO, RETRATO, y1 - y0), (0, RETRATO), longe)[:, None, None]
     fim[y0:y1, x0:x1] = atras * (1 - a[..., 3:]) + (a[..., :3] * (1 - nevoa) + atras * a[..., 3:] * nevoa)
     return fim
 
 
-def solta(a, lado):
+def solta(a, lado, longe=0., ar=(1., .94, .82)):
     """Do retrato para o arquivo do jogo: reduz, devolve o fio e separa a cor da transparência."""
     a = cv2.resize(a, (lado, lado), interpolation=cv2.INTER_AREA)
     a = np.clip(a + (a - cv2.GaussianBlur(a, (0, 0), .8)) * .3, 0, 1)
-    a[..., :3] = np.clip(a[..., :3] / np.maximum(a[..., 3:], 1e-4), 0, 1)
+    a[..., :3] = np.clip(a[..., :3] / np.maximum(a[..., 3:], 1e-4), 0, 1) * (1 - longe) + np.array(ar, 'f4') * longe
     return Image.fromarray(olho(a))
 
 
-def acesa(lado=330):
+def acesa(lado=230):
     """A roda na chuva: cabines de ouro com o clarão delas em volta. O neon do aro corre por cima, noutra peça."""
     a = retrato('gira-noite', CLARAO)
     n = a.shape[0]
@@ -227,7 +234,7 @@ def acesa(lado=330):
     return solta(np.dstack([a[..., :3] + halo * (1 - a[..., 3:]), a[..., 3:] + veu * (1 - a[..., 3:])]), lado)
 
 
-def neon(lado=330, f=3):
+def neon(lado=230, f=4):
     """O aro aceso (dono, 25/12): um tubo de luz contínuo, com as cores passando de uma para a outra e quatro clarões que correm com ele."""
     n = lado * f
     y, x = (np.mgrid[:n, :n].astype('f4') + .5) / n * 2 * CLARAO - CLARAO
@@ -262,7 +269,7 @@ def main(saida, prova=None):
             velha = cv2.resize(velha, (novo, y1 - y0), interpolation=cv2.INTER_AREA)
             fim[y0:y1, :novo], fim[y0:y1, -novo:] = velha, velha[:, ::-1]
         return coluna(fim, prova)
-    fim = parada(coluna(fim), 'fixa-dia', (.04, .20))
+    fim = parada(coluna(fim), 'fixa-dia', (.26, .46))
     grava(saida / 'roda-london.webp', Image.fromarray(olho(fim)), 190_000, (88, 86, 84, 82, 80, 76))
     grava(saida / 'roda-london-storm.webp', Image.fromarray(olho(chuva(abre('cena.webp'), abre('chuva.webp'), ate, alto))), 100_000, (84, 82, 80, 76, 72))
     # O que passa na frente das nuvens: uma folha só, da largura do quadro, e no jogo só entram os pedaços que elas atravessam.
@@ -271,7 +278,7 @@ def main(saida, prova=None):
     frente = cv2.resize(frente, (TELA[0], round(frente.shape[0] / P * ky)), interpolation=cv2.INTER_AREA)
     grava(saida / 'roda-cover-london.webp', recorta(fim, frente, folha), 40_000, (88, 84, 80, 76), alpha_quality=90)
     pecas = nuvens(saida)
-    grava(saida / 'roda-eye.webp', solta(retrato('gira-dia', GIRA), 320), 60_000, (90, 86, 82), alpha_quality=92)
+    grava(saida / 'roda-eye.webp', solta(retrato('gira-dia', GIRA), 200, .28), 60_000, (90, 86, 82), alpha_quality=92)
     grava(saida / 'roda-eye-lit.webp', acesa(), 60_000, (88, 84, 80), alpha_quality=90)
     grava(saida / 'roda-neon.webp', neon(), 40_000, (86, 82, 78), alpha_quality=88)
     x, y, r = RELOGIO

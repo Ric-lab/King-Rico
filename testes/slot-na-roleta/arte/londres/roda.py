@@ -1,9 +1,9 @@
-"""O London Eye visto de frente, em três dimensões: o que gira (aro, cabos e cabines) e o que fica parado (pernas e plataforma), de dia e aceso na chuva.
+"""O London Eye visto de frente, em três dimensões: o que gira (aro, cabos e cabines) e o que fica parado (as pernas), de dia e aceso na chuva.
 
 python roda.py saída [pontos por raio]        grava gira-dia, fixa-dia, gira-noite e fixa-noite em PNG com fundo transparente
 
-Medidas do verdadeiro, com o raio do aro valendo 1: 32 cabines por fora do aro, aro em treliça, 64 cabos, pernas em A atrás da roda. As cabines e os cabos são
-mais grossos que os de lá, para aparecerem no celular. A luz da parte que gira vem de quem olha: assim ela pode girar sem a sombra girar junto.
+Medidas do verdadeiro, com o raio do aro valendo 1: 32 cabines por fora do aro, aro em treliça, pernas em A atrás da roda. Os cabos são metade dos de lá, e eles e as
+cabines são mais grossos, para aparecerem no celular com a roda no fundo da cena. A luz da parte que gira vem de quem olha: assim ela pode girar sem a sombra girar junto.
 """
 import sys
 from math import cos, pi, sin, tau
@@ -65,11 +65,6 @@ def bola(nome, centro, meias, mat):
     return malha(nome, vs, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m) for i in range(n)], mat)
 
 
-def caixa(nome, x0, x1, y0, y1, z0, z1, mat):
-    vs = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
-    return malha(nome, vs, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], mat, False)
-
-
 def monta(noite):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if noite:
@@ -79,25 +74,23 @@ def monta(noite):
         aco, cabo, no_meio = material('aco', (.27, .33, .47), .45, .25), material('cabo', (.20, .25, .37), .2, .45), material('meio', (.33, .40, .55), .5, .20)
         vidro, aro_da_cabine = material('vidro', (.02, .15, .45), 0, .10), material('anel', (.30, .36, .50), .3, .3)
     volta = np.linspace(0, tau, 257)[:-1]
-    gira = [tubos('aro', [([em(a, 1., y) for a in volta], .0195, True) for y in (-.05, .05)] + [([em(a, .915) for a in volta], .0145, True)], aco)]
-    passo = tau / 64
-    zigue = [([em((k + v) * passo, .915), em((k + .5) * passo, 1., y)], .0068, False) for k in range(64) for v in (0, 1) for y in (-.05, .05)]
-    zigue += [([em((k + .5) * passo, 1., -.05), em((k + .5) * passo, 1., .05)], .0068, False) for k in range(64)]
+    gira = [tubos('aro', [([em(a, 1., y) for a in volta], .0215, True) for y in (-.05, .05)] + [([em(a, .915) for a in volta], .0165, True)], aco)]
+    passo = tau / 32
+    zigue = [([em((k + v) * passo, .915), em((k + .5) * passo, 1., y)], .0095, False) for k in range(32) for v in (0, 1) for y in (-.05, .05)]
+    zigue += [([em((k + .5) * passo, 1., -.05), em((k + .5) * passo, 1., .05)], .0095, False) for k in range(32)]
     gira.append(tubos('trelica', zigue, aco, 6))
-    gira.append(tubos('cabos', [([em((k + (.9 if k % 4 < 2 else -.9)) * passo, .062, -.10 if k % 2 else .10), em(k * passo, .912)], .0036, False) for k in range(64)], cabo, 6))
+    gira.append(tubos('cabos', [([em((k + (.45 if k % 4 < 2 else -.45)) * passo, .062, -.10 if k % 2 else .10), em(k * passo, .912)], .0068, False) for k in range(32)], cabo, 6))
     gira.append(tubos('cubo', [([(0, -.13, 0), (0, .13, 0)], .046, False)] + [([(0, y - .012, 0), (0, y + .012, 0)], .078, False) for y in (-.10, .10)], no_meio, 40))
     gira.append(bola('nariz', (0, -.13, 0), (.043, .035, .043), no_meio))
     for k in range(CABINES):
         a = k * tau / CABINES
-        gira.append(bola(f'cabine{k}', em(a, 1.086), (.061, .105, .061), vidro))
+        gira.append(bola(f'cabine{k}', em(a, 1.086), (.066, .105, .066), vidro))
         c, u, w = em(a, 1.086), em(a, 1.), em(a + pi / 2, 1.)
-        gira.append(tubos(f'anel{k}', [([c + (0, y, 0) + .062 * (cos(t) * u + sin(t) * w) for t in np.linspace(0, tau, 33)[:-1]], .0068, True) for y in (-.05, .05)]
+        gira.append(tubos(f'anel{k}', [([c + (0, y, 0) + .067 * (cos(t) * u + sin(t) * w) for t in np.linspace(0, tau, 33)[:-1]], .0068, True) for y in (-.05, .05)]
                           + [([em(a, 1., y), em(a, 1.03, y)], .012, False) for y in (-.05, .05)], aro_da_cabine, 8))
     t = np.linspace(0, 1, 24)
     fixa = [tubos('pernas', [([(s * (.03 + .33 * v), .20 + .12 * v, -.02 + (CHAO - .1) * v) for v in t], .028 + .030 * np.sin(pi * np.clip(t, 0, 1)) ** .8, False) for s in (-1, 1)], aco, 20),
-            tubos('eixo', [([(0, .10, 0), (0, .30, 0)], .055, False), ([(-.075, .22, -.03), (.075, .22, -.03)], .040, False)], aco, 24),
-            caixa('deque', -.78, .78, -.10, .25, CHAO + .045, CHAO + .075, aro_da_cabine), caixa('muro', -.78, .78, -.08, .25, CHAO - .1, CHAO + .045, aco),
-            tubos('corrimao', [([(-.78, -.09, CHAO + .115), (.78, -.09, CHAO + .115)], .006, False)] + [([(x, -.09, CHAO + .07), (x, -.09, CHAO + .115)], .0045, False) for x in np.linspace(-.78, .78, 27)], aro_da_cabine, 6)]
+            tubos('eixo', [([(0, .10, 0), (0, .30, 0)], .055, False), ([(-.075, .22, -.03), (.075, .22, -.03)], .040, False)], aco, 24)]
     return gira, fixa
 
 

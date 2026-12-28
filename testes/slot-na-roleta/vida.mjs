@@ -171,7 +171,7 @@ export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,lado,clarao],relog
   forever(recorte(ceu,arte.nuvens,nuvens.folha,peca,-W,y,s,`opacity:${luz};`),[{transform:'translateX(0)'},{transform:`translateX(${863+W}px)`}],T,{delay:-sai*T});
  }
  for(const peca of frente.pecas)recorte(sol,arte.frente,frente.folha,peca,peca[0],peca[1],1,'will-change:auto;');
- // O London Eye (arte/londres/roda.py): aro, cabos e cabines giram, uma volta por minuto; as pernas e a plataforma estão pintadas na cena.
+ // O London Eye (arte/londres/roda.py) fica no fundo da cidade (dono, 27/12). Aro, cabos e cabines giram, uma volta por minuto; as pernas estão pintadas na cena, com o pé atrás dos prédios baixos.
  forever(piece(sol,{x:rx-lado/2,y:ry-lado/2,w:lado,h:lado,art:arte.roda}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
  const chuvoso=temporal(tools,tela,arte.temporal,degrau,piso);
  ponteiros(tools,tela,relogio);
