@@ -32,9 +32,9 @@
 .park-circus-stage:has(.kr-wheel) .kr-mark:after{right:auto;left:50%;top:calc(50% + 41px)}
 :is(.kr-mark,.kr-tag){--claro:#7cc9ff;--tom:#258ee3;--fundo:#11407f}
 :is(.kr-mark,.kr-tag)[data-boost="×4"]{--claro:#b9ec5c;--tom:#6fb814;--fundo:#376400}
-:is(.kr-mark,.kr-tag)[data-boost="×5"]{--claro:#ffbc85;--tom:#fb7a30;--fundo:#a83a0a}
+:is(.kr-mark,.kr-tag)[data-boost="×5"]{--claro:#e899ff;--tom:#9524e2;--fundo:#470483}
 :is(.kr-mark,.kr-tag)[data-boost="×8"]{--claro:#ff8a62;--tom:#f0401f;--fundo:#981607}
-:is(.kr-mark,.kr-tag)[data-boost="×10"]{--claro:#fff0a0;--tom:#ffc81c;--fundo:#874100}
+:is(.kr-mark,.kr-tag)[data-boost="×10"]{--claro:#9affed;--tom:#04c3ad;--fundo:#004853}
 @media(prefers-reduced-motion:no-preference){.kr-tag{animation:trPlaca .62s cubic-bezier(.3,.7,.3,1) .16s}}
 @keyframes trPlaca{32%{scale:1.26 1.38}58%{scale:.86 .94}78%{scale:.96 1.05}}
 /* O visor rosa é da vitória cheia. Voltou só uma parte: o mesmo visor, em azul. Voltou quase nada: fica como sempre. Nada é desenhado por cima da moldura. */

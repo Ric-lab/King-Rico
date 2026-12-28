@@ -9,12 +9,36 @@
 /* Aro de fora fino (dono, 26/12): 5,2 em vez de 8,6. O diâmetro da roda não muda; quem ganha é a faixa dos números. */
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{--kr-disc:calc(var(--kr-rim) - 5.2px)}
 .kr-wheel.kr-wheel .park-wheel{left:5.2px;top:5.2px}
-.kr-wheel.kr-wheel .park-wheel-rim{box-shadow:0 0 0 1.6px #792e10,0 5px 15px #33082288}
+/* Aro com reflexo de ouro e uma gema lapidada em cada casa (V-92 a V-95, publicadas direto no site em 28/12). Enquanto a roda gira pequena, a gema e o número encolhem junto. */
+.kr-wheel.kr-wheel .park-wheel-rim{
+  background:radial-gradient(closest-side,transparent 97.4%,#bf4700 97.65%,#ff9c0000 98.1%,#fffbaf66 98.9%,#b34400 99.85%),
+   conic-gradient(from -42deg,#fffbc3,#ffa200 6%,#ffce12 13%,#fff5a7 20%,#ff9300 25%,#ffdf01 36%,#d95300 45%,#ff9500 54%,#fc6700 61%,#ffcc01 73%,#fffdc4 80%,#ffb500 91%,#fffbc3);
+  box-shadow:0 0 0 1px #943000,0 3px 0 #a73a00,0 6px 12px #30082b87
+}
+.kr-wheel.kr-wheel .park-wheel-machine:after{
+ content:'';position:absolute;inset:0;pointer-events:none;border-radius:50%;z-index:2;
+ background:conic-gradient(from -40deg,transparent 0deg,#ffffdc9e 7deg,transparent 14deg,#fff6a33b 18deg,transparent 21deg,transparent 53deg,#fffdad70 61deg,transparent 73deg,transparent 96deg,#fffcbc8c 102deg,transparent 109deg,#ffb10037 138deg,transparent 151deg,#fffd9655 176deg,transparent 188deg,#71180035 221deg,transparent 243deg,#fff7a48c 267deg,transparent 279deg,transparent 300deg,#fffac777 315deg,transparent 327deg);
+ mask:radial-gradient(closest-side,#0000 90%,#0002 93%,#000 96%,#000 99%,#0000 100%)
+}
+.kr-wheel.kr-wheel .park-wheel>span:before{
+ content:"";display:block;position:absolute;left:calc(-.2 * var(--kr-disc));top:calc(-1 * var(--kr-disc));
+ width:calc(.4 * var(--kr-disc));height:calc(.22 * var(--kr-disc));
+ background:var(--gema) center / 100% 100% no-repeat;
+ transform:none;transform-origin:center
+}
+@media(prefers-reduced-motion:no-preference){
+ .kr-wheel.kr-wheel .park-wheel>span:before{transition:scale .32s cubic-bezier(.42,0,.28,1),translate .32s cubic-bezier(.42,0,.28,1)}
+ .tr-apurando .kr-wheel.kr-wheel .park-wheel>span:before{
+  scale:.86 .604;translate:0 -8.4px;
+  transition:scale .48s cubic-bezier(.38,0,.29,1),translate .48s cubic-bezier(.38,0,.29,1)
+ }
+}
 /* Forro: o meio da roda, que a slot sempre tapa, tem a cor do papel. Quando a slot muda de tamanho, o celular às vezes leva um quadro para repintar o papel, e os gomos da roda piscavam atrás das peças. */
 .kr-wheel.kr-wheel .park-wheel:after{display:block;z-index:3;inset:calc(var(--kr-disc) - 167px);background:#fffdf8}
 /* Cada número mora na casa dele (dono, 26/12: "os números na roleta estão invadindo espaços"). Com contorno e sombra ele ocupa dois terços da faixa parada, no meio dela: sobra o mesmo para o aro e para a slot,
    em todos os zooms, e nas casas dos lados ele cabe inteiro na tela. */
-.kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-0.9075 - .5em);font-size:25px;color:#fffdf2;-webkit-text-stroke:3.5px #391534;text-shadow:0 1px #ffc75d,0 2px #391534,0 3px 2px #5f132773}
+.kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-0.9075 - .5em);font-size:25px;color:#fff7a2;-webkit-text-stroke:3px #52132a;text-shadow:0 1.3px #d77500,0 2.1px #551329,0 3.2px 2px #3c001bbc}
+.kr-wheel.kr-wheel .park-wheel>span:not(.is-drawn)>b:after{content:attr(data-x);position:absolute;inset:0;-webkit-text-stroke:0;text-shadow:none;color:transparent;background:linear-gradient(#fff 49%,#fff8da 62%,#ffecab 73%,#fff 83%);-webkit-background-clip:text;background-clip:text}
 /* O sorteado cresce pelo meio e a casa dele acende por dentro: o brilho e os raios param na divisa, no aro e na slot. */
 .kr-wheel.kr-wheel .is-drawn{clip-path:path("M-54.8 -208.7A215.8 215.8 0 0 1 54.8 -208.7L43.6 -166.4A172 172 0 0 0 -43.6 -166.4Z")}
 .kr-wheel.kr-wheel .is-drawn>b{scale:1.1;transform-origin:50% 44.5%;text-shadow:0 0 6px #ffe14a,0 0 12px #ffb400,0 2px #6b1402;animation-name:trSorteado}
@@ -157,5 +181,11 @@ div[style*="roda-tony"][style*="width: 54px"]{scale:0.987;translate:-0.4px 0.3px
 div[style*="roda-tucker"][style*="width: 54px"]{scale:0.998;translate:-0.4px 0.5px} /* Tucker */
 div[style*="roda-ray"][style*="width: 54px"]{scale:0.986;translate:-0.4px -0.2px} /* Ray */
 
-/* Casa do ×10 em ouro claro: o número vai escuro, com contorno creme; sorteado, volta ao branco dos outros (V-78, V-84 e V-90). */
-.kr-wheel.kr-wheel .park-wheel>span:not(.is-drawn)>b[data-x="×10"]{color:#391534;-webkit-text-stroke:1.5px #fff4bf;text-shadow:0 1.25px #fff3b4}
+/* A mesma cor e o mesmo contorno em todos os multiplicadores (V-95). */
+.kr-wheel.kr-wheel .park-wheel>span:not(.is-drawn)>b{
+ font:900 26px/1 'Baloo 2',sans-serif;letter-spacing:-.035em;translate:0 3.5px;
+ color:#fffff3;-webkit-text-stroke:1.5px #611325;text-shadow:0 1px #ffbf54,0 2.2px #752005,0 3px 3px #250019bb
+}
+@media(prefers-reduced-motion:no-preference){
+ .tr-apurando .kr-wheel.kr-wheel .park-wheel>span:not(.is-drawn)>b{translate:0 -6.4px}
+}

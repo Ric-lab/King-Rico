@@ -4,6 +4,10 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-95 · 28/12 · A mesma cor e o mesmo contorno em todos os multiplicadores da roleta
+- V-94 · 28/12 · Gema do ×10 em verde-água
+- V-93 · 28/12 · Gemas da roleta sem as bolinhas; ×5 em ametista
+- V-92 · 28/12 · Casas e multiplicadores da roleta redesenhados com o acabamento do baú e do escudo
 - V-91 · 28/12 · Londres com o dia inteiro: sol manso, sol forte, pôr do sol, noite, chuva e amanhecer; roda-gigante mais para trás e com luz mais suave; 30 St Mary Axe aceso à noite
 - V-90 · 28/12 · Aro da roleta com o ouro das peças, reflexo nas casas e pinos nas divisórias; pedra azul um pouco menor
 - V-89 · 28/12 · Pedra azul com seis facetas certas e passaporte mais compacto nos rolos

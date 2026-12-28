@@ -1,44 +1,42 @@
-function disc(){
-  // Ouro com relevo, reflexo em cada casa e pino nas divisórias (V-90, publicada direto no site em 28/12).
-  // O disco e os reflexos formam uma única imagem. Só o disco gira.
-  const gradients=Object.entries(TONES).map(([x,[dark,base,light]])=>
-    `<radialGradient id="t${x}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100">
-      <stop offset=".776" stop-color="${dark}"/>
-      <stop offset=".835" stop-color="${base}"/>
-      <stop offset=".915" stop-color="${base}"/>
-      <stop offset=".989" stop-color="${light}"/>
-      <stop offset="1" stop-color="${dark}"/>
-    </radialGradient>`).join("");
-  const slice=(start,end,r)=>`M0 0L${spot(r,start)}A${r} ${r} 0 0 1 ${spot(r,end)}Z`;
-  const sectors=POCKETS.map((x,i)=>`<path fill="url(#t${x})" d="${slice((i-.5)*SEG,(i+.5)*SEG,100)}"/>`).join("");
-  const highlights=POCKETS.map((_,i)=>`<g transform="rotate(${i*SEG})">
-    <path fill="url(#edge)" d="${slice(-SEG/2,SEG/2,100)}"/>
-    <path fill="#fff" opacity=".23" d="M-23 -95.2 Q-2 -100.6 22 -95.5 Q14 -93.1 6 -93.3 Q-9 -94.8 -23 -89.8Z"/>
-    <path fill="#fff" opacity=".78" d="M-21.6 -94.7 Q-13.6 -97.4 -1.5 -96.9 Q-11.4 -96.5 -20.8 -93.4 Q-22 -93.4 -21.6 -94.7Z"/>
-    <path fill="#fff" opacity=".58" d="M17.8 -93.9 Q21 -95.4 22.7 -94 Q22.5 -92.4 17.8 -93.9Z"/>
-  </g>`).join("");
-  const dividers=POCKETS.map((_,i)=>`<g transform="rotate(${(i+.5)*SEG})">
-      <path d="M0 -100V-75" stroke="#812900" stroke-width="2.9" opacity=".67"/>
-      <path d="M0 -100V-75" stroke="url(#bar)" stroke-width="1.95"/>
-      <circle cy="-91.1" r="2.25" fill="#833300"/>
-      <circle cy="-91.35" r="2.03" fill="url(#pin)"/>
-  </g>`).join("");
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">
-    <defs>${gradients}
-      <linearGradient id="edge">
-        <stop stop-color="#470024" stop-opacity=".5"/><stop offset=".11" stop-color="#570027" stop-opacity="0"/>
-        <stop offset=".87" stop-color="#520020" stop-opacity="0"/><stop offset="1" stop-color="#4a0019" stop-opacity=".52"/>
-      </linearGradient>
-      <linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="-1" x2="1">
-        <stop stop-color="#ed7600"/><stop offset=".34" stop-color="#fff8ad"/><stop offset=".59" stop-color="#ffda36"/><stop offset="1" stop-color="#ce5700"/>
-      </linearGradient>
-      <radialGradient id="pin" cx=".32" cy=".26" r=".76">
-        <stop stop-color="#fff"/><stop offset=".16" stop-color="#fffbd2"/><stop offset=".35" stop-color="#ffe238"/>
-        <stop offset=".73" stop-color="#f79400"/><stop offset=".91" stop-color="#b94c00"/><stop offset="1" stop-color="#ffb024"/>
-      </radialGradient>
-    </defs>
-    ${sectors}${highlights}${dividers}
-    <circle r="99.6" fill="none" stroke="#702007" stroke-opacity=".76" stroke-width=".8"/>
-  </svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+function disc(disco){
+  // Doze gemas lapidadas com moldura de ouro, uma por casa (V-92 a V-95, publicadas direto no site em 28/12). A roda é só o aro; cada casa recebe a sua gema em --gema (roda.css).
+  const pal={
+   1:['#ffbdd2','#ff4c91','#fa0759','#d00038','#840020','#4a0010'],
+   2:['#c0ffff','#00c9ff','#0075ff','#0034e1','#00197f','#060440'],
+   5:['#f7deff','#dc74ff','#ac25ff','#7600d4','#440089','#220052'],
+   10:['#f3fffe','#90fff0','#20ebcd','#02bca8','#007875','#004957']
+  };
+  const stops=cs=>cs.map(([pos,color,opacity=1])=>`<stop offset="${pos}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('');
+  const lin=(id,cs,axis='x2="0" y2="1"')=>`<linearGradient id="${id}" ${axis}>${stops(cs)}</linearGradient>`;
+  const rad=(id,cs,axis='cx=".35" cy=".28" r=".72"')=>`<radialGradient id="${id}" ${axis}>${stops(cs)}</radialGradient>`;
+  const gold=[[0,'#9a2e00'],[.05,'#ff9300'],[.14,'#ffd109'],[.27,'#fff797'],[.37,'#ffcb00'],[.62,'#ff9b00'],[.8,'#da5100'],[.94,'#ffb700'],[1,'#9a2300']];
+  const image=svg=>`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  const rim=rad('rim',[[.765,'#a02b00'],[.786,'#ffad00'],[.81,'#d85800'],[.85,'#ffa300'],[.91,'#ffca04'],[.975,'#ff9c00'],[.99,'#ffe355'],[1,'#ff8600']],'cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse"');
+  const cut='M-18 -9L-14 -17Q0 -19 14 -17L18 -9 13 -.8Q0 1 -13 -.8Z';
+  // As quatro gemas usam a mesma lapidação. Cada cor gera um único SVG.
+  const gems=Object.fromEntries(Object.entries(pal).map(([n,[a,b,c,d,e,f]])=>{
+   const defs=[
+    lin('relief',gold,'x1="0" y1=".12" x2=".9" y2=".72"'),
+    rad('spark',[[0,'white'],[.25,'#fff',.75],[1,'#fff',0]],'cx=".5" cy=".5" r=".5"'),
+    rad('t'+n,[[0,b],[.45,c],[.77,d],[.97,e],[1,f]],'cx=".41" cy=".36" r=".76"'),
+    lin('sh'+n,[[0,a],[.41,b],[.72,c],[1,d]],'x2=".8" y2=".52"'),
+    lin('side'+n,[[0,c],[.45,d],[.96,e]]),
+    lin('base'+n,[[0,d],[.4,f],[.91,e],[1,b]],'x2=".97" y2=".3"')
+   ].join('');
+   const gem=`<g transform="translate(0 -81.2) scale(.98 .90)">
+     <path d="${cut}" fill="#722000" stroke="#b54600" stroke-width="3.65" stroke-linejoin="round"/>
+     <path d="${cut}" fill="#792000" stroke="url(#relief)" stroke-width="3" stroke-linejoin="round"/>
+     <path d="${cut}" fill="url(#base${n})" stroke="#761d00" stroke-width=".85"/>
+     <path d="M-18 -9L-14 -17Q0 -19 14 -17L10 -13Q0 -14.5 -10 -13L-13 -9Z" fill="url(#sh${n})"/>
+     <path d="M-18 -9L-13 -9 -9 -4 -13 -.8Z" fill="url(#sh${n})"/>
+     <path d="M14 -17L18 -9 13 -.8 9 -4 13 -9 10 -13Z" fill="url(#side${n})"/>
+     <path d="M-13 -9L-10 -13 Q0 -14.5 10 -13L13 -9 9 -4 Q0 -3 -9 -4Z" fill="url(#t${n})" stroke="${b}" stroke-width=".25"/>
+     <path d="M-18 -9L-13 -9 -10 -13 -14 -17M-10 -13 Q0 -14.5 10 -13" fill="none" stroke="${a}" stroke-width=".25"/>
+     <ellipse cx="-12.25" cy="-13.5" rx="4" ry="1.85" transform="rotate(-29 -12 -13)" fill="url(#spark)"/>
+    </g>`;
+   const art=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -100 40 22"><defs>${defs}</defs>${gem}</svg>`;
+   return [n,image(art)];
+  }));
+  POCKETS.forEach((n,i)=>disco.children[i].style.setProperty('--gema',gems[n]));
+  return image(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><defs>${rim}</defs><circle r="100" fill="url(#rim)"/></svg>`);
 }

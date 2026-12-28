@@ -54,12 +54,12 @@ await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,pe
 // Vezes 1,3 eles voltam a tomar a janela inteira, com os raios terminando no aro.
 await troca(P+'royal-sign.mjs',['font-size:${m.width}px','font-size:${m.width*1.3}px']);
 await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.3/95']);
-// Cores da roda (V-78, publicada direto no site em 27/12 com a paleta que o dono aprovou): magenta no ×1, azul no ×2, laranja e ouro, e contorno mais escuro no ×10 que voa. O disco (disco.txt) e o aro de ouro em volta são da V-90, também direto no site; os números estão em roda.css.
+// Cores da roda (V-78, publicada direto no site em 27/12 com a paleta que o dono aprovou): magenta no ×1 e azul no ×2; o ×5 virou ametista e o ×10, verde-água, na V-93 e na V-94. As gemas (disco.txt) e o aro de ouro são da V-92 à V-95, também direto no site; os números estão em roda.css.
 await troca(P+'royal-wheel.mjs',
- ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#a30550','#eb2176','#ff709b'],2:['#154a9d','#258ee3','#99dcff'],5:['#cf480e','#ff8b49','#ffd493'],10:['#df9208','#ffe077','#fffdd1']"],
+ ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#a30550','#eb2176','#ff709b'],2:['#154a9d','#258ee3','#99dcff'],5:['#470483','#9524e2','#e899ff'],10:['#004853','#04c3ad','#9affed']"],
  [(await readFile(path.join(jogo,P,'royal-wheel.mjs'),'utf8')).match(/function disc\(\)\{[\s\S]*?\n\}\n/)[0],await readFile(path.join(aqui,'disco.txt'),'utf8')],
- ["n.style.setProperty('--tone',TONES[x][0])","n.style.setProperty('--tone',x===10?'#874100':TONES[x][0])"]);
-await troca(P+'royal.css',['background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}','background:radial-gradient(closest-side,transparent 97.5%,#aa4100aa 97.7%,#ffcb2000 98.45%,#fff7aa9c 99.28%,#b7460066 100%),conic-gradient(from -35deg,#fff8a1,#ffb914 13%,#ff8510 22%,#ffe74a 32%,#fff9a0 35%,#ffc520 40%,#d96a03 55%,#ffa309 65%,#fff694 78%,#ffb509 86%,#ffe043 96%,#fff8a1)}'],
+ ['disc()+','disc(rotor)+']);
+await troca(P+'royal.css',['inset:0;box-shadow:0 0 0 2px #792e10,0 5px 15px #33082288;\n background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}','inset:0}'],['--boost:#d00850','--boost:#470483'],['--boost:#e8640a','--boost:#004853'],
  // O tamanho das peças é todo de roda.css; o bloco da prévia sai para não disputar com ele.
  [(await readFile(path.join(jogo,P,'royal.css'),'utf8')).match(/ \/\* Tamanho das artes: --kr-big[\s\S]*?var\(--kr-big,1\)\)!important\}\n/)[0],'']);
 // Câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
