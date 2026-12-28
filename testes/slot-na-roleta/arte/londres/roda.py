@@ -73,25 +73,25 @@ def caixa(nome, x0, x1, y0, y1, z0, z1, mat):
 def monta(noite):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if noite:
-        aco, cabo, no_meio = material('aco', (.20, .20, .36), .3, .35), material('cabo', (.55, .50, .62), .1, .5, .35, (1., .78, .62)), material('meio', (.5, .4, .3), .2, .3, .80, (1., .66, .26))
+        aco, cabo, no_meio = material('aco', (.20, .20, .36), .3, .35), material('cabo', (.40, .32, .30), .1, .5, .80, (1., .70, .34)), material('meio', (.5, .4, .3), .2, .3, .80, (1., .66, .26))
         vidro, aro_da_cabine = material('vidro', (.05, .03, .01), 0, .4, 1., (1., .52, .10)), material('anel', (.45, .36, .40), .2, .4, .22, (1., .5, .25))
     else:
-        aco, cabo, no_meio = material('aco', (.40, .46, .59), .45, .25), material('cabo', (.30, .36, .48), .2, .45), material('meio', (.48, .55, .68), .5, .20)
-        vidro, aro_da_cabine = material('vidro', (.04, .19, .47), 0, .12), material('anel', (.44, .50, .63), .3, .3)
+        aco, cabo, no_meio = material('aco', (.27, .33, .47), .45, .25), material('cabo', (.20, .25, .37), .2, .45), material('meio', (.33, .40, .55), .5, .20)
+        vidro, aro_da_cabine = material('vidro', (.02, .15, .45), 0, .10), material('anel', (.30, .36, .50), .3, .3)
     volta = np.linspace(0, tau, 257)[:-1]
-    gira = [tubos('aro', [([em(a, 1., y) for a in volta], .0145, True) for y in (-.05, .05)] + [([em(a, .915) for a in volta], .0105, True)], aco)]
+    gira = [tubos('aro', [([em(a, 1., y) for a in volta], .0195, True) for y in (-.05, .05)] + [([em(a, .915) for a in volta], .0145, True)], aco)]
     passo = tau / 64
-    zigue = [([em((k + v) * passo, .915), em((k + .5) * passo, 1., y)], .0052, False) for k in range(64) for v in (0, 1) for y in (-.05, .05)]
-    zigue += [([em((k + .5) * passo, 1., -.05), em((k + .5) * passo, 1., .05)], .0052, False) for k in range(64)]
+    zigue = [([em((k + v) * passo, .915), em((k + .5) * passo, 1., y)], .0068, False) for k in range(64) for v in (0, 1) for y in (-.05, .05)]
+    zigue += [([em((k + .5) * passo, 1., -.05), em((k + .5) * passo, 1., .05)], .0068, False) for k in range(64)]
     gira.append(tubos('trelica', zigue, aco, 6))
-    gira.append(tubos('cabos', [([em((k + (.9 if k % 4 < 2 else -.9)) * passo, .062, -.10 if k % 2 else .10), em(k * passo, .912)], .0027, False) for k in range(64)], cabo, 6))
+    gira.append(tubos('cabos', [([em((k + (.9 if k % 4 < 2 else -.9)) * passo, .062, -.10 if k % 2 else .10), em(k * passo, .912)], .0036, False) for k in range(64)], cabo, 6))
     gira.append(tubos('cubo', [([(0, -.13, 0), (0, .13, 0)], .046, False)] + [([(0, y - .012, 0), (0, y + .012, 0)], .078, False) for y in (-.10, .10)], no_meio, 40))
     gira.append(bola('nariz', (0, -.13, 0), (.043, .035, .043), no_meio))
     for k in range(CABINES):
         a = k * tau / CABINES
-        gira.append(bola(f'cabine{k}', em(a, 1.086), (.056, .105, .056), vidro))
+        gira.append(bola(f'cabine{k}', em(a, 1.086), (.061, .105, .061), vidro))
         c, u, w = em(a, 1.086), em(a, 1.), em(a + pi / 2, 1.)
-        gira.append(tubos(f'anel{k}', [([c + (0, y, 0) + .057 * (cos(t) * u + sin(t) * w) for t in np.linspace(0, tau, 33)[:-1]], .0068, True) for y in (-.05, .05)]
+        gira.append(tubos(f'anel{k}', [([c + (0, y, 0) + .062 * (cos(t) * u + sin(t) * w) for t in np.linspace(0, tau, 33)[:-1]], .0068, True) for y in (-.05, .05)]
                           + [([em(a, 1., y), em(a, 1.03, y)], .012, False) for y in (-.05, .05)], aro_da_cabine, 8))
     t = np.linspace(0, 1, 24)
     fixa = [tubos('pernas', [([(s * (.03 + .33 * v), .20 + .12 * v, -.02 + (CHAO - .1) * v) for v in t], .028 + .030 * np.sin(pi * np.clip(t, 0, 1)) ** .8, False) for s in (-1, 1)], aco, 20),
