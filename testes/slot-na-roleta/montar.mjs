@@ -54,11 +54,12 @@ await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,pe
 // Vezes 1,3 eles voltam a tomar a janela inteira, com os raios terminando no aro.
 await troca(P+'royal-sign.mjs',['font-size:${m.width}px','font-size:${m.width*1.3}px']);
 await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.3/95']);
-// Cores da roda (V-78, publicada direto no site em 27/12 com a paleta que o dono aprovou): magenta no ×1, azul no ×2, laranja e ouro, riscas cor de creme bem leves e contorno mais escuro no ×10 que voa. O número do ×10 está em roda.css.
+// Cores da roda (V-78, publicada direto no site em 27/12 com a paleta que o dono aprovou): magenta no ×1, azul no ×2, laranja e ouro, e contorno mais escuro no ×10 que voa. O disco liso e o aro num degradê só são da V-84, também direto no site (disco.txt); os números estão em roda.css.
 await troca(P+'royal-wheel.mjs',
  ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#a30550','#eb2176','#ff709b'],2:['#154a9d','#258ee3','#99dcff'],5:['#cf480e','#ff8b49','#ffd493'],10:['#df9208','#ffe077','#fffdd1']"],
- ['fill="#fff" opacity=".22"','fill="#fff3c9" opacity=".085"'],
+ [(await readFile(path.join(jogo,P,'royal-wheel.mjs'),'utf8')).match(/function disc\(\)\{[\s\S]*?\n\}\n/)[0],await readFile(path.join(aqui,'disco.txt'),'utf8')],
  ["n.style.setProperty('--tone',TONES[x][0])","n.style.setProperty('--tone',x===10?'#874100':TONES[x][0])"]);
+await troca(P+'royal.css',['background:linear-gradient(105deg,#b3600a,#ffdf65 18%,#fffbc2 32%,#ffb52e 48%,#fff5a0 70%,#b76008)}','background:linear-gradient(160deg,#fff1a3 2%,#ffcb48 47%,#e28b12 100%)}']);
 // Câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
 await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.classList.add('kr-trio-zoom');fc._zoom?.trinca(depth);"],
  ['boom();lamps();quake();','boom();lamps();quake();fc._zoom?.estouro(times);'],
@@ -192,7 +193,7 @@ await troca(P+'place-life.mjs',
  peixes({piece,forever,acted},tela,'/assets/scenes/roda-koi.webp');`],["art:['/assets/scenes/life-smoke.webp','/assets/scenes/life-lights-fuji.webp']","art:["+['smoke','skytree','tsuru','aceno-e','aceno-d','koi'].map(n=>`'/assets/scenes/roda-${n}.webp'`).join()+"]"],["h:88,art:'/assets/scenes/life-smoke.webp'","h:88,art:'/assets/scenes/roda-smoke.webp'"],
  // Londres (dono, 27/12: "faça Londres com imagem"): da prévia ficam o passo do relógio e a volta da roda-gigante; a cena inteira está em vida.mjs, sobre a pintura de arte/londres.
  [(await readFile(path.join(jogo,P,'place-life.mjs'),'utf8')).match(/function london\(frame\)\{[\s\S]*?\n\}\n/)[0],"function london(tela){\n return londres({piece,forever},tela,LONDRES);\n}\n"],
- ["london:{build:london,art:['/assets/scenes/life-eye.webp','/assets/scenes/life-cover-london.webp']}","london:{build:london,art:['/assets/scenes/roda-clouds.webp','/assets/scenes/roda-cover-london.webp','/assets/scenes/roda-eye.webp','/assets/scenes/roda-stand.webp']}"],
+ ["london:{build:london,art:['/assets/scenes/life-eye.webp','/assets/scenes/life-cover-london.webp']}","london:{build:london,art:['/assets/scenes/roda-clouds.webp','/assets/scenes/roda-cover-london.webp','/assets/scenes/roda-eye.webp']}"],
  ...['paris','taj-mahal'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
  ['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-egypt-v2.webp','/assets/scenes/roda-cover-egypt.webp'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
 for(const f of await readdir(path.join(jogo,cenas)))if(/^(mini-.*|royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|bulbs|balloon|mill|caravan|eye|snow|bell))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||/^(life|mini)-/.test(f)))await rm(path.join(jogo,cenas,f));

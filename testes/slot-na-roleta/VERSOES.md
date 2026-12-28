@@ -4,6 +4,8 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-85 · 28/12 · Roda-gigante de Londres refeita como a London Eye, no fundo da cidade; apagada com sol e acesa na chuva
+- V-84 · 28/12 · Aro e casas da roleta mais limpos, bordas suaves e números com mais contraste
 - V-83 · 27/12 · Londres pintada, com sol e com chuva: prédio alto ao longe entre outros prédios de vidro, roda-gigante que acende na chuva, nuvens e relógio andando; volta o diamante com moldura de ouro
 - V-82 · 27/12 · Diamante com moldura de ouro; Parque Real sem a cachoeira da direita e com a cachoeira da esquerda refeita em garganta de pedra, com brilho recortado só na água
 - V-81 · 27/12 · Plaquinhas dos multiplicadores nas cores novas da roda (×2 azul)

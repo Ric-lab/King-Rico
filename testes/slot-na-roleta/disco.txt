@@ -1,0 +1,8 @@
+function disc(){
+ // Fundo de cor lisa, com relevo só nas bordas da faixa (V-84, publicada direto no site em 27/12): saíram as riscas em espiral e a sombra para o centro, e a divisória ganhou um fio escuro por baixo do dourado.
+ const divisorias=POCKETS.map((_,i)=>`M0 0L${spot(100,(i+.5)*SEG)}`).join('');
+ const cores=Object.entries(TONES).map(([v,[escuro,vivo,claro]])=>`<radialGradient id="t${v}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset=".79" stop-color="${escuro}"/><stop offset=".85" stop-color="${vivo}"/><stop offset=".96" stop-color="${vivo}"/><stop offset=".995" stop-color="${claro}"/></radialGradient>`).join('');
+ const casas=POCKETS.map((v,i)=>`<path fill="url(#t${v})" d="M0 0L${spot(100,(i-.5)*SEG)}A100 100 0 0 1 ${spot(100,(i+.5)*SEG)}Z"/>`).join('');
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><defs>${cores}</defs>${casas}<path stroke="#71300b" stroke-opacity=".5" stroke-width="1.75" d="${divisorias}"/><path stroke="#ffe48a" stroke-width="1.15" d="${divisorias}"/><circle r="99.7" fill="none" stroke="#913a0f" stroke-opacity=".72" stroke-width=".6"/></svg>`;
+ return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
