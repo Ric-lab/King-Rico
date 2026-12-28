@@ -158,12 +158,33 @@ export function rioDoTaj(tools,tela,{barco,lamparina,chamas}){
  for(const l of [[566,130000,.02],[574,118000,.95],[588,108000,.05],[602,100000,.9]])solta(l);
 }
 
-// Londres (dono, 27/12: "faça Londres com imagem"): a cidade é pintura de gerador de imagem, uma com sol e outra com chuva, feita em cima da primeira (arte/londres).
-// O que se mexe, de trás para a frente: o que é do sol (as nuvens, o que passa na frente delas e a roda-gigante), a pintura do temporal, os ponteiros do Big Ben, as luzes da roda e a chuva.
-const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',roda:'/assets/scenes/roda-eye.webp',temporal:'/assets/scenes/roda-london-storm.webp',acesa:'/assets/scenes/roda-eye-lit.webp',neon:'/assets/scenes/roda-neon.webp'};
-export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,lado,clarao],relogio,degrau,piso}){
- const {piece,forever}=tools,sol=piece(tela,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),arte=LONDRES_ARTE;
+// Londres (dono, 27/12: "faça Londres com imagem"): a cidade é pintura de gerador de imagem, uma para cada hora do dia, todas feitas em cima da mesma (arte/londres).
+// O que se mexe, de trás para a frente: as nuvens do sol e o que passa na frente delas, as horas, a roda-gigante, as luzes dela e do 30 St Mary Axe, os ponteiros do Big Ben e a chuva.
+const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',frenteForte:'/assets/scenes/roda-cover-london-noon.webp',roda:'/assets/scenes/roda-eye.webp',
+ acesa:'/assets/scenes/roda-eye-lit.webp',neon:'/assets/scenes/roda-neon.webp',predio:'/assets/scenes/roda-gherkin.webp',
+ noon:'/assets/scenes/roda-london-noon.webp',dusk:'/assets/scenes/roda-london-dusk.webp',night:'/assets/scenes/roda-london-night.webp',storm:'/assets/scenes/roda-london-storm.webp',dawn:'/assets/scenes/roda-london-dawn.webp'};
+// O dia inteiro (dono, 27/12): sol manso, sol forte, uma nuvem que passa, sol dourado, pôr do sol, noite, chuva, amanhece e sol de novo. Quem abre a cena vê sol.
+// Folha grande de imagem ocupa memória de vídeo mesmo transparente, e quando ela acaba o celular solta pedaços da tela e redesenha: a tela pisca (dono, 25/12). Por isso nunca há mais de duas horas em
+// cena: cada uma entra por cima da anterior, que só sai depois de coberta, e o sol volta quando a última some. São [milissegundos, quanto se vê]: primeiro a pintura, depois a cor lisa que cobre o piso.
+const DIA=108000,CHOVE=[70500,72500,85000,88000],LUZES=[[40500,0],[46500,1],[88000,1],[93500,0]],HORAS={
+ noon:[[[8000,0],[13000,1],[18000,1],[22000,.35],[23000,.35],[27000,.9],[29000,.9],[34000,0]]],
+ dusk:[[[36000,0],[42000,1],[58000,1],[58001,0]],[[36000,0],[42000,1],[52000,1],[58000,0]]],
+ night:[[[52000,0],[58000,1],[72000,1],[72001,0]],[[52000,0],[58000,1],[67000,1],[72000,0]]],
+ storm:[[[67000,0],[72000,1],[93000,1],[93001,0]],[[67000,0],[72000,1],[87000,1],[93000,0]]],
+ dawn:[[[87000,0],[93000,1],[97500,1],[107000,0]]],
+};
+const passa=(forever,node,pontos)=>{forever(node,[[0,0],...pontos,[DIA,0]].map(([ms,opacity])=>({opacity,offset:ms/DIA,easing:'ease-in-out'})),DIA);return node;};
+const veste=async(nos,art)=>{const im=new Image();im.src=art;try{await im.decode();for(const node of nos){node.style.backgroundImage=`url("${art}")`;node.dataset.pronta=1;}}catch{}};
+export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,lado,clarao,telhado],predio,relogio,degrau,piso}){
+ const {piece,forever}=tools,arte=LONDRES_ARTE,vazia=pai=>piece(pai,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),chegam=[];
  const recorte=(pai,folha,[W,H],[u,v,w,h],x,y,s=1,css='')=>piece(pai,{x,y,w:w*s,h:h*s,art:folha,css:`background-size:${W*s}px ${H*s}px;background-position:${-u*s}px ${-v*s}px;${css}`});
+ // A pintura vai até o degrau; dali para baixo o piso só muda de cor, porque cor lisa não ocupa memória de vídeo. A cor entra um pouco por baixo da pintura, para não sobrar um fio claro na emenda.
+ const hora=nome=>{
+  const [pintura,cor=pintura]=HORAS[nome],chao=passa(forever,piece(tela,{x:0,y:degrau-3,w:863,h:1826-degrau,css:`background:${piso[nome]};`}),cor),folha=passa(forever,piece(tela,{x:0,y:0,w:863,h:degrau}),pintura);
+  chegam.push([[folha],arte[nome]]);
+  return {nos:[chao,folha],pinturas:[folha],de:pintura[0][0]-1500,cheia:pintura[1][0]+300,sai:pintura.at(-2)[0]-1500,ate:pintura.at(-1)[0]+300,vem:false};
+ };
+ const forte=hora('noon'),sol=vazia(tela);
  // Cada nuvem é uma peça pequena que atravessa o céu devagar, da esquerda para a direita. Uma faixa de céu inteira ocupava 5 MB de memória de vídeo.
  const ceu=piece(sol,{x:0,y:0,w:863,h:436,css:'overflow:hidden;will-change:auto;'});
  for(const [qual,y,s,T,sai,luz] of nuvens.voo){
@@ -171,13 +192,39 @@ export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,lado,clarao],relog
   forever(recorte(ceu,arte.nuvens,nuvens.folha,peca,-W,y,s,`opacity:${luz};`),[{transform:'translateX(0)'},{transform:`translateX(${863+W}px)`}],T,{delay:-sai*T});
  }
  for(const peca of frente.pecas)recorte(sol,arte.frente,frente.folha,peca,peca[0],peca[1],1,'will-change:auto;');
- // O London Eye (arte/londres/roda.py) fica no fundo da cidade (dono, 27/12). Aro, cabos e cabines giram, uma volta por minuto; as pernas estão pintadas na cena, com o pé atrás dos prédios baixos.
- forever(piece(sol,{x:rx-lado/2,y:ry-lado/2,w:lado,h:lado,art:arte.roda}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],60000);
- const chuvoso=temporal(tools,tela,arte.temporal,degrau,piso);
+ const naFrente=frente.pecas.map(peca=>passa(forever,recorte(sol,'',frente.folha,peca,peca[0],peca[1]),HORAS.noon[0]));
+ for(const lista of [forte.nos,forte.pinturas])lista.push(...naFrente);
+ chegam.push([naFrente,arte.frenteForte]);
+ const resto=['dusk','night','storm','dawn'].map(hora),[tarde]=resto,manha=resto.at(-1);
+ // O London Eye (arte/londres/roda.py) fica lá no fundo da cidade (dono, 27/12). Aro, cabos e cabines giram, uma volta por minuto, atrás dos prédios baixos; as pernas estão pintadas na cena.
+ const longe=piece(tela,{x:rx-clarao/2,y:ry-clarao/2,w:clarao,h:telhado-ry+clarao/2,css:'overflow:hidden;will-change:auto;'}),gira=(pai,art,tam,volta,T)=>{
+  const peca=piece(pai,{x:(clarao-tam)/2,y:(clarao-tam)/2,w:tam,h:tam,art});forever(peca,[{transform:'rotate(0deg)'},{transform:`rotate(${volta}deg)`}],T);return peca;
+ };
+ const deDia=gira(longe,arte.roda,lado,360,60000);
+ // Com sol a roda fica apagada (dono, 25/12). Quando escurece acendem as cabines, em âmbar, o tubo de neon do aro, com as cores correndo em volta dela, e o 30 St Mary Axe.
+ const acende=pai=>passa(forever,vazia(pai),LUZES),aro=[acende(longe),acende(longe)],luzes=[...aro,acende(tela)];
+ chegam.push([[gira(aro[0],'',clarao,360,60000)],arte.acesa],[[gira(aro[1],'',clarao,-360,22000)],arte.neon]);
+ // No prédio são três folhas do mesmo desenho, uma um pouco depois da outra: a claridade sobe devagar por ele, sem nada apagar.
+ const [bx,by,bw,bh]=predio;
+ chegam.push([[0,1,2].map(k=>{const peca=piece(luzes[2],{x:bx,y:by,w:bw,h:bh,css:`background-size:300% 100%;background-position:${k*50}% 0;`});forever(peca,[{opacity:1},{opacity:.62},{opacity:1}],7200,{easing:'ease-in-out',delay:-k*2400});return peca;}),arte.predio]);
  ponteiros(tools,tela,relogio);
- const luzes=piece(tela,{x:0,y:0,w:0,h:0,css:'will-change:auto;'});
- rodaAcesa(tools,luzes,arte,{x:rx-clarao/2,y:ry-clarao/2,w:clarao,h:clarao});
- return tempo(tools,tela,{temporal:chuvoso,sol,luzes});
+ const relogioDoDia=forte.pinturas[0].getAnimations()[0],agora=()=>(relogioDoDia.currentTime||0)%DIA,agua=chuva(tools,tela,agora);
+ // Uma imagem de cada vez, depois que o jogo abriu.
+ const espera=setTimeout(async()=>{for(const [nos,art] of chegam){if(!nos[0].isConnected)return;await veste(nos,art);}},2400);
+ const cena=()=>{
+  const t=agora(),mostra=(node,sim)=>{const d=sim?'':'none';if(node.style.display!==d)node.style.display=d;},pronta=h=>h.pinturas.every(node=>node.dataset.pronta);
+  // Sem a pintura carregada (internet lenta) a hora não entra nesta volta, e o dia só escurece com todas as que faltam em mãos: até lá continua sol.
+  if(t<forte.de||t>forte.ate)forte.vem=pronta(forte);
+  if(t<tarde.de||t>manha.ate){const vem=resto.every(pronta);for(const h of resto)h.vem=vem;}
+  for(const h of [forte,...resto])for(const node of h.nos)mostra(node,h.vem&&t>h.de&&t<h.ate);
+  mostra(sol,!tarde.vem||t<tarde.cheia||t>manha.sai);
+  for(const node of luzes)mostra(node,tarde.vem&&t>LUZES[0][0]-1500&&t<LUZES[3][0]+300);
+  mostra(deDia,!tarde.vem||t<LUZES[1][0]||t>LUZES[2][0]-300);
+  agua(tarde.vem&&t>CHOVE[0]-200&&t<CHOVE[3]+200);
+ };
+ cena();
+ const passo=matchMedia('(prefers-reduced-motion:reduce)').matches?0:setInterval(cena,200);
+ return ()=>{clearInterval(passo);clearTimeout(espera);agua(false);};
 }
 // O Big Ben anda: doze pulos por volta, e o das horas acompanha.
 function ponteiros({piece,forever},tela,[x,y,r]){
@@ -189,37 +236,6 @@ function ponteiros({piece,forever},tela,[x,y,r]){
  forever(hora,[{transform:'rotate(300deg)'},{transform:'rotate(660deg)'}],21600*12);
 }
 
-// Londres: de tempos em tempos o tempo vira. O céu fecha, a cidade acende, chove, e o sol volta. Quem abre a cena vê sol.
-// O temporal não pode travar o jogo nem fazer a tela piscar (dono, 25/12). Folha grande de imagem ocupa memória de vídeo mesmo transparente, e quando ela acaba o celular solta pedaços da tela e redesenha.
-// Por isso a cidade na chuva é uma pintura só, sol e temporal só existem juntos na passagem de um para o outro (`tempo`) e a chuva é riscada gota a gota numa tela pequena (`chuva`).
-const VIRA=58000,clima=(quando,dentro,fora)=>[0,...quando,VIRA].map((ms,k)=>({...(k===2||k===3?dentro:fora),offset:ms/VIRA,easing:'ease-in-out'}));
-const FECHA=[9000,13000,28200,33000],CHOVE=[13000,14600,26600,28200],aparece=(forever,node,quando)=>{forever(node,clima(quando,{opacity:1},{opacity:0}),VIRA);return node;};
-const veste=(node,art,ms)=>setTimeout(async()=>{
- if(!node.isConnected)return;                                // o jogador já foi para outro lugar
- const im=new Image();im.src=art;
- try{await im.decode();node.style.backgroundImage=`url("${art}")`;node.dataset.pronta=1;}catch{}
-},ms);
-// A pintura vai até o degrau; dali para baixo o piso só escurece, porque cor lisa não ocupa memória de vídeo. A sombra entra um pouco por baixo da pintura, para não sobrar um fio claro na emenda.
-function temporal({piece,forever},tela,arte,degrau,cor){
- const piso=aparece(forever,piece(tela,{x:0,y:degrau-3,w:863,h:1826-degrau,css:`background:${cor};`}),FECHA),ceu=aparece(forever,piece(tela,{x:0,y:0,w:863,h:degrau}),FECHA);
- veste(ceu,arte,2400);
- return [ceu,piso];
-}
-// Quem está em cena em cada hora do ciclo, contada pela animação do próprio temporal. Tudo entra com folga, ainda transparente ou tapado, e sai quando já não se vê.
-function tempo({piece},tela,{temporal,sol,luzes}){
- const [ceu]=temporal,relogio=ceu.getAnimations()[0],agora=()=>(relogio.currentTime||0)%VIRA,agua=chuva({piece},tela,agora);
- let vem=false;                                              // sem a pintura carregada (internet lenta) o céu não fecha nesta volta
- const cena=()=>{
-  const t=agora(),mostra=(node,sim)=>{const d=sim?'':'none';if(node.style.display!==d)node.style.display=d;};
-  if(t<7200||t>33100)vem=!!ceu.dataset.pronta;
-  mostra(sol,!vem||t<13600||t>26200);
-  const escuro=vem&&t>7200&&t<33100;for(const node of [...temporal,luzes])mostra(node,escuro);
-  agua(vem&&t>CHOVE[0]-200&&t<CHOVE[3]+200);
- };
- cena();
- const passo=matchMedia('(prefers-reduced-motion:reduce)').matches?0:setInterval(cena,200);
- return ()=>{clearInterval(passo);agua(false);};
-}
 // Chuva: cada gota nasce num lugar sorteado, cai inclinada, bate no chão e recomeça noutro. Nada se repete no mesmo ponto: folha de chuva que dava a volta três vezes por segundo parecia pisca-pisca (dono, 25/12).
 function chuva({piece},tela,agora){
  const W=863,H=600,FINO=.8,INCLINA=Math.tan(Math.PI/15),sorte=(a,b)=>a+Math.random()*(b-a);
@@ -257,14 +273,6 @@ function chuva({piece},tela,agora){
   else{cancelAnimationFrame(raf);raf=0;tela2.width=tela2.height=0;}      // devolve a memória
  };
 }
-// A roda-gigante fica apagada com sol (dono, 25/12) e acende junto com o relógio quando o céu fecha: as cabines em ouro e, no aro, um tubo de neon cujas cores correm em volta dela.
-function rodaAcesa({piece,forever},luzes,{acesa,neon},caixa){
- for(const [art,volta,T,ms] of [[acesa,360,60000,6000],[neon,-360,22000,6400]]){
-  const peca=piece(aparece(forever,piece(luzes,{x:0,y:0,w:0,h:0}),FECHA),caixa);
-  veste(peca,art,ms);forever(peca,[{transform:'rotate(0deg)'},{transform:`rotate(${volta}deg)`}],T);
- }
-}
-
 // Paris: a bandeira da França pendurada no vão do Arco do Triunfo. A folha tem 24 passos do mesmo vento e a última emenda na primeira.
 export function francesa({piece,forever},tela,arte){
  folha({piece,forever},tela,{x:165,y:354,w:60,h:104,art:arte},24,Array.from({length:24},(_,k)=>[k,96]));
