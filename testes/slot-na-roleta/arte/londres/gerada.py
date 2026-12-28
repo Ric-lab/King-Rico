@@ -33,8 +33,8 @@ SOL, LUA = ((.95, .93, .87), (.13, .12, .20)), ((1., .95, .70), (.30, .15, .06),
 HORAS = {
     'noon': ('forte.webp', SOL, (255, 250, 232, .06), 'fixa-dia', (.42, .60)),
     'dusk': ('ocaso.webp', ((1., .86, .66), (.30, .12, .14), .20), (70, 22, 88, .34), 'fixa-noite', (.30, .50)),
-    'night': ('noite.webp', LUA, (13, 20, 64, .45), 'fixa-noite', (.30, .50)),
-    'storm': ('chuva.webp', LUA, (13, 20, 64, .45), 'fixa-noite', (.30, .50)),
+    'night': ('noite.webp', LUA, (10, 16, 56, .60), 'fixa-noite', (.30, .50)),
+    'storm': ('chuva.webp', LUA, (10, 16, 56, .60), 'fixa-noite', (.30, .50)),
     'dawn': ('aurora.webp', ((.95, .90, .90), (.16, .13, .24)), (126, 112, 190, .20), 'fixa-dia', (.42, .60)),
 }
 PREDIO = (98, 296, 226, 610)                                                 # o 30 St Mary Axe na pintura; o meio e a meia largura dele em cada altura, e o que fica na frente do pé
