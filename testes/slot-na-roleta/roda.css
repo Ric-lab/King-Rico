@@ -14,7 +14,7 @@
 .kr-wheel.kr-wheel .park-wheel:after{display:block;z-index:3;inset:calc(var(--kr-disc) - 167px);background:#fffdf8}
 /* Cada número mora na casa dele (dono, 26/12: "os números na roleta estão invadindo espaços"). Com contorno e sombra ele ocupa dois terços da faixa parada, no meio dela: sobra o mesmo para o aro e para a slot,
    em todos os zooms, e nas casas dos lados ele cabe inteiro na tela. */
-.kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-0.9075 - .5em);font-size:25px;color:#fffdf1;-webkit-text-stroke:3.5px #391534;text-shadow:0 1.55px #391534}
+.kr-wheel.kr-wheel .park-wheel>span>b{top:calc(var(--kr-disc)*-0.9075 - .5em);font-size:25px;color:#fffdf2;-webkit-text-stroke:3.5px #391534;text-shadow:0 1px #ffc75d,0 2px #391534,0 3px 2px #5f132773}
 /* O sorteado cresce pelo meio e a casa dele acende por dentro: o brilho e os raios param na divisa, no aro e na slot. */
 .kr-wheel.kr-wheel .is-drawn{clip-path:path("M-54.8 -208.7A215.8 215.8 0 0 1 54.8 -208.7L43.6 -166.4A172 172 0 0 0 -43.6 -166.4Z")}
 .kr-wheel.kr-wheel .is-drawn>b{scale:1.1;transform-origin:50% 44.5%;text-shadow:0 0 6px #ffe14a,0 0 12px #ffb400,0 2px #6b1402;animation-name:trSorteado}
@@ -89,24 +89,24 @@
 .tr-espia[hidden]{display:none}
 /* A câmera da oficial aproxima a máquina inteira. Aqui a mesma aproximação é do miolo (--tr-m, acima), em volta do centro da roda. */
 .park-circus-stage.park-circus-stage[data-camera]:has(.kr-wheel),.park-circus-stage.kr-trio-zoom.kr-trio-zoom:has(.kr-wheel){--kr-push:1!important;--kr-lift:0px!important}
-/* Todas as peças com o mesmo peso na tela, sem encostar no aro, na divisa ou na vizinha (dono, 25/12). Medidas da V-86, publicada direto no site em 28/12.
+/* Todas as peças com o mesmo peso na tela, sem encostar no aro, na divisa ou na vizinha (dono, 25/12). Medidas da V-86 à V-90, publicadas direto no site em 28/12.
    A caixa de 103,87 x 124 e a escala do palco pedem fator vertical .831 para a arte não achatar; a esmeralda (11) usa escala igual nos dois sentidos.
-   --kr-big é o tamanho e --kr-dy centra a silhueta, sem contar a sombra. Valem na casa e na fita, senão a peça pula ao parar.
+   --kr-big é o tamanho de cada peça, --kr-art-scale tira 5% de todas (V-88) e --kr-dy centra a silhueta, sem contar a sombra. Valem na casa e na fita, senão a peça pula ao parar.
    A coroa 7, da abertura, usa o mesmo encaixe da coroa 6, dos giros. */
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol]{--kr-big:1.1192;--kr-dy:0px}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol]{--kr-big:1.1192;--kr-dy:0px;--kr-art-scale:calc(.95 * var(--kr-big))}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="10"]{--reel-position:-0.305% 74.397590%;--kr-big:1.164;--kr-dy:-2.3px;}
 .park-circus-stage:has(.kr-wheel) .park-reels :is([data-reel-symbol="6"],[data-reel-symbol="7"]){--reel-position:63.6397% 50%;--reel-clip:.2%;--kr-big:1.163;--kr-dy:-2.6px;}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="8"]{--kr-big:1.167;--kr-dy:-3.0px;}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="2"]{--reel-position:54.556% 38.653137%;--kr-big:1.094;--kr-dy:-2.8px;}
-.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"]{--kr-big:1.206;--kr-dy:-0.3px;}
+.park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="0"]{--kr-big:1.142;--kr-dy:-0.3px;}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="5"]{--kr-big:1.248;--kr-dy:0.3px;}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="9"]{--kr-big:1.249;--kr-dy:-0.4px;}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="11"]{--kr-big:1.244;--kr-dy:0px;}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="12"]{--kr-big:1.121;--kr-dy:-0.6px;}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="13"]{--kr-big:1.193;--kr-dy:-1.2px;}
 .park-circus-stage:has(.kr-wheel) .park-reels [data-reel-symbol="14"]{--kr-big:1.135;--kr-dy:-0.9px;}
-.park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol]{scale:calc(var(--park-art-x) * var(--kr-big)) calc(.831 * var(--kr-big))!important}
-.park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol="11"]{scale:calc(.91 * var(--kr-big))!important}
+.park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol]{scale:calc(var(--park-art-x) * var(--kr-art-scale)) calc(.831 * var(--kr-art-scale))!important}
+.park-circus-stage:has(.kr-wheel) .park-reels :is(.park-reel-cell,.park-tape-cell)>[data-reel-symbol="11"]{scale:calc(.91 * var(--kr-art-scale))!important}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-reel-cell>[data-reel-symbol]{top:calc(50% + var(--kr-dy))!important}
 .park-circus-stage:has(.kr-wheel) .park-reels .park-tape-cell>[data-reel-symbol]{top:calc(2px + var(--kr-dy))!important}
 /* Na cascata a peça cai desde o aro; antes era cortada reta na beira da própria casa. */
@@ -157,5 +157,5 @@ div[style*="roda-tony"][style*="width: 54px"]{scale:0.987;translate:-0.4px 0.3px
 div[style*="roda-tucker"][style*="width: 54px"]{scale:0.998;translate:-0.4px 0.5px} /* Tucker */
 div[style*="roda-ray"][style*="width: 54px"]{scale:0.986;translate:-0.4px -0.2px} /* Ray */
 
-/* Casa do ×10 em ouro claro: o número vai escuro, com contorno creme; sorteado, volta ao branco dos outros (V-78 e V-84). */
-.kr-wheel.kr-wheel .park-wheel>span:not(.is-drawn)>b[data-x="×10"]{color:#391534;-webkit-text-stroke:1.5px #fff4bf;text-shadow:none}
+/* Casa do ×10 em ouro claro: o número vai escuro, com contorno creme; sorteado, volta ao branco dos outros (V-78, V-84 e V-90). */
+.kr-wheel.kr-wheel .park-wheel>span:not(.is-drawn)>b[data-x="×10"]{color:#391534;-webkit-text-stroke:1.5px #fff4bf;text-shadow:0 1.25px #fff3b4}

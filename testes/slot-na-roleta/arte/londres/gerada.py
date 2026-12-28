@@ -1,4 +1,4 @@
-"""Das pinturas do gerador de imagem para o jogo: Londres com sol, Londres com chuva, o que passa na frente das nuvens, as nuvens soltas e as medidas.
+"""Das pinturas do gerador de imagem para o jogo: Londres em cada hora do dia, o que passa na frente das nuvens, as nuvens soltas, as luzes e as medidas.
 
 python gerada.py saída [prova-da-coluna.png]
 
@@ -20,14 +20,27 @@ AQUI = Path(__file__).parent / 'gerada'
 W, H, FUNDO = 863, 1823, 900                                               # o quadro do jogo e onde o piso começa
 P = 1280 / W                                                                # pontos da pintura por ponto do quadro
 RELOGIO = (1069.8, 320.6, 33.)                                              # meio e raio do mostrador, na pintura
-RODA = (249.5, 350.5, 38)                                                   # o cubo da roda-gigante no quadro e o raio do aro: longe, no vão entre a torre de vidro e o King
+RODA = (246., 371.5, 27.5)                                                  # o cubo da roda-gigante no quadro e o raio do aro: lá no fundo, no vão entre a torre de vidro e o King
 TELHADO = 398.                                                              # os prédios baixos que ficam na frente do pé dela
 RETRATO, GIRA, CLARAO = 1.30, 1.16, 1.5                                     # em raios: meia largura dos retratos de roda.py, até onde vão as cabines e até onde vai o clarão delas
 CORES = ('#ff2a8d', '#ff7a2e', '#ffc21f', '#ff5a6e', '#d63dff', '#6a4dff', '#2f9dff', '#8a4bff')      # o neon do aro, na volta
 FUGA = (641, 612)                                                           # para onde correm as juntas do calçamento da frente, na pintura
 COLUNA = (0, 560, 302, 1380)                                                # o pedaço em que a coluna de baixo foi pintada
 SOMBRA, LUZ = (.58, .645, .83), (.84, .79, .77)                              # quanto a pintura da coluna escurece embaixo da bandeira e no resto
-PISO_NA_CHUVA = (13, 20, 64, .45)                                           # a cor lisa que escurece o piso do jogo na chuva, e quanto dela
+# As horas que entram por cima da cena de sol (dono, 27/12: "sol, pôr do sol, noite, chuva, amanhece e sol em várias intensidades"): a pintura, o mostrador do Big Ben
+# (claro, tinta, brilho), a cor lisa que cobre o piso do jogo e quanto dela, as pernas da roda-gigante com a névoa nelas, em cima e embaixo, e o limite de peso.
+SOL, LUA = ((.95, .93, .87), (.13, .12, .20)), ((1., .95, .70), (.30, .15, .06), .42)
+HORAS = {
+    'noon': ('forte.webp', SOL, (255, 250, 232, .06), 'fixa-dia', (.42, .60)),
+    'dusk': ('ocaso.webp', ((1., .86, .66), (.30, .12, .14), .20), (70, 22, 88, .34), 'fixa-noite', (.30, .50)),
+    'night': ('noite.webp', LUA, (10, 16, 56, .60), 'fixa-noite', (.30, .50)),
+    'storm': ('chuva.webp', LUA, (10, 16, 56, .60), 'fixa-noite', (.30, .50)),
+    'dawn': ('aurora.webp', ((.95, .90, .90), (.16, .13, .24)), (126, 112, 190, .20), 'fixa-dia', (.42, .60)),
+}
+PREDIO = (98, 296, 226, 610)                                                 # o 30 St Mary Axe na pintura; o meio e a meia largura dele em cada altura, e o que fica na frente do pé
+MEIO = ((307, 164), (400, 162.7), (610, 161.5))
+MEIA = ((306, .5), (311, 6), (317, 10.5), (327, 16.2), (350, 26.5), (375, 34.5), (400, 40.5), (425, 45), (450, 48.8), (475, 51.2), (500, 52.6), (525, 52.6), (550, 51.2), (575, 48.8), (610, 44.5))
+NA_FRENTE_DO_PREDIO = ((98, 601), (123, 601), (124, 579), (163.5, 579), (164.5, 588), (196, 588), (197, 606), (226, 606))
 NUVENS = 215                                                                # até onde as nuvens descem no quadro
 FRENTE = [[0, 0, 232, 104], [0, 94, 58, 121], [674, 4, 82, 211], [800, 92, 63, 123]]      # bandeirinhas, coluna da esquerda, Big Ben e coluna da direita
 CADA_NUVEM = [(174, 14, 404, 134, 6, 6), (1020, 26, 1234, 142, 6, 6), (2, 142, 496, 350, 8, 46), (450, 150, 800, 350, 46, 30), (782, 141, 1276, 350, 40, 8)]
@@ -35,6 +48,36 @@ CADA_NUVEM = [(174, 14, 404, 134, 6, 6), (1020, 26, 1234, 142, 6, 6), (2, 142, 4
 VOO = [[3, 128, .42, 150000, .30, .6], [0, 104, .62, 132000, .78, .7], [2, 40, .62, 96000, .47, .9], [1, 18, .8, 84000, .12, .85], [4, 62, .56, 104000, .97, .85]]
 abre = lambda nome: np.asarray(Image.open(AQUI / nome).convert('RGB'), 'f4') / 255
 sobe = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
+
+
+# Pedaços da pintura que servem de marca para pôr uma hora em cima da outra: de uma coluna à outra, e a guia da calçada, embaixo.
+MARCAS = ((0, 490, 76, 900), (0, 150, 80, 480), (100, 300, 216, 600), (200, 380, 304, 620), (420, 490, 530, 640), (1000, 230, 1125, 480), (1196, 150, 1280, 480), (1204, 490, 1280, 900), (300, 730, 1000, 870))
+
+
+def bordas(p):
+    g = cv2.GaussianBlur(p.mean(2) * 255, (0, 0), 1.2)
+    m = np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1))
+    return m / (cv2.GaussianBlur(m, (0, 0), 25) + 4)
+
+
+def no_lugar(p, base):
+    """O gerador devolve a cena uns pontos mais aberta a cada vez. Aqui cada hora volta para cima da cena de sol, senão a cidade anda quando uma vira a outra."""
+    a = bordas(base)
+    for _ in range(2):
+        b, onde = bordas(p), []
+        for x0, y0, x1, y1 in MARCAS:
+            janela = np.outer(np.hanning(y1 - y0), np.hanning(x1 - x0)).astype('f4')
+            (dx, dy), certeza = cv2.phaseCorrelate(a[y0:y1, x0:x1], b[y0:y1, x0:x1], janela)
+            onde.append(((x0 + x1) / 2, dx, dy, certeza))
+        lados = sorted(o for o in onde[:-1] if o[3] > .15 and abs(o[1]) < 16)
+        xs = sorted({o[0] for o in lados})
+        media = lambda x, k: sum(o[k] * o[3] for o in lados if abs(o[0] - x) < 4) / sum(o[3] for o in lados if abs(o[0] - x) < 4)
+        y, x = np.mgrid[:p.shape[0], :p.shape[1]].astype('f4')
+        alto = float(np.mean([o[2] for o in lados]))
+        dx, dy = np.interp(x[0], xs, [media(v, 1) for v in xs]).astype('f4'), np.interp(y[:, 0], (450, 800), (alto, onde[-1][2])).astype('f4')
+        dx = nd.gaussian_filter1d(dx, 8)
+        p = cv2.remap(p, x + dx, y + dy[:, None], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 1)
+    return p
 
 
 def limpa(p, firme=.13):
@@ -113,8 +156,8 @@ def no_jogo(p, alto):
     return np.clip(g + (g - cv2.GaussianBlur(g, (0, 0), .9)) * .35, 0, 1)
 
 
-def coluna(fim, prova=None, escurece=None):
-    """A parte de baixo das colunas, pintada à parte: a esquerda, e a direita no espelho. `escurece` põe a luz da chuva nela."""
+def coluna(fim, prova=None, veste=None):
+    """A parte de baixo das colunas, pintada à parte: a esquerda, e a direita no espelho. `veste` põe nela a luz da hora."""
     kx, ky = TELA[0] / W, TELA[1] / H
     x0, y0, x1, y1 = (round(v * k) for v, k in zip(COLUNA, (kx, ky, kx, ky)))
     if prova:                                                               # o retrato que vai para o gerador
@@ -124,8 +167,8 @@ def coluna(fim, prova=None, escurece=None):
     # A mesma luz do pedaço de cima: logo abaixo da bandeira a pedra está na sombra, e clareia até o pé.
     desce = np.linspace(0, 1, y1 - y0, dtype='f4')[:, None, None]
     c = c * (np.array(SOMBRA, 'f4') * (1 - sobe(desce, .08, .42)) + np.array(LUZ, 'f4') * sobe(desce, .08, .42))
-    if escurece:
-        c = escurece(c, COLUNA[1] + desce * (COLUNA[3] - COLUNA[1]))
+    if veste:
+        c = veste(c, COLUNA[1] + desce * (COLUNA[3] - COLUNA[1]))
     y1 = min(y1, fim.shape[0])
     c, m = c[:y1 - y0], m[:y1 - y0]
     fim[y0:y1, x0:x1] = fim[y0:y1, x0:x1] * (1 - m) + c * m
@@ -133,25 +176,30 @@ def coluna(fim, prova=None, escurece=None):
     return fim
 
 
-def chuva(dia, p, ate, alto):
-    """Londres com chuva: a mesma cidade acesa. O asfalto molhado perde parte dos reflexos, para continuar rua e não virar rio (dono, 24/12).
-    A pintura vai até o degrau, onde a sombra lisa do piso começa: quando ela parava no meio da calçada, a emenda aparecia nas telas largas."""
-    p = mostrador(limpa(p), (1., .95, .70), (.30, .15, .06), .42)
+def rua_molhada(dia, p):
+    """O asfalto molhado perde parte dos reflexos, para continuar rua e não virar rio (dono, 24/12)."""
     y, x = np.mgrid[:p.shape[0], :p.shape[1]].astype('f4')
     seco = cv2.GaussianBlur(dia, (0, 0), 1.2).mean(2, keepdims=True) * np.array([.42, .50, .78], 'f4') * .74
     rua = sobe(y, 742, 752) * sobe(-y, -858, -850) * sobe(x, 70, 74) * sobe(-x, -1210, -1206) * .72
     p = p * (1 - rua[..., None]) + seco * rua[..., None]
     faixa = sobe(dia.min(2), .60, .72) * (rua > .7) * sobe(y, 780, 786) * sobe(-y, -806, -800)
-    p = p * (1 - faixa[..., None]) + np.array([.60, .65, .80], 'f4') * faixa[..., None]
-    fim = cv2.resize(continua(p, alto, True), (TELA[0], ate), interpolation=cv2.INTER_AREA)
-    *cor, quanto = PISO_NA_CHUVA
+    return p * (1 - faixa[..., None]) + np.array([.60, .65, .80], 'f4') * faixa[..., None]
+
+
+def hora(dia, nome, ate, alto):
+    """A mesma cidade noutra hora. A pintura vai até o degrau, onde a cor lisa do piso começa: quando ela parava no meio da calçada, a emenda aparecia nas telas largas."""
+    fonte, relogio, (*cor, quanto), pernas, nevoa = HORAS[nome]
+    p, chove = mostrador(limpa(no_lugar(abre(fonte), dia)), *relogio), nome == 'storm'
+    if chove:
+        p = rua_molhada(dia, p)
+    fim = no_jogo(continua(p, alto, chove), ate)
     pedra = (slice(908, 950), slice(10, 52))                                # a pedra da coluna, embaixo da bandeira, nas duas pinturas
     quanta = p[pedra].mean((0, 1)) / dia[pedra].mean((0, 1))
 
-    def escurece(c, y):                                                     # da luz da pintura, em cima, até a do piso, no degrau
+    def veste(c, y):                                                        # da luz da pintura, em cima, até a do piso, no degrau
         desce = sobe(y, 600, FUNDO - 10)
         return c * quanta * (1 - desce) + (c * (1 - quanto) + np.array(cor, 'f4') / 255 * quanto) * desce
-    return parada(coluna(fim, escurece=escurece), 'fixa-noite', (.12, .30))
+    return parada(coluna(fim, veste=veste), pernas, nevoa)
 
 
 def nuvens(saida):
@@ -210,31 +258,32 @@ def parada(fim, nome, longe):
     return fim
 
 
-def solta(a, lado, longe=0., ar=(1., .94, .82)):
-    """Do retrato para o arquivo do jogo: reduz, devolve o fio e separa a cor da transparência."""
+def solta(a, lado, longe=0.):
+    """Do retrato para o arquivo do jogo: reduz, devolve o fio e separa a cor da transparência. A névoa da distância é o próprio céu da hora aparecendo através da peça."""
     a = cv2.resize(a, (lado, lado), interpolation=cv2.INTER_AREA)
     a = np.clip(a + (a - cv2.GaussianBlur(a, (0, 0), .8)) * .3, 0, 1)
-    a[..., :3] = np.clip(a[..., :3] / np.maximum(a[..., 3:], 1e-4), 0, 1) * (1 - longe) + np.array(ar, 'f4') * longe
+    a[..., :3] = np.clip(a[..., :3] / np.maximum(a[..., 3:], 1e-4), 0, 1)
+    a[..., 3] *= 1 - longe
     return Image.fromarray(olho(a))
 
 
-def acesa(lado=230):
-    """A roda na chuva: cabines de ouro com o clarão delas em volta. O neon do aro corre por cima, noutra peça."""
+def acesa(lado=160):
+    """A roda acesa: cabines de âmbar com um clarão curto em volta. O neon do aro corre por cima, noutra peça. A luz é de coisa distante (dono, 27/12: "diminuir um pouco o brilho")."""
     a = retrato('gira-noite', CLARAO)
     n = a.shape[0]
     y, x = (np.mgrid[:n, :n].astype('f4') + .5) / n * 2 * CLARAO - CLARAO
     r = np.hypot(x, y)
     vidro = np.maximum(sobe(r, 1.025, 1.035), sobe(-r, -.085, -.08)) * a[..., 3]      # as cabines e o cubo: só eles dão luz
     miolo = cv2.GaussianBlur(sobe(vidro, .5, 1), (0, 0), n / 3 * .017) ** 3
-    ouro = np.dstack([np.interp(miolo, (0, .25, .7, 1), v) for v in ((.93, 1., 1., 1.), (.45, .68, .90, .98), (.08, .18, .52, .84))]).astype('f4')
+    ouro = np.dstack([np.interp(miolo, (0, .25, .7, 1), v) for v in ((.74, .84, .90, .94), (.36, .52, .68, .78), (.10, .18, .38, .54))]).astype('f4')
     luz = ouro * vidro[..., None]
     a[..., :3] = a[..., :3] * (1 - vidro[..., None] / np.maximum(a[..., 3:], 1e-4)) + luz
-    halo = sum(cv2.GaussianBlur(luz, (0, 0), n / 3 * s) * f for s, f in ((.030, .55), (.085, .65)))
+    halo = sum(cv2.GaussianBlur(luz, (0, 0), n / 3 * s) * f for s, f in ((.030, .30), (.085, .28)))
     veu = halo.max(2, keepdims=True).clip(0, 1)
     return solta(np.dstack([a[..., :3] + halo * (1 - a[..., 3:]), a[..., 3:] + veu * (1 - a[..., 3:])]), lado)
 
 
-def neon(lado=230, f=4):
+def neon(lado=160, f=4):
     """O aro aceso (dono, 25/12): um tubo de luz contínuo, com as cores passando de uma para a outra e quatro clarões que correm com ele."""
     n = lado * f
     y, x = (np.mgrid[:n, :n].astype('f4') + .5) / n * 2 * CLARAO - CLARAO
@@ -243,11 +292,53 @@ def neon(lado=230, f=4):
     cor = np.dstack([np.interp(volta * len(CORES), np.arange(len(paleta)), paleta[:, k]) for k in range(3)]).astype('f4')
     passa = ((volta * 4) % 1) ** 5 * np.clip((1 - (volta * 4) % 1) * 40, 0, 1)
     fim, alfa = np.zeros_like(cor), np.zeros((n, n, 1), 'f4')
-    for c, a in ((cor, .24 * np.exp(-(d / .17) ** 2)), (cor, .55 * np.exp(-(d / .068) ** 2)), (cor * .97, sobe(-d, -.032, -.022)), (cor + (1 - cor) * .72, .95 * sobe(-d, -.017, -.004)),
-                 (np.ones_like(cor), np.exp(-(d / .030) ** 2) * passa * .95)):
+    for c, a in ((cor, .10 * np.exp(-(d / .17) ** 2)), (cor, .28 * np.exp(-(d / .068) ** 2)), (cor * .84, .92 * sobe(-d, -.034, -.022)), (cor + (1 - cor) * .30, .70 * sobe(-d, -.017, -.004)),
+                 (np.ones_like(cor), np.exp(-(d / .030) ** 2) * passa * .42)):
         a = a[..., None].astype('f4')
         fim, alfa = c * a + fim * (1 - a), a + alfa * (1 - a)
     return solta(np.dstack([fim, alfa]), lado)
+
+
+def predio(noite, k=3):
+    """As luzes do 30 St Mary Axe (dono, 27/12): os andares acesos por trás dos losangos, em faixas que sobem em caracol, como no prédio de verdade, onde seis poços escuros separam as faixas.
+    Três folhas lado a lado: a luz é a mesma, repartida por altura, e no jogo cada uma respira um pouco depois da outra, então a claridade sobe devagar pelo prédio."""
+    x0, y0, x1, y1 = PREDIO
+    y, x = (np.mgrid[:(y1 - y0) * k, :(x1 - x0) * k].astype('f4') + .5) / k
+    y, x = y + y0, x + x0
+    meio, meia = np.interp(y, *zip(*MEIO)), np.interp(y, *zip(*MEIA))
+    s = (x - meio) / meia
+    volta = np.arcsin(s.clip(-1, 1))
+    faixa = np.cos(2 * np.pi * ((volta + .0105 * y - 5.09) / (np.pi / 3) - .5))       # 1 no meio da faixa clara, -1 no poço escuro
+    # os andares e as janelas de cada um, umas mais fortes que as outras
+    sorte = np.random.default_rng(30)
+    andar, janela = np.floor((y - 328) / 5.2).astype(int), np.floor((volta + np.pi / 2) / np.radians(7.5)).astype(int)
+    forca = sorte.uniform(.45, 1, (70, 30)) * (sorte.random((70, 30)) > .10)
+    luz = forca[andar.clip(0, 69), janela.clip(0, 29)] * sobe(np.abs(((y - 328) / 5.2) % 1 - .5) * -1, -.40, -.26)
+    luz = luz * sobe(faixa, -.30, .35) * np.cos(volta) ** .55 * sobe(y, 329, 331)
+    # a cúpula vira lanterna, e o anel embaixo dela acende
+    luz = np.maximum(luz, sobe(-y, -326, -324) * (.05 + .60 * sobe(y, 309, 327) ** 1.6) * np.cos(volta) ** .8)
+    luz = np.maximum(luz, np.exp(-((y - 327.4) / 1.1) ** 2) * .95)
+    # os losangos da pintura ficam na frente da luz
+    g = cv2.GaussianBlur(noite.mean(2), (0, 0), .7)
+    trama = cv2.morphologyEx(g, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    trama = cv2.resize(sobe(trama, .012, .055)[y0:y1, x0:x1], x.shape[::-1], interpolation=cv2.INTER_CUBIC).clip(0, 1)
+    telhado = np.interp(x, *zip(*NA_FRENTE_DO_PREDIO))
+    dentro = sobe(-np.abs(s), -.985, -.95) * sobe(-y, -telhado - .4, -telhado + .4)
+    luz = cv2.GaussianBlur(luz * (1 - .75 * trama), (0, 0), .5 * k) * dentro
+    perto = cv2.GaussianBlur(luz, (0, 0), 2.2 * k) * dentro
+    longe = cv2.GaussianBlur(luz, (0, 0), 7 * k) * sobe(-y, -telhado - .4, -telhado + .4)
+    ouro = np.dstack([np.interp(luz, (0, .35, .75, 1), v) for v in ((1., 1., 1., 1.), (.62, .77, .89, .95), (.22, .40, .60, .78))])
+    alfa = 1 - (1 - luz * .95) * (1 - perto * .34) * (1 - longe * .22)
+    cor = np.where((luz > .02)[..., None], ouro, np.array([1., .62, .24], 'f4'))
+    folhas = []
+    for j in range(3):
+        parte = 1 - (1 - alfa) ** ((1 + np.cos(2 * np.pi * (y / 190 - j / 3))) / 3)      # as três, uma por cima da outra, dão a luz inteira em toda altura
+        folhas.append(np.dstack([cor * parte[..., None], parte]))
+    alto, largo = round((y1 - y0) / P * TELA[1] / H), round((x1 - x0) / P * TELA[0] / W)
+    folhas = [cv2.resize(f.astype('f4'), (largo, alto), interpolation=cv2.INTER_AREA) for f in folhas]
+    folha = np.hstack(folhas)
+    folha[..., :3] = np.clip(folha[..., :3] / np.maximum(folha[..., 3:], 1e-4), 0, 1)
+    return Image.fromarray(olho(folha))
 
 
 def main(saida, prova=None):
@@ -269,21 +360,28 @@ def main(saida, prova=None):
             velha = cv2.resize(velha, (novo, y1 - y0), interpolation=cv2.INTER_AREA)
             fim[y0:y1, :novo], fim[y0:y1, -novo:] = velha, velha[:, ::-1]
         return coluna(fim, prova)
-    fim = parada(coluna(fim), 'fixa-dia', (.26, .46))
+    fim, cena = parada(coluna(fim), 'fixa-dia', (.42, .60)), abre('cena.webp')
     grava(saida / 'roda-london.webp', Image.fromarray(olho(fim)), 190_000, (88, 86, 84, 82, 80, 76))
-    grava(saida / 'roda-london-storm.webp', Image.fromarray(olho(chuva(abre('cena.webp'), abre('chuva.webp'), ate, alto))), 100_000, (84, 82, 80, 76, 72))
-    # O que passa na frente das nuvens: uma folha só, da largura do quadro, e no jogo só entram os pedaços que elas atravessam.
+    # O que passa na frente das nuvens: uma folha só, da largura do quadro, e no jogo só entram os pedaços que elas atravessam. Uma para o sol manso, outra para o sol forte.
     folha = justa((0, 0, W, NUVENS))
     frente = np.asarray(Image.open(AQUI / 'frente.png').convert('L'), 'f4') / 255
     frente = cv2.resize(frente, (TELA[0], round(frente.shape[0] / P * ky)), interpolation=cv2.INTER_AREA)
-    grava(saida / 'roda-cover-london.webp', recorta(fim, frente, folha), 40_000, (88, 84, 80, 76), alpha_quality=90)
+    capa = lambda p, nome: grava(saida / nome, recorta(p, frente, folha), 40_000, (88, 84, 80, 76), alpha_quality=90)
+    capa(fim, 'roda-cover-london.webp')
+    for nome in HORAS:
+        p = hora(cena, nome, ate, alto)
+        grava(saida / f'roda-london-{nome}.webp', Image.fromarray(olho(p)), 100_000, (84, 82, 80, 76, 72, 68))
+        if nome == 'noon':
+            capa(p, 'roda-cover-london-noon.webp')
     pecas = nuvens(saida)
-    grava(saida / 'roda-eye.webp', solta(retrato('gira-dia', GIRA), 200, .28), 60_000, (90, 86, 82), alpha_quality=92)
+    grava(saida / 'roda-eye.webp', solta(retrato('gira-dia', GIRA), 128, .44), 60_000, (90, 86, 82), alpha_quality=92)
     grava(saida / 'roda-eye-lit.webp', acesa(), 60_000, (88, 84, 80), alpha_quality=90)
     grava(saida / 'roda-neon.webp', neon(), 40_000, (86, 82, 78), alpha_quality=88)
+    grava(saida / 'roda-gherkin.webp', predio(no_lugar(abre('noite.webp'), cena)), 40_000, (88, 84, 80), alpha_quality=92)
     x, y, r = RELOGIO
-    fora = dict(nuvens=dict(folha=pecas[0], pecas=pecas[1], voo=VOO), frente=dict(folha=no_quadro(folha)[2:], pecas=FRENTE), roda=[*RODA[:2], *(round(2 * RODA[2] * m, 2) for m in (GIRA, CLARAO))], relogio=[round(v / P, 2) for v in (x, y, r)],
-                degrau=round(ate / ky, 2), piso='#%02x%02x%02x%02x' % (*PISO_NA_CHUVA[:3], round(PISO_NA_CHUVA[3] * 255)))
+    fora = dict(nuvens=dict(folha=pecas[0], pecas=pecas[1], voo=VOO), frente=dict(folha=no_quadro(folha)[2:], pecas=FRENTE), roda=[*RODA[:2], *(round(2 * RODA[2] * m, 2) for m in (GIRA, CLARAO)), TELHADO],
+                predio=[round(v / P, 2) for v in (PREDIO[0], PREDIO[1], PREDIO[2] - PREDIO[0], PREDIO[3] - PREDIO[1])],
+                relogio=[round(v / P, 2) for v in (x, y, r)], degrau=round(ate / ky, 2), piso={n: '#%02x%02x%02x%02x' % (*h[2][:3], round(h[2][3] * 255)) for n, h in HORAS.items()})
     (saida / 'londres.mjs').write_text('// Gerado por arte/londres/gerada.py: o que se mexe em Londres, em pontos do quadro (863 × 1823).\nexport const LONDRES=' + json.dumps(fora) + ';\n')
 
 

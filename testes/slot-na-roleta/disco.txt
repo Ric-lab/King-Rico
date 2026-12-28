@@ -1,8 +1,44 @@
 function disc(){
- // Fundo de cor lisa, com relevo só nas bordas da faixa (V-84, publicada direto no site em 27/12): saíram as riscas em espiral e a sombra para o centro, e a divisória ganhou um fio escuro por baixo do dourado.
- const divisorias=POCKETS.map((_,i)=>`M0 0L${spot(100,(i+.5)*SEG)}`).join('');
- const cores=Object.entries(TONES).map(([v,[escuro,vivo,claro]])=>`<radialGradient id="t${v}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100"><stop offset=".79" stop-color="${escuro}"/><stop offset=".85" stop-color="${vivo}"/><stop offset=".96" stop-color="${vivo}"/><stop offset=".995" stop-color="${claro}"/></radialGradient>`).join('');
- const casas=POCKETS.map((v,i)=>`<path fill="url(#t${v})" d="M0 0L${spot(100,(i-.5)*SEG)}A100 100 0 0 1 ${spot(100,(i+.5)*SEG)}Z"/>`).join('');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><defs>${cores}</defs>${casas}<path stroke="#71300b" stroke-opacity=".5" stroke-width="1.75" d="${divisorias}"/><path stroke="#ffe48a" stroke-width="1.15" d="${divisorias}"/><circle r="99.7" fill="none" stroke="#913a0f" stroke-opacity=".72" stroke-width=".6"/></svg>`;
- return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  // Ouro com relevo, reflexo em cada casa e pino nas divisórias (V-90, publicada direto no site em 28/12).
+  // O disco e os reflexos formam uma única imagem. Só o disco gira.
+  const gradients=Object.entries(TONES).map(([x,[dark,base,light]])=>
+    `<radialGradient id="t${x}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100">
+      <stop offset=".776" stop-color="${dark}"/>
+      <stop offset=".835" stop-color="${base}"/>
+      <stop offset=".915" stop-color="${base}"/>
+      <stop offset=".989" stop-color="${light}"/>
+      <stop offset="1" stop-color="${dark}"/>
+    </radialGradient>`).join("");
+  const slice=(start,end,r)=>`M0 0L${spot(r,start)}A${r} ${r} 0 0 1 ${spot(r,end)}Z`;
+  const sectors=POCKETS.map((x,i)=>`<path fill="url(#t${x})" d="${slice((i-.5)*SEG,(i+.5)*SEG,100)}"/>`).join("");
+  const highlights=POCKETS.map((_,i)=>`<g transform="rotate(${i*SEG})">
+    <path fill="url(#edge)" d="${slice(-SEG/2,SEG/2,100)}"/>
+    <path fill="#fff" opacity=".23" d="M-23 -95.2 Q-2 -100.6 22 -95.5 Q14 -93.1 6 -93.3 Q-9 -94.8 -23 -89.8Z"/>
+    <path fill="#fff" opacity=".78" d="M-21.6 -94.7 Q-13.6 -97.4 -1.5 -96.9 Q-11.4 -96.5 -20.8 -93.4 Q-22 -93.4 -21.6 -94.7Z"/>
+    <path fill="#fff" opacity=".58" d="M17.8 -93.9 Q21 -95.4 22.7 -94 Q22.5 -92.4 17.8 -93.9Z"/>
+  </g>`).join("");
+  const dividers=POCKETS.map((_,i)=>`<g transform="rotate(${(i+.5)*SEG})">
+      <path d="M0 -100V-75" stroke="#812900" stroke-width="2.9" opacity=".67"/>
+      <path d="M0 -100V-75" stroke="url(#bar)" stroke-width="1.95"/>
+      <circle cy="-91.1" r="2.25" fill="#833300"/>
+      <circle cy="-91.35" r="2.03" fill="url(#pin)"/>
+  </g>`).join("");
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">
+    <defs>${gradients}
+      <linearGradient id="edge">
+        <stop stop-color="#470024" stop-opacity=".5"/><stop offset=".11" stop-color="#570027" stop-opacity="0"/>
+        <stop offset=".87" stop-color="#520020" stop-opacity="0"/><stop offset="1" stop-color="#4a0019" stop-opacity=".52"/>
+      </linearGradient>
+      <linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="-1" x2="1">
+        <stop stop-color="#ed7600"/><stop offset=".34" stop-color="#fff8ad"/><stop offset=".59" stop-color="#ffda36"/><stop offset="1" stop-color="#ce5700"/>
+      </linearGradient>
+      <radialGradient id="pin" cx=".32" cy=".26" r=".76">
+        <stop stop-color="#fff"/><stop offset=".16" stop-color="#fffbd2"/><stop offset=".35" stop-color="#ffe238"/>
+        <stop offset=".73" stop-color="#f79400"/><stop offset=".91" stop-color="#b94c00"/><stop offset="1" stop-color="#ffb024"/>
+      </radialGradient>
+    </defs>
+    ${sectors}${highlights}${dividers}
+    <circle r="99.6" fill="none" stroke="#702007" stroke-opacity=".76" stroke-width=".8"/>
+  </svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }

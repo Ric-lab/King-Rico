@@ -4,6 +4,10 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-91 · 28/12 · Londres com o dia inteiro: sol manso, sol forte, pôr do sol, noite, chuva e amanhecer; roda-gigante mais para trás e com luz mais suave; 30 St Mary Axe aceso à noite
+- V-90 · 28/12 · Aro da roleta com o ouro das peças, reflexo nas casas e pinos nas divisórias; pedra azul um pouco menor
+- V-89 · 28/12 · Pedra azul com seis facetas certas e passaporte mais compacto nos rolos
+- V-88 · 28/12 · Peças da slot 5% menores e pedra azul refinada
 - V-87 · 28/12 · Roda-gigante de Londres refeita como a London Eye, no fundo da cidade; apagada com sol e acesa na chuva
 - V-86 · 28/12 · Peças da slot com o mesmo peso na tela e sem achatar; as duas coroas no mesmo encaixe
 - V-85 · 28/12 · O diamante da slot e da tabela de prêmios virou a pedra azul redonda do fecho da capa
