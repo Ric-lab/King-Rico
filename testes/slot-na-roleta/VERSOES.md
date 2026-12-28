@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-96 · 28/12 · Nova York pintada, com o dia inteiro: sol manso, sol forte, pôr do sol, noite, chuva e amanhecer; Empire State, Chrysler e One World Trade Center; janelas, tocha e barcos acesos; fogos só de noite
 - V-95 · 28/12 · A mesma cor e o mesmo contorno em todos os multiplicadores da roleta
 - V-94 · 28/12 · Gema do ×10 em verde-água
 - V-93 · 28/12 · Gemas da roleta sem as bolinhas; ×5 em ametista

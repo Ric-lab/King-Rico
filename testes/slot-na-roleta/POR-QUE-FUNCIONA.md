@@ -231,6 +231,18 @@ Feita em 27/12 ("faça Londres com imagem"), com o método do Parque Real: uma i
 - **A pintura de cima vai até uma linha que já existe.** A da chuva acabava no meio da calçada, com uma sombra lisa dali para baixo, e em tela larga aparecia a emenda. Agora ela vai até o degrau, onde a troca de luz não se nota.
 - **Longe não é pequeno.** O prédio alto continua alto: o que o afasta é a névoa na frente, a cor perto da do céu e os vizinhos menores tapando o pé.
 
+## Nova York pintada por gerador de imagem
+
+Feita em 28/12 ("Faça nova york assim como fez Londres"). A cena já era nota 9, então a arrumação ficou: porto de coluna a coluna, a Estátua à direita, a cidade à esquerda, os dois barcos e as colunas art déco. O que mudou e o que ensinou:
+
+- **Herói com nome.** A torre rosa da esquerda era inventada. Agora são o Empire State e, mais longe, o Chrysler; à direita, atrás da Estátua, o One World Trade Center. O resto da cidade é silhueta na névoa.
+- **Conferir onde caem os botões.** O gerador fez a torre da direita enorme, com duas pontas e embaixo da engrenagem. Ela foi apagada, desenhada menor e repintada só naquele pedaço, sem mexer no resto da imagem.
+- **Um pedaço ruim se conserta no pedaço.** Recorte de uns 450 pontos, pintado de novo e devolvido com a luz do céu em volta. É três vezes mais rápido que repetir a cena e não perde o que já estava bom.
+- **A chuva se pinta em cima da noite, já alinhada.** Assim as janelas acesas são as mesmas nas duas, e a folha que acende e apaga serve para ambas.
+- **A água não serve de marca.** Ela muda a cada pintura. Quem alinha uma hora com a outra são as colunas, os prédios, a Estátua e o pedestal.
+- **Coluna que se repete dispensa pintura nova.** Da água até o pedestal ela desce copiando a própria faixa de janelas. Só o pedestal foi pedido ao gerador.
+- **O que já acendia continua acendendo.** Janelas das colunas, fogos e barcos vieram da cena antiga. Os fogos agora esperam a noite.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?

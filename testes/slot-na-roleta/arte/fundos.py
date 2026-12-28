@@ -26,7 +26,6 @@ from compose import H, W, deco, floor, hill, lay_clouds, lit, lotus, octagons, o
 GRUPOS = {
     'egypt': dict(d=(1.4, 604, 22, 650, 20), e=(1.5, 40, 176, 44, 208)),
     'paris': dict(d=(1.72, 628, 8, 676, 14), e=(1.45, 150, 238, 172, 290)),
-    'new-york': dict(d=(1.4, 634, 8, 672, 12), e=(1.27, 130, 330, 120, 396)),
     'fuji': dict(d=(1.3, 505, 68, 645, 58), e=(1, 0, 0, 0, 0)),
     'great-wall': dict(d=(1.5, 485, 150, 530, 178), e=(1.5, 485, 150, 530, 178)),
     'taj-mahal': dict(d=(2.34, 590, 26, 431.5, 0), e=(1, 0, 0, 0, 0)),
@@ -182,21 +181,6 @@ def paris(png, d, e):
     img = monte(img, 172, 469, 112, 8, ['#9a5a78', '#9a5a78'], .6, 3)
     img = c.place(img, png('arco'), 212, 170, 470)
     return piso(img, c.layer(png, 'frame'), '#5a1038', '#9c2a5c', tiles(.33, turn=45), glow='#ffb8a8')
-
-
-def new_york(png, d, e):
-    img = ramp([(0, '#1b1d78'), (120, '#4a2fae'), (250, '#a848c0'), (390, '#ff7a94'), (470, '#ffb070'), (1300, '#ff9c6a')], yy)
-    img = stars(img, 200)
-    img = lay_clouds(img, [(-60, 90, 980, 400, False, .55)], '#ffc6a8', '#b04fc0')
-    mar = 462
-    city, a = moved(png, 'skyline', e)
-    city = np.maximum(city, rgb('#4a2f7e'))                             # vão entre prédios é sombra roxa, nunca preto
-    img = over(img, over(city, rgb('#ff9a80'), smooth(330, mar + 60, yy) * .5), a * (yy <= mar))
-    img = agua(img, mar, [(mar, '#f08a9c'), (520, '#c062b4'), (640, '#8449c0'), (960, '#4a38a8'), (1322, '#2a2f86')], '#ffd0a0', '#3a2a94')
-    pe, antes = d[4] + d[0] * 330, img
-    img = c.place(img, png('monument'), d[0] * 330, d[3], pe)
-    img = espelho(img, img, (np.abs(img - antes).max(2) > .004) * 1., pe - 2, .6, 90)
-    return piso(img, c.layer(png, 'frame'), '#101a52', '#2c4bb0', deco, glow='#ff9ad0', shine=.35)
 
 
 # Fuji. A Skytree fica lá longe, acesa: meio e pé dela (a encosta do Fuji esconde a base). Os dois maneki-neko ficam em segundo plano, na beira do cais:
@@ -440,7 +424,7 @@ def luzes(folder, out):
     sys.argv = ['life.py', str(folder), str(out)]
     space = {'__name__': 'life', '__file__': __file__}
     exec(compile(code, 'life.py', 'exec'), space)
-    space['lights']('new-york', 'taj-mahal', 'moscow', 'paris')              # no Fuji quem acende é a Skytree (acenos)
+    space['lights']('taj-mahal', 'moscow', 'paris')              # no Fuji quem acende é a Skytree (acenos); Nova York é pintada em arte/nova-york
 
 
 def cometa(w=312, h=66):
@@ -595,7 +579,7 @@ def enfeites(folder, out):
         folha.paste(Image.fromarray((a + .5).astype('uint8')), (108 * k, 0))
     folha.save(out / 'roda-caravan.webp', quality=72, alpha_quality=80, method=6)
     print('caravan', (out / 'roda-caravan.webp').stat().st_size)
-    for nome, peca, size in (('boat', 'new-york-veleiro', (168, 180)), ('ferry', 'new-york-balsa', (248, 132)), ('koi', 'fuji-carpa', (184, 128))):
+    for nome, peca, size in (('koi', 'fuji-carpa', (184, 128)),):
         Image.open(folder / f'{peca}.png').convert('RGBA').resize(size, Image.LANCZOS).save(out / f'roda-{nome}.webp', quality=86, method=6)
         print(nome, (out / f'roda-{nome}.webp').stat().st_size)
 

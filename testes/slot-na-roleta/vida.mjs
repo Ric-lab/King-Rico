@@ -65,21 +65,16 @@ export function caravana({piece,forever,acted},tela,arte,crista){
  }
 }
 
-// Barco com reflexo que navega no trecho [x0,x1]: w, h e fundo são da figura, s o tamanho, y a linha da água e rota os pontos [momento, x, lado para onde aponta].
-function barca({piece,forever},tela,art,w,h,fundo,s,y,[x0,x1],rota,tempo,atraso){
+// Barco com reflexo que navega no trecho [x0,x1]: w, h e fundo são da figura, s o tamanho, y a linha da água e rota os pontos [momento, x, lado para onde aponta]. denoite(figura) põe por cima o mesmo barco aceso.
+function barca({piece,forever},tela,art,w,h,fundo,s,y,[x0,x1],rota,tempo,atraso,denoite){
  const W=w*s,H=h*s,agua=fundo*s,rio=piece(tela,{x:x0,y:y-agua,w:x1-x0,h:agua*1.5,css:'overflow:hidden;'}),casco=piece(rio,{x:0,y:0,w:W,h:agua*1.5});
  forever(casco,rota(W,x1-x0).map(([offset,x,lado])=>({offset,transform:`translateX(${x}px) scaleX(${lado})`})),tempo,{delay:atraso});
  // Reflexo: o mesmo barco de cabeça para baixo, achatado e quase transparente.
- piece(casco,{x:0,y:agua-1,w:W,h:H,art,css:`transform-origin:50% 0;transform:translateY(${agua*.5}px) scaleY(-.5);opacity:.3;-webkit-mask:linear-gradient(#0000,#000 85%);mask:linear-gradient(#0000,#000 85%);`});
+ const reflexo=piece(casco,{x:0,y:agua-1,w:W,h:H,art,css:`transform-origin:50% 0;transform:translateY(${agua*.5}px) scaleY(-.5);opacity:.3;-webkit-mask:linear-gradient(#0000,#000 85%);mask:linear-gradient(#0000,#000 85%);`});
  const vela=piece(casco,{x:0,y:0,w:W,h:agua,css:'overflow:hidden;transform-origin:50% 100%;'});
- piece(vela,{x:0,y:0,w:W,h:H,art});
+ const figura=piece(vela,{x:0,y:0,w:W,h:H,art});
+ denoite?.(figura,reflexo,W,H);
  forever(vela,[{transform:'translateY(1.2px) rotate(-1.6deg)'},{transform:'translateY(-1px) rotate(1.6deg)'}],2300,{easing:'ease-in-out',direction:'alternate',delay:atraso});
-}
-
-// Nova York: dois barquinhos vão e voltam entre a coluna e a roda, onde sobra rio.
-export function barcos(tools,tela,barco,balsa){
- barca(tools,tela,barco,84,90,84,.86,507,[57,420],W=>[[0,-W,1],[.47,195,1],[.5,205,-1],[.97,-W,-1],[1,-W,1]],36000,-7000);
- barca(tools,tela,balsa,124,66,59,.76,516,[440,806],(W,L)=>[[0,L,1],[.48,150,1],[.52,150,1],[1,L,1]],44000,-5000);
 }
 
 // Monte Fuji: a Skytree acesa lá longe. O miolo passa do roxo para o azul e volta, as lâmpadas piscam em três levas e a luz vermelha da ponta respira.
@@ -165,11 +160,8 @@ export function rioDoTaj(tools,tela,{barco,lamparina,chamas}){
  for(const l of [[566,130000,.02],[574,118000,.95],[588,108000,.05],[602,100000,.9]])solta(l);
 }
 
-// Londres (dono, 27/12: "faça Londres com imagem"): a cidade é pintura de gerador de imagem, uma para cada hora do dia, todas feitas em cima da mesma (arte/londres).
-// O que se mexe, de trás para a frente: as nuvens do sol e o que passa na frente delas, as horas, a roda-gigante, as luzes dela e do 30 St Mary Axe, os ponteiros do Big Ben e a chuva.
-const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',frenteForte:'/assets/scenes/roda-cover-london-noon.webp',roda:'/assets/scenes/roda-eye.webp',
- acesa:'/assets/scenes/roda-eye-lit.webp',neon:'/assets/scenes/roda-neon.webp',predio:'/assets/scenes/roda-gherkin.webp',
- noon:'/assets/scenes/roda-london-noon.webp',dusk:'/assets/scenes/roda-london-dusk.webp',night:'/assets/scenes/roda-london-night.webp',storm:'/assets/scenes/roda-london-storm.webp',dawn:'/assets/scenes/roda-london-dawn.webp'};
+// Cidades pintadas: Londres (dono, 27/12: "faça Londres com imagem") e Nova York (dono, 28/12: "faça Nova York assim como fez Londres"). Cada hora do dia é uma pintura de gerador de imagem, todas feitas em cima da mesma
+// (arte/londres e arte/nova-york). De trás para a frente: as nuvens do sol e o que passa na frente delas, as horas, as peças de cada lugar e a chuva.
 // O dia inteiro (dono, 27/12): sol manso, sol forte, uma nuvem que passa, sol dourado, pôr do sol, noite, chuva, amanhece e sol de novo. Quem abre a cena vê sol.
 // Folha grande de imagem ocupa memória de vídeo mesmo transparente, e quando ela acaba o celular solta pedaços da tela e redesenha: a tela pisca (dono, 25/12). Por isso nunca há mais de duas horas em
 // cena: cada uma entra por cima da anterior, que só sai depois de coberta, e o sol volta quando a última some. São [milissegundos, quanto se vê]: primeiro a pintura, depois a cor lisa que cobre o piso.
@@ -182,8 +174,9 @@ const DIA=108000,CHOVE=[70500,72500,85000,88000],LUZES=[[40500,0],[46500,1],[880
 };
 const passa=(forever,node,pontos)=>{forever(node,[[0,0],...pontos,[DIA,0]].map(([ms,opacity])=>({opacity,offset:ms/DIA,easing:'ease-in-out'})),DIA);return node;};
 const veste=async(nos,art)=>{const im=new Image();im.src=art;try{await im.decode();for(const node of nos){node.style.backgroundImage=`url("${art}")`;node.dataset.pronta=1;}}catch{}};
-export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,lado,clarao,telhado],predio,relogio,degrau,piso}){
- const {piece,forever}=tools,arte=LONDRES_ARTE,vazia=pai=>piece(pai,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),chegam=[];
+// pecas({chegam,vazia,acende}) monta o que é só daquele lugar, por cima das horas, e devolve o que só aparece com as luzes acesas, o que só aparece com elas apagadas e o que olha o relógio da cena.
+function cidade(tools,tela,arte,{nuvens,frente,degrau,piso},pecas){
+ const {piece,forever}=tools,vazia=pai=>piece(pai,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),chegam=[];
  const recorte=(pai,folha,[W,H],[u,v,w,h],x,y,s=1,css='')=>piece(pai,{x,y,w:w*s,h:h*s,art:folha,css:`background-size:${W*s}px ${H*s}px;background-position:${-u*s}px ${-v*s}px;${css}`});
  // A pintura vai até o degrau; dali para baixo o piso só muda de cor, porque cor lisa não ocupa memória de vídeo. A cor entra um pouco por baixo da pintura, para não sobrar um fio claro na emenda.
  const hora=nome=>{
@@ -203,18 +196,7 @@ export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,lado,clarao,telhad
  for(const lista of [forte.nos,forte.pinturas])lista.push(...naFrente);
  chegam.push([naFrente,arte.frenteForte]);
  const resto=['dusk','night','storm','dawn'].map(hora),[tarde]=resto,manha=resto.at(-1);
- // O London Eye (arte/londres/roda.py) fica lá no fundo da cidade (dono, 27/12). Aro, cabos e cabines giram, uma volta por minuto, atrás dos prédios baixos; as pernas estão pintadas na cena.
- const longe=piece(tela,{x:rx-clarao/2,y:ry-clarao/2,w:clarao,h:telhado-ry+clarao/2,css:'overflow:hidden;will-change:auto;'}),gira=(pai,art,tam,volta,T)=>{
-  const peca=piece(pai,{x:(clarao-tam)/2,y:(clarao-tam)/2,w:tam,h:tam,art});forever(peca,[{transform:'rotate(0deg)'},{transform:`rotate(${volta}deg)`}],T);return peca;
- };
- const deDia=gira(longe,arte.roda,lado,360,60000);
- // Com sol a roda fica apagada (dono, 25/12). Quando escurece acendem as cabines, em âmbar, o tubo de neon do aro, com as cores correndo em volta dela, e o 30 St Mary Axe.
- const acende=pai=>passa(forever,vazia(pai),LUZES),aro=[acende(longe),acende(longe)],luzes=[...aro,acende(tela)];
- chegam.push([[gira(aro[0],'',clarao,360,60000)],arte.acesa],[[gira(aro[1],'',clarao,-360,22000)],arte.neon]);
- // No prédio são três folhas do mesmo desenho, uma um pouco depois da outra: a claridade sobe devagar por ele, sem nada apagar.
- const [bx,by,bw,bh]=predio;
- chegam.push([[0,1,2].map(k=>{const peca=piece(luzes[2],{x:bx,y:by,w:bw,h:bh,css:`background-size:300% 100%;background-position:${k*50}% 0;`});forever(peca,[{opacity:1},{opacity:.62},{opacity:1}],7200,{easing:'ease-in-out',delay:-k*2400});return peca;}),arte.predio]);
- ponteiros(tools,tela,relogio);
+ const {luzes=[],apagadas=[],olha}=pecas({chegam,vazia,acende:pai=>passa(forever,vazia(pai),LUZES)});
  const relogioDoDia=forte.pinturas[0].getAnimations()[0],agora=()=>(relogioDoDia.currentTime||0)%DIA,agua=chuva(tools,tela,agora);
  // Uma imagem de cada vez, depois que o jogo abriu.
  const espera=setTimeout(async()=>{for(const [nos,art] of chegam){if(!nos[0].isConnected)return;await veste(nos,art);}},2400);
@@ -226,12 +208,66 @@ export function londres(tools,tela,{nuvens,frente,roda:[rx,ry,lado,clarao,telhad
   for(const h of [forte,...resto])for(const node of h.nos)mostra(node,h.vem&&t>h.de&&t<h.ate);
   mostra(sol,!tarde.vem||t<tarde.cheia||t>manha.sai);
   for(const node of luzes)mostra(node,tarde.vem&&t>LUZES[0][0]-1500&&t<LUZES[3][0]+300);
-  mostra(deDia,!tarde.vem||t<LUZES[1][0]||t>LUZES[2][0]-300);
+  for(const node of apagadas)mostra(node,!tarde.vem||t<LUZES[1][0]||t>LUZES[2][0]-300);
   agua(tarde.vem&&t>CHOVE[0]-200&&t<CHOVE[3]+200);
+  olha?.(t,tarde.vem);
  };
  cena();
  const passo=matchMedia('(prefers-reduced-motion:reduce)').matches?0:setInterval(cena,200);
  return ()=>{clearInterval(passo);clearTimeout(espera);agua(false);};
+}
+
+// Londres: a roda-gigante, as luzes dela e do 30 St Mary Axe e os ponteiros do Big Ben.
+const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',frenteForte:'/assets/scenes/roda-cover-london-noon.webp',roda:'/assets/scenes/roda-eye.webp',
+ acesa:'/assets/scenes/roda-eye-lit.webp',neon:'/assets/scenes/roda-neon.webp',predio:'/assets/scenes/roda-gherkin.webp',
+ noon:'/assets/scenes/roda-london-noon.webp',dusk:'/assets/scenes/roda-london-dusk.webp',night:'/assets/scenes/roda-london-night.webp',storm:'/assets/scenes/roda-london-storm.webp',dawn:'/assets/scenes/roda-london-dawn.webp'};
+export function londres(tools,tela,{roda:[rx,ry,lado,clarao,telhado],predio,relogio,...medidas}){
+ const {piece,forever}=tools,arte=LONDRES_ARTE;
+ return cidade(tools,tela,arte,medidas,({chegam,vazia,acende})=>{
+  // O London Eye (arte/londres/roda.py) fica lá no fundo da cidade (dono, 27/12). Aro, cabos e cabines giram, uma volta por minuto, atrás dos prédios baixos; as pernas estão pintadas na cena.
+  const longe=piece(tela,{x:rx-clarao/2,y:ry-clarao/2,w:clarao,h:telhado-ry+clarao/2,css:'overflow:hidden;will-change:auto;'}),gira=(pai,art,tam,volta,T)=>{
+   const peca=piece(pai,{x:(clarao-tam)/2,y:(clarao-tam)/2,w:tam,h:tam,art});forever(peca,[{transform:'rotate(0deg)'},{transform:`rotate(${volta}deg)`}],T);return peca;
+  };
+  const deDia=gira(longe,arte.roda,lado,360,60000);
+  // Com sol a roda fica apagada (dono, 25/12). Quando escurece acendem as cabines, em âmbar, o tubo de neon do aro, com as cores correndo em volta dela, e o 30 St Mary Axe.
+  const aro=[acende(longe),acende(longe)],luzes=[...aro,acende(tela)];
+  chegam.push([[gira(aro[0],'',clarao,360,60000)],arte.acesa],[[gira(aro[1],'',clarao,-360,22000)],arte.neon]);
+  // No prédio são três folhas do mesmo desenho, uma um pouco depois da outra: a claridade sobe devagar por ele, sem nada apagar.
+  const [bx,by,bw,bh]=predio;
+  chegam.push([[0,1,2].map(k=>{const peca=piece(luzes[2],{x:bx,y:by,w:bw,h:bh,css:`background-size:300% 100%;background-position:${k*50}% 0;`});forever(peca,[{opacity:1},{opacity:.62},{opacity:1}],7200,{easing:'ease-in-out',delay:-k*2400});return peca;}),arte.predio]);
+  ponteiros(tools,tela,relogio);
+  return {luzes,apagadas:[deDia]};
+ });
+}
+// Nova York (dono, 28/12: "Faça nova york assim como fez Londres"): o porto pintado (arte/nova-york), com os dois barquinhos que já iam e voltavam entre a coluna e a roda, onde sobra rio.
+// Quando escurece acendem as janelas, a coroa do Empire State, a tocha e os barcos. `ceu` olha o relógio da cena: é ele que solta os fogos, só de noite.
+const NOVA_YORK_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-new-york.webp',frenteForte:'/assets/scenes/roda-cover-new-york-noon.webp',
+ janelas:'/assets/scenes/roda-lights-new-york.webp',coroa:'/assets/scenes/roda-empire.webp',colunas:'/assets/scenes/roda-pillar-lit.webp',barco:'/assets/scenes/roda-boat.webp',barcoAceso:'/assets/scenes/roda-boat-lit.webp',balsa:'/assets/scenes/roda-ferry.webp',balsaAcesa:'/assets/scenes/roda-ferry-lit.webp',
+ noon:'/assets/scenes/roda-new-york-noon.webp',dusk:'/assets/scenes/roda-new-york-dusk.webp',night:'/assets/scenes/roda-new-york-night.webp',storm:'/assets/scenes/roda-new-york-storm.webp',dawn:'/assets/scenes/roda-new-york-dawn.webp'};
+export function novaYork(tools,tela,{coroa,janelas,colunas,tocha,barco,balsa,...medidas},ceu){
+ const {piece,forever}=tools,arte=NOVA_YORK_ARTE;
+ return cidade(tools,tela,arte,medidas,({chegam,acende})=>{
+  const luzes=[acende(tela)],respira=(node,de,ate,tempo,atraso)=>forever(node,[{opacity:de},{opacity:ate},{opacity:de}],tempo,{easing:'ease-in-out',delay:-atraso});
+  // As folhas de cada arquivo ficam lado a lado, e cada uma sobe e desce no seu tempo: há sempre janela acendendo e nada pisca.
+  const folha=([x,y,w,h],k,quantas,css='')=>piece(luzes[0],{x,y,w,h,css:`background-size:${quantas*100}% 100%;background-position:${k/(quantas-1)*100}% 0;${css}`});
+  const [x,y,w,h,direita]=colunas,vidros=[0,1,2].map(k=>folha(janelas,k,3)),lenta='transition:opacity 2.6s ease-in-out;',fuste=[folha([x,y,w,h],0,2,lenta),folha([direita,y,w,h],1,2,'transform:scaleX(-1);'+lenta)];
+  vidros.forEach((node,k)=>respira(node,...[[.1,1,11000,0],[1,.15,14000,3000],[.2,1,17000,8000]][k]));
+  // As colunas vão de alto a baixo: respirando sem parar, elas faziam o celular redesenhar a tela inteira a cada quadro. Elas mudam só de nove em nove segundos, uma coluna de cada vez.
+  let vez=-1;
+  const colunasMudam=t=>{const agora=Math.floor(t/9000);if(agora===vez)return;vez=agora;fuste.forEach((node,l)=>{node.style.opacity=(agora+l>>1)%2?.55:.95;});};
+  // A coroa do Empire State está pintada em branco dourado; de vez em quando ela passa ao azul, volta e passa ao vermelho.
+  const cores=[0,1].map(k=>folha(coroa,k,2));
+  cores.forEach((node,k)=>forever(node,[0,k?0:.9,0,k?.9:0,0].map(opacity=>({opacity,easing:'ease-in-out'})),26000));
+  chegam.push([vidros,arte.janelas],[fuste,arte.colunas],[cores,arte.coroa]);
+  const [tx,ty,raio]=tocha;
+  respira(piece(luzes[0],{x:tx-raio,y:ty-raio,w:raio*2,h:raio*2,css:'background:radial-gradient(closest-side,#ffd978b8,#ffb43a52 38%,#ff9a1f00);'}),.95,.6,3400,0);
+  // Os barcos de noite são os mesmos, acesos, por cima dos de dia.
+  const navega=([w,h,fundo,s,y,trecho],dia,noite,rota,tempo,atraso)=>barca(tools,tela,dia,w,h,fundo,s,y,trecho,rota,tempo,atraso,(figura,reflexo,W,H)=>chegam.push([[figura,reflexo].map(node=>{
+   const luz=acende(node),peca=piece(luz,{x:0,y:0,w:W,h:H});luzes.push(luz);return peca;}),noite]));
+  navega(barco,arte.barco,arte.barcoAceso,W=>[[0,-W,1],[.47,195,1],[.5,205,-1],[.97,-W,-1],[1,-W,1]],36000,-7000);
+  navega(balsa,arte.balsa,arte.balsaAcesa,(W,L)=>[[0,L,1],[.48,150,1],[.52,150,1],[1,L,1]],44000,-5000);
+  return {luzes,olha:(t,noite)=>{colunasMudam(t);ceu(t,noite);}};
+ });
 }
 // O Big Ben anda: doze pulos por volta, e o das horas acompanha.
 function ponteiros({piece,forever},tela,[x,y,r]){
