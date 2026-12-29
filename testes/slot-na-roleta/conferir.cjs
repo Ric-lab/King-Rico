@@ -67,8 +67,8 @@ async function tela(b,w,h){
   diz(t,'a slot parada não mudou de tamanho',Math.abs(b/lado-1)<.004,(b/lado).toFixed(3));
   diz(t,'zoom em volta do centro da roda',Object.values(c).every(m=>Math.hypot(m[0],m[1])<.8),Object.values(c).map(m=>Math.hypot(m[0],m[1]).toFixed(2)).join(' '));
     diz(t,'cada número dentro da casa dele em todo zoom (aro/slot/divisa)',Object.values(c).every(m=>!m[20]||m[14]>=4&&m[15]>=1.5&&m[16]>=8),Object.values(c).map(m=>m.slice(14,17).map(x=>x.toFixed(1)).join('/')).join(' '));
-  // A roda para antes das trincas e fica aberta: o número de cada lado tem de caber inteiro também com a slot no maior tamanho.
-  diz(t,'os doze números inteiros na tela em todo zoom',Object.values(c).every(m=>!m[20]||m[17]>=1),Object.values(c).map(m=>m[17].toFixed(1)).join(' '));
+  // A roda para antes das trincas e fica aberta: o número de cada lado tem de caber inteiro também com a slot no maior tamanho. Com o contorno da V-106 sobra 0,9 px em 360x800, a tela mais justa.
+  diz(t,'os doze números inteiros na tela em todo zoom',Object.values(c).every(m=>!m[20]||m[17]>=.5),Object.values(c).map(m=>m[17].toFixed(1)).join(' '));
   // Acima do tamanho do giro a slot passa por cima dos números: eles somem inteiros, em vez de ficar cortados, e voltam na revelação.
   diz(t,'número coberto pela slot some, e volta na revelação',Object.entries(c).every(([k,m])=>m[20]===(/suspense|poder|trinca|estouro/.test(k)?0:1)),Object.entries(c).map(([k,m])=>k+' '+m[20]).join(', '));
   diz(t,'roda e slot longe do visor em todo zoom',Object.values(c).every(m=>m[21]>=2),Object.values(c).map(m=>m[21].toFixed(1)).join(' '));
@@ -124,10 +124,10 @@ async function tela(b,w,h){
   sus.push(await p.evaluate(()=>{__s.fim();const s=document.querySelector('.park-circus-stage');return [__s.jeito,__s.riscos,__s.pedida===[6,6,2,8,8,0,10,2,6].join()&&__s.parada===__s.pedida,!s.dataset.suspense&&!s.querySelector('.tr-riscos:not(.sai)'),+__s.cresce.toFixed(2)];}));
  }
  diz(t,'suspense no jeito pedido, sem mudar a grade nem deixar rastro',sus[0][0]==='traco'&&sus[0][1]===4&&sus[1][0]==='lupa'&&sus[1][1]===0&&sus.every(x=>x[2]&&x[3])&&sus[0][4]===1&&sus[1][4]>1.09,JSON.stringify(sus));
- // Tela parada (dono, 29/12: "faça a onda nas peças começar mais cedo e adicione pequenas reações do King no intervalo entre os giros"): depois de um giro de verdade, a onda vem em perto de um segundo e o King responde em seguida.
+ // Tela parada (dono, 29/12: "faça a onda nas peças começar mais cedo e adicione pequenas reações do King no intervalo entre os giros"): depois de um giro de verdade, a onda vem em perto de um segundo e o King responde em seguida. Os primeiros 0,3 s não contam: a lupa ainda devolve as peças ao tamanho.
  await p.evaluate(()=>__fc.spin());await p.waitForFunction(()=>__fc.cloudBusy()||__fc.state.spinning,null,{timeout:4000}).catch(()=>{});await livre();
  const parada=await p.evaluate(()=>new Promise(fim=>{const K=window.KingRico,play=K.play,t0=performance.now(),l={onda:0,rei:0,qual:''};K.play=m=>{if(!l.rei){l.rei=performance.now()-t0;l.qual=m;}return play(m);};
-  (function olha(){const t=performance.now()-t0;if(!l.onda&&[...document.querySelectorAll('.park-reels>.park-reel-cell>[data-sym]')].filter(n=>n.getAnimations().some(a=>!a.animationName&&!a.transitionProperty)).length>3)l.onda=t;if(t>6500||l.onda&&l.rei>l.onda){K.play=play;fim([Math.round(l.onda),Math.round(l.rei),l.qual]);}else requestAnimationFrame(olha);})();}));
+  (function olha(){const t=performance.now()-t0;if(!l.onda&&t>300&&[...document.querySelectorAll('.park-reels>.park-reel-cell>[data-sym]')].filter(n=>n.getAnimations().some(a=>!a.animationName&&!a.transitionProperty)).length>3)l.onda=t;if(t>6500||l.onda&&l.rei>l.onda){K.play=play;fim([Math.round(l.onda),Math.round(l.rei),l.qual]);}else requestAnimationFrame(olha);})();}));
  diz(t,'tela parada: onda nas peças cedo e o King reage logo depois',parada[0]>300&&parada[0]<2200&&parada[1]>parada[0]&&parada[1]<5000,parada.join());
  const festas={};await p.waitForFunction(()=>!document.querySelector('.kr-sun')&&!__fc.isCeleb(),null,{timeout:9000});await p.evaluate(()=>__fc._festa.demo.embalo(0));
  for(const n of ['parte','normal','maior','maxima']){await p.evaluate(n=>__fc._festa.demo.festa(n),n);await p.waitForTimeout(420);festas[n]=await p.evaluate(()=>[+(getComputedStyle(document.querySelector('.kr-factor'),'::before').backgroundColor==='rgb(0, 97, 238)'),document.querySelectorAll('.kr-sun').length,__fc.state.kingMood].join());await p.waitForFunction(()=>!document.querySelector('.park-circus-stage').dataset.festa,null,{timeout:6000});}

@@ -1,6 +1,6 @@
 // TESTE · o que a tela faz com o contexto da sessão (dono, 27/12): festa do tamanho do prêmio, quatro jeitos de suspense, embalo no céu e no King, e o King reagindo à sequência.
 // As contas estão em sessao.mjs. Aqui só se desenha e se toca som: nada mexe em giro, prêmio ou saldo.
-import {criaSessao,nivel,humor,RITMOS,PARCIAIS,PARADO} from './sessao.mjs';
+import {criaSessao,nivel,humor,RITMOS,PARCIAIS,PARADO,QUENTE} from './sessao.mjs';
 const KEY='kingRico.teste.slotNaRoleta.sessao';
 const NS='http://www.w3.org/2000/svg';
 const svg=(nome,attrs)=>{const n=document.createElementNS(NS,nome);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
@@ -195,7 +195,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   }
   // Com embalo, a mesma festa fica bem mais viva (dono, 29/12: "deixe a diferença entre embalo baixo e alto bem clara, principalmente nas festas de 1× e 3×"). Sem embalo ela é a de sempre, nunca menor.
   //   morno   peças em onda, números da roda pulando atrás da luz, um fogo no céu, mais moedas
-  //   quente  duas luzes correndo a roda duas vezes, dois ou três fogos, King um degrau acima e pulando mais alto
+  //   quente  duas luzes correndo a roda duas vezes, dois ou três fogos, King um degrau acima, mais alto e com dois pulos inteiros
   //   topo    três luzes na roda, quase o triplo de moedas num jorro mais aberto, luz atrás da roda já no prêmio de 1 aposta, e fogos com chuva de moedas no de 3
   const topo=Math.max(0,(v-.5)*2);
   fc._vigor=v;abre(v);strike(multiplicou);
@@ -226,7 +226,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  function abre(v){if(jorro)Object.assign(fc._coinPace,{burst:jorro.burst+80*v,spread:jorro.spread+.35*v,reach:jorro.reach+.5*v});}
  function rei(ganho,aposta,especial){
   const f=sessao.acaba({ganho,custo:rodada?.custo||aposta,especial:especial||!!rodada?.steps&&!ganho});
-  if(window.KingRico?.tom)window.KingRico.tom.forca=f.forca;
+  if(window.KingRico?.tom)Object.assign(window.KingRico.tom,{forca:f.forca,bis:v>=QUENTE});
   rodada=null;embalo();return f.humor;
  }
  function comeca(){atual='nada';rodada=null;v=fc._vigor=0;abre(0);clearInterval(recebendo);delete stage.dataset.festa;}
@@ -239,7 +239,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
 
  // Aba Escolhas: ver cada festa, suspense e embalo sem esperar a sorte. A festa mostrada aqui não paga nem gasta moeda.
  const demo={
-  festa(n){const pago=100;comeca();const u={parte:6000,normal:15000,maior:45000,maxima:150000}[n];fc._mostraTotal(u);total(u,pago,false,false);if(!quieta())fc._voltaDeLuz(v);const h=n==='parte'?Object.keys(PARCIAIS)[partes%3]:humor(n,false,0,1,{v});if(window.KingRico?.tom)window.KingRico.tom.forca=1+.55*v;fc.kingSet(h);
+  festa(n){const pago=100;comeca();const u={parte:6000,normal:15000,maior:45000,maxima:150000}[n];fc._mostraTotal(u);total(u,pago,false,false);if(!quieta())fc._voltaDeLuz(v);const h=n==='parte'?Object.keys(PARCIAIS)[partes%3]:humor(n,false,0,1,{v});if(window.KingRico?.tom)Object.assign(window.KingRico.tom,{forca:1+.55*v,bis:v>=QUENTE});fc.kingSet(h);
    // As moedas voam só de mostra: valem zero, e o saldo não se mexe.
    ensaio={parte:1,normal:1,maior:22/14,maxima:32/14}[n];fc.coinFly(0,()=>{});ensaio=1;
    // Sem rodada em curso o visor volta sozinho à cor neutra; enquanto a festa é mostrada aqui, ele fica aceso.

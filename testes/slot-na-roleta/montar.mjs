@@ -459,7 +459,13 @@ await troca('Fortune Circus.dc.html',
  ['this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, 280);','this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, Math.max(280, this._sessao?.falta() ?? 0));']);
 // King: reações novas com as poses que ele já tem. A sequência só regula a força do movimento; parado, ele continua parado. Com o embalo no topo ele ginga entre um giro e outro (tom.ginga, em festa.mjs).
 for(const f of ['KingRico.dc.html','King Rico.dc.html'])await troca(f,
- ['this._api = { play:','this._api = { tom: { forca: 1, sorri: false, ginga: 0 }, play:'],
+ // Com o embalo alto a comemoração tem dois pulos inteiros (tom.bis): a festa acaba quando as moedas pousam, e cortava o segundo. Um giro novo interrompe na hora.
+ ['play(m) { this._stop = null; this._active = m; this.mt = performance.now(); }',`play(m) {
+    if (m === 'idle' && this._api?.tom.bis && ['cheer','dance'].includes(this._active) && performance.now() - this.mt < 2450) { this._bis = true; return; }
+    this._bis = false; this._stop = null; this._active = m; this.mt = performance.now();
+  }`],
+ ["const stage = this.rStage.current; if (!stage || !this._frames) return;","const stage = this.rStage.current; if (!stage || !this._frames) return;\n    if (this._bis && now - this.mt >= 2500) this.play('idle');"],
+ ['this._api = { play:','this._api = { tom: { forca: 1, sorri: false, ginga: 0, bis: false }, play:'],
  ["let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {","let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {\n      if (this._api?.tom.sorri) f = 'happy';\n      if (this._api?.tom.ginga) { const h = Math.min(1, u / .8), w = Math.sin(u * 3.1); r = 1.7 * h * w; y = -2.8 * h * Math.abs(w); }"],
  ["    } else if (m === 'sad') {",`    } else if (m === 'espera') {
       // Expectativa: inclina para a slot, acompanha de um lado ao outro e volta.
