@@ -258,5 +258,7 @@ export function installPasse(fc,{cloud,scene,wallet,goal,pinta,aquece}){
  }
  // Até onde a tecla + vai, na lista de apostas.
  const topo=()=>viagem()?BETS.indexOf(limite()):BETS.length-1;
- return fc._passe={sincroniza,voa,abre,teste,topo,teto};
+ // Tela parada, sem giro, janela nem passaporte: o presente do dia que virou com o jogo aberto pode aparecer.
+ const livre=()=>parado()&&!tela&&!aguarda&&!coberto()&&!fc.state.spinning&&!fc.state.auto&&!fc.isCeleb?.();
+ return fc._passe={sincroniza,voa,abre,teste,topo,teto,livre};
 }

@@ -556,7 +556,33 @@ await troca('tests/royal-trio.test.mjs',['kept=\\[\\.\\.\\.s\\.ammo,\\.\\.\\.arm
 // Aqui o primeiro toque em qualquer ponto da página abre a tela cheia, e não há service worker: os testes da casca acompanham.
 await troca('tests/fullscreen.test.cjs',["selector.startsWith('.park-circus-stage')","selector==='body'"],["assert.equal(s.globalEvents.has('load'),true)","assert.equal(s.globalEvents.has('load'),false)"]);
 await troca('tests/places.test.mjs',['size<15_000','size<28_000']); // a miniatura também é a foto do visto, em tela cheia
-for(const f of ['passaporte.test.mjs','sessao.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
+// Presente do dia (dono, 29/12): cresce a cada dia seguido, recomeça se faltar um dia, e o valor de amanhã fica em segredo. A conta e o valor moram em presente.mjs.
+// Na base, abrir a página apagava a sequência, e o teste mostrava sempre o primeiro dia.
+await cp(path.join(aqui,'presente.mjs'),path.join(jogo,P,'presente.mjs'));
+await troca(P+'model.mjs',["import passe from '../../cloud/passaporte.cjs';","import passe from '../../cloud/passaporte.cjs';\nimport * as presente from './presente.mjs';"],
+ ["  // Preview only: every page load offers a fresh scratch card and test credit.\n  // The production store/calendar remain unchanged; repeated claims within the\n  // same visit still use the normal saved daily guard and immutable receipt.\n  if(data.action==='state'){records.get(ref).bonus={day:null,dayIndex:-1,streak:0};return envelope();}","  const hoje=engine.dayKey(clock());\n  if(data.action==='state'){const p=records.get(ref);p.bonus=presente.confere(p.bonus,hoje);return envelope();}"],
+ ["  }else if(['settings','recharge','bonus'].includes(data.action))","  }else if(data.action==='bonus'){\n   result=presente.recebe(p,hoje);if(result.amount)p.revision++;\n  }else if(data.action==='presente'){ // só da aba Escolhas: deixa pronto o presente do dia pedido\n   p.bonus=presente.prepara(data.dia,hoje);p.revision++;result={};\n  }else if(['settings','recharge'].includes(data.action))"]);
+await troca(P+'wallet-client.js',["Cloud.bonus=()=>","// Presente do dia: o da aba Escolhas só prepara a data; quem credita é o de sempre.\nCloud.presente=dia=>call({action:'presente',dia,requestId:id()});\nCloud.bonus=()=>"]);
+const presenteBase=await readFile(path.join(jogo,'ui/park/daily-reward.js'),'utf8'),contaBase=presenteBase.slice(presenteBase.indexOf('export function dailyGift'),presenteBase.indexOf('// Cosmetic layout only'));
+await troca('ui/park/daily-reward.js',[contaBase,"export function dailyGift(player, dayKey) {\n const key=String(dayKey);\n return player?.bonus?deHoje(player.bonus,`${key.slice(0,4)}-${key.slice(4,6)}-${key.slice(6)}`):null;\n}\n\n"],
+ ['// Scratch is presentation only.',"import {deHoje} from '../../prototypes/circus-preview/presente.mjs';\n// Scratch is presentation only."],
+ ['<p class="park-daily-eyebrow">Dia ${gift.day} de 7</p>','<p class="park-daily-eyebrow"${gift.recomecou?\' data-recomecou\':\'\'}>${gift.recomecou?\'Você faltou: recomeçou\':gift.day>1?gift.day+\'º dia seguido\':\'1º dia\'}</p>'],
+ ['<span>moedas</span></div></div>','<span>moedas</span><div class="park-daily-amanha"><i aria-hidden="true">?</i><div><b>Amanhã é maior</b><span>Se faltar, recomeça do 1º dia</span></div></div></div></div>'],
+ ["moedas`;button.classList.add('is-primary')","moedas. Amanhã é maior. Se faltar, recomeça do primeiro dia.`;button.classList.add('is-primary')"]);
+await writeFile(path.join(jogo,'ui/park/daily-reward.css'),(await Promise.all([path.join(jogo,'ui/park/daily-reward.css'),path.join(aqui,'presente.css')].map(f=>readFile(f,'utf8')))).join('\n'));
+// O dia pode virar com o jogo aberto, e no celular a página fica guardada de um dia para o outro: o presente também aparece aí, com a tela parada. Sem isso a pessoa perderia a sequência sem saber.
+await troca('ui/park/index.js',["const daily=openDailyReward(Cloud).catch(e=>Cloud.error(e));","const daily=openDailyReward(Cloud).catch(e=>Cloud.error(e));\n window.KingRicoPark.presente=()=>openDailyReward(Cloud).catch(e=>Cloud.error(e));\n const virou=()=>{if(!document.hidden&&!Cloud.dailyRewardActive&&window.__fc?._passe?.livre())window.KingRicoPark.presente();};\n document.addEventListener('visibilitychange',()=>setTimeout(virou,900));setInterval(virou,15000);"]);
+await troca(P+'test-picker.mjs',["  // Fundo: a mesma escolha",`  const abre=globalThis.KingRicoPark?.presente;
+  if(abre){
+   const aviso=el('p',{className:'aviso',hidden:true}),dia=n=>async()=>{
+    if(busy()||globalThis.__fc?.state.auto){aviso.textContent='Conclua a jogada antes.';aviso.hidden=false;return;}
+    try{await globalThis.KingRicoCloud.presente(n);close();abre();}catch(e){aviso.textContent=e.message;aviso.hidden=false;}};
+   aviso.setAttribute('role','status');
+   group('Presente do dia',4,...[['1º dia',1],['3º dia',3],['7º dia',7],['Faltou',0]].map(([nome,n])=>button(nome,null,dia(n))));
+   list.lastChild.append(aviso);
+  }
+  // Fundo: a mesma escolha`]);
+for(const f of ['passaporte.test.mjs','sessao.test.mjs','daily-reward.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
 // Saldo e fundo escolhido próprios, para nunca se misturar com os da prévia.
 await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
 // O fundo se escolhe só na aba Escolhas (dono, 26/12): o botão ao lado da engrenagem tapava o monumento.
