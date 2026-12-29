@@ -138,7 +138,7 @@ def pinta(lugar, de=None):
         img = sem_holofote(lugar, img, coluna)
     fim, y0, alcance = acende(img, coluna, **JEITO[lugar])
     folha = CENAS / f'roda-{lugar}.webp'
-    peso = len(de.getvalue()) if isinstance(de, io.BytesIO) else 0
+    peso = len(de.getvalue()) if isinstance(de, io.BytesIO) else Path(de).stat().st_size
     for q in range(88, 78, -2):                                               # a pintura acesa pesa o mesmo que a apagada
         Image.fromarray((fim * 255 + .5).astype('u1')).save(folha, quality=q, method=6)
         if folha.stat().st_size <= peso * 1.04:

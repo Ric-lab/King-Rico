@@ -29,7 +29,7 @@ KX, KY = TELA[0] / W, TELA[1] / H
 ATE = round(FUNDO * KY) - 5                                                 # a pintura vai até o degrau dourado; dali para baixo é o piso
 ALTO = 880                                                                  # de que altura do quadro piso.webp e coluna.webp começam
 PE = (0, round(ATE / KY, 2), 80, round(1330 - ATE / KY, 2))                   # o pé da coluna, abaixo do degrau, no quadro
-PEDRA = (8, 40, 640, 770)                                                    # mármore liso da coluna, no quadro: é nele que se mede a luz de cada hora
+PEDRA, PEDRA_DO_PE = (745, 775), (965, 1015)                                 # de que altura a que altura do quadro o mármore da coluna está liso, na pintura e no pé: é nele que se mede a luz de cada hora
 # As horas que entram por cima do sol manso: a pintura e a cor lisa que cobre o piso do jogo, com quanto dela.
 HORAS = {
     'noon': ('forte.webp', (255, 250, 232, .06)),
@@ -41,6 +41,20 @@ HORAS = {
 MARCAS = ((0, 150, 110, 420), (0, 400, 100, 660), (0, 620, 100, 880), (0, 900, 110, 1190), (1042, 150, 1152, 420), (1052, 400, 1152, 660), (1052, 620, 1152, 880), (1042, 900, 1152, 1190),
           (120, 330, 330, 560), (240, 250, 460, 480), (560, 280, 760, 480), (690, 60, 890, 300), (780, 60, 930, 200), (860, 260, 1060, 460), (740, 260, 940, 460), (80, 500, 180, 660), (972, 500, 1072, 660),
           (0, 0, 200, 220), (180, 0, 320, 190), (970, 0, 1152, 210), (240, 540, 480, 700), (480, 540, 720, 660), (680, 480, 900, 620), (330, 740, 560, 860), (560, 760, 800, 860), (780, 680, 1040, 860))
+# As duas pirâmides, ponto a ponto na pintura: é nelas que a luz da noite muda de cor. A Esfinge fica no dourado.
+MONUMENTOS = (((860, 67), (1070, 512), (1000, 494), (930, 484), (870, 482), (800, 488), (720, 505), (650, 523), (571, 541)),
+              ((382, 358), (404, 325), (492, 541), (450, 541), (412, 558), (366, 577), (330, 574), (296, 562), (252, 549), (345, 427)))
+SHOW = (220, 48, 806, 404)                                                  # onde elas ficam, no quadro
+LUZ_DO_SHOW = ((.22, .48, 1.0), (1.0, .30, .72))                             # azul e rosa
+TACAS = ((45, 440, 133, 533), (737, 434, 825, 527))                         # as duas tochas, no quadro
+FOGO = [[98, 455], [769.5, 437.5]]                                               # a boca de cada taça
+PONTA = [644, 51]
+ESTRELAS = [[262, 74, 4], [438, 36, 5], [522, 118, 4], [352, 142, 3.5], [736, 60, 4]]
+# A crista da segunda duna, ponto a ponto na pintura: é por ela que a caravana anda, na frente da base da Esfinge.
+CRISTA = ((0, 641), (64, 641), (205, 638), (270, 626), (320, 611), (360, 606), (395, 613), (430, 630), (475, 645), (520, 650), (560, 654), (620, 657), (660, 658), (700, 657), (750, 650), (800, 640), (850, 628), (900, 616), (950, 604), (1000, 592), (1050, 582),
+          (1095, 577), (1200, 570))
+FRENTE = [[0, 0, 218, NUVENS], [526, 48, 204, NUVENS - 48], [728, 0, 135, NUVENS]]        # palmeira e coluna da esquerda, a pirâmide grande, palmeira e coluna da direita
+VOO = [[3, 128, .42, 150000, .30, .6], [0, 104, .62, 132000, .78, .7], [2, 40, .62, 96000, .47, .9], [1, 18, .8, 84000, .12, .85], [4, 62, .56, 104000, .97, .85]]
 abre = lambda nome: np.asarray(Image.open(AQUI / nome).convert('RGB'), 'f4') / 255
 corte = lambda nome: np.asarray(Image.open(AQUI / nome).convert('L'), 'f4') / 255
 
@@ -76,13 +90,15 @@ def no_lugar(p, base, voltas=5):
     return cv2.remap(p, mapa[..., 0], mapa[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 1)
 
 
-def pedra(p):
-    """A cor do mármore das duas colunas naquela hora."""
-    x0, x1, y0, y1 = (round(v * P) for v in PEDRA)
-    return np.median(np.concatenate([p[y0:y1, x0:x1], p[y0:y1, -x1:-x0]], 1).reshape(-1, 3), 0)
+def pedra(p, topo, escala, ate, lado=1):
+    """A cor do mármore de ponta a ponta da coluna: a sombra de um lado e o brilho do outro. Mudam com a hora, e o pé tem de seguir."""
+    faixa = p[round((ate[0] - topo) * escala[1]):round((ate[1] - topo) * escala[1]), ::lado]
+    perfil = np.median(faixa[:, :round(56 * escala[0])], 0)[None]
+    perfil = cv2.resize(perfil, (56, 1), interpolation=cv2.INTER_AREA)[:, 3:47]         # sem a beira da tela e sem a quina, que pega a areia
+    return cv2.GaussianBlur(perfil, (0, 0), sigmaX=4, sigmaY=.1, borderType=cv2.BORDER_REPLICATE)[0]
 
 
-def chao(p, sol, nome=None):
+def chao(p, nome=None):
     """O piso do jogo, com o pé das colunas no acabamento da pintura e na luz da hora."""
     y0 = round(ALTO * KY)
     fim = np.zeros((TELA[1], TELA[0], 3), 'f4')
@@ -92,14 +108,16 @@ def chao(p, sol, nome=None):
     c, m = abre('coluna.webp'), corte('coluna.png')
     largo, alto = round(c.shape[1] / 2 * KX), round(c.shape[0] / 2 * KY)
     c, m = cv2.resize(c, (largo, alto), interpolation=cv2.INTER_AREA), cv2.resize(m, (largo, alto), interpolation=cv2.INTER_AREA)[..., None]
-    c = (c * LUZ_DO_PE * (pedra(p) / pedra(sol))).clip(0, 1)
+    marmore, x = pedra(c, ALTO, (KX, KY), PEDRA_DO_PE), np.arange(largo) / KX
     for lado in (1, -1):
+        luz = pedra(p, 0, (P, P), PEDRA, lado) / marmore
+        luz = np.stack([np.interp(x, np.arange(3, 47), luz[:, k]) for k in range(3)], 1)[None]
         f = fim[y0:y0 + alto, ::lado][:, :largo]
-        f[:] = f * (1 - m) + c * m
+        f[:] = f * (1 - m) + (c * luz).clip(0, 1) * m
     return fim
 
 
-def pes(cenas, sol):
+def pes(cenas):
     """O pé das colunas, do degrau ao fim do pedestal, na luz de cada hora: a da esquerda e a da direita, hora por hora, lado a lado. O sol manso vem primeiro."""
     x, y0, y1 = round(PE[2] * KX), ATE, round((PE[1] + PE[3]) * KY)
     m = cv2.resize(corte('coluna.png'), None, fx=KX / 2, fy=KY / 2, interpolation=cv2.INTER_AREA)
@@ -107,7 +125,7 @@ def pes(cenas, sol):
     m = cv2.copyMakeBorder(m, 0, 60, 0, 60, cv2.BORDER_CONSTANT)[a0:a0 + y1 - y0, :x]
     folhas = []
     for nome, p in cenas.items():
-        fim = chao(p, sol, nome)[y0:y1]
+        fim = chao(p, nome)[y0:y1]
         folhas += [np.dstack([fim[:, :x], m]), np.dstack([fim[:, -x:], m[:, ::-1]])]
     return Image.fromarray(olho(np.hstack(folhas)))
 
@@ -149,7 +167,8 @@ def tacas(cenas):
     recorte = corte('taca.png')
     fila = []
     for x0, y0, x1, y1 in TACAS:
-        a, b, c, d = (round(v * P) for v in (x0, y0, x1, y1))
+        a, b = round(x0 * P), round(y0 * P)
+        c, d = a + round((x1 - x0) * P), b + round((y1 - y0) * P)
         fila.append([np.dstack([p[b:d, a:c] * recorte[b:d, a:c, None], recorte[b:d, a:c]]) for p in cenas.values()])
     linhas = [np.asarray(folha_de(folhas, (folhas[0].shape[1], folhas[0].shape[0]))) for folhas in fila]
     return Image.fromarray(np.vstack(linhas))
@@ -166,11 +185,17 @@ def caravana_no_escuro():
     return Image.fromarray(olho(np.dstack([novo.clip(0, 1), m])))
 
 
+def crista():
+    x = np.arange(0, 1200.)
+    y = cv2.GaussianBlur(np.interp(x, *np.array(CRISTA, 'f8').T)[None], (0, 0), sigmaX=14, sigmaY=.1, borderType=cv2.BORDER_REPLICATE)[0]
+    return [[k, round(float(np.interp(k * P, x, y)) / P, 1)] for k in range(0, 871, 30)]
+
+
 def main(saida):
     saida = Path(saida)
     cena = abre('cena.webp')
     cenas = {None: cena}
-    fim = chao(cena, cena)
+    fim = chao(cena)
     alto = round(1200 / P * KY)
     fim[:ATE] = no_jogo(cena, alto)[:ATE]
     grava(saida / 'roda-egypt.webp', Image.fromarray(olho(fim)), 200_000, (88, 86, 84, 82, 80, 76))
@@ -192,11 +217,11 @@ def main(saida):
         if nome == 'night':
             luzes, fora['show'] = show(p)
             grava(saida / 'roda-lights-egypt.webp', luzes, 60_000, (84, 80, 76, 72), alpha_quality=86)
-    grava(saida / 'roda-column-hours.webp', pes(cenas, cena), 60_000, (86, 84, 82, 78, 74), alpha_quality=80)
+    grava(saida / 'roda-column-hours.webp', pes(cenas), 60_000, (86, 84, 82, 78, 74), alpha_quality=80)
     grava(saida / 'roda-torch-hours.webp', tacas(cenas), 40_000, (88, 84, 80, 76), alpha_quality=88)
     grava(saida / 'roda-caravan-night.webp', caravana_no_escuro(), 60_000, (72, 66, 60), alpha_quality=80)
     fora = dict(nuvens=dict(json.loads((ARTE / 'cenas' / 'londres.mjs').read_text().split('LONDRES=')[1].rstrip(';\n'))['nuvens'], voo=VOO), frente=dict(folha=no_quadro(folha)[2:], pecas=FRENTE), **fora,
-                crista=CRISTA, tacas=[[x0, y0, x1 - x0, y1 - y0] for x0, y0, x1, y1 in TACAS], fogo=FOGO, ponta=PONTA, estrelas=ESTRELAS,
+                crista=crista(), tacas=[[x0, y0, x1 - x0, y1 - y0] for x0, y0, x1, y1 in TACAS], fogo=FOGO, ponta=PONTA, estrelas=ESTRELAS,
                 degrau=round(ATE / KY, 2), pes=[*PE[1:], len(cenas) * 2], piso={n: '#%02x%02x%02x%02x' % (*h[1][:3], round(h[1][3] * 255)) for n, h in HORAS.items()})
     (saida / 'egito.mjs').write_text('// Gerado por arte/egito/gerada.py: o que se mexe no Egito, em pontos do quadro (863 × 1823).\nexport const EGITO=' + json.dumps(fora) + ';\n')
 

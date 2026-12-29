@@ -251,6 +251,17 @@ A luz foi conferida no mesmo dia ("Confira a iluminacao dos prédios laterais e 
 - **Janela acesa tem dentro.** Lâmpada em cima, sombra do caixilho, uma ou outra cortina, um pouco de luz no peitoril, e o dourado das janelas do Empire State. Quadrado creme liso parece adesivo, e janela a meia força fica cinza: ela fica acesa ou apagada.
 - **Céu fechado não tem estrela.** Na pintura da chuva sobravam estrelas, pingos parados e uma nuvem rosada.
 
+## Egito pintado por gerador de imagem
+
+Feito em 29/12 ("refazer o egito aos moldes de londres e nova york que esta mt bons (no egito nao chove)"). A arrumação aprovada ficou: Esfinge à esquerda, pirâmide grande à direita, areia de coluna a coluna. São cinco horas do dia: sol manso, sol forte, pôr do sol, noite e amanhecer. O que ensinou:
+
+- **"Longe" e "com névoa" são ordens, e não enfeite do pedido.** No primeiro pedido eles fizeram o gerador descer as pirâmides e deitar a cabeça da Esfinge. No segundo, "não mova, não aumente, não esconda" vem primeiro e a Esfinge é descrita inteira, da cabeça erguida às patas: voltou tudo no lugar.
+- **Prova pequena primeiro.** Em 768 × 800 a prova sai em três minutos e mostra se a arrumação ficou. A boa serve de partida para a grande.
+- **O gerador aumenta o que é bonito.** Na pintura grande a Esfinge saiu da altura da pirâmide pequena, e o dono já tinha pedido que ela fosse "menor que as 2 pirâmides". A saída foi pôr a Esfinge aprovada, no tamanho dela, por cima da pintura e pedir ao gerador só aquele pedaço de novo, para casar luz e areia. Antes de pintar as outras horas, medir as peças contra a cena antiga.
+- **A areia vai até o piso.** Na cena antiga sobrava uma faixa lisa cor de salmão entre a duna e o degrau.
+- **Tocha presa na coluna.** O pedestal comprido que descia pelo piso saiu. A taça fica num braço, e a chama é a de antes.
+- **A noite tem o espetáculo de verdade.** Em Gizé as pirâmides são iluminadas do chão, com a luz mudando de cor. O dourado está na pintura; o azul e o rosa passam por cima, um de cada vez, bem devagar.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?
