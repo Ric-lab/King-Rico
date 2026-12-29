@@ -1,6 +1,6 @@
 """Acabamento da capa: linha escura fina entre as partes (como no escudo), letra balão do letreiro aprovado e a mesma receita das dez peças da fita (padrao.py).
 O verde e o azul ganham a vivacidade que o escudo e a esmeralda têm; o verde é mais fundo e mais frio que o da esmeralda, para não confundir as duas.
-python -B acaba.py entrada saida.png ou .webp [versao=capa|fita|coroa]      entrada = o mesmo nome dado a capa.py"""
+python -B acaba.py entrada saida.png ou .webp [versao=capa|fita]      entrada = o mesmo nome dado a capa.py"""
 import io
 import subprocess
 import sys
@@ -8,19 +8,18 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur, zoom
-from medidas import COROA, FITA, PALAVRAS, QA, QB, fx
+from medidas import FITA, K, PALAVRAS, QA, QB, S, fx, gy, op
 ARTE = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ARTE))
 from padrao import OURO, VERMELHO, de_lab, padrao, para_lab, rampa
-from simbolos import BASE
+from simbolos import BASE, coroa as desenha, enquadra
 FONTE = subprocess.check_output(['git', 'show', f'{BASE}:art-source/king-rico-letreiros/lilita-one.ttf'], cwd=ARTE)      # Lilita One, licença OFL, a mesma do letreiro do jogo
-ent, sai = sys.argv[1:3]
+ent, sai = sys.argv[1:3]; TAM, ENCAIXE = 1.14, float(op.get('encaixe', .35))      # tamanho da coroa, e em que altura do aro a base assenta: 1 é a beira de fora, 0 o meio do ouro, -1 a beira do azul
 VERDE = np.array([(0, 152, 8), (10, 152, 20), (20, 151, 34), (30, 150, 44), (40, 149, 52), (50, 148, 57), (60, 147, 58), (75, 146, 45), (90, 144, 20), (100, 140, 4)], float)
 AZUL = np.array([(0, 296, 10), (10, 296, 36), (20, 296, 58), (30, 292, 61), (40, 283, 57), (50, 274, 54), (60, 266, 50), (70, 256, 45), (85, 244, 24), (100, 235, 3)], float)
 le = lambda n: np.asarray(Image.open(f'{ent}-{n}.png').convert('RGBA'), float) / 255
 im = le('luz'); H, W = im.shape[:2]; m1, m2, m3, m4 = (le(n) for n in ('m1', 'm2', 'm3', 'm4')); conta, rubi = m4[..., 0], m4[..., 1]; U = H / 1180                  # U: medida das linhas, a mesma nas duas versões
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255
-verde, azul = m1[..., 1], m1[..., 2]; moldura, aro, coroa = m2[..., 0], m2[..., 1], m2[..., 2]; terra, miudo = m3[..., 0], m3[..., 1]; gema = m3[..., 2] * miudo
-engaste = np.clip(miudo * coroa, 0, 1); c = im[..., :3].copy()
+verde, azul = m1[..., 1], m1[..., 2]; moldura, aro, terra = m2[..., 0], m2[..., 1], m3[..., 0]; c = im[..., :3].copy()
 im[..., 3] = np.clip((blur(im[..., 3], 1.1) - .5) * 2.2 + .5, 0, 1)                     # beirada de fora lisa
 L = para_lab(c)[..., 0]; L = np.where(L > 76, 76 + (L - 76) * .38, L); c = c + (de_lab(np.stack([L, *rampa(L, OURO)], -1)) - c) * terra[..., None]      # os continentes, de frente para a luz, estouravam em branco
 
@@ -31,13 +30,19 @@ def linha(m, largura, cor, forca, onde=None):
     d = edt(zoom(blur(m, .7), 2, order=1, grid_mode=True, mode='nearest') < .5).reshape(H, 2, W, 2).mean((1, 3)) / 2; a = np.clip(largura * U + .5 - d, 0, 1) * (1 - m); a = blur(a, .35 * U) * forca
     if onde is not None: a = a * np.clip(onde, 0, 1)
     c = c * (1 - a[..., None]) + rgb(cor) * a[..., None]
-def sombra(m, dx, dy, borra, forca, onde):
+def sombra(m, dx, dy, borra, forca, onde, cor='#04140a'):
     global c
-    q = np.roll(np.roll(m, round(dy * U), 0), round(dx * U), 1); a = blur(q, borra * U) * forca * np.clip(onde, 0, 1) * (1 - m); c = c * (1 - a[..., None]) + rgb('#04140a') * a[..., None]
+    q = np.roll(np.roll(m, round(dy * U), 0), round(dx * U), 1); a = blur(q, borra * U) * forca * np.clip(onde, 0, 1) * (1 - m); c = c * (1 - a[..., None]) + rgb(cor) * a[..., None]
+# ---- a coroa do jogo, desenhada (../coroa/coroa.mjs), encaixada no aro dourado, sem chegar ao globo (dono, 27/12: "o encaixe da coroa é na borda dourada e não no globo"): a base tem a curva do aro e assenta no ouro, que segue inteiro embaixo dela
+k = TAM * S * K / 1140; meio, tubo = .360 * K * 1.080, .037 * K; raio = meio + ENCAIXE * tubo; curva = raio / k      # `curva` é o mesmo raio, em pontos do desenho da coroa
+larg = round(k * 1140 / QB * H); q = np.asarray(desenha(larg, round(curva - np.sqrt(curva ** 2 - 348 ** 2) - 58)).convert('RGBa'), float) / 255
+x0 = round((fx + QA / 2) / QA * W - larg / 2); y0 = round((QB / 2 - gy - raio) / QB * H - (907 + 15 - 96) / 1140 * larg)
+globo = np.clip(aro + azul + terra, 0, 1); tinta = np.zeros((H, W, 4)); tinta[y0:y0 + q.shape[0], x0:x0 + q.shape[1]] = q; coroa = tinta[..., 3]; safira = np.clip((tinta[..., 2] - tinta[..., 0]) * 5, 0, 1)
+verde, azul, moldura, aro, terra = (m * (1 - coroa) for m in (verde, azul, moldura, aro, terra))
 ouro = np.clip(moldura + aro + coroa, 0, 1); capa = np.clip(verde, 0, 1)
-sombra(ouro, 3, 6, 5, .55, capa); linha(ouro, 3.2, '#1c1204', .92, capa)
-linha(coroa, 3.2, '#3a1a04', .92, aro + azul + terra); linha(aro, 2.6, '#0a1236', .75, azul * (1 - coroa)); linha(terra, 2.4, '#0a1646', .80, azul * (1 - coroa))
-linha(np.clip(m3[..., 2] * (1 - m3[..., 1]), 0, 1), 1.7, '#5a2806', .62, coroa * (1 - engaste)); linha(engaste, 2.2, '#4a2204', .80, coroa); linha(gema, 1.8, '#0a1236', .80, engaste)
+sombra(ouro, 3, 6, 5, .55, capa); linha(np.clip(moldura + aro, 0, 1), 3.2, '#1c1204', .92, capa)
+linha(aro, 2.6, '#0a1236', .75, azul * (1 - coroa)); linha(terra, 2.4, '#0a1646', .80, azul * (1 - coroa))
+sombra(coroa, 1, 7, 5, .62, globo, '#5a2600'); q = tinta * (1 - np.clip(conta + rubi, 0, 1))[..., None]; c = c * (1 - q[..., 3:]) + q[..., :3]
 
 fila = np.clip(conta + rubi, 0, 1); sombra(fila, 3, 6, 5, .50, 1 - fila); linha(fila, 2.8, '#1c1204', .92, 1 - fila); linha(rubi, 1.6, '#4a0a08', .60, conta)      # o rastro, por cima de tudo
 
@@ -67,15 +72,12 @@ def letra(texto, cx, cy, larg, espaco=.0):
 # ---- a receita das peças da fita; verde e azul com a vivacidade medida nas peças aprovadas
 peca = Image.fromarray((np.dstack([c, im[..., 3]]).clip(0, 1) * 255 + .5).astype('uint8')); a = np.asarray(padrao(peca, ouro=True), float)
 beira = np.clip(edt(im[..., 3] > .5) / (H * .0072) - .55, 0, 1)                     # o contorno escuro de fora continua quente, como nas outras peças
-safira = gema; ouro_ = np.clip(moldura + aro + coroa + terra + conta - safira - rubi, 0, 1); livre = (1 - blur(ouro_, H / 2130)) * beira
+ouro_ = np.clip(moldura + aro + coroa + terra + conta - safira - rubi, 0, 1); livre = (1 - blur(ouro_, H / 2130)) * beira
 verde, azul, rubi = (blur(np.clip(q * 1.4 - .2, 0, 1), H / 1520)[..., None] for q in (verde * (1 - fila), np.maximum(azul, safira) * (1 - fila), rubi)); r = a[..., :3] / 255; q = para_lab(r); L = q[..., 0]
 L = L + (np.where(L > 44, 44 + (L - 44) * .34, L) - L) * rubi[..., 0]; q[..., 0] = L      # o miolo do rastro é vermelho cheio: claro demais, virava salmão
 for onde, Rm in ((verde, VERDE), (azul, AZUL), (rubi, VERMELHO)): x, y = rampa(L, Rm); q = q + (np.stack([L, x, y], -1) - q) * onde * livre[..., None] * .92
 c = de_lab(q)
 for texto, y, larg, espaco in PALAVRAS: letra(texto, (fx + QA / 2) / QA, (QB / 2 - y) / QB, larg / QA, espaco)
 peca = Image.fromarray(np.dstack([c * 255 + .5, a[..., 3]]).clip(0, 255).astype('uint8'))
-if FITA or COROA:                                                         # o quadro das outras peças da slot: 512 x 512, com o lado maior da parte pintada em 474
-    x0, y0, x1, y1 = peca.getchannel('A').point(lambda v: 255 * (v > 128)).getbbox(); k = 474 / max(y1 - y0, x1 - x0); m = 8
-    q = peca.crop((x0 - m, y0 - m, x1 + m, y1 + m)).convert('RGBa'); q = q.resize((round(q.width * k), round(q.height * k)), Image.LANCZOS).convert('RGBA')
-    peca = Image.new('RGBA', (512, 512)); peca.paste(q, ((512 - q.width) // 2, (512 - q.height) // 2))
+if FITA: peca = enquadra(peca)
 peca.save(sai, quality=95, method=6) if sai.endswith('.webp') else peca.save(sai)

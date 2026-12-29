@@ -8,7 +8,7 @@ Referências do editor em `components/`, `tokens/`, `ui_kits/` e
 ## Produto e público
 
 Jogos casuais de moedas virtuais em português, com identidade de circo e King
-Rico, o elefante violeta coroado. Público piloto: terceira idade. Priorize números
+Rico, o elefante violeta coroado. Público: adulto. Priorize números
 legíveis, alvos fáceis de tocar, poucas decisões por tela e resposta imediata.
 Não há dinheiro real. Não prometer vitória ou retorno garantido.
 

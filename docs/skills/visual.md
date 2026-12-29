@@ -4,7 +4,7 @@
 2. Posições do 3D: usar a câmera e os centros reais do código; não chutar pixels.
 3. Mudança visual só é entregue depois de ver: print da prévia ou artefato do teste automático.
 4. Estilo inline do design existente; reaproveitar moedas, botões, fontes (Baloo 2, Rammetto One).
-5. Contraste e legibilidade para idosos acima de efeito.
+5. Contraste e legibilidade para adultos acima de efeito.
 
 Rejeitado:
 -17/12: física livre `cannon-es` na Factory (`0863b0a`) rejeitada pelo dono ("está tudo cagado"): gerou minérios sem toque, desincronizou lingotes do contador real e vazou/atravessou peças fora das máquinas nas 6 rotas. Revertido; não substituir as trajetórias sincronizadas por física solta sem contenção real e sincronia exata com o contador.

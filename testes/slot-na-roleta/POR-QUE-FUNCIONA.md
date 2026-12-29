@@ -119,7 +119,7 @@ A cor mais forte da cena estava no céu vazio e no piso, quase pretos, e o telha
 - **O que é pintado precisa chegar à tela na cor escolhida.** A revelação da foto escurece e satura; o céu passa antes pelo caminho de volta (`desrevela`, em `revela.py`). Sem isso, o violeta escolhido saía anil quase preto.
 - **Nuvem é fio.** As de Paris são compridas, deitadas e só um pouco mais claras que o céu. As de volume pareciam borrão.
 
-## O Parque Real pintado por gerador de imagem (dono, no mesmo dia)
+## O Parque Real pintado por gerador de imagem (dono, no mesmo dia; guardado, o do site é o da V-82)
 
 Sobre o caminho: "você usa soluções muito complexas e custosas para coisas simples, tipo fazer uma imagem, você fez um castelo inteiro em 3D", e, quando recebeu um pedido pronto para colar no ChatGPT: "não né, quero que você faça a imagem". A cena passou a ser pintada aqui mesmo por um modelo aberto (`arte/parque/pinta.py`), em quatro minutos, e o resultado tem mais acabamento que a versão modelada. O que ficou de método:
 
@@ -231,6 +231,26 @@ Feita em 27/12 ("faça Londres com imagem"), com o método do Parque Real: uma i
 - **A pintura de cima vai até uma linha que já existe.** A da chuva acabava no meio da calçada, com uma sombra lisa dali para baixo, e em tela larga aparecia a emenda. Agora ela vai até o degrau, onde a troca de luz não se nota.
 - **Longe não é pequeno.** O prédio alto continua alto: o que o afasta é a névoa na frente, a cor perto da do céu e os vizinhos menores tapando o pé.
 
+## Nova York pintada por gerador de imagem
+
+Feita em 28/12 ("Faça nova york assim como fez Londres"). A cena já era nota 9, então a arrumação ficou: porto de coluna a coluna, a Estátua à direita, a cidade à esquerda, os dois barcos e as colunas art déco. O que mudou e o que ensinou:
+
+- **Herói com nome.** A torre rosa da esquerda era inventada. Agora são o Empire State e, mais longe, o Chrysler; à direita, atrás da Estátua, o One World Trade Center. O resto da cidade é silhueta na névoa.
+- **Conferir onde caem os botões.** O gerador fez a torre da direita enorme, com duas pontas e embaixo da engrenagem. Ela foi apagada, desenhada menor e repintada só naquele pedaço, sem mexer no resto da imagem.
+- **Um pedaço ruim se conserta no pedaço.** Recorte de uns 450 pontos, pintado de novo e devolvido com a luz do céu em volta. É três vezes mais rápido que repetir a cena e não perde o que já estava bom.
+- **A chuva se pinta em cima da noite, já alinhada.** Assim as janelas acesas são as mesmas nas duas, e a folha que acende e apaga serve para ambas.
+- **A água não serve de marca.** Ela muda a cada pintura. Quem alinha uma hora com a outra são as colunas, os prédios, a Estátua e o pedestal.
+- **Coluna que se repete dispensa pintura nova.** Da água até o pedestal ela desce copiando a própria faixa de janelas. Só o pedestal foi pedido ao gerador.
+- **O que já acendia continua acendendo.** Janelas das colunas, fogos e barcos vieram da cena antiga. Os fogos agora esperam a noite.
+
+A luz foi conferida no mesmo dia ("Confira a iluminacao dos prédios laterais e da cena como um todo"). O que estava errado e o que ensinou:
+
+- **Véu de cor não é luz.** As colunas eram a pintura de dia com uma cor lisa por cima, e pareciam coladas na cena. Agora o tijolo é o mesmo em todas as horas e o que muda é a luz: a quina que olha para o sol baixo doura, a frente fica na sombra, o vidro reflete o céu daquela hora.
+- **Uma pedra cinza mede a luz.** O pedestal da Estátua aparece nas seis pinturas. A cor dele em cada hora, dividida pela do sol, diz a cor e a força da luz que as outras peças têm de receber.
+- **Quem é aceso é aceso inteiro.** À noite a Estátua brilhava sobre um pedestal apagado. Os holofotes agora pegam os dois, de baixo para cima, com um reflexo curto na água.
+- **Janela acesa tem dentro.** Lâmpada em cima, sombra do caixilho, uma ou outra cortina, um pouco de luz no peitoril, e o dourado das janelas do Empire State. Quadrado creme liso parece adesivo, e janela a meia força fica cinza: ela fica acesa ou apagada.
+- **Céu fechado não tem estrela.** Na pintura da chuva sobravam estrelas, pingos parados e uma nuvem rosada.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?
@@ -244,5 +264,6 @@ Feita em 27/12 ("faça Londres com imagem"), com o método do Parque Real: uma i
 - [ ] Existe uma faixa de outra temperatura atravessando a tela?
 - [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
 - [ ] A coluna se separa da cena?
+- [ ] De onde vem a luz nesta hora? Coluna, herói, base do herói e vidro contam a mesma história?
 - [ ] Se tirar uma peça, a cena piora? Se não piora, ela sai.
 - [ ] O que se mexe cabe na memória do celular? Camada grande e transparente pesa igual a uma cheia. Paris soma 16 MB numa tela de 1170 × 2532 e vai bem; Londres somava 35 e a tela piscava (dono, 25/12).

@@ -1,0 +1,111 @@
+# Versões do teste da slot redonda
+
+Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma versão, contada desde a primeira. O número aparece no jogo, no menu, ao lado de "TESTE" (dono, 27/12: "comece a escrever a V-X ao lado de menu teste", contando o que já foi feito).
+
+Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
+
+- V-105 · 29/12 · A roleta fica larga de novo com tudo parado e na vez dela, com números maiores; o número sorteado volta a saltar, virar ouro e acender com raios dentro da casa dele, o ponteiro volta a bater, e o clarão atrás do número que voa volta ao tamanho de antes
+- V-104 · 29/12 · A slot muda muito mais de tamanho: salta no SPIN, cresce no suspense, salta em cada trinca até cobrir a roleta, sobe um degrau a cada clarão do SUPER, MEGA e MAX, e abre de volta para o multiplicador, que estala na casa dele; os tamanhos parados não mudam
+- V-103 · 29/12 · O zoom de antes, da V-62 à V-96: no SPIN a roda avança, a slot salta por cima e fica grande até a última trinca, e só então recua para o número, que volta a saltar; saem os trancos da V-102, e nada fica menor que a slot parada, que não mudou de tamanho
+- V-102 · 28/12 · O zoom voltou: a cena toma impulso no SPIN, e roda e slot dão tranco a cada fita que para, na trinca, no SUPER, MEGA e MAX, na joia, no escudo e quando o número sai; a slot parada continua do mesmo tamanho
+- V-101 · 28/12 · Medalhões de volta às lâmpadas de marquise, com luz mais limpa, e aviso dos vilões com um selo de alerta no canto
+- V-100 · 28/12 · Medalhões da trinca, da troca e da defesa lapidados em ouro e cristal, e aviso dos vilões que deixa o rosto deles livre
+- V-99 · 28/12 · Números da roleta centrados nas casas, aro inteiro dentro da tela no giro e zoom mais suave do número sorteado
+- V-98 · 28/12 · Luz de Nova York conferida hora por hora: os prédios das pontas recebem a luz do sol, do pôr do sol, da noite, da chuva e do amanhecer de cima até o pedestal; janelas douradas com lâmpada e cortina; pedestal da Estátua aceso à noite; céu da chuva sem estrelas
+- V-97 · 28/12 · Roleta mais estreita, casas facetadas presas ao disco e brilho só na casa sorteada
+- V-96 · 28/12 · Nova York pintada, com o dia inteiro: sol manso, sol forte, pôr do sol, noite, chuva e amanhecer; Empire State, Chrysler e One World Trade Center; janelas, tocha e barcos acesos; fogos só de noite
+- V-95 · 28/12 · A mesma cor e o mesmo contorno em todos os multiplicadores da roleta
+- V-94 · 28/12 · Gema do ×10 em verde-água
+- V-93 · 28/12 · Gemas da roleta sem as bolinhas; ×5 em ametista
+- V-92 · 28/12 · Casas e multiplicadores da roleta redesenhados com o acabamento do baú e do escudo
+- V-91 · 28/12 · Londres com o dia inteiro: sol manso, sol forte, pôr do sol, noite, chuva e amanhecer; roda-gigante mais para trás e com luz mais suave; 30 St Mary Axe aceso à noite
+- V-90 · 28/12 · Aro da roleta com o ouro das peças, reflexo nas casas e pinos nas divisórias; pedra azul um pouco menor
+- V-89 · 28/12 · Pedra azul com seis facetas certas e passaporte mais compacto nos rolos
+- V-88 · 28/12 · Peças da slot 5% menores e pedra azul refinada
+- V-87 · 28/12 · Roda-gigante de Londres refeita como a London Eye, no fundo da cidade; apagada com sol e acesa na chuva
+- V-86 · 28/12 · Peças da slot com o mesmo peso na tela e sem achatar; as duas coroas no mesmo encaixe
+- V-85 · 28/12 · O diamante da slot e da tabela de prêmios virou a pedra azul redonda do fecho da capa
+- V-84 · 28/12 · Aro e casas da roleta mais limpos, bordas suaves e números com mais contraste
+- V-83 · 27/12 · Londres pintada, com sol e com chuva: prédio alto ao longe entre outros prédios de vidro, roda-gigante que acende na chuva, nuvens e relógio andando; volta o diamante com moldura de ouro
+- V-82 · 27/12 · Diamante com moldura de ouro; Parque Real sem a cachoeira da direita e com a cachoeira da esquerda refeita em garganta de pedra, com brilho recortado só na água
+- V-81 · 27/12 · Plaquinhas dos multiplicadores nas cores novas da roda (×2 azul)
+- V-80 · 27/12 · O jogo volta a abrir: a tela de carregamento pedia três imagens do parque com o nome antigo
+- V-79 · 27/12 · Parque Real estilo Disney em pintura AAA leve: castelo colorido com vitrais, jardins floridos na praça, horizonte com cachoeiras vivas e carrossel com os seis cavalos
+- V-78 · 27/12 · Símbolos em relevo na slot e a paleta aprovada na roda: magenta, azul, laranja e ouro
+- V-77 · 27/12 · Número pulado: não foi ao site
+- V-76 · 27/12 · Número pulado: não foi ao site
+- V-75 · 27/12 · Número pulado: não foi ao site
+- V-74 · 27/12 · Número pulado: não foi ao site
+- V-73 · 27/12 · Egito refeito numa pintura AAA leve (1080 × 2281), com Esfinge, pirâmides de ponta dourada, colunas de lótus, archotes alinhados e caravana
+- V-72 · 27/12 · Parque Real com cor viva no telhado, na lona, na cortina e no pôr do sol; muro, praça e piso calmos
+- V-71 · 27/12 · O ×1 da roleta em azul-violeta
+- V-70 · 27/12 · Parque Real mais calmo, numa pintura só e com um quinto do peso; o jogo abre em internet lenta e já no lugar em que a pessoa parou
+- V-69 · 27/12 · Roleta em cores quentes: vermelho, esmeralda, laranja e ouro, com contorno mais escuro no ×10 que voa
+- V-68 · 27/12 · Parque Real refeito em 4K, com fogos, flâmulas, lâmpadas e os cavalos dando a volta; mostrador com mais folga até o SPIN
+- V-67 · 27/12 · Capa, baú, moedas, escudo e esmeralda no traço da coroa; luz nova na vitória; plaquinha dos multiplicadores; ponteiro menor; mostrador mais baixo; King, embalo e retorno parcial mais visíveis
+- V-66 · 27/12 · Embalo aumenta a festa, o King recebe quem chega, peças em onda na tela parada, suspense e retorno parcial escolhidos pelos últimos giros
+- V-65 · 27/12 · Sem as luzes em volta da roda e sem o contorno no visor; o embalo aparece nos fogos do céu e no King
+- V-64 · 27/12 · Festa do tamanho do prêmio, suspense só com dois pares, King e embalo pela sequência, e ritmo calmo, normal ou rápido
+- V-63 · 27/12 · Folga de 5 px entre a borda do miolo e as peças, etiquetas e círculos da trinca
+- V-62 · 27/12 · Slot ampliada até a última trinca; o número da roda só acende depois
+- V-61 · 27/12 · Slot maior no giro, no mesmo compasso da roda e dos números
+- V-60 · 27/12 · Ponteiro maior, limites de aposta no passaporte, custo e variação do último giro no menu, ajuda das joias e câmera parada com movimento reduzido
+- V-59 · 27/12 · O número da versão aparece no menu
+- V-58 · 27/12 · Parque com castelo, coroa nova com joia e passaporte com o encaixe no aro
+- V-57 · 26/12 · Lua e Espaço na volta, com música e carimbo, junto da coroa e do passaporte novos
+- V-56 · 26/12 · Coroa no modelo da moeda, passaporte de frente e rastro contínuo
+- V-55 · 26/12 · Passaporte sem roubo, viagem direta e aposta máxima por lugar
+- V-54 · 26/12 · Passaporte na roleta: carimbos, prêmio de página, viagem paga e mapa de 15 lugares
+- V-53 · 26/12 · Números dentro da casa, crescimento menor e visor no terceiro aro do piso
+- V-52 · 26/12 · Contadores presos ao aro da roda e moeda em trio
+- V-51 · 26/12 · Trocar de cenário não deixa mais animação viva na memória
+- V-50 · 26/12 · Slot cresce bastante no giro, tela cheia e fundo na aba Escolhas, e correção de travamentos
+- V-49 · 26/12 · Mais zoom na trinca, câmera nos momentos da rodada e botão de tela cheia sempre à vista
+- V-48 · 26/12 · Zooms e efeitos da oficial na slot redonda
+- V-47 · 26/12 · Roda com o dobro da velocidade, em três tempos
+- V-46 · 26/12 · Roda mais rápida, com virada num estalo
+- V-45 · 26/12 · Roda normal com vai e vem no giro
+- V-44 · 26/12 · Aros finos, ponteiro pequeno e giro de fidget spinner
+- V-43 · 25/12 · Dez peças da slot com uma direção de arte só
+- V-42 · 25/12 · Divisa mais fina, peças com respiro e mesmo acabamento em todas
+- V-41 · 25/12 · Miolo só com as três fitas, maior
+- V-40 · 25/12 · As três fitas com a mesma largura
+- V-39 · 25/12 · Nova proporção da roda, das fitas e das peças
+- V-38 · 25/12 · Coroa e capa mais altas
+- V-37 · 25/12 · Símbolos com a mesma medida e nenhum passando do aro
+- V-36 · 25/12 · Sydney refeita, com a ponte, a Ópera de frente e os cangurus
+- V-35 · 25/12 · Símbolos da slot todos do mesmo tamanho
+- V-34 · 25/12 · Símbolos da slot maiores
+- V-33 · 25/12 · Dubai refeita, com Atlantis, Burj Khalifa e o hotel em vela
+- V-32 · 25/12 · Mediterrâneo refeito
+- V-31 · 25/12 · Em Moscou as cúpulas giram e o relógio anda
+- V-30 · 25/12 · Catedral de Moscou no centro, com o Kremlin ao longe
+- V-29 · 25/12 · Taj Mahal no centro, atrás do King, e samba novo no Rio
+- V-28 · 25/12 · Londres não pisca mais, temporal mais leve
+- V-27 · 25/12 · Base do carrossel do Circo inteira, com chão antes da mureta
+- V-26 · 25/12 · Tenda e carrinho do Circo vistos de frente, como o carrossel
+- V-25 · 25/12 · Circo refeito, com a tenda e o carrossel na mesma praça
+- V-24 · 25/12 · O temporal de Londres não trava mais
+- V-23 · 25/12 · Ganges no Taj Mahal, praça e montanha-russa no Circo, Ópera maior em Sydney, praia e calçadão novos no Rio, Dubai e Londres mais leves
+- V-22 · 25/12 · Treze lugares (Rio, Mediterrâneo, Dubai e Sydney) com música, e ajustes em Londres, Muralha, Paris e Egito
+- V-21 · 25/12 · Roda-gigante de Londres com luzes e, de tempos em tempos, céu nublado com chuva
+- V-20 · 25/12 · Bandeira do dragão, panda menor, Londres com nuvens que andam e uma música por lugar
+- V-19 · 25/12 · Muralha com portas nas torres e caminho entre a torre dos monges e a do panda
+- V-18 · 25/12 · Muralha com nós chineses, lanternas, leões, três monges e panda
+- V-17 · 25/12 · Na Muralha, o verde de dentro virou muralha
+- V-16 · 25/12 · Fuji com gatos ao fundo, peixe fixo na mão, martelo novo e Tokyo Skytree acesa
+- V-15 · 24/12 · Esfinge mais à esquerda e ao fundo, com rosto calmo
+- V-14 · 24/12 · Dois maneki-neko e tsurus no Fuji, Esfinge pequena, rua em Londres, terraços na Muralha e cometa no Taj
+- V-13 · 24/12 · Piso até atrás da máquina, caravana atravessando, Arco na rua, Londres da prévia, Fuji de volta e Taj com jardim
+- V-12 · 24/12 · Circo sem gramado, muralha em volta da roda, Arco do Triunfo, estátua nova com barcos, baleia e carpas, pavão, Tower Bridge e matrioscas
+- V-11 · 24/12 · Cada lugar no próprio chão e fundos no espaço da slot redonda
+- V-10 · 24/12 · Nove fundos recompostos para a roda
+- V-9 · 24/12 · Base na prévia atual, nove lugares, bis, roleta com um ×10 e King
+- V-8 · 24/12 · Dois giros de aprendizado
+- V-7 · 24/12 · Começa com escudos e joias cheios
+- V-6 · 24/12 · Anel mais largo e miolo saltando no giro
+- V-5 · 24/12 · Pedaços das pontas explodem junto com a grade
+- V-4 · 24/12 · Cinco peças por fita, tudo centralizado e medido
+- V-3 · 24/12 · Peças vizinhas da fita do meio também em conexão lenta
+- V-2 · 24/12 · O miolo da roda é a slot, em três fitas iguais
+- V-1 · 24/12 · Site publicado no Pages
