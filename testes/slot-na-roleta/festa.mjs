@@ -79,7 +79,7 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
  // Quatro jeitos que se distinguem de relance, mesmo no ritmo rápido (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Cada um tem o próprio desenho, som e câmera (roda.css):
  //   estrelas  estrelas saltam do par e sobem pela última fita, toda em ouro; a slot avança macia
  //   traço     um risco sai do par e fecha um anel de mira na casa que falta; a slot avança de uma vez, junto com o anel
- //   pulsa     o par bate como coração, com um anel rosa a cada batida e a última fita no mesmo compasso; a slot sobe um degrau por batida
+ //   pulsa     o par bate como coração, com um anel dourado a cada batida e a última fita no mesmo compasso; a slot sobe um degrau por batida
  //   lupa      o par cresce, o resto encolhe e a slot vem devagar até a última fita parar, no maior avanço dos quatro
  let agora=null,camada=null,estilo='',crescidas=[],partes=0,batidas=[];
  function gira(grade){
@@ -109,9 +109,9 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
   const caixa=rolos.getBoundingClientRect(),casa=i=>{const r=cells[i].getBoundingClientRect();return [(r.x+r.width/2-caixa.x)/caixa.width*100,(r.y+r.height/2-caixa.y)/caixa.height*100,r.width/2/caixa.width*100,r.width/2/caixa.height*100];};
   camada=document.createElement('div');camada.className='tr-cena';camada.setAttribute('aria-hidden','true');
   const poe=(classe,[x,y,rx,ry],k)=>{const n=document.createElement('i');n.className=classe;n.style.cssText=`left:${x-rx*k}%;top:${y-ry*k}%;width:${2*rx*k}%;height:${2*ry*k}%`;camada.append(n);return n;};
-  // A última fita acesa: em ouro nas estrelas, em rosa no compasso das batidas. Com vilão no par ela é vermelha nos quatro jeitos, e nada dourado sai dele.
+  // A última fita acesa: em ouro, firme nas estrelas e no compasso das batidas em pulsa. Com vilão no par ela é vermelha nos quatro jeitos, e nada dourado sai dele.
   const perigo=lista.some(p=>p.vilao);
-  if(perigo||qual==='estrelas'||qual==='pulsa'){const n=document.createElement('i');n.className='tr-coluna'+(perigo?' vermelha':qual==='pulsa'?' rosa':'');camada.append(n);}
+  if(perigo||qual==='estrelas'||qual==='pulsa'){const n=document.createElement('i');n.className='tr-coluna'+(perigo?' vermelha':qual==='pulsa'?' bate':'');camada.append(n);}
   if(qual==='traco'){
    // Um risco de luz sai do par, na linha ou na diagonal, e fecha o anel na casa que falta.
    const riscos=svg('svg',{class:'tr-riscos',viewBox:'0 0 1000 1000',preserveAspectRatio:'none'});camada.append(riscos);

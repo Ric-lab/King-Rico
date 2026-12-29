@@ -1,5 +1,5 @@
 /* TESTE · embalo, suspense e tamanho da festa (festa.mjs). Entra depois de roda.css. Só opacity e transform mudam com a tela em movimento. */
-/* Suspense: cada um dos quatro jeitos tem uma cara só dele (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas: a última fita inteira em ouro, com estrelas grandes subindo. Pulsa: ela acende em rosa no compasso
+/* Suspense: cada um dos quatro jeitos tem uma cara só dele (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas: a última fita inteira em ouro, com estrelas grandes subindo. Pulsa: ela acende em ouro no compasso
    das batidas. Traço e lupa: a fita fica limpa, e quem fala é o anel ou o tamanho das peças. Vermelho é só dos vilões. Tudo fica atrás das peças; nada escurece. */
 .park-circus-stage:is([data-suspense="traco"],[data-suspense="pulsa"],[data-suspense="lupa"]) .park-antic-fx canvas{display:none}
 .park-circus-stage[data-suspense] .park-antic-fx{background:none;box-shadow:none}
@@ -8,11 +8,11 @@
 .tr-cena i{position:absolute;display:block;box-sizing:border-box}
 /* A última fita acesa, atrás das peças: as medidas são as da coluna de efeitos (roda.css). */
 .tr-cena .tr-coluna{left:322.8px;top:186px;width:191.6px;height:579px;background:linear-gradient(#ffcf2e,#ffe27a 30% 70%,#ffcf2e);box-shadow:inset 0 0 34px 8px #ffb010}
-.tr-cena .tr-coluna.rosa{background:linear-gradient(#ff6fd6,#ffb3ea 30% 70%,#ff6fd6);box-shadow:inset 0 0 34px 8px #f04fd0}
 /* Dois vilões iguais: perigo. Da V-116 à V-121 este vermelho não acendia, porque a regra acima procurava a marca do vilão na máquina e ela fica numa caixa de fora. */
 .tr-cena .tr-coluna.vermelha{background:linear-gradient(#ff3348,#ff9ca3 30% 70%,#ff3348);box-shadow:inset 0 0 34px 8px #e0182c}
 .tr-estrela{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.4' y2='1'%3E%3Cstop stop-color='%23fffbe0'/%3E%3Cstop offset='.45' stop-color='%23ffd21f'/%3E%3Cstop offset='1' stop-color='%23ff9500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0-10C1.2-3 3-1.2 10 0 3 1.2 1.2 3 0 10-1.2 3-3 1.2-10 0-3-1.2-1.2-3 0-10Z' fill='url(%23g)' stroke='%23e07400' stroke-width='.9' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-.tr-pulso{border:9px solid #ff4fcb;border-radius:50%;box-shadow:0 0 0 4px #ffb0ea}
+/* Era rosa até a V-122 (dono, 29/12: "esse rosa aí não gostei, muda para amarelo/dourado"). */
+.tr-pulso{border:9px solid #ffc814;border-radius:50%;box-shadow:0 0 0 4px #ff9a00}
 .tr-pulso.vilao{border-color:#f0263c;box-shadow:0 0 0 4px #ff9aa4}
 .tr-mira{border:8px solid #ffd21f;border-radius:50%;box-shadow:0 0 0 4px #ff9a00,inset 0 0 0 3px #ff9a00}
 .tr-mira.vilao{border-color:#ff8a8a;box-shadow:0 0 0 4px #e0182c,inset 0 0 0 3px #e0182c}
@@ -49,7 +49,7 @@
 :is(.kr-mark,.kr-tag)[data-boost="×10"]{--claro:#9affed;--tom:#04c3ad;--fundo:#004853}
 @media(prefers-reduced-motion:no-preference){.kr-tag{animation:trPlaca .62s cubic-bezier(.3,.7,.3,1) .16s}}
 @keyframes trPlaca{32%{scale:1.26 1.38}58%{scale:.86 .94}78%{scale:.96 1.05}}
-@media(prefers-reduced-motion:no-preference){.tr-coluna.rosa{animation:trPulsa .33s ease-out infinite}}
+@media(prefers-reduced-motion:no-preference){.tr-coluna.bate{animation:trPulsa .33s ease-out infinite}}
 @keyframes trPulsa{0%{opacity:.25}28%{opacity:1}100%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.tr-cena{transition:none}}
 /* Menu, linha do ritmo: três palavras no lugar de "OFF 50% 100%". Em tela estreita elas apertam para caber. */
