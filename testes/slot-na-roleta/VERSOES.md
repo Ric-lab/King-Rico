@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-120 · 29/12 · Luz dos círculos do piso um pouco mais forte: fita mais larga, clarão dourado em volta e chão mais claro perto dela
 - V-119 · 29/12 · Presente do dia sobe em média 250 moedas por dia; saem os avisos de amanhã e de quem faltou
 - V-118 · 29/12 · Os círculos do piso viraram luz nos quinze lugares: fitas acesas que clareiam o chão em volta, também no pôr do sol, na noite, na chuva e no amanhecer de Londres e Nova York
 - V-117 · 29/12 · Presente do dia que cresce a cada dia seguido e recomeça do primeiro se faltar um; o valor de amanhã fica em segredo, só se sabe que é maior; o presente também aparece quando o dia vira com o jogo aberto

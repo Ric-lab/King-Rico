@@ -21,8 +21,10 @@ AQUI = Path(__file__).resolve().parent
 RAIZ, CENAS = AQUI.parents[3], AQUI.parent / 'cenas'
 ANTES = '61dc286'
 W, H, TOPO, PE = 863, 1823, 900, 1322                                       # o quadro, onde o piso começa e onde as colunas pisam
-AROS = ((.655, .0175, 1.), (.90, .009, .8), (1.12, .008, .62), (1.36, .008, .5))      # raio e meia largura no plano do piso, e quanta luz sai de cada um: a mais forte é a dos botões
+AROS = ((.655, .0138, 1.), (.90, .0118, .88), (1.12, .0108, .74), (1.36, .0108, .62))     # raio e meia largura da fita no plano do piso, e quanta luz sai de cada uma: a mais forte é a dos botões
 LUZ, BEIRA, MIOLO = '#ffab2b', '#ffc23c', '#fff8df'                         # o clarão, a beira e o meio da fita
+FORCA = 1.4                                                                 # quanta luz sai dos aros: na V-118 era 1, com fita mais fina e sem quase clarão (dono, 29/12: "deixa a luz dos círculos um pouco mais forte")
+CLARAO = .5                                                                 # o quanto o dourado se espalha em volta da fita
 NOITE = 1300                                                                # Londres e Nova York: de que altura começa a folha que acende com a cidade
 # O piso pintado já tinha um holofote no meio: (cor, força) de cada lugar. A luz agora sai dos aros, e ele quase some.
 HOLOFOTE = {'egypt': ('#ffe0a0', .3), 'paris': ('#ffb8a8', .3), 'fuji': ('#ffb0a0', .3), 'great-wall': ('#ffe6a0', .3), 'taj-mahal': ('#ffe0b0', .3), 'moscow': ('#fff0c0', .3), 'rio': ('#fff2d8', .06),
@@ -84,25 +86,25 @@ def acende(img, coluna, sombra=None, ganho=None, tinge=.30, halo=1., verniz=1., 
     for raio, meia, quanta in AROS:
         d = np.abs(r - raio)
         claridade += quanta * (.66 / (1 + (d / .034) ** 2) + .29 * np.exp(-d / .15))
-        largo = np.maximum(meia * (.62 if meia > .01 else 1.05), px * .8)     # no aro grosso sobra um friso de ouro de cada lado; lá longe a fita nunca fica mais fina que um ponto e meio
-        a = np.clip((largo - d) / px + .5, 0, 1) * (.6 + .4 * quanta)
+        largo = np.maximum(meia, px)                                          # no aro da frente sobra um friso de ouro de cada lado; lá longe a fita nunca fica mais fina que dois pontos
+        a = np.clip((largo - d) / px + .5, 0, 1) * min(1, (.6 + .4 * quanta) * FORCA ** .5)
         fita, meio = np.maximum(fita, a), np.maximum(meio, np.clip(1.25 - 1.25 * (d / largo) ** 2, 0, 1) * a)
     entra = sobe(y, 1258, 1345) * (1 - coluna)                                # atrás da roda o piso fica como era
     claridade, fita, meio = claridade * entra, fita * entra, meio * entra
     n, e, escuro = fita[..., None], claridade[..., None], sobe(y, 1200, 1335)[..., None]
     tom = 1 - tinge + tinge * luz / luz.max() - frio * np.array([0, .05, .22])
-    piso = chao * (1 - frio * (1 - np.array(gelo)) * escuro * np.clip(1 - 1.1 * e, 0, 1)) * (1 - (1 - sombra) * escuro + ganho * e) * (1 + (tom - 1) * np.clip(e, 0, 1)) + .01 * luz * e
+    piso = chao * (1 - frio * (1 - np.array(gelo)) * escuro * np.clip(1 - 1.1 * e, 0, 1)) * (1 - (1 - sombra) * escuro + FORCA * ganho * e) * (1 + (tom - 1) * np.clip(e, 0, 1)) + .01 * luz * e
     pe = chao * (1 + .8 * np.exp(-np.clip(PE - y, 0, None) / 40)[..., None] * (1 - tinge + tinge * luz / luz.max()))      # a luz sobe um pouco pelos pés das colunas
     novo = piso * (1 - coluna[..., None]) + pe * coluna[..., None]
     borra = lambda sx, sy: cv2.GaussianBlur(fita.astype('f4'), (0, 0), sigmaX=sx * k, sigmaY=sy * k)[..., None]
-    novo = novo + halo * luz * (borra(1.7, 1.5) * .55 + borra(4.5, 3.6) * .42 + borra(11, 8) * .16) + verniz * (chao * 1.76 + .04 * luz) * borra(5, 22)
+    novo = novo + FORCA * halo * luz * (borra(1.7, 1.5) * .55 + borra(4.5, 3.6) * .5 + borra(12, 9) * CLARAO) + verniz * (chao * 1.76 + .04 * luz) * borra(5, 22)
     q = meio[..., None] / np.maximum(n, 1e-6)
     novo = novo * (1 - n) + (beira * (1 - q) + miolo * q) * n
     m = novo.max(2, keepdims=True)                                            # o que passa do branco clareia devagar, sem estourar a cor
     novo = novo / np.maximum(m, 1e-6) * np.where(m > .85, .85 + .15 * (1 - np.exp(-(m - .85) / .4)), m)
     fim = img.copy()
     fim[y0:] = srgb(novo.clip(0, 1))
-    return fim.clip(0, 1), y0, 1 - (1 - fita) * (1 - np.clip(1.15 * claridade, 0, .93))
+    return fim.clip(0, 1), y0, 1 - (1 - fita) * (1 - np.clip(1.15 * FORCA * claridade, 0, .93))
 
 
 def sem_holofote(nome, img, coluna):
