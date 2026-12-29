@@ -4,6 +4,8 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-108 · 29/12 · Botões de baixo em vidro transparente e ouro; o − e o + ficam redondos; o número da aposta, os sinais e o SURE WIN viram luz dentro da peça, da cor dela; a bolinha do SURE WIN vira vidro engastado em ouro, azul desligada e verde ligada
+- V-107 · 29/12 · Menos pausas no primeiro giro e menos trabalho para o aparelho durante a apuração (direto no site, pela conta do dono)
 - V-106 · 29/12 · Zoom mais calmo e contínuo: a slot não salta no SPIN, cresce menos nas trincas, no SUPER, no MEGA e no MAX, e passa mais macia para o multiplicador; número sorteado, luz dele e confete mais discretos (direto no site, pela conta do dono)
 - V-105 · 29/12 · A roleta fica larga de novo com tudo parado e na vez dela, com números maiores; o número sorteado volta a saltar, virar ouro e acender com raios dentro da casa dele, o ponteiro volta a bater, e o clarão atrás do número que voa volta ao tamanho de antes
 - V-104 · 29/12 · A slot muda muito mais de tamanho: salta no SPIN, cresce no suspense, salta em cada trinca até cobrir a roleta, sobe um degrau a cada clarão do SUPER, MEGA e MAX, e abre de volta para o multiplicador, que estala na casa dele; os tamanhos parados não mudam

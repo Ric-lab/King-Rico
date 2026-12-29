@@ -7,9 +7,16 @@
 .park-circus-stage [data-spin-btn] .park-spin-face:is(*,#n){background:url('/assets/machine/roda-bt-tampa.webp') center/100% 100% no-repeat}
 .park-circus-stage [data-spin-btn] .park-spin-wash:is(*,#n){background:url('/assets/machine/roda-bt-tampa-on.webp') center/100% 100% no-repeat;mask:none;-webkit-mask:none}
 .park-circus-stage [data-spin-btn] .park-spin-side-wash:is(*,#n){background:url('/assets/machine/roda-bt-lado-on.webp') center/100% 100% no-repeat}
-/* Número da aposta como luz saindo do vidro (dono, 29/12): miolo branco e nítido, clarão violeta em volta e subindo. Tudo em "em", para acompanhar o número quando ele encolhe. */
-.park-circus-stage [data-spin-btn] .park-spin-label:is(*,#n){--ink:#fffdfa;text-shadow:0 0 .035em #ff9dff,0 0 .15em #ffa6ff,0 0 .32em #f76bff,0 -.05em .6em #cf35ff,0 -.2em 1em #b026ffcc}
-.park-circus-stage [data-spin-btn] .park-spin-label-lit:is(*,#n){--ink:#fff;text-shadow:0 0 .035em #ff8dff,0 0 .16em #ffb8ff,0 0 .4em #ff8bff,0 -.05em .7em #ff62ff,0 -.2em 1.1em #f27bff}
+/* Número da aposta: luz filtrada pelo vidro, da cor dele e nunca branca (dono, 29/12: "a luz tem que ser meio da cor do botão, porque na vida real é difícil a cor da luz sair limpa").
+   O texto vivo fica transparente e aparece em duas camadas: atrás, a espessura da letra e o clarão, curto; na frente, a face, mais clara embaixo, perto da lâmpada. Tudo em "em", para acompanhar o número quando ele encolhe. */
+.park-circus-stage [data-spin-btn] .park-spin-label:is(*,#n){--alto:#e79cff;--baixo:#ffc8ff;--parede:#dc50ff;--parede2:#a81cf0;--claro:#d448ff;--largo:#a010f0;
+ color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;text-shadow:none;transform:perspective(260px) rotateX(35deg) scaleY(.98)}
+.park-circus-stage [data-spin-btn] .park-spin-label-lit:is(*,#n){--alto:#f7bcff;--baixo:#ffdcff;--parede:#f078ff;--parede2:#c63cff;--claro:#f07cff;--largo:#d848ff}
+.park-circus-stage [data-spin-btn] .park-spin-label:is(*,#n)::before,.park-circus-stage [data-spin-btn] .park-spin-label:is(*,#n)::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;visibility:visible;white-space:nowrap}
+.park-circus-stage.kr-paid [data-spin-btn] .park-spin-label:is(*,#n)::before,.park-circus-stage.kr-paid [data-spin-btn] .park-spin-label:is(*,#n)::after{content:attr(data-price);font-size:var(--price)}
+.park-circus-stage [data-spin-btn] .park-spin-label:is(*,#n)::before{-webkit-text-fill-color:var(--parede);-webkit-text-stroke:.05em var(--parede);
+ text-shadow:0 .018em var(--parede),0 .036em var(--parede),0 .054em var(--parede2),0 .072em var(--parede2),0 .02em .09em var(--claro),0 .03em .2em var(--claro),0 .05em .42em var(--largo),0 .08em .7em var(--largo)}
+.park-circus-stage [data-spin-btn] .park-spin-label:is(*,#n)::after{-webkit-text-fill-color:transparent;background:linear-gradient(var(--alto) 26%,var(--baixo) 74%);-webkit-background-clip:text;background-clip:text;filter:blur(.016em)}
 /* − e +: três camadas, o aro com o encaixe vazio e a sombra, o vidro, e a frente do aro, que passa por cima do vidro quando ele desce. */
 .park-circus-stage:has(.kr-wheel) .park-bet-step:is(*,#n),.park-circus-stage:has(.kr-wheel) .park-bet-step:is(*,#n):active{top:calc(var(--kr-spin-top) + 38px)!important;width:132px!important;height:120px!important;clip-path:none;filter:none}
 .park-circus-stage:has(.kr-wheel) .park-bet-minus:is(*,#n){left:4px!important;--bt-aro:url('/assets/machine/roda-bt-aro-e.webp');--bt-beira:url('/assets/machine/roda-bt-beira-e.webp');--bt-vidro:url('/assets/machine/roda-bt-vidro-menos.webp')}
@@ -24,3 +31,12 @@
 .park-circus-stage:has(.kr-wheel) .park-bet-step:is(*,#n):active>.kr-cadeado{transform:translateY(14px)}
 /* No automático elas ficam sem luz, e não transparentes: o piso aparecendo por dentro do ouro parecia defeito. */
 .park-circus-stage:has(.kr-wheel) [data-spin-btn][data-auto="true"]~.park-bet-step:is(*,#n){opacity:1;filter:saturate(.35) brightness(.62)}
+/* Bolinha que liga o SURE WIN: a de ligado aparece macia por cima da outra enquanto corre no trilho, e as duas clareiam no toque. */
+.kr-sure .kr-knob{offset-path:path('M55.5 159.2 Q138.5 171.3 221.5 159.2')}
+.kr-bola-on{opacity:0;transition:opacity .18s}
+.kr-sure[aria-pressed=true] .kr-bola-on{opacity:1}
+.kr-sure:not(:disabled):active .kr-knob{filter:brightness(1.16)}
+/* Durante o giro ela só perde um pouco da luz: a regra geral de botão desligado a deixava transparente. */
+.park-circus-stage .kr-sure{transition:filter .2s}
+.park-circus-stage .kr-sure:disabled{opacity:1;filter:saturate(.8) brightness(.8)}
+@media(prefers-reduced-motion:reduce){.kr-bola-on{transition:none}}

@@ -38,7 +38,7 @@ const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-
 const FECHA=700,MIOLO=1.0181,ABERTA=1.1225*1.045; // ABERTA: a slot parada (1,1225) vezes o que ela cresce com as fitas girando (--tr-s)
 function abreNoGiro(fc,stage){
  let livre=0;
- const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
+ const abre=()=>{livre=0;if(!stage.classList.contains('tr-aberta'))stage.classList.add('tr-aberta');};
  const ocupado=()=>{const s=fc.state;return s.spinning||s.queued||s.auto||s.feature||s.balPending>0||fc._spinQueued||fc._cloudRequest||fc._parkTicketsPlaying||fc._cedarDefending||fc.isCeleb()||stage.querySelector('.kr-offer');};
  const vigia=setInterval(()=>{
   if(ocupado())abre();

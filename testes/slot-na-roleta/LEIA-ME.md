@@ -103,6 +103,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro, contadores em arco |
 | `vaivem.mjs` | o vai e vem da roda no giro e a freada |
 | `zoom.mjs` | o pulinho do King em cada momento da rodada; o zoom da roda e da slot está em `roda.css` |
+| `botoes.css` | −, SPIN, + e SURE WIN em vidro e ouro; as peças saem de `arte/botoes/receita.py` |
 | `medalhoes.mjs`, `avisos.js` | os medalhões da trinca, da troca e da defesa e os aros de aviso dos vilões, como estão na V-101 do site |
 | `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
 | `vida.mjs` | o que se mexe só aqui: o carrossel, os fogos e as janelas do parque, a caravana que atravessa o Egito, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante e o relógio |
@@ -136,6 +137,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `roleta.css` | o que entrou direto no site montado entre a V-60 e a V-63: ponteiro, slot ampliada até a última trinca, folga de 5 px em volta das peças, movimento reduzido. As trocas de código dessas versões estão num bloco só de `montar.mjs`. Mexer no site montado sem trazer para cá faz a próxima montagem apagar |
 | `VERSOES.md` | todas as publicações do teste, contadas desde a primeira; o número da linha do alto aparece no menu, ao lado de "TESTE". Some uma linha antes de publicar |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
+| `desempenho.patch` | o que a V-107 (conta do dono, direto no site) mudou em arquivos da base para poupar o aparelho: menos medição de tela, fita só com as peças que aparecem, sons preparados com o navegador à toa, um brilho de saldo por quadro; `montar.mjs` aplica por último |
 
 ## Apresentação × motor
 
@@ -242,8 +244,10 @@ No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `pa
 - **Botões de baixo em vidro e ouro (dono, 29/12: "precisamos melhorar os botões de baixo para acompanhar os fundos, que são bem realistas", "os de + e − precisa ajustar o formato, tipo, você tem liberdade", "gosto dos botões meio de vidro transparente" e "coloque os números e + e − como luz saindo dos botões, assim como o SURE WIN"):** eram desenhos em cor chapada ao lado de fundos pintados. Agora são uma pintura só, cortada em peças que se mexem, com metal, vidro e sombra de contato no piso.
   - SPIN: mesmo lugar, mesmo contorno e mesmo afundar; a pintura é levada para cima do contorno do jogo, então o pulso e o risco do automático continuam na beira certa.
   - − e +: redondos, de frente para quem joga, presos num aro de ouro. Inclinados para acompanhar o SPIN, pareciam tortos. O vidro desce por trás da frente do aro. No limite da aposta o vidro do + apaga e fica com o cadeado; no automático os dois ficam apagados, e não transparentes.
-  - Luz: número da aposta, −, + e SURE WIN são luz acesa dentro da peça, de miolo branco e nítido, com o clarão da cor do vidro em volta (violeta, azul, ouro, e verde com o SURE WIN ligado). O número continua texto vivo, e o clarão dele é medido em "em", para encolher junto com ele.
-  - Arte e receita em `arte/botoes/` (`receita.py` explica como repintar), encaixe em `botoes.css`, letras do SURE WIN em `montar.mjs`, cerca de 190 KB no total. Saíram do jogo três sombras calculadas na hora: agora elas estão na imagem.
+  - Luz da cor da peça (dono, 29/12: "a iluminação dos números e do + e − não está muito realista" e "a luz tem que ser meio da cor do botão, porque na vida real é difícil a cor da luz sair limpa"): a primeira era branca, chapada, com um clarão largo, e nada em volta reagia a ela. Agora nenhum sinal é branco: rosa-violeta no SPIN, azul no − e no +, âmbar no SURE WIN e verde com ele ligado. O miolo é mais claro que a beira, a letra tem espessura e acompanha o plano do vidro, o clarão é curto, o vidro perto dela clareia e o de longe escurece, e o ouro e o piso logo abaixo pegam um pouco da cor.
+  - O número da aposta continua texto vivo. Ele fica transparente e a luz é desenhada em duas camadas a partir do atributo `data-n` (e de `data-price`, com o SURE WIN ligado), medidas em "em" para encolher junto.
+  - Bolinha do SURE WIN (dono, 29/12: "a bolinha do botão de ligar o SURE WIN precisa melhorar"): era um disco de ouro chapado com setas roxas. Agora é a mesma pintura de vidro e ouro do −, em tamanho de bolinha (`corta_bola` em `receita.py`): azul com as setas quando desligada, esmeralda com o certo quando ligada, e uma passa macia para a outra enquanto corre no trilho.
+  - Arte e receita em `arte/botoes/` (`receita.py` explica como repintar), encaixe em `botoes.css`, letras do SURE WIN em `montar.mjs`, cerca de 210 KB no total. Saíram do jogo três sombras calculadas na hora: agora elas estão na imagem.
   - **Contadores presos ao aro (dono, 26/12: "os mostradores inferiores precisam acompanhar melhor o crescimento da roleta ou ficar parados"):** trilho e peças são uma coisa só, sempre a 19 pontos da beira da roda, na mesma curva. As peças ficam em pé.
   - O fundo fica parado. É contra ele que a slot parece vir para a frente, e ampliar a tela inteira junto custava um quarto dos quadros na abertura e na trinca.
   - Com movimento reduzido no aparelho, tudo cresce só 2%.
@@ -267,7 +271,7 @@ No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `pa
   | Momento | Slot | Faixa da roleta | O que se vê |
   |---|---|---|---|
   | parada | 0,93 | 38 | números grandes, em casas largas |
-  | fitas girando | cresce até 1,045 | 28 | os doze números inteiros em volta, menores |
+  | fitas girando | cresce até 1,045 | 24 | os doze números inteiros em volta, menores |
   | suspense | 1,095 | sem números | até a última fita parar |
   | joia e escudo | 1,12 | sem números | enquanto as peças brilham e trocam de lugar |
   | trinca | 1,14, 1,148 na segunda e 1,156 da terceira em diante | sem números | entre uma cascata e outra fica em 1,095 |

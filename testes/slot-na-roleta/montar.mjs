@@ -41,12 +41,12 @@ for(const f of ['cabinet.css','spin-v7.css','motion.js','index.js'])await troca(
 // Botões de baixo em vidro e ouro (dono, 29/12): as peças saem de arte/botoes/receita.py e o encaixe delas está em botoes.css. As letras do SURE WIN continuam com o traço da base, por cima da pintura.
 const BOTOES=(await readdir(path.join(aqui,'arte/botoes'))).filter(f=>/^roda-bt-.*\.webp$/.test(f));
 for(const f of BOTOES)await cp(path.join(aqui,'arte/botoes',f),path.join(jogo,'assets/machine',f));
-// Elas são luz acesa dentro do encaixe, como o número da aposta e os sinais (dono, 29/12: "coloque os números e + e − como luz saindo dos botões, assim como o SURE WIN"): o miolo é nítido, só o clarão em volta é borrado.
-for(const [n,...luz] of [['','#ff7a00','#ffa51f','#ffdf86','#fffbe6'],['-on','#00ff8c','#5dffad','#d2ffe2','#ffffff']]){
+// Elas são luz acesa dentro do encaixe, como o número da aposta e os sinais (dono, 29/12: "coloque os números e + e − como luz saindo dos botões, assim como o SURE WIN"): a cor é a da peça, nunca branca, com o miolo mais claro que a beira; só o clarão em volta é borrado.
+for(const [n,...luz] of [['','#ff6a00','#ff9614','#ffb43a','#ffe6a4'],['-on','#00d878','#1cf596','#58ffae','#c4ffde']]){
  const t=await readFile(path.join(jogo,`assets/machine/spin-base-sure${n}.svg`),'utf8'),letras=t.match(/<path[^>]*\/>/g).slice(-2),d=letras[1].match(/ d="[^"]+"/);
  if(!d||!/fill="#(1f0639|003a26)"/.test(letras[0])||!/fill="url\(#face\)"/.test(letras[1]))throw Error('A base do SURE WIN mudou de desenho.');
  const borra=[7,3.2,1.1];
- await writeFile(path.join(jogo,`assets/machine/roda-bt-letras${n}.svg`),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 44 329 188"><defs><path id="l"${d[0]}/>${borra.map((s,i)=>`<filter id="b${i}" x="-.2" y="-1.2" width="1.4" height="3.4"><feGaussianBlur stdDeviation="${s}"/></filter>`).join('')}</defs>${borra.map((s,i)=>`<use href="#l" fill="${luz[i]}" stroke="${luz[i]}" stroke-width="${[5,2.4,1][i]}" filter="url(#b${i})" opacity="${[.85,.9,1][i]}"/>`).join('')}<use href="#l" fill="${luz[3]}"/></svg>\n`);
+ await writeFile(path.join(jogo,`assets/machine/roda-bt-letras${n}.svg`),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 44 329 188"><defs><path id="l"${d[0]}/>${borra.map((s,i)=>`<filter id="b${i}" x="-.2" y="-1.2" width="1.4" height="3.4"><feGaussianBlur stdDeviation="${s}"/></filter>`).join('')}<filter id="m" x="-.02" y="-.1" width="1.04" height="1.2"><feMorphology operator="erode" radius=".9"/><feGaussianBlur stdDeviation=".7"/></filter></defs>${borra.map((s,i)=>`<use href="#l" fill="${luz[i]}" stroke="${luz[i]}" stroke-width="${[5,2.4,1][i]}" filter="url(#b${i})" opacity="${[.85,.9,1][i]}"/>`).join('')}<use href="#l" fill="${luz[2]}"/><use href="#l" fill="${luz[3]}" filter="url(#m)"/></svg>\n`);
 }
 await troca('ui/art-manifest.json',...['spin-base-aaa-v1','spin-base-sure-on','spin-side-violet-v1','spin-cap-violet-v1',...['left','right'].flatMap(l=>['base','side'].map(p=>`bet-key-${l}-${p}-v7`)),'bet-key-left-cap-v7'].map(n=>[`    "assets/machine/${n}.svg",\n`,'']),
  ['"assets/machine/spin-base-sure.svg",','"assets/machine/roda-bt-letras.svg",\n    "assets/machine/roda-bt-letras-on.svg",'],['"assets/machine/bet-key-right-cap-v7.svg"',BOTOES.map(f=>`"assets/machine/${f}"`).join(',\n    ')]);
@@ -56,9 +56,20 @@ await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles
  ["{duration:460,easing:'ease-out',composite:'add'});","{duration:460,easing:'ease-out',composite:'add'});\n  stage.querySelector('.kr-wheel').animate(hits,{duration:460,easing:'ease-out',composite:'add'});"],
  // Endereço completo: a mesma variável é lida por folhas de estilo de pastas diferentes.
  [`'url("'+gem+'")'`,`'url("'+new URL(gem,document.baseURI)+'")'`],
- // Botãozinho do SURE WIN: bolinha de ouro polido, com a luz vindo de cima à esquerda como nos botões pintados.
- ['<linearGradient id="krThumb" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#fff5af"/><stop offset="1" stop-color="#ffb420"/></linearGradient>','<radialGradient id="krThumb" cx=".4" cy=".3" r=".8"><stop stop-color="#fffdf2"/><stop offset=".34" stop-color="#ffeeb4"/><stop offset=".72" stop-color="#eeb045"/><stop offset="1" stop-color="#a45a12"/></radialGradient><linearGradient id="krThumbAro" x2="0" y2="1"><stop stop-color="#fff2bd"/><stop offset=".45" stop-color="#c98722"/><stop offset="1" stop-color="#5e2f07"/></linearGradient>'],
- ['<circle r="13.6" fill="url(#krThumb)" stroke="#8b4506" stroke-width="1.6"/>','<circle r="13.4" fill="url(#krThumb)" stroke="url(#krThumbAro)" stroke-width="2"/><ellipse cx="-2.6" cy="-7.4" rx="6.6" ry="3" fill="#fff" opacity=".7"/>']);
+ // Botãozinho do SURE WIN: a mesma pintura de vidro e ouro do − e do +, azul desligado e esmeralda ligado (arte/botoes/receita.py). A imagem de ligado aparece por cima da outra, macia (botoes.css).
+ [`  <defs><linearGradient id="krThumb" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#fff5af"/><stop offset="1" stop-color="#ffb420"/></linearGradient></defs>
+  <g class="kr-knob">
+   <ellipse cy="2.6" rx="13.6" ry="13" fill="#12022a" opacity=".5"/>
+   <circle r="13.6" fill="url(#krThumb)" stroke="#8b4506" stroke-width="1.6"/>
+   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path class="arrow" d="M-5 -5L0 0L-5 5M2 -5L7 0L2 5" stroke="#802172" stroke-width="3.2"/>
+    <path class="tick" d="M-6 0L-2 5L7 -5" stroke="#006548" stroke-width="4"/>
+   </g>
+  </g>
+`,'  <g class="kr-knob">'+['BOLA','BOLA_ON'].map(b=>'<image'+(b==='BOLA'?'':' class="kr-bola-on"')+' href="${'+b+'}" x="-21.4" y="-19.4" width="42.8" height="38.9"/>').join('')+'</g>\n'],
+ ["import styles from './royal.css';\nimport {installRoda}","import styles from './royal.css';\nconst BOLA='/assets/machine/roda-bt-bola.webp',BOLA_ON='/assets/machine/roda-bt-bola-on.webp';\nimport {installRoda}"]);
+// O número da aposta também vai num atributo: a luz dele é desenhada em camadas pela folha de estilo (botoes.css).
+await troca('Fortune Circus.dc.html',['<span class="park-spin-label" style=','<span class="park-spin-label" data-n="{{ betText }}" style='],['<span class="park-spin-label park-spin-label-lit" style=','<span class="park-spin-label park-spin-label-lit" data-n="{{ betText }}" style=']);
 // Vai e vem da roda no giro (vaivem.mjs): muda só o caminho. O vão da parada continua sendo o do valor confirmado.
 await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,percurso,freada,freando} from './vaivem.mjs';\nexport const POCKETS="],
  ['let angle=landing(0,1,0),at=0,','let sai=0,parte=0,angle=landing(0,1,0),at=0,'],
@@ -520,6 +531,8 @@ await troca(P+'wallet-client.js',["'kingRico.cascata.pending'","'kingRico.teste.
 const versoes=[...(await readFile(path.join(aqui,'VERSOES.md'),'utf8')).matchAll(/^- V-(\d+) · /gm)].map(m=>+m[1]);
 if(!versoes.length||versoes.some((v,i)=>v!==versoes.length-i))throw Error('VERSOES.md: a conta tem buraco');
 await troca('scripts/build-preview.mjs',["'V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD')",`'TESTE V-${versoes[0]}'`],["badge.textContent='PRÉVIA · MOEDAS DE TESTE'","badge.className='tr-aviso';badge.textContent='TESTE · SLOT NA ROLETA · MOEDAS DE TESTE'"],["badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999;pointer-events:none';",'']);
+// Desempenho (V-107, pela conta do dono): menos medição de tela durante o giro, fita que só guarda as peças que aparecem, sons preparados com o navegador à toa e um brilho de saldo por quadro.
+execFileSync('patch',['-p1','-s','--no-backup-if-mismatch','-i',path.join(aqui,'desempenho.patch')],{cwd:jogo,stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
 // Caminhos relativos: o teste abre em qualquer pasta, sem ocupar endereço da prévia nem da oficial.
 await rm(site,{recursive:true,force:true});await cp(path.join(jogo,'dist'),site,{recursive:true});
