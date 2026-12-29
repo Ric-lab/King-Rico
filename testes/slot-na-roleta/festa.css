@@ -36,9 +36,6 @@
 :is(.kr-mark,.kr-tag)[data-boost="×10"]{--claro:#9affed;--tom:#04c3ad;--fundo:#004853}
 @media(prefers-reduced-motion:no-preference){.kr-tag{animation:trPlaca .62s cubic-bezier(.3,.7,.3,1) .16s}}
 @keyframes trPlaca{32%{scale:1.26 1.38}58%{scale:.86 .94}78%{scale:.96 1.05}}
-/* O visor rosa é da vitória cheia. Voltou só uma parte: o mesmo visor, em azul. Voltou quase nada: fica como sempre. Nada é desenhado por cima da moldura. */
-.park-circus-stage:is([data-festa="parte"],[data-festa="minima"]) .kr-factor.kr-factor[data-win]:after{opacity:1;transition-duration:.3s}
-.park-circus-stage[data-festa="parte"] .kr-factor.kr-factor[data-win]:after{background:linear-gradient(#0a2f7a77,transparent 30%,transparent 75%,#0a2f7a70) padding-box,repeating-conic-gradient(from -9deg,#deeeff1c 0deg 13deg,transparent 13deg 26deg) padding-box,radial-gradient(ellipse,#4f9df5,#1f69d6 64%,#1748a6) padding-box,var(--metal) border-box}
 .park-circus-stage:is([data-festa="parte"],[data-festa="minima"])[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:none}
 @media(prefers-reduced-motion:reduce){.tr-riscos{transition:none}}
 /* Menu, linha do ritmo: três palavras no lugar de "OFF 50% 100%". Em tela estreita elas apertam para caber. */

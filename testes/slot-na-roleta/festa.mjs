@@ -82,14 +82,6 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   if(reduced())return;
   cells.forEach((c,i)=>{const e=1+([0,2,6,8].includes(i)?.45:1)*k;c.firstElementChild?.animate([{transform:'scale(1)'},{transform:`scale(${e})`,offset:.4},{transform:`scale(${1-k*.2})`,offset:.75},{transform:'scale(1)'}],{duration:ms,delay:(i%3)*85+Math.floor(i/3)*45,easing:'ease-in-out'});});
  }
- // As doze casas da roda brilham em sequência, do sorteado para os dois lados. Só com embalo: uma volta quando está quente, duas no topo (V-67: a diferença entre embalo baixo e alto mal aparecia na roda).
- const numeros=[...stage.querySelectorAll('.park-wheel>span')];
- function ola(voltas){
-  if(reduced()||!numeros.length)return;
-  const daqui=Math.max(0,numeros.findIndex(n=>n.classList.contains('is-drawn')));
-  for(let k=0;k<voltas;k++)for(let j=1;j<=6;j++)for(const i of new Set([(daqui+j)%12,(daqui-j+12)%12]))
-   numeros[i]?.animate([{transform:'scale(1)'},{transform:'scale(1.22)',offset:.4},{transform:'scale(.96)',offset:.75},{transform:'scale(1)'}],{duration:300,delay:120+k*430+j*52,easing:'ease-in-out'});
- }
  function convida(){
   if(ocupado()){parou=Date.now();convites=0;return;}
   if(convites>3||Date.now()-parou<(convites?8000:3000)||!aVista())return;
@@ -158,7 +150,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   }
   // Com embalo, a mesma festa fica mais viva: King mais animado, mais moedas, peças em onda e fogos que respondem na hora. Sem embalo ela é a de sempre, nunca menor.
   fc._vigor=v;strike(multiplicou);
-  if(v>.15){onda(.05+.07*v,420);ola(v>.75?2:1);salva(Math.ceil(v*3));if(n==='normal')toca(...[1046.5,1318.5,1568].slice(0,Math.ceil(v*3)).map((f,i)=>['bell',f,.4,.035+.015*v,.16+i*.08]));}
+  if(v>.15){onda(.05+.07*v,420);salva(Math.ceil(v*3));if(n==='normal')toca(...[1046.5,1318.5,1568].slice(0,Math.ceil(v*3)).map((f,i)=>['bell',f,.4,.035+.015*v,.16+i*.08]));}
   if(n==='maior'){
    setTimeout(()=>{lamps();fc._zoom?.pousa();},230);sunburst(1300+500*v);
    toca(...[784,1046.5,1318.5].map((f,i)=>['bell',f,.5,.06,.12+i*.09]));
