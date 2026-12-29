@@ -64,18 +64,14 @@ await troca(P+'royal.css',['inset:0;box-shadow:0 0 0 2px #792e10,0 5px 15px #330
  // O tamanho das peças é todo de roda.css; o bloco da prévia sai para não disputar com ele.
  [(await readFile(path.join(jogo,P,'royal.css'),'utf8')).match(/ \/\* Tamanho das artes: --kr-big[\s\S]*?var\(--kr-big,1\)\)!important\}\n/)[0],'']);
 // Roda da V-97 (publicada direto no site em 28/12): faixa mais estreita, casas presas ao disco e brilho só na casa sorteada, recortado pelo desenho dela.
-// Saem da prévia o salto, o ouro que passa e os raios do número sorteado; o que ficou no lugar está em roda.css e roleta.css.
+// Saem da prévia o salto, o ouro que passa e os raios do número sorteado: na V-105 eles voltaram, na medida da casa larga, em roda.css.
 const royal=await readFile(path.join(jogo,P,'royal.css'),'utf8'),trecho=(...r)=>r.map(x=>{const a=royal.match(x);if(!a)throw Error('royal.css: não achei '+x);return a[0];});
 await troca(P+'royal.css',...trecho(/ \/\* Número sorteado: salta, vira ouro[\s\S]*? @keyframes krWheelWin\{.*\n/,/ \.kr-wheel \.park-wheel>span:before,\.kr-wheel \.park-wheel:after\{display:none\}\n/).map(t=>[t,'']),
  ['.kr-wheel .park-wheel-machine{left:226.5px;','.kr-wheel .park-wheel-machine{'],['calc(var(--kr-rim) - 8.6px)','calc(var(--kr-rim) - 4px)'],['left:8.6px;top:8.6px;','left:4px;top:4px;'],
  ['top:calc(var(--kr-disc)*-.835 - .52em);width:84px;text-align:center;font-size:44px;-webkit-text-stroke:5px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}','width:84px;text-align:center;paint-order:stroke}'],
- // O clarão atrás do número que voa só acende com ele parado no meio.
- ['width:420px;height:420px;margin:-210px;','width:266px;height:266px;margin:-133px;'],
+ // O clarão atrás do número que voa: do tamanho de antes da V-97, que o tinha cortado para menos da metade, e aceso o voo inteiro.
+ ['width:420px;height:420px;margin:-210px;','width:560px;height:560px;margin:-280px;'],
  [trecho(/  background:radial-gradient\(closest-side,#fffdf0 22%[\s\S]*?\.park-wheel-pointer\)\{animation:none!important\}\}\n/)[0],`  background:url('/assets/scenes/roda-luz-numero.webp') center/100% 100% no-repeat}
- @media(prefers-reduced-motion:no-preference){
-  .kr-wheel-fly:before{opacity:0;transition:opacity .08s linear}
-  .kr-wheel-fly.tr-centro:before{opacity:1}
- }
 `]);
 await troca(P+'royal-wheel.mjs',['{transform:p(a,.25)},{transform:p(m,big*1.18),offset:.72},{transform:p(m,big)}','{transform:p(a,a.height/118),opacity:0},{transform:p(m,big*1.18),opacity:1,offset:.72},{transform:p(m,big)}'],
  // O salto do número sorteado também voltou a ser o de antes da V-99, que o tinha deixado menor e sem salto (dono, 28/12: "antes era top os efeitos de zoom").
@@ -86,8 +82,9 @@ await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.clas
  ['struck=cash=true;coins.hit(multiplied);lamps();','struck=cash=true;coins.hit(multiplied);lamps();fc._zoom?.total(multiplied?fc._cloudSpin?.outcome?.cascade?.spinX:1);']);
 // Animação sem fim continua viva fora da tela e segura a cena inteira na memória: ela é encerrada antes de a cena sair.
 const SOLTA='layer.remove=()=>{for(const a of layer.getAnimations({subtree:true}))if(a.effect.getTiming().iterations===Infinity)a.cancel();Element.prototype.remove.call(layer);};';
-await troca(P+'royal-power.mjs',["layer.className='kr-trio kr-power';","layer.className='kr-trio kr-power';"+SOLTA],
- ["await later(CROSS);\n  coins.land();","await later(CROSS);\n  fc._zoom?.pousa();coins.land();"]);
+await troca(P+'royal-power.mjs',["fit();front.append(layer);coins.offer();","fit();front.append(layer);fc._zoom?.poder(true);coins.offer();"],
+ ['off(){live=false;','off(){live=false;fc._zoom?.poder(false);'],["layer.className='kr-trio kr-power';","layer.className='kr-trio kr-power';"+SOLTA],
+ ["await later(CROSS);\n  coins.land();","await later(CROSS);\n  fc._zoom?.poder(false);fc._zoom?.pousa();coins.land();"]);
 // Escudo e joia voam maiores e pousam no tamanho da vaga; o escudo da defesa sai da vaga nesse mesmo tamanho.
 await troca('ui/park/motion.js',['scale(${(1.15-.55*e).toFixed(2)})','scale(${(1.4-.99*e).toFixed(2)})'],['translate(${tx-H}px,${ty-H}px) scale(.6)','translate(${tx-H}px,${ty-H}px) scale(.41)']);
 // O contador agora traz o trilho junto: o pulo de quando a peça chega é menor, para o trilho não subir na roda.
