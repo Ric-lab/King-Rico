@@ -165,7 +165,7 @@ export function rioDoTaj(tools,tela,{barco,lamparina,chamas}){
 // O dia inteiro (dono, 27/12): sol manso, sol forte, uma nuvem que passa, sol dourado, pôr do sol, noite, chuva, amanhece e sol de novo. Quem abre a cena vê sol.
 // Folha grande de imagem ocupa memória de vídeo mesmo transparente, e quando ela acaba o celular solta pedaços da tela e redesenha: a tela pisca (dono, 25/12). Por isso nunca há mais de duas horas em
 // cena: cada uma entra por cima da anterior, que só sai depois de coberta, e o sol volta quando a última some. São [milissegundos, quanto se vê]: primeiro a pintura, depois a cor lisa que cobre o piso.
-const DIA=108000,CHOVE=[70500,72500,85000,88000],LUZES=[[40500,0],[46500,1],[88000,1],[93500,0]],HORAS={
+const DIA=108000,CHOVE=[72200,74200,82600,85200],LUZES=[[40500,0],[46500,1],[88000,1],[93500,0]],HORAS={
  noon:[[[8000,0],[13000,1],[18000,1],[22000,.35],[23000,.35],[27000,.9],[29000,.9],[34000,0]]],
  dusk:[[[36000,0],[42000,1],[58000,1],[58001,0]],[[36000,0],[42000,1],[52000,1],[58000,0]]],
  night:[[[52000,0],[58000,1],[72000,1],[72001,0]],[[52000,0],[58000,1],[67000,1],[72000,0]]],
@@ -180,6 +180,8 @@ function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,pes},pecas){
  const recorte=(pai,folha,[W,H],[u,v,w,h],x,y,s=1,css='')=>piece(pai,{x,y,w:w*s,h:h*s,art:folha,css:`background-size:${W*s}px ${H*s}px;background-position:${-u*s}px ${-v*s}px;${css}`});
  // A pintura vai até o degrau; dali para baixo o piso só muda de cor, porque cor lisa não ocupa memória de vídeo. A cor entra um pouco por baixo da pintura, para não sobrar um fio claro na emenda.
  const cores=Object.entries(HORAS).map(([nome,[pintura,cor=pintura]])=>passa(forever,piece(tela,{x:0,y:degrau-3,w:863,h:1826-degrau,css:`background:${piso[nome]};`}),cor));
+ // Os círculos do piso são luz (dono, 29/12). Com sol ela já está na pintura (arte/luz/aros.py); do pôr do sol ao amanhecer, a cor da hora passava por cima e apagava tudo. Esta folha é o próprio piso aceso, só até onde a luz chega: entra e sai junto com a cor.
+ const aros=passa(forever,piece(tela,{x:0,y:1300,w:863,h:523}),[...HORAS.dusk[0].slice(0,2),...HORAS.dawn[0].slice(-2)]);
  // Onde a coluna é um prédio (Nova York), o pé dela muda de luz junto com a pintura: uma folha com o pé esquerdo e o direito de cada hora, o sol manso primeiro. Ele fica por cima das cores do piso, para não haver emenda no degrau enquanto uma hora vira a outra.
  const pe=k=>{
   if(!pes)return [];
@@ -206,6 +208,7 @@ function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,pes},pecas){
  for(const lista of [forte.nos,forte.pinturas])lista.push(...naFrente);
  chegam.push([naFrente,arte.frenteForte]);
  const resto=['dusk','night','storm','dawn'].map(hora),[tarde]=resto,manha=resto.at(-1);
+ chegam.push([[aros],arte.aros]);
  const {luzes=[],apagadas=[],olha}=pecas({chegam,vazia,acende:pai=>passa(forever,vazia(pai),LUZES)});
  const relogioDoDia=forte.pinturas[0].getAnimations()[0],agora=()=>(relogioDoDia.currentTime||0)%DIA,agua=chuva(tools,tela,agora);
  // Uma imagem de cada vez, depois que o jogo abriu.
@@ -217,6 +220,7 @@ function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,pes},pecas){
   if(t<tarde.de||t>manha.ate){const vem=resto.every(pronta);for(const h of resto)h.vem=vem;}
   for(const h of [forte,...resto])for(const node of h.nos)mostra(node,h.vem&&t>h.de&&t<h.ate);
   mostra(sol,!tarde.vem||t<tarde.cheia||t>manha.sai);
+  mostra(aros,tarde.vem&&t>tarde.de&&t<manha.ate);
   for(const node of luzes)mostra(node,tarde.vem&&t>LUZES[0][0]-1500&&t<LUZES[3][0]+300);
   for(const node of apagadas)mostra(node,!tarde.vem||t<LUZES[1][0]||t>LUZES[2][0]-300);
   agua(tarde.vem&&t>CHOVE[0]-200&&t<CHOVE[3]+200);
@@ -230,7 +234,7 @@ function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,pes},pecas){
 // Londres: a roda-gigante, as luzes dela e do 30 St Mary Axe e os ponteiros do Big Ben.
 const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',frenteForte:'/assets/scenes/roda-cover-london-noon.webp',roda:'/assets/scenes/roda-eye.webp',
  acesa:'/assets/scenes/roda-eye-lit.webp',neon:'/assets/scenes/roda-neon.webp',predio:'/assets/scenes/roda-gherkin.webp',
- noon:'/assets/scenes/roda-london-noon.webp',dusk:'/assets/scenes/roda-london-dusk.webp',night:'/assets/scenes/roda-london-night.webp',storm:'/assets/scenes/roda-london-storm.webp',dawn:'/assets/scenes/roda-london-dawn.webp'};
+ aros:'/assets/scenes/roda-aros-london.webp',noon:'/assets/scenes/roda-london-noon.webp',dusk:'/assets/scenes/roda-london-dusk.webp',night:'/assets/scenes/roda-london-night.webp',storm:'/assets/scenes/roda-london-storm.webp',dawn:'/assets/scenes/roda-london-dawn.webp'};
 export function londres(tools,tela,{roda:[rx,ry,lado,clarao,telhado],predio,relogio,...medidas}){
  const {piece,forever}=tools,arte=LONDRES_ARTE;
  return cidade(tools,tela,arte,medidas,({chegam,vazia,acende})=>{
@@ -253,7 +257,7 @@ export function londres(tools,tela,{roda:[rx,ry,lado,clarao,telhado],predio,relo
 // Quando escurece acendem as janelas, a coroa do Empire State, a tocha e os barcos. `ceu` olha o relógio da cena: é ele que solta os fogos, só de noite.
 const NOVA_YORK_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-new-york.webp',frenteForte:'/assets/scenes/roda-cover-new-york-noon.webp',
  janelas:'/assets/scenes/roda-lights-new-york.webp',coroa:'/assets/scenes/roda-empire.webp',colunas:'/assets/scenes/roda-pillar-lit.webp',pes:'/assets/scenes/roda-pillar-hours.webp',barco:'/assets/scenes/roda-boat.webp',barcoAceso:'/assets/scenes/roda-boat-lit.webp',balsa:'/assets/scenes/roda-ferry.webp',balsaAcesa:'/assets/scenes/roda-ferry-lit.webp',
- noon:'/assets/scenes/roda-new-york-noon.webp',dusk:'/assets/scenes/roda-new-york-dusk.webp',night:'/assets/scenes/roda-new-york-night.webp',storm:'/assets/scenes/roda-new-york-storm.webp',dawn:'/assets/scenes/roda-new-york-dawn.webp'};
+ aros:'/assets/scenes/roda-aros-new-york.webp',noon:'/assets/scenes/roda-new-york-noon.webp',dusk:'/assets/scenes/roda-new-york-dusk.webp',night:'/assets/scenes/roda-new-york-night.webp',storm:'/assets/scenes/roda-new-york-storm.webp',dawn:'/assets/scenes/roda-new-york-dawn.webp'};
 export function novaYork(tools,tela,{coroa,janelas,colunas,tocha,barco,balsa,...medidas},ceu){
  const {piece,forever}=tools,arte=NOVA_YORK_ARTE;
  return cidade(tools,tela,arte,medidas,({chegam,acende})=>{

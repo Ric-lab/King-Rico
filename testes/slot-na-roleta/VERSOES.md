@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-118 · 29/12 · Os círculos do piso viraram luz nos quinze lugares: fitas acesas que clareiam o chão em volta, também no pôr do sol, na noite, na chuva e no amanhecer de Londres e Nova York
 - V-117 · 29/12 · Presente do dia que cresce a cada dia seguido e recomeça do primeiro se faltar um; o valor de amanhã fica em segredo, só se sabe que é maior; o presente também aparece quando o dia vira com o jogo aberto
 - V-116 · 29/12 · Suspense em cerca de 35% dos giros sem prêmio, com quatro jeitos bem diferentes; recepção nos quatro primeiros giros da volta; embalo alto bem mais forte nos prêmios de 1 e de 3 apostas, com mais moedas, King e números da roda; onda das peças e gestos do King entre os giros; zooms da slot, salto do número sorteado e moedas de volta à força da V-105
 - V-115 · 29/12 · Reflexos mais suaves, visor redesenhado e uma luz dourada que percorre as doze casas da roda
