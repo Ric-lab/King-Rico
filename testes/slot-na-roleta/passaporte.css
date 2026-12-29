@@ -78,7 +78,6 @@
 .kr-passe .mapa [aria-current]{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #ffb52a,0 0 13px 6px #ffc33899}
 
 /* Limite da aposta: cadeado na tecla + e a placa sobre o visor que diz o que abre, e onde. */
-.park-circus-stage .park-bet-plus[data-teto]>.park-bet-key-face{background-image:url('/assets/machine/roda-tecla-fechada.svg');filter:saturate(.62) brightness(.86)}
 .kr-cadeado{position:absolute;left:35px;top:5px;width:52px;height:52px;pointer-events:none;filter:drop-shadow(0 2px 1px #04174f);transition:transform 130ms ease-out}
 .park-bet-step:active .kr-cadeado{transform:translateY(12px);transition-duration:45ms}
 .kr-cadeado svg{width:100%;height:100%;display:block}
