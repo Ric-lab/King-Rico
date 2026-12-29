@@ -35,6 +35,7 @@
   transform: none !important;
   transition: scale var(--tr-anda) !important;
 }
+.park-circus-stage.park-circus-stage:has(.kr-wheel) .kr-wheel { transition: scale var(--tr-anda), translate var(--tr-anda) !important; }
 .tr-placa {
   scale: .985;
   box-shadow: 0 0 4px #2a0a3c90;
