@@ -265,5 +265,6 @@ A luz foi conferida no mesmo dia ("Confira a iluminacao dos prédios laterais e 
 - [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
 - [ ] A coluna se separa da cena?
 - [ ] De onde vem a luz nesta hora? Coluna, herói, base do herói e vidro contam a mesma história?
+- [ ] Os quatro círculos do piso estão acesos em todas as horas da cena, e os botões continuam sendo o mais forte ali embaixo?
 - [ ] Se tirar uma peça, a cena piora? Se não piora, ela sai.
 - [ ] O que se mexe cabe na memória do celular? Camada grande e transparente pesa igual a uma cheia. Paris soma 16 MB numa tela de 1170 × 2532 e vai bem; Londres somava 35 e a tela piscava (dono, 25/12).
