@@ -19,9 +19,9 @@ export function installZoom(fc,stage){
  function desce(){degraus.forEach(clearTimeout);degraus=[];delete stage.dataset.trEstouro;}
  return {
   // Toque no SPIN.
-  abre(){desce();stage.classList.remove('tr-suspense','tr-poder');pulinho(.028,620);},
-  // Duas peças iguais já pararam e a terceira está chegando (festa.mjs escolhe em quais giros).
-  // Uma apuração pode passar do suspense ao escudo e por várias cascatas: tr-foco segura a vez da slot até revelar().
+  abre(){desce();stage.classList.remove('tr-suspense','tr-poder','tr-foco');pulinho(.028,620);},
+  // Duas peças iguais já pararam e a terceira está chegando (festa.mjs escolhe em quais giros e com que câmera).
+  // tr-foco: daqui até a revelação os números da roda ficam guardados, para não piscarem entre o suspense, a joia e as cascatas.
   suspense(liga){if(liga)stage.classList.add('tr-foco');stage.classList.toggle('tr-suspense',liga);},
   // Esmeralda e escudo: do brilho até as peças pousarem.
   poder(liga){if(liga)stage.classList.add('tr-foco');stage.classList.toggle('tr-poder',liga);},

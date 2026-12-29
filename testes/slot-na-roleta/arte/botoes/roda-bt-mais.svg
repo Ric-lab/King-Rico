@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 100">
+ <defs>
+  <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="116" height="100" color-interpolation-filters="sRGB">
+   <feGaussianBlur stdDeviation="5.4"/>
+  </filter>
+  <filter id="edge" filterUnits="userSpaceOnUse" x="0" y="0" width="116" height="100">
+   <feGaussianBlur stdDeviation="1.6"/>
+  </filter>
+  <path id="mark" d="M42 37H52V29Q52 24 57 24H59Q64 24 64 29V37H74Q79 37 79 42V43Q79 48 74 48H64V56Q64 61 59 61H57Q52 61 52 56V48H42Q37 48 37 43V42Q37 37 42 37Z"/>
+ </defs>
+ <use href="#mark" fill="#00eaff" stroke="#00edff" stroke-width="6.2" filter="url(#glow)"/>
+ <use href="#mark" fill="#cbffff" stroke="#99ffff" stroke-width="2.2" filter="url(#edge)"/>
+ <use href="#mark" fill="#fcffff"/>
+</svg>

@@ -3,10 +3,22 @@
 .tr-ceu{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .tr-ceu>div{position:absolute;left:0;top:0;width:863px;height:1823px;transform-origin:0 0}
 .tr-ceu i{position:absolute;display:block;background:url('/assets/scenes/roda-fireworks.webp') 0 0/300% 100% no-repeat;opacity:0;will-change:transform,opacity}
-/* Suspense: as estrelas e o X vermelho são só de um dos quatro jeitos; nos outros a coluna acende e quem fala é o par. */
+/* Suspense: cada um dos quatro jeitos tem uma cara só dele (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas: a última fita inteira em ouro, com estrelas grandes subindo. Pulsa: ela acende em rosa no compasso
+   das batidas. Traço e lupa: a fita fica limpa, e quem fala é o anel ou o tamanho das peças. Vermelho é só dos vilões. Tudo fica atrás das peças; nada escurece. */
 .park-circus-stage:is([data-suspense="traco"],[data-suspense="pulsa"],[data-suspense="lupa"]) .park-antic-fx canvas{display:none}
-.tr-riscos{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transition:opacity .2s}
-.tr-riscos.sai{opacity:0}
+.park-circus-stage[data-suspense]:not(.is-villain-antic) .park-antic-fx{background:none;box-shadow:none}
+.tr-cena{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
+.tr-cena.sai{opacity:0}
+.tr-cena i{position:absolute;display:block;box-sizing:border-box}
+/* A última fita acesa, atrás das peças: as medidas são as da coluna de efeitos (roda.css). */
+.tr-cena .tr-coluna{left:322.8px;top:186px;width:191.6px;height:579px;background:linear-gradient(#ffcf2e,#ffe27a 30% 70%,#ffcf2e);box-shadow:inset 0 0 34px 8px #ffb010}
+.tr-cena .tr-coluna.rosa{background:linear-gradient(#ff6fd6,#ffb3ea 30% 70%,#ff6fd6);box-shadow:inset 0 0 34px 8px #f04fd0}
+.tr-estrela{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.4' y2='1'%3E%3Cstop stop-color='%23fffbe0'/%3E%3Cstop offset='.45' stop-color='%23ffd21f'/%3E%3Cstop offset='1' stop-color='%23ff9500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0-10C1.2-3 3-1.2 10 0 3 1.2 1.2 3 0 10-1.2 3-3 1.2-10 0-3-1.2-1.2-3 0-10Z' fill='url(%23g)' stroke='%23e07400' stroke-width='.9' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.tr-pulso{border:9px solid #ff4fcb;border-radius:50%;box-shadow:0 0 0 4px #ffb0ea}
+.tr-pulso.vilao{border-color:#f0263c;box-shadow:0 0 0 4px #ff9aa4}
+.tr-mira{border:8px solid #ffd21f;border-radius:50%;box-shadow:0 0 0 4px #ff9a00,inset 0 0 0 3px #ff9a00}
+.tr-mira.vilao{border-color:#ff8a8a;box-shadow:0 0 0 4px #e0182c,inset 0 0 0 3px #e0182c}
+.tr-riscos{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .tr-riscos line{stroke-linecap:round;fill:none;stroke-dasharray:1 1.2}
 .tr-riscos .fora{stroke:#ff9a00;stroke-width:20px;opacity:.6}
 .tr-riscos .dentro{stroke:#ffe03a;stroke-width:9px}
@@ -18,6 +30,8 @@
 .kr-sun:before,.kr-sun:after{content:'';position:absolute;inset:0;background:url('/assets/scenes/roda-luz-rubi.webp') center/100% 100% no-repeat;will-change:transform;animation:trLuzVolta 7s linear infinite}
 .kr-sun:after{background-image:url('/assets/scenes/roda-luz-ouro.webp');animation:none}
 @keyframes trLuzVolta{to{transform:rotate(-360deg)}}
+/* No prêmio de 1 aposta ela só aparece com o embalo no topo (festa.mjs), e fica junto da roda. */
+.park-circus-stage[data-festa="normal"] .kr-sun:is(:before,:after){scale:.68}
 /* De 3 a 10 apostas a luz é curta, em volta da roda; a tela inteira é só da festa máxima e de MEGA e MAX. */
 .park-circus-stage[data-festa="maior"] .kr-sun:is(:before,:after){scale:.8}
 /* O clarão do acerto e o fio entre as três peças seguem a mesma luz: branco quente, ouro, rubi, sem degrau. */
@@ -36,10 +50,9 @@
 :is(.kr-mark,.kr-tag)[data-boost="×10"]{--claro:#9affed;--tom:#04c3ad;--fundo:#004853}
 @media(prefers-reduced-motion:no-preference){.kr-tag{animation:trPlaca .62s cubic-bezier(.3,.7,.3,1) .16s}}
 @keyframes trPlaca{32%{scale:1.26 1.38}58%{scale:.86 .94}78%{scale:.96 1.05}}
-/* O visor rosa é da vitória cheia. Voltou só uma parte: o mesmo visor, em azul. Voltou quase nada: fica como sempre. Nada é desenhado por cima da moldura. */
-.park-circus-stage:is([data-festa="parte"],[data-festa="minima"]) .kr-factor.kr-factor[data-win]:after{opacity:1;transition-duration:.3s}
-.park-circus-stage[data-festa="parte"] .kr-factor.kr-factor[data-win]:after{background:linear-gradient(#0a2f7a77,transparent 30%,transparent 75%,#0a2f7a70) padding-box,repeating-conic-gradient(from -9deg,#deeeff1c 0deg 13deg,transparent 13deg 26deg) padding-box,radial-gradient(ellipse,#4f9df5,#1f69d6 64%,#1748a6) padding-box,var(--metal) border-box}
 .park-circus-stage:is([data-festa="parte"],[data-festa="minima"])[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:none}
-@media(prefers-reduced-motion:reduce){.tr-riscos{transition:none}}
+@media(prefers-reduced-motion:no-preference){.tr-coluna.rosa{animation:trPulsa .33s ease-out infinite}}
+@keyframes trPulsa{0%{opacity:.25}28%{opacity:1}100%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.tr-cena{transition:none}}
 /* Menu, linha do ritmo: três palavras no lugar de "OFF 50% 100%". Em tela estreita elas apertam para caber. */
 @media(max-width:359px){.kr-menu-levels[aria-label="Ritmo"] button{min-width:0;padding-inline:5px;font-size:11px}}

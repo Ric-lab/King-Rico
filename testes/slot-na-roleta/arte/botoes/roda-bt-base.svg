@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 44 329 188">
+ <defs>
+  <radialGradient id="shadow"><stop stop-color="#210832"/><stop offset=".78" stop-color="#13072c" stop-opacity=".7"/><stop offset="1" stop-color="#1c053f" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold">
+   <stop stop-color="#ac3804"/><stop offset=".035" stop-color="#ffac00"/><stop offset=".1" stop-color="#ffea70"/>
+   <stop offset=".22" stop-color="#ffac07"/><stop offset=".52" stop-color="#ee7002"/>
+   <stop offset=".8" stop-color="#ffb00b"/><stop offset=".92" stop-color="#fff080"/><stop offset="1" stop-color="#c24900"/>
+  </linearGradient>
+  <linearGradient id="rim" x2="0" y2="1">
+   <stop stop-color="#ffe338"/><stop offset=".61" stop-color="#ffc000"/><stop offset=".65" stop-color="#fff8aa"/>
+   <stop offset=".7" stop-color="#ffcf26"/><stop offset=".95" stop-color="#ff8d00"/><stop offset="1" stop-color="#ffcf36"/>
+  </linearGradient>
+ </defs>
+ <rect x="-3" y="148" width="283" height="53" rx="26" fill="#1a0929" opacity=".4" filter="url(#blur)"/>
+ <filter id="blur" x="-.2" y="-.5" width="1.4" height="2"><feGaussianBlur stdDeviation="8"/></filter>
+ <ellipse cx="138" cy="173" rx="160" ry="36" fill="url(#shadow)"/>
+ <path d="M35 78Q138 60 242 78L260 121Q262 130 269 152L275 171Q278 183 265 185Q139 201 12 185Q0 183 2 171L8 152Q15 130 17 121Z" fill="url(#gold)" stroke="#792406" stroke-width="2.2"/>
+ <path d="M34 83H243L271 167Q274 175 264 176Q138 193 12 176Q4 175 6 167Z" fill="url(#rim)" stroke="#ffea71" stroke-width="2"/>
+ <path d="M23 123L46 130 23 177 9 175ZM50 132L55 133 32 179 28 178ZM248 128L261 137 245 177 233 180Z" fill="#ffffac" opacity=".26"/>
+ <path d="M9 160L18 131Q20 125 26 126Q138 144 250 126Q257 125 259 131L268 160" fill="none" stroke="#fff3a6" stroke-width="3" stroke-linecap="round"/>
+ <path d="M40 75L237 75 255 124Q255 130 249 131Q136 147 27 131Q20 130 22 124Z" fill="#350b41" stroke="#bc5500" stroke-width="2"/>
+ <path d="M14 176Q140 192 263 176" stroke="#fff4ac" stroke-width="2" fill="none"/>
+</svg>

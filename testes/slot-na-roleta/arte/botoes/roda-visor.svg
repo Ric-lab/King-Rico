@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158 40">
+ <defs>
+  <linearGradient id="mesa" x1=".43" x2=".47" y2="1">
+   <stop stop-color="#ffe6ff" stop-opacity=".18"/><stop offset=".47" stop-color="#250140" stop-opacity=".08"/><stop offset="1" stop-color="#110330" stop-opacity=".42"/>
+  </linearGradient>
+  <linearGradient id="alto">
+   <stop stop-color="#fff" stop-opacity=".24"/><stop offset=".11" stop-color="#fff" stop-opacity=".76"/><stop offset=".35" stop-color="#fff" stop-opacity=".17"/><stop offset=".86" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#190d54" stop-opacity=".34"/>
+  </linearGradient>
+  <linearGradient id="base">
+   <stop stop-color="#240c5d" stop-opacity=".4"/><stop offset=".5" stop-color="#ffa9ff" stop-opacity=".08"/><stop offset=".76" stop-color="#ffe1ff" stop-opacity=".34"/><stop offset="1" stop-color="#551047" stop-opacity=".22"/>
+  </linearGradient>
+  <radialGradient id="luz" gradientUnits="userSpaceOnUse" cx="22" cy="6" r="23">
+   <stop stop-color="#fff" stop-opacity=".84"/><stop offset=".37" stop-color="#eee7ff" stop-opacity=".28"/><stop offset="1" stop-color="#feefff" stop-opacity="0"/>
+  </radialGradient>
+ </defs>
+ <path d="M0 0H158V12L135 6H23L0 13Z" fill="url(#alto)"/>
+ <path d="M0 13L23 6 12 20 0 25Z" fill="white" opacity=".29"/>
+ <path d="M0 25L12 20 23 34 0 38Z" fill="#130731" opacity=".24"/>
+ <path d="M135 6L158 12V26L146 20Z" fill="#200549" opacity=".28"/>
+ <path d="M146 20L158 26V38L135 34Z" fill="#160528" opacity=".55"/>
+ <path d="M0 38L23 34H135L158 38V40H0Z" fill="url(#base)"/>
+ <path d="M12 20L23 6H135L146 20 135 34H23Z" fill="url(#mesa)" stroke="#fff" stroke-width=".6" stroke-opacity=".25"/>
+ <path d="M0 0H55V32H0Z" fill="url(#luz)"/>
+ <path d="M9 10L22 5 41 6 23 7 15 16Z" fill="white" opacity=".58"/>
+</svg>

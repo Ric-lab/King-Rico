@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 100">
+ <defs>
+  <linearGradient id="wall">
+   <stop stop-color="#061257"/><stop offset=".09" stop-color="#0d6afb"/><stop offset=".28" stop-color="#072398"/>
+   <stop offset=".66" stop-color="#05126d"/><stop offset=".91" stop-color="#003fd8"/><stop offset="1" stop-color="#071252"/>
+  </linearGradient>
+  <linearGradient id="azure" x1=".19" y1="0" x2=".64" y2="1">
+   <stop stop-color="#13caff"/><stop offset=".28" stop-color="#007bff"/>
+   <stop offset=".7" stop-color="#003be0"/><stop offset="1" stop-color="#0021a9"/>
+  </linearGradient>
+  <linearGradient id="top" x1=".09" x2=".95" y2=".85">
+   <stop stop-color="#00eaff"/><stop offset=".42" stop-color="#08bbff"/><stop offset="1" stop-color="#0045ed"/>
+  </linearGradient>
+  <linearGradient id="left" x1=".13" y1=".26" x2=".93" y2=".66">
+   <stop stop-color="#099dff"/><stop offset=".58" stop-color="#42ffff"/><stop offset="1" stop-color="#04bbff"/>
+  </linearGradient>
+  <linearGradient id="lower" x2=".16" y2="1">
+   <stop stop-color="#008aff"/><stop offset=".65" stop-color="#004bea"/><stop offset="1" stop-color="#0628c6"/>
+  </linearGradient>
+  <radialGradient id="light" cx=".22" cy=".25" r=".37">
+   <stop stop-color="#fff"/><stop offset=".23" stop-color="#adffff" stop-opacity=".8"/><stop offset="1" stop-color="#0beaff" stop-opacity="0"/>
+  </radialGradient>
+ </defs>
+ <path d="M8 42L108 42 109 58C109 105 7 105 7 58Z" fill="url(#wall)" stroke="#10125e" stroke-width="2"/>
+ <g transform="translate(58 43) scale(1.074 1.093) translate(-58 -43)">
+ <ellipse cx="58" cy="43" rx="47" ry="37.5" fill="#002ab2" stroke="#091963" stroke-width="1.9"/>
+ <path d="M11 43A47 37.5 0 0 1 58 5.5V15L28 29Z" fill="url(#left)"/>
+ <path d="M58 5.5A47 37.5 0 0 1 105 43L88 29 58 15Z" fill="url(#top)"/>
+ <path d="M11 43L28 29V57L11 43" fill="#018cff"/>
+ <path d="M88 29L105 43 88 57Z" fill="#004bf6"/>
+ <path d="M11 43A47 37.5 0 0 0 58 80.5V71L28 57Z" fill="url(#lower)"/>
+ <path d="M58 80.5A47 37.5 0 0 0 105 43L88 57 58 71Z" fill="#001e98"/>
+ <path d="M28 29L58 15 88 29V57L58 71 28 57Z" fill="url(#azure)"/>
+ <path d="M11 43L28 29 58 15 88 29 105 43M28 29V57L58 71 88 57V29" stroke="#78faff" stroke-opacity=".48" fill="none" stroke-width=".82"/>
+ <ellipse cx="58" cy="43" rx="47" ry="37.5" fill="url(#light)"/>
+ <path d="M15 39L27 28 40 23 29 30 28 35Z" fill="#eeffff" opacity=".58"/>
+ <ellipse cx="58" cy="43" rx="46.6" ry="37.1" fill="none" stroke="#54dfff" stroke-width="1" opacity=".66"/>
+ </g>
+</svg>
