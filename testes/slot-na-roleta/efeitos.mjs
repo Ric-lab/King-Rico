@@ -28,9 +28,8 @@ const P='prototypes/circus-preview/';
 export const TROCAS={
  // Prêmio grande: a slot tremia 3 px e oito bolinhas lisas, de um desenho antigo, saíam de trás do visor. O dono já tinha recusado tremida, e as moedas de verdade já voam dali.
  'Fortune Circus.dc.html':[["coins: big, shake: big ? 'fcShake .5s ease-in-out 2' : 'none',","coins: false, shake: 'none',"]],
- // Trinca: quem fala é o medalhão com a peça, e o risco que liga as três. O papel picado ficou só para SUPER, MEGA e MAX; a faísca que corria sem fim dentro do risco saiu.
+ // Trinca: quem fala é o medalhão com a peça, com o risco que liga as três e o papel picado por trás (saiu na V-121 e voltou na V-122: "volta o papel picado na trinca", dono, 29/12). A faísca que corria sem fim dentro do risco saiu.
  [P+'royal-trio.mjs']:[
-  ["  // O confete entra antes da camada das peças: voa por trás delas, sem tapar a trinca (V-106).\n  fit();if(!still)confetti(winners);\n","  // Papel picado é só de SUPER, MEGA e MAX (explode).\n  fit();\n"],
   ["   const pulse=document.createElement('b');beam.append(pulse);\n",''],
   ["   run(pulse,[{transform:'translateX(-90px)'},{transform:'translateX('+(length+20)+'px)',offset:.66},{transform:'translateX('+(length+20)+'px)'}],620,{iterations:Infinity,easing:'linear'});\n",'']],
  // Fogos: abrem todos no céu, em volta do King. Quatro abriam por cima dos números da roda.

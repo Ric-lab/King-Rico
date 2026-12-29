@@ -124,6 +124,12 @@ async function tela(b,w,h){
   await p.waitForFunction(()=>__s.jeito,null,{timeout:8000});await livre();
   sus.push(await p.evaluate(()=>{__s.fim();const s=document.querySelector('.park-circus-stage');return [__s.jeito,__s.riscos,__s.pedida===[6,6,2,8,8,0,10,2,6].join()&&__s.parada===__s.pedida,!s.dataset.suspense&&!s.querySelector('.tr-riscos:not(.sai)'),+__s.cresce.toFixed(2)];}));
  }
+ // Dois vilões iguais: a última fita fica vermelha nos quatro jeitos, e nada dourado sai do par.
+ const perigo=[];for(const jeito of ['estrelas','lupa']){
+  await p.waitForFunction(()=>!__fc.cloudBusy()&&!__fc.state.spinning&&!document.querySelector('.tr-cena'),null,{timeout:20000});
+  perigo.push(await p.evaluate(j=>new Promise(ok=>{const s=document.querySelector('.park-circus-stage'),t0=performance.now();__fc._festa.demo.suspense(j,true);(function olha(){const c=s.querySelector('.tr-cena:not(.sai)');if(!c&&performance.now()-t0<9000)return requestAnimationFrame(olha);setTimeout(()=>ok([c?.querySelectorAll('.tr-coluna').length,c?.querySelectorAll('.tr-coluna.vermelha').length,c?.querySelectorAll('.tr-estrela').length].join()),60);})();}),jeito));}
+ await p.waitForFunction(()=>!__fc.cloudBusy()&&!__fc.state.spinning&&!document.querySelector('.tr-cena'),null,{timeout:20000});
+ diz(t,'dois vilões iguais deixam a última fita vermelha',perigo.join(' ')==='1,1,0 1,1,0',perigo.join(' '));
  diz(t,'suspense no jeito pedido, sem mudar a grade nem deixar rastro',sus[0][0]==='traco'&&sus[0][1]===4&&sus[1][0]==='lupa'&&sus[1][1]===0&&sus.every(x=>x[2]&&x[3])&&sus[0][4]===1&&sus[1][4]>1.09,JSON.stringify(sus));
  // Tela parada (dono, 29/12: "faça a onda nas peças começar mais cedo e adicione pequenas reações do King no intervalo entre os giros"): depois de um giro de verdade, a onda vem em perto de um segundo e o King responde em seguida. Os primeiros 0,3 s não contam: a lupa ainda devolve as peças ao tamanho.
  await p.evaluate(()=>__fc.spin());await p.waitForFunction(()=>__fc.cloudBusy()||__fc.state.spinning,null,{timeout:4000}).catch(()=>{});await livre();

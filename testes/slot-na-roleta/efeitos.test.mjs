@@ -2,9 +2,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 const P=new URL('../prototypes/circus-preview/',import.meta.url),le=f=>readFile(new URL(f,P),'utf8'),conta=(t,q)=>t.split(q).length-1;
 
-test('papel picado é só de SUPER, MEGA e MAX, e nada corre sem fim no risco da trinca',async()=>{
+test('papel picado uma vez em cada trinca e em SUPER, MEGA e MAX, e nada corre sem fim no risco da trinca',async()=>{
  const t=await le('royal-trio.mjs'),[trinca,explosao]=[t.slice(t.indexOf(' function ignite('),t.indexOf('async function explode(')),t.slice(t.indexOf('async function explode('))];
- assert.equal(conta(trinca,'confetti('),0);assert.equal(conta(explosao,'confetti('),3);assert.equal(conta(trinca,'iterations:Infinity'),0);
+ assert.equal(conta(trinca,'confetti('),1);assert.equal(conta(explosao,'confetti('),3);assert.equal(conta(trinca,'iterations:Infinity'),0);
 });
 test('feixes de luz de 3 apostas para cima; fogos e chuva de moedas de 10 para cima; um clarão por acerto',async()=>{
  const t=await le('festa.mjs'),total=t.slice(t.indexOf(' function total('),t.indexOf(' function fecha(')),bloco=n=>{const i=total.indexOf(`if(n==='${n}'){`);return total.slice(i,total.indexOf('\n  }',i));};

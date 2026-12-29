@@ -531,7 +531,7 @@ await troca(P+'test-picker.mjs',[" ['Trinca',3,[['cape',"," ['Passaporte',3,[['p
   if(demo){
    const faz=f=>()=>{if(busy())return;close();f();},linha=(titulo,n,faixa)=>group(titulo,n,...faixa.map(([nome,f])=>button(nome,null,faz(f))));
    linha('Festa do prêmio (só a animação)',2,[['Devolveu parte',()=>demo.festa('parte')],['A partir de 1 aposta',()=>demo.festa('normal')],['A partir de 3',()=>demo.festa('maior')],['A partir de 10',()=>demo.festa('maxima')]]);
-   linha('Suspense no próximo giro',4,[['Estrelas',()=>demo.suspense('estrelas')],['Traço',()=>demo.suspense('traco')],['Pulsa',()=>demo.suspense('pulsa')],['Lupa',()=>demo.suspense('lupa')]]);
+   linha('Suspense no próximo giro',4,[['Estrelas',()=>demo.suspense('estrelas')],['Traço',()=>demo.suspense('traco')],['Pulsa',()=>demo.suspense('pulsa')],['Lupa',()=>demo.suspense('lupa')],['Vilão',()=>demo.suspense(['estrelas','traco','pulsa','lupa'][Math.random()*4|0],true)]]);
    linha('Embalo',4,[['Frio',()=>demo.embalo(0)],['Morno',()=>demo.embalo(.4)],['Quente',()=>demo.embalo(.6)],['No topo',()=>demo.embalo(1)]]);
    linha('Volta ao jogo',1,[['Chegar agora: o King recebe',()=>demo.volta()]]);
   }`]);
