@@ -25,7 +25,7 @@ AROS = ((.655, .0138, 1.), (.90, .0118, .88), (1.12, .0108, .74), (1.36, .0108, 
 LUZ, BEIRA, MIOLO = '#ffab2b', '#ffc23c', '#fff8df'                         # o clarão, a beira e o meio da fita
 FORCA = 1.4                                                                 # quanta luz sai dos aros: na V-118 era 1, com fita mais fina e sem quase clarão (dono, 29/12: "deixa a luz dos círculos um pouco mais forte")
 CLARAO = .5                                                                 # o quanto o dourado se espalha em volta da fita
-NOITE = 1300                                                                # Londres e Nova York: de que altura começa a folha que acende com a cidade
+NOITE = 1300                                                                # Londres, Nova York e Egito: de que altura começa a folha que acende com a cidade
 # O piso pintado já tinha um holofote no meio: (cor, força) de cada lugar. A luz agora sai dos aros, e ele quase some.
 HOLOFOTE = {'egypt': ('#ffe0a0', .3), 'paris': ('#ffb8a8', .3), 'fuji': ('#ffb0a0', .3), 'great-wall': ('#ffe6a0', .3), 'taj-mahal': ('#ffe0b0', .3), 'moscow': ('#fff0c0', .3), 'rio': ('#fff2d8', .06),
             'dubai': ('#8f7bff', .24), 'sydney': ('#ffb070', .2), 'london': ('#ffffff', .3), 'new-york': ('#c8d0ff', .3), 'space': ('#ff9ae6', 0)}
@@ -145,7 +145,7 @@ def pinta(lugar, de=None):
             break
     print(f'{lugar}: {peso / 1024:.0f} KB antes, {folha.stat().st_size / 1024:.0f} KB com a luz (qualidade {q})')
     # De noite a cor da hora passa por cima do piso inteiro (cidade, em vida.mjs) e apagava os aros. Esta folha é o mesmo piso aceso, só até onde a luz chega: ela entra por cima da cor da hora.
-    if lugar in ('london', 'new-york'):
+    if lugar in ('london', 'new-york', 'egypt'):
         k = img.shape[1] / W
         y = round(NOITE * k)
         a = np.clip((alcance[y - y0:] - .04) / .96, 0, 1) * sobe(np.arange(img.shape[0] - y), 0, 24 * k)[:, None]

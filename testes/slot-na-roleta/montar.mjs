@@ -195,20 +195,12 @@ const vida=id=>id==='moscow'?'':`const esq=lado(tela,'${id}','e'),frame=lado(tel
 await troca(P+'place-life.mjs',
  // Parque Real (dono, 27/12): a cena inteira é nova, uma pintura só (arte/parque), e o pouco que se mexe nela está em vida.mjs. Da prévia não sobra nada aqui.
  [(await readFile(path.join(jogo,P,'place-life.mjs'),'utf8')).match(/function circus\(frame\)\{[\s\S]*?\n\}\n/)[0],"function circus(tela){\n return parque({piece,forever},tela,PARQUE);\n}\n"],
- ["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {PARQUE} from './parque.mjs';\nimport {LONDRES} from './londres.mjs';\nimport {NOVA_YORK} from './nova-york.mjs';\nimport {parque,caravana,novaYork,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,londres,francesa,luzinhas,neve,cupulas,relogio,estrelas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
- ...[['egypt','egypt'],['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
+ ["const W=863,H=1823;","import {GRUPOS} from './grupos.mjs';\nimport {PARQUE} from './parque.mjs';\nimport {LONDRES} from './londres.mjs';\nimport {NOVA_YORK} from './nova-york.mjs';\nimport {EGITO} from './egito.mjs';\nimport {parque,egito,novaYork,skytree,gatos,tsurus,peixes,muralha,cometa,rioDoTaj,londres,francesa,luzinhas,neve,cupulas,relogio,estrelas} from './vida.mjs';\nconst W=863,H=1823;\nfunction lado(tela,id,k){const [s,ax,ay,dx,dy]=GRUPOS[id][k];return piece(tela,{x:0,y:0,w:0,h:0,css:`transform-origin:0 0;transform:translate(${dx-s*ax}px,${dy-s*ay}px) scale(${s});`});}\nfunction coberta(tela,id,art){const [x,y,a,b]=GRUPOS[id].cobre;piece(tela,{x,y,w:a-x,h:b-y,art});}"],
+ ...[['paris','paris'],['fuji','fuji'],['greatWall','great-wall'],['tajMahal','taj-mahal'],['moscow','moscow']].map(([f,id])=>[`function ${f}(frame){`,`function ${f}(tela){\n ${vida(id)}`]),
  ["art:['/assets/scenes/life-horse.webp','/assets/scenes/life-carousel.webp','/assets/scenes/life-bulbs.webp','/assets/scenes/life-balloon.webp']","art:['/assets/scenes/roda-horse.webp','/assets/scenes/roda-carousel.webp','/assets/scenes/roda-sparks.webp','/assets/scenes/roda-waterfall.webp','/assets/scenes/roda-cover-circus.webp']"],
- // Egito: a caravana atravessa a tela inteira, em vez de rodar sem fim no canto.
- [`// Uma caravana cruza a crista da duna: viajante e carga se revezam. O pé pisa por 20 px em 62% do passo,
- // e a volta tem seis passos certos: não escorrega na areia nem dá pulo na emenda.
- const step=2500,gap=20/.62*3;
- const sand=piece(frame,{x:40,y:186,w:200,h:90,css:'overflow:hidden;'});
- const train=piece(sand,{x:0,y:0,w:0,h:0});
- for(let k=0;k<5;k++)acted(piece(train,{x:198-gap*k,y:6,w:77.5,h:80,art:'/assets/scenes/life-caravan.webp'}),32,Array.from({length:16},(_,q)=>[k%2*16+(q+k%2*7)%16,step/16]));
- forever(train,[{transform:'translateX(0)'},{transform:\`translateX(\${gap*2}px)\`}],step*6);
- piece(frame,{x:40,y:176,w:200,h:114,art:'/assets/scenes/life-cover-egypt-v2.webp'});`,`caravana({piece,forever,acted},tela,'/assets/scenes/roda-caravan.webp',GRUPOS.egypt.crista);
- coberta(tela,'egypt','/assets/scenes/roda-cover-egypt.webp');`],["'/assets/scenes/life-caravan.webp'","'/assets/scenes/roda-caravan.webp'"],
- ['[[84,0],[779,-430]]','[[91.5,0],[770.5,-430]]'],['forever(piece(frame,{x:x-80,y:300','forever(piece(tela,{x:x-80,y:286'],['acted(piece(frame,{x:x-28,y:334','acted(piece(tela,{x:x-28,y:318'],
+ // Egito (dono, 29/12: "refazer o egito aos moldes de londres e nova york"): a cena inteira está em vida.mjs, sobre a pintura de arte/egito.
+ [(await readFile(path.join(jogo,P,'place-life.mjs'),'utf8')).match(/function egypt\(frame\)\{[\s\S]*?\n\}\n/)[0],"function egypt(tela){\n return egito({piece,forever,acted},tela,EGITO);\n}\n"],
+ [(await readFile(path.join(jogo,P,'place-life.mjs'),'utf8')).match(/egypt:\{build:egypt,art:\[.*?\]\}/)[0],"egypt:{build:egypt,art:['/assets/scenes/roda-clouds.webp','/assets/scenes/roda-cover-egypt.webp','/assets/scenes/roda-caravan.webp','/assets/scenes/life-flame.webp']}"],
  // Paris sem moinho: ali fica o Arco do Triunfo.
  [`// As pás do moinho vermelho, longe, giram devagar; nas fachadas, as janelas acendem e apagam.
  forever(piece(frame,{x:94,y:182,w:112,h:112,art:'/assets/scenes/life-mill.webp'}),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],32000);`,`// Nas fachadas e nos prédios em volta do Arco, as janelas acendem e apagam; no vão dele, a bandeira balança.
@@ -234,7 +226,7 @@ await troca(P+'place-life.mjs',
  [(await readFile(path.join(jogo,P,'place-life.mjs'),'utf8')).match(/function london\(frame\)\{[\s\S]*?\n\}\n/)[0],"function london(tela){\n return londres({piece,forever},tela,LONDRES);\n}\n"],
  ["london:{build:london,art:['/assets/scenes/life-eye.webp','/assets/scenes/life-cover-london.webp']}","london:{build:london,art:['/assets/scenes/roda-clouds.webp','/assets/scenes/roda-cover-london.webp','/assets/scenes/roda-eye.webp']}"],
  ...['paris','taj-mahal'].map(id=>[`windows(frame,'/assets/scenes/life-lights-${id}.webp'`,`windows(tela,'/assets/scenes/roda-lights-${id}.webp'`]),
- ['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-egypt-v2.webp','/assets/scenes/roda-cover-egypt.webp'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
+ ['/assets/scenes/life-lights-','/assets/scenes/roda-lights-'],['/assets/scenes/life-cover-','/assets/scenes/roda-cover-']);
 for(const f of await readdir(path.join(jogo,cenas)))if(/^(mini-.*|royal-.*-v\d+|life-(lights|cover)-.*|life-(horse|carousel|bulbs|balloon|mill|caravan|eye|snow|bell))\.webp$/.test(f)&&(antigas.includes('/'+cenas+f)||/^(life|mini)-/.test(f)))await rm(path.join(jogo,cenas,f));
 // Rio, Mediterrâneo, Dubai e Sydney: lugares que só o teste tem, com as próprias medidas.
 const CUPULAS=['ouro','vermelha','azul','verde','laranja','turquesa','rosa'];
