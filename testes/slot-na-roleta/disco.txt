@@ -8,29 +8,35 @@ function disc(disco){
   };
   const stops=colors=>colors.map(([offset,c])=>`<stop offset="${offset}" stop-color="${c}"/>`).join('');
   const svg=(box,data)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${data}</svg>`)}")`;
-  const cut='M-54.5 -209.5 Q0 -223.5 54.5 -209.5 L48 -184 Q0 -196.5 -48 -184Z';
+  // Casa larga (V-105): do aro até 158 do centro, para a quina de baixo ficar sempre atrás da slot. Parada aparecem 38, e na vez da roleta 43; com as fitas girando a slot cobre a parte de dentro e sobra a fita estreita do alto.
+  const cut='M-54.5 -209.5 Q0 -223.5 54.5 -209.5 L39.6 -153 Q0 -163 -39.6 -153Z';
   const tiles=Object.fromEntries(Object.entries(palette).map(([n,[glint,light,face,shade,deep]])=>{
     const art=`<defs>
       <radialGradient id="enamel" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="217">
-        ${stops([[.87,deep],[.897,shade],[.947,face],[.991,face],[1,shade]])}
+        ${stops([[.76,deep],[.805,shade],[.88,face],[.972,face],[1,shade]])}
       </radialGradient>
       <linearGradient id="bevel" x2="1" y2=".05">
         ${stops([[0,face],[.1,glint],[.25,light],[.65,face],[.88,light],[1,shade]])}
       </linearGradient>
+      <linearGradient id="luz" x1=".1" x2=".5" y2="1">
+        ${stops([[0,glint],[1,light]])}
+      </linearGradient>
     </defs>
     <path d="${cut}" fill="url(#enamel)"/>
-    <path d="M-54.5 -209.5 Q0 -223.5 54.5 -209.5 L37 -209 Q0 -215.5 -37 -209Z" fill="url(#bevel)"/>
-    <path d="M-48 -184 Q0 -196.5 48 -184 L36 -190 Q0 -197 -36 -190Z" fill="${deep}" opacity=".65"/>
-    <path d="M-54.5 -209.5 L-37 -209 -45 -198 -48 -184Z" fill="${light}"/>
-    <path d="M-48 -184 L-37 -209 -36 -190Z" fill="${shade}" opacity=".8"/>
-    <path d="M54.5 -209.5 L37 -209 48 -184Z" fill="${deep}" opacity=".66"/>
-    <path d="M48 -184 L37 -209 36 -190Z" fill="${light}" opacity=".43"/>
-    <path d="M-53 -209.4 L-37 -209 Q-18 -212.6 5 -212.2 M-37 -209 L-45 -194" fill="none" stroke="${glint}" stroke-width=".65" opacity=".77"/>
+    <path d="M-44 -206 Q-20 -212.5 -2 -210.8 L-21.5 -164.3 L-32.3 -161.8Z" fill="url(#luz)" opacity=".2"/>
+    <path d="M-54.5 -209.5 Q0 -223.5 54.5 -209.5 L44 -206 Q0 -215.6 -44 -206Z" fill="url(#bevel)"/>
+    <path d="M-39.6 -153 Q0 -163 39.6 -153 L32.3 -161.8 Q0 -168.2 -32.3 -161.8Z" fill="${deep}" opacity=".8"/>
+    <path d="M-54.5 -209.5 L-44 -206 -47.6 -183.5Z" fill="${light}"/>
+    <path d="M-47.6 -183.5 L-44 -206 -32.3 -161.8 -39.6 -153Z" fill="${shade}" opacity=".8"/>
+    <path d="M54.5 -209.5 L44 -206 47.6 -183.5Z" fill="${deep}" opacity=".66"/>
+    <path d="M47.6 -183.5 L44 -206 32.3 -161.8 39.6 -153Z" fill="${light}" opacity=".43"/>
+    <path d="M-53 -209.4 L-44 -206 Q-22 -211.8 5 -211 M-44 -206 L-47 -185" fill="none" stroke="${glint}" stroke-width=".65" opacity=".77"/>
+    <path d="M32.3 -161.8 Q0 -168.2 -32.3 -161.8" fill="none" stroke="${light}" stroke-width=".7" opacity=".5"/>
     <path d="${cut}" fill="none" stroke="#8f3000" stroke-width="1.1" stroke-linejoin="round"/>`;
-    return [n,svg('-57 -220 114 40',art)];
+    return [n,svg('-57 -220 114 70',art)];
   }));
   POCKETS.forEach((n,i)=>disco.children[i].style.setProperty('--tr-setor',tiles[n]));
   return svg('-217 -217 434 434',`<defs><radialGradient id="gold">
-    ${stops([[.86,'#9e3800'],[.89,'#ffab00'],[.93,'#ffda3f'],[.979,'#fff493'],[1,'#ff9700']])}
+    ${stops([[.73,'#9e3800'],[.78,'#ffab00'],[.93,'#ffda3f'],[.979,'#fff493'],[1,'#ff9700']])}
     </radialGradient></defs><circle r="217" fill="url(#gold)"/>`);
 }

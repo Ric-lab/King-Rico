@@ -257,24 +257,27 @@ No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `pa
   - Medido em simulação: naquela internet o jogo abre em 17 s; em 10 megabits com processador 4 vezes mais lento, foi de 5,7 para 4,3 s.
   - Antes de tirar os doze, os 36 resultados da aba Escolhas, a tabela de prêmios e o passaporte foram percorridos sem que nenhuma tela pedisse um deles. Se uma peça nova da base usar algum, ele carrega sozinho quando aparecer.
 - **Zooms da oficial (dono, 26/12: "veja os efeitos da roleta, os zooms, o verde, o azul, o rosa por trás das pedras da slot [...] analisar tudo no oficial, trazer pra cá certinho [...] esses efeitos que dão o charme viciante"):** a primeira versão travava a câmera. Voltaram os níveis da oficial, com as mesmas medidas e os mesmos tempos: parado, 0,7%, 2,3% ou 3,5% enquanto as fitas correm (sorteio só de enfeite, não olha o resultado), 3,5% na trinca e o máximo no prêmio grande.
-- **Zoom da rodada (dono, 29/12: "a slot precisa de mais efeitos, antes tinha mais graça [...] tinha mais força visual, porque você via mais mudança de tamanho e mais impacto com isso"):** antes a slot subia um degrau só, de 11%, e ficava nele a rodada inteira. Agora cada momento tem o tamanho dele, e o impacto vem da diferença entre um e outro. Tudo em `roda.css`: `--tr-s` é quanto a slot cresce em relação a ela parada, e `--tr-z` é o mesmo para a roda.
+- **Zoom da rodada (dono, 29/12: "antes tinha mais graça [...] tinha mais força visual, porque você via mais mudança de tamanho e mais impacto com isso" e "pode deixar a roleta mais larga quando é a vez dela, tipo tudo parado ela é maior, como era antes"):** cada momento tem a estrela dele. Com tudo parado e na hora do multiplicador é a roleta, larga; com as fitas girando e nas trincas é a slot, que toma a tela. Tudo em `roda.css`: `--tr-s` é o tamanho da slot e `--tr-z`, o da roda por fora.
 
-  | Momento | Slot | O que se vê |
-  |---|---|---|
-  | parada | 1,00 | o tamanho que ele aprovou, e o menor possível |
-  | toque no SPIN | salta a 1,20 | cobre a roleta e assenta |
-  | fitas girando | 1,11 | os doze números inteiros em volta, a 0,68 |
-  | suspense | cresce devagar até 1,17 | até a última fita parar |
-  | joia e escudo | 1,16 | enquanto as peças brilham e trocam de lugar |
-  | trinca | salta a 1,20, 1,22 na segunda e 1,24 da terceira em diante | volta a 1,11 quando as peças novas caem |
-  | SUPER, MEGA, MAX | 1,24, 1,27 e 1,30 | um degrau por clarão |
-  | revelação | 1,04 | a roda reaparece e o número sorteado estala na casa dele |
+  | Momento | Slot | Faixa da roleta | O que se vê |
+  |---|---|---|---|
+  | parada | 0,93 | 38 | números grandes, em casas largas |
+  | toque no SPIN | salta a 1,20 | coberta | a slot cobre a roleta e assenta |
+  | fitas girando | 1,11 | 19 | os doze números inteiros em volta, pequenos |
+  | suspense | cresce devagar até 1,17 | coberta | até a última fita parar |
+  | joia e escudo | 1,16 | coberta | enquanto as peças brilham e trocam de lugar |
+  | trinca | salta a 1,20, 1,22 na segunda e 1,24 da terceira em diante | coberta | volta a 1,11 quando as peças novas caem |
+  | SUPER, MEGA, MAX | 1,24, 1,27 e 1,30 | coberta | um degrau por clarão |
+  | revelação | 0,94 | 45 | a roleta abre e o número sorteado salta em ouro |
 
-  - A slot parada, a roda parada e os tempos do giro não mudaram. No automático ela não chega a voltar a 1,00 entre um giro e outro: fica em 1,04.
+  - A medida 1 é a slot parada da V-97 à V-104. Para a faixa voltar aos 38 da V-96 ela cede 7% parada, e ainda fica 4% maior que a da V-96, porque o aro de ouro é mais fino. A roda parada tem o mesmo tamanho por fora, e nada na rodada fica menor que parado.
+  - As casas (`disco.txt`) vão do aro até 158 do centro. A quina de baixo fica sempre atrás da slot: quando aparecia, na revelação, parecia um contorno escuro solto.
   - Acima de 1,11 a slot passa por cima da faixa dos números. Eles somem inteiros, em vez de ficar cortados, e voltam na revelação. Nenhuma peça da grade sai da tela, e a roda no maior tamanho não chega ao visor.
   - **O que não funcionou:** da V-97 à V-101 a slot parada ficou maior e o zoom quase sumiu (1,7%). Na V-102 pus recuo no SPIN e um tranco pequeno a cada fita, e ele respondeu "não ficou bom". Na V-103 voltou o degrau único da V-62 à V-96, e ele achou sem graça. Em 26/12, com 25% a 38% o tempo todo, ele tinha dito que "as coisas estão crescendo muito na tela": por isso o tamanho grande só dura o momento.
   - O King continua com o pulinho dele em cada momento (`zoom.mjs`). Os contadores e os aros do aviso dos vilões (`avisos.js`) seguem a câmera.
-  - `conferir.cjs` mede em seis telas o tamanho de cada momento, os números inteiros ou apagados, a roda longe do visor e, quadro a quadro em giros de verdade, a slot nunca menor que parada. Com movimento reduzido no aparelho, tudo isto fica desligado.
+  - `conferir.cjs` mede em seis telas o tamanho de cada momento, a largura da faixa, os números inteiros ou apagados, a roda longe do visor e, quadro a quadro em giros de verdade, a slot nunca menor que parada. Com movimento reduzido no aparelho, os saltos ficam desligados.
+- **Número sorteado (dono, 29/12: "traz de volta os efeitos"):** comparei os movimentos de 12 versões, da V-51 à V-99, com a V-104. O que tinha se perdido estava quase todo na roleta e saiu na V-97. Voltou: o salto, o ouro com reflexo que passa, os raios girando atrás dele, a batida do ponteiro, os dois pulsos quando ele multiplica, a onda dos números com o embalo alto e o clarão grande atrás do número que voa (560 pontos, contra 266). O brilho é recortado pela casa e não passa para o aro nem para a slot.
+  - Ficaram de fora, de propósito, o que ele já recusou: as bolinhas de luz em volta da roda (V-64) e os trancos na roda e na slot (V-49 à V-59 e V-102).
 - **Rosa, verde e azul atrás das peças:** rosa é prêmio, verde é a esmeralda trocando, azul é o escudo defendendo. São as cenas da oficial, sem redesenho. A peça daqui ocupa mais da casa, então o medalhão foi de 124 para 137 e mede 1,3 vez a peça, como lá.
 - **Letreiro e número que salta:** SUPER, MEGA, MAX e o ×N mediam-se pela casa. A janela da oficial tem 3 casas de largura e o círculo daqui tem 4,3; vezes 1,3, eles voltam a tomar a janela inteira.
 - **Luz da vitória (dono, 27/12: "a iluminação amarela e vermelha na hora que ganha precisa melhorar"):** eram faixas chapadas de amarelo e rosa. Agora são duas folhas de feixes macios, ouro e rubi, que giram em sentidos opostos atrás da máquina (`arte/luz/luz.py`, `festa.css`). O clarão, o fio entre as três peças e a luz atrás do ×N seguem as mesmas cores.

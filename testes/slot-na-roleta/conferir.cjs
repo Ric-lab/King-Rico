@@ -11,8 +11,8 @@ async function tela(b,w,h){
  for(const aberta of [false,true]){
   if(aberta){await p.evaluate(()=>{window.__auto=true;document.querySelector('.park-circus-stage').classList.add('tr-aberta','tr-apurando');const c=DOMTokenList.prototype.remove;DOMTokenList.prototype.remove=function(...a){if(window.__auto&&(a[0]==='tr-aberta'||a[0]==='tr-apurando'&&!window.__saiu))return;return c.apply(this,a);};});await p.waitForTimeout(600);await p.waitForFunction(()=>!document.getAnimations().some(a=>a.transitionProperty==='scale'||a.animationName==='trSalta'));}
   const m=await p.evaluate(()=>({numero:Math.min(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>{const q=__q(n);return Math.hypot(q[0],q[1])})),placa:__q('.tr-placa'),aro:__q('.tr-aro'),roda:__q('.park-wheel-rim'),ponta:__q('.park-wheel-pointer'),casas:[...document.querySelectorAll('.park-reels>.park-reel-cell')].map(__q),fitas:[0,1,2].map(i=>__q('.park-reel-fx-column.park-reel-shell-'+i)),pedacos:[...document.querySelectorAll('.tr-espia .park-tape-symbol')].map(__q),moldura:__fc.reelFrameBox(),visor:__q('.kr-factor'),folga:parseFloat(getComputedStyle(document.querySelector('.park-reels')).scale)}));
-  // Com as fitas girando a roda vai a 1,068, a slot a 1,1065 do tamanho parado (1,1225) e os números encolhem para 0,68 (n).
-  const zr=aberta?1.068:1,z=1.0181*1.1225*(aberta?1.1065:1),n=aberta?.68:1,g=m.folga,L=2*166/3*z*g,T=t+(aberta?' aberta':' parada'),f=v=>v.map(q=>q.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
+  // Com as fitas girando a roda vai a 1,068 e a slot a 1,1065 da medida 1 (1,1225, a slot parada da V-97 à V-104); parada ela fica a 0,93, para a roleta ser larga (dono, 29/12). n é o tamanho do número contra o de 19 daquela época.
+  const zr=aberta?1.068:1,z=1.0181*1.1225*(aberta?1.1065:.93),n=28/19*(aberta?.46:1),g=m.folga,L=2*166/3*z*g,T=t+(aberta?' aberta':' parada'),f=v=>v.map(q=>q.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
   diz(T,'aro no centro da roda',perto(m.aro[0],m.roda[0])&&perto(m.aro[1],m.roda[1])&&perto(m.placa[0],m.aro[0])&&perto(m.placa[1],m.aro[1])&&perto(m.placa[2],342*.985*z,1.5)&&perto(m.aro[2],332*z,1.5)&&perto(m.aro[3],332*z,1.5),f(m.aro));
   diz(T,'peça do meio no centro da roda',perto(m.casas[4][0],0)&&perto(m.casas[4][1],0),f(m.casas[4].slice(0,2)));
   diz(T,'colunas e linhas simétricas',[0,3,6].every(i=>perto(-m.casas[i][0],m.casas[i+2][0]))&&[0,1,2].every(i=>perto(-m.casas[i][1],m.casas[i+6][1])),f([m.casas[0][0],m.casas[2][0],m.casas[0][1],m.casas[6][1]]));
@@ -22,6 +22,8 @@ async function tela(b,w,h){
   diz(T,'peças laterais à mesma distância do meio',m.casas.every((c,i)=>perto(c[0],(i%3-1)*100.6/1.0181*z*g,.6)),f(m.casas.slice(0,3).map(c=>c[0])));
   // Conta grossa, pela caixa da letra; a tinta de cada número, com folga de 1,5, é medida mais abaixo em todo zoom.
   diz(T,'miolo não cobre os números',m.numero-7.5*n*zr>=m.placa[2]/2+.6,f([m.numero-7.5*n*zr,m.placa[2]/2]));
+  // Roleta larga com tudo parado (dono, 29/12: "tudo parado ela é maior como era antes"): a faixa colorida, do aro à slot, tem os 38 da V-96.
+  if(!aberta)diz(T,'faixa da roleta larga',217-m.placa[2]/2>=37.5,(217-m.placa[2]/2).toFixed(1));
   // Ponteiro engastado no aro: a ponta entra pouco na faixa e nunca chega ao número.
   diz(T,'ponteiro pequeno e longe do número',m.ponta[2]<=18*zr&&-(m.ponta[1]+m.ponta[3]/2)>=m.numero+7.45*n*zr+2,f([m.ponta[2],-(m.ponta[1]+m.ponta[3]/2),m.numero+7.45*n*zr]));
   diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.0181*1.1225*1.1065,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
@@ -48,17 +50,19 @@ async function tela(b,w,h){
     texto.selectNodeContents(document.querySelector('.park-spin-label'));
     const alto=[...document.querySelectorAll('.park-wheel>span>b')].map(n=>n.getBoundingClientRect()).sort((x,y)=>x.y-y.y)[0],visor=cx('.kr-factor'),so=cx('.tr-placa');
     const algarismos=texto.getBoundingClientRect(),meio=algarismos.y+algarismos.height/2-parseFloat(getComputedStyle(document.querySelector('.park-spin-label')).fontSize)*cx('.park-circus-stage').width/453*.36;
-    return [a[0],a[1],a[2],d-13*k-a[2]/2,Math.min(alto.y-cx('.kr-hud-balance').bottom,alto.x,innerWidth-alto.right),f.width/innerWidth,meio-visor.bottom,cx('.park-bet-plus').y-cx('.kr-hud-ad').bottom,(visor.y+visor.height/2)-so.bottom,...presos(visor),...casas(),visor.bottom-f.y-f.height*1371.8/1823,cx('[aria-label="Girar"]').y-visor.bottom,Math.max(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>+getComputedStyle(n).opacity)),visor.y-Math.max(cx('.park-wheel-rim').bottom,so.bottom)];},r={};
+    return [a[0],a[1],a[2],d-13*k-a[2]/2,Math.min(alto.y-cx('.kr-hud-balance').bottom,alto.x,innerWidth-alto.right),f.width/innerWidth,meio-visor.bottom,cx('.park-bet-plus').y-cx('.kr-hud-ad').bottom,(visor.y+visor.height/2)-so.bottom,...presos(visor),...casas(),visor.bottom-f.y-f.height*1371.8/1823,cx('[aria-label="Girar"]').y-visor.bottom,Math.max(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>+getComputedStyle(n).opacity)),visor.y-Math.max(cx('.park-wheel-rim').bottom,so.bottom),217*k-__q('.tr-placa')[2]/2];},r={};
    s.dataset.camera='roll';for(const z of ['still','small','medium','large']){s.dataset.zoom=z;await espera();r[z]=mede();}
    s.dataset.camera='rest';for(const z of ['suspense','poder']){s.classList.add('tr-'+z);await espera();r[z]=mede();s.classList.remove('tr-'+z);}
    for(const n of [1,2,3]){s.classList.add('kr-trio-zoom');s.dataset.trCascata=n;await espera();r['trinca'+n]=mede();}
    for(const n of [1,2,3]){s.dataset.trEstouro=n;await espera();r['estouro'+n]=mede();}
    s.classList.remove('kr-trio-zoom');delete s.dataset.trCascata;delete s.dataset.trEstouro;
    s.dataset.camera='prize';s.dataset.zoom='max';window.__saiu=true;s.classList.remove('tr-apurando');await espera();r.maximo=mede();window.__auto=false;s.classList.remove('tr-aberta');s.dataset.camera='rest';await espera();r.repouso=mede();s.classList.add('tr-aberta');window.__auto=true;await espera();[s.dataset.camera,s.dataset.zoom]=guarda;await espera();return r;});
-  const {repouso,...firmes}=c,b=repouso[2],v=Object.entries(firmes).map(([k,m])=>[k,m[2]/b]),lado=332*1.0181*1.1225;
-  // Quanto a slot cresce em relação a ela parada (dono, 29/12: "você via mais mudança de tamanho e mais impacto com isso"). Cada momento tem o tamanho dele, e nenhum é menor que parado (28/12).
-  const DEVE={suspense:1.17,poder:1.16,trinca1:1.2,trinca2:1.22,trinca3:1.24,estouro1:1.24,estouro2:1.27,estouro3:1.3,maximo:1.04};
+  const {repouso,...firmes}=c,b=repouso[2],v=Object.entries(firmes).map(([k,m])=>[k,m[2]/b*.93]),lado=332*1.0181*1.1225*.93;
+  // O tamanho da slot em cada momento (dono, 29/12: "você via mais mudança de tamanho e mais impacto com isso"), contra 0,93 dela parada: nenhum é menor que isso (28/12).
+  const DEVE={suspense:1.17,poder:1.16,trinca1:1.2,trinca2:1.22,trinca3:1.24,estouro1:1.24,estouro2:1.27,estouro3:1.3,maximo:.94};
   diz(t,'cada momento da rodada tem o tamanho dele',v.every(([k,x])=>Math.abs(x-(DEVE[k]||1.1065))<.003),v.map(([k,x])=>k+' '+x.toFixed(3)).join(', '));
+  // Na vez da roleta a faixa fica mais larga ainda que parada.
+  diz(t,'a roleta abre na vez dela',c.maximo[22]>=c.repouso[22]+4&&c.repouso[22]>=37.5,c.repouso[22].toFixed(1)+' parada, '+c.maximo[22].toFixed(1)+' na vez dela, '+c.still[22].toFixed(1)+' com as fitas girando');
   diz(t,'a slot parada não mudou de tamanho',Math.abs(b/lado-1)<.004,(b/lado).toFixed(3));
   diz(t,'zoom em volta do centro da roda',Object.values(c).every(m=>Math.hypot(m[0],m[1])<.8),Object.values(c).map(m=>Math.hypot(m[0],m[1]).toFixed(2)).join(' '));
     diz(t,'cada número dentro da casa dele em todo zoom (aro/slot/divisa)',Object.values(c).every(m=>!m[20]||m[14]>=4&&m[15]>=1.5&&m[16]>=8),Object.values(c).map(m=>m.slice(14,17).map(x=>x.toFixed(1)).join('/')).join(' '));
@@ -97,7 +101,7 @@ async function tela(b,w,h){
    requestAnimationFrame(olha);})();
   // O zoom, quadro a quadro: nunca menor que parado (dono, 28/12), a slot não se solta da roda, e do salto do SPIN até a última trinca ela nunca fica abaixo do tamanho do giro: o recuo é da revelação.
   const corpo=s.querySelector('.park-cabinet-body'),K=s.getBoundingClientRect().width/453,p0=[332*1.0181*1.1225*K,442*K];Object.assign(R,{menor:9,maior:0,voltas:0,vaivem:0,tremeu:0});let desde=0,girava=false;
-  (function zoom(){const A=s.querySelector('.tr-aro').getBoundingClientRect(),W=s.querySelector('.park-wheel-rim').getBoundingClientRect(),w=W.width,k=A.width/p0[0];if(!corpo.getAnimations().some(a=>!a.transitionProperty&&a.animationName!=='trSalta'))R.tremeu=Math.max(R.tremeu,Math.hypot(A.x+A.width/2-W.x-w/2,A.y+A.height/2-W.y-W.height/2));R.menor=Math.min(R.menor,k,w/p0[1]);R.maior=Math.max(R.maior,k);
+  (function zoom(){const A=s.querySelector('.tr-aro').getBoundingClientRect(),W=s.querySelector('.park-wheel-rim').getBoundingClientRect(),w=W.width,k=A.width/p0[0];if(!corpo.getAnimations().some(a=>!a.transitionProperty&&a.animationName!=='trSalta'))R.tremeu=Math.max(R.tremeu,Math.hypot(A.x+A.width/2-W.x-w/2,A.y+A.height/2-W.y-W.height/2));R.menor=Math.min(R.menor,k/.93,w/p0[1]);R.maior=Math.max(R.maior,k);
    const gira=s.classList.contains('tr-apurando');if(gira!==girava){girava=gira;desde=performance.now();R.voltas+=gira;}if(gira&&performance.now()-desde>700&&k<1.1)R.vaivem++;
    if(!R.basta)requestAnimationFrame(zoom);})();
   const ini=__fc.reelsStart;__fc.reelsStart=(...a)=>{R.giros++;return ini(...a);};
