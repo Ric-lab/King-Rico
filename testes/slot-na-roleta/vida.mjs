@@ -190,8 +190,8 @@ function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,pes},pecas){
  // Onde a coluna é um prédio (Nova York), o pé dela muda de luz junto com a pintura: uma folha com o pé esquerdo e o direito de cada hora, o sol manso primeiro. Ele fica por cima das cores do piso, para não haver emenda no degrau enquanto uma hora vira a outra.
  const pe=k=>{
   if(!pes)return [];
-  const [y,w,h,quantos]=pes;
-  return [0,1].map(lado=>piece(tela,{x:lado*(863-w),y,w,h,css:`background-size:${quantos*100}% 100%;background-position:${(k*2+lado)/(quantos-1)*100}% 0;`}));
+  const [y,w,h,quantos,troca=0]=pes;                        // `troca`: na folha o pé direito vem antes do esquerdo. As beiras da tela ficam vizinhas e na mesma cor, e nenhuma pega um fio da hora seguinte.
+  return [0,1].map(lado=>piece(tela,{x:lado*(863-w),y,w,h,css:`background-size:${quantos*100}% 100%;background-position:${(k*2+(troca?1-lado:lado))/(quantos-1)*100}% 0;`}));
  };
  const pesDoSol=pe(0),todos=[...pesDoSol];
  if(pes)chegam.push([todos,arte.pes]);
@@ -309,7 +309,7 @@ export function egito(tools,tela,{crista,show,tacas,fogo,ponta,estrelas,...medid
  const {piece,forever,acted}=tools,arte=EGITO_ARTE,brilho=(cor,meio)=>`background:radial-gradient(closest-side,${cor} 0,${meio} 45%,#ff7a1a00);`;
  return cidade(tools,tela,arte,medidas,({chegam,acende,porHora})=>{
   const luzes=[acende(tela)],respira=(node,de,ate,tempo,atraso)=>forever(node,[{opacity:de},{opacity:ate},{opacity:de}],tempo,{easing:'ease-in-out',delay:-atraso});
-  // A noite já está pintada com holofote dourado; de vez em quando ele passa ao azul, volta e passa ao rosa.
+  // A noite já está pintada com holofote dourado; de vez em quando ele passa ao azul, volta e passa ao esmeralda.
   const [x,y,w,h]=show,cores=[0,1].map(k=>piece(luzes[0],{x,y,w,h,css:`background-size:200% 100%;background-position:${k*100}% 0;`}));
   cores.forEach((node,k)=>forever(node,[0,k?0:.9,0,k?.9:0,0].map(opacity=>({opacity,easing:'ease-in-out'})),26000));
   chegam.push([cores,arte.show]);

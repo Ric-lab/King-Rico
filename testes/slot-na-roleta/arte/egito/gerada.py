@@ -37,6 +37,7 @@ HORAS = {
     'night': ('noite.webp', (10, 14, 52, .58)),
     'dawn': ('aurora.webp', (126, 112, 190, .18)),
 }
+SEM_ESFINGE = ('dusk',)                                                      # a hora em que o gerador não pintou a Esfinge
 # Pedaços que servem de marca para pôr uma hora em cima da outra: as colunas, as duas pirâmides, a Esfinge, as tochas e as cristas das dunas.
 MARCAS = ((0, 150, 110, 420), (0, 400, 100, 660), (0, 620, 100, 880), (0, 900, 110, 1190), (1042, 150, 1152, 420), (1052, 400, 1152, 660), (1052, 620, 1152, 880), (1042, 900, 1152, 1190),
           (120, 330, 330, 560), (240, 250, 460, 480), (560, 280, 760, 480), (690, 60, 890, 300), (780, 60, 930, 200), (860, 260, 1060, 460), (740, 260, 940, 460), (80, 500, 180, 660), (972, 500, 1072, 660),
@@ -44,8 +45,14 @@ MARCAS = ((0, 150, 110, 420), (0, 400, 100, 660), (0, 620, 100, 880), (0, 900, 1
 # As duas pirâmides, ponto a ponto na pintura: é nelas que a luz da noite muda de cor. A Esfinge fica no dourado.
 MONUMENTOS = (((860, 67), (1070, 512), (1000, 494), (930, 484), (870, 482), (800, 488), (720, 505), (650, 523), (571, 541)),
               ((382, 358), (404, 325), (492, 541), (450, 541), (412, 558), (366, 577), (330, 574), (296, 562), (252, 549), (345, 427)))
+# A Esfinge e a base dela: o gerador muda a forma um pouco a cada hora, e ela fica sempre com a da cena de sol, na luz da hora.
+ESFINGE = ((69, 546), (73, 536), (78, 528), (84, 522), (91, 517), (97, 515.5), (137, 515.5), (139, 511), (143, 506), (150, 501), (150, 499.5), (142, 493), (141.5, 491), (144, 483), (146, 470), (149, 455), (153, 444), (157, 435),
+           (163, 428), (172, 423), (183, 419.5), (193, 417.8), (202, 418.5), (205, 415), (209, 413), (213, 414), (215.5, 417), (215, 421), (220, 427), (224, 435), (226, 446), (230, 459), (235, 470), (239, 482), (239, 491), (236, 497),
+           (233, 501), (233, 511), (236, 518), (238, 527), (240, 537), (243, 547), (252, 552), (262, 557), (275, 558.5), (284, 560), (290, 564), (293, 570), (294, 577), (293, 579), (320, 579.5), (320, 586), (315, 590), (314.5, 605),
+           (320, 607), (320.5, 617), (290, 619), (262, 621), (240, 624), (209, 628), (180, 620.5), (130, 617), (69, 616))
+PONTAS = (((860, 68), (823, 128), (892, 132)), ((404, 326), (386, 359), (419, 361)))
 SHOW = (220, 48, 806, 404)                                                  # onde elas ficam, no quadro
-LUZ_DO_SHOW = ((.22, .48, 1.0), (1.0, .30, .72))                             # azul e rosa
+LUZ_DO_SHOW = ((.22, .48, 1.0), (.10, .92, .62))                             # azul e esmeralda; rosa não: o dono não gostou dele no suspense (29/12)
 TACAS = ((45, 440, 133, 533), (737, 434, 825, 527))                         # as duas tochas, no quadro
 FOGO = [[98, 455], [769.5, 437.5]]                                               # a boca de cada taça
 PONTA = [644, 51]
@@ -90,6 +97,40 @@ def no_lugar(p, base, voltas=5):
     return cv2.remap(p, mapa[..., 0], mapa[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 1)
 
 
+def tom_da_hora(p, base):
+    """Quanto a hora muda cada claridade da cena de sol, medido na areia e na pirâmide pequena: a sombra vai para uma cor e o lado do sol, para outra."""
+    onde = cv2.erode(poligonos([MONUMENTOS[1], ((120, 660), (1030, 660), (1030, 860), (120, 860))]), np.ones((9, 9), 'u1')) > .9
+    onde &= corte('taca.png') < .02
+    claro = cv2.GaussianBlur(base, (0, 0), 2).mean(2)[onde]
+    razao = (cv2.GaussianBlur(p, (0, 0), 2)[onde] + .01) / (cv2.GaussianBlur(base, (0, 0), 2)[onde] + .01)
+    passos = np.quantile(claro, np.linspace(.04, .96, 9))
+    ganho = np.array([np.median(razao[np.abs(claro - q) < .04], 0) for q in passos])
+    return lambda v: np.dstack([np.interp(v, passos, ganho[:, k]) for k in range(3)]).astype('f4')
+
+
+def mesma_esfinge(p, base, sumiu=False):
+    """A Esfinge da cena de sol na luz da hora: a claridade e a cor vêm da pintura da hora, borradas; o desenho é sempre o mesmo. Assim ela não muda de forma quando uma hora vira a outra."""
+    m = poligonos([ESFINGE]) * (1 - corte('taca.png'))
+    dentro = cv2.erode(m, np.ones((9, 9), 'u1'))
+    borra = lambda v, s=6: cv2.GaussianBlur(v * dentro[..., None], (0, 0), s) / (cv2.GaussianBlur(dentro, (0, 0), s)[..., None] + 1e-5)
+    hora, sol = np.log(p + .02), np.log(base + .02)
+    novo = (np.exp(sol - borra(sol) + borra(hora)) - .02).clip(0, 1)
+    if sumiu:                                                               # o gerador trocou a Esfinge por um monte de pedras: a luz vem da areia e da pirâmide
+        novo = base * tom_da_hora(p, base)(borra(base, 3).mean(2)) * 1.18
+        beira = (m - cv2.warpAffine(cv2.GaussianBlur(m, (0, 0), 1.6), np.float32([[1, 0, -2.2], [0, 1, .8]]), m.shape[::-1])).clip(0, 1)[..., None]
+        novo = novo + beira * np.array([1.0, .50, .20], 'f4') * .55 * sobe(borra(base, 8).mean(2), .3, .6)[..., None]
+        novo = novo.clip(0, 1)
+        ouro = poligonos(PONTAS)[..., None]                                 # as pontas de ouro vieram cinza
+        p = p * (1 - ouro) + (base * tom_da_hora(p, base)(cv2.GaussianBlur(base, (0, 0), 3).mean(2)) * np.array([1.25, 1.0, .72], 'f4')).clip(0, 1) * ouro
+    # um anel fininho em volta: se a Esfinge da hora passava do contorno, ali volta o céu
+    anel = ((cv2.dilate(m, np.ones((9, 9), 'u1')) > .02) & (corte('taca.png') < .02)).astype('u1') * 255
+    anel[:, :70] = 0
+    limpo = cv2.inpaint((p * 255 + .5).astype('u1'), anel, 3, cv2.INPAINT_TELEA).astype('f4') / 255
+    fora = cv2.GaussianBlur((anel > 0).astype('f4'), (0, 0), .8)[..., None]
+    p = p * (1 - fora) + limpo * fora
+    return p * (1 - m[..., None]) + novo * m[..., None]
+
+
 def pedra(p, topo, escala, ate, lado=1):
     """A cor do mármore de ponta a ponta da coluna: a sombra de um lado e o brilho do outro. Mudam com a hora, e o pé tem de seguir."""
     faixa = p[round((ate[0] - topo) * escala[1]):round((ate[1] - topo) * escala[1]), ::lado]
@@ -113,20 +154,26 @@ def chao(p, nome=None):
         luz = pedra(p, 0, (P, P), PEDRA, lado) / marmore
         luz = np.stack([np.interp(x, np.arange(3, 47), luz[:, k]) for k in range(3)], 1)[None]
         f = fim[y0:y0 + alto, ::lado][:, :largo]
-        f[:] = f * (1 - m) + (c * luz).clip(0, 1) * m
+        # ouro, flor e folha guardam mais da cor delas: neles entra a claridade da hora e só parte da cor, como na pintura
+        viva = ((c.max(2) - c.min(2)) / (c.max(2) + .02))[..., None]
+        viva = sobe(viva, .25, .7) * .62
+        cinza = (luz * np.array([.35, .5, .15], 'f4')).sum(2, keepdims=True)
+        f[:] = f * (1 - m) + (c * (luz * (1 - viva) + cinza * viva)).clip(0, 1) * m
     return fim
 
 
 def pes(cenas):
-    """O pé das colunas, do degrau ao fim do pedestal, na luz de cada hora: a da esquerda e a da direita, hora por hora, lado a lado. O sol manso vem primeiro."""
+    """O pé das colunas, do degrau ao fim do pedestal, na luz de cada hora: a da direita e a da esquerda, hora por hora, lado a lado. O sol manso vem primeiro.
+    A direita vem antes para as duas beiras da tela, da mesma cor, ficarem encostadas na folha."""
     x, y0, y1 = round(PE[2] * KX), ATE, round((PE[1] + PE[3]) * KY)
     m = cv2.resize(corte('coluna.png'), None, fx=KX / 2, fy=KY / 2, interpolation=cv2.INTER_AREA)
     a0 = ATE - round(ALTO * KY)
-    m = cv2.copyMakeBorder(m, 0, 60, 0, 60, cv2.BORDER_CONSTANT)[a0:a0 + y1 - y0, :x]
+    m = cv2.copyMakeBorder(m, 0, 60, 0, 60, cv2.BORDER_CONSTANT)
+    m = cv2.GaussianBlur(cv2.dilate(m, np.ones((5, 5), 'u1')), (0, 0), .8)[a0:a0 + y1 - y0, :x]        # um pouco além do contorno: embaixo está o pé com sol, e a beira dele não pode sobrar
     folhas = []
     for nome, p in cenas.items():
         fim = chao(p, nome)[y0:y1]
-        folhas += [np.dstack([fim[:, :x], m]), np.dstack([fim[:, -x:], m[:, ::-1]])]
+        folhas += [np.dstack([fim[:, -x:], m[:, ::-1]]), np.dstack([fim[:, :x], m])]
     return Image.fromarray(olho(np.hstack(folhas)))
 
 
@@ -138,8 +185,17 @@ def folha_de(folhas, medida):
     return Image.fromarray(olho(f))
 
 
+def acende(noite):
+    """A pirâmide grande veio mais apagada que a pequena, e o King tapa justamente a parte clara dela. O holofote do chão ganha força, mais embaixo do que em cima, e puxa para o ouro."""
+    m = cv2.GaussianBlur(poligonos(MONUMENTOS[:1]), (0, 0), .8)[..., None]
+    y = np.arange(len(noite), dtype='f4')[:, None, None]
+    q = noite * (1.35 + 1.25 * sobe(y, 60, 480) ** 1.3) * np.array([1.12, 1.17, .68], 'f4')
+    q = np.where(q > .72, .72 + .28 * np.tanh((q - .72) / .28), q)
+    return noite * (1 - m) + q * m
+
+
 def show(noite):
-    """À noite as pirâmides e a Esfinge são acesas do chão, como no espetáculo de som e luz de Gizé. A pintura já traz o holofote dourado; por cima passam o azul e o rosa, com a claridade da própria pintura."""
+    """À noite as pirâmides e a Esfinge são acesas do chão, como no espetáculo de som e luz de Gizé. A pintura já traz o holofote dourado; por cima passam o azul e o esmeralda, com a claridade da própria pintura."""
     x0, y0, x1, y1 = (round(v * P) for v in SHOW)
     z = noite[y0:y1, x0:x1]
     m = cv2.GaussianBlur(poligonos(MONUMENTOS), (0, 0), .8)[y0:y1, x0:x1]
@@ -208,7 +264,9 @@ def main(saida):
     fora = {}
     for nome, (fonte, _) in HORAS.items():
         print(nome)
-        p = no_lugar(abre(fonte), cena)
+        p = mesma_esfinge(no_lugar(abre(fonte), cena), cena, nome in SEM_ESFINGE)
+        if nome == 'night':
+            p = acende(p)
         cenas[nome] = p
         q = no_jogo(p, alto)[:ATE]
         grava(saida / f'roda-egypt-{nome}.webp', Image.fromarray(olho(q)), 100_000, (84, 82, 80, 76, 72, 68, 64))
@@ -222,7 +280,7 @@ def main(saida):
     grava(saida / 'roda-caravan-night.webp', caravana_no_escuro(), 60_000, (72, 66, 60), alpha_quality=80)
     fora = dict(nuvens=dict(json.loads((ARTE / 'cenas' / 'londres.mjs').read_text().split('LONDRES=')[1].rstrip(';\n'))['nuvens'], voo=VOO), frente=dict(folha=no_quadro(folha)[2:], pecas=FRENTE), **fora,
                 crista=crista(), tacas=[[x0, y0, x1 - x0, y1 - y0] for x0, y0, x1, y1 in TACAS], fogo=FOGO, ponta=PONTA, estrelas=ESTRELAS,
-                degrau=round(ATE / KY, 2), pes=[*PE[1:], len(cenas) * 2], piso={n: '#%02x%02x%02x%02x' % (*h[1][:3], round(h[1][3] * 255)) for n, h in HORAS.items()})
+                degrau=round(ATE / KY, 2), pes=[*PE[1:], len(cenas) * 2, 1], piso={n: '#%02x%02x%02x%02x' % (*h[1][:3], round(h[1][3] * 255)) for n, h in HORAS.items()})
     (saida / 'egito.mjs').write_text('// Gerado por arte/egito/gerada.py: o que se mexe no Egito, em pontos do quadro (863 × 1823).\nexport const EGITO=' + json.dumps(fora) + ';\n')
 
 

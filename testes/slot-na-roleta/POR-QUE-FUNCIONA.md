@@ -260,7 +260,7 @@ Feito em 29/12 ("refazer o egito aos moldes de londres e nova york que esta mt b
 - **O gerador aumenta o que é bonito.** Na pintura grande a Esfinge saiu da altura da pirâmide pequena, e o dono já tinha pedido que ela fosse "menor que as 2 pirâmides". A saída foi pôr a Esfinge aprovada, no tamanho dela, por cima da pintura e pedir ao gerador só aquele pedaço de novo, para casar luz e areia. Antes de pintar as outras horas, medir as peças contra a cena antiga.
 - **A areia vai até o piso.** Na cena antiga sobrava uma faixa lisa cor de salmão entre a duna e o degrau.
 - **Tocha presa na coluna.** O pedestal comprido que descia pelo piso saiu. A taça fica num braço, e a chama é a de antes.
-- **A noite tem o espetáculo de verdade.** Em Gizé as pirâmides são iluminadas do chão, com a luz mudando de cor. O dourado está na pintura; o azul e o rosa passam por cima, um de cada vez, bem devagar.
+- **A noite tem o espetáculo de verdade.** Em Gizé as pirâmides são iluminadas do chão, com a luz mudando de cor. O dourado está na pintura; o azul e o esmeralda passam por cima, um de cada vez, bem devagar.
 
 ## Lista para passar antes de mostrar um cenário
 
