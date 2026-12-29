@@ -1,0 +1,45 @@
+/* TESTE · embalo, suspense e tamanho da festa (festa.mjs). Entra depois de roda.css. Só opacity e transform mudam com a tela em movimento. */
+/* Fogos no céu livre do lugar. */
+.tr-ceu{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.tr-ceu>div{position:absolute;left:0;top:0;width:863px;height:1823px;transform-origin:0 0}
+.tr-ceu i{position:absolute;display:block;background:url('/assets/scenes/roda-fireworks.webp') 0 0/300% 100% no-repeat;opacity:0;will-change:transform,opacity}
+/* Suspense: as estrelas e o X vermelho são só de um dos quatro jeitos; nos outros a coluna acende e quem fala é o par. */
+.park-circus-stage:is([data-suspense="traco"],[data-suspense="pulsa"],[data-suspense="lupa"]) .park-antic-fx canvas{display:none}
+.tr-riscos{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transition:opacity .2s}
+.tr-riscos.sai{opacity:0}
+.tr-riscos line{stroke-linecap:round;fill:none;stroke-dasharray:1 1.2}
+.tr-riscos .fora{stroke:#ff9a00;stroke-width:20px;opacity:.6}
+.tr-riscos .dentro{stroke:#ffe03a;stroke-width:9px}
+.tr-riscos .fora.vilao{stroke:#e0182c}
+.tr-riscos .dentro.vilao{stroke:#ff8a8a}
+/* Luz da vitória (dono, 27/12: "a iluminação amarela e vermelha na hora que ganha precisa melhorar"): eram faixas chapadas de amarelo e rosa, de beira dura. Agora são feixes macios, ouro perto da roda e rubi longe
+   dela, em duas folhas que giram em sentidos opostos (arte/luz/luz.py). A luz nasce atrás da máquina: nada passa por cima da roda nem do visor. */
+.park-circus-stage .kr-sun.kr-sun{background:none;-webkit-mask:none;mask:none}
+.kr-sun:before,.kr-sun:after{content:'';position:absolute;inset:0;background:url('/assets/scenes/roda-luz-rubi.webp') center/100% 100% no-repeat;will-change:transform;animation:trLuzVolta 7s linear infinite}
+.kr-sun:after{background-image:url('/assets/scenes/roda-luz-ouro.webp');animation:none}
+@keyframes trLuzVolta{to{transform:rotate(-360deg)}}
+/* De 3 a 10 apostas a luz é curta, em volta da roda; a tela inteira é só da festa máxima e de MEGA e MAX. */
+.park-circus-stage[data-festa="maior"] .kr-sun:is(:before,:after){scale:.8}
+/* O clarão do acerto e o fio entre as três peças seguem a mesma luz: branco quente, ouro, rubi, sem degrau. */
+.park-circus-stage .kr-strike.kr-strike{background:radial-gradient(closest-side,#fff6cf 0 60%,#ffe08a 68%,#ffb53cd9 73%,#f7703a80 79%,#e0303c2e 86%,#e0303c00 93%)}
+.kr-beam.kr-beam{background:linear-gradient(#ff2f5a00,#ff2f5a40 18%,#ff6a3aa6 32%,#ffc247 43%,#fffbe2 50%,#ffc247 57%,#ff6a3aa6 68%,#ff2f5a40 82%,#ff2f5a00)}
+/* Multiplicador da casa nas cascatas (dono, 27/12: "o mostrador de multiplicadores dentro da slot nas cascatas precisa melhorar"). Era uma pílula escura com letra de 10 px no canto, em cima da peça.
+   Agora é uma plaquinha no pé da peça, com o dobro do tamanho, a letra dos números da roda e uma cor por valor: ×2, ×5 e ×10 como na roda, ×4 lima e ×8 vermelho-vivo. No pé ela também fica longe do aro nas nove casas.
+   A escala desfaz a diferença entre largura e altura do miolo, para a letra não sair esticada. */
+.park-circus-stage:has(.kr-wheel) .kr-mark:after,.kr-tag.kr-tag{box-sizing:border-box;min-width:66px;height:44px;margin:0;padding:0 9px;border:4px solid #0000;border-radius:22px;font:900 33px/35px 'Baloo 2',sans-serif;text-align:center;color:#fff8d4;-webkit-text-stroke:6px var(--fundo);paint-order:stroke;
+ background:linear-gradient(var(--claro),var(--tom) 52%,var(--fundo)) padding-box,linear-gradient(#fff2a8,#ffcf47 38%,#e09a1c 78%,#c67a0c) border-box;box-shadow:0 0 0 2.5px #4a1a08,0 6px 7px 1px #2a0a3c66;transform:translate(-50%,-50%);scale:.9145 1}
+.park-circus-stage:has(.kr-wheel) .kr-mark:after{right:auto;left:50%;top:calc(50% + 41px)}
+:is(.kr-mark,.kr-tag){--claro:#7cc9ff;--tom:#258ee3;--fundo:#11407f}
+:is(.kr-mark,.kr-tag)[data-boost="×4"]{--claro:#b9ec5c;--tom:#6fb814;--fundo:#376400}
+:is(.kr-mark,.kr-tag)[data-boost="×5"]{--claro:#e899ff;--tom:#9524e2;--fundo:#470483}
+:is(.kr-mark,.kr-tag)[data-boost="×8"]{--claro:#ff8a62;--tom:#f0401f;--fundo:#981607}
+:is(.kr-mark,.kr-tag)[data-boost="×10"]{--claro:#9affed;--tom:#04c3ad;--fundo:#004853}
+@media(prefers-reduced-motion:no-preference){.kr-tag{animation:trPlaca .62s cubic-bezier(.3,.7,.3,1) .16s}}
+@keyframes trPlaca{32%{scale:1.26 1.38}58%{scale:.86 .94}78%{scale:.96 1.05}}
+/* O visor rosa é da vitória cheia. Voltou só uma parte: o mesmo visor, em azul. Voltou quase nada: fica como sempre. Nada é desenhado por cima da moldura. */
+.park-circus-stage:is([data-festa="parte"],[data-festa="minima"]) .kr-factor.kr-factor[data-win]:after{opacity:1;transition-duration:.3s}
+.park-circus-stage[data-festa="parte"] .kr-factor.kr-factor[data-win]:after{background:linear-gradient(#0a2f7a77,transparent 30%,transparent 75%,#0a2f7a70) padding-box,repeating-conic-gradient(from -9deg,#deeeff1c 0deg 13deg,transparent 13deg 26deg) padding-box,radial-gradient(ellipse,#4f9df5,#1f69d6 64%,#1748a6) padding-box,var(--metal) border-box}
+.park-circus-stage:is([data-festa="parte"],[data-festa="minima"])[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:none}
+@media(prefers-reduced-motion:reduce){.tr-riscos{transition:none}}
+/* Menu, linha do ritmo: três palavras no lugar de "OFF 50% 100%". Em tela estreita elas apertam para caber. */
+@media(max-width:359px){.kr-menu-levels[aria-label="Ritmo"] button{min-width:0;padding-inline:5px;font-size:11px}}

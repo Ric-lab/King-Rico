@@ -1,0 +1,65 @@
+/* Dimensões em unidades do palco. A ponta fica a 7,5 do topo do aro,
+   mantendo a distância até o multiplicador durante o giro e o zoom.
+   Já teve 20,5; o dono pediu menor em 27/12. */
+.park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer {
+  --altura: 13.5px;
+  width: calc(var(--altura) * 25.2 / 23.5);
+  height: var(--altura);
+  left: calc(50% - var(--altura) * 12.6 / 23.5);
+  top: calc(7.5px - var(--altura));
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px #260c45aa);
+}
+@media (max-height: 680px) {
+  .park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer { --altura: 15px; }
+}
+
+/* O número precisa ser legível com a barra cheia, em trânsito ou vazia. */
+.park-circus-stage .kr-carimbos span {
+  left: calc(50% + 2px);
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 0 6px;
+  background: #201346;
+  border-radius: 8px;
+  color: #fff;
+  text-shadow: none;
+}
+.park-circus-stage .kr-carimbos[data-pronto] span { color: #ffdf80; }
+.kr-passe .visto .preco.libera { line-height: calc(var(--u) * 18); gap: 3px; }
+.kr-passe .visto .preco.libera b { font-size: calc(var(--u) * 16); }
+
+/* O aro e o miolo avançam juntos. Nenhuma pedra ou número muda de escala dentro do disco. */
+.park-circus-stage:has(.kr-wheel) :is(.kr-wheel, .kr-cabinet-impact) {
+  transform: none !important;
+  transition: scale var(--tr-anda) !important;
+}
+.tr-aro > circle[stroke] { r: 167.3px; stroke-width: 2.8px; }
+.tr-aro > circle[stroke]:last-child { stroke-width: 1.8px; }
+.tr-placa {
+  scale: .985;
+  box-shadow: 0 0 4px #2a0a3c90;
+}
+@media (prefers-reduced-motion: reduce) {
+  .park-circus-stage:has(.kr-wheel) :is(.kr-wheel, .kr-cabinet-impact) {
+    transition: none !important;
+  }
+}
+
+/* Reserva 5 px de tela nas nove casas, mesmo com a câmera em repouso.
+   O raio útil sem zoom é 169 unidades do palco. A folga adicional cobre
+   o arredondamento de subpixels. O aro e as divisas não mudam de escala. */
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body {
+  --tr-margem: 5;
+  --tr-grade: calc(1 - (var(--tr-margem) + .75) / 169 / var(--park-view-scale, 1));
+}
+.park-circus-stage:has(.kr-wheel) :is(.park-reels, .park-reel-effects, .kr-front) {
+  scale: var(--tr-grade);
+  /* Centro da janela (474,6) menos a origem da transformação (217,5). */
+  translate: 0 calc(255.1px * (1 - var(--tr-grade)));
+}
+/* As fitas em trânsito continuam entrando pela borda original. */
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body :is(.park-reels, .park-reel-effects) {
+  clip-path: ellipse(calc(284.6px / var(--tr-grade)) calc(289.6px / var(--tr-grade)) at 227px 475.5px);
+}

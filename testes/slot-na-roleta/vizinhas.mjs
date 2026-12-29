@@ -8,7 +8,8 @@ const guarda=new Map();
 export function vizinhas(linha,ponta){
  const chave=ponta+':'+linha;if(guarda.has(chave))return guarda.get(chave);
  const cor=linha.map(s=>FAMILIA[s]);let melhor=null,menor=Infinity;
- const semente=linha.reduce((n,s,i)=>n+(s+2)*(i*7+3),ponta?5:0);
+ // Uma casa ainda sem peça (NaN) não pode zerar a escolha.
+ const semente=linha.reduce((n,s,i)=>n+((s||0)+2)*(i*7+3),ponta?5:0);
  TRIOS.forEach((trio,n)=>{
   if(trio.some(s=>linha.includes(s)))return;
   const c=trio.map(s=>FAMILIA[s]);
