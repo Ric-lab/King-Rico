@@ -54,7 +54,7 @@ await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,pe
 // Letreiros SUPER, MEGA e MAX e o número que salta da roda medem-se pela casa. Na oficial a janela tem 3 casas de largura; aqui o círculo tem 4,3.
 // Vezes 1,3 eles voltam a tomar a janela inteira, com os raios terminando no aro.
 await troca(P+'royal-sign.mjs',['font-size:${m.width}px','font-size:${m.width*1.3}px']);
-await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.16/95']);
+await troca(P+'royal-wheel.mjs',['big=m.width/95','big=m.width*1.3/95']);
 // Cores da roda (V-78, publicada direto no site em 27/12 com a paleta que o dono aprovou): magenta no ×1 e azul no ×2; o ×5 virou ametista e o ×10, verde-água, na V-93 e na V-94. As casas facetadas (disco.txt) são da V-97 e o aro de ouro, da V-92 à V-95, também direto no site; os números estão em roda.css.
 await troca(P+'royal-wheel.mjs',
  ["1:['#1226c4','#1a6bff','#3fd0ff'],2:['#6a07c9','#b31cff','#ff7bff'],5:['#c4004f','#ff1268','#ff7a9a'],10:['#f04a00','#ff9200','#ffe23d']","1:['#a30550','#eb2176','#ff709b'],2:['#154a9d','#258ee3','#99dcff'],5:['#470483','#9524e2','#e899ff'],10:['#004853','#04c3ad','#9affed']"],
@@ -77,20 +77,17 @@ await troca(P+'royal.css',...trecho(/ \/\* Número sorteado: salta, vira ouro[\s
   .kr-wheel-fly.tr-centro:before{opacity:1}
  }
 `]);
-await troca(P+'royal-wheel.mjs',['{transform:p(a,.25)},{transform:p(m,big*1.18),offset:.72},{transform:p(m,big)}','{transform:p(a,a.height/118),opacity:0},{transform:p(m,big),opacity:1}'],
- // Da V-99 (direto no site): o número chega, respira e mergulha sem passar do tamanho.
- ["300,'ease-out');\n     await step(","300,'cubic-bezier(.32,0,.2,1)');\n     n.classList.add('tr-centro');\n     await step("],['{transform:p(m,big*1.07)}',"{transform:p(m,big*1.035),easing:'ease-in-out'}"],["HOLD[x],'ease-in-out');\n","HOLD[x],'ease-in-out');\n     n.classList.remove('tr-centro');\n"],
- ["{transform:p(m,big*1.12),offset:.28},{transform:p(b,.3)}],300,'ease-in')","{transform:p(b,Math.min(.3,b.height/118))}],300,'cubic-bezier(.45,0,.55,1)')"]);
-// Câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
+await troca(P+'royal-wheel.mjs',['{transform:p(a,.25)},{transform:p(m,big*1.18),offset:.72},{transform:p(m,big)}','{transform:p(a,a.height/118),opacity:0},{transform:p(m,big*1.18),opacity:1,offset:.72},{transform:p(m,big)}'],
+ // O salto do número sorteado também voltou a ser o de antes da V-99, que o tinha deixado menor e sem salto (dono, 28/12: "antes era top os efeitos de zoom").
+ ["300,'ease-out');\n     await step(","300,'ease-out');\n     n.classList.add('tr-centro');\n     await step("],["HOLD[x],'ease-in-out');\n","HOLD[x],'ease-in-out');\n     n.classList.remove('tr-centro');\n"]);
+// O King na câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
 await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.classList.add('kr-trio-zoom');fc._zoom?.trinca(depth);"],
  ['boom();lamps();quake();','boom();lamps();quake();fc._zoom?.estouro(times);'],
  ['struck=cash=true;coins.hit(multiplied);lamps();','struck=cash=true;coins.hit(multiplied);lamps();fc._zoom?.total(multiplied?fc._cloudSpin?.outcome?.cascade?.spinX:1);']);
 // Animação sem fim continua viva fora da tela e segura a cena inteira na memória: ela é encerrada antes de a cena sair.
 const SOLTA='layer.remove=()=>{for(const a of layer.getAnimations({subtree:true}))if(a.effect.getTiming().iterations===Infinity)a.cancel();Element.prototype.remove.call(layer);};';
-await troca(P+'royal-power.mjs',["fit();front.append(layer);coins.offer();","fit();front.append(layer);fc._zoom?.poder(true);coins.offer();"],
- ['off(){live=false;','off(){live=false;fc._zoom?.poder(false);'],["layer.className='kr-trio kr-power';","layer.className='kr-trio kr-power';"+SOLTA],
- ["await later(CROSS);\n  coins.land();","await later(CROSS);\n  fc._zoom?.poder(false);fc._zoom?.pousa();coins.land();"]);
-await troca(P+'royal-wheel.mjs',["if(q.parou)return rest();","if(q.parou){rest();fc._zoom?.parou();return;}"]);
+await troca(P+'royal-power.mjs',["layer.className='kr-trio kr-power';","layer.className='kr-trio kr-power';"+SOLTA],
+ ["await later(CROSS);\n  coins.land();","await later(CROSS);\n  fc._zoom?.pousa();coins.land();"]);
 // Escudo e joia voam maiores e pousam no tamanho da vaga; o escudo da defesa sai da vaga nesse mesmo tamanho.
 await troca('ui/park/motion.js',['scale(${(1.15-.55*e).toFixed(2)})','scale(${(1.4-.99*e).toFixed(2)})'],['translate(${tx-H}px,${ty-H}px) scale(.6)','translate(${tx-H}px,${ty-H}px) scale(.41)']);
 // O contador agora traz o trilho junto: o pulo de quando a peça chega é menor, para o trilho não subir na roda.

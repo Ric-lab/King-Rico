@@ -30,12 +30,11 @@
 .kr-passe .visto .preco.libera { line-height: calc(var(--u) * 18); gap: 3px; }
 .kr-passe .visto .preco.libera b { font-size: calc(var(--u) * 16); }
 
-/* O aro e o miolo avançam juntos, no zoom que fica e nos trancos (zoom.mjs). Nenhuma pedra ou número muda de escala dentro do disco. */
+/* O aro e o miolo avançam juntos. Nenhuma pedra ou número muda de escala dentro do disco. */
 .park-circus-stage:has(.kr-wheel) :is(.kr-wheel, .kr-cabinet-impact) {
+  transform: none !important;
   transition: scale var(--tr-anda) !important;
 }
-/* Sem o tremor antigo da máquina: ele mexia só a slot e a soltava da roda. */
-.park-circus-stage:has(.kr-wheel) .kr-cabinet-impact { animation: none !important; }
 .tr-aro > circle[stroke] { r: 167.3px; stroke-width: 2.8px; }
 .tr-aro > circle[stroke]:last-child { stroke-width: 1.8px; }
 .tr-placa {

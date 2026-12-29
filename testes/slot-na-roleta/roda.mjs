@@ -35,7 +35,7 @@ const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
 // MIOLO: escala da slot em relação ao raio base R. Aberta, a roda e o miolo medem o que a câmera pedir (--tr-z e --tr-m, em roda.css).
-const FECHA=700,MIOLO=1.0181,ABERTA=1.017*1.1225; // ABERTA: a roda (--tr-z) vezes a janela das fitas (--tr-m) durante o giro
+const FECHA=700,MIOLO=1.0181,ABERTA=1.068*1.163; // ABERTA: a roda (--tr-z) vezes a janela das fitas (--tr-m) durante o giro
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};
@@ -47,7 +47,7 @@ function abreNoGiro(fc,stage){
  },80);
  addEventListener('pagehide',()=>clearInterval(vigia),{once:true});
  const gira=fc.spin;fc.spin=(...a)=>{const r=gira(...a);if(ocupado())abre();return r;};
- // Impulso do giro (dono): a câmera inteira, em zoom.mjs. Um giro emendado no outro não soma dois.
+ // O pulinho do King no toque do SPIN (zoom.mjs). Um giro emendado no outro não soma dois.
  let ultimo=-1e4;
  function pulso(){if(performance.now()-ultimo<600)return;ultimo=performance.now();fc._zoom.abre();}
  const efeito=fc.spinFx;fc.spinFx=(...a)=>{if(a[0]!=='prebuild')pulso();return efeito.apply(fc,a);};

@@ -51,20 +51,21 @@
 .tr-ponteiro{display:block;width:100%;height:100%}
 /* Rolos: o miolo da roda É a slot (roda.mjs desenha papel, divisas e aro). O círculo inteiro são três fitas da mesma largura, de aro a aro, e mais nada
    (dono, 25/12: "o meio fica só com as fitas"). Medidas com a roda parada, em pontos do palco a partir do centro: raio 169, divisas a 56,3, peças laterais a 100,6, linhas a 76,2.
-   A peça lateral fica mais perto da divisa que do aro (folga de 10): é o que deixa a do canto caber no círculo.
-   O tranco do começo do giro é o pulso de roda.mjs, somado a isto. */
-/* Uma câmera para a roleta e os rolos. A abertura interna mantém o mesmo raio relativo durante toda a rodada. */
-.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1.1225;--tr-gx:0px;--tr-gy:0px;--tr-gira:0deg;--tr-rei:0px;--tr-aro3:723px;--tr-visor:clamp(687.5px,calc(var(--tr-aro3) - 38px),692px);--tr-anda:.36s cubic-bezier(.4,0,.35,1)}
+   A peça lateral fica mais perto da divisa que do aro (folga de 10): é o que deixa a do canto caber no círculo. */
+/* A câmera da V-62 à V-96, de volta (dono, 28/12: "antes era top os efeitos de zoom, deixe como era antes, mas não mexa na slot e na roleta, os tamanhos atuais são bons; pode ficar maior com o zoom, não menos").
+   São dois passos. No SPIN a roda inteira avança (--tr-z). Quando as fitas giram, os números cedem espaço e a slot salta por cima da faixa (--tr-m), e tudo fica grande até a última trinca.
+   Na revelação a câmera recua até 1,04, em 0,42 s para terminar antes do próximo giro automático, os números crescem de volta e só no fim da rodada volta ao tamanho parado. Nada fica menor que parado.
+   A slot parada (1,1225, da V-97) já é maior que a da V-96. Com as fitas girando a roda vai a 1,068, igual a antes, e a slot cresce 11%.
+   No automático ela não volta ao tamanho parado entre os giros: o salto de cada giro é de 1,04 para 1,11.
+   Limite: a roda para antes das trincas e fica aberta, com um número em cada lado da tela. Entre a slot e a beira tem de caber esse número inteiro, a 0,68: com a slot maior que isto ele é cortado. */
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-m:1.1225;--tr-gx:0px;--tr-gy:0px;--tr-gira:0deg;--tr-rei:0px;--tr-aro3:723px;--tr-visor:clamp(687.5px,calc(var(--tr-aro3) - 38px),692px);--tr-anda:.62s cubic-bezier(.42,0,.36,1)}
 @media(prefers-reduced-motion:no-preference){
- /* O palco tem 453 unidades e o disco 442. A câmera recua na revelação. */
- .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel){
-  --tr-z:1.017;--tr-gx:-.58px;--tr-gy:5.3px;--tr-gira:.88deg;--tr-rei:-2.2px;
-  --tr-anda:.62s cubic-bezier(.4,0,.28,1)
- }
- /* V-102: o suspense, a trinca, a joia e o escudo avançam mais um passo e param com o aro na beira da tela (453 / 442). No prêmio a cena volta a avançar, depois do recuo da revelação. */
- .park-circus-stage.tr-aberta.tr-apurando:is(.tr-suspense,.tr-poder,.kr-trio-zoom):has(.kr-wheel){--tr-z:1.025;--tr-gx:-.85px;--tr-gy:7.8px;--tr-gira:1.3deg;--tr-rei:-3.2px;--tr-anda:.3s cubic-bezier(.2,.65,.35,1)}
- .park-circus-stage.tr-aberta.tr-apurando.tr-suspense:has(.kr-wheel){--tr-anda:1.1s cubic-bezier(.45,0,.75,.75)}
- .park-circus-stage.tr-aberta[data-camera="prize"]:not(.tr-apurando):has(.kr-wheel){--tr-z:1.017;--tr-gx:-.58px;--tr-gy:5.3px;--tr-gira:.88deg;--tr-rei:-2.2px;--tr-anda:.3s cubic-bezier(.2,.65,.35,1)}
+ .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.04;--tr-gx:-1.36px;--tr-gy:12.48px;--tr-gira:2.07deg;--tr-rei:-5.2px;--tr-anda:.42s cubic-bezier(.42,0,.28,1)}
+ .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel){--tr-z:1.068;--tr-m:1.163;--tr-gx:-2.3px;--tr-gy:21.2px;--tr-gira:3.5deg;--tr-rei:-9px;--tr-anda:.62s cubic-bezier(.42,0,.36,1)}
+ .park-circus-stage.park-circus-stage.park-circus-stage:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.32s cubic-bezier(.42,0,.28,1);transition:scale var(--tr-avanca),translate var(--tr-avanca)}
+ .park-circus-stage.park-circus-stage.park-circus-stage.tr-apurando:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.48s cubic-bezier(.38,0,.29,1)}
+ .kr-wheel.kr-wheel .park-wheel>span>b{transition:scale .28s ease-in-out .055s,translate .28s ease-in-out .055s}
+ .tr-aberta.tr-apurando .kr-wheel.kr-wheel .park-wheel>span>b{scale:.68;translate:0 -1.4px;transition:scale .38s ease-in-out,translate .38s ease-in-out}
 }
 /* O King já traz uma transição própria no elemento (some e volta), por isso o !important. */
 .park-circus-stage:has(.kr-wheel) .park-mascot{transition:opacity .45s,translate var(--tr-anda)!important}
@@ -114,7 +115,7 @@
 .park-circus-stage:has(.kr-wheel) .park-reels>.park-reel-cell{overflow:visible!important}
 /* A base é arrumada pelos círculos do piso, que ficam no mesmo lugar em todos os cenários (dono, 26/12): os botões no círculo do centro, o SPIN alto até o segundo aro e o visor parado, com o terceiro
    aro passando atrás da parte de baixo dele. --tr-aro3 é a altura desse aro em pontos do palco; roda.mjs mede em cada tela.
-   O visor desceu até 11 pontos (dono, 27/12: "só o suficiente para acomodar a roleta"): no maior tranco a roda chega a 683, e ele nunca começa antes de 687,5 (--tr-visor). Nas telas 20:9 o aro já passa mais baixo e a roda não chegava nele: o teto de 692 guarda ali a folga até o SPIN. */
+   O visor desceu até 11 pontos (dono, 27/12: "só o suficiente para acomodar a roleta"): no maior zoom a roda chega a 675, e ele nunca começa antes de 687,5 (--tr-visor). Nas telas 20:9 o aro já passa mais baixo e a roda não chegava nele: o teto de 692 guarda ali a folga até o SPIN. */
 .park-circus-stage .kr-factor.kr-factor{top:var(--tr-visor);left:var(--tr-x);width:164px;height:46px;border:0;background:none;box-shadow:none}
 .kr-factor.kr-factor:before,.kr-factor.kr-factor:after{width:100%;left:0;transform:none;top:0;bottom:0;border-radius:23px}
 .kr-factor.kr-factor output{left:calc(50% - 100px);top:calc(50% - 26px);transform:scale(.86)}

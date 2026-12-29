@@ -155,7 +155,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
    calada();toca(['bell',a,.5,.05],['bell',b,.6,.045,.16]);fc.hap?.('tap');segura('parte',1900);
    return n;
   }
-  // Com embalo, a mesma festa fica mais viva: tranco maior, mais moedas, peças em onda e fogos que respondem na hora. Sem embalo ela é a de sempre, nunca menor.
+  // Com embalo, a mesma festa fica mais viva: King mais animado, mais moedas, peças em onda e fogos que respondem na hora. Sem embalo ela é a de sempre, nunca menor.
   fc._vigor=v;strike(multiplicou);
   if(v>.15){onda(.05+.07*v,420);ola(v>.75?2:1);salva(Math.ceil(v*3));if(n==='normal')toca(...[1046.5,1318.5,1568].slice(0,Math.ceil(v*3)).map((f,i)=>['bell',f,.4,.035+.015*v,.16+i*.08]));}
   if(n==='maior'){

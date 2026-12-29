@@ -41,7 +41,7 @@ function krWarningRings(rects){
   </g>
  </defs><g fill="none" stroke="none" stroke-linecap="round">${links}${rings}</g>`;
 }
-// O aviso nasce com a última fita ainda dando o tranco (zoom.mjs): os aros acompanham a slot e continuam em volta dos rostos.
+// O aviso pode nascer com a câmera ainda andando (--tr-z e --tr-m, em roda.css): os aros acompanham a slot e continuam em volta dos rostos.
 export function avisa(svg,rects){
  svg.innerHTML=krWarningRings(rects);
  const slot=document.querySelector('.tr-aro');if(!slot)return;
