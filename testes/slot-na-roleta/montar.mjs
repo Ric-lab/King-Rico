@@ -69,13 +69,18 @@ const royal=await readFile(path.join(jogo,P,'royal.css'),'utf8'),trecho=(...r)=>
 await troca(P+'royal.css',...trecho(/ \/\* Número sorteado: salta, vira ouro[\s\S]*? @keyframes krWheelWin\{.*\n/,/ \.kr-wheel \.park-wheel>span:before,\.kr-wheel \.park-wheel:after\{display:none\}\n/).map(t=>[t,'']),
  ['.kr-wheel .park-wheel-machine{left:226.5px;','.kr-wheel .park-wheel-machine{'],['calc(var(--kr-rim) - 8.6px)','calc(var(--kr-rim) - 4px)'],['left:8.6px;top:8.6px;','left:4px;top:4px;'],
  ['top:calc(var(--kr-disc)*-.835 - .52em);width:84px;text-align:center;font-size:44px;-webkit-text-stroke:5px #361043;paint-order:stroke;color:#fff9d6;text-shadow:0 2px #ffaf27,0 4px #460d22}','width:84px;text-align:center;paint-order:stroke}'],
- // O clarão atrás do número que voa: do tamanho de antes da V-97, que o tinha cortado para menos da metade, e aceso o voo inteiro.
- ['width:420px;height:420px;margin:-210px;','width:560px;height:560px;margin:-280px;'],
+ // O clarão atrás do número que voa, aceso o voo inteiro. A V-97 o tinha cortado para 266; a V-105 voltou aos 560 da V-96 e a V-106, da conta do dono, baixou para 450 e um pouco mais fraco.
+ ['width:420px;height:420px;margin:-210px;','width:450px;height:450px;margin:-225px;opacity:.74;'],
  [trecho(/  background:radial-gradient\(closest-side,#fffdf0 22%[\s\S]*?\.park-wheel-pointer\)\{animation:none!important\}\}\n/)[0],`  background:url('/assets/scenes/roda-luz-numero.webp') center/100% 100% no-repeat}
 `]);
-await troca(P+'royal-wheel.mjs',['{transform:p(a,.25)},{transform:p(m,big*1.18),offset:.72},{transform:p(m,big)}','{transform:p(a,a.height/118),opacity:0},{transform:p(m,big*1.18),opacity:1,offset:.72},{transform:p(m,big)}'],
+await troca(P+'royal-wheel.mjs',['{transform:p(a,.25)},{transform:p(m,big*1.18),offset:.72},{transform:p(m,big)}','{transform:p(a,a.height/118),opacity:0},{transform:p(m,big*1.075),opacity:1,offset:.72},{transform:p(m,big)}'],
  // O salto do número sorteado também voltou a ser o de antes da V-99, que o tinha deixado menor e sem salto (dono, 28/12: "antes era top os efeitos de zoom").
- ["300,'ease-out');\n     await step(","300,'ease-out');\n     n.classList.add('tr-centro');\n     await step("],["HOLD[x],'ease-in-out');\n","HOLD[x],'ease-in-out');\n     n.classList.remove('tr-centro');\n"]);
+ ["300,'ease-out');\n     await step(","300,'ease-out');\n     n.classList.add('tr-centro');\n     await step("],["HOLD[x],'ease-in-out');\n","HOLD[x],'ease-in-out');\n     n.classList.remove('tr-centro');\n"],
+ // V-106, da conta do dono: o número voa mais liso, sem os saltos de 7% e 12%.
+ ['{transform:p(m,big*1.07)}','{transform:p(m,big*1.035)}'],['{transform:p(m,big*1.12),offset:.28}','{transform:p(m,big*1.04),offset:.28}']);
+// Confete da trinca na V-106: um terço a menos, menor e atrás dos números.
+await troca(P+'royal-trio.mjs',['Math.floor(36*power/winners.length)','Math.floor(24*power/winners.length)']);
+await troca(P+'royal.css',['.kr-confete{position:absolute;inset:0;z-index:3;','.kr-confete{position:absolute;inset:0;z-index:0;'],['.kr-confete i{position:absolute;width:9px;height:14px;margin:-7px -4px;','.kr-confete i{position:absolute;width:8px;height:12px;margin:-6px -4px;']);
 // O King na câmera (zoom.mjs): o jogo avisa cada momento da rodada. Nenhuma espera, conta ou sorteio muda.
 await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.classList.add('kr-trio-zoom');fc._zoom?.trinca(depth);"],
  ['boom();lamps();quake();','boom();lamps();quake();fc._zoom?.estouro(times);'],
@@ -339,7 +344,7 @@ await troca(P+'royal-wheel.mjs',["if(drawn){clear();pockets[index].classList.add
  [' rest(false);\n return {\n  start(){\n   clear();if(reduced())return;',` function destacar(){clear();pockets[index].classList.add('is-drawn');lit=performance.now();}
  async function revelar(){
   if(!stage.classList.contains('tr-apurando'))return;
-  stage.classList.remove('tr-apurando');destacar();
+  stage.classList.remove('tr-apurando','tr-foco');destacar();
   if(reduced())return;
   await pockets[index].getAnimations({subtree:true}).find(anim=>anim.animationName==='trReflexo')?.finished.catch(()=>{});
  }
@@ -347,7 +352,7 @@ await troca(P+'royal-wheel.mjs',["if(drawn){clear();pockets[index].classList.add
  return {
   revelar,
   start(){
-   clear();stage.classList.add('tr-apurando');if(reduced())return;`]);
+   clear();stage.classList.remove('tr-foco');stage.classList.add('tr-apurando');if(reduced())return;`]);
 // Sem o tremor da máquina: com a slot ampliada até o fim, ele brigava com o recuo da janela. Na trinca, a peça e a etiqueta crescem só até onde cabem no círculo.
 await troca(P+'royal-ui.mjs',['boom();lamps();quake();','boom();lamps();'],['setTimeout(()=>{lamps();quake();},at)','setTimeout(lamps,at)'],['c.animate([{scale:0},{scale:1.5,offset:.6}','c.animate([{scale:0},{scale:1.12,offset:.6}'],
  ["  if(!won.units)return display('Prêmio','0');\n","  await wheel.revelar();\n  if(!won.units)return display('Prêmio','0');\n"],

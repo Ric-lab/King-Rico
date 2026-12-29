@@ -9,10 +9,10 @@ async function tela(b,w,h){
  await p.locator('.park-daily-button').click({force:true});await p.locator('.park-daily-button.is-primary').click();await p.waitForTimeout(2200);
  await p.evaluate(()=>{window.__q=e=>{const s=document.querySelector('.park-circus-stage'),o=s.getBoundingClientRect(),z=o.width/s.offsetWidth,r=(typeof e==='string'?s.querySelector(e):e).getBoundingClientRect();return [(r.x+r.width/2-o.x)/z-226.5,(r.y+r.height/2-o.y)/z-434,r.width/z,r.height/z];};});
  for(const aberta of [false,true]){
-  if(aberta){await p.evaluate(()=>{window.__auto=true;document.querySelector('.park-circus-stage').classList.add('tr-aberta','tr-apurando');const c=DOMTokenList.prototype.remove;DOMTokenList.prototype.remove=function(...a){if(window.__auto&&(a[0]==='tr-aberta'||a[0]==='tr-apurando'&&!window.__saiu))return;return c.apply(this,a);};});await p.waitForTimeout(600);await p.waitForFunction(()=>!document.getAnimations().some(a=>a.transitionProperty==='scale'||a.animationName==='trSalta'));}
+  if(aberta){await p.evaluate(()=>{window.__auto=true;document.querySelector('.park-circus-stage').classList.add('tr-aberta','tr-apurando');const c=DOMTokenList.prototype.remove;DOMTokenList.prototype.remove=function(...a){if(window.__auto&&(a[0]==='tr-aberta'||a[0]==='tr-apurando'&&!window.__saiu))return;return c.apply(this,a);};});await p.waitForTimeout(600);await p.waitForFunction(()=>!document.getAnimations().some(a=>a.transitionProperty==='scale'));}
   const m=await p.evaluate(()=>({numero:Math.min(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>{const q=__q(n);return Math.hypot(q[0],q[1])})),placa:__q('.tr-placa'),aro:__q('.tr-aro'),roda:__q('.park-wheel-rim'),ponta:__q('.park-wheel-pointer'),casas:[...document.querySelectorAll('.park-reels>.park-reel-cell')].map(__q),fitas:[0,1,2].map(i=>__q('.park-reel-fx-column.park-reel-shell-'+i)),pedacos:[...document.querySelectorAll('.tr-espia .park-tape-symbol')].map(__q),moldura:__fc.reelFrameBox(),visor:__q('.kr-factor'),folga:parseFloat(getComputedStyle(document.querySelector('.park-reels')).scale)}));
-  // Com as fitas girando a roda vai a 1,068 e a slot a 1,1065 da medida 1 (1,1225, a slot parada da V-97 à V-104); parada ela fica a 0,93, para a roleta ser larga (dono, 29/12). n é o tamanho do número contra o de 19 daquela época.
-  const zr=aberta?1.068:1,z=1.0181*1.1225*(aberta?1.1065:.93),n=28/19*(aberta?.46:1),g=m.folga,L=2*166/3*z*g,T=t+(aberta?' aberta':' parada'),f=v=>v.map(q=>q.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
+  // Com as fitas girando a roda vai a 1,04 e a slot a 1,045 (V-106) da medida 1 (1,1225, a slot parada da V-97 à V-104); parada ela fica a 0,93, para a roleta ser larga (dono, 29/12). n é o tamanho do número contra o de 19 daquela época.
+  const zr=aberta?1.04:1,z=1.0181*1.1225*(aberta?1.045:.93),n=28/19*(aberta?.64:1),g=m.folga,L=2*166/3*z*g,T=t+(aberta?' aberta':' parada'),f=v=>v.map(q=>q.toFixed(1)).join(' '),perto=(a,b,d=.8)=>Math.abs(a-b)<=d;
   diz(T,'aro no centro da roda',perto(m.aro[0],m.roda[0])&&perto(m.aro[1],m.roda[1])&&perto(m.placa[0],m.aro[0])&&perto(m.placa[1],m.aro[1])&&perto(m.placa[2],342*.985*z,1.5)&&perto(m.aro[2],332*z,1.5)&&perto(m.aro[3],332*z,1.5),f(m.aro));
   diz(T,'peça do meio no centro da roda',perto(m.casas[4][0],0)&&perto(m.casas[4][1],0),f(m.casas[4].slice(0,2)));
   diz(T,'colunas e linhas simétricas',[0,3,6].every(i=>perto(-m.casas[i][0],m.casas[i+2][0]))&&[0,1,2].every(i=>perto(-m.casas[i][1],m.casas[i+6][1])),f([m.casas[0][0],m.casas[2][0],m.casas[0][1],m.casas[6][1]]));
@@ -26,9 +26,9 @@ async function tela(b,w,h){
   if(!aberta)diz(T,'faixa da roleta larga',217-m.placa[2]/2>=37.5,(217-m.placa[2]/2).toFixed(1));
   // Ponteiro engastado no aro: a ponta entra pouco na faixa e nunca chega ao número.
   diz(T,'ponteiro pequeno e longe do número',m.ponta[2]<=18*zr&&-(m.ponta[1]+m.ponta[3]/2)>=m.numero+7.45*n*zr+2,f([m.ponta[2],-(m.ponta[1]+m.ponta[3]/2),m.numero+7.45*n*zr]));
-  diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.0181*1.1225*1.1065,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
+  diz(T,'cometas correm o aro',perto(m.moldura.width,332*1.0181*1.1225*1.045,1)&&perto(m.moldura.x+m.moldura.width/2,226.5,1)&&perto(m.moldura.y+m.moldura.height/2,434,1),f([m.moldura.x+m.moldura.width/2-226.5,m.moldura.y+m.moldura.height/2-434,m.moldura.width]));
   // A roda no maior tamanho não passa por trás do visor.
-  diz(T,'visor fora da roda no maior zoom',m.visor[1]-m.visor[3]/2>=221*1.3*.86+3,f([m.visor[1]-m.visor[3]/2,221*1.3*.86]));
+  diz(T,'visor fora da roda no maior zoom',m.visor[1]-m.visor[3]/2>=221*1.064+3,f([m.visor[1]-m.visor[3]/2,221*1.064]));
  }
  // Câmera: os quatro níveis da oficial, o suspense, a esmeralda, as três trincas seguidas e o prêmio grande, sempre em volta do centro e sem tapar os números.
  // Números (dono, 26/12: "estão invadindo espaços"): a menor folga dos doze, com contorno, até o aro, a slot e a divisa, em pontos da roda, e até a beira da tela, em px.
@@ -52,23 +52,23 @@ async function tela(b,w,h){
     const algarismos=texto.getBoundingClientRect(),meio=algarismos.y+algarismos.height/2-parseFloat(getComputedStyle(document.querySelector('.park-spin-label')).fontSize)*cx('.park-circus-stage').width/453*.36;
     return [a[0],a[1],a[2],d-13*k-a[2]/2,Math.min(alto.y-cx('.kr-hud-balance').bottom,alto.x,innerWidth-alto.right),f.width/innerWidth,meio-visor.bottom,cx('.park-bet-plus').y-cx('.kr-hud-ad').bottom,(visor.y+visor.height/2)-so.bottom,...presos(visor),...casas(),visor.bottom-f.y-f.height*1371.8/1823,cx('[aria-label="Girar"]').y-visor.bottom,Math.max(...[...document.querySelectorAll('.park-wheel>span>b')].map(n=>+getComputedStyle(n).opacity)),visor.y-Math.max(cx('.park-wheel-rim').bottom,so.bottom),217*k-__q('.tr-placa')[2]/2];},r={};
    s.dataset.camera='roll';for(const z of ['still','small','medium','large']){s.dataset.zoom=z;await espera();r[z]=mede();}
-   s.dataset.camera='rest';for(const z of ['suspense','poder']){s.classList.add('tr-'+z);await espera();r[z]=mede();s.classList.remove('tr-'+z);}
+   s.dataset.camera='rest';s.classList.add('tr-foco');for(const z of ['suspense','poder']){s.classList.add('tr-'+z);await espera();r[z]=mede();s.classList.remove('tr-'+z);}
    for(const n of [1,2,3]){s.classList.add('kr-trio-zoom');s.dataset.trCascata=n;await espera();r['trinca'+n]=mede();}
    for(const n of [1,2,3]){s.dataset.trEstouro=n;await espera();r['estouro'+n]=mede();}
-   s.classList.remove('kr-trio-zoom');delete s.dataset.trCascata;delete s.dataset.trEstouro;
+   s.classList.remove('kr-trio-zoom','tr-foco');delete s.dataset.trCascata;delete s.dataset.trEstouro;
    s.dataset.camera='prize';s.dataset.zoom='max';window.__saiu=true;s.classList.remove('tr-apurando');await espera();r.maximo=mede();window.__auto=false;s.classList.remove('tr-aberta');s.dataset.camera='rest';await espera();r.repouso=mede();s.classList.add('tr-aberta');window.__auto=true;await espera();[s.dataset.camera,s.dataset.zoom]=guarda;await espera();return r;});
   const {repouso,...firmes}=c,b=repouso[2],v=Object.entries(firmes).map(([k,m])=>[k,m[2]/b*.93]),lado=332*1.0181*1.1225*.93;
   // O tamanho da slot em cada momento (dono, 29/12: "você via mais mudança de tamanho e mais impacto com isso"), contra 0,93 dela parada: nenhum é menor que isso (28/12).
-  const DEVE={suspense:1.17,poder:1.16,trinca1:1.2,trinca2:1.22,trinca3:1.24,estouro1:1.24,estouro2:1.27,estouro3:1.3,maximo:.94};
-  diz(t,'cada momento da rodada tem o tamanho dele',v.every(([k,x])=>Math.abs(x-(DEVE[k]||1.1065))<.003),v.map(([k,x])=>k+' '+x.toFixed(3)).join(', '));
+  const DEVE={suspense:1.095,poder:1.12,trinca1:1.14,trinca2:1.148,trinca3:1.156,estouro1:1.16,estouro2:1.166,estouro3:1.172,maximo:.94};
+  diz(t,'cada momento da rodada tem o tamanho dele',v.every(([k,x])=>Math.abs(x-(DEVE[k]||1.045))<.003),v.map(([k,x])=>k+' '+x.toFixed(3)).join(', '));
   // Na vez da roleta a faixa fica mais larga ainda que parada.
-  diz(t,'a roleta abre na vez dela',c.maximo[22]>=c.repouso[22]+4&&c.repouso[22]>=37.5,c.repouso[22].toFixed(1)+' parada, '+c.maximo[22].toFixed(1)+' na vez dela, '+c.still[22].toFixed(1)+' com as fitas girando');
+  diz(t,'a roleta abre na vez dela',c.maximo[22]>=c.repouso[22]+3&&c.repouso[22]>=37.5,c.repouso[22].toFixed(1)+' parada, '+c.maximo[22].toFixed(1)+' na vez dela, '+c.still[22].toFixed(1)+' com as fitas girando');
   diz(t,'a slot parada não mudou de tamanho',Math.abs(b/lado-1)<.004,(b/lado).toFixed(3));
   diz(t,'zoom em volta do centro da roda',Object.values(c).every(m=>Math.hypot(m[0],m[1])<.8),Object.values(c).map(m=>Math.hypot(m[0],m[1]).toFixed(2)).join(' '));
     diz(t,'cada número dentro da casa dele em todo zoom (aro/slot/divisa)',Object.values(c).every(m=>!m[20]||m[14]>=4&&m[15]>=1.5&&m[16]>=8),Object.values(c).map(m=>m.slice(14,17).map(x=>x.toFixed(1)).join('/')).join(' '));
   // A roda para antes das trincas e fica aberta: o número de cada lado tem de caber inteiro também com a slot no maior tamanho.
   diz(t,'os doze números inteiros na tela em todo zoom',Object.values(c).every(m=>!m[20]||m[17]>=1),Object.values(c).map(m=>m[17].toFixed(1)).join(' '));
-  // Acima do tamanho do giro a slot passa por cima dos números: eles somem inteiros, em vez de ficar cortados, e voltam na revelação.
+  // Do suspense à revelação a vez é da slot (tr-foco): os números somem inteiros, em vez de ficar cortados, e voltam quando a roleta abre.
   diz(t,'número coberto pela slot some, e volta na revelação',Object.entries(c).every(([k,m])=>m[20]===(/suspense|poder|trinca|estouro/.test(k)?0:1)),Object.entries(c).map(([k,m])=>k+' '+m[20]).join(', '));
   diz(t,'roda e slot longe do visor em todo zoom',Object.values(c).every(m=>m[21]>=2),Object.values(c).map(m=>m[21].toFixed(1)).join(' '));
   // Visor (dono, 27/12: "descer só o suficiente para acomodar a roleta"): o terceiro aro passa atrás da parte de baixo dele, até 12 pontos acima da beira, ou encosta nela (telas 20:9).
@@ -99,16 +99,16 @@ async function tela(b,w,h){
    else if(q){const g=(360-(+w.style.transform.match(/-?[\d.]+/)[0]%360)+360)%360,i=Math.round(g/30)%12,x=vaos[i].textContent.trim();R.paradas++;if(q.tras>700&&q.reves>q.ida&&q.reves>q.fim)R.inverteu++;R.demorou=Math.max(R.demorou,performance.now()-q.t);
     if(Math.abs(g/30-Math.round(g/30))>.01||!s.classList.contains('tr-apurando')&&!vaos[i].classList.contains('is-drawn')||s.querySelector('.kr-wheel').getAttribute('aria-label')!=='Multiplicador '+x||+x.slice(1)!==(__fc._cloudSpin?.outcome?.cascade?.spinX||1))R.errou++;q=null;}
    requestAnimationFrame(olha);})();
-  // O zoom, quadro a quadro: nunca menor que parado (dono, 28/12), a slot não se solta da roda, e do salto do SPIN até a última trinca ela nunca fica abaixo do tamanho do giro: o recuo é da revelação.
+  // O zoom, quadro a quadro: nunca menor que parado (dono, 28/12), a slot não se solta da roda, e do SPIN até a última trinca ela nunca fica abaixo do tamanho do giro: o recuo é da revelação.
   const corpo=s.querySelector('.park-cabinet-body'),K=s.getBoundingClientRect().width/453,p0=[332*1.0181*1.1225*K,442*K];Object.assign(R,{menor:9,maior:0,voltas:0,vaivem:0,tremeu:0});let desde=0,girava=false;
-  (function zoom(){const A=s.querySelector('.tr-aro').getBoundingClientRect(),W=s.querySelector('.park-wheel-rim').getBoundingClientRect(),w=W.width,k=A.width/p0[0];if(!corpo.getAnimations().some(a=>!a.transitionProperty&&a.animationName!=='trSalta'))R.tremeu=Math.max(R.tremeu,Math.hypot(A.x+A.width/2-W.x-w/2,A.y+A.height/2-W.y-W.height/2));R.menor=Math.min(R.menor,k/.93,w/p0[1]);R.maior=Math.max(R.maior,k);
-   const gira=s.classList.contains('tr-apurando');if(gira!==girava){girava=gira;desde=performance.now();R.voltas+=gira;}if(gira&&performance.now()-desde>700&&k<1.1)R.vaivem++;
+  (function zoom(){const A=s.querySelector('.tr-aro').getBoundingClientRect(),W=s.querySelector('.park-wheel-rim').getBoundingClientRect(),w=W.width,k=A.width/p0[0];if(!corpo.getAnimations().some(a=>!a.transitionProperty))R.tremeu=Math.max(R.tremeu,Math.hypot(A.x+A.width/2-W.x-w/2,A.y+A.height/2-W.y-W.height/2));R.menor=Math.min(R.menor,k/.93,w/p0[1]);R.maior=Math.max(R.maior,k);
+   const gira=s.classList.contains('tr-apurando');if(gira!==girava){girava=gira;desde=performance.now();R.voltas+=gira;}if(gira&&performance.now()-desde>700&&k<1.04)R.vaivem++;
    if(!R.basta)requestAnimationFrame(zoom);})();
   const ini=__fc.reelsStart;__fc.reelsStart=(...a)=>{R.giros++;return ini(...a);};
   __fc.toggleAuto();});
  await p.waitForTimeout(38000);                       // os dois primeiros giros são as aulas da oficial, mais longos
  const r=await p.evaluate(()=>{__r.basta=true;return {...__r,grades:__r.grades.size};});
- diz(t,'o zoom nunca fica menor que parado e a slot não se solta da roda',r.menor>.997&&r.maior>1.19&&r.maior<1.33&&r.tremeu<1&&!r.vaivem&&r.voltas<=r.giros,'slot de '+r.menor.toFixed(3)+' a '+r.maior.toFixed(3)+', '+r.voltas+' subidas em '+r.giros+' giros, '+r.tremeu.toFixed(2)+' px fora do centro, '+r.vaivem+' quadros abaixo do tamanho do giro');
+ diz(t,'o zoom nunca fica menor que parado e a slot não se solta da roda',r.menor>.997&&r.maior>1.13&&r.maior<1.2&&r.tremeu<1&&!r.vaivem&&r.voltas<=r.giros,'slot de '+r.menor.toFixed(3)+' a '+r.maior.toFixed(3)+', '+r.voltas+' subidas em '+r.giros+' giros, '+r.tremeu.toFixed(2)+' px fora do centro, '+r.vaivem+' quadros abaixo do tamanho do giro');
  diz(t,'pedaços nunca repetem a linha vizinha',r.grades>2&&!r.repete,r.grades+' grades, '+r.repete+' repetidas '+(r.quais||''));
  diz(t,'círculos da troca e do escudo saem e chegam na casa',!r.verde||r.verdeCerto/r.verde>.5,(r.verdeCerto||0)+' de '+(r.verde||0)+' medidas no centro da casa');
  diz(t,'a roda gira, volta por mais tempo, gira e para no valor confirmado',r.paradas>2&&r.inverteu===r.paradas&&!r.errou,r.paradas+' giros, '+r.inverteu+' com a volta, '+r.errou+' errados, o mais longo '+Math.round(r.demorou)+' ms');

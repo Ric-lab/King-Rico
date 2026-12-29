@@ -262,21 +262,21 @@ No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `pa
   | Momento | Slot | Faixa da roleta | O que se vê |
   |---|---|---|---|
   | parada | 0,93 | 38 | números grandes, em casas largas |
-  | toque no SPIN | salta a 1,20 | coberta | a slot cobre a roleta e assenta |
-  | fitas girando | 1,11 | 19 | os doze números inteiros em volta, pequenos |
-  | suspense | cresce devagar até 1,17 | coberta | até a última fita parar |
-  | joia e escudo | 1,16 | coberta | enquanto as peças brilham e trocam de lugar |
-  | trinca | salta a 1,20, 1,22 na segunda e 1,24 da terceira em diante | coberta | volta a 1,11 quando as peças novas caem |
-  | SUPER, MEGA, MAX | 1,24, 1,27 e 1,30 | coberta | um degrau por clarão |
-  | revelação | 0,94 | 45 | a roleta abre e o número sorteado salta em ouro |
+  | fitas girando | cresce até 1,045 | 28 | os doze números inteiros em volta, menores |
+  | suspense | 1,095 | sem números | até a última fita parar |
+  | joia e escudo | 1,12 | sem números | enquanto as peças brilham e trocam de lugar |
+  | trinca | 1,14, 1,148 na segunda e 1,156 da terceira em diante | sem números | entre uma cascata e outra fica em 1,095 |
+  | SUPER, MEGA, MAX | 1,16, 1,166 e 1,172 | sem números | um degrau por clarão |
+  | revelação | 0,94 | 41 | a roleta abre e o número sorteado cresce em ouro |
 
+  - Estes são os tamanhos da V-106, publicada direto no site pela conta do dono em 29/12. Ela trocou os saltos da V-104 e da V-105 (1,20 no SPIN, até 1,24 nas trincas e 1,30 no MAX) por uma passagem contínua. `tr-foco` (`zoom.mjs`) segura a vez da slot do suspense à revelação.
   - A medida 1 é a slot parada da V-97 à V-104. Para a faixa voltar aos 38 da V-96 ela cede 7% parada, e ainda fica 4% maior que a da V-96, porque o aro de ouro é mais fino. A roda parada tem o mesmo tamanho por fora, e nada na rodada fica menor que parado.
   - As casas (`disco.txt`) vão do aro até 158 do centro. A quina de baixo fica sempre atrás da slot: quando aparecia, na revelação, parecia um contorno escuro solto.
   - Acima de 1,11 a slot passa por cima da faixa dos números. Eles somem inteiros, em vez de ficar cortados, e voltam na revelação. Nenhuma peça da grade sai da tela, e a roda no maior tamanho não chega ao visor.
   - **O que não funcionou:** da V-97 à V-101 a slot parada ficou maior e o zoom quase sumiu (1,7%). Na V-102 pus recuo no SPIN e um tranco pequeno a cada fita, e ele respondeu "não ficou bom". Na V-103 voltou o degrau único da V-62 à V-96, e ele achou sem graça. Em 26/12, com 25% a 38% o tempo todo, ele tinha dito que "as coisas estão crescendo muito na tela": por isso o tamanho grande só dura o momento.
   - O King continua com o pulinho dele em cada momento (`zoom.mjs`). Os contadores e os aros do aviso dos vilões (`avisos.js`) seguem a câmera.
   - `conferir.cjs` mede em seis telas o tamanho de cada momento, a largura da faixa, os números inteiros ou apagados, a roda longe do visor e, quadro a quadro em giros de verdade, a slot nunca menor que parada. Com movimento reduzido no aparelho, os saltos ficam desligados.
-- **Número sorteado (dono, 29/12: "traz de volta os efeitos"):** comparei os movimentos de 12 versões, da V-51 à V-99, com a V-104. O que tinha se perdido estava quase todo na roleta e saiu na V-97. Voltou: o salto, o ouro com reflexo que passa, os raios girando atrás dele, a batida do ponteiro, os dois pulsos quando ele multiplica, a onda dos números com o embalo alto e o clarão grande atrás do número que voa (560 pontos, contra 266). O brilho é recortado pela casa e não passa para o aro nem para a slot.
+- **Número sorteado (dono, 29/12: "traz de volta os efeitos"):** comparei os movimentos de 12 versões, da V-51 à V-99, com a V-104. O que tinha se perdido estava quase todo na roleta e saiu na V-97. Voltou: o salto, o ouro com reflexo que passa, os raios girando atrás dele, a batida do ponteiro, os dois pulsos quando ele multiplica, a onda dos números com o embalo alto e o clarão grande atrás do número que voa. A V-106 deixou tudo isso mais discreto: salto de 1,22 em vez de 1,5, clarão de 450 pontos em vez de 560, sem os dois pulsos, e um terço a menos de confete na trinca. O brilho é recortado pela casa e não passa para o aro nem para a slot.
   - Ficaram de fora, de propósito, o que ele já recusou: as bolinhas de luz em volta da roda (V-64) e os trancos na roda e na slot (V-49 à V-59 e V-102).
 - **Rosa, verde e azul atrás das peças:** rosa é prêmio, verde é a esmeralda trocando, azul é o escudo defendendo. São as cenas da oficial, sem redesenho. A peça daqui ocupa mais da casa, então o medalhão foi de 124 para 137 e mede 1,3 vez a peça, como lá.
 - **Letreiro e número que salta:** SUPER, MEGA, MAX e o ×N mediam-se pela casa. A janela da oficial tem 3 casas de largura e o círculo daqui tem 4,3; vezes 1,3, eles voltam a tomar a janela inteira.

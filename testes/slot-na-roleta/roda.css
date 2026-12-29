@@ -40,35 +40,31 @@
 /* Número sorteado (dono, 29/12: "traz de volta os efeitos"): salta, vira ouro, ganha raios girando atrás e um brilho que passa de tempos em tempos, como até a V-96. A V-97 tinha tirado tudo isso.
    O brilho e os raios param na divisa, no aro e na slot: o recorte é o da própria casa. */
 .kr-wheel.kr-wheel .is-drawn{z-index:3;clip-path:path("M-54.5 -209.5A216.5 216.5 0 0 1 54.5 -209.5L39.6 -153A158 158 0 0 0 -39.6 -153Z")}
-.kr-wheel.kr-wheel .park-wheel>span.is-drawn>b{scale:1.2;-webkit-text-stroke-color:#7a1500;text-shadow:0 0 6px #ffe14a,0 0 12px #ffb400,0 2.4px #6b1402}
+.kr-wheel.kr-wheel .park-wheel>span.is-drawn>b{scale:1.13;-webkit-text-stroke-color:#63162c;text-shadow:0 2.4px #651322,0 0 5px #ffae00}
 .kr-wheel.kr-wheel .park-wheel>span.is-drawn>b:after{
  background:linear-gradient(110deg,#fff0 42%,#fff 50%,#fff0 58%) 130% 0/260% 100% no-repeat,linear-gradient(#fffce0 12%,#ffe04a 42%,#ffb405 66%,#ff8a00 90%);-webkit-background-clip:text;background-clip:text
 }
 .kr-wheel.kr-wheel .park-wheel>span.is-drawn>b:before{
  content:'';position:absolute;z-index:-1;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;transition:opacity .3s;
- background:radial-gradient(closest-side,#fffbd6 12%,#ffe25ae6 40%,#ffc21e00 86%),repeating-conic-gradient(#ffe25a 0 12deg,#ffe25a00 18deg 27deg,#ffe25a 30deg);
+ background:radial-gradient(closest-side,#ffcf4240 20%,#ffbd1400 82%),repeating-conic-gradient(#fff69399 0 10deg,#ffdc3600 14deg 27deg,#fff69399 30deg);
  -webkit-mask:radial-gradient(closest-side,#000 48%,#0000);mask:radial-gradient(closest-side,#000 48%,#0000)
 }
 /* Rodada encerrada: o ouro fica, o brilho e os raios saem. */
 .kr-wheel.kr-wheel .park-wheel>span.is-calm>b{scale:1.08}
-.kr-wheel.kr-wheel .park-wheel>span.is-calm>b:before{opacity:0}
+.kr-wheel.kr-wheel .park-wheel>span.is-drawn.is-calm>b:before{opacity:0}
 @media(prefers-reduced-motion:no-preference){
  .kr-wheel.kr-wheel .park-wheel>span.is-drawn:after{animation:trReflexo .5s ease-in-out both}
- .kr-wheel.kr-wheel .park-wheel>span.is-winning:after{animation:trReflexo .55s ease-in-out 2}
- .kr-wheel.kr-wheel .park-wheel>span.is-drawn>b{animation:trSorteado .55s ease-out}
- .kr-wheel.kr-wheel .park-wheel>span.is-winning>b{animation:trVence .5s ease-out 2}
+ .kr-wheel.kr-wheel .park-wheel>span.is-winning>b:before{opacity:.28}
+ .kr-wheel.kr-wheel .park-wheel>span.is-drawn>b{animation:trSorteado .5s ease-out}
  .kr-wheel.kr-wheel .park-wheel>span.is-drawn:not(.is-calm)>b:after{animation:krShine 2.4s .35s ease-in-out infinite}
  .kr-wheel.kr-wheel .park-wheel>span.is-drawn:not(.is-calm)>b:before{animation:krHalo 7s linear infinite}
- .kr-wheel.kr-wheel:has(.is-drawn) .park-wheel-pointer{animation:trBate .55s cubic-bezier(.2,.9,.3,1.3)}
- .kr-wheel.kr-wheel:has(.is-winning) .park-wheel-pointer{animation:trBateFraco .5s ease-out 2}
+ .kr-wheel.kr-wheel:has(.is-drawn) .park-wheel-pointer{animation:trBate .5s ease-in-out}
 }
-@keyframes trSorteado{0%{scale:.46}42%{scale:1.5}68%{scale:1.08}100%{scale:1.2}}
-@keyframes trVence{40%{transform:scale(1.2)}}
+@keyframes trSorteado{0%{scale:.64;animation-timing-function:cubic-bezier(.4,0,.23,1)}62%{scale:1.22}100%{scale:1.13}}
 @keyframes krShine{0%{background-position:130% 0,0 0}45%,100%{background-position:-30% 0,0 0}}
 @keyframes krHalo{to{rotate:360deg}}
-@keyframes trBateFraco{40%{transform:translateY(-5px)}}
 @keyframes trReflexo{to{background-position:0 0,-25% 0}}
-@keyframes trBate{45%{transform:translateY(-7px)}70%{transform:translateY(-1px)}}
+@keyframes trBate{56%{transform:translateY(-4px)}}
 /* O papel anda na mesma camada das fitas e do aro. Preso à roda, ele se desencontrava do aro por alguns quadros ao abrir e a faixa aparecia no vão. */
 .tr-placa{position:absolute;left:50%;top:474.6px;width:560.1px;height:612.6px;margin:-306.3px 0 0 -280.05px;border-radius:50%;box-shadow:0 5px 12px #2a0a3cd0;pointer-events:none}
 /* Ponteiro bem pequeno, como o da oficial (dono, 26/12): a pedra fica engastada no aro e nunca chega ao número. */
@@ -77,40 +73,30 @@
 /* Rolos: o miolo da roda É a slot (roda.mjs desenha papel, divisas e aro). O círculo inteiro são três fitas da mesma largura, de aro a aro, e mais nada
    (dono, 25/12: "o meio fica só com as fitas"). Medidas com a roda parada, em pontos do palco a partir do centro: raio 169, divisas a 56,3, peças laterais a 100,6, linhas a 76,2.
    A peça lateral fica mais perto da divisa que do aro (folga de 10): é o que deixa a do canto caber no círculo. */
-/* Câmera da rodada (dono, 29/12: "a slot precisa de mais efeitos, antes tinha mais força visual, porque você via mais mudança de tamanho e mais impacto com isso"). O impacto vem da diferença de tamanho, e não de sacudida:
-   os trancos da V-102 ele recusou.
-   Tudo parado e na revelação a vez é da roleta (dono, 29/12: "pode deixar a roleta mais larga quando é a vez dela, tipo tudo parado ela é maior, como era antes"): a slot cede lugar, a 0,93 e 0,94, e a faixa colorida volta aos 38 pontos da V-96, contra 24 da V-97 à V-104.
-   Parada, a slot continua 4% maior que a da V-96, e nada na rodada fica menor que isso. A roda parada não mudou de tamanho por fora.
-   Só dois números mandam aqui: --tr-z, quanto a roda cresce, e --tr-s, o tamanho da slot, em que 1 é a slot parada da V-97 à V-104 (1,1225). O resto (contadores, King e a escala da slot dentro da roda) sai deles.
-   Com as fitas girando a slot fica em 1,1065: é o máximo em que os números da roda, a 0,46, cabem inteiros entre ela e a beira da tela. Acima disso ela passa por cima dos números, então eles somem e voltam na revelação. Em 1,24 ela cobre a roda inteira. */
+/* Uma curva para o disco e a janela (V-106, conta do dono). Em repouso e na revelação a faixa é larga, 38 pontos ou mais (dono, 29/12: "tudo parado ela é maior, como era antes").
+   Só dois números mandam aqui: --tr-z, quanto a roda cresce, e --tr-s, o tamanho da slot, em que 1 é a slot parada da V-97 à V-104 (1,1225). Nada na rodada fica menor que parado.
+   tr-foco (zoom.mjs) vale do suspense à revelação: enquanto a vez é da slot, os números da roda ficam apagados.
+   No giro, manter --tr-s sincronizado com ABERTA, em roda.mjs. */
 .park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-s:.93;--tr-m:calc(var(--tr-s)*1.1225/var(--tr-z));--tr-gx:calc((var(--tr-z) - 1)*-34px);--tr-gy:calc((var(--tr-z) - 1)*312px);--tr-gira:calc((var(--tr-z) - 1)*51.6deg);--tr-rei:calc((var(--tr-z) - 1)*-131px);--tr-aro3:723px;--tr-visor:clamp(687.5px,calc(var(--tr-aro3) - 38px),692px);--tr-anda:.62s cubic-bezier(.42,0,.36,1)}
 @media(prefers-reduced-motion:no-preference){
- .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.04;--tr-s:.94;--tr-anda:.42s cubic-bezier(.42,0,.28,1)}
- .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel){--tr-z:1.068;--tr-s:1.1065;--tr-anda:.38s cubic-bezier(.3,0,.3,1)}
- /* Suspense: cresce devagar até a última fita parar. Joia e escudo: avança enquanto as duas peças brilham. */
- .park-circus-stage.tr-aberta.tr-apurando.tr-suspense:has(.kr-wheel){--tr-s:1.17}
- .park-circus-stage.tr-aberta.tr-apurando.tr-poder:has(.kr-wheel){--tr-s:1.16}
- /* Trinca: salta e segura enquanto as peças acendem; cada cascata salta mais que a anterior. */
- .park-circus-stage.tr-aberta.tr-apurando.kr-trio-zoom:has(.kr-wheel){--tr-s:1.2}
- .park-circus-stage.tr-aberta.tr-apurando.kr-trio-zoom[data-tr-cascata="2"]:has(.kr-wheel){--tr-s:1.22}
- .park-circus-stage.tr-aberta.tr-apurando.kr-trio-zoom[data-tr-cascata="3"]:has(.kr-wheel){--tr-s:1.24}
- /* SUPER, MEGA e MAX: a slot sobe um degrau a cada clarão (zoom.mjs). Daqui para cima a roda cresce junto, escondida atrás dela. */
- .park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro]:has(.kr-wheel){--tr-z:max(1.068,var(--tr-s)*.86);--tr-anda:.17s cubic-bezier(.2,1.5,.4,1)}
- .park-circus-stage.park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro="1"]:has(.kr-wheel){--tr-s:1.24}
- .park-circus-stage.park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro="2"]:has(.kr-wheel){--tr-s:1.27}
- .park-circus-stage.park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro="3"]:has(.kr-wheel){--tr-s:1.3}
- .park-circus-stage.park-circus-stage.park-circus-stage:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.32s cubic-bezier(.42,0,.28,1);transition:scale var(--tr-avanca),translate var(--tr-avanca)}
- .park-circus-stage.park-circus-stage.park-circus-stage.tr-suspense:has(.kr-wheel) .park-cabinet-body{--tr-avanca:1.1s cubic-bezier(.45,0,.75,.75)}
- .park-circus-stage.park-circus-stage.park-circus-stage:is(.kr-trio-zoom,.tr-poder):has(.kr-wheel) .park-cabinet-body{--tr-avanca:.28s cubic-bezier(.2,1.7,.4,1)}
- .park-circus-stage.park-circus-stage.park-circus-stage[data-tr-estouro]:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.17s cubic-bezier(.2,1.5,.4,1)}
- /* SPIN: a slot salta para a frente quando as fitas arrancam e assenta no tamanho do giro. */
- .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel) .park-cabinet-body{animation:trSalta .56s cubic-bezier(.3,0,.3,1)}
- @keyframes trSalta{38%{scale:calc(1.2*1.1225/var(--tr-z));translate:0 calc((var(--tr-c) - 267.5px)*(1 - 1.2*1.1225/var(--tr-z)))}}
- .kr-wheel.kr-wheel .park-wheel>span>b{transition:scale .36s cubic-bezier(.3,1.5,.5,1) .055s,translate .32s ease-in-out .055s,opacity .2s}
- .tr-aberta.tr-apurando .kr-wheel.kr-wheel .park-wheel>span>b{scale:.46;translate:0 -8.9px;transition:scale .38s ease-in-out,translate .38s ease-in-out,opacity .16s;animation:trEncolhe .54s linear}
- /* No salto do SPIN a slot passa por cima dos números: eles somem inteiros e voltam já no tamanho da fita estreita. */
- @keyframes trEncolhe{0%,66%{opacity:0}}
- .tr-aberta.tr-apurando:is(.kr-trio-zoom,.tr-suspense,.tr-poder,[data-tr-estouro]) .kr-wheel.kr-wheel .park-wheel>span>b{opacity:0}
+ .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.024;--tr-s:.94;--tr-anda:.36s cubic-bezier(.4,0,.22,1)}
+ .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel){--tr-z:1.04;--tr-s:1.045;--tr-anda:.42s cubic-bezier(.32,0,.2,1)}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-foco:has(.kr-wheel){--tr-s:1.095}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense:has(.kr-wheel){--tr-anda:.8s cubic-bezier(.4,0,.35,1)}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-poder:has(.kr-wheel){--tr-s:1.12;--tr-anda:.32s cubic-bezier(.35,0,.22,1)}
+ .park-circus-stage.tr-aberta.tr-apurando.kr-trio-zoom:has(.kr-wheel){--tr-z:1.052;--tr-s:1.14;--tr-anda:.32s cubic-bezier(.35,0,.22,1)}
+ .park-circus-stage.tr-aberta.tr-apurando.kr-trio-zoom[data-tr-cascata="2"]:has(.kr-wheel){--tr-s:1.148}
+ .park-circus-stage.tr-aberta.tr-apurando.kr-trio-zoom[data-tr-cascata="3"]:has(.kr-wheel){--tr-s:1.156}
+ /* SUPER, MEGA e MAX mantêm os três acentos dentro da área da tela. */
+ .park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro]:has(.kr-wheel){--tr-z:1.064;--tr-anda:.22s cubic-bezier(.27,0,.24,1)}
+ .park-circus-stage.park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro="1"]:has(.kr-wheel){--tr-s:1.16}
+ .park-circus-stage.park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro="2"]:has(.kr-wheel){--tr-s:1.166}
+ .park-circus-stage.park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro="3"]:has(.kr-wheel){--tr-s:1.172}
+ .park-circus-stage.park-circus-stage.park-circus-stage:has(.kr-wheel) .park-cabinet-body{transition:scale var(--tr-anda),translate var(--tr-anda)}
+ /* Os números acompanham a largura livre e só voltam quando a janela dá espaço. */
+ .kr-wheel.kr-wheel .park-wheel>span>b{transition:scale var(--tr-anda),translate var(--tr-anda),opacity .15s ease .12s}
+ .tr-aberta.tr-apurando .kr-wheel.kr-wheel .park-wheel>span>b{scale:.64;translate:0 -6.5px;transition:scale var(--tr-anda),translate var(--tr-anda),opacity .15s ease .22s}
+ .tr-aberta.tr-apurando.tr-foco .kr-wheel.kr-wheel .park-wheel>span>b{opacity:0;transition:opacity .11s ease}
 }
 /* O King já traz uma transição própria no elemento (some e volta), por isso o !important. */
 .park-circus-stage:has(.kr-wheel) .park-mascot{transition:opacity .45s,translate var(--tr-anda)!important}
