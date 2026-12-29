@@ -88,12 +88,12 @@
  /* Da slot para o multiplicador, disco e janela andam na mesma curva (V-106): sem isto um chegava antes do outro. */
  .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.04;--tr-s:.94;--tr-anda:.36s cubic-bezier(.4,0,.22,1)}
  .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel){--tr-z:1.068;--tr-s:1.1065;--tr-anda:.38s cubic-bezier(.3,0,.3,1)}
- /* Suspense: cada jeito tem a própria câmera (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas avança macio, traço de uma vez, junto com o anel, pulsa um degrau por batida, e lupa vem devagar até a última fita
+ /* Suspense: cada jeito tem a própria câmera (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas avança macio, aos 1,17 da V-105, traço de uma vez, junto com o anel, pulsa um degrau por batida, e lupa vem devagar até a última fita
     parar e é o maior dos quatro. --tr-dura é o tempo que falta para ela parar (festa.mjs). Joia e escudo: avança enquanto as duas peças brilham. */
- .park-circus-stage.tr-aberta.tr-apurando.tr-suspense:has(.kr-wheel){--tr-s:1.15}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense:has(.kr-wheel){--tr-s:1.17}
  .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="traco"]:has(.kr-wheel){--tr-s:1.18}
- .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="pulsa"]:has(.kr-wheel){--tr-s:1.14}
- .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="pulsa"][data-tr-batida]:not([data-tr-batida="1"]):has(.kr-wheel){--tr-s:1.18}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="pulsa"]:has(.kr-wheel){--tr-s:1.15}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="pulsa"][data-tr-batida]:not([data-tr-batida="1"]):has(.kr-wheel){--tr-s:1.19}
  .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="lupa"]:has(.kr-wheel){--tr-s:1.2}
  .park-circus-stage.tr-aberta.tr-apurando.tr-poder:has(.kr-wheel){--tr-s:1.16}
  /* Trinca: salta e segura enquanto as peças acendem; cada cascata salta mais que a anterior. */

@@ -139,6 +139,8 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   const caixa=rolos.getBoundingClientRect(),casa=i=>{const r=cells[i].getBoundingClientRect();return [(r.x+r.width/2-caixa.x)/caixa.width*100,(r.y+r.height/2-caixa.y)/caixa.height*100,r.width/2/caixa.width*100,r.width/2/caixa.height*100];};
   camada=document.createElement('div');camada.className='tr-cena';camada.setAttribute('aria-hidden','true');
   const poe=(classe,[x,y,rx,ry],k)=>{const n=document.createElement('i');n.className=classe;n.style.cssText=`left:${x-rx*k}%;top:${y-ry*k}%;width:${2*rx*k}%;height:${2*ry*k}%`;camada.append(n);return n;};
+  // A última fita acesa: em ouro nas estrelas, em rosa no compasso das batidas. Com vilão no par ela já vem em vermelho.
+  if((qual==='estrelas'||qual==='pulsa')&&!lista.some(p=>p.vilao)){const n=document.createElement('i');n.className='tr-coluna'+(qual==='pulsa'?' rosa':'');camada.append(n);}
   if(qual==='traco'){
    // Um risco de luz sai do par, na linha ou na diagonal, e fecha o anel na casa que falta.
    const riscos=svg('svg',{class:'tr-riscos',viewBox:'0 0 1000 1000',preserveAspectRatio:'none'});camada.append(riscos);
@@ -155,6 +157,9 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   if(qual==='estrelas'){
    pecas.forEach((i,n)=>{const [x,y,rx,ry]=casa(i);for(let k=0;k<4;k++){const a=(k*90+45+n*25)*Math.PI/180,e=poe('tr-estrela',[x+rx*.72*Math.cos(a),y+ry*.72*Math.sin(a),rx,ry],.42);
     e.animate([{opacity:0,transform:'scale(.1) rotate(-50deg)'},{opacity:1,transform:'scale(1.1) rotate(0deg)',offset:.4},{opacity:0,transform:'scale(.2) rotate(50deg)'}],{duration:460,delay:k*75+n*30,easing:'ease-in-out',fill:'both'});}});
+   // E sobem pela última fita, por trás das peças, uma de cada lado.
+   const [x,y,rx,ry]=casa(5),sobe=caixa.height*ry/100*2;
+   for(let k=0;k<8;k++)poe('tr-estrela',[x+rx*[-.98,.92,-.5,1.02,-.94,.6,-1.04,.96][k],y+ry*2.6,rx,ry],[.4,.5,.34,.42,.48,.36,.42,.5][k]).animate([{opacity:0,transform:'translateY(0) rotate(0deg)'},{opacity:1,offset:.12},{opacity:1,offset:.85},{opacity:0,transform:`translateY(${-sobe*2.7}px) rotate(${k%2?150:-150}deg)`}],{duration:720,delay:k*95,iterations:Math.ceil(dura/760)+1,easing:'linear',fill:'both'});
   }
   if(qual==='pulsa')for(const i of pecas){
    anda(i,[[1],[canto(i)?1.08:1.18,.28],[.95,.62],[1]],{duration:BATE,iterations:batidas.length,easing:'ease-out'});

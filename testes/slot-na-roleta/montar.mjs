@@ -562,7 +562,7 @@ if(!versoes.length||versoes.some((v,i)=>v!==versoes.length-i))throw Error('VERSO
 await troca('scripts/build-preview.mjs',["'V-'+git('rev-list','--count','--first-parent',versionBase+'..HEAD')",`'TESTE V-${versoes[0]}'`],["badge.textContent='PRÉVIA · MOEDAS DE TESTE'","badge.className='tr-aviso';badge.textContent='TESTE · SLOT NA ROLETA · MOEDAS DE TESTE'"],["badge.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#20152c;color:white;text-align:center;font:10px sans-serif;z-index:99999;pointer-events:none';",'']);
 // Desempenho (V-107, publicada direto no site em 29/12): só as peças à vista ficam na fita, a tela não é medida a cada partícula, os sons se preparam nos intervalos e o saldo se atualiza uma vez por quadro.
 // É código do jogo inteiro, não só do teste: por isso mora num arquivo de diferenças, aplicado por último e sem tolerância. Se a base mudar, a montagem para aqui.
-execFileSync('patch',['-s','-p1','--fuzz=0','-d',jogo,'-i',path.join(aqui,'desempenho.patch')],{stdio:'inherit'});
+execFileSync('patch',['-s','-p1','--fuzz=0','--no-backup-if-mismatch','-d',jogo,'-i',path.join(aqui,'desempenho.patch')],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
 // Caminhos relativos: o teste abre em qualquer pasta, sem ocupar endereço da prévia nem da oficial.
 await rm(site,{recursive:true,force:true});await cp(path.join(jogo,'dist'),site,{recursive:true});

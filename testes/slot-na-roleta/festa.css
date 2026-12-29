@@ -6,12 +6,13 @@
 /* Suspense: cada um dos quatro jeitos tem uma cara só dele (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas: a última fita inteira em ouro, com estrelas grandes subindo. Pulsa: ela acende em rosa no compasso
    das batidas. Traço e lupa: a fita fica limpa, e quem fala é o anel ou o tamanho das peças. Vermelho é só dos vilões. Tudo fica atrás das peças; nada escurece. */
 .park-circus-stage:is([data-suspense="traco"],[data-suspense="pulsa"],[data-suspense="lupa"]) .park-antic-fx canvas{display:none}
-.park-circus-stage[data-suspense="estrelas"]:not(.is-villain-antic) .park-antic-fx{background:linear-gradient(#ffd83de6,#ffc94a80 32% 68%,#ffd83de6);box-shadow:inset 0 0 26px 6px #ffb81fcc}
-.park-circus-stage:is([data-suspense="traco"],[data-suspense="lupa"]):not(.is-villain-antic) .park-antic-fx{background:none;box-shadow:none}
-.park-circus-stage[data-suspense="pulsa"]:not(.is-villain-antic) .park-antic-fx{background:linear-gradient(#ff5fd299,#ff8ae03d 32% 68%,#ff5fd299);box-shadow:inset 0 0 26px 6px #ef3fd099}
+.park-circus-stage[data-suspense]:not(.is-villain-antic) .park-antic-fx{background:none;box-shadow:none}
 .tr-cena{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
 .tr-cena.sai{opacity:0}
 .tr-cena i{position:absolute;display:block;box-sizing:border-box}
+/* A última fita acesa, atrás das peças: as medidas são as da coluna de efeitos (roda.css). */
+.tr-cena .tr-coluna{left:322.8px;top:186px;width:191.6px;height:579px;background:linear-gradient(#ffcf2e,#ffe27a 30% 70%,#ffcf2e);box-shadow:inset 0 0 34px 8px #ffb010}
+.tr-cena .tr-coluna.rosa{background:linear-gradient(#ff6fd6,#ffb3ea 30% 70%,#ff6fd6);box-shadow:inset 0 0 34px 8px #f04fd0}
 .tr-estrela{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.4' y2='1'%3E%3Cstop stop-color='%23fffbe0'/%3E%3Cstop offset='.45' stop-color='%23ffd21f'/%3E%3Cstop offset='1' stop-color='%23ff9500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0-10C1.2-3 3-1.2 10 0 3 1.2 1.2 3 0 10-1.2 3-3 1.2-10 0-3-1.2-1.2-3 0-10Z' fill='url(%23g)' stroke='%23e07400' stroke-width='.9' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .tr-pulso{border:9px solid #ff4fcb;border-radius:50%;box-shadow:0 0 0 4px #ffb0ea}
 .tr-pulso.vilao{border-color:#f0263c;box-shadow:0 0 0 4px #ff9aa4}
@@ -50,7 +51,7 @@
 @media(prefers-reduced-motion:no-preference){.kr-tag{animation:trPlaca .62s cubic-bezier(.3,.7,.3,1) .16s}}
 @keyframes trPlaca{32%{scale:1.26 1.38}58%{scale:.86 .94}78%{scale:.96 1.05}}
 .park-circus-stage:is([data-festa="parte"],[data-festa="minima"])[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:none}
-@media(prefers-reduced-motion:no-preference){.park-circus-stage[data-suspense="pulsa"] .park-antic-fx{animation:trPulsa .33s ease-out infinite}}
+@media(prefers-reduced-motion:no-preference){.tr-coluna.rosa{animation:trPulsa .33s ease-out infinite}}
 @keyframes trPulsa{0%{opacity:.25}28%{opacity:1}100%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.tr-cena{transition:none}}
 /* Menu, linha do ritmo: três palavras no lugar de "OFF 50% 100%". Em tela estreita elas apertam para caber. */
