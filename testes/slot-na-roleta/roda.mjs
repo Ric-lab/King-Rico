@@ -34,8 +34,8 @@ const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-
  <path d="M11.200 8L20 2.560V5.550L16.040 8Z" fill="#ffe680"/><path d="M20 2.560L28.800 8H23.960L20 5.550Z" fill="#ffc233"/><path d="M28.800 8L20 18V12.200L23.960 8Z" fill="#b75c06"/><path d="M20 5.550L23.960 8L20 12.200L16.040 8Z" fill="#ffe680"/><path d="M16.040 8L20 5.550V8Z" fill="#fffbe0"/></svg>`;
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
-// MIOLO: escala da slot em relação ao raio base R. Aberta, a roda e o miolo medem o que a câmera pedir (--tr-z e --tr-m, em roda.css).
-const FECHA=700,MIOLO=1.0181,ABERTA=1.068*1.163; // ABERTA: a roda (--tr-z) vezes a janela das fitas (--tr-m) durante o giro
+// MIOLO: escala da slot em relação ao raio base R. Aberta, a roda e o miolo medem o que a câmera pedir (--tr-z e --tr-s, em roda.css).
+const FECHA=700,MIOLO=1.0181,ABERTA=1.1225*1.1065; // ABERTA: a slot parada (1,1225) vezes o que ela cresce com as fitas girando (--tr-s)
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;stage.classList.add('tr-aberta');};

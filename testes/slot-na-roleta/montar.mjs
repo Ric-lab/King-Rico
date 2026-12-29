@@ -86,8 +86,9 @@ await troca(P+'royal-ui.mjs',["stage.classList.add('kr-trio-zoom');","stage.clas
  ['struck=cash=true;coins.hit(multiplied);lamps();','struck=cash=true;coins.hit(multiplied);lamps();fc._zoom?.total(multiplied?fc._cloudSpin?.outcome?.cascade?.spinX:1);']);
 // Animação sem fim continua viva fora da tela e segura a cena inteira na memória: ela é encerrada antes de a cena sair.
 const SOLTA='layer.remove=()=>{for(const a of layer.getAnimations({subtree:true}))if(a.effect.getTiming().iterations===Infinity)a.cancel();Element.prototype.remove.call(layer);};';
-await troca(P+'royal-power.mjs',["layer.className='kr-trio kr-power';","layer.className='kr-trio kr-power';"+SOLTA],
- ["await later(CROSS);\n  coins.land();","await later(CROSS);\n  fc._zoom?.pousa();coins.land();"]);
+await troca(P+'royal-power.mjs',["fit();front.append(layer);coins.offer();","fit();front.append(layer);fc._zoom?.poder(true);coins.offer();"],
+ ['off(){live=false;','off(){live=false;fc._zoom?.poder(false);'],["layer.className='kr-trio kr-power';","layer.className='kr-trio kr-power';"+SOLTA],
+ ["await later(CROSS);\n  coins.land();","await later(CROSS);\n  fc._zoom?.poder(false);fc._zoom?.pousa();coins.land();"]);
 // Escudo e joia voam maiores e pousam no tamanho da vaga; o escudo da defesa sai da vaga nesse mesmo tamanho.
 await troca('ui/park/motion.js',['scale(${(1.15-.55*e).toFixed(2)})','scale(${(1.4-.99*e).toFixed(2)})'],['translate(${tx-H}px,${ty-H}px) scale(.6)','translate(${tx-H}px,${ty-H}px) scale(.41)']);
 // O contador agora traz o trilho junto: o pulo de quando a peça chega é menor, para o trilho não subir na roda.

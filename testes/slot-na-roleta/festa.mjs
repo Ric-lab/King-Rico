@@ -116,6 +116,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  };
  function suspense(){
   if(!agora)return fc.sfxAntic();
+  fc._zoom?.suspense(true);
   try{SOM[agora.estilo]();}catch{}
   const pecas=[...new Set(agora.pares.flatMap(p=>p.casas.slice(0,2)))];
   if(agora.estilo==='traco'){
@@ -134,7 +135,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   // Lupa: os pares crescem, as outras peças já paradas recuam, e tudo fica assim até a última fita parar.
   if(agora.estilo==='lupa')crescidas=[0,1,3,4,6,7].map(i=>{const e=pecas.includes(i)?cresce(i):.8;return [i,e,anda(i,[[1],[e]],{duration:520,easing:'cubic-bezier(.3,1.2,.5,1)',fill:'forwards'})];});
  }
- function limpa(){delete stage.dataset.suspense;for(const [i,e,a] of crescidas)if(a){a.cancel();cells[i].firstElementChild.animate([{transform:`scale(${e})`},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});}crescidas=[];if(riscos){const r=riscos;riscos=null;r.classList.add('sai');setTimeout(()=>r.remove(),240);}agora=null;}
+ function limpa(){delete stage.dataset.suspense;fc._zoom?.suspense(false);for(const [i,e,a] of crescidas)if(a){a.cancel();cells[i].firstElementChild.animate([{transform:`scale(${e})`},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});}crescidas=[];if(riscos){const r=riscos;riscos=null;r.classList.add('sai');setTimeout(()=>r.remove(),240);}agora=null;}
 
  // ---------- tamanho da festa ----------
  // O visor volta à cor neutra quando a rodada acaba, e no retorno parcial isso levava menos de um segundo. Aqui a cor fica o tempo pedido; o próximo giro apaga na hora.
