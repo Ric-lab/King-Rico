@@ -38,12 +38,27 @@ await troca('ui/park/reel-symbols.css',BAU,ESCUDO,...VILOES);await troca('ui/par
 await troca(P+'royal-art.mjs',ESCUDO,JOIA);await troca(P+'test-picker.mjs',BAU,ESCUDO,JOIA,...VILOES);await troca('ui/park/clover-free-spin.js',ESCUDO,JOIA);
 await troca('ui/art-manifest.json',ESCUDO);
 for(const f of ['cabinet.css','spin-v7.css','motion.js','index.js'])await troca('ui/park/'+f,ESCUDO);
-await writeFile(path.join(jogo,P,'royal.css'),await readFile(path.join(jogo,P,'royal.css'),'utf8')+'\n'+await readFile(path.join(aqui,'roda.css'),'utf8')+'\n'+await readFile(path.join(aqui,'festa.css'),'utf8'));
+// Botões de baixo em vidro e ouro (dono, 29/12): as peças saem de arte/botoes/receita.py e o encaixe delas está em botoes.css. As letras do SURE WIN continuam com o traço da base, por cima da pintura.
+const BOTOES=(await readdir(path.join(aqui,'arte/botoes'))).filter(f=>/^roda-bt-.*\.webp$/.test(f));
+for(const f of BOTOES)await cp(path.join(aqui,'arte/botoes',f),path.join(jogo,'assets/machine',f));
+// Elas são luz acesa dentro do encaixe, como o número da aposta e os sinais (dono, 29/12: "coloque os números e + e − como luz saindo dos botões, assim como o SURE WIN"): o miolo é nítido, só o clarão em volta é borrado.
+for(const [n,...luz] of [['','#ff7a00','#ffa51f','#ffdf86','#fffbe6'],['-on','#00ff8c','#5dffad','#d2ffe2','#ffffff']]){
+ const t=await readFile(path.join(jogo,`assets/machine/spin-base-sure${n}.svg`),'utf8'),letras=t.match(/<path[^>]*\/>/g).slice(-2),d=letras[1].match(/ d="[^"]+"/);
+ if(!d||!/fill="#(1f0639|003a26)"/.test(letras[0])||!/fill="url\(#face\)"/.test(letras[1]))throw Error('A base do SURE WIN mudou de desenho.');
+ const borra=[7,3.2,1.1];
+ await writeFile(path.join(jogo,`assets/machine/roda-bt-letras${n}.svg`),`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 44 329 188"><defs><path id="l"${d[0]}/>${borra.map((s,i)=>`<filter id="b${i}" x="-.2" y="-1.2" width="1.4" height="3.4"><feGaussianBlur stdDeviation="${s}"/></filter>`).join('')}</defs>${borra.map((s,i)=>`<use href="#l" fill="${luz[i]}" stroke="${luz[i]}" stroke-width="${[5,2.4,1][i]}" filter="url(#b${i})" opacity="${[.85,.9,1][i]}"/>`).join('')}<use href="#l" fill="${luz[3]}"/></svg>\n`);
+}
+await troca('ui/art-manifest.json',...['spin-base-aaa-v1','spin-base-sure-on','spin-side-violet-v1','spin-cap-violet-v1',...['left','right'].flatMap(l=>['base','side'].map(p=>`bet-key-${l}-${p}-v7`)),'bet-key-left-cap-v7'].map(n=>[`    "assets/machine/${n}.svg",\n`,'']),
+ ['"assets/machine/spin-base-sure.svg",','"assets/machine/roda-bt-letras.svg",\n    "assets/machine/roda-bt-letras-on.svg",'],['"assets/machine/bet-key-right-cap-v7.svg"',BOTOES.map(f=>`"assets/machine/${f}"`).join(',\n    ')]);
+await writeFile(path.join(jogo,P,'royal.css'),(await Promise.all([path.join(jogo,P,'royal.css'),...['roda.css','festa.css','botoes.css'].map(f=>path.join(aqui,f))].map(f=>readFile(f,'utf8')))).join('\n'));
 await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles from './royal.css';\nimport {installRoda} from './roda.mjs';"],['stage.append(factor,sure);','stage.append(factor,sure);installRoda(stage,fc);'],
  // Tremor da explosão: a roda treme junto com a slot.
  ["{duration:460,easing:'ease-out',composite:'add'});","{duration:460,easing:'ease-out',composite:'add'});\n  stage.querySelector('.kr-wheel').animate(hits,{duration:460,easing:'ease-out',composite:'add'});"],
  // Endereço completo: a mesma variável é lida por folhas de estilo de pastas diferentes.
- [`'url("'+gem+'")'`,`'url("'+new URL(gem,document.baseURI)+'")'`]);
+ [`'url("'+gem+'")'`,`'url("'+new URL(gem,document.baseURI)+'")'`],
+ // Botãozinho do SURE WIN: bolinha de ouro polido, com a luz vindo de cima à esquerda como nos botões pintados.
+ ['<linearGradient id="krThumb" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#fff5af"/><stop offset="1" stop-color="#ffb420"/></linearGradient>','<radialGradient id="krThumb" cx=".4" cy=".3" r=".8"><stop stop-color="#fffdf2"/><stop offset=".34" stop-color="#ffeeb4"/><stop offset=".72" stop-color="#eeb045"/><stop offset="1" stop-color="#a45a12"/></radialGradient><linearGradient id="krThumbAro" x2="0" y2="1"><stop stop-color="#fff2bd"/><stop offset=".45" stop-color="#c98722"/><stop offset="1" stop-color="#5e2f07"/></linearGradient>'],
+ ['<circle r="13.6" fill="url(#krThumb)" stroke="#8b4506" stroke-width="1.6"/>','<circle r="13.4" fill="url(#krThumb)" stroke="url(#krThumbAro)" stroke-width="2"/><ellipse cx="-2.6" cy="-7.4" rx="6.6" ry="3" fill="#fff" opacity=".7"/>']);
 // Vai e vem da roda no giro (vaivem.mjs): muda só o caminho. O vão da parada continua sendo o do valor confirmado.
 await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,percurso,freada,freando} from './vaivem.mjs';\nexport const POCKETS="],
  ['let angle=landing(0,1,0),at=0,','let sai=0,parte=0,angle=landing(0,1,0),at=0,'],
@@ -480,10 +495,7 @@ await troca(P+'test-picker.mjs',[" ['Trinca',3,[['cape',"," ['Passaporte',3,[['p
    linha('Embalo',4,[['Frio',()=>demo.embalo(0)],['Morno',()=>demo.embalo(.4)],['Quente',()=>demo.embalo(.6)],['No topo',()=>demo.embalo(1)]]);
    linha('Volta ao jogo',1,[['Chegar agora: o King recebe',()=>demo.volta()]]);
   }`]);
-// A maior aposta abre com os lugares: a tecla + para no limite e explica; a carteira recusa o que passar dele. Fechada, é a mesma tecla sem o sinal.
-const tecla=await readFile(path.join(jogo,'assets/machine/bet-key-right-cap-v7.svg'),'utf8'),lisa=tecla.split('opacity=".5"/></g></g>\n');
-if(lisa.length!==2)throw Error('A tecla + mudou de desenho.');
-await writeFile(path.join(jogo,'assets/machine/roda-tecla-fechada.svg'),lisa[0]+'opacity=".5"/></g></g></svg>\n');
+// A maior aposta abre com os lugares: a tecla + para no limite e explica; a carteira recusa o que passar dele. Fechada, é o mesmo vidro apagado, sem o sinal (botoes.css).
 await troca('Fortune Circus.dc.html',['incBet = () => { if (!this.state.spinning && !this.state.feature) {','incBet = () => { if (!this.state.spinning && !this.state.feature && !this._passe?.teto()) {'],
  ['const next = cur === 0 ? 2 : Math.min(BETS.length - 1, cur + 1);','const next = cur === 0 ? 2 : Math.min(this._passe?.topo() ?? BETS.length - 1, cur + 1);']);
 await troca('Fortune Circus.dc.html',["background-image: url('assets/symbols/roda-escudo.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n      </div>","background-image: url('assets/symbols/roda-escudo.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n        <div style=\"display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);\"><div style=\"width: 54px; height: 54px; background-image: url('assets/symbols/roda-passaporte.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n      </div>"]);
@@ -518,7 +530,7 @@ await cp(path.join(site,'Fortune Circus.dc.html'),path.join(site,'index.html'));
 const pagina=await readFile(path.join(site,'index.html'),'utf8');
 // O nome de cada fundo e de cada música leva o selo do próprio conteúdo: quem já abriu o teste não mistura arquivo antigo, guardado no celular, com código novo.
 const selos={};
-for(const pasta of [cenas,'assets/music/','assets/symbols/'])for(const f of await readdir(path.join(site,pasta)))if(/^roda-.*\.(webp|mp3)$/.test(f)){
+for(const pasta of [cenas,'assets/music/','assets/symbols/','assets/machine/'])for(const f of await readdir(path.join(site,pasta)))if(/^roda-.*\.(webp|mp3|svg)$/.test(f)){
  const fim=path.extname(f);selos[f]=f.slice(0,-fim.length)+'-'+createHash('sha1').update(await readFile(path.join(site,pasta,f))).digest('hex').slice(0,6)+fim;
  await rename(path.join(site,pasta,f),path.join(site,pasta,selos[f]));
 }
@@ -533,7 +545,7 @@ for(const e of await readdir(site,{recursive:true,withFileTypes:true})){
  if(!e.isFile()||!/\.(html|js|css)$/.test(e.name))continue;
  const f=path.join(e.parentPath,e.name),nivel=path.relative(site,e.parentPath).split(path.sep).filter(Boolean).length,volta=e.name.endsWith('.css')&&nivel?'../'.repeat(nivel):'./';
  const de=await readFile(f,'utf8');
- let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/').replace(/(assets\/(?:scenes|music|symbols)\/)(roda-[a-z-]+\.(?:webp|mp3))/g,(tudo,p,n)=>selos[n]?p+selos[n]:tudo).replaceAll(folha,folhaNova);
+ let para=de.replace(/(["'`(])\/(assets|ui|runtime|cloud|games)\//g,(_,q,d)=>q+volta+d+'/').replace(/(assets\/(?:scenes|music|symbols|machine)\/)(roda-[a-z-]+\.(?:webp|mp3|svg))/g,(tudo,p,n)=>selos[n]?p+selos[n]:tudo).replaceAll(folha,folhaNova);
  // import() resolve a partir do arquivo que chama, não da página.
  if(e.name==='client.js')para=para.replaceAll('"./ui/park/villain-dice-three.js','"'+'../'.repeat(nivel)+'ui/park/villain-dice-three.js');
  if(e.name==='index.html')para=para.replace(/<title>[^<]*<\/title>/,'').replace(/<head>/,'<head>\n<title>TESTE · King Rico: slot na roleta</title>\n<meta name="robots" content="noindex">\n<meta name="claude:search" content="Teste do King Rico: caça-níquel de 3 por 3 montado dentro de uma roleta dourada de multiplicadores, com fundo egípcio ao pôr do sol. Joga-se com moedas fictícias, tocando no botão roxo; escudos ficam à esquerda e joias de troca à direita.">');

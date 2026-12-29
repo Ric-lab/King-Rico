@@ -7,7 +7,7 @@ import estilo from './passaporte.css';
 // TESTE · tela do passaporte (dono, 26/12/2026): contador na carteira, passaporte que abre com o visto do próximo lugar e os carimbos,
 // prêmio da página cheia e a viagem. As contas são de passaporte.cjs; aqui só se mostra o que a carteira já confirmou.
 const {BETS}=engine,VOLTA=PLACES;
-const PECA='/assets/symbols/roda-passaporte.webp',CAPA='/assets/symbols/roda-capa-passaporte.webp',FECHADA='/assets/machine/roda-tecla-fechada.svg',MOEDA='/assets/symbols/sym-coin.webp',ESCUDO='/assets/symbols/roda-escudo.webp',JOIA='/assets/symbols/roda-joia.webp';
+const PECA='/assets/symbols/roda-passaporte.webp',CAPA='/assets/symbols/roda-capa-passaporte.webp',FECHADA='/assets/machine/roda-bt-vidro-liso.webp',MOEDA='/assets/symbols/sym-coin.webp',ESCUDO='/assets/symbols/roda-escudo.webp',JOIA='/assets/symbols/roda-joia.webp';
 const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,espera=ms=>new Promise(r=>setTimeout(r,calmo()?Math.min(ms,60):ms));
 const numero=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2}),moedas=falta=>{const n=Math.ceil(falta/100);return n===1?'Falta 1 moeda.':`Faltam ${numero(n)} moedas.`;};
 const el=(tag,props={},...filhos)=>{const n=Object.assign(document.createElement(tag),props);n.append(...filhos.filter(f=>f!=null));return n;};
