@@ -51,7 +51,7 @@ ESFINGE = ((69, 546), (73, 536), (78, 528), (84, 522), (91, 517), (97, 515.5), (
            (233, 501), (233, 511), (236, 518), (238, 527), (240, 537), (243, 547), (252, 552), (262, 557), (275, 558.5), (284, 560), (290, 564), (293, 570), (294, 577), (293, 579), (320, 579.5), (320, 586), (315, 590), (314.5, 605),
            (320, 607), (320.5, 617), (290, 619), (262, 621), (240, 624), (209, 628), (180, 620.5), (130, 617), (69, 616))
 PONTAS = (((860, 68), (823, 128), (892, 132)), ((404, 326), (386, 359), (419, 361)))
-SHOW = (220, 48, 806, 404)                                                  # onde elas ficam, no quadro
+SHOW = (182, 48, 806, 436)                                                  # onde elas ficam, no quadro
 LUZ_DO_SHOW = ((.22, .48, 1.0), (.10, .92, .62))                             # azul e esmeralda; rosa não: o dono não gostou dele no suspense (29/12)
 TACAS = ((45, 440, 133, 533), (737, 434, 825, 527))                         # as duas tochas, no quadro
 FOGO = [[98, 455], [769.5, 437.5]]                                               # a boca de cada taça
@@ -108,7 +108,7 @@ def tom_da_hora(p, base):
     return lambda v: np.dstack([np.interp(v, passos, ganho[:, k]) for k in range(3)]).astype('f4')
 
 
-def mesma_esfinge(p, base, sumiu=False):
+def mesma_esfinge(p, base, sumiu=False, folga=9):
     """A Esfinge da cena de sol na luz da hora: a claridade e a cor vêm da pintura da hora, borradas; o desenho é sempre o mesmo. Assim ela não muda de forma quando uma hora vira a outra."""
     m = poligonos([ESFINGE]) * (1 - corte('taca.png'))
     dentro = cv2.erode(m, np.ones((9, 9), 'u1'))
@@ -123,8 +123,8 @@ def mesma_esfinge(p, base, sumiu=False):
         ouro = poligonos(PONTAS)[..., None]                                 # as pontas de ouro vieram cinza
         p = p * (1 - ouro) + (base * tom_da_hora(p, base)(cv2.GaussianBlur(base, (0, 0), 3).mean(2)) * np.array([1.25, 1.0, .72], 'f4')).clip(0, 1) * ouro
     # um anel fininho em volta: se a Esfinge da hora passava do contorno, ali volta o céu
-    anel = ((cv2.dilate(m, np.ones((9, 9), 'u1')) > .02) & (corte('taca.png') < .02)).astype('u1') * 255
-    anel[:, :70] = 0
+    anel = ((cv2.dilate(m, np.ones((folga, folga), 'u1')) > .02) & (corte('taca.png') < .02)).astype('u1') * 255
+    anel[:, :70] = anel[:538, :90] = 0                                      # a coluna e a flor dela não entram
     limpo = cv2.inpaint((p * 255 + .5).astype('u1'), anel, 3, cv2.INPAINT_TELEA).astype('f4') / 255
     fora = cv2.GaussianBlur((anel > 0).astype('f4'), (0, 0), .8)[..., None]
     p = p * (1 - fora) + limpo * fora
@@ -185,6 +185,24 @@ def folha_de(folhas, medida):
     return Image.fromarray(olho(f))
 
 
+def areia(p, base, quanto, cor, fundo, tom):
+    """O sol forte veio com a areia quase branca, e o amanhecer com ela lilás, parecendo neve. O chão, a Esfinge e as pirâmides recebem de volta parte da cena de sol (`quanto`, na cor `cor`);
+    `fundo` escurece os meios-tons, para as dunas não sumirem, e `tom` acerta a cor no fim. O céu e as colunas ficam como vieram."""
+    quente = cv2.GaussianBlur(p, (0, 0), 1)
+    dunas = ((68, 560), (250, 552), (296, 562), (366, 577), (412, 558), (450, 541), *MONUMENTOS[0][:1:-1], (1070, 512), (1086, 512), (1086, 1200), (68, 1200))
+    monumentos = cv2.dilate(poligonos((*MONUMENTOS, ESFINGE)), np.ones((3, 3), 'u1'))
+    chao = np.maximum(poligonos([dunas]), monumentos) * (1 - sobe(quente[..., 1] - quente.mean(2), .05, .12))
+    chao[:, :69] = chao[:, 1085:] = 0
+    chao = cv2.GaussianBlur(chao, (0, 0), .8)
+    q = (chao * (quanto + .33 * poligonos(PONTAS)))[..., None]
+    chao = chao[..., None]
+    p = (p * (1 - q) + base * np.array(cor, 'f4') * q).clip(0, 1)
+    return (p * (1 - chao) + (p * (1 - fundo) + p ** 1.35 * fundo) * np.array(tom, 'f4') * chao).clip(0, 1)
+
+
+AREIA = {'noon': (.42, (1, 1, 1), .5, (1.03, 1.0, .91)), 'dawn': (.24, (1.10, .94, .88), .12, (1.04, 1.0, .95))}
+
+
 def acende(noite):
     """A pirâmide grande veio mais apagada que a pequena, e o King tapa justamente a parte clara dela. O holofote do chão ganha força, mais embaixo do que em cima, e puxa para o ouro."""
     m = cv2.GaussianBlur(poligonos(MONUMENTOS[:1]), (0, 0), .8)[..., None]
@@ -198,7 +216,7 @@ def show(noite):
     """À noite as pirâmides e a Esfinge são acesas do chão, como no espetáculo de som e luz de Gizé. A pintura já traz o holofote dourado; por cima passam o azul e o esmeralda, com a claridade da própria pintura."""
     x0, y0, x1, y1 = (round(v * P) for v in SHOW)
     z = noite[y0:y1, x0:x1]
-    m = cv2.GaussianBlur(poligonos(MONUMENTOS), (0, 0), .8)[y0:y1, x0:x1]
+    m = cv2.GaussianBlur(poligonos(MONUMENTOS) * (1 - poligonos([ESFINGE])), (0, 0), .8)[y0:y1, x0:x1]
     lum = cv2.GaussianBlur(z.max(2), (0, 0), .5)
     fio = (lum / (cv2.GaussianBlur(lum, (0, 0), 6) + .02)).clip(.7, 1.35)[..., None]      # as fiadas de pedra continuam aparecendo
     folhas = []
@@ -230,15 +248,21 @@ def tacas(cenas):
     return Image.fromarray(np.vstack(linhas))
 
 
-def caravana_no_escuro():
-    """Os mesmos bichos de noite: azul de luar, um fio claro em cima e o lado de baixo mais escuro. A lanterna do guia é do jogo."""
-    a = np.asarray(Image.open(ARTE / 'cenas' / 'roda-caravan.webp').convert('RGBA'), 'f4') / 255
+def caravana():
+    """Os bichos de sempre com volume: menos laranja, claros em cima, do lado do sol, e escuros na barriga e nas patas. Volta a folha do dia e a da noite, azul de luar. A lanterna do guia é do jogo."""
+    a = np.asarray(Image.open(AQUI / 'caravana.webp').convert('RGBA'), 'f4') / 255
     cor, m = a[..., :3], a[..., 3]
+    longe = lambda dx, dy, s: np.roll(cv2.GaussianBlur(m, (0, 0), s), (dy, dx), (0, 1))
+    acima, abaixo = (m - longe(-2, 3, 1.6)).clip(0, 1)[..., None], (m - longe(2, -4, 2.2)).clip(0, 1)[..., None]
+    pata = sobe(np.arange(len(m), dtype='f4') / len(m), .55, .98)[:, None, None]
     cinza = cor.mean(2, keepdims=True)
-    novo = (cinza * .45 + cor * .55) * np.array([.34, .36, .62], 'f4') + np.array([.015, .02, .06], 'f4')
-    acima = (m - np.roll(cv2.GaussianBlur(m, (0, 0), .8), 2, 0)).clip(0, 1)[..., None]
-    novo = novo + acima * np.array([.30, .38, .62], 'f4') * .8
-    return Image.fromarray(olho(np.dstack([novo.clip(0, 1), m])))
+    dia = (cinza * .12 + cor * .88) * np.array([.98, .92, .80], 'f4') * (1 - .45 * abaixo) * (1 - .22 * pata) + acima * np.array([1.0, .82, .50], 'f4') * .42
+    noite = (cinza * .45 + cor * .55) * np.array([.34, .36, .62], 'f4') * (1 - .35 * abaixo) + np.array([.015, .02, .06], 'f4') + acima * np.array([.30, .38, .62], 'f4') * .7
+    # a folha da noite passa um pouco do contorno: embaixo dela está a do dia, e a beira laranja não pode sobrar
+    maior = cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), 'u1')), (0, 0), .5).clip(0, 1)
+    cheia = cv2.GaussianBlur(noite * m[..., None], (0, 0), 1.2) / (cv2.GaussianBlur(m, (0, 0), 1.2)[..., None] + 1e-3)
+    noite = noite * m[..., None] + cheia * (1 - m[..., None])
+    return [Image.fromarray(olho(np.dstack([v.clip(0, 1), k]))) for v, k in ((dia, m), (noite, maior))]
 
 
 def crista():
@@ -264,7 +288,9 @@ def main(saida):
     fora = {}
     for nome, (fonte, _) in HORAS.items():
         print(nome)
-        p = mesma_esfinge(no_lugar(abre(fonte), cena), cena, nome in SEM_ESFINGE)
+        p = mesma_esfinge(no_lugar(abre(fonte), cena), cena, nome in SEM_ESFINGE, 25 if nome == 'dawn' else 9)
+        if nome in AREIA:
+            p = areia(p, cena, *AREIA[nome])
         if nome == 'night':
             p = acende(p)
         cenas[nome] = p
@@ -277,7 +303,8 @@ def main(saida):
             grava(saida / 'roda-lights-egypt.webp', luzes, 60_000, (84, 80, 76, 72), alpha_quality=86)
     grava(saida / 'roda-column-hours.webp', pes(cenas), 60_000, (86, 84, 82, 78, 74), alpha_quality=80)
     grava(saida / 'roda-torch-hours.webp', tacas(cenas), 40_000, (88, 84, 80, 76), alpha_quality=88)
-    grava(saida / 'roda-caravan-night.webp', caravana_no_escuro(), 60_000, (72, 66, 60), alpha_quality=80)
+    for nome, folha_dela in zip(('roda-caravan.webp', 'roda-caravan-night.webp'), caravana()):
+        grava(saida / nome, folha_dela, 60_000, (80, 72, 66, 60), alpha_quality=84)
     fora = dict(nuvens=dict(json.loads((ARTE / 'cenas' / 'londres.mjs').read_text().split('LONDRES=')[1].rstrip(';\n'))['nuvens'], voo=VOO), frente=dict(folha=no_quadro(folha)[2:], pecas=FRENTE), **fora,
                 crista=crista(), tacas=[[x0, y0, x1 - x0, y1 - y0] for x0, y0, x1, y1 in TACAS], fogo=FOGO, ponta=PONTA, estrelas=ESTRELAS,
                 degrau=round(ATE / KY, 2), pes=[*PE[1:], len(cenas) * 2, 1], piso={n: '#%02x%02x%02x%02x' % (*h[1][:3], round(h[1][3] * 255)) for n, h in HORAS.items()})

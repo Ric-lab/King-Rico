@@ -310,9 +310,11 @@ export function egito(tools,tela,{crista,show,tacas,fogo,ponta,estrelas,...medid
  return cidade(tools,tela,arte,medidas,({chegam,acende,porHora})=>{
   const luzes=[acende(tela)],respira=(node,de,ate,tempo,atraso)=>forever(node,[{opacity:de},{opacity:ate},{opacity:de}],tempo,{easing:'ease-in-out',delay:-atraso});
   // A noite já está pintada com holofote dourado; de vez em quando ele passa ao azul, volta e passa ao esmeralda.
-  const [x,y,w,h]=show,cores=[0,1].map(k=>piece(luzes[0],{x,y,w,h,css:`background-size:200% 100%;background-position:${k*100}% 0;`}));
-  cores.forEach((node,k)=>forever(node,[0,k?0:.9,0,k?.9:0,0].map(opacity=>({opacity,easing:'ease-in-out'})),26000));
-  chegam.push([cores,arte.show]);
+  // É uma peça só: ela troca de cor enquanto está apagada, porque duas do tamanho das pirâmides pesariam em dobro na memória do celular.
+  const [x,y,w,h]=show,cor=piece(luzes[0],{x,y,w,h,css:'background-size:200% 100%;'}),passam=13000;
+  forever(cor,[0,.9,0].map(opacity=>({opacity,easing:'ease-in-out'})),passam);
+  const relogio=cor.getAnimations()[0],troca=()=>{const qual=`${Math.floor((relogio?.currentTime||0)/passam)%2*100}% 0px`;if(cor.style.backgroundPosition!==qual)cor.style.backgroundPosition=qual;};
+  chegam.push([[cor],arte.show]);
   estrelas.forEach(([ex,ey,r],k)=>respira(piece(luzes[0],{x:ex-r,y:ey-r,w:2*r,h:2*r,css:'background:radial-gradient(closest-side,#fff,#cfe0ff80 30%,#cfe0ff00);'}),.15,1,2600+k*730,k*900));
   // A caravana cruza a crista da duna, de coluna a coluna. De noite os bichos são os mesmos, no escuro, e o guia leva uma lanterna.
   const duna=piece(tela,{x:52,y:290,w:759,h:200,css:'overflow:hidden;will-change:auto;'}),noite=[];
@@ -333,7 +335,7 @@ export function egito(tools,tela,{crista,show,tacas,fogo,ponta,estrelas,...medid
   // De vez em quando, um brilho na ponta de ouro da pirâmide.
   forever(piece(tela,{x:ponta[0]-40,y:ponta[1]-40,w:80,h:80,css:'background:radial-gradient(circle,#fffbe0 0 7%,#ffe9a090 14%,#ffe08a00 46%),linear-gradient(#fff6cc00,#fff6cce6 50%,#fff6cc00) center/3px 100% no-repeat,linear-gradient(90deg,#fff6cc00,#fff6cce6 50%,#fff6cc00) center/100% 3px no-repeat;'}),
    [{opacity:0,transform:'scale(.3) rotate(0deg)',offset:0},{opacity:1,transform:'scale(1) rotate(28deg)',offset:.12},{opacity:0,transform:'scale(.4) rotate(60deg)',offset:.26},{opacity:0,transform:'scale(.3) rotate(0deg)',offset:1}],5600);
-  return {luzes};
+  return {luzes,olha:troca};
  });
 }
 // O Big Ben anda: doze pulos por volta, e o das horas acompanha.

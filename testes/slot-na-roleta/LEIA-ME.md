@@ -74,7 +74,7 @@ Nova York segue a mesma receita e o mesmo relógio do dia (`cidade`, em `vida.mj
 python testes/slot-na-roleta/arte/nova-york/gerada.py testes/slot-na-roleta/arte/cenas
 ```
 
-O Egito também (`arte/egito/`), com uma hora a menos: lá não chove (dono, 29/12). Sem a pintura da chuva, `cidade` usa o relógio `SEM_CHUVA`, em que a noite vai direto até o amanhecer. O piso é o de sempre, desenhado sem as colunas (`piso.webp`), e só a base delas foi pintada à parte (`coluna.webp`); `gerada.py` mede a luz do mármore em cada hora e aplica na base:
+O Egito também (`arte/egito/`), com uma hora a menos: lá não chove (dono, 29/12). Sem a pintura da chuva, `cidade` usa o relógio `SEM_CHUVA`, em que a noite vai direto até o amanhecer. O piso é o de sempre, desenhado sem as colunas (`piso.webp`), e só a base delas foi pintada à parte (`coluna.webp`); `gerada.py` mede a luz do mármore em cada hora e aplica na base. O desenho da Esfinge é um só em todas as horas (`mesma_esfinge`): da pintura de cada hora vem só a luz dela. A caravana sai de `gerada/caravana.webp`, que `enfeites` faz, e ganha volume e a versão da noite:
 
 ```
 python testes/slot-na-roleta/arte/egito/gerada.py testes/slot-na-roleta/arte/cenas
