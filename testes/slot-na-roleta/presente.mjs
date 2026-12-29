@@ -1,8 +1,8 @@
 // Presente do dia (dono, 29/12): cresce a cada dia seguido, quem falta um dia recomeça do primeiro, e ninguém sabe o valor de amanhã, só que é maior.
 // O valor é sorteado pela data dentro da faixa do dia. Cada faixa começa acima do fim da anterior, então amanhã é sempre mais que hoje, e a segunda volta não repete a primeira.
-const FAIXAS=[[400,600],[700,900],[1000,1300],[1400,1800],[2000,2500],[2700,3400],[5000,6500]],PASSO=50;
-// Depois do sétimo dia continua subindo, 500 moedas por dia.
-export const faixa=dia=>FAIXAS[dia-1]||[6600+(dia-8)*500,7000+(dia-8)*500];
+// Sobe em média 250 por dia (dono, 29/12), sem fim: 400 a 600 no primeiro, 650 a 850 no segundo.
+const PASSO=50;
+export const faixa=dia=>[400+250*(dia-1),600+250*(dia-1)];
 export function valor(dia,data){
  let h=2166136261;for(const c of data+'·'+dia)h=Math.imul(h^c.codePointAt(0),16777619);
  h=Math.imul(h^h>>>15,2246822507);h=(h^h>>>13)>>>0;
@@ -15,7 +15,7 @@ export function deHoje(bonus,hoje){
  const vao=bonus.day?conta(hoje)-conta(bonus.day):Infinity;
  if(vao<=0)return null;
  const dia=vao===1?bonus.streak+1:1;
- return {today:hoje,day:dia,amount:valor(dia,hoje),recomecou:vao>1&&bonus.streak>0&&vao!==Infinity};
+ return {today:hoje,day:dia,amount:valor(dia,hoje)};
 }
 export function recebe(p,hoje){
  const x=deHoje(p.bonus,hoje);if(!x)return {amount:0};
