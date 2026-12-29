@@ -141,11 +141,37 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `presente.mjs`, `daily-reward.test.mjs` | presente do dia: valor de cada dia, sequência e testes |
 | `sessao.mjs`, `sessao.test.mjs` | contas do contexto da sessão: tamanho da festa, suspense, humor do King, embalo e ritmo. Sem tela e sem acesso ao sorteio |
 | `festa.mjs`, `festa.css` | o que a tela e o som fazem com essas contas |
+| `efeitos.mjs`, `efeitos.test.mjs` | o que saiu ou mudou na base pelas regras dos efeitos, e o teste que as guarda |
 | `roleta.css` | o que entrou direto no site montado entre a V-60 e a V-63: ponteiro, slot ampliada até a última trinca, folga de 5 px em volta das peças, movimento reduzido. As trocas de código dessas versões estão num bloco só de `montar.mjs`. Mexer no site montado sem trazer para cá faz a próxima montagem apagar |
 | `arte/botoes/` | desenhos do SPIN, do − , do +, do botão do Garantido e do visor de prêmio, em SVG, como estão no site desde a V-115 |
 | `desempenho.patch` | os ajustes de peso da V-107, aplicados por último e sem tolerância: só as peças à vista ficam na fita, a tela não é medida a cada partícula, os sons se preparam nos intervalos e o saldo anda uma vez por quadro. Se a base mudar, a montagem para nele e o arquivo tem de ser refeito |
 | `VERSOES.md` | todas as publicações do teste, contadas desde a primeira; o número da linha do alto aparece no menu, ao lado de "TESTE". Some uma linha antes de publicar |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
+
+## Regras dos efeitos
+
+Pedido do dono em 29/12: "tem tanto efeito visual, acho que tem uns meio ?? Organiza isso tipo com regras claras, se algum sobrar tudo bem a gente tira". Efeito novo só entra se couber nas sete regras; `efeitos.test.mjs` e `conferir.cjs` guardam as que dão para medir.
+
+1. **Todo efeito diz uma coisa:** o que aconteceu, com qual peça ou quanto valeu. Se não diz, sai.
+2. **Uma cor, um recado:** rosa é trinca, verde é joia, azul é escudo, vermelho é vilão, dourado é prêmio.
+3. **Uma estrela por momento.** O resto da tela ajuda ou fica quieto.
+4. **A festa é do tamanho do prêmio.** Cada degrau tem uma coisa que o de baixo não tem, e o embalo não pula degrau.
+5. **A luz fica atrás das peças** e nunca tapa número da roda nem visor. O raio do King é a exceção, e acaba na peça que ele muda.
+6. **Nada acontece duas vezes** para o mesmo acerto.
+7. **Tela parada é calma:** só as peças e o King se mexem na máquina. O que se mexe no cenário, como o fogo atrás do castelo, é do lugar.
+
+| Momento | Estrela | Quem ajuda | O que saiu na V-121 |
+|---|---|---|---|
+| toque no SPIN | a onda dourada que sai do botão | a slot salta, os números encolhem, o King pula | duas bolas de luz por cima das peças, oito estrelinhas atrás da onda, um brilho na moldura que não aparecia |
+| suspense | a última fita | o par, num dos quatro jeitos | nada |
+| trinca | as três peças no medalhão | o risco que liga as três, a slot cresce, o King festeja | papel picado, faísca correndo sem fim no risco |
+| SUPER, MEGA e MAX | o letreiro | explosão e papel picado; em MEGA e MAX, feixes de luz, fogos e chuva de moedas | os quatro fogos que abriam por cima dos números foram para o céu |
+| joia e escudo | as peças que mudam | medalhão da cor e o raio do King, que agora para nelas | o raio passava direto e apontava para a coluna errada |
+| número da roda | a casa sorteada | o ponteiro; se multiplica, o número voa até o visor | nada |
+| total | o visor e as moedas | um clarão, a luz que percorre a roda, o King | clarões repetidos, brilho extra da moldura, onda nas peças, fogos pequenos no céu, tremida da slot e oito bolinhas antigas no prêmio grande |
+| tela parada | as peças em onda e o King, um de cada vez | | fogos no céu sem prêmio |
+
+O código da base que mudou por causa destas regras está em `efeitos.mjs`.
 
 ## Apresentação × motor
 
@@ -159,19 +185,19 @@ Pedido do dono em 27/12: "não altere a matemática da engine, apenas a apresent
 | cara de cada suspense | apresentação | um desenho, um som e um movimento de câmera por jeito. **Estrelas:** a última fita em ouro, estrelas subindo por ela, câmera macia. **Traço:** o risco sai do par e fecha uma mira na casa que falta, câmera de uma vez só. **Pulsa:** par e última fita batem em rosa no mesmo compasso, câmera um degrau por batida. **Lupa:** o par cresce, o resto encolhe, câmera devagar até a fita parar. A cor fica sempre atrás das peças; vermelho é só dos vilões |
 | qual dos quatro suspenses | apresentação | os dez últimos giros: fase seca pede pulsa e lupa, fase boa pede estrelas e traço. Nunca repete em seguida |
 | reação do King | apresentação | tamanho do prêmio e quantos giros seguidos sem prêmio ou com prêmio. Quando volta só parte, um de três jeitos, sem repetir em seguida. No primeiro giro sem prêmio ele suspira, dá de ombros ou balança a cabeça e pisca; no segundo e no terceiro, observa, dá de ombros ou se anima para o próximo (`SUSPIROS`), também sem repetir |
-| recepção (volta e pausa) | apresentação | abrir o jogo, ficar 1 minuto fora ou 3 sem girar: o King acena (menos no último caso), o céu solta três fogos e as peças fazem uma onda. Por quatro giros (`CHEGADA`) um par já liga o suspense e ele dura perto do máximo, o King sorri, responde ao giro sem prêmio com `ACOLHE` (anima, pisca, torce) e festeja um degrau acima, e o embalo sobe 1,7 vez mais rápido e quase não cai |
+| recepção (volta e pausa) | apresentação | abrir o jogo, ficar 1 minuto fora ou 3 sem girar: o King acena (menos no último caso) e as peças fazem uma onda. Por quatro giros (`CHEGADA`) um par já liga o suspense e ele dura perto do máximo, o King sorri, responde ao giro sem prêmio com `ACOLHE` (anima, pisca, torce) e festeja um degrau acima, e o embalo sobe 1,7 vez mais rápido e quase não cai |
 | tela parada entre os giros | apresentação | 1 segundo depois do giro as peças fazem uma onda; daí em diante King e peças se alternam, cada vez mais espaçados (`PAUSAS`), e em cerca de um minuto tudo descansa. Três rumos de onda e quatro gestos do King, sem repetir em seguida; com o embalo quente os gestos são os mais animados e no topo ele ginga. Não roda no automático, durante o giro, nem com menu ou passaporte aberto |
-| fogos no céu e sorriso do King (embalo) | apresentação | prêmios e giros seguidos; perde metade em 20 minutos parado |
-| vigor da festa (embalo baixo × alto) | apresentação | o embalo no momento do prêmio (`vigor`). Frio é a festa de sempre, nunca menor. Morno: onda nas peças, números da roda pulando atrás da luz, um fogo, mais moedas. Quente: duas luzes e duas voltas na roda, dois ou três fogos, King um degrau acima e com dois pulos inteiros (`tom.bis`). Topo: três luzes na roda, 2,7 vezes mais moedas num jorro mais aberto (14 viram 38, teto de 44), King pulando até 1,85 vez mais forte, feixes de luz já no prêmio de 1 aposta e fogos com chuva de moedas no de 3. As moedas a mais são só desenho: o valor creditado é o do recibo |
+| sorriso e ginga do King (embalo) | apresentação | prêmios e giros seguidos; perde metade em 20 minutos parado |
+| vigor da festa (embalo baixo × alto) | apresentação | o embalo no momento do prêmio (`vigor`). Frio é a festa de sempre, nunca menor. Morno: números da roda pulando atrás da luz, mais moedas. Quente: duas luzes e duas voltas na roda, King um degrau acima e com dois pulos inteiros (`tom.bis`). Topo: três luzes na roda, 2,7 vezes mais moedas num jorro mais aberto (14 viram 38, teto de 44), King pulando até 1,85 vez mais forte. O embalo só aumenta o que a festa já tem; nunca dá a ela o que é do prêmio maior. As moedas a mais são só desenho: o valor creditado é o do recibo |
 | duração do giro e das cenas (ritmo) | jogador, no menu | `RITMOS` em `sessao.mjs`; o rápido são os tempos de sempre |
 
 | Festa | Voltou, sobre o que foi pago | O que acontece |
 |---|---|---|
 | `minima` | menos de 0,5 | número e um toque baixo |
 | `parte` | de 0,5 a menos de 1 | visor azul em vez de rosa, por perto de 2 segundos (ou até o próximo giro), duas notas calmas, piscadela do King; sem clarão nem raios |
-| `normal` | de 1 a menos de 3 | a comemoração de sempre |
-| `maior` | de 3 a menos de 10 | mais um clarão, feixes de luz curtos atrás da roda, acorde e pulo do King |
-| `maxima` | 10 ou mais | feixes de luz na tela inteira, fogos, fanfarra e dança do King |
+| `normal` | de 1 a menos de 3 | um clarão, moedas voando até a carteira, a luz que percorre a roda e o King contente |
+| `maior` | de 3 a menos de 10 | mais feixes de luz curtos atrás da roda, acorde e pulo do King |
+| `maxima` | 10 ou mais | mais feixes de luz na tela inteira, fogos, chuva de moedas, fanfarra e dança do King |
 
 **Faixa de 0,5 a menos de 1 no giro comum.** O tamanho da festa já é calculado pelo custo de qualquer giro, então ela apareceria sozinha. Ela não aparece porque o motor não paga isso: em 12 mil giros comuns simulados em 27/12, o menor prêmio foi 1 aposta. Criar esse prêmio seria mudar o motor.
 

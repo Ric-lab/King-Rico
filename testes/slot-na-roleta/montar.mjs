@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile,rm,mkdir,cp,access,readdir,rename} from 'node:fs/promises';
 import {REGRAS,EMPILHA} from './medalhoes.mjs';
+import {ONDA_DO_SPIN,TROCAS} from './efeitos.mjs';
 import path from 'node:path';
 import {faltam} from './inteiro.mjs';
 const BASE='70f4e0dbefcfde76da6c69f2f5c940810e3c2ce1';
@@ -140,11 +141,6 @@ await troca(P+'royal-trio.mjs',
  ["const core=piece('kr-core',meet,layer)","const pontas=(window.KingRicoVizinhas?.alvos()||[]).map(v=>{const light=halo(v.peca,null,true),own=numbers(getComputedStyle(v.peca).scale);light.style.cssText+=`;left:${v.x-PAD}px;top:${v.y-PAD}px;scale:${own[0]*v.k} ${own[1]*v.k};visibility:hidden`;layer.append(light);return {light,at:[v.x+v.w/2,v.y+v.h/2]};});\n   const core=piece('kr-core',meet,layer)"],
  ["cells.forEach(cell=>cell.classList.add('kr-out'));","cells.forEach(cell=>cell.classList.add('kr-out'));window.KingRicoVizinhas?.estoura();"],
  ["for(const {i,light} of others){\n    const at=middle(i),","for(const {i,light,at=middle(i)} of [...others,...pontas]){\n    const "]);
-// Brilho e cometas da moldura: agora correm um círculo.
-await troca('Fortune Circus.dc.html',['const r = 6, X = PAD + 1','const r = frame.width / 2 - 1, X = PAD + 1'],
- ['K(CX + 30, B, .04, 1), K(R, B, o1, 1), K(R, T, o2, 1), K(CX + 8, T, .97, 1)','...volta(.04, .97)'],
- ['K(R - 6, B + 6, f(lead), 1),\n        K(R, B, f(lead) + (1 - f(lead)) * o1 * .15, 1), K(R, T, f(lead) + (1 - f(lead)) * o2, 1), K(CX + 8, T, .97, 1)','...volta(f(lead), .97)'],
- ["opacity: op });\n      if (late)","opacity: op }), volta = (a, b) => Array.from({ length: 13 }, (_, n) => { const g = Math.PI * (.04 + .94 * n / 12); return K(CX + s1 * Math.sin(g), (T + B) / 2 + s1 * Math.cos(g), a + (b - a) * n / 12, 1); });\n      if (late)"]);
 // Tela cheia no primeiro toque, onde quer que ele caia (o presente do dia vem antes da slot), e não só em Android.
 await troca('ui/app-shell.js',["/Android/i.test(navigator.userAgent) && ",''],["closest?.('.park-circus-stage,.park-wheel-scene')","closest?.('body')"],['a,[role="dialog"],.kr-hud-row,.kr-menu-button','a,.kr-menu-button'],
  // O site do teste não tem o sw.js: pedi-lo só deixava um erro 404 em toda abertura.
@@ -436,7 +432,7 @@ await troca(P+'royal-ui.mjs',["import {installPasse} from './passaporte.mjs';","
  ['if(won.steps)fc._payLead=0;','fc._payLead=festa.fecha(won);if(!won.steps)fc._payLead=undefined;'],
  ['const pace=fc.state.turbo ? .58 : 1;','const pace=fc._sessao.ritmo().cena;'],
  [' const flash=fc.lightsFlash.bind(fc),',` fc._mostraTotal=u=>display(u?'TOTAL':'Prêmio',u?money(u/100):'0');fc._voltaDeLuz=wheel.volta;
- const festa=installFesta(fc,{stage,strike,calada:()=>{struck=cash=true;},lamps,sunburst,fest,coins,cells,right,reduced});
+ const festa=installFesta(fc,{stage,strike,calada:()=>{struck=cash=true;},sunburst,fest,coins,cells,right,reduced});
  const flash=fc.lightsFlash.bind(fc),`]);
 await troca('Fortune Circus.dc.html',
  // Suspense: a grade já está confirmada; daqui sai só como a última fita chega.
@@ -579,7 +575,7 @@ await troca(P+'test-picker.mjs',["  // Fundo: a mesma escolha",`  const abre=glo
    list.lastChild.append(aviso);
   }
   // Fundo: a mesma escolha`]);
-for(const f of ['passaporte.test.mjs','sessao.test.mjs','daily-reward.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
+for(const f of ['passaporte.test.mjs','sessao.test.mjs','daily-reward.test.mjs','efeitos.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
 // Saldo e fundo escolhido próprios, para nunca se misturar com os da prévia.
 await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
 // O fundo se escolhe só na aba Escolhas (dono, 26/12): o botão ao lado da engrenagem tapava o monumento.
@@ -592,6 +588,11 @@ await troca('scripts/build-preview.mjs',["'V-'+git('rev-list','--count','--first
 // Desempenho (V-107, publicada direto no site em 29/12): só as peças à vista ficam na fita, a tela não é medida a cada partícula, os sons se preparam nos intervalos e o saldo se atualiza uma vez por quadro.
 // É código do jogo inteiro, não só do teste: por isso mora num arquivo de diferenças, aplicado por último e sem tolerância. Se a base mudar, a montagem para aqui.
 execFileSync('patch',['-s','-p1','--fuzz=0','--no-backup-if-mismatch','-d',jogo,'-i',path.join(aqui,'desempenho.patch')],{stdio:'inherit'});
+// Regras dos efeitos (dono, 29/12): o que não dizia nada, repetia outro ou apontava para o lugar errado sai daqui. Ver efeitos.mjs.
+const toque=await readFile(path.join(jogo,'Fortune Circus.dc.html'),'utf8'),onda=toque.slice(toque.indexOf('  spinFx(late) {'),toque.indexOf('  /* ---------- luzes do cenário'));
+if(!onda.includes('P.wave.animate'))throw Error('spinFx: não achei a onda da base');
+await troca('Fortune Circus.dc.html',[onda,ONDA_DO_SPIN]);
+for(const [arquivo,pares] of Object.entries(TROCAS))await troca(arquivo,...pares);
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
 // Caminhos relativos: o teste abre em qualquer pasta, sem ocupar endereço da prévia nem da oficial.
 await rm(site,{recursive:true,force:true});await cp(path.join(jogo,'dist'),site,{recursive:true});

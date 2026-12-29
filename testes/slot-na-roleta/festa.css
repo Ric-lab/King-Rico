@@ -1,8 +1,4 @@
 /* TESTE · embalo, suspense e tamanho da festa (festa.mjs). Entra depois de roda.css. Só opacity e transform mudam com a tela em movimento. */
-/* Fogos no céu livre do lugar. */
-.tr-ceu{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.tr-ceu>div{position:absolute;left:0;top:0;width:863px;height:1823px;transform-origin:0 0}
-.tr-ceu i{position:absolute;display:block;background:url('/assets/scenes/roda-fireworks.webp') 0 0/300% 100% no-repeat;opacity:0;will-change:transform,opacity}
 /* Suspense: cada um dos quatro jeitos tem uma cara só dele (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas: a última fita inteira em ouro, com estrelas grandes subindo. Pulsa: ela acende em rosa no compasso
    das batidas. Traço e lupa: a fita fica limpa, e quem fala é o anel ou o tamanho das peças. Vermelho é só dos vilões. Tudo fica atrás das peças; nada escurece. */
 .park-circus-stage:is([data-suspense="traco"],[data-suspense="pulsa"],[data-suspense="lupa"]) .park-antic-fx canvas{display:none}
@@ -30,10 +26,11 @@
 .kr-sun:before,.kr-sun:after{content:'';position:absolute;inset:0;background:url('/assets/scenes/roda-luz-rubi.webp') center/100% 100% no-repeat;will-change:transform;animation:trLuzVolta 7s linear infinite}
 .kr-sun:after{background-image:url('/assets/scenes/roda-luz-ouro.webp');animation:none}
 @keyframes trLuzVolta{to{transform:rotate(-360deg)}}
-/* No prêmio de 1 aposta ela só aparece com o embalo no topo (festa.mjs), e fica junto da roda. */
-.park-circus-stage[data-festa="normal"] .kr-sun:is(:before,:after){scale:.68}
 /* De 3 a 10 apostas a luz é curta, em volta da roda; a tela inteira é só da festa máxima e de MEGA e MAX. */
 .park-circus-stage[data-festa="maior"] .kr-sun:is(:before,:after){scale:.8}
+/* Raio do King (efeitos.mjs): o facho acaba nas peças que ele muda e deixa um rastro curto, para não lavar de cor as colunas do lado. */
+.kr-sweep.kr-sweep{background:conic-gradient(from -12deg,#35ff9a00 0deg,#7dffb8c0 7deg,#fbfff2 11deg 13deg,#7dffb8c0 19deg,#35ff9a2e 27deg,#35ff9a00 38deg);-webkit-mask:radial-gradient(closest-side,#000 0 74%,#0000);mask:radial-gradient(closest-side,#000 0 74%,#0000)}
+.kr-sweep.kr-sweep.kr-blue{background:conic-gradient(from -12deg,#1f9bff00 0deg,#5cc0ffd0 7deg,#f2fbff 11deg 13deg,#5cc0ffd0 19deg,#1f9bff38 27deg,#1f9bff00 38deg)}
 /* O clarão do acerto e o fio entre as três peças seguem a mesma luz: branco quente, ouro, rubi, sem degrau. */
 .park-circus-stage .kr-strike.kr-strike{background:radial-gradient(closest-side,#fff6cf 0 60%,#ffe08a 68%,#ffb53cd9 73%,#f7703a80 79%,#e0303c2e 86%,#e0303c00 93%)}
 .kr-beam.kr-beam{background:linear-gradient(#ff2f5a00,#ff2f5a40 18%,#ff6a3aa6 32%,#ffc247 43%,#fffbe2 50%,#ffc247 57%,#ff6a3aa6 68%,#ff2f5a40 82%,#ff2f5a00)}
@@ -50,7 +47,6 @@
 :is(.kr-mark,.kr-tag)[data-boost="×10"]{--claro:#9affed;--tom:#04c3ad;--fundo:#004853}
 @media(prefers-reduced-motion:no-preference){.kr-tag{animation:trPlaca .62s cubic-bezier(.3,.7,.3,1) .16s}}
 @keyframes trPlaca{32%{scale:1.26 1.38}58%{scale:.86 .94}78%{scale:.96 1.05}}
-.park-circus-stage:is([data-festa="parte"],[data-festa="minima"])[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:none}
 @media(prefers-reduced-motion:no-preference){.tr-coluna.rosa{animation:trPulsa .33s ease-out infinite}}
 @keyframes trPulsa{0%{opacity:.25}28%{opacity:1}100%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.tr-cena{transition:none}}

@@ -35,7 +35,7 @@ const SOBE={nada:0,minima:0,parte:.03,normal:.09,maior:.22,maxima:.45},SECO=.89,
 export const DEGRAUS=[.3,.5,.7],FOLGA=.1;
 // Volta: abrir o jogo, ficar um minuto fora dele ou três minutos sem girar.
 export const FORA=60e3,PARADO=180e3;
-// Chegada, os quatro primeiros giros depois de voltar (dono, 29/12): um par já liga o suspense, e ele dura perto do máximo; o King sorri, responde a tudo com calor e festeja um degrau acima; o céu tem fogos e o embalo sobe mais rápido e quase não cai.
+// Chegada, os quatro primeiros giros depois de voltar (dono, 29/12): um par já liga o suspense, e ele dura perto do máximo; o King sorri, responde a tudo com calor e festeja um degrau acima; o embalo sobe mais rápido e quase não cai.
 export const CHEGADA=4,EMPURRA=1.7,SECO_CHEGADA=.97;
 // Vigor: quanto do embalo passa para a festa, de 0 (a festa de sempre, nunca menor) a 1.
 export const vigor=calor=>Math.max(0,Math.min(1,(calor-.2)/.6));

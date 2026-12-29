@@ -399,5 +399,5 @@
 -.park-circus-stage .kr-sun.kr-sun{z-index:-2;left:var(--tr-x);top:var(--tr-y);margin:-750px}
 +.park-circus-stage .kr-sun.kr-sun{z-index:-2;left:var(--tr-x);top:var(--tr-y);margin:-560px}
  .park-circus-stage:has(.kr-wheel) .park-machine-lights{display:none}
- @media(prefers-reduced-motion:no-preference){.park-circus-stage[data-camera="prize"]:has(.kr-wheel) .tr-aro{animation:trMoldura .58s ease-in-out 2}}
- @keyframes trMoldura{50%{filter:brightness(1.25) drop-shadow(0 0 14px #ffc338)}}
+ /* O +1.000 desce para o canto livre embaixo da roda: o lado direito do King fica inteiro para o monumento. 
+    A conta desfaz a escala própria do HUD: em tela curta ele anda junto com a roda, sem descer para cima do +. */
