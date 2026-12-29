@@ -19,13 +19,14 @@ export function installZoom(fc,stage){
  function desce(){degraus.forEach(clearTimeout);degraus=[];delete stage.dataset.trEstouro;}
  return {
   // Toque no SPIN.
-  abre(){desce();stage.classList.remove('tr-suspense','tr-poder');pulinho(.028,620);},
-  // Duas peças iguais já pararam e a terceira está chegando (festa.mjs escolhe em quais giros).
-  suspense(liga){stage.classList.toggle('tr-suspense',liga);},
+  abre(){desce();stage.classList.remove('tr-suspense','tr-poder','tr-foco');pulinho(.028,620);},
+  // Duas peças iguais já pararam e a terceira está chegando (festa.mjs escolhe em quais giros e com que câmera).
+  // tr-foco: daqui até a revelação os números da roda ficam guardados, para não piscarem entre o suspense, a joia e as cascatas.
+  suspense(liga){if(liga)stage.classList.add('tr-foco');stage.classList.toggle('tr-suspense',liga);},
   // Esmeralda e escudo: do brilho até as peças pousarem.
-  poder(liga){stage.classList.toggle('tr-poder',liga);},
+  poder(liga){if(liga)stage.classList.add('tr-foco');stage.classList.toggle('tr-poder',liga);},
   // Trinca: um pouco mais forte a cada cascata seguida.
-  trinca(n){stage.dataset.trCascata=Math.min(3,n);pulinho(.014+.0035*Math.min(3,n-1),400);},
+  trinca(n){stage.classList.add('tr-foco');stage.dataset.trCascata=Math.min(3,n);pulinho(.014+.0035*Math.min(3,n-1),400);},
   // SUPER, MEGA e MAX: um, dois e três, no compasso dos clarões da oficial.
   estouro(vezes){sobe(vezes);(ESTOURO[vezes]||ESTOURO[3]).forEach((k,i)=>pulinho(k,520,[0,250,550][i]));},
   // O número da roleta bateu no visor: do tamanho do multiplicador pago. Com o embalo alto cresce até 60%, sem passar do maior que já existe, e vem em dobro.

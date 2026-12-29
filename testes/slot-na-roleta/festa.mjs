@@ -1,6 +1,6 @@
 // TESTE · o que a tela faz com o contexto da sessão (dono, 27/12): festa do tamanho do prêmio, quatro jeitos de suspense, embalo no céu e no King, e o King reagindo à sequência.
 // As contas estão em sessao.mjs. Aqui só se desenha e se toca som: nada mexe em giro, prêmio ou saldo.
-import {criaSessao,nivel,humor,RITMOS,PARCIAIS} from './sessao.mjs';
+import {criaSessao,nivel,humor,RITMOS,PARCIAIS,PARADO} from './sessao.mjs';
 const KEY='kingRico.teste.slotNaRoleta.sessao';
 const NS='http://www.w3.org/2000/svg';
 const svg=(nome,attrs)=>{const n=document.createElementNS(NS,nome);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
@@ -46,19 +46,23 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   const n=sessao.degrau();
   // Quem acabou de chegar encontra pelo menos um fogo no céu, mesmo com o embalo frio.
   stage.dataset.embalo=n;fogos(Math.max(n,sessao.chegando()?1:0));
-  if(window.KingRico?.tom)window.KingRico.tom.sorri=n>1;
+  // O King sorri com o embalo quente e com quem acabou de chegar; no topo ele ginga entre um giro e outro.
+  const tom=window.KingRico?.tom;if(tom){tom.sorri=n>1||sessao.chegando();tom.ginga=n>2&&vez<PAUSAS.length?1:0;}
  }
  // O tempo parado também baixa o embalo, bem devagar; e o lugar pode ter mudado.
- const relogio=setInterval(()=>{if(document.hidden)return;embalo();convida();},1000);addEventListener('pagehide',()=>clearInterval(relogio),{once:true});
+ const relogio=setInterval(()=>{if(!document.hidden)embalo();},1000),olho=setInterval(()=>{if(!document.hidden)convida();},200);
+ addEventListener('pagehide',()=>{clearInterval(relogio);clearInterval(olho);},{once:true});
 
  // ---------- volta ----------
  let saiu=0;
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){saiu=Date.now();return;}
   if(saiu&&sessao.volta(Date.now()-saiu))recebe();
-  saiu=0;embalo();
+  saiu=0;mexeu=Date.now();embalo();
  });
- // Boas-vindas: o King acena e o céu solta uma salva, assim que a tela estiver livre. Vale ao voltar de outra tela e ao abrir o jogo, depois do presente do dia. Quem já saiu girando não espera por elas.
+ // Três minutos sem tocar em nada, com o jogo aberto, também é volta: o primeiro toque já é recebido.
+ document.addEventListener('pointerdown',()=>{if(!ocupado()&&Date.now()-mexeu>PARADO&&sessao.volta(Infinity)){embalo();recebe();}mexeu=Date.now();},{passive:true});
+ // Boas-vindas: o King acena, as peças fazem uma onda, o céu solta uma salva e ele chama com um pulinho, assim que a tela estiver livre. Vale ao voltar de outra tela e ao abrir o jogo, depois do presente do dia. Quem já saiu girando não espera por elas.
  // As folhas de luz já ficam decodificadas: sem isto a primeira vitória saía sem luz.
  for(const luz of ['/assets/scenes/roda-luz-ouro.webp','/assets/scenes/roda-luz-rubi.webp','/assets/scenes/roda-luz-numero.webp']){const i=new Image();i.src=new URL(luz,document.baseURI);i.decode?.().catch(()=>{});}
  let recebendo=0;
@@ -68,29 +72,46 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
    if(ocupado()||tenta++>600)return clearInterval(recebendo);
    if(document.hidden||document.getElementById('kr-boot-screen')||!aVista()){livre=0;return;}
    if(++livre<4)return;
-   clearInterval(recebendo);fc.kingSet('wave');salva(3);toca(['pluck',523.25,.03,.3],['pluck',659.25,.03,.3,.12],['pluck',783.99,.035,.4,.24]);parou=Date.now();convites=0;
+   clearInterval(recebendo);fc.kingSet('wave');salva(3);onda(.09,560);toca(['pluck',523.25,.03,.3],['pluck',659.25,.03,.3,.12],['pluck',783.99,.035,.4,.24]);parou=Date.now()+1300;vez=0;
+   setTimeout(()=>{if(!ocupado())gesto('anima');},1300);
   },300);
  }
 
  // ---------- tela parada ----------
- // Medido em 27/12: dois segundos depois do giro, a slot, a roda e os botões ficavam totalmente parados. Depois de três segundos sem jogar, as nove peças fazem uma onda leve; repete a cada oito, quatro vezes, e para.
- let parou=Date.now(),convites=0;
+ // Dono, 29/12: "faça a onda nas peças começar mais cedo e adicione pequenas reações do King no intervalo entre os giros". Um segundo depois do giro as peças fazem uma onda leve; daí em diante King e peças se alternam,
+ // cada vez mais espaçados, e depois de um minuto tudo descansa. No automático, com menu aberto ou durante o giro, nada disso acontece.
+ const PAUSAS=[1000,1900,2500,2900,3500,4200,5200,6400,8000,10000],GESTOS=['assente','pisca','espera','olha'],VIVOS=['anima','olha','torce','pisca'];
+ let parou=Date.now(),mexeu=Date.now(),vez=0,gestos=0,rumo=0;
  const ocupado=()=>fc.cloudBusy()||fc.state.spinning||fc.state.auto||fc.state.queued||fc.isCeleb();
  // Menu, passaporte, presente ou aba Escolhas por cima da slot: nada se mexe atrás deles.
  const aVista=()=>{const r=cells[4].getBoundingClientRect(),n=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!n&&stage.contains(n);};
+ // Direto no King: a tela do jogo não precisa se refazer por causa de um gesto. Quando ele acaba, o King volta sozinho ao repouso.
+ const gesto=nome=>{if(!reduced())window.KingRico?.play(nome);};
+ // Três rumos, um de cada vez: da esquerda para a direita, do meio para fora e de cima para baixo.
+ const RUMOS=[i=>(i%3)*85+Math.floor(i/3)*45,i=>Math.hypot(i%3-1,Math.floor(i/3)-1)*130,i=>Math.floor(i/3)*110+(2-i%3)*40];
  function onda(k,ms){
   if(reduced())return;
-  cells.forEach((c,i)=>{const e=1+([0,2,6,8].includes(i)?.45:1)*k;c.firstElementChild?.animate([{transform:'scale(1)'},{transform:`scale(${e})`,offset:.4},{transform:`scale(${1-k*.2})`,offset:.75},{transform:'scale(1)'}],{duration:ms,delay:(i%3)*85+Math.floor(i/3)*45,easing:'ease-in-out'});});
+  const atraso=RUMOS[rumo++%3];
+  cells.forEach((c,i)=>{const e=1+([0,2,6,8].includes(i)?.45:1)*k;c.firstElementChild?.animate([{transform:'scale(1)'},{transform:`scale(${e})`,offset:.4},{transform:`scale(${1-k*.2})`,offset:.75},{transform:'scale(1)'}],{duration:ms,delay:atraso(i),easing:'ease-in-out'});});
  }
  function convida(){
-  if(ocupado()){parou=Date.now();convites=0;return;}
-  if(convites>3||Date.now()-parou<(convites?8000:3000)||!aVista())return;
-  convites++;parou=Date.now();onda(.075,560);
+  if(ocupado()){parou=mexeu=Date.now();vez=0;return;}
+  if(vez>=PAUSAS.length||Date.now()-parou<PAUSAS[vez]||!aVista())return;
+  parou=Date.now();
+  if(vez++%2===0)return onda(vez>1?.075:.09,560);
+  // Com o embalo quente ou para quem acabou de chegar, os gestos são os mais animados. O mesmo gesto nunca vem duas vezes seguidas.
+  const lista=sessao.degrau()>1||sessao.chegando()?VIVOS:GESTOS;if(lista[gestos%4]===fc.state.kingMood)gestos++;
+  gesto(lista[gestos++%4]);
  }
 
  // ---------- suspense ----------
  // O giro já foi confirmado; daqui sai só como a última fita vai chegar. Ela para sempre na peça que a carteira mandou.
- let agora=null,riscos=null,estilo='',crescidas=[],partes=0;
+ // Quatro jeitos que se distinguem de relance, mesmo no ritmo rápido (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Cada um tem o próprio desenho, som e câmera (roda.css):
+ //   estrelas  estrelas saltam do par e sobem pela última fita, toda em ouro; a slot avança macia
+ //   traço     um risco sai do par e fecha um anel de mira na casa que falta; a slot avança de uma vez, junto com o anel
+ //   pulsa     o par bate como coração, com um anel rosa a cada batida e a última fita no mesmo compasso; a slot sobe um degrau por batida
+ //   lupa      o par cresce, o resto encolhe e a slot vem devagar até a última fita parar, no maior avanço dos quatro
+ let agora=null,camada=null,estilo='',crescidas=[],partes=0,batidas=[];
  function gira(grade){
   limpa();agora=sessao.gira(grade);
   if(agora&&estilo)agora.estilo=estilo;estilo='';
@@ -100,34 +121,53 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  const parada=()=>agora.estilo==='pulsa'||agora.estilo==='lupa'?'big':'soft';
  // 300 a 500 ms a mais no ritmo rápido; nos outros, na mesma proporção.
  const tempos=()=>{const ms=agora.extra*sessao.ritmo().giro/.6;return {S2:ms,H:ms*.35,L:ms*.65};};
+ const BATE=330;
  const SOM={
   estrelas(){fc.sfxAntic();},
-  traco(){toca(...[392,523.25,659.25,784,1046.5].map((f,i)=>['bell',f,.34,.05+i*.008,i*.11]));},
-  pulsa(){toca(['tone',92,.16,'sine',.16],['tone',74,.2,'sine',.13,.15],['tone',92,.16,'sine',.18,.46],['tone',74,.2,'sine',.15,.61]);fc.hap?.('tease');},
+  traco(){toca(...[392,523.25,659.25,784].map((f,i)=>['bell',f,.3,.05+i*.008,i*.07]),['bell',1046.5,.5,.09,.3]);},
+  pulsa(){batidas.forEach((_,i)=>toca(['tone',92,.15,'sine',.17,i*BATE/1e3],['tone',70,.18,'sine',.14,i*BATE/1e3+.12]));fc.hap?.('tease');},
   lupa(){toca(...[261.63,311.13,369.99,440,523.25,622.25].map((f,i)=>['pluck',f,.055+i*.006,.3,i*.1]));}
  };
  function suspense(){
   if(!agora)return fc.sfxAntic();
-  fc._zoom?.suspense(true);
-  try{SOM[agora.estilo]();}catch{}
-  const pecas=[...new Set(agora.pares.flatMap(p=>p.casas.slice(0,2)))];
-  if(agora.estilo==='traco'){
-   // Um risco de luz sai do par e aponta a casa que falta, na linha ou na diagonal.
-   const caixa=rolos.getBoundingClientRect(),meio=i=>{const r=cells[i].getBoundingClientRect();return [(r.x+r.width/2-caixa.x)/caixa.width*1000,(r.y+r.height/2-caixa.y)/caixa.height*1000];};
-   riscos=svg('svg',{class:'tr-riscos',viewBox:'0 0 1000 1000',preserveAspectRatio:'none','aria-hidden':'true'});
-   for(const p of agora.pares){const [a,b]=[meio(p.casas[0]),meio(p.casas[2])];for(const camada of ['fora','dentro']){const l=svg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:camada+(p.vilao?' vilao':''),pathLength:1,'vector-effect':'non-scaling-stroke'});riscos.append(l);
-    if(!reduced())l.animate([{strokeDasharray:'0 1.2'},{strokeDasharray:'1 1.2'}],{duration:380,easing:'ease-out'});}}
-   rolos.prepend(riscos);
+  const {estilo:qual,pares:lista}=agora,pecas=[...new Set(lista.flatMap(p=>p.casas.slice(0,2)))],dura=sessao.ritmo().passo+tempos().S2;
+  // Quantas batidas cabem até a última fita parar: duas no ritmo rápido, mais nos outros.
+  batidas=qual==='pulsa'?Array.from({length:Math.max(2,Math.floor(dura/BATE))},(_,i)=>setTimeout(()=>{stage.dataset.trBatida=i+1;},i*BATE)):[];
+  stage.style.setProperty('--tr-dura',Math.round(dura)+'ms');fc._zoom?.suspense(true);
+  try{SOM[qual]();}catch{}
+  // Centro e meia largura de cada casa, no quadro das fitas.
+  const caixa=rolos.getBoundingClientRect(),casa=i=>{const r=cells[i].getBoundingClientRect();return [(r.x+r.width/2-caixa.x)/caixa.width*100,(r.y+r.height/2-caixa.y)/caixa.height*100,r.width/2/caixa.width*100,r.width/2/caixa.height*100];};
+  camada=document.createElement('div');camada.className='tr-cena';camada.setAttribute('aria-hidden','true');
+  const poe=(classe,[x,y,rx,ry],k)=>{const n=document.createElement('i');n.className=classe;n.style.cssText=`left:${x-rx*k}%;top:${y-ry*k}%;width:${2*rx*k}%;height:${2*ry*k}%`;camada.append(n);return n;};
+  if(qual==='traco'){
+   // Um risco de luz sai do par, na linha ou na diagonal, e fecha o anel na casa que falta.
+   const riscos=svg('svg',{class:'tr-riscos',viewBox:'0 0 1000 1000',preserveAspectRatio:'none'});camada.append(riscos);
+   for(const p of lista){const a=casa(p.casas[0]),b=casa(p.casas[2]);for(const parte of ['fora','dentro']){const l=svg('line',{x1:a[0]*10,y1:a[1]*10,x2:b[0]*10,y2:b[1]*10,class:parte+(p.vilao?' vilao':''),pathLength:1,'vector-effect':'non-scaling-stroke'});riscos.append(l);
+    if(!reduced())l.animate([{strokeDasharray:'0 1.2'},{strokeDasharray:'1 1.2'}],{duration:240,easing:'ease-out'});}}
+   for(const alvo of new Set(lista.map(p=>p.casas[2]))){const m=poe('tr-mira'+(lista.some(p=>p.vilao&&p.casas[2]===alvo)?' vilao':''),casa(alvo),.82);
+    if(!reduced())m.animate([{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'scale(.9)',offset:.6},{opacity:1,transform:'scale(1)'}],{duration:260,delay:190,easing:'ease-out',fill:'backwards'});}
   }
+  rolos.prepend(camada);
   if(reduced())return;
   // Nos cantos a peça cresce menos, para continuar dentro do círculo (V-63).
   // O tamanho da peça é da folha de estilo e não se deixa animar (scale !important): o movimento vai por cima, em transform.
-  const cresce=i=>[0,2,6,8].includes(i)?1.05:1.12,anda=(i,quadros,o)=>cells[i].firstElementChild?.animate(quadros.map(([k,offset])=>({transform:`scale(${k})`,...(offset&&{offset})})),o);
-  if(agora.estilo==='pulsa')for(const i of pecas)anda(i,[[1],[cresce(i),.3],[.95,.55],[1]],{duration:460,iterations:2,easing:'ease-out'});
+  const canto=i=>[0,2,6,8].includes(i),anda=(i,quadros,o)=>cells[i].firstElementChild?.animate(quadros.map(([k,offset])=>({transform:`scale(${k})`,...(offset&&{offset})})),o);
+  if(qual==='estrelas'){
+   pecas.forEach((i,n)=>{const [x,y,rx,ry]=casa(i);for(let k=0;k<4;k++){const a=(k*90+45+n*25)*Math.PI/180,e=poe('tr-estrela',[x+rx*.72*Math.cos(a),y+ry*.72*Math.sin(a),rx,ry],.42);
+    e.animate([{opacity:0,transform:'scale(.1) rotate(-50deg)'},{opacity:1,transform:'scale(1.1) rotate(0deg)',offset:.4},{opacity:0,transform:'scale(.2) rotate(50deg)'}],{duration:460,delay:k*75+n*30,easing:'ease-in-out',fill:'both'});}});
+  }
+  if(qual==='pulsa')for(const i of pecas){
+   anda(i,[[1],[canto(i)?1.08:1.18,.28],[.95,.62],[1]],{duration:BATE,iterations:batidas.length,easing:'ease-out'});
+   poe('tr-pulso'+(lista.some(p=>p.vilao&&p.casas.includes(i))?' vilao':''),casa(i),.8).animate([{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'scale(.95)',offset:.2},{opacity:0,transform:'scale(1.42)'}],{duration:BATE,iterations:batidas.length,easing:'ease-out',fill:'both'});
+  }
   // Lupa: os pares crescem, as outras peças já paradas recuam, e tudo fica assim até a última fita parar.
-  if(agora.estilo==='lupa')crescidas=[0,1,3,4,6,7].map(i=>{const e=pecas.includes(i)?cresce(i):.8;return [i,e,anda(i,[[1],[e]],{duration:520,easing:'cubic-bezier(.3,1.2,.5,1)',fill:'forwards'})];});
+  if(qual==='lupa')crescidas=[0,1,3,4,6,7].map(i=>{const e=pecas.includes(i)?canto(i)?1.07:1.17:.7;return [i,e,anda(i,[[1],[e]],{duration:360,easing:'cubic-bezier(.3,1.2,.5,1)',fill:'forwards'})];});
  }
- function limpa(){delete stage.dataset.suspense;fc._zoom?.suspense(false);for(const [i,e,a] of crescidas)if(a){a.cancel();cells[i].firstElementChild.animate([{transform:`scale(${e})`},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});}crescidas=[];if(riscos){const r=riscos;riscos=null;r.classList.add('sai');setTimeout(()=>r.remove(),240);}agora=null;}
+ function limpa(){
+  batidas.forEach(clearTimeout);batidas=[];delete stage.dataset.trBatida;delete stage.dataset.suspense;fc._zoom?.suspense(false);
+  for(const [i,e,a] of crescidas)if(a){a.cancel();cells[i].firstElementChild.animate([{transform:`scale(${e})`},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});}crescidas=[];
+  if(camada){const c=camada;camada=null;c.classList.add('sai');setTimeout(()=>c.remove(),240);}agora=null;
+ }
 
  // ---------- tamanho da festa ----------
  // O visor volta à cor neutra quando a rodada acaba, e no retorno parcial isso levava menos de um segundo. Aqui a cor fica o tempo pedido; o próximo giro apaga na hora.
@@ -148,12 +188,18 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
    calada();toca(['bell',a,.5,.05],['bell',b,.6,.045,.16]);fc.hap?.('tap');segura('parte',1900);
    return n;
   }
-  // Com embalo, a mesma festa fica mais viva: King mais animado, mais moedas, peças em onda e fogos que respondem na hora. Sem embalo ela é a de sempre, nunca menor.
-  fc._vigor=v;strike(multiplicou);
-  if(v>.15){onda(.05+.07*v,420);salva(Math.ceil(v*3));if(n==='normal')toca(...[1046.5,1318.5,1568].slice(0,Math.ceil(v*3)).map((f,i)=>['bell',f,.4,.035+.015*v,.16+i*.08]));}
+  // Com embalo, a mesma festa fica bem mais viva (dono, 29/12: "deixe a diferença entre embalo baixo e alto bem clara, principalmente nas festas de 1× e 3×"). Sem embalo ela é a de sempre, nunca menor.
+  //   morno   peças em onda, números da roda pulando atrás da luz, um fogo no céu, mais moedas
+  //   quente  duas luzes correndo a roda duas vezes, dois ou três fogos, King um degrau acima e pulando mais alto
+  //   topo    três luzes na roda, quase o triplo de moedas num jorro mais aberto, luz atrás da roda já no prêmio de 1 aposta, e fogos com chuva de moedas no de 3
+  const topo=Math.max(0,(v-.5)*2);
+  fc._vigor=v;abre(v);strike(multiplicou);
+  if(v>.15){onda(.06+.08*v,420);salva(Math.ceil(v*3));if(n==='normal')toca(...[1046.5,1318.5,1568,2093].slice(0,Math.ceil(v*4)).map((f,i)=>['bell',f,.4,.035+.02*v,.16+i*.075]));}
+  if(n==='normal'&&topo>.3){sunburst(800+500*topo);setTimeout(lamps,300);}
   if(n==='maior'){
-   setTimeout(()=>{lamps();fc._zoom?.pousa();},230);sunburst(1300+500*v);
+   setTimeout(()=>{lamps();fc._zoom?.pousa();},230);sunburst(1300+900*v);
    toca(...[784,1046.5,1318.5].map((f,i)=>['bell',f,.5,.06,.12+i*.09]));
+   if(topo>.1&&!mega){fest(cells[4],.3+.4*topo);setTimeout(()=>{lamps();salva(3);},620);toca(...[1568,2093].map((f,i)=>['bell',f,.6,.06,.4+i*.09]));}
   }
   if(n==='maxima'){
    // MEGA e MAX já soltaram fogos no estouro: aqui não se repete a chuva por cima dela.
@@ -167,14 +213,18 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  function fecha(won){rodada=won;return won.steps?{maior:260+200*v,maxima:900}[atual]||0:0;}
  const grande=(ganho,aposta)=>nivel(ganho,rodada?.custo||aposta)==='maxima';
  const quieta=()=>atual==='parte'||atual==='minima';
- // Quantas moedas voam até a carteira, sobre o de sempre. O valor pago é o mesmo.
- const moedas=()=>quieta()?.6:1+.6*v;
+ // Quantas moedas voam até a carteira, sobre o de sempre: até 2,7 vezes no topo (14 viram 38), com teto de 44. O valor pago é o mesmo.
+ const TETO=44,moedas=()=>quieta()?.6:(1+1.7*v)*ensaio;
+ // Com mais moedas o jorro abre mais, na mesma duração.
+ let ensaio=1;
+ const jorro=fc._coinPace&&{burst:fc._coinPace.burst,spread:fc._coinPace.spread,reach:fc._coinPace.reach};
+ function abre(v){if(jorro)Object.assign(fc._coinPace,{burst:jorro.burst+80*v,spread:jorro.spread+.35*v,reach:jorro.reach+.5*v});}
  function rei(ganho,aposta,especial){
   const f=sessao.acaba({ganho,custo:rodada?.custo||aposta,especial:especial||!!rodada?.steps&&!ganho});
   if(window.KingRico?.tom)window.KingRico.tom.forca=f.forca;
   rodada=null;embalo();return f.humor;
  }
- function comeca(){atual='nada';rodada=null;v=fc._vigor=0;clearInterval(recebendo);delete stage.dataset.festa;}
+ function comeca(){atual='nada';rodada=null;v=fc._vigor=0;abre(0);clearInterval(recebendo);delete stage.dataset.festa;}
 
  // ---------- ritmo ----------
  const usa=nome=>{sessao.troca(nome);fc.setState({turbo:sessao.ritmo().turbo});};
@@ -184,7 +234,9 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
 
  // Aba Escolhas: ver cada festa, suspense e embalo sem esperar a sorte. A festa mostrada aqui não paga nem gasta moeda.
  const demo={
-  festa(n){const pago=100;comeca();const u={parte:6000,normal:15000,maior:45000,maxima:150000}[n];fc._mostraTotal(u);total(u,pago,false,false);fc.kingSet(n==='parte'?Object.keys(PARCIAIS)[partes%3]:humor(n,false,0,1,{v}));
+  festa(n){const pago=100;comeca();const u={parte:6000,normal:15000,maior:45000,maxima:150000}[n];fc._mostraTotal(u);total(u,pago,false,false);if(!quieta())fc._voltaDeLuz(v);const h=n==='parte'?Object.keys(PARCIAIS)[partes%3]:humor(n,false,0,1,{v});if(window.KingRico?.tom)window.KingRico.tom.forca=1+.55*v;fc.kingSet(h);
+   // As moedas voam só de mostra: valem zero, e o saldo não se mexe.
+   ensaio={parte:1,normal:1,maior:22/14,maxima:32/14}[n];fc.coinFly(0,()=>{});ensaio=1;
    // Sem rodada em curso o visor volta sozinho à cor neutra; enquanto a festa é mostrada aqui, ele fica aceso.
    segura(n,n==='maxima'?3600:2200);
    setTimeout(()=>{if(fc.cloudBusy())return;comeca();fc._mostraTotal(0);fc.kingSet('idle');},n==='maxima'?3600:2200);},
@@ -192,5 +244,5 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   embalo(v){sessao.poe(v);embalo();},
   volta(){sessao.volta(Infinity);embalo();recebe();}
  };
- return fc._festa={gira,parada,tempos,suspense,limpa,total,fecha,custo,grande,quieta,moedas,rei,comeca,demo};
+ return fc._festa={gira,parada,tempos,suspense,limpa,total,fecha,custo,grande,quieta,moedas,TETO,rei,comeca,demo};
 }

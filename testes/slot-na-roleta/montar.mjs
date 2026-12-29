@@ -360,17 +360,24 @@ await troca('ui/menu.js',["    .kr-menu-progress{",`    .kr-menu-receipt{margin:
         h('div',null,'Variação do saldo',h('strong',null,receipt.change.toLocaleString('pt-BR',{signDisplay:'exceptZero'})))),`],
  ["        h('p',null,cloud?.enabled\n","        localPreview && h('p',null,'Sure Win custa 5 vezes a aposta e garante uma trinca. O prêmio pode ser menor que o custo.'),\n        h('p',null,cloud?.enabled && !localPreview\n"]);
 // Contado o prêmio, uma luz dourada corre as doze casas no sentido horário e volta à sorteada (V-115). A luz é uma face de ouro presa a cada casa: só a opacidade dela muda, a casa não se mexe.
+// Com embalo (dono, 29/12: "aumente o destaque dos números da roleta quando o embalo estiver alto") a mesma luz vira corrida: morno, os números pulam quando ela passa; quente, duas luzes e duas voltas; no topo, três luzes.
+// Cada número pula dentro da própria casa. Quem se mexe é o número: a casa gira por transform, e animar transform nela juntava as doze no alto da roda (da V-97 à V-114).
 await troca(P+'royal-wheel.mjs',[" const clear=()=>pockets.forEach(p=>p.classList.remove('is-winning','is-drawn','is-calm'));",` const luzes=pockets.map(casa=>{const luz=document.createElement('i');luz.className='kr-luz-casa';luz.setAttribute('aria-hidden','true');casa.append(luz);return luz;}),pulsos=new Set();
  function apagarVolta(){for(const pulso of pulsos)pulso.cancel();pulsos.clear();}
- function volta(){
-  if(reduced()||!pockets[index].classList.contains('is-drawn'))return;
+ function volta(v=0){
+  if(reduced()||raf)return;
+  if(!pockets[index].classList.contains('is-drawn'))destacar();
   apagarVolta();
-  const total=luzes.length;
-  for(let passo=0;passo<=total;passo++){
-   const chegada=passo===total,fase=passo/total,luz=luzes[(index+passo)%total];
-   // Avança em sentido horário, com uma leve desaceleração na chegada.
-   const pulso=luz.animate([{opacity:0},{opacity:1,offset:chegada?.16:.26},{opacity:1,offset:chegada?.34:.41},{opacity:chegada?.78:.44,offset:.65},{opacity:0}],{delay:930*fase*(.82+.18*fase),duration:chegada?360:196});
-   pulsos.add(pulso);pulso.onfinish=()=>pulsos.delete(pulso);
+  const total=luzes.length,juntas=v>.75?3:v>.4?2:1,voltas=v>.4?2:1,passos=total*voltas,alto=v>.15?1.14+.2*v:0;
+  const toca=(peca,quadros,tempo)=>{const pulso=peca.animate(quadros,tempo);pulsos.add(pulso);pulso.onfinish=()=>pulsos.delete(pulso);};
+  for(let passo=0;passo<=passos;passo++){
+   // Avança em sentido horário, com uma leve desaceleração na chegada, que é sempre uma luz só, na casa sorteada.
+   const chegada=passo===passos,fase=passo/passos,delay=930*voltas*fase*(.82+.18*fase);
+   for(let k=0;k<(chegada?1:juntas);k++){
+    const casa=(index+passo+k*total/juntas)%total;
+    toca(luzes[casa],[{opacity:0},{opacity:1,offset:chegada?.16:.26},{opacity:1,offset:chegada?.34:.41},{opacity:chegada?.78:.44,offset:.65},{opacity:0}],{delay,duration:chegada?360:196});
+    if(alto&&casa!==index)toca(pockets[casa].firstElementChild,[{transform:'scale(1)'},{transform:'scale('+alto+')',offset:.38},{transform:'scale(.97)',offset:.74},{transform:'scale(1)'}],{delay,duration:280,easing:'ease-in-out'});
+   }
   }
  }
  const clear=()=>{apagarVolta();pockets.forEach(p=>p.classList.remove('is-winning','is-drawn','is-calm'));};`]);
@@ -414,7 +421,7 @@ await troca('ui/park/park.css',[".park-tony-lines polyline{fill:none;stroke:#ed3
 // Contexto da sessão (dono, 27/12): festa do tamanho do prêmio, suspense, King pela sequência, embalo e ritmo. Contas em sessao.mjs, tela em festa.mjs. Nada aqui chega perto do sorteio.
 const royalUi=await readFile(path.join(jogo,P,'royal-ui.mjs'),'utf8');
 await troca(P+'royal-ui.mjs',["import {installPasse} from './passaporte.mjs';","import {installPasse} from './passaporte.mjs';\nimport {installFesta} from './festa.mjs';"],
- ['  strike(x.cascade.spinX>1);\n }',"  festa.total(won.units,won.custo,x.cascade.spinX>1,won.mega);\n  if(!festa.quieta())wheel.volta();\n }"],
+ ['  strike(x.cascade.spinX>1);\n }',"  festa.total(won.units,won.custo,x.cascade.spinX>1,won.mega);\n  if(!festa.quieta())wheel.volta(fc._vigor);\n }"],
  // Visor em joia (V-115): o número é texto, na letra do jogo. O tamanho reserva a margem das duas facetas, inclusive no salto do total.
  [royalUi.match(/ const DIGITS=[\s\S]*?\n display\('Prêmio','0'\);\n/)[0],` function display(title,amount){
   right.setAttribute('aria-label',title);right.textContent=amount;
@@ -428,7 +435,7 @@ await troca(P+'royal-ui.mjs',["import {installPasse} from './passaporte.mjs';","
  ['const won={steps:0,','fc._mega=false;const won={custo:festa.custo(),get mega(){return fc._mega;},steps:0,'],
  ['if(won.steps)fc._payLead=0;','fc._payLead=festa.fecha(won);if(!won.steps)fc._payLead=undefined;'],
  ['const pace=fc.state.turbo ? .58 : 1;','const pace=fc._sessao.ritmo().cena;'],
- [' const flash=fc.lightsFlash.bind(fc),',` fc._mostraTotal=u=>display(u?'TOTAL':'Prêmio',u?money(u/100):'0');
+ [' const flash=fc.lightsFlash.bind(fc),',` fc._mostraTotal=u=>display(u?'TOTAL':'Prêmio',u?money(u/100):'0');fc._voltaDeLuz=wheel.volta;
  const festa=installFesta(fc,{stage,strike,calada:()=>{struck=cash=true;},lamps,sunburst,fest,coins,cells,right,reduced});
  const flash=fc.lightsFlash.bind(fc),`]);
 await troca('Fortune Circus.dc.html',
@@ -443,17 +450,17 @@ await troca('Fortune Circus.dc.html',
  ["this.kingSet(res.win >= bet * 20 ? 'cheer' : res.win > 0 || hasSpecial ? 'happy' : 'sad');\n    const big = res.win >= bet * 20, got","const big = this._festa ? this._festa.grande(res.win, bet) : res.win >= bet * 20;\n    this.kingSet(this._festa ? this._festa.rei(res.win, bet, hasSpecial) : big ? 'cheer' : res.win > 0 || hasSpecial ? 'happy' : 'sad');\n    const got"],
  ["if (res.win > 0) { if(!got)this.sfxWin(big); if (big&&!got) this.sfxCoins();","if (res.win > 0 && !this._festa?.quieta()) { if(!got)this.sfxWin(big); if (big&&!got) this.sfxCoins();"],
  ["['happy','cheer'].includes(this.state.kingMood)","['happy','cheer','dance'].includes(this.state.kingMood)"],
- // Embalo: só a quantidade de moedas desenhadas; o valor que elas levam é o mesmo.
- ['const n = Math.min(P.max, amount >= bet * 12 ? 32 : amount >= bet * 4 ? 22 : 14);','const n = Math.min(P.max, Math.round((amount >= bet * 12 ? 32 : amount >= bet * 4 ? 22 : 14) * (this._festa?.moedas() ?? 1)));'],
+ // Embalo: só a quantidade de moedas desenhadas; o valor que elas levam é o mesmo. O teto da prévia (32) sobe para o de festa.mjs.
+ ['const n = Math.min(P.max, amount >= bet * 12 ? 32 : amount >= bet * 4 ? 22 : 14);','const n = Math.min(this._festa?.TETO ?? P.max, Math.round((amount >= bet * 12 ? 32 : amount >= bet * 4 ? 22 : 14) * (this._festa?.moedas() ?? 1)));'],
  // Ritmo: os números do rápido são os de sempre.
  ['const turbo = !!this.state.turbo, spT = turbo ? 0.6 : 1;','const turbo = !!this.state.turbo, q = this._sessao?.ritmo(), spT = q ? q.giro : turbo ? 0.6 : 1;'],
  ['v0: 3.35 * (turbo ? 1.35 : 1), A: turbo ? 115 : 155','v0: 3.35 * (q ? q.v : turbo ? 1.35 : 1), A: q ? q.A : turbo ? 115 : 155'],
  ['this.doSpin(); }, 600);','this.doSpin(); }, this._sessao?.ritmo().vao ?? 600);'],
  ['this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, 280);','this._spinQueued = false; this.setState({ queued: false }); this.doSpin(); }, Math.max(280, this._sessao?.falta() ?? 0));']);
-// King: reações novas com as poses que ele já tem. A sequência só regula a força do movimento; parado, ele continua parado.
+// King: reações novas com as poses que ele já tem. A sequência só regula a força do movimento; parado, ele continua parado. Com o embalo no topo ele ginga entre um giro e outro (tom.ginga, em festa.mjs).
 for(const f of ['KingRico.dc.html','King Rico.dc.html'])await troca(f,
- ['this._api = { play:','this._api = { tom: { forca: 1, sorri: false }, play:'],
- ["let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {","let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {\n      if (this._api?.tom.sorri) f = 'happy';"],
+ ['this._api = { play:','this._api = { tom: { forca: 1, sorri: false, ginga: 0 }, play:'],
+ ["let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {","let f = 'master', y = 0, r = 0, sx = 1, sy = 1;\n    if (m === 'idle') {\n      if (this._api?.tom.sorri) f = 'happy';\n      if (this._api?.tom.ginga) { const h = Math.min(1, u / .8), w = Math.sin(u * 3.1); r = 1.7 * h * w; y = -2.8 * h * Math.abs(w); }"],
  ["    } else if (m === 'sad') {",`    } else if (m === 'espera') {
       // Expectativa: inclina para a slot, acompanha de um lado ao outro e volta.
       if (u >= 1.5) return this.pose(t, u - 1.5, 'idle');
@@ -532,6 +539,8 @@ await troca('Fortune Circus.dc.html',['incBet = () => { if (!this.state.spinning
 await troca('Fortune Circus.dc.html',["background-image: url('assets/symbols/roda-escudo.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n      </div>","background-image: url('assets/symbols/roda-escudo.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n        <div style=\"display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1.5px rgba(255,210,87,.35);\"><div style=\"width: 54px; height: 54px; background-image: url('assets/symbols/roda-passaporte.webp'); background-size: contain; background-repeat: no-repeat; background-position: 50% 50%;\"></div></div>\n      </div>"]);
 // O nível por saldo saiu: os testes cobram o lugar do passaporte. A fita decorativa ganhou uma peça, então cabe uma esmeralda a menos.
 await troca('tests/preview-balance.test.mjs',['{...reply.park,coinLevel:before.coinLevel,nextLevelCoins:before.nextLevelCoins}','{...reply.park}'],['  // A fase só sobe com o saldo; todo o resto fica igual.\n  assert.ok(reply.park.coinLevel>=before.coinLevel);\n','']);
+// O saldo agora anda uma vez por quadro (desempenho.patch): o teste passa pelos quadros do voo, em vez de pular direto para o fim.
+await troca('tests/adapters.test.cjs',['  g.coinFly(amount,()=>{});frame();\n  assert.ok(pending.length>1)','  g.coinFly(amount,()=>{});for(let t=100;t<4000;t+=16)frame(t);\n  assert.ok(pending.length>1)']);
 await troca('tests/reel-tape.test.cjs',['assert.equal(gems.length,6);','assert.ok(gems.length>=5);']);
 await troca('tests/cascade.test.mjs',['assert.equal(receipt.park.coinLevel,Math.max(1,Math.floor(receipt.player.balance/1000)-4)); // Só o saldo abre fase.','assert.equal(receipt.park.coinLevel,1); // Saldo não abre lugar.'],
  ['assert.equal(unlock.park.coinLevel,2);','assert.equal(unlock.park.coinLevel,1);'],['assert.equal(unlock.park.nextLevelCoins,7000);','assert.equal(unlock.park.nextLevelCoins,undefined);'],

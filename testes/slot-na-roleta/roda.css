@@ -88,8 +88,13 @@
  /* Da slot para o multiplicador, disco e janela andam na mesma curva (V-106): sem isto um chegava antes do outro. */
  .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.04;--tr-s:.94;--tr-anda:.36s cubic-bezier(.4,0,.22,1)}
  .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel){--tr-z:1.068;--tr-s:1.1065;--tr-anda:.38s cubic-bezier(.3,0,.3,1)}
- /* Suspense: cresce devagar até a última fita parar. Joia e escudo: avança enquanto as duas peças brilham. */
- .park-circus-stage.tr-aberta.tr-apurando.tr-suspense:has(.kr-wheel){--tr-s:1.17}
+ /* Suspense: cada jeito tem a própria câmera (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas avança macio, traço de uma vez, junto com o anel, pulsa um degrau por batida, e lupa vem devagar até a última fita
+    parar e é o maior dos quatro. --tr-dura é o tempo que falta para ela parar (festa.mjs). Joia e escudo: avança enquanto as duas peças brilham. */
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense:has(.kr-wheel){--tr-s:1.15}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="traco"]:has(.kr-wheel){--tr-s:1.18}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="pulsa"]:has(.kr-wheel){--tr-s:1.14}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="pulsa"][data-tr-batida]:not([data-tr-batida="1"]):has(.kr-wheel){--tr-s:1.18}
+ .park-circus-stage.tr-aberta.tr-apurando.tr-suspense[data-suspense="lupa"]:has(.kr-wheel){--tr-s:1.2}
  .park-circus-stage.tr-aberta.tr-apurando.tr-poder:has(.kr-wheel){--tr-s:1.16}
  /* Trinca: salta e segura enquanto as peças acendem; cada cascata salta mais que a anterior. */
  .park-circus-stage.tr-aberta.tr-apurando.kr-trio-zoom:has(.kr-wheel){--tr-s:1.2}
@@ -101,7 +106,10 @@
  .park-circus-stage.park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro="2"]:has(.kr-wheel){--tr-s:1.27}
  .park-circus-stage.park-circus-stage.tr-aberta.tr-apurando[data-tr-estouro="3"]:has(.kr-wheel){--tr-s:1.3}
  .park-circus-stage.park-circus-stage.park-circus-stage:has(.kr-wheel) .park-cabinet-body{--tr-avanca:var(--tr-anda);transition:scale var(--tr-avanca),translate var(--tr-avanca)}
- .park-circus-stage.park-circus-stage.park-circus-stage.tr-suspense:has(.kr-wheel) .park-cabinet-body{--tr-avanca:1.1s cubic-bezier(.45,0,.75,.75)}
+ .park-circus-stage.park-circus-stage.park-circus-stage.tr-suspense:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.6s cubic-bezier(.25,.1,.3,1)}
+ .park-circus-stage.park-circus-stage.park-circus-stage.tr-suspense[data-suspense="traco"]:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.2s cubic-bezier(.2,1.5,.4,1) .2s}
+ .park-circus-stage.park-circus-stage.park-circus-stage.tr-suspense[data-suspense="pulsa"]:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.16s cubic-bezier(.2,1.5,.4,1)}
+ .park-circus-stage.park-circus-stage.park-circus-stage.tr-suspense[data-suspense="lupa"]:has(.kr-wheel) .park-cabinet-body{--tr-avanca:var(--tr-dura,.7s) cubic-bezier(.4,0,.75,.8)}
  .park-circus-stage.park-circus-stage.park-circus-stage:is(.kr-trio-zoom,.tr-poder):has(.kr-wheel) .park-cabinet-body{--tr-avanca:.28s cubic-bezier(.2,1.7,.4,1)}
  .park-circus-stage.park-circus-stage.park-circus-stage[data-tr-estouro]:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.17s cubic-bezier(.2,1.5,.4,1)}
  /* SPIN: a slot salta para a frente quando as fitas arrancam e assenta no tamanho do giro. */
@@ -111,7 +119,8 @@
  .tr-aberta.tr-apurando .kr-wheel.kr-wheel .park-wheel>span>b{scale:.46;translate:0 -8.9px;transition:scale .38s ease-in-out,translate .38s ease-in-out,opacity .16s;animation:trEncolhe .54s linear}
  /* No salto do SPIN a slot passa por cima dos números: eles somem inteiros e voltam já no tamanho da fita estreita. */
  @keyframes trEncolhe{0%,66%{opacity:0}}
- .tr-aberta.tr-apurando:is(.kr-trio-zoom,.tr-suspense,.tr-poder,[data-tr-estouro]) .kr-wheel.kr-wheel .park-wheel>span>b{opacity:0}
+ /* Do primeiro suspense, joia ou trinca até a revelação a vez é da slot (tr-foco, da V-106): os números não piscam entre uma cascata e outra. */
+ .tr-aberta.tr-apurando:is(.tr-foco,.kr-trio-zoom,.tr-suspense,.tr-poder,[data-tr-estouro]) .kr-wheel.kr-wheel .park-wheel>span>b{opacity:0}
 }
 /* O King já traz uma transição própria no elemento (some e volta), por isso o !important. */
 .park-circus-stage:has(.kr-wheel) .park-mascot{transition:opacity .45s,translate var(--tr-anda)!important}
