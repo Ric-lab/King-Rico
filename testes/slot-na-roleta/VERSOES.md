@@ -4,6 +4,17 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-116 · 29/12 · Suspense em cerca de 35% dos giros sem prêmio, com quatro jeitos bem diferentes; recepção nos quatro primeiros giros da volta; embalo alto bem mais forte nos prêmios de 1 e de 3 apostas, com mais moedas, King e números da roda; onda das peças e gestos do King entre os giros; zooms da slot, salto do número sorteado e moedas de volta à força da V-105
+- V-115 · 29/12 · Reflexos mais suaves, visor redesenhado e uma luz dourada que percorre as doze casas da roda
+- V-114 · 29/12 · Teclas sem os filetes dourados; aposta, sinais e Sure Win acesos
+- V-113 · 29/12 · Botões de aposta e Sure Win com o acabamento das joias da roleta
+- V-112 · 29/12 · Faceta interna das joias mais suave junto ao aro
+- V-111 · 29/12 · Roleta com joias lapidadas e o ouro da coroa do King
+- V-110 · 29/12 · Vidro com relevo, aro em ouro claro e multiplicadores iluminados como os botões
+- V-109 · 29/12 · Casas de vidro e luz nos multiplicadores da roleta
+- V-108 · 29/12 · Botões de vidro, luz da aposta e Sure Win no traço da roleta
+- V-107 · 29/12 · Menos pausas no primeiro giro e menos trabalho de desenho na apuração
+- V-106 · 29/12 · Foco na slot durante a apuração e passagem mais suave para o multiplicador
 - V-105 · 29/12 · A roleta fica larga de novo com tudo parado e na vez dela, com números maiores; o número sorteado volta a saltar, virar ouro e acender com raios dentro da casa dele, o ponteiro volta a bater, e o clarão atrás do número que voa volta ao tamanho de antes
 - V-104 · 29/12 · A slot muda muito mais de tamanho: salta no SPIN, cresce no suspense, salta em cada trinca até cobrir a roleta, sobe um degrau a cada clarão do SUPER, MEGA e MAX, e abre de volta para o multiplicador, que estala na casa dele; os tamanhos parados não mudam
 - V-103 · 29/12 · O zoom de antes, da V-62 à V-96: no SPIN a roda avança, a slot salta por cima e fica grande até a última trinca, e só então recua para o número, que volta a saltar; saem os trancos da V-102, e nada fica menor que a slot parada, que não mudou de tamanho
