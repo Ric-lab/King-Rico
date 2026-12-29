@@ -566,10 +566,7 @@ await troca(P+'wallet-client.js',["Cloud.bonus=()=>","// Presente do dia: o da a
 const presenteBase=await readFile(path.join(jogo,'ui/park/daily-reward.js'),'utf8'),contaBase=presenteBase.slice(presenteBase.indexOf('export function dailyGift'),presenteBase.indexOf('// Cosmetic layout only'));
 await troca('ui/park/daily-reward.js',[contaBase,"export function dailyGift(player, dayKey) {\n const key=String(dayKey);\n return player?.bonus?deHoje(player.bonus,`${key.slice(0,4)}-${key.slice(4,6)}-${key.slice(6)}`):null;\n}\n\n"],
  ['// Scratch is presentation only.',"import {deHoje} from '../../prototypes/circus-preview/presente.mjs';\n// Scratch is presentation only."],
- ['<p class="park-daily-eyebrow">Dia ${gift.day} de 7</p>','<p class="park-daily-eyebrow"${gift.recomecou?\' data-recomecou\':\'\'}>${gift.recomecou?\'Você faltou: recomeçou\':gift.day>1?gift.day+\'º dia seguido\':\'1º dia\'}</p>'],
- ['<span>moedas</span></div></div>','<span>moedas</span><div class="park-daily-amanha"><i aria-hidden="true">?</i><div><b>Amanhã é maior</b><span>Se faltar, recomeça do 1º dia</span></div></div></div></div>'],
- ["moedas`;button.classList.add('is-primary')","moedas. Amanhã é maior. Se faltar, recomeça do primeiro dia.`;button.classList.add('is-primary')"]);
-await writeFile(path.join(jogo,'ui/park/daily-reward.css'),(await Promise.all([path.join(jogo,'ui/park/daily-reward.css'),path.join(aqui,'presente.css')].map(f=>readFile(f,'utf8')))).join('\n'));
+ ['Dia ${gift.day} de 7</p>','Dia ${gift.day}</p>']);
 // O dia pode virar com o jogo aberto, e no celular a página fica guardada de um dia para o outro: o presente também aparece aí, com a tela parada. Sem isso a pessoa perderia a sequência sem saber.
 await troca('ui/park/index.js',["const daily=openDailyReward(Cloud).catch(e=>Cloud.error(e));","const daily=openDailyReward(Cloud).catch(e=>Cloud.error(e));\n window.KingRicoPark.presente=()=>openDailyReward(Cloud).catch(e=>Cloud.error(e));\n const virou=()=>{if(!document.hidden&&!Cloud.dailyRewardActive&&window.__fc?._passe?.livre())window.KingRicoPark.presente();};\n document.addEventListener('visibilitychange',()=>setTimeout(virou,900));setInterval(virou,15000);"]);
 await troca(P+'test-picker.mjs',["  // Fundo: a mesma escolha",`  const abre=globalThis.KingRicoPark?.presente;
