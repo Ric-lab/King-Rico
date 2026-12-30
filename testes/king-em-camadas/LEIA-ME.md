@@ -15,10 +15,11 @@ Na raiz do repositório: `python3 -m http.server 8000` e abrir `http://localhost
 | Cabeça | desce, sobe, inclina e vira um pouco (o meio do rosto anda mais que a borda) |
 | Orelhas | abrem, fecham e batem; a ponta chega depois da raiz |
 | Tromba | dobra ao longo dela mesma, da raiz para a ponta, presa entre a boca e a gola |
-| Olhos | a íris anda, abre no prêmio e fecha no susto; as pálpebras fecham cada uma por si; as sobrancelhas sobem e inclinam |
+| Olhos | o branco é uma peça inteira, limpa em qualquer direção; a íris anda, abre no prêmio e fecha no susto; as pálpebras fecham cada uma por si; as sobrancelhas sobem e inclinam |
 | Boca e bochechas | sorriso, triste, aberta e susto; no sorriso a bochecha sobe e o olho sorri junto; o queixo desce com a boca |
 | Braço solto | caído, mão aberta e erguido, os três desenhos aprovados, com cotovelo e punho; a troca de desenho leva um quadro só |
-| Coroa, gola, capa | chegam atrasadas no pulo e assentam |
+| Coroa e gola | chegam atrasadas no pulo e assentam |
+| Capa | cada lado é pano e forro, separados. O pano pende do ombro: abre junto com o braço, a barra dourada chega logo depois, e enche de ar na queda do pulo. O forro quase não anda |
 | Cajado | **rígido**: só gira em volta do pé, com a mão presa nele |
 
 O corpo fica sempre em pé e respira. Cada parte persegue o alvo da reação como mola, então nada troca de desenho de repente.
@@ -30,12 +31,14 @@ São regras de animador tiradas da skill `animate-characters` (github.com/codepa
 - **Nada para junto.** Olho primeiro, depois cabeça, corpo, e por fim tromba, orelha, coroa e capa. No código é o terceiro número de cada canal em `CANAIS`.
 - **Os dois lados não são espelho.** Uma orelha e uma sobrancelha chegam depois das do outro lado; o lado que atrasa muda a cada reação (`LADOS`).
 - **O que pende fica para trás.** Cotovelo depois do ombro, mão depois do cotovelo, ponta da tromba depois da raiz.
+- **A capa vai com o braço.** Braço que gira mais de 20 graus leva o pano junto, e a barra chega até 0,45 s depois do ombro, sem ficar balançando. O dono viu o braço subir com a capa parada e não gostou.
+- **Piscada com um olho só é um gesto.** Só em `pisca` e `olha`, com o King parado e olhando para quem joga. Em prêmio, tchau, torcida e no resto, os dois olhos piscam juntos.
 - **O pulo tem peso.** Agacha antes, sobe freando, fica um instante no alto, cai mais depressa do que subiu e amassa um pouco na batida. O pé não escorrega no chão.
 - **Todo caminho é curva.** Mão, orelha, tromba e coroa fazem arco, nunca linha reta.
 - **Parado também vive.** Sete gestos pequenos (`CENAS`), um de cada vez, com descanso entre eles e nunca o mesmo duas vezes seguidas: troca o peso de perna, fareja, abana as orelhas, respira fundo, admira o cajado, ajeita a coroa, sorri para quem joga.
 - **Continua valendo o que o dono já recusou:** corpo sempre em pé, cajado rígido com a mão presa, sem tremida, sem tromba erguida.
 
-`node oficina/animador.cjs [pasta das imagens]` passa as 14 reações por essas regras. Em 30/12/2026 a primeira versão (commit `63f63f3`) reprovava nas 14, com 28 faltas; esta não tem nenhuma. As mesmas contas saem em imagem: `caminhos.png` (por onde passam mão, tromba, coroa e orelha) e `silhuetas.png` (a pose lida só pelo contorno).
+`node oficina/animador.cjs [pasta das imagens]` passa as 14 reações por essas regras. Em 30/12/2026 a primeira versão (commit `63f63f3`) reprovava nas 14, com 28 faltas; a segunda (commit `26b1498`) passava, e reprova em 19 pontos depois que entraram as conferências da capa e da piscada; esta não tem nenhuma. As mesmas contas saem em imagem: `caminhos.png` (por onde passam mão, tromba, coroa e orelha) e `silhuetas.png` (a pose lida só pelo contorno).
 
 ## Reações
 
@@ -43,9 +46,9 @@ As mesmas que o jogo já chama (`play` e `reelStop`): `idle`, `root` (olhando as
 
 ## Números (30/12/2026)
 
-- Uma imagem de 127 KB e um arquivo de 3 KB. Hoje são 12 imagens, 745 KB.
-- Aberta na memória: 3,8 MB. Hoje, perto de 19 MB.
-- Um canvas e uma chamada de desenho por quadro; a conta de cada quadro leva 0,6 ms aqui e 2,5 ms com o processador quatro vezes mais lento.
+- Uma imagem de 138 KB e um arquivo de 1 KB. Hoje são 12 imagens, 745 KB.
+- Aberta na memória: 4,2 MB. Hoje, perto de 19 MB.
+- Um canvas e uma chamada de desenho por quadro; a conta de cada quadro leva 0,7 ms aqui e 2,7 ms com o processador quatro vezes mais lento.
 - Parado, montado de novo, difere do desenho aprovado em 1 nível de 255, em média.
 - **Não medido em celular de verdade.** A página mostra os quadros por segundo do aparelho.
 
@@ -70,7 +73,7 @@ node animador.cjs    # as regras de movimento
 node folha.cjs '[["cheer.png",[[0,"cheer"]],[0.1,0.3,0.5,0.7],0.5,4]]'
 ```
 
-`grava.cjs` grava a comparação com o King de hoje, ou com outra versão deste (quarto argumento: a pasta dela), e `jogo.cjs` grava dentro do teste montado (`JOGO=pasta`), com `no-jogo.js` pondo o King novo no lugar do atual.
+`grava.cjs` grava a comparação com o King de hoje, ou com outra versão deste (quarto argumento: a pasta dela; quinto: o roteiro, `antes` ou `detalhes`, que tem câmera de perto), e `jogo.cjs` grava dentro do teste montado (`JOGO=pasta`), com `no-jogo.js` pondo o King novo no lugar do atual.
 
 ## Para entrar no teste, se o dono aprovar
 
