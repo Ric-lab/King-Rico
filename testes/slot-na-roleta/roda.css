@@ -1,8 +1,8 @@
 /* TESTE · slot dentro da roleta. Entra depois do royal.css da prévia e só muda lugar, tamanho e moldura.
    Tudo parte do centro da roda: --tr-x e --tr-y, em unidades do palco (453 de largura). */
-.park-circus-stage:has(.kr-wheel){--tr-x:226.5px;--tr-y:434px;--tr-r:221px;--kr-rim:221px;--kr-wheel-size:1;--kr-hub:0px}
+.park-circus-stage:has(.kr-wheel){--tr-x:226.5px;--tr-elevacao:22px;--tr-y:calc(434px - var(--tr-elevacao));--tr-r:221px;--kr-rim:221px;--kr-wheel-size:1;--kr-hub:0px}
 /* O King espia por trás do topo da roda e sobe um pouco quando ela cresce. A roda e a slot escondem o resto do corpo. */
-.park-circus-stage:has(.kr-wheel) .park-mascot{z-index:-1!important;translate:1.9px calc(12px + var(--tr-rei));scale:.9;transform-origin:164.6px 215px}
+.park-circus-stage:has(.kr-wheel) .park-mascot{z-index:-1!important;translate:1.9px calc(12px + var(--tr-rei) - var(--tr-elevacao));scale:.9;transform-origin:164.6px 215px}
 /* Roda */
 .park-circus-stage .kr-wheel.kr-wheel{left:var(--tr-x);top:var(--tr-y);width:0;height:0;overflow:visible;transform-origin:0 0;scale:var(--tr-z);translate:0 calc(var(--tr-sobe)*-1)}
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{left:0;top:0;transform:translate(-50%,-50%)}
@@ -83,7 +83,7 @@
    Parada, a slot continua 4% maior que a da V-96, e nada na rodada fica menor que isso. A roda parada não mudou de tamanho por fora.
    Só dois números mandam aqui: --tr-z, quanto a roda cresce, e --tr-s, o tamanho da slot, em que 1 é a slot parada da V-97 à V-104 (1,1225). O resto (contadores, King e a escala da slot dentro da roda) sai deles.
    Com as fitas girando a slot fica em 1,1065: é o máximo em que os números da roda, a 0,46, cabem inteiros entre ela e a beira da tela. Acima disso ela passa por cima dos números, então eles somem e voltam na revelação. Em 1,24 ela cobre a roda inteira. */
-.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-s:.93;--tr-m:calc(var(--tr-s)*1.1225/var(--tr-z));--tr-gx:calc((var(--tr-z) - 1)*-34px);--tr-sobe:0px;--tr-gy:calc((var(--tr-z) - 1)*312px - var(--tr-sobe));--tr-gira:calc((var(--tr-z) - 1)*51.6deg);--tr-rei:calc((var(--tr-z) - 1)*-131px);--tr-aro3:723px;--tr-visor:clamp(679.5px,calc(var(--tr-aro3) - 46px),684px);--tr-anda:.62s cubic-bezier(.42,0,.36,1)}
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-s:.93;--tr-m:calc(var(--tr-s)*1.1225/var(--tr-z));--tr-gx:calc((var(--tr-z) - 1)*-34px);--tr-sobe:0px;--tr-gy:calc((var(--tr-z) - 1)*312px - var(--tr-sobe));--tr-gira:calc((var(--tr-z) - 1)*51.6deg);--tr-rei:calc((var(--tr-z) - 1)*-131px);--tr-aro3:723px;--tr-visor:calc(clamp(679.5px,var(--tr-aro3) - 46px,684px) - var(--tr-elevacao));--tr-anda:.62s cubic-bezier(.42,0,.36,1)}
 @media(prefers-reduced-motion:no-preference){
  /* Da slot para o multiplicador, disco e janela andam na mesma curva (V-106): sem isto um chegava antes do outro. */
  .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.04;--tr-s:.94;--tr-anda:.36s cubic-bezier(.4,0,.22,1)}
@@ -187,7 +187,7 @@
 .park-circus-stage:has(.kr-wheel) .park-machine-lights{display:none}
 /* O +1.000 desce para o canto livre embaixo da roda: o lado direito do King fica inteiro para o monumento. 
    A conta desfaz a escala própria do HUD: em tela curta ele anda junto com a roda, sem descer para cima do +. */
-.park-circus-stage:has(.kr-wheel) .kr-hud-ad.kr-hud-ad{top:calc((681px - var(--kr-hud-offset,0px))/var(--kr-hud-ratio,1))!important}
+.park-circus-stage:has(.kr-wheel) .kr-hud-ad.kr-hud-ad{top:calc((664px - var(--tr-elevacao) - var(--kr-hud-offset,0px))/var(--kr-hud-ratio,1))!important;scale:min(1,1 / var(--kr-hud-ratio,1));transform-origin:top center}
 .park-circus-stage .tr-contador.tr-contador b{position:absolute;opacity:0}
 .park-circus-stage .tr-contador.tr-contador :is(i,img){position:absolute;margin:-13px 0 0 -13px!important;width:26px!important;height:26px!important}
 .park-circus-stage .tr-contador.tr-contador img{opacity:0}

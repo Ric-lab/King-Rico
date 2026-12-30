@@ -28,6 +28,10 @@ for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','zoom.mjs','se
 // Uma música por lugar, no lugar da música única da base.
 await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
 await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
+// O cenário desce até o terceiro aro de luz e os pés das colunas assentam nele (scene-floor.js e o fim de roleta.css): entrou direto no site, da V-126 à V-132.
+await cp(path.join(aqui,'scene-floor.js'),path.join(jogo,'ui/park/scene-floor.js'));
+await troca('Fortune Circus.dc.html',['<script defer src="./cloud/client.js"></script>','<script defer src="./ui/park/scene-floor.js"></script>\n<script defer src="./cloud/client.js"></script>']);
+await troca(P+'place-life.mjs',["ambient.append(layer);fit();","ambient.append(layer);fit();\n  window.kingSceneFloor?.(layer.firstChild,id,PLACES.find(p=>p.id===id).art);"],["import {LIGHTS} from './place-lights.mjs';","import {LIGHTS} from './place-lights.mjs';\nimport {PLACES} from './places.mjs';"]);
 // As dez peças da slot com a mesma direção de arte (arte/simbolos.py e arte/padrao.py): quatro moram na folha da prévia, seis em arquivo próprio.
 // Os vilões só trocam na fita e na tabela de prêmios: nas cenas em que eles atacam, a cabeça continua a do corpo.
 await cp(path.join(aqui,'arte/symbols-v7.webp'),path.join(jogo,'assets/symbols-v7.webp'));

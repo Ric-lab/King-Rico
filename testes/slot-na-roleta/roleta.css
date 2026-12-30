@@ -63,6 +63,11 @@
   clip-path: ellipse(calc(284.6px / var(--tr-grade)) calc(289.6px / var(--tr-grade)) at 227px 475.5px);
 }
 
+/* Mantenha a distância da coroa quando o conjunto sobe. */
+.park-circus-stage:has(.kr-wheel) .kr-hud-row :is(.kr-hud-balance,.kr-menu-button) {
+  margin-top:calc(-1 * var(--tr-elevacao) / var(--kr-hud-ratio,1)) !important;
+}
+
 /* Saldo */
 .park-circus-scene {
   --kr-gold: linear-gradient(#fff9a8, #ffbd0a 19%, #ff9110 53%, #ffdd4b 82%, #f47704);
@@ -80,8 +85,8 @@
   --halo: #df86ff;
   top: var(--tr-visor);
   left: var(--tr-x);
-  width: 164px;
-  height: 46px;
+  width: 150px;
+  height: 42px;
   box-sizing: border-box;
   pointer-events: none;
   white-space: nowrap;
@@ -105,7 +110,7 @@
   display: grid;
   place-items: center;
   transform: scale(.86);
-  font: 800 44px/1 'Baloo 2', sans-serif;
+  font: 800 40px/1 'Baloo 2', sans-serif;
   color: #fff;
   -webkit-text-stroke: .032em #fffcff;
   text-shadow: 0 0 .05em #fff9, 0 0 .18em var(--halo), 0 0 .29em var(--halo);
@@ -233,3 +238,46 @@
   opacity: 1;
   filter: saturate(.35) brightness(.62);
 }
+
+/* Mantém o acabamento original de cada destino até o contato com o aro. */
+.kr-colunas::before, .kr-colunas::after {
+  content:"";
+  position:absolute;
+  top:var(--topo-colunas);
+  width:82px;
+  height:var(--fim-pe);
+  background:var(--paisagem) left var(--arte-colunas) / 863px 1823px no-repeat;
+  pointer-events:none;
+}
+.kr-colunas::before { left:0; }
+.kr-colunas::after { right:0; background-position-x:right; }
+.kr-colunas::before, .kr-colunas::after, .kr-pe-esq, .kr-pe-dir {
+  transform-origin:top;
+  transform:scaleY(var(--escala-colunas));
+  --degrau:calc(var(--fim-pe) - 18px);
+}
+.kr-colunas::before, .kr-pe-esq {
+  clip-path:polygon(0 0,100% 0,100% var(--degrau),var(--largura-pe) var(--degrau),
+                    var(--largura-pe) var(--fim-interno),0 var(--fim-pe));
+}
+.kr-colunas::after, .kr-pe-dir {
+  --recuo:calc(100% - var(--largura-pe));
+  clip-path:polygon(0 0,100% 0,100% var(--fim-pe),var(--recuo) var(--fim-interno),
+                    var(--recuo) var(--degrau),0 var(--degrau));
+}
+.kr-profundidade > .kr-paisagem,
+.kr-profundidade > .kr-hora::after {
+  content:"";
+  position:absolute;
+  left:0;
+  width:100%;
+  top:var(--inicio);
+  height:var(--altura);
+  clip-path:var(--corte);
+  pointer-events:none;
+  --pintura:var(--diurna);
+  background:
+    radial-gradient(ellipse 825px 285px at 50% calc(100% + 243px), #ffbc54a3 99%, transparent 104%),
+    var(--paisagem) center var(--origem) / 100% var(--pintura) no-repeat;
+}
+.kr-profundidade > .kr-hora::after { --pintura:var(--hora); }

@@ -4,7 +4,14 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
-- V-126 · 30/12 · Egito como ele é hoje: Esfinge de frente, gasta, sem nariz e assentada na areia; pirâmides de pedra gasta, sem luz nenhuma; três cavaleiros novos nos camelos
+- V-133 · 30/12 · Egito refeito do jeito de Londres e Nova York, como ele é hoje: Esfinge de frente, gasta e sem nariz, no canto esquerdo; pirâmide média no centro e a grande à direita, retas e sem luz nenhuma; areia plana; três cavaleiros novos nos camelos
+- V-132 · 30/12 · as duas bases das colunas assentadas sobre o centro da terceira luz (direto no site)
+- V-131 · 30/12 · uma faixa livre entre os pilares e o terceiro aro (direto no site)
+- V-130 · 30/12 · o conjunto sobe mais 8 unidades, com mais espaço embaixo do WIN (direto no site)
+- V-129 · 30/12 · pés dos pilares no terceiro aro, conjunto mais alto e visor do WIN um pouco menor (direto no site)
+- V-128 · 30/12 · colunas apoiadas no piso e três aros de luz (direto no site)
+- V-127 · 30/12 · o limite do piso acompanha a curva da quarta luz (direto no site)
+- V-126 · 30/12 · o início do piso alinhado à base das colunas nos 15 lugares (direto no site)
 - V-125 · 29/12 · Egito refeito como Londres e Nova York, pintado em cinco horas do dia: sol manso, sol forte, pôr do sol, noite e amanhecer, sem chuva; tochas presas nas colunas, pirâmides que mudam de cor à noite e a caravana com lanterna no escuro
 - V-124 · 29/12 · o mostrador de prêmio sobe um pouco e fica centrado entre a roda e o SPIN
 - V-123 · 29/12 · O suspense que piscava em rosa agora pisca em dourado

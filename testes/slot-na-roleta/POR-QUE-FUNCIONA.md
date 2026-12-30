@@ -268,9 +268,10 @@ Refeito em 30/12. O dono não gostou da primeira versão: "tem um monte de luz n
 
 - **Monumento antigo entra como está hoje.** Quem conhece Gizé conhece pela foto: pedra comida, nariz quebrado, revestimento só no alto da pirâmide de Quéfren. Pedra nova, toucado pintado e ponta de ouro contam outra história.
 - **Foto primeiro, pedido depois.** A Esfinge de frente saiu de olhar fotos dela de frente: rosto largo, cicatriz plana no lugar do nariz, peito em camadas, patas com blocos pequenos. As fotos com licença que obriga a repassar serviram só para olhar: nada delas entrou na pintura.
-- **O gerador gosta de estátua inteira.** Só com palavras, ele põe nariz, unhas e pedra nova. O caminho foi um rascunho montado em cima da pintura dele mesmo, com o rosto e as patas já corrigidos, e o gerador só para casar luz e areia.
-- **Fiada fina se faz por conta.** Em pirâmide grande ele pinta blocos do tamanho de um carro. A de verdade tem mais de cem fiadas. `cena.py` troca só a pedra e guarda a luz de cada face.
-- **O sol é um só.** A primeira Esfinge de frente veio iluminada pela direita, e as pirâmides e as dunas pela esquerda. Virada no espelho, tudo passou a ter a mesma sombra. Conferir isso antes de pintar as outras horas: elas herdam o erro.
+- **Não remendar: pintar inteiro.** A primeira tentativa de 30/12 juntou por conta a Esfinge de uma pintura, as pirâmides de outra e as fiadas feitas no código. O dono viu na hora: "a areia esta estranha a piramide ta torta kk [...] Veja londres e nova york onde fez certinho". Naquelas duas a partida é um rascunho reto e chapado, e o gerador pinta tudo de uma vez, com uma luz só. O Egito refeito assim saiu certo na primeira prova.
+- **Pirâmide de frente é um triângulo em pé.** De quina, com um lado maior que o outro, ela parece torta. Os dois lados descem iguais e as fiadas correm na horizontal.
+- **Chão plano.** Duna em onda embaixo de monumento reto parece erro. A areia é plana, de coluna a coluna, com ondinhas de vento deitadas, e os camelos andam em linha reta.
+- **Peça fora do lugar se muda no rascunho.** O gerador levou a Esfinge para o primeiro plano, onde a roleta tapa. Ela foi recortada da própria pintura, posta no canto, e a cena inteira passou de novo por ele.
 - **Luz que não existe no lugar atrapalha.** O holofote colorido era de verdade em Gizé, e mesmo assim o dono viu "um monte de luz nada a ver". À noite bastam lua, estrelas e tocha.
 - **Gente pequena precisa do mesmo acabamento.** Os camelos eram modelo em três dimensões reduzido, liso e sem rosto. Agora são duas pinturas de perfil, com as pernas separadas e postas para andar.
 
