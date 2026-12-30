@@ -46,6 +46,7 @@ Depois dos círculos, `chao.py` leva o chão do lugar e os pilares até o tercei
 python testes/slot-na-roleta/arte/luz/chao.py                                                            # os quinze, uns 10 s cada
 python testes/slot-na-roleta/arte/luz/chao.py paris=testes/slot-na-roleta/arte/cenas/roda-paris.webp    # a pintura nova já acesa, uma vez só
 python testes/slot-na-roleta/arte/luz/agua.py                                                            # depois, a cor da água do Taj Mahal e do Mediterrâneo sem os risquinhos pintados
+python testes/slot-na-roleta/arte/luz/tira.py                                                            # e a do Monte Fuji, do Rio e de Sydney, com o recorte do que fica na frente dela
 ```
 
 O Parque Real não passa por `fundos.py`. **O que está no site é o da V-82** (castelo com vitrais, jardins e uma cachoeira à esquerda), que chegou pronto em `arte/cenas`; a receita dele não está aqui. O que segue descreve o parque pintado que ficou guardado em `arte/parque/gerada/` como alternativa, e rodar `gerada.py` na pasta das cenas apaga o do site.
@@ -128,7 +129,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `king-animado.mjs`, `king-animado.test.mjs` | o King que se mexe por peças, no lugar das 12 imagens, e a troca entre ele e o de antes; ver "King animado" |
 | `medalhoes.mjs`, `avisos.js` | os medalhões da trinca, da troca e da defesa e os aros de aviso dos vilões, como estão na V-101 do site |
 | `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
-| `agua.mjs` | a água que anda em Nova York, no Taj Mahal, no Mediterrâneo e em Dubai |
+| `agua.mjs` | a água que anda em Nova York, no Taj Mahal, no Mediterrâneo e em Dubai, até o piso, e no Monte Fuji, no Rio e em Sydney, só na tira do fundo |
 | `vida.mjs` | o que se mexe só aqui: o carrossel, os fogos e as janelas do parque, o Egito com a caravana, as tochas e a luz que muda de cor nas pirâmides, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante e o relógio |
 | `arte/parque/` | o Parque Real: `paleta.py` (todas as cores da cena e as luzes, separadas em onde a cor é forte e onde ela descansa), `oficina.py` (ferramentas e câmera), uma receita por peça (`castelo`, `carrossel`, `cavalo`, `praca`, `moldura`, `piso`, `ceu`), `luz.py`, `quadro.py` (fotografa e junta) e `jogo.py` (tira dali o que o jogo carrega). O parque do site é outro, o da V-82; aqui ficam também o pintado: `pinta.py` (o gerador de imagem), `gerada/` (o que ele pintou, a moldura e os recortes) e `gerada.py` (encaixa no jogo) |
 | `arte/king/` | três graus de King de pelúcia; o dono viu e escolheu deixar o King como está (28/12), então não entra no jogo |
@@ -145,7 +146,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `arte/traco/` | capa, baú, moedas, escudo e esmeralda em curvas, no traço da coroa (até a V-77; ver "Símbolos em relevo") |
 | `disco.txt` | o desenho do disco da roleta que entra em `royal-wheel.mjs`: casas com reflexo, divisórias de ouro com pino e borda |
 | `inteiro.mjs` | acusa se o site pede arquivo que não existe; a montagem roda sozinha, e quem mexe direto no `gh-pages` roda antes de publicar |
-| `arte/luz/` | feixes de luz da vitória (`luz.py`), a luz dos círculos do piso (`aros.py`), o chão e os pilares até o terceiro círculo (`chao.py`) e a cor lisa da água (`agua.py`) |
+| `arte/luz/` | feixes de luz da vitória (`luz.py`), a luz dos círculos do piso (`aros.py`), o chão e os pilares até o terceiro círculo (`chao.py`) e a cor lisa da água (`agua.py`; `tira.py` para a que é só uma tira ao fundo) |
 | `arte/pecas/`, `arte/symbols-v7.webp` | as dez peças prontas |
 | `arte/novas/` | peças que a prévia não tem, uma receita por lugar; `mexico.py` é um rascunho que ficou fora do jogo |
 | `arte/bandeira.py`, `franca.py` | peças que se mexem, desenhadas quadro a quadro ou em camadas de luz |
@@ -242,6 +243,7 @@ No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `pa
   - O chão de cada lugar continua até o aro na mesma perspectiva: laje e calçada seguem a linha de fuga, água e areia são a mesma textura vista mais de perto, terra e neve levam ondulações baixas. Nada é esticado.
   - O pilar repete o próprio desenho (`VOLTA`) até passar por trás do aro, sem esticar nada, e o pé não aparece (dono, 30/12: "o pé dos pilares laterais inclusive pode estar escondido"). O poste de Paris some do mesmo jeito. As janelas acesas de Paris, Moscou e Nova York se repetem junto.
   - **Água anda (dono, 30/12: "água sem se mexer não existe"):** em Nova York, no Taj Mahal, no Mediterrâneo e em Dubai, `agua.mjs` lê a própria pintura e faz as ondas virem do horizonte até o aro, largas perto e finas longe, com o reflexo balançando no lugar dele. Em Nova York ela troca de cor com a hora e recebe pingos na chuva. Corre a 30 quadros por segundo na placa de vídeo, pesa uns 6 MB, desce a resolução em celular que não acompanha e se desliga ao trocar de lugar. Sem WebGL, ou com movimento reduzido no aparelho, fica a pintura parada, que está embaixo. Lugar novo com água entra com uma chamada: onde os pilares acabam, onde a água começa e a altura do horizonte.
+  - No Monte Fuji, no Rio e em Sydney a água é só uma tira ao fundo, entre o horizonte e a margem: anda mais devagar e com crista fraca, porque está longe. `tira.py` faz uma imagem por lugar, com a água lisa em cima e, embaixo, o recorte (branco é água) que mantém os gatos, os arcos, o mastro, a areia e a Ópera na frente dela. O endereço dessas imagens vai escrito inteiro em `vida.mjs`; `inteiro.mjs` acusa endereço montado por pedaços.
   - Em Londres, Nova York e no Egito cada hora tem a folha do chão dela (`roda-chao-*.webp`), com os pilares na mesma luz. As folhas só com os pés (`roda-pillar-hours.webp` e `roda-column-hours.webp`, que os `gerada.py` ainda gravam) saíram do jogo: servem de entrada para `chao.py`.
   - Roda, slot, contadores, King e +1.000 sobem 12 pontos (`--tr-elevacao`), e o visor fica solto no vão, com 12 pontos ou mais até o aro. Nada do conjunto encosta no piso, nem no maior salto; `conferir.cjs` mede. Mais que isso encosta a coroa no passaporte. Os tamanhos e os zooms não mudaram.
 - **Regras do dono para as cenas (24/12):** toda peça pisa num chão visível, nunca em nuvem nem em gramado grande; construção de traço simples no lugar de bicho ou boneco complicado; figura viva só pequena e longe; o que está longe de quem olha fica pequeno; partir do que já está bom na prévia.

@@ -111,6 +111,14 @@ export function tsurus({piece,forever},tela,arte){
  }
 }
 
+// A água ao fundo do Fuji, do Rio e de Sydney anda também (dono, 30/12: "água sem se mexer não existe"). Os números são os de arte/luz/tira.py.
+// O endereço da imagem vai escrito inteiro: a montagem troca o nome dela no site e não enxerga endereço feito de pedaços.
+const TIRAS={fuji:[51,811,394,492,'/assets/scenes/roda-agua-fuji.webp'],rio:[57,806,339,420,'/assets/scenes/roda-agua-rio.webp'],sydney:[48,815,402,494,'/assets/scenes/roda-agua-sydney.webp']};
+export function tira(tools,tela,lugar,jeito={}){
+ const [x0,x1,topo,base,art]=TIRAS[lugar],alta=base-topo;
+ mar(tools,tela,{lados:[x0,x1],topo,base,fuga:topo-380,borda:5,vento:.6,crista:.42,recorte:[art,[.5,1]],fontes:{dia:[[art,topo,alta*2,x0,x1-x0]]},...jeito});
+}
+
 // De vez em quando um peixinho pula entre o King e o gato da direita, pequeno e discreto; às vezes é outro, no sentido contrário.
 export function peixes({piece,forever},tela,carpa){
  for(const [x,y,s,alto,longe,sentido,tempo,atraso] of [[588,424,.27,20,26,1,14000,-13300],[628,427,.22,15,20,-1,23000,-15000]]){
@@ -485,6 +493,7 @@ function revoada({piece,forever},tela,arte,[fw,fh,n],rota,turma,T,q,comeca){
 // corre em cima dos Arcos, da coluna até sumir atrás do King; na praia a espuma vai e vem e a bandeira tremula; de vez em quando uma asa-delta passa na frente do Corcovado.
 function rio(tools,tela,{cabo:[[x0,y0],[x1,y1]],trilho:[[a,b],[c,d]],mastro:[u,v],espuma:[ex,ey,ew,eh]}){
  const {piece,forever}=tools,suave=t=>t*t*(3-2*t),T=21000,viagem=.42;
+ tira(tools,tela,'rio');
  for(const [atras,W] of [[1,29],[0,34]]){
   const H=W*95/110,no=t=>`translate(${(x0+(x1-x0)*t).toFixed(2)}px,${(y0+(y1-y0)*t+9*t*(1-t)-7.5*atras).toFixed(2)}px)`,lugar=t=>no(.06+.86*suave(t)),cabine=piece(tela,{x:0,y:0,w:0,h:0});
   forever(cabine,[...passo(16,t=>({transform:lugar(t),offset:viagem*t})),...passo(16,t=>({transform:lugar(1-t),offset:.5+viagem*t})),{transform:lugar(0),offset:1}],T,{delay:-T*(.17+.5*atras)});
@@ -559,6 +568,7 @@ function sydney(tools,tela,{mae:[x,y,w,h],placa:[px,py,pw,ph],remendo:[a,b,c,d]}
  const {piece,forever}=tools,[n,apoio,recua]=PULO,T=19200,[X0,X1]=[48,815],L=X1-X0;
  // A mãe está pintada no fundo. Com a cena viva, o chão e a água cobrem a pintura, e quem aparece é a que se mexe.
  piece(tela,{x:a,y:b,w:c-a,h:d-b,art:'/assets/scenes/roda-roo-patch.webp'});
+ tira(tools,tela,'sydney');
  barca(tools,tela,'/assets/scenes/roda-sail.webp',84,90,83,.36,421,[X0,430],W=>[[0,-W,1],[.9,350,1],[1,350,1]],52000,-21000);
  barca(tools,tela,'/assets/scenes/roda-greenferry.webp',124,68,64,1.2,456,[X0,X1],(W,L)=>[[0,L,1],[.46,-W,1],[.5,-W,1],[.96,L,1],[1,L,1]],62000,-3000);
  const pista=piece(tela,{x:X0,y:360,w:L,h:190,css:'overflow:hidden;'});
@@ -643,10 +653,10 @@ function espaco(tools,tela,{base:[bx,by],altura,vaga:[vx0,vy0,vx1,vy1],estacao:[
 
 // Os lugares que só o teste tem, prontos para entrar na lista de place-life.mjs.
 export const novos=(tools,onde)=>({
- rio:{build:tela=>rio(tools,tela,onde.rio),art:['/assets/scenes/roda-cablecar.webp','/assets/scenes/roda-tram.webp','/assets/scenes/roda-flag-brazil.webp','/assets/scenes/roda-glider.webp','/assets/scenes/roda-foam.webp']},
+ rio:{build:tela=>rio(tools,tela,onde.rio),art:['/assets/scenes/roda-agua-rio.webp','/assets/scenes/roda-cablecar.webp','/assets/scenes/roda-tram.webp','/assets/scenes/roda-flag-brazil.webp','/assets/scenes/roda-glider.webp','/assets/scenes/roda-foam.webp']},
  mediterranean:{build:tela=>mediterraneo(tools,tela,onde.mediterranean),art:['/assets/scenes/roda-agua-mediterranean.webp','/assets/scenes/roda-flag-italy.webp','/assets/scenes/roda-flag-greece.webp','/assets/scenes/roda-sail.webp','/assets/scenes/roda-gull.webp']},
  dubai:{build:tela=>dubai(tools,tela,onde.dubai),art:['/assets/scenes/roda-beam.webp','/assets/scenes/roda-fireworks.webp','/assets/scenes/roda-cover-dubai.webp','/assets/scenes/roda-tower.webp','/assets/scenes/roda-fountain.webp','/assets/scenes/roda-bulb.webp','/assets/scenes/roda-bulbs-arch.webp','/assets/scenes/roda-bulbs-hotel.webp','/assets/scenes/roda-glass.webp']},
- sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-patch.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-roo-sign.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']},
+ sydney:{build:tela=>sydney(tools,tela,onde.sydney),art:['/assets/scenes/roda-agua-sydney.webp','/assets/scenes/roda-sail.webp','/assets/scenes/roda-roo-patch.webp','/assets/scenes/roda-roo-hop.webp','/assets/scenes/roda-roo-mum.webp','/assets/scenes/roda-roo-sign.webp','/assets/scenes/roda-greenferry.webp','/assets/scenes/roda-gull.webp']},
  moon:{build:tela=>lua(tools,tela,onde.moon),art:['/assets/scenes/roda-earth.webp','/assets/scenes/roda-earth-shade.webp','/assets/scenes/roda-rover.webp','/assets/scenes/roda-rover-wheel.webp','/assets/scenes/roda-moondust.webp','/assets/scenes/roda-astronaut.webp']},
  space:{build:tela=>espaco(tools,tela,onde.space),art:['/assets/scenes/roda-titan.webp','/assets/scenes/roda-station-glint.webp','/assets/scenes/roda-rocket-patch.webp','/assets/scenes/roda-pad-lights.webp','/assets/scenes/roda-rocket-smoke.webp','/assets/scenes/roda-rocket-fire.webp','/assets/scenes/roda-rocket.webp']}
 });
