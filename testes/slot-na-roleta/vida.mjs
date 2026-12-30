@@ -50,21 +50,21 @@ export function parque({piece,forever},tela,{cobre,caixa,barra,miolo,volta,roda,
 }
 
 // Egito: um grupo só atravessa a tela da esquerda para a direita, pela crista da duna, some atrás da coluna e o deserto fica vazio por um tempo.
-// `mais` recebe cada bicho e põe nele o que só aparece de noite.
-export function caravana({piece,forever,acted},tela,arte,crista,mais){
- // O pé pisa por 20 px em 62% do passo: andar e passo têm a mesma medida, para ninguém escorregar na areia.
- // Bem menor que a Esfinge, que fica logo atrás. Quem abre a cena vê a Esfinge livre e o grupo já do lado direito.
- const s=.76,W=77.5*s,H=80*s,PASSO=1400,anda=20/.62*s/PASSO,ate=863;
- const turma=[[0,0,3],[16,82*s,9],[16,153*s,1],[0,245*s,12]],fila=turma.at(-1)[1],T=(ate+W+fila)/anda+15000,q=(ate+W)/anda/T;
+// A folha tem um bicho por linha e dezesseis quadros por passo (arte/egito/caravana.py). `mais` recebe cada bicho e põe nele o que só aparece de noite.
+export function caravana({piece,forever},tela,arte,crista,mais){
+ // O pé fica no chão em 62% do passo e recua 25,5% do lado do quadro: andar e passo têm a mesma medida, para ninguém escorregar na areia.
+ // Quem abre a cena vê a Esfinge livre e o grupo já do lado direito.
+ const L=80,QUADROS=16,BICHOS=3,PE=.974,PASSO=1500,anda=L*.255/.62/PASSO,ate=863;
+ const turma=[[0,0,0],[1,88,6],[2,170,11]],fila=turma.at(-1)[1],T=(ate+L+fila)/anda+15000,q=(ate+L)/anda/T;
  const altura=x=>{const i=Math.min(crista.length-2,Math.max(0,crista.findIndex(p=>p[0]>x)-1)),[a,b]=[crista[i],crista[i+1]];return a[1]+(b[1]-a[1])*Math.min(1,Math.max(0,(x-a[0])/(b[0]-a[0])));};
- const caminho=passo(26,t=>{const x=-W+(ate+W)*t,pe=x+W/2;return {transform:`translate(${x.toFixed(1)}px,${(altura(pe)+3-H*.955).toFixed(1)}px) rotate(${(Math.atan((altura(pe+30)-altura(pe-30))/60)*40).toFixed(2)}deg)`,offset:t*q};});
+ const caminho=passo(26,t=>{const x=-L+(ate+L)*t,pe=x+L/2;return {transform:`translate(${x.toFixed(1)}px,${(altura(pe)+2-L*PE).toFixed(1)}px) rotate(${(Math.atan((altura(pe+30)-altura(pe-30))/60)*40).toFixed(2)}deg)`,offset:t*q};});
  for(const [quem,atras,pata] of turma){
-  const atraso=(atras-742-W)/anda;
-  const bicho=piece(tela,{x:0,y:0,w:W,h:H,css:'transform-origin:50% 95.5%;'});
-  forever(bicho,[...caminho,{...caminho.at(-1),offset:1}],T,{delay:atraso});
-  const pisa=node=>{acted(node,32,Array.from({length:16},(_,k)=>[quem+(k+pata)%16,PASSO/16]));return node;};
-  pisa(piece(bicho,{x:0,y:0,w:W,h:H,art:arte}));
-  mais?.(bicho,W,H,pisa);
+  const bicho=piece(tela,{x:0,y:0,w:L,h:L,css:`transform-origin:50% ${PE*100}%;`});
+  forever(bicho,[...caminho,{...caminho.at(-1),offset:1}],T,{delay:(atras-742-L)/anda});
+  const onde=k=>({backgroundPosition:`${(k%QUADROS)/(QUADROS-1)*100}% ${quem/(BICHOS-1)*100}%`});
+  const pisa=node=>{node.style.backgroundSize=`${QUADROS*100}% ${BICHOS*100}%`;forever(node,Array.from({length:QUADROS+1},(_,k)=>({...onde(k+pata),offset:k/QUADROS,easing:'steps(1,end)'})),PASSO);return node;};
+  pisa(piece(bicho,{x:0,y:0,w:L,h:L,art:arte}));
+  mais?.(bicho,L,pisa);
  }
 }
 
@@ -301,27 +301,20 @@ export function novaYork(tools,tela,{coroa,janelas,colunas,tocha,barco,balsa,...
  });
 }
 // Egito (dono, 29/12: "refazer o egito aos moldes de londres e nova york que estão muito bons (no egito não chove)"): Gizé pintada em cinco horas (arte/egito), com a arrumação que já tinha nota 9.
-// A caravana e as tochas são as de antes. De noite as pirâmides são iluminadas do chão e a luz muda de cor devagar, como no espetáculo de som e luz que existe lá.
+// Dono, 30/12: Gizé como ela é hoje, com a Esfinge de frente, e nenhuma luz nas pirâmides. De noite só há lua, estrelas e as duas tochas.
 const EGITO_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-egypt.webp',frenteForte:'/assets/scenes/roda-cover-egypt-noon.webp',
- caravana:'/assets/scenes/roda-caravan.webp',caravanaNoite:'/assets/scenes/roda-caravan-night.webp',show:'/assets/scenes/roda-lights-egypt.webp',tacas:'/assets/scenes/roda-torch-hours.webp',pes:'/assets/scenes/roda-column-hours.webp',
+ caravana:'/assets/scenes/roda-caravan.webp',caravanaNoite:'/assets/scenes/roda-caravan-night.webp',tacas:'/assets/scenes/roda-torch-hours.webp',pes:'/assets/scenes/roda-column-hours.webp',
  aros:'/assets/scenes/roda-aros-egypt.webp',noon:'/assets/scenes/roda-egypt-noon.webp',dusk:'/assets/scenes/roda-egypt-dusk.webp',night:'/assets/scenes/roda-egypt-night.webp',dawn:'/assets/scenes/roda-egypt-dawn.webp'};
-export function egito(tools,tela,{crista,show,tacas,fogo,ponta,estrelas,...medidas}){
+export function egito(tools,tela,{crista,tacas,fogo,estrelas,...medidas}){
  const {piece,forever,acted}=tools,arte=EGITO_ARTE,brilho=(cor,meio)=>`background:radial-gradient(closest-side,${cor} 0,${meio} 45%,#ff7a1a00);`;
  return cidade(tools,tela,arte,medidas,({chegam,acende,porHora})=>{
   const luzes=[acende(tela)],respira=(node,de,ate,tempo,atraso)=>forever(node,[{opacity:de},{opacity:ate},{opacity:de}],tempo,{easing:'ease-in-out',delay:-atraso});
-  // A noite já está pintada com holofote dourado; de vez em quando ele passa ao azul, volta e passa ao esmeralda.
-  // É uma peça só: ela troca de cor enquanto está apagada, porque duas do tamanho das pirâmides pesariam em dobro na memória do celular.
-  const [x,y,w,h]=show,cor=piece(luzes[0],{x,y,w,h,css:'background-size:200% 100%;'}),passam=13000;
-  forever(cor,[0,.9,0].map(opacity=>({opacity,easing:'ease-in-out'})),passam);
-  const relogio=cor.getAnimations()[0],troca=()=>{const qual=`${Math.floor((relogio?.currentTime||0)/passam)%2*100}% 0px`;if(cor.style.backgroundPosition!==qual)cor.style.backgroundPosition=qual;};
-  chegam.push([[cor],arte.show]);
   estrelas.forEach(([ex,ey,r],k)=>respira(piece(luzes[0],{x:ex-r,y:ey-r,w:2*r,h:2*r,css:'background:radial-gradient(closest-side,#fff,#cfe0ff80 30%,#cfe0ff00);'}),.15,1,2600+k*730,k*900));
-  // A caravana cruza a crista da duna, de coluna a coluna. De noite os bichos são os mesmos, no escuro, e o guia leva uma lanterna.
+  // A caravana cruza a crista da duna, de coluna a coluna. De noite os bichos são os mesmos, à luz da lua.
   const duna=piece(tela,{x:52,y:290,w:759,h:200,css:'overflow:hidden;will-change:auto;'}),noite=[];
-  caravana(tools,piece(duna,{x:-52,y:-290,w:0,h:0,css:'will-change:auto;'}),arte.caravana,crista,(bicho,W,H,pisa)=>{
+  caravana(tools,piece(duna,{x:-52,y:-290,w:0,h:0,css:'will-change:auto;'}),arte.caravana,crista,(bicho,L,pisa)=>{
    const luz=acende(bicho);luzes.push(luz);
-   if(!noite.length)piece(luz,{x:W*.5-34,y:H*.42-34,w:68,h:68,css:brilho('#ffcf6ab0','#ff9a2a45')});
-   noite.push(pisa(piece(luz,{x:0,y:0,w:W,h:H})));
+   noite.push(pisa(piece(luz,{x:0,y:0,w:L,h:L})));
   });
   chegam.push([noite,arte.caravanaNoite]);
   // As tochas: a taça e o braço passam na frente da caravana, em cada hora com a luz dela; a chama é a de sempre, e de noite clareia mais em volta.
@@ -332,10 +325,7 @@ export function egito(tools,tela,{crista,show,tacas,fogo,ponta,estrelas,...medid
    forever(piece(tela,{x:fx-80,y:fy-118,w:160,h:160,css:'background:radial-gradient(circle,#ffb84a8c,#ff8a2a40 40%,#ff7a1a00 70%);'}),[{opacity:.7,transform:'scale(.94)'},{opacity:1,transform:'scale(1.05)'},{opacity:.78,transform:'scale(.98)'},{opacity:.7,transform:'scale(.94)'}],1300,{delay});
    acted(piece(tela,{x:fx-28,y:fy-82,w:56,h:88,art:'/assets/scenes/life-flame.webp'}),12,Array.from({length:12},(_,q)=>[q,85]),{delay});
   });
-  // De vez em quando, um brilho na ponta de ouro da pirâmide.
-  forever(piece(tela,{x:ponta[0]-40,y:ponta[1]-40,w:80,h:80,css:'background:radial-gradient(circle,#fffbe0 0 7%,#ffe9a090 14%,#ffe08a00 46%),linear-gradient(#fff6cc00,#fff6cce6 50%,#fff6cc00) center/3px 100% no-repeat,linear-gradient(90deg,#fff6cc00,#fff6cce6 50%,#fff6cc00) center/100% 3px no-repeat;'}),
-   [{opacity:0,transform:'scale(.3) rotate(0deg)',offset:0},{opacity:1,transform:'scale(1) rotate(28deg)',offset:.12},{opacity:0,transform:'scale(.4) rotate(60deg)',offset:.26},{opacity:0,transform:'scale(.3) rotate(0deg)',offset:1}],5600);
-  return {luzes,olha:troca};
+  return {luzes};
  });
 }
 // O Big Ben anda: doze pulos por volta, e o das horas acompanha.

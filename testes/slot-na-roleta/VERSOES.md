@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-126 · 30/12 · Egito como ele é hoje: Esfinge de frente, gasta, sem nariz e assentada na areia; pirâmides de pedra gasta, sem luz nenhuma; três cavaleiros novos nos camelos
 - V-125 · 29/12 · Egito refeito como Londres e Nova York, pintado em cinco horas do dia: sol manso, sol forte, pôr do sol, noite e amanhecer, sem chuva; tochas presas nas colunas, pirâmides que mudam de cor à noite e a caravana com lanterna no escuro
 - V-124 · 29/12 · o mostrador de prêmio sobe um pouco e fica centrado entre a roda e o SPIN
 - V-123 · 29/12 · O suspense que piscava em rosa agora pisca em dourado

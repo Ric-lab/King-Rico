@@ -263,7 +263,16 @@ Feito em 29/12 ("refazer o egito aos moldes de londres e nova york que esta mt b
 - **A peça mais importante tem um desenho só.** O gerador muda a Esfinge um pouco a cada hora, e no pôr do sol trocou a estátua por um monte de pedras. O contorno e o rosto são sempre os da cena de sol; de cada hora vem só a luz, borrada, e no pôr do sol ela foi medida na areia e na pirâmide. Quando uma hora vira a outra, nada se mexe.
 - **Areia tem de continuar areia.** O sol forte veio com ela quase branca, e o amanhecer, lilás, parecendo neve. Misturar de volta um pouco da cena de sol, só no chão, resolveu sem pintar de novo.
 - **Olhar de perto e sem o King.** Ampliada três vezes e com a caravana parada no meio, a cena mostrou o que a tela normal escondia: a luz colorida cortada em linha reta no pé da pirâmide pequena e um fio laranja em volta dos camelos de noite.
-- **A noite tem o espetáculo de verdade.** Em Gizé as pirâmides são iluminadas do chão, com a luz mudando de cor. O dourado está na pintura; o azul e o esmeralda passam por cima, um de cada vez, bem devagar.
+
+Refeito em 30/12. O dono não gostou da primeira versão: "tem um monte de luz na pirâmides que é nada vê os cara no camelo tao ruim a esfinge nao ta bem encaixada na e vc fez tipo a pirâmide e esfinge de 5000 mil anos atrás kkk perfeitas e nao a atual". O que mudou e o que ensinou:
+
+- **Monumento antigo entra como está hoje.** Quem conhece Gizé conhece pela foto: pedra comida, nariz quebrado, revestimento só no alto da pirâmide de Quéfren. Pedra nova, toucado pintado e ponta de ouro contam outra história.
+- **Foto primeiro, pedido depois.** A Esfinge de frente saiu de olhar fotos dela de frente: rosto largo, cicatriz plana no lugar do nariz, peito em camadas, patas com blocos pequenos. As fotos com licença que obriga a repassar serviram só para olhar: nada delas entrou na pintura.
+- **O gerador gosta de estátua inteira.** Só com palavras, ele põe nariz, unhas e pedra nova. O caminho foi um rascunho montado em cima da pintura dele mesmo, com o rosto e as patas já corrigidos, e o gerador só para casar luz e areia.
+- **Fiada fina se faz por conta.** Em pirâmide grande ele pinta blocos do tamanho de um carro. A de verdade tem mais de cem fiadas. `cena.py` troca só a pedra e guarda a luz de cada face.
+- **O sol é um só.** A primeira Esfinge de frente veio iluminada pela direita, e as pirâmides e as dunas pela esquerda. Virada no espelho, tudo passou a ter a mesma sombra. Conferir isso antes de pintar as outras horas: elas herdam o erro.
+- **Luz que não existe no lugar atrapalha.** O holofote colorido era de verdade em Gizé, e mesmo assim o dono viu "um monte de luz nada a ver". À noite bastam lua, estrelas e tocha.
+- **Gente pequena precisa do mesmo acabamento.** Os camelos eram modelo em três dimensões reduzido, liso e sem rosto. Agora são duas pinturas de perfil, com as pernas separadas e postas para andar.
 
 ## Lista para passar antes de mostrar um cenário
 

@@ -558,7 +558,7 @@ def panda(folder, w=106, h=102):
 
 
 def enfeites(folder, out):
-    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda e as bandeiras da Muralha, a caravana, que aqui passa mais perto e perde a bruma."""
+    """O que se mexe e só existe no teste: barquinhos de Nova York, as carpas e os tsurus do Fuji, o cometa do Taj Mahal, o panda e as bandeiras da Muralha. A caravana do Egito é de arte/egito/caravana.py."""
     panda(folder).save(out / 'roda-panda.webp', quality=88, method=6)
     print('panda', (out / 'roda-panda.webp').stat().st_size)
     pano = bandeira(*PANO)
@@ -572,14 +572,6 @@ def enfeites(folder, out):
     tsuru().save(out / 'roda-tsuru.webp', quality=88, method=6)
     fumaca().save(out / 'roda-smoke.webp', quality=88, method=6)
     print('tsuru', (out / 'roda-tsuru.webp').stat().st_size)
-    folha = Image.new('RGBA', (108 * 32, 112))
-    for k in range(32):
-        a = np.array(Image.open(folder / f'egypt-camel-{k:02d}.png').convert('RGBA').resize((108, 112), Image.LANCZOS)).astype(float)
-        a[..., :3] = a[..., :3] * .93 + np.array([196, 88, 84]) * .07
-        folha.paste(Image.fromarray((a + .5).astype('uint8')), (108 * k, 0))
-    fonte = Path(__file__).parent / 'egito' / 'gerada' / 'caravana.webp'      # quem dá volume e grava as folhas do jogo, a do dia e a da noite, é arte/egito/gerada.py
-    folha.save(fonte, quality=72, alpha_quality=80, method=6)
-    print('caravan', fonte.stat().st_size)
     for nome, peca, size in (('koi', 'fuji-carpa', (184, 128)),):
         Image.open(folder / f'{peca}.png').convert('RGBA').resize(size, Image.LANCZOS).save(out / f'roda-{nome}.webp', quality=86, method=6)
         print(nome, (out / f'roda-{nome}.webp').stat().st_size)
