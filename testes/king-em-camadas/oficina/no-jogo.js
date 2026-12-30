@@ -4,6 +4,7 @@
   const c = document.createElement('canvas'), V = [-20, -130, 680, 780]; c.style.cssText = `position:absolute;left:${V[0] / 6.4}%;top:${V[1] / 6.4}%;width:${V[2] / 6.4}%;height:${V[3] / 6.4}%`; reg.appendChild(c); const r = c.getBoundingClientRect(); c.width = Math.round(r.width * devicePixelRatio); c.height = Math.round(r.height * devicePixelRatio);
   const king = criaKing(c, kit, { vista: V }), o = window.KingRico, op = o.play, or = o.reelStop; let ultimo = ''; const toca = m => { ultimo = m; king.play(m); (window.__humores ||= []).push([Math.round(performance.now()), m]); };
   o.play = m => { op(m); toca(m); }; o.reelStop = n => { or(n); king.reelStop(n); }; new MutationObserver(() => { const m = st.dataset.kingReaction; if (m !== ultimo) toca(m); }).observe(st, { attributes: true, attributeFilter: ['data-king-reaction'] });
-  // hoje o suspense não chama o King; aqui ele puxa o ar quando a última fita acende
-  new MutationObserver(l => { for (const m of l) if (m.target.classList.contains('tr-suspense') && !/tr-suspense/.test(m.oldValue || '')) toca('quase'); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  // hoje o suspense não chama o King; aqui, quando a última fita acende, ele se debruça ou rói a unha, uma vez cada
+  let vez = 0;
+  new MutationObserver(l => { for (const m of l) if (m.target.classList.contains('tr-suspense') && !/tr-suspense/.test(m.oldValue || '')) toca(vez++ % 2 ? 'unha' : 'quase'); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
   let antes = performance.now(); const anda = t => { Object.assign(king.tom, o.tom); king.avanca((t - antes) / 1000); antes = t; king.desenha(); requestAnimationFrame(anda); }; requestAnimationFrame(anda); window.__kingNovo = king; })();
