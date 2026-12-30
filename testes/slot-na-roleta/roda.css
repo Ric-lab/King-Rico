@@ -4,6 +4,11 @@
 .park-circus-stage:has(.kr-wheel){--tr-elevacao:12px;--tr-x:226.5px;--tr-y:calc(434px - var(--tr-elevacao));--tr-r:221px;--kr-rim:221px;--kr-wheel-size:1;--kr-hub:0px}
 /* O King espia por trás do topo da roda e sobe um pouco quando ela cresce. A roda e a slot escondem o resto do corpo. */
 .park-circus-stage:has(.kr-wheel) .park-mascot{z-index:-1!important;translate:1.9px calc(12px + var(--tr-rei) - var(--tr-elevacao));scale:.9;transform-origin:164.6px 215px}
+/* King animado (king-animado.mjs): um canvas no lugar das 12 imagens. A sombra e a cor que o filtro dava já vêm na folha dele, e a respiração é dele. */
+.tr-king{display:none;position:absolute}
+[data-king=animado] .tr-king{display:block}
+[data-king=animado] .park-circus-stage .park-mascot{filter:none}
+[data-king=animado] .park-circus-stage .park-mascot [data-k=registration]{animation:none}
 /* Roda */
 .park-circus-stage .kr-wheel.kr-wheel{left:var(--tr-x);top:var(--tr-y);width:0;height:0;overflow:visible;transform-origin:0 0;scale:var(--tr-z);translate:0 calc(var(--tr-sobe)*-1)}
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{left:0;top:0;transform:translate(-50%,-50%)}

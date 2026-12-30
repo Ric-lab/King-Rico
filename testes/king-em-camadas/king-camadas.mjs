@@ -237,7 +237,8 @@ export function criaKing(canvas, { dados, img }, { vista = VISTA, semente = 7, v
   function prepara() {
     const sh = (tipo, src) => { const o = gl.createShader(tipo); gl.shaderSource(o, src); gl.compileShader(o); return o; }, prog = gl.createProgram();
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec2 uv;uniform vec4 v;varying vec2 q;varying float a;void main(){q=uv;a=p.z;vec2 c=(p.xy-v.xy)/v.zw*2.-1.;gl_Position=vec4(c.x,-c.y,0.,1.);}'));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D t;varying vec2 q;varying float a;void main(){gl_FragColor=texture2D(t,q)*a;}'));
+    // conta fina: no celular a conta média tem 10 bits e erraria meio ponto numa folha de 1024, e o desenho tremeria
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform sampler2D t;varying vec2 q;varying float a;void main(){gl_FragColor=texture2D(t,q)*a;}'));
     gl.linkProgram(prog); gl.useProgram(prog);
     const buf = (alvo, arr, uso) => { const b = gl.createBuffer(); gl.bindBuffer(alvo, b); gl.bufferData(alvo, arr, uso); return b; }, aP = gl.getAttribLocation(prog, 'p'), aU = gl.getAttribLocation(prog, 'uv');
     buf(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW); gl.enableVertexAttribArray(aU); gl.vertexAttribPointer(aU, 2, gl.FLOAT, false, 0, 0);
@@ -254,11 +255,12 @@ export function criaKing(canvas, { dados, img }, { vista = VISTA, semente = 7, v
   // ---------- estado ----------
   let sorte = semente; const acaso = () => (sorte = (sorte * 16807) % 2147483647) / 2147483647;
   const p = { ...REPOUSO }, v = { ...REPOUSO }, a = { ...REPOUSO };
-  const s = { vida, t: 0, u: 0, pulo: 0, coluna: 0, vao: 0, lado: 1, tom: { forca: 1, sorri: false, ginga: 0, bis: false }, olhar: { x: 0, y: 0, dx: 0, dy: 0, salto: .8, ate: 1.4 }, orelha: { em: 2.2, lado: 1 }, porCima: false, cena: { nome: '', em: 3.2, lado: 1 } };
+  const s = { vida, t: 0, u: 0, pressa: 1, pulo: 0, coluna: 0, vao: 0, lado: 1, tom: { forca: 1, sorri: false, ginga: 0, bis: false }, olhar: { x: 0, y: 0, dx: 0, dy: 0, salto: .8, ate: 1.4 }, orelha: { em: 2.2, lado: 1 }, porCima: false, cena: { nome: '', em: 3.2, lado: 1 } };
   const HIST = 40, hist = Object.fromEntries(NOMES.map(n => [n, new Float32Array(HIST)])); let agulha = 0;
   let humor = 'idle', piscaEm = 1.1, pisca = 9, alto = 0, velAlto = 0, queda = 0, velQueda = 0, andar = 0, velAndar = 0, giro = 0, veloz = 0, puxa = 0, ergue = 0, vez = 0, ultima = '';
   const piscada = () => { if (pisca > 1) { pisca = 0; piscaEm = Math.max(piscaEm, s.t + 1.4); } };
-  function play(nome) { const n = REACOES[nome] ? nome : APELIDO[nome] || 'idle'; if (n === 'idle' && isFinite(REACOES[humor].dur)) { s.depois = 'idle'; return; } if (n === 'root' && humor !== 'root') s.coluna = 0; queda = alto; velQueda = velAlto; humor = n; s.u = 0; s.depois = null; if (isFinite(REACOES[n].dur)) s.lado = vez++ % 2 ? -1 : 1; s.cena = { nome: '', em: s.t + 2.6, lado: 1 }; if ((n === 'root' || n === 'olha' || n === 'espera') && acaso() < .5) piscada(); }
+  // Voltar ao parado espera a reação acabar; `ja` corta (a mão desce da boca pelo caminho de sempre).
+  function play(nome, ja) { const n = REACOES[nome] ? nome : APELIDO[nome] || 'idle'; if (n === 'idle' && !ja && isFinite(REACOES[humor].dur)) return; if (n === 'root' && humor !== 'root') s.coluna = 0; queda = alto; velQueda = velAlto; humor = n; s.u = 0; s.pressa = 1; if (isFinite(REACOES[n].dur)) s.lado = vez++ % 2 ? -1 : 1; s.cena = { nome: '', em: s.t + 2.6, lado: 1 }; if ((n === 'root' || n === 'olha' || n === 'espera') && acaso() < .5) piscada(); }
   function reelStop(c) { if (humor !== 'root') return; s.coluna = Math.min(2, c + 1); v.hy += 95; v.oE -= 2.2; v.oD -= 2.2; v.t3 -= 1.6; v.golaY += 20; }
 
   // quanto o alto do pano já andou com o braço: 0 é a barra dourada, 1 é a borda de fora. Com a mão na boca vale o braço dobrado; no caminho, a mistura dos dois
@@ -266,7 +268,7 @@ export function criaKing(canvas, { dados, img }, { vista = VISTA, semente = 7, v
   const noBraco = (e, g) => { const c = Math.cos(g), n = -Math.sin(g), s = Math.max(0, abre(g)), ax = .485 * c - .875 * n, ay = .485 * n + .875 * c; return [s * (OMBRO[0] + PRESO[e] * ax - BAIXO * ay - ALTO[e]), s * Math.min(0, OMBRO[1] + PRESO[e] * ay + BAIXO * ax - TOPO)]; };
   const prende = e => { const [x, y] = noBraco(e, ergue), k = lim(p.roi); if (!k) return [x, y]; const [u, w] = noBraco(e, NABOCA); return [mist(x, u, k), mist(y, w, k)]; };
   function passo(dt) {
-    s.t += dt; s.u += dt; const r = REACOES[humor]; if (s.u >= r.dur) { humor = s.seguinte || 'idle'; s.u = 0; }
+    s.t += dt; s.u += dt * s.pressa; const r = REACOES[humor]; if (s.u >= r.dur) { humor = s.seguinte || 'idle'; s.u = 0; s.pressa = 1; }
     for (const n of NOMES) a[n] = 0; s.pulo = 0; s.vao = 0;
     if (humor === 'idle' && s.t > s.cena.em) { if (!s.cena.nome) { const l = NCENAS.filter(n => n !== ultima); ultima = l[Math.floor(acaso() * l.length)]; s.cena = { nome: ultima, em: s.t, lado: acaso() < .5 ? -1 : 1 }; } else if (s.t - s.cena.em > CENAS[s.cena.nome][0]) s.cena = { nome: '', em: s.t + 2.4 + 3 * acaso(), lado: 1 }; }
     REACOES[humor].faz(a, s);
@@ -315,6 +317,11 @@ export function criaKing(canvas, { dados, img }, { vista = VISTA, semente = 7, v
   let X = 0, Y = 0;
   const gira = (cx, cy, g) => { const c = Math.cos(g), n = Math.sin(g), dx = X - cx, dy = Y - cy; X = cx + dx * c - dy * n; Y = cy + dx * n + dy * c; };
   const alturaLat = y => Math.pow(lim((600 - y) / 255, 0, 1.25), 1.15);
+  // O que só depende do lugar do ponto no desenho parado fica pronto numa tabela: no celular a conta de cada quadro cai pela metade.
+  const TR = new Float64Array(N * 8), Z0 = new Float64Array(N), FIXO = new Float64Array(N * 4);
+  for (let i = 0; i < N; i++) { const x = X0[i], y = Y0[i], m = Math.exp(-(((y - 445) / 72) ** 2)), abaixo = suave((612 - y) / 60);
+    TR.set([alturaLat(y), (x - 323) * .0040 * m, (x - 323) * .009 * Math.exp(-(((y - 415) / 80) ** 2)), -(x - 323) * .036 * abaixo, suave((612 - y) / 95), -2.6 * suave((566 - y) / 200), -.060 * Math.max(0, 612 - y), 7 * Math.exp(-(((x - 323) / 80) ** 2) - (((y - 458) / 58) ** 2))], i * 8); }
+  const troncoDe = i => { const k = i * 8; X = X0[i] + p.lat * TR[k] + p.agacha * TR[k + 1] + p.resp * TR[k + 2] + p.est * TR[k + 3]; Y = Y0[i] + p.agacha * TR[k + 4] + p.resp * TR[k + 5] + p.est * TR[k + 6] + p.pan * TR[k + 7]; };
   function tronco() {
     const x = X, y = Y, h = alturaLat(y), m = Math.exp(-(((y - 445) / 72) ** 2)), b = suave((566 - y) / 200);
     X = x + p.lat * h + (x - 323) * (.0040 * p.agacha * m + .009 * p.resp * Math.exp(-(((y - 415) / 80) ** 2)) - .036 * p.est * suave((612 - y) / 60));
@@ -322,14 +329,20 @@ export function criaKing(canvas, { dados, img }, { vista = VISTA, semente = 7, v
   }
   // rosto: o meio anda mais que a borda, como numa bola
   const fundo = (x, y) => Math.sqrt(Math.max(0, 1 - ((x - 323) / 116) ** 2 - ((y - 205) / 118) ** 2));
-  let NX = 0, NY = 0;
-  function cabeca(z) { X = 323 + (X - 323) * (1 - .030 * p.est) + p.yaw * K * z; Y = 296 - (296 - Y) * (1 + .045 * p.est) + p.pitch * K * z; gira(PESCOCO[0], PESCOCO[1], p.rol); X += NX + p.hx; Y += NY + p.hy; }
+  let NX = 0, NY = 0, cR = 1, nR = 0; const ZT = fundo(325, 212);
+  function cabeca(z) { const dx = 323 + (X - 323) * (1 - .030 * p.est) + p.yaw * K * z - PESCOCO[0], dy = 296 - (296 - Y) * (1 + .045 * p.est) + p.pitch * K * z - PESCOCO[1]; X = PESCOCO[0] + dx * cR - dy * nR + NX + p.hx; Y = PESCOCO[1] + dx * nR + dy * cR + NY + p.hy; }
+  for (let i = 0; i < N; i++) Z0[i] = fundo(X0[i], Y0[i]);
+  // orelhas: distância da raiz, quanto dela, a curva e a parte de baixo
+  for (const [nome, l] of [['sombraE', -1], ['sombraD', 1], ['orelhaE', -1], ['orelhaD', 1]]) for (let i = peca[nome].ini; i < peca[nome].fim; i++) { const d = l * (X0[i] - 323 - l * 70), k = lim(d / 172, 0, 1.1); FIXO.set([d, k, suave(k * 1.25), suave((Y0[i] - 205) / 105)], i * 4); }
+  // rosto: bochecha, canto da boca e queixo
+  for (let i = peca.rosto.ini; i < peca.rosto.fim; i++) { const x = X0[i], y = Y0[i], e = x < 323, cx = (x - (e ? 282 : 364)) / 25; FIXO.set([Math.exp(-cx * cx - ((y - 227) / 15) ** 2), Math.exp(-(((x - (e ? 266 : 382)) / 26) ** 2) - (((y - 256) / 24) ** 2)), suave((y - 256) / 46), e ? -1 : 1], i * 4); }
   const FI = Math.PI / 180, manso = (g, alto, baixo) => g > 0 ? alto * Math.tanh(g / alto) : baixo * Math.tanh(g / baixo); // orelha tem fim de curso
 
   function forma() {
-    const sobe = -alto; X = PESCOCO[0]; Y = PESCOCO[1]; tronco(); NX = X - PESCOCO[0]; NY = Y - PESCOCO[1];
-    const grava = (i, al) => { pos[i * 3] = X + andar; pos[i * 3 + 1] = Y + sobe; pos[i * 3 + 2] = al; };
-    const cada = (nome, f) => { const q = peca[nome]; for (let i = q.ini; i < q.fim; i++) { X = X0[i]; Y = Y0[i]; const al = f(i, q); grava(i, al === undefined ? 1 : al); } };
+    const sobe = -alto; cR = Math.cos(p.rol); nR = Math.sin(p.rol); X = PESCOCO[0]; Y = PESCOCO[1]; tronco(); NX = X - PESCOCO[0]; NY = Y - PESCOCO[1];
+    // peça que não aparece agora (`ve` falso) sai de cena uma vez e não custa mais nada
+    const cada = (nome, f, ve = true) => { const q = peca[nome]; if (!ve) { if (!q.sumida) { pos.fill(0, q.ini * 3, q.fim * 3); q.sumida = true; } return; } q.sumida = false;
+      for (let i = q.ini, j = i * 3; i < q.fim; i++, j += 3) { X = X0[i]; Y = Y0[i]; const al = f(i, q); pos[j] = X + andar; pos[j + 1] = Y + sobe; pos[j + 2] = al === undefined ? 1 : al; } };
     const phi = Math.atan(p.lat * .5 / 235);
     cada('sombra', () => { X += p.lat * .7 * alturaLat(Y); Y += 13 + p.agacha * .5 + alto * .25; });
     const br = lim(p.br, 0, 2), ox = OMBRO[0], oy = OMBRO[1]; X = ox; Y = oy; tronco(); const ombro = 11 * suave(br / 1.1) * (1 - suave((br - 1.35) / .65)), ddx = X - ox - .15 * ombro, ddy = Y - oy - ombro;
@@ -338,19 +351,19 @@ export function criaKing(canvas, { dados, img }, { vista = VISTA, semente = 7, v
     // capa: soma o giro de cada elo, do ombro para a barra. A borda de fora ainda escorrega um pouco ao longo do braço
     for (const q of panos) for (let e = 0; e < 2; e++) { const o = q.anda[e], b = q.bordas[e], m = q.l > 0 ? prende(e) : [0, 0]; let [x, y] = m; o[0] = x; o[1] = y;
       for (let k = 1; k <= NP; k++) { const f = lim((k - .5) / NP * 3 - .5, 0, 2), i = Math.min(1, f | 0), g = -q.l * mist(q.ang[e * 3 + i], q.ang[e * 3 + i + 1], suave(f - i)), c = Math.cos(g) - 1, n = Math.sin(g), dx = b[k][0] - b[k - 1][0], dy = b[k][1] - b[k - 1][1]; x += dx * c - dy * n; y += dx * n + dy * c; o[k * 2] = x; o[k * 2 + 1] = y; } }
-    const pende = (q, i, forro) => { const k = Math.min(NP - 1, desce_[i] | 0) * 2, f = desce_[i] - k / 2, [d, o] = q.anda, u = entre_[i], x = mist(d[k], d[k + 2], f), y = mist(d[k + 1], d[k + 3], f); tronco(); if (forro) { X += x * u; Y += y * u; } else { X += mist(x, mist(o[k], o[k + 2], f), u); Y += mist(y, mist(o[k + 1], o[k + 3], f), u); } };
+    const pende = (q, i, forro) => { const k = Math.min(NP - 1, desce_[i] | 0) * 2, f = desce_[i] - k / 2, [d, o] = q.anda, u = entre_[i], x = mist(d[k], d[k + 2], f), y = mist(d[k + 1], d[k + 3], f); troncoDe(i); if (forro) { X += x * u; Y += y * u; } else { X += mist(x, mist(o[k], o[k + 2], f), u); Y += mist(y, mist(o[k + 1], o[k + 3], f), u); } };
     // forro aberto: estica do corpo até a barra dourada, e só existe quando o braço abre a capa
-    { const [d] = panos[1].anda, b = panos[1].bordas[0], al = suave((d[NP] - 5) / 13), fundo_ = 9 * lim(d[NP * 2] / 90); cada('asaD', i => { if (al < .004) return 0; const k = Math.min(NP - 1, desce_[i] | 0), f = desce_[i] - k, r = desce_[i] / NP, u = entre_[i]; X = mist(ASA[0], mist(b[k][0], b[k + 1][0], f) + 7 - 14 * suave((r - .84) / .14), u); Y = mist(mist(ASA[1], ASA[2], r), mist(b[k][1], b[k + 1][1], f), u); tronco(); X += mist(d[k * 2], d[k * 2 + 2], f) * u; Y += mist(d[k * 2 + 1], d[k * 2 + 3], f) * u + fundo_ * 4 * u * (1 - u) * r * r - 15 * suave((u - .30) / .70) * suave((r - .50) / .45); return al * sobBraco(); }); }
+    { const [d] = panos[1].anda, b = panos[1].bordas[0], al = suave((d[NP] - 5) / 13), fundo_ = 9 * lim(d[NP * 2] / 90); cada('asaD', i => { const k = Math.min(NP - 1, desce_[i] | 0), f = desce_[i] - k, r = desce_[i] / NP, u = entre_[i]; X = mist(ASA[0], mist(b[k][0], b[k + 1][0], f) + 7 - 14 * suave((r - .84) / .14), u); Y = mist(mist(ASA[1], ASA[2], r), mist(b[k][1], b[k + 1][1], f), u); tronco(); X += mist(d[k * 2], d[k * 2 + 2], f) * u; Y += mist(d[k * 2 + 1], d[k * 2 + 3], f) * u + fundo_ * 4 * u * (1 - u) * r * r - 15 * suave((u - .30) / .70) * suave((r - .50) / .45); return al * sobBraco(); }, al >= .004); }
     for (const [n, q] of [['E', panos[0]], ['D', panos[1]]]) { cada('forro' + n, i => pende(q, i, true)); cada('capa' + n, i => { pende(q, i); return q.l > 0 ? sobBraco() : 1; }); }
     // orelhas
-    for (const [nome, l, o1, o2, ab, cai] of [['sombraE', -1, p.oE, p.oE2, p.abE, 13], ['sombraD', 1, p.oD, p.oD2, p.abD, 13], ['orelhaE', -1, p.oE, p.oE2, p.abE, 0], ['orelhaD', 1, p.oD, p.oD2, p.abD, 0]]) cada(nome, () => {
-      const rx = 323 + l * 70, ry = 176, d = l * (X - rx), k = lim(d / 172, 0, 1.1), k2 = suave(k * 1.25), baixo = suave((Y - 205) / 105);
+    for (const [nome, l, o1, o2, ab, cai] of [['sombraE', -1, p.oE, p.oE2, p.abE, 13], ['sombraD', 1, p.oD, p.oD2, p.abD, 13], ['orelhaE', -1, p.oE, p.oE2, p.abE, 0], ['orelhaD', 1, p.oD, p.oD2, p.abD, 0]]) cada(nome, i => {
+      const rx = 323 + l * 70, ry = 176, d = FIXO[i * 4], k = FIXO[i * 4 + 1], k2 = FIXO[i * 4 + 2], baixo = FIXO[i * 4 + 3];
       X = rx + l * (d > 0 ? d * (1 - .15 * ab * k2 + .09 * l * p.yaw) : d); Y += -7 * ab * k * (1 - baixo) * -1 + 5 * ab * baixo * k; X += l * 9 * (o2 - o1) * baixo * (1 - k) * 2;
       gira(rx, ry, -l * manso(mist(o1, o2, k), .30, .52) * (.25 + .75 * k2)); cabeca(-.30); Y += cai && cai + alto * .25;
     });
     // corpo: a mão do cetro fica presa nele
-    cada('corpo', () => {
-      const x = X, y = Y, presa = (1 - suave((x - 182) / 66)) * (1 - suave((y - 428) / 34)); tronco();
+    cada('corpo', i => {
+      const x = X, y = Y, presa = (1 - suave((x - 182) / 66)) * (1 - suave((y - 428) / 34)); troncoDe(i);
       if (presa) { const bx = X, by = Y; X = x; Y = y; gira(PE[0], PE[1], phi); X = mist(bx, X, presa); Y = mist(by, Y, presa); }
     });
     cada('cajado', () => { gira(PE[0], PE[1], phi); });
@@ -360,38 +373,38 @@ export function criaKing(canvas, { dados, img }, { vista = VISTA, semente = 7, v
     const ro = lim(p.roi), cima = s.porCima, F = cima ? ROI.cima : ROI.baixo, naBoca = ro >= F.troca, rb = lim((ro - F.troca) / (1 - F.troca)), pend = cima ? p.brA : p.brA - 28 * FI * br + balanco, fe = suave(cima ? rb : ro * 1.15), cP = Math.cos(cima ? 0 : pend), nP = Math.sin(cima ? 0 : pend), ex = mist(ox + (F.e[0] - ox) * cP - (F.e[1] - oy) * nP, ROI.cotovelo[0], fe), ey = mist(oy + (F.e[0] - ox) * nP + (F.e[1] - oy) * cP, ROI.cotovelo[1], fe);
     X = ROI.boca[0]; Y = ROI.boca[1]; cabeca(fundo(X, Y)); const EX = ex + ddx, EY = ey + ddy, bx = X - EX, by = Y - EY, gM = Math.atan2(by, bx) + TAU, gA = mist(F.g * FI + pend, gM, cima ? rb : ro), comp = mist(F.l, Math.hypot(bx, by) + 5 * p.mord, suave(rb));
     const aA = !naBoca && br < .5 ? 1 : 0, aC = !naBoca && br >= 1.5 ? 1 : 0, aB = naBoca ? 0 : 1 - aA - aC, dobra = cima || !ro ? 0 : gA - F.g * FI - pend;
-    const braco = (nome, g, al, puxa = 0) => { const q = DOBRA[nome === 'sCaido' ? 'caido' : nome]; cada(nome, () => { if (al < .004) return 0;
+    const braco = (nome, g, al, puxa = 0) => { const q = DOBRA[nome === 'sCaido' ? 'caido' : nome]; cada(nome, () => {
       if (q) { const d = (X - ox) * q.d[0] + (Y - oy) * q.d[1], z = puxa * lim(d / q.zM[0]); X += q.d[0] * z; Y += q.d[1] * z; const m = suave((d - q.zM[0]) / q.zM[1] / 2 + .5), e = suave((d - q.zE[0]) / q.zE[1] / 2 + .5); if (m) gira(q.m[0], q.m[1], lim(p.brM, -.6, .6) * m); if (e) gira(q.e[0], q.e[1], (lim(p.brE, -.7, .7) + (nome === 'erguido' ? 0 : dobra)) * e); }
-      gira(ox, oy, g); X += ddx; Y += ddy; return al; }); };
-    cada('sombraBraco', () => { gira(ox, oy, -28 * FI * br + p.brA + balanco); X += ddx; Y += ddy + 13 + alto * .25; return (1 - suave((br - .08) / .40)) * (1 - suave(ro / .25)); });
+      gira(ox, oy, g); X += ddx; Y += ddy; return al; }, al >= .004); };
+    const sB = (1 - suave((br - .08) / .40)) * (1 - suave(ro / .25)); cada('sombraBraco', () => { gira(ox, oy, -28 * FI * br + p.brA + balanco); X += ddx; Y += ddy + 13 + alto * .25; return sB; }, sB > 0);
     const gC = -28 * FI * br + p.brA + balanco; braco('sCaido', gC, aA * (1 - suave(br / .3)) * (1 - suave(ro / .2)), -24 * suave(br * 2)); braco('caido', gC, aA, -24 * suave(br * 2)); braco('aberto', (br < 1 ? 28 * (1 - br) : -98 * (br - 1)) * FI + p.brA, aB, 17 * suave(Math.abs(br - 1) * 2)); braco('erguido', 98 * FI * (2 - br) + p.brA - (cima ? F.alem * FI * ro : 0), aC, -14 * suave((2 - br) * 2));
     const baixo = 1 - lim(p.ombro / .30), atras = cima ? suave((ro - .70) / .22) : 1;
     // braço dobrado: o braço de cima fica com o corpo, o antebraço gira no cotovelo e só a parte lisa dele muda de comprimento
-    for (const [nome, dx, dy, al] of [['sBraco', -5, 9, suave((ro - .5) / .4)], ['bracoU', 0, 0, 1], ['maoU', 0, 0, 1]]) cada(nome, i => { if (!naBoca) return 0; const w = peso[i], capuz = (1 - w) * suave((340 - Y) / 12) * (1 - atras), rx = X - ROI.cotovelo[0], ry = Y - ROI.cotovelo[1], t = ry * ROI_X - rx * ROI_Y, g = mist(ROI_G, gA, w), c = Math.cos(g), n = Math.sin(g); let d = rx * ROI_X + ry * ROI_Y; d += w * (comp - ROI_L) * lim(d / ROI.liso); X = EX + dx + d * c - t * n - 3 * baixo * (1 - w); Y = EY + dy + d * n + t * c + 13 * baixo * (1 - w); return al * (1 - capuz); });
+    for (const [nome, dx, dy, al] of [['sBraco', -5, 9, suave((ro - .5) / .4)], ['bracoU', 0, 0, 1], ['maoU', 0, 0, 1]]) cada(nome, i => { const w = peso[i], capuz = (1 - w) * suave((340 - Y) / 12) * (1 - atras), rx = X - ROI.cotovelo[0], ry = Y - ROI.cotovelo[1], t = ry * ROI_X - rx * ROI_Y, g = mist(ROI_G, gA, w), c = Math.cos(g), n = Math.sin(g); let d = rx * ROI_X + ry * ROI_Y; d += w * (comp - ROI_L) * lim(d / ROI.liso); X = EX + dx + d * c - t * n - 3 * baixo * (1 - w); Y = EY + dy + d * n + t * c + 13 * baixo * (1 - w); return al * (1 - capuz); }, naBoca);
     // gola: acompanha o peito e abre passagem para o braço erguido
     const om = p.ombro - .11 * aB * suave((br - 1.1) / .4); for (let i = 0; i <= NG; i++) { const f = i / NG; GA[i] = om * GOLA_SOBE * suave(f / .66); if (!i) { GX[0] = eixoG[0][0]; GY[0] = eixoG[0][1]; } else { const dx = eixoG[i][0] - eixoG[i - 1][0], dy = eixoG[i][1] - eixoG[i - 1][1], g = (GA[i] + GA[i - 1]) / 2, c = Math.cos(g), n = Math.sin(g); GX[i] = GX[i - 1] + dx * c - dy * n; GY[i] = GY[i - 1] + dx * n + dy * c; } }
-    for (const nome of ['sGola', 'gola', 'golaP']) cada(nome, i => { const x0 = X, y0 = Y; let vx = 0, vy = 0; if (x0 > 345) { const f = preso[i] * NG, k = Math.min(NG - 1, f | 0), u = f - k, cx = mist(eixoG[k][0], eixoG[k + 1][0], u), cy = mist(eixoG[k][1], eixoG[k + 1][1], u), g = mist(GA[k], GA[k + 1], u), c = Math.cos(g), n = Math.sin(g), dx = X - cx, dy = Y - cy; vx = mist(GX[k], GX[k + 1], u) + dx * c - dy * n - X; vy = mist(GY[k], GY[k + 1], u) + dx * n + dy * c - Y; } const borda = Math.abs(x0 - 323) / 150; tronco(); X += vx; Y += vy + p.golaY * (.35 + .65 * borda) * .8; if (nome === 'golaP') return naBoca ? lim((x0 - 402) / 6) * lim((y0 - 298) / 8) * atras : 0; }); // com a mão na boca, a ponta da gola passa por cima do ombro (só dela para baixo: acima, o queixo cobre a gola)
+    for (const nome of ['sGola', 'gola', 'golaP']) cada(nome, i => { const x0 = X, y0 = Y; let vx = 0, vy = 0; if (x0 > 345) { const f = preso[i] * NG, k = Math.min(NG - 1, f | 0), u = f - k, cx = mist(eixoG[k][0], eixoG[k + 1][0], u), cy = mist(eixoG[k][1], eixoG[k + 1][1], u), g = mist(GA[k], GA[k + 1], u), c = Math.cos(g), n = Math.sin(g), dx = X - cx, dy = Y - cy; vx = mist(GX[k], GX[k + 1], u) + dx * c - dy * n - X; vy = mist(GY[k], GY[k + 1], u) + dx * n + dy * c - Y; } const borda = Math.abs(x0 - 323) / 150; troncoDe(i); X += vx; Y += vy + p.golaY * (.35 + .65 * borda) * .8; if (nome === 'golaP') return lim((x0 - 402) / 6) * lim((y0 - 298) / 8) * atras; }, nome !== 'golaP' || naBoca); // com a mão na boca, a ponta da gola passa por cima do ombro (só dela para baixo: acima, o queixo cobre a gola)
     // cabeça
-    const queixo = suave((p.hy + 5 * p.pitch - .5 * p.golaY - 1) / 12); cada('sRosto', () => { cabeca(.2); return queixo; }); // a sombra do queixo na gola só existe com a cabeça baixa
+    const queixo = suave((p.hy + 5 * p.pitch - .5 * p.golaY - 1) / 12); cada('sRosto', () => { cabeca(.2); return queixo; }, queixo > 0); // a sombra do queixo na gola só existe com a cabeça baixa
     const olhoX = l => l < 0 ? (p.ox < 0 ? 8.5 : 5) * p.ox : (p.ox < 0 ? 5 : 8.5) * p.ox, olhoY = p.oy > 0 ? 10.5 * p.oy : 7 * p.oy;
-    cada('branco', () => { cabeca(fundo(X, Y)); });
+    cada('branco', i => { cabeca(Z0[i]); });
     for (const [nome, l] of [['irisE', -1], ['irisD', 1]]) cada(nome, (i, q) => { const z = fundo(q.cx, q.cy), g = 1 + .13 * p.iri; X = q.cx + (X - q.cx) * g + olhoX(l); Y = q.cy + (Y - q.cy) * g + olhoY; cabeca(z); });
     const desce = Math.max(0, p.oy) * .10;
-    cada('palpebraBaixo', () => { const l = X < 323 ? p.pE : p.pD; cabeca(fundo(X, Y)); return suave((l - .72) / .22); });
-    cada('palpebra', () => { const e = X < 323, q = lim((e ? p.pE : p.pD) + desce, 0, 1.02), t = lim((X - (e ? 285 : 360)) / 24, -1, 1), z = fundo(X, Y), yc = 201.5 + 9.5 * (1 - t * t), yt = 192 - 21 * Math.sqrt(1 - t * t); Y += (1 - q) * (yt - 7 - yc); cabeca(z); return q < .02 ? 0 : 1; });
+    cada('palpebraBaixo', i => { const l = X < 323 ? p.pE : p.pD; cabeca(Z0[i]); return suave((l - .72) / .22); }, Math.max(p.pE, p.pD) > .72);
+    cada('palpebra', i => { const e = X < 323, q = lim((e ? p.pE : p.pD) + desce, 0, 1.02), t = lim((X - (e ? 285 : 360)) / 24, -1, 1), z = Z0[i], yc = 201.5 + 9.5 * (1 - t * t), yt = 192 - 21 * Math.sqrt(1 - t * t); Y += (1 - q) * (yt - 7 - yc); cabeca(z); return q < .02 ? 0 : 1; });
     // boca: o risco do sorriso achata e vira, e a boca aberta cresce a partir dele
     const ab = lim(p.aberta, 0, 1.12), su = lim(p.susto, 0, 1.1), tr = lim(p.triste);
     // rosto: a bochecha sobe e empurra a pálpebra de baixo (é o que faz o olho sorrir); o queixo desce com a boca
-    cada('rosto', () => { const x = X, y = Y, l = x < 323 ? -1 : 1, cx = (x - (l < 0 ? 282 : 364)) / 25, g = Math.exp(-cx * cx - ((y - 227) / 15) ** 2), t = Math.exp(-(((x - (l < 0 ? 266 : 382)) / 26) ** 2) - (((y - 256) / 24) ** 2)), z = fundo(x, y); Y += -p.boc * (6.2 * g + 2.6 * t) + (4.5 * ab + 3 * su) * suave((y - 256) / 46); X += p.boc * l * 1.6 * t; cabeca(z); });
+    cada('rosto', i => { const k = i * 4, t = FIXO[k + 1]; Y += -p.boc * (6.2 * FIXO[k] + 2.6 * t) + (4.5 * ab + 3 * su) * FIXO[k + 2]; X += p.boc * FIXO[k + 3] * 1.6 * t; cabeca(Z0[i]); });
     const aO = suave((ab - .04) / .16), oO = suave(su / .25), fechada = (1 - aO) * (1 - oO), some = suave(Math.abs(tr - .5) / .3); // na virada o risco fica reto e fino demais: some ali
-    cada('sorriso', () => { const z = fundo(X, Y), t = (X - 326) / 49; Y = mist(Y, 268, suave(tr * 2)); Y -= 3.2 * p.sorri * t * t; cabeca(z); return tr < .5 ? fechada * some : 0; });
-    cada('triste', () => { const z = fundo(X, Y); Y = mist(268, Y, suave(tr * 2 - 1)); cabeca(z); return tr >= .5 ? fechada * some : 0; });
-    cada('aberta', () => { const x0 = X, z = fundo(X, Y), t = (X - 326) / 49; Y = 252 + (Y - 252) * (.30 + .70 * ab) + 11 * tr * t * t - 3 * tr; /* com medo os cantos descem e os dentes ficam à mostra */ X = 326 + (X - 326) * (.93 + .07 * ab); cabeca(z); return aO * (1 - suave((p.roi - .80) / .15) * suave((x0 - 361) / 9)); }); // o canto da boca atrás da mão não aparece por cima das unhas
-    cada('susto', (i, q) => { const z = fundo(q.cx, q.cy); X = q.cx + (X - q.cx) * (.45 + .5 * su); Y = q.cy + (Y - q.cy) * (.30 + .7 * su); cabeca(z); return oO * (1 - aO); });
+    cada('sorriso', i => { const z = Z0[i], t = (X - 326) / 49; Y = mist(Y, 268, suave(tr * 2)); Y -= 3.2 * p.sorri * t * t; cabeca(z); return fechada * some; }, tr < .5 && fechada * some > 0);
+    cada('triste', i => { const z = Z0[i]; Y = mist(268, Y, suave(tr * 2 - 1)); cabeca(z); return fechada * some; }, tr >= .5 && fechada * some > 0);
+    cada('aberta', i => { const x0 = X, z = Z0[i], t = (X - 326) / 49; Y = 252 + (Y - 252) * (.30 + .70 * ab) + 11 * tr * t * t - 3 * tr; /* com medo os cantos descem e os dentes ficam à mostra */ X = 326 + (X - 326) * (.93 + .07 * ab); cabeca(z); return aO * (1 - suave((p.roi - .80) / .15) * suave((x0 - 361) / 9)); }, aO > 0); // o canto da boca atrás da mão não aparece por cima das unhas
+    cada('susto', (i, q) => { const z = fundo(q.cx, q.cy); X = q.cx + (X - q.cx) * (.45 + .5 * su); Y = q.cy + (Y - q.cy) * (.30 + .7 * su); cabeca(z); return oO * (1 - aO); }, oO * (1 - aO) > 0);
     for (const [nome, l, al, an] of [['sobrancelhaE', -1, p.sE, p.aE], ['sobrancelhaD', 1, p.sD, p.aD]]) cada(nome, (i, q) => { const z = fundo(q.cx, q.cy) + .06; gira(q.cx, q.cy, -l * an); Y -= 9 * al; cabeca(z); });
     // tromba: a curva é somada ao longo da linha do meio, da raiz para a ponta
     for (let i = 0; i <= NT; i++) { const f = i / NT; TA[i] = p.t1 * suave(f / .40) + p.t2 * suave((f - .25) / .40) + p.t3 * suave((f - .50) / .42); if (!i) { TX[0] = eixo[0][0]; TY[0] = eixo[0][1]; } else { const dx = eixo[i][0] - eixo[i - 1][0], dy = eixo[i][1] - eixo[i - 1][1], g = (TA[i] + TA[i - 1]) / 2, c = Math.cos(g), n = Math.sin(g); TX[i] = TX[i - 1] + dx * c - dy * n; TY[i] = TY[i - 1] + dx * n + dy * c; } }
-    const tromba = i => { const f = preso[i] * NT, k = Math.min(NT - 1, f | 0), t = f - k, cx = mist(eixo[k][0], eixo[k + 1][0], t), cy = mist(eixo[k][1], eixo[k + 1][1], t), g = mist(TA[k], TA[k + 1], t), c = Math.cos(g), n = Math.sin(g), dx = X - cx, dy = Y - cy; X = mist(TX[k], TX[k + 1], t) + dx * c - dy * n; Y = mist(TY[k], TY[k + 1], t) + dx * n + dy * c; cabeca(fundo(325, 212) + .55 * preso[i]); };
+    const tromba = i => { const f = preso[i] * NT, k = Math.min(NT - 1, f | 0), t = f - k, cx = mist(eixo[k][0], eixo[k + 1][0], t), cy = mist(eixo[k][1], eixo[k + 1][1], t), g = mist(TA[k], TA[k + 1], t), c = Math.cos(g), n = Math.sin(g), dx = X - cx, dy = Y - cy; X = mist(TX[k], TX[k + 1], t) + dx * c - dy * n; Y = mist(TY[k], TY[k + 1], t) + dx * n + dy * c; cabeca(ZT + .55 * preso[i]); };
     const solta = 1 - .75 * suave((Math.abs(p.t1) + .5 * Math.abs(p.t2)) / .22); // longe da bochecha, a sombra da tromba enfraquece
     cada('sTromba', i => { tromba(i); return solta; }); cada('tromba', tromba);
     cada('coroa', () => { gira(323, 132, p.coR); Y += p.coY - 7.4 * p.est; X += p.yaw * K * .70; Y += p.pitch * K * .66; gira(PESCOCO[0], PESCOCO[1], p.rol); X += NX + p.hx; Y += NY + p.hy; });
@@ -400,5 +413,10 @@ export function criaKing(canvas, { dados, img }, { vista = VISTA, semente = 7, v
   // anda sempre em passos iguais, para dar o mesmo resultado em qualquer aparelho
   const DT = 1 / 180; let sobra = 0;
   function avanca(seg) { sobra += Math.min(seg, .1); while (sobra >= DT) { passo(DT); sobra -= DT; } }
-  return { play, reelStop, avanca, desenha, cena(nome, lado = 1) { humor = 'idle'; s.cena = { nome: CENAS[nome] ? nome : '', em: s.t, lado }; }, tom: s.tom, pontos: N, onde(nome, k) { const q = peca[nome], i = q.ini + (k ?? 0); return [pos[i * 3], pos[i * 3 + 1]]; }, perto(nome, x, y) { const q = peca[nome]; let m = 0, d = 1e9; for (let i = q.ini; i < q.fim; i++) { const e = (X0[i] - x) ** 2 + (Y0[i] - y) ** 2; if (e < d) { d = e; m = i - q.ini; } } return m; }, conta(nome) { return peca[nome].fim - peca[nome].ini; }, forma, get humor() { return humor; }, get chao() { return [andar, alto]; }, vista, estado: p, zera() { for (const n of NOMES) { p[n] = v[n] = 0; hist[n].fill(0); } alto = andar = 0; for (const q of panos) { q.ang.fill(0); q.vel.fill(0); } puxa = 0; } };
+  return { play, reelStop, avanca, desenha, cena(nome, lado = 1) { humor = 'idle'; s.cena = { nome: CENAS[nome] ? nome : '', em: s.t, lado }; }, tom: s.tom, pontos: N,
+    // o que ele faz quando uma reação com fim acaba (sem nada, volta ao parado); quanto a reação de agora corre (1 é o tempo normal dela); e se está só parado, sem gesto
+    set segue(nome) { s.seguinte = nome; }, set pressa(v) { s.pressa = v; }, get calmo() { return humor === 'idle' && !s.cena.nome && !s.tom.ginga; },
+    // onde está agora um ponto do desenho parado, numa peça que não dobra (coroa, cajado)
+    ponto(nome, x, y) { const [px, py, w, h] = dados.pecas[nome], i = peca[nome].ini * 3, a = (x - px) / w, b = (y - py) / h; return [0, 1].map(k => pos[i + k] + a * (pos[i + 3 + k] - pos[i + k]) + b * (pos[i + 6 + k] - pos[i + k])); },
+    onde(nome, k) { const q = peca[nome], i = q.ini + (k ?? 0); return [pos[i * 3], pos[i * 3 + 1]]; }, perto(nome, x, y) { const q = peca[nome]; let m = 0, d = 1e9; for (let i = q.ini; i < q.fim; i++) { const e = (X0[i] - x) ** 2 + (Y0[i] - y) ** 2; if (e < d) { d = e; m = i - q.ini; } } return m; }, conta(nome) { return peca[nome].fim - peca[nome].ini; }, forma, get humor() { return humor; }, get chao() { return [andar, alto]; }, vista, estado: p, zera() { for (const n of NOMES) { p[n] = v[n] = 0; hist[n].fill(0); } alto = andar = 0; for (const q of panos) { q.ang.fill(0); q.vel.fill(0); } puxa = 0; } };
 }

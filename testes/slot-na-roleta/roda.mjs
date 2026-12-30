@@ -3,6 +3,7 @@
 import {gem,shield} from './royal-art.mjs';
 import {instalaVizinhas} from './vizinhas.mjs';
 import {installZoom} from './zoom.mjs';
+import {installKing} from './king-animado.mjs';
 
 const R=166,FITA=2*R/3;
 // O miolo parado é o papel da slot: o círculo inteiro dividido em três fitas da mesma largura (dono), com uma linha dourada entre elas.
@@ -81,7 +82,7 @@ export function installRoda(stage,fc){
  stage.querySelector('.park-cabinet-body').insertAdjacentHTML('afterbegin',placa);
  machine.querySelector('.park-wheel-pointer').innerHTML=ponteiro;
  stage.querySelector('.park-reel-frame').insertAdjacentHTML('beforeend',aro);
- instalaVizinhas(stage);fc._zoom=installZoom(fc,stage);abreNoGiro(fc,stage);centra(stage);
+ instalaVizinhas(stage);installKing();fc._zoom=installZoom(fc,stage);abreNoGiro(fc,stage);centra(stage);
  // Contadores: cinco peças em arco de cada lado. O texto "n/5" do jogo continua sendo a fonte; aqui só se desenha.
  function arco(counter,src,lado){
   const alvo=counter.querySelector('img'),texto=counter.querySelector('b'),pecas=[];

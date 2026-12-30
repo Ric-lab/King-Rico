@@ -104,6 +104,8 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
   // Quantas batidas cabem até a última fita parar: duas no ritmo rápido, mais nos outros.
   batidas=qual==='pulsa'?Array.from({length:Math.max(2,Math.floor(dura/BATE))},(_,i)=>setTimeout(()=>{stage.dataset.trBatida=i+1;},i*BATE)):[];
   stage.style.setProperty('--tr-dura',Math.round(dura)+'ms');fc._zoom?.suspense(true);
+  // O King animado sente o suspense junto (king-animado.mjs); o de antes só olha as fitas.
+  window.KingRico?.motor?.suspense(lista.some(p=>p.vilao),dura);
   try{SOM[qual]();}catch{}
   // Centro e meia largura de cada casa, no quadro das fitas.
   const caixa=rolos.getBoundingClientRect(),casa=i=>{const r=cells[i].getBoundingClientRect();return [(r.x+r.width/2-caixa.x)/caixa.width*100,(r.y+r.height/2-caixa.y)/caixa.height*100,r.width/2/caixa.width*100,r.width/2/caixa.height*100];};

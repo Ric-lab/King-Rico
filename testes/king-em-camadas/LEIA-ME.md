@@ -1,10 +1,10 @@
-# King Rico em camadas (teste, fora do jogo)
+# King Rico em camadas (só no teste)
 
 O King aprovado (`assets/king-rico/violet-v4`, na `preview`) cortado em peças e movido por código. O desenho é o mesmo. O que uma peça escondia da outra foi pintado (a testa atrás da tromba, a capa atrás do braço, a orelha atrás da cabeça).
 
 **Duas peças vieram de gerador de imagem**, porque o desenho aprovado não as tem: o braço dobrado que leva a mão à boca e o forro da capa aberta por dentro. O dono sugeriu gerar em 30/12/2026. A cor das duas sai do King aprovado (o roxo e as unhas do braço erguido, o vermelho e o ouro da capa); o resto do King não passou por gerador nenhum. Ver "As duas peças geradas".
 
-**Nada disto está em jogo nenhum.** Só entra no teste da roleta, e depois na prévia, com o sim do dono.
+**Está no teste da roleta desde a V-137** (dono, 30/12/2026: "Sim, coloca o king animado no teste da roleta"), com o King de antes a um toque, na aba Escolhas. Não está na prévia nem na oficial, e só vai para lá com o sim do dono.
 
 ## Ver
 
@@ -55,7 +55,7 @@ As mesmas que o jogo já chama (`play` e `reelStop`): `idle`, `root` (olhando as
 
 - Uma imagem de 144 KB e um arquivo de 1 KB. Hoje são 12 imagens, 745 KB.
 - Aberta na memória: 4,3 MB. Hoje, perto de 19 MB.
-- Um canvas e uma chamada de desenho por quadro; a conta de cada quadro leva 0,7 ms aqui e perto de 3 ms com o processador quatro vezes mais lento.
+- Um canvas e uma chamada de desenho por quadro; a conta de cada quadro leva 0,5 ms aqui e perto de 2 ms com o processador quatro vezes mais lento. O que só depende do lugar do ponto no desenho parado está pronto em tabelas, e a peça que não aparece não entra na conta.
 - Parado, montado de novo, difere do desenho aprovado em 1,5 nível de 255, em média (gola, aro e beirada da tromba foram limpos).
 - **Não medido em celular de verdade.** A página mostra os quadros por segundo do aparelho.
 
@@ -88,8 +88,16 @@ node animador.cjs    # as regras de movimento
 node folha.cjs '[["cheer.png",[[0,"cheer"]],[0.1,0.3,0.5,0.7],0.5,4]]'
 ```
 
-`grava.cjs` grava a comparação com o King de hoje, ou com outra versão deste (quarto argumento: a pasta dela; quinto: o roteiro, `antes` ou `detalhes`, que tem câmera de perto), e `jogo.cjs` grava dentro do teste montado (`JOGO=pasta`), com `no-jogo.js` pondo o King novo no lugar do atual.
+`grava.cjs` grava a comparação com o King de hoje, ou com outra versão deste (quarto argumento: a pasta dela; quinto: o roteiro, `antes` ou `detalhes`, que tem câmera de perto), e `jogo.cjs` grava dentro do teste montado (`JOGO=pasta`), com o King animado ou com o de antes.
 
-## Para entrar no teste, se o dono aprovar
+## No teste da roleta
 
-`no-jogo.js` mostra o encaixe: o canvas vai no lugar das 12 imagens, no mesmo `[data-k=registration]`, do tamanho de `VISTA` (à direita sobra lugar para a capa aberta), sem o filtro de sombra (a sombra já vem nas peças) e com as mesmas chamadas `play` e `reelStop`. O suspense começa quando o palco ganha a classe `tr-suspense`, e ali `quase` e `unha` se revezam. Sem WebGL, `criaKing` devolve `null` e o King de hoje continua. Com "menos movimento" ligado no aparelho, desenhar um quadro parado.
+O encaixe está em `testes/slot-na-roleta/king-animado.mjs` e no bloco "King animado" de `montar.mjs`: o canvas vai no lugar das 12 imagens, no mesmo `[data-k=registration]`, do tamanho de `VISTA` (à direita sobra lugar para a capa aberta), sem o filtro de sombra (a sombra já vem nas peças) e com as mesmas chamadas `play` e `reelStop`. O suspense avisa o King direto, e ali `quase` e `unha` se revezam. O que o jogo usa a mais:
+
+- `play(nome, ja)`: pedir o parado não corta uma reação no meio, a não ser com `ja`.
+- `segue`: o que ele faz quando a reação acaba e a cena continua (olhar as fitas, roer a unha).
+- `pressa`: velocidade da reação de agora, de 1 a 1,6. Volta a 1 sozinha.
+- `calmo`: diz se dá para desenhar só 30 quadros por segundo.
+- `ponto(nome, x, y)`: onde está agora um ponto do desenho parado, para o raio sair da joia certa.
+
+Sem WebGL, `criaKing` devolve `null` e o King de antes continua. Com "menos movimento" ligado no aparelho, também fica o de antes, que já sabe ficar quieto.
