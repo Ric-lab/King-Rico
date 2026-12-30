@@ -4,6 +4,22 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-136 · 30/12 · água que anda, do horizonte até o piso, em Nova York (em todas as horas, com pingos na chuva), no Taj Mahal, no Mediterrâneo e em Dubai; pé dos pilares escondido atrás do piso nos quinze lugares; mostrador de WIN solto entre a roda e o piso
+- V-135 · 30/12 · piso com três aros de luz, pilares atrás deles e o chão de cada lugar continuando até lá na mesma perspectiva; roda e contadores acima do piso até no maior salto; zooms, tamanhos e visor de WIN de volta ao que eram na V-125
+- V-134 · 30/12 · o zoom da roleta e da slot limitado à largura visível (direto no site)
+- V-133 · 30/12 · as bases das colunas estendidas pela faixa entre o segundo e o terceiro aro (direto no site)
+- V-132 · 30/12 · as duas bases das colunas assentadas sobre o centro da terceira luz (direto no site)
+- V-131 · 30/12 · uma faixa livre entre os pilares e o terceiro aro (direto no site)
+- V-130 · 30/12 · o conjunto sobe mais 8 unidades, com mais espaço embaixo do WIN (direto no site)
+- V-129 · 30/12 · pés dos pilares no terceiro aro, conjunto mais alto e visor do WIN um pouco menor (direto no site)
+- V-128 · 30/12 · colunas apoiadas no piso e três aros de luz (direto no site)
+- V-127 · 30/12 · o limite do piso acompanha a curva da quarta luz (direto no site)
+- V-126 · 30/12 · o início do piso alinhado à base das colunas nos 15 lugares (direto no site)
+- V-125 · 29/12 · Egito refeito como Londres e Nova York, pintado em cinco horas do dia: sol manso, sol forte, pôr do sol, noite e amanhecer, sem chuva; tochas presas nas colunas, pirâmides que mudam de cor à noite e a caravana com lanterna no escuro
+- V-124 · 29/12 · o mostrador de prêmio sobe um pouco e fica centrado entre a roda e o SPIN
+- V-123 · 29/12 · O suspense que piscava em rosa agora pisca em dourado
+- V-122 · 29/12 · Volta o papel picado na trinca comum; a última fita volta a ficar vermelha quando saem dois vilões iguais, e a aba Escolhas ganha o botão Vilão para ver isso
+- V-121 · 29/12 · Efeitos organizados em sete regras: saíram as bolas de luz do SPIN, o papel picado da trinca comum, os fogos sem prêmio e os clarões repetidos; o raio do King para na peça que ele muda; feixes de luz só de 3 apostas para cima, fogos só de 10 para cima, MEGA e MAX
 - V-120 · 29/12 · Luz dos círculos do piso um pouco mais forte: fita mais larga, clarão dourado em volta e chão mais claro perto dela
 - V-119 · 29/12 · Presente do dia sobe em média 250 moedas por dia; saem os avisos de amanhã e de quem faltou
 - V-118 · 29/12 · Os círculos do piso viraram luz nos quinze lugares: fitas acesas que clareiam o chão em volta, também no pôr do sol, na noite, na chuva e no amanhecer de Londres e Nova York

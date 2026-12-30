@@ -577,8 +577,9 @@ def enfeites(folder, out):
         a = np.array(Image.open(folder / f'egypt-camel-{k:02d}.png').convert('RGBA').resize((108, 112), Image.LANCZOS)).astype(float)
         a[..., :3] = a[..., :3] * .93 + np.array([196, 88, 84]) * .07
         folha.paste(Image.fromarray((a + .5).astype('uint8')), (108 * k, 0))
-    folha.save(out / 'roda-caravan.webp', quality=72, alpha_quality=80, method=6)
-    print('caravan', (out / 'roda-caravan.webp').stat().st_size)
+    fonte = Path(__file__).parent / 'egito' / 'gerada' / 'caravana.webp'      # quem dá volume e grava as folhas do jogo, a do dia e a da noite, é arte/egito/gerada.py
+    folha.save(fonte, quality=72, alpha_quality=80, method=6)
+    print('caravan', fonte.stat().st_size)
     for nome, peca, size in (('koi', 'fuji-carpa', (184, 128)),):
         Image.open(folder / f'{peca}.png').convert('RGBA').resize(size, Image.LANCZOS).save(out / f'roda-{nome}.webp', quality=86, method=6)
         print(nome, (out / f'roda-{nome}.webp').stat().st_size)

@@ -40,8 +40,7 @@ const ponteiro=`<svg class="tr-ponteiro" viewBox="7.400 -.5 25.200 23.500" aria-
  <path d="M16 9.9L20 7.1L24 9.9L20 13.7Z" fill="#0163f6"/><path d="M13.4 8L16 9.9L20 15.8Z" fill="#03bcff"/></svg>`;
 
 // A slot abre no toque do SPIN e só fecha quando a rodada acabou de verdade: prêmio contado, moedas no saldo, troca feita.
-// MIOLO: escala da slot em relação ao raio base R. Aberta, a roda e o miolo medem o que a câmera pedir (--tr-z e --tr-s, em roda.css).
-const FECHA=700,MIOLO=1.0181,ABERTA=1.1225*1.1065; // ABERTA: a slot parada (1,1225) vezes o que ela cresce com as fitas girando (--tr-s)
+const FECHA=700;
 function abreNoGiro(fc,stage){
  let livre=0;
  const abre=()=>{livre=0;if(!stage.classList.contains('tr-aberta'))stage.classList.add('tr-aberta');};
@@ -57,9 +56,6 @@ function abreNoGiro(fc,stage){
  let ultimo=-1e4;
  function pulso(){if(performance.now()-ultimo<600)return;ultimo=performance.now();fc._zoom.abre();}
  const efeito=fc.spinFx;fc.spinFx=(...a)=>{if(a[0]!=='prebuild')pulso();return efeito.apply(fc,a);};
- // Cometas e brilho da moldura correm o aro no tamanho aberto, mesmo que ele ainda esteja crescendo. A medida é sempre a mesma, para o desenho deles não ser refeito a cada giro.
- const caixa=fc.reelFrameBox.bind(fc),lado=2*R*MIOLO*ABERTA;
- fc.reelFrameBox=()=>{const b=caixa();return {x:b.x+b.width/2-lado/2,y:b.y+b.height/2-lado/2,width:lado,height:lado};};
  // As cem lâmpadas do palco antigo estão escondidas (display:none), mas acendiam a cada giro: 200 animações que ninguém via, somando memória a cada rodada.
  fc.buildLights=()=>[];
 }

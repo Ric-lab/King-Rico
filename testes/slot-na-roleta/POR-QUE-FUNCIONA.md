@@ -251,6 +251,20 @@ A luz foi conferida no mesmo dia ("Confira a iluminacao dos prédios laterais e 
 - **Janela acesa tem dentro.** Lâmpada em cima, sombra do caixilho, uma ou outra cortina, um pouco de luz no peitoril, e o dourado das janelas do Empire State. Quadrado creme liso parece adesivo, e janela a meia força fica cinza: ela fica acesa ou apagada.
 - **Céu fechado não tem estrela.** Na pintura da chuva sobravam estrelas, pingos parados e uma nuvem rosada.
 
+## Egito pintado por gerador de imagem
+
+Feito em 29/12 ("refazer o egito aos moldes de londres e nova york que esta mt bons (no egito nao chove)"). A arrumação aprovada ficou: Esfinge à esquerda, pirâmide grande à direita, areia de coluna a coluna. São cinco horas do dia: sol manso, sol forte, pôr do sol, noite e amanhecer. O que ensinou:
+
+- **"Longe" e "com névoa" são ordens, e não enfeite do pedido.** No primeiro pedido eles fizeram o gerador descer as pirâmides e deitar a cabeça da Esfinge. No segundo, "não mova, não aumente, não esconda" vem primeiro e a Esfinge é descrita inteira, da cabeça erguida às patas: voltou tudo no lugar.
+- **Prova pequena primeiro.** Em 768 × 800 a prova sai em três minutos e mostra se a arrumação ficou. A boa serve de partida para a grande.
+- **O gerador aumenta o que é bonito.** Na pintura grande a Esfinge saiu da altura da pirâmide pequena, e o dono já tinha pedido que ela fosse "menor que as 2 pirâmides". A saída foi pôr a Esfinge aprovada, no tamanho dela, por cima da pintura e pedir ao gerador só aquele pedaço de novo, para casar luz e areia. Antes de pintar as outras horas, medir as peças contra a cena antiga.
+- **A areia vai até o piso.** Na cena antiga sobrava uma faixa lisa cor de salmão entre a duna e o degrau.
+- **Tocha presa na coluna.** O pedestal comprido que descia pelo piso saiu. A taça fica num braço, e a chama é a de antes.
+- **A peça mais importante tem um desenho só.** O gerador muda a Esfinge um pouco a cada hora, e no pôr do sol trocou a estátua por um monte de pedras. O contorno e o rosto são sempre os da cena de sol; de cada hora vem só a luz, borrada, e no pôr do sol ela foi medida na areia e na pirâmide. Quando uma hora vira a outra, nada se mexe.
+- **Areia tem de continuar areia.** O sol forte veio com ela quase branca, e o amanhecer, lilás, parecendo neve. Misturar de volta um pouco da cena de sol, só no chão, resolveu sem pintar de novo.
+- **Olhar de perto e sem o King.** Ampliada três vezes e com a caravana parada no meio, a cena mostrou o que a tela normal escondia: a luz colorida cortada em linha reta no pé da pirâmide pequena e um fio laranja em volta dos camelos de noite.
+- **A noite tem o espetáculo de verdade.** Em Gizé as pirâmides são iluminadas do chão, com a luz mudando de cor. O dourado está na pintura; o azul e o esmeralda passam por cima, um de cada vez, bem devagar.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?
@@ -265,6 +279,8 @@ A luz foi conferida no mesmo dia ("Confira a iluminacao dos prédios laterais e 
 - [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
 - [ ] A coluna se separa da cena?
 - [ ] De onde vem a luz nesta hora? Coluna, herói, base do herói e vidro contam a mesma história?
-- [ ] Os quatro círculos do piso estão acesos em todas as horas da cena, e os botões continuam sendo o mais forte ali embaixo?
+- [ ] A água se mexe até o piso? Água parada parece chão pintado (dono, 30/12: "água sem se mexer não existe").
+- [ ] Os três círculos do piso estão acesos em todas as horas da cena, e os botões continuam sendo o mais forte ali embaixo?
+- [ ] O chão do lugar chega ao terceiro círculo na mesma perspectiva, sem emenda nem textura esticada, e o pé dos pilares fica atrás dele?
 - [ ] Se tirar uma peça, a cena piora? Se não piora, ela sai.
 - [ ] O que se mexe cabe na memória do celular? Camada grande e transparente pesa igual a uma cheia. Paris soma 16 MB numa tela de 1170 × 2532 e vai bem; Londres somava 35 e a tela piscava (dono, 25/12).

@@ -21,11 +21,11 @@ AQUI = Path(__file__).resolve().parent
 RAIZ, CENAS = AQUI.parents[3], AQUI.parent / 'cenas'
 ANTES = '61dc286'
 W, H, TOPO, PE = 863, 1823, 900, 1322                                       # o quadro, onde o piso começa e onde as colunas pisam
-AROS = ((.655, .0138, 1.), (.90, .0118, .88), (1.12, .0108, .74), (1.36, .0108, .62))     # raio e meia largura da fita no plano do piso, e quanta luz sai de cada uma: a mais forte é a dos botões
+AROS = ((.655, .0138, 1.), (.90, .0118, .88), (1.12, .0108, .74))     # raio e meia largura da fita no plano do piso, e quanta luz sai de cada uma: a mais forte é a dos botões
 LUZ, BEIRA, MIOLO = '#ffab2b', '#ffc23c', '#fff8df'                         # o clarão, a beira e o meio da fita
 FORCA = 1.4                                                                 # quanta luz sai dos aros: na V-118 era 1, com fita mais fina e sem quase clarão (dono, 29/12: "deixa a luz dos círculos um pouco mais forte")
 CLARAO = .5                                                                 # o quanto o dourado se espalha em volta da fita
-NOITE = 1300                                                                # Londres e Nova York: de que altura começa a folha que acende com a cidade
+NOITE = 1300                                                                # Londres, Nova York e Egito: de que altura começa a folha que acende com a cidade
 # O piso pintado já tinha um holofote no meio: (cor, força) de cada lugar. A luz agora sai dos aros, e ele quase some.
 HOLOFOTE = {'egypt': ('#ffe0a0', .3), 'paris': ('#ffb8a8', .3), 'fuji': ('#ffb0a0', .3), 'great-wall': ('#ffe6a0', .3), 'taj-mahal': ('#ffe0b0', .3), 'moscow': ('#fff0c0', .3), 'rio': ('#fff2d8', .06),
             'dubai': ('#8f7bff', .24), 'sydney': ('#ffb070', .2), 'london': ('#ffffff', .3), 'new-york': ('#c8d0ff', .3), 'space': ('#ff9ae6', 0)}
@@ -138,14 +138,14 @@ def pinta(lugar, de=None):
         img = sem_holofote(lugar, img, coluna)
     fim, y0, alcance = acende(img, coluna, **JEITO[lugar])
     folha = CENAS / f'roda-{lugar}.webp'
-    peso = len(de.getvalue()) if isinstance(de, io.BytesIO) else 0
+    peso = len(de.getvalue()) if isinstance(de, io.BytesIO) else Path(de).stat().st_size
     for q in range(88, 78, -2):                                               # a pintura acesa pesa o mesmo que a apagada
         Image.fromarray((fim * 255 + .5).astype('u1')).save(folha, quality=q, method=6)
         if folha.stat().st_size <= peso * 1.04:
             break
     print(f'{lugar}: {peso / 1024:.0f} KB antes, {folha.stat().st_size / 1024:.0f} KB com a luz (qualidade {q})')
     # De noite a cor da hora passa por cima do piso inteiro (cidade, em vida.mjs) e apagava os aros. Esta folha é o mesmo piso aceso, só até onde a luz chega: ela entra por cima da cor da hora.
-    if lugar in ('london', 'new-york'):
+    if lugar in ('london', 'new-york', 'egypt'):
         k = img.shape[1] / W
         y = round(NOITE * k)
         a = np.clip((alcance[y - y0:] - .04) / .96, 0, 1) * sobe(np.arange(img.shape[0] - y), 0, 24 * k)[:, None]

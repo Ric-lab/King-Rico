@@ -5,47 +5,17 @@ const KEY='kingRico.teste.slotNaRoleta.sessao';
 const NS='http://www.w3.org/2000/svg';
 const svg=(nome,attrs)=>{const n=document.createElementNS(NS,nome);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
 
-// Céu livre de cada lugar, no quadro da arte (863 × 1823): entre a carteira e a engrenagem, fora dos monumentos. O circo, Nova York e Dubai já têm fogos próprios; os daqui somam.
-const CEU={egypt:[[428,92],[508,64],[452,150]],paris:[[430,80],[540,52],[520,146]],'new-york':[[430,120],[590,150],[560,60]],fuji:[[430,78],[540,54],[492,146]],'taj-mahal':[[640,60],[592,120],[664,150]],
- london:[[430,84],[538,56],[588,128]],'great-wall':[[430,84],[520,58],[566,120]],moscow:[[516,66],[626,92],[572,40]],dubai:[[430,80],[540,52],[526,146]],space:[[452,60],[640,56],[546,44]],circus:[[430,70],[520,110],[560,46]]},PADRAO=[[430,80],[548,56],[640,116]];
-const VOO=6400;                                         // uma volta dos fogos; no degrau 3 ela é mais curta e tem as três flores
-
-export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,cells,right,reduced}){
+export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,right,reduced}){
  let salvo={};try{salvo=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{}
  const sessao=criaSessao({salvo,guarda:x=>{try{localStorage.setItem(KEY,JSON.stringify(x));}catch{}}});
- const scene=stage.closest('.park-circus-scene'),ambiente=scene.querySelector('.park-circus-ambient'),rolos=stage.querySelector('.park-reels');
+ const rolos=stage.querySelector('.park-reels');
  const toca=(...notas)=>{for(const [tipo,...a] of notas)try{fc[tipo](...a);}catch{}};
 
  // ---------- embalo ----------
- const ceu=document.createElement('div');ceu.className='tr-ceu';ceu.setAttribute('aria-hidden','true');ceu.append(document.createElement('div'));ambiente.append(ceu);
- const cabe=()=>{ceu.firstChild.style.transform=`scale(${ambiente.clientWidth/863},${ambiente.clientHeight/1823})`;};
- new ResizeObserver(cabe).observe(ambiente);cabe();
- let noCeu='';
- const flor=(x,y,r,cor)=>{const f=document.createElement('i');f.style.cssText=`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;background-position:${cor*50}% 0`;ceu.firstChild.append(f);return f;};
- // Salva: os mesmos fogos do céu, uma vez só e na hora do prêmio ou da chegada.
- function salva(n){
-  if(!n||reduced()||document.hidden)return;
-  (CEU[scene.dataset.place||'circus']||PADRAO).slice(0,n).forEach(([x,y],i)=>{
-   const f=flor(x+(i%2?-20:20),y+16,[80,88,70][i],(i+1)%3);
-   f.animate([{opacity:0,transform:'scale(.06)'},{opacity:1,transform:'scale(.06)',offset:.02,easing:'cubic-bezier(.1,.7,.25,1)'},{opacity:1,transform:'scale(1)',offset:.42,easing:'ease-in'},{opacity:0,transform:'translateY(9px) scale(1.04)'}],{duration:1500,delay:i*170,fill:'both'}).finished.catch(()=>{}).then(()=>f.remove());
-  });
- }
- function fogos(n){
-  const lugar=scene.dataset.place||'circus',chave=!n||reduced()?'':lugar+n;if(chave===noCeu)return;noCeu=chave;
-  for(const a of ceu.getAnimations({subtree:true}))a.cancel();ceu.firstChild.replaceChildren();
-  if(!chave)return;
-  const T=n>2?VOO*.7:VOO,onde=CEU[lugar]||PADRAO;
-  onde.slice(0,n).forEach(([x,y],i)=>{
-   const f=flor(x,y,[58,66,50][i],i);
-   const abre=700/T;
-   f.animate([{opacity:0,transform:'scale(.06)',offset:0},{opacity:1,transform:'scale(.06)',offset:.01,easing:'cubic-bezier(.1,.7,.25,1)'},{opacity:1,transform:'scale(.96)',offset:abre,easing:'ease-in'},{opacity:0,transform:'translateY(7px) scale(1)',offset:abre*2.3},{opacity:0,transform:'scale(.06)',offset:1}],
-    {duration:T,iterations:Infinity,delay:i*T/n});
-  });
- }
+ // Quem mostra o embalo é o King, com a tela parada, e a festa, na hora do prêmio. Até a V-120 ele também soltava fogos no céu sem prêmio nenhum: fogos agora são só de prêmio grande (LEIA-ME.md, "Regras dos efeitos").
  function embalo(){
   const n=sessao.degrau();
-  // Quem acabou de chegar encontra pelo menos um fogo no céu, mesmo com o embalo frio.
-  stage.dataset.embalo=n;fogos(Math.max(n,sessao.chegando()?1:0));
+  stage.dataset.embalo=n;
   // O King sorri com o embalo quente e com quem acabou de chegar; no topo ele ginga entre um giro e outro.
   const tom=window.KingRico?.tom;if(tom){tom.sorri=n>1||sessao.chegando();tom.ginga=n>2&&vez<PAUSAS.length?1:0;}
  }
@@ -62,7 +32,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  });
  // Três minutos sem tocar em nada, com o jogo aberto, também é volta: o primeiro toque já é recebido.
  document.addEventListener('pointerdown',()=>{if(!ocupado()&&Date.now()-mexeu>PARADO&&sessao.volta(Infinity)){embalo();recebe();}mexeu=Date.now();},{passive:true});
- // Boas-vindas: o King acena, as peças fazem uma onda, o céu solta uma salva e ele chama com um pulinho, assim que a tela estiver livre. Vale ao voltar de outra tela e ao abrir o jogo, depois do presente do dia. Quem já saiu girando não espera por elas.
+ // Boas-vindas: o King acena, as peças fazem uma onda e ele chama com um pulinho, assim que a tela estiver livre. Vale ao voltar de outra tela e ao abrir o jogo, depois do presente do dia. Quem já saiu girando não espera por elas.
  // As folhas de luz já ficam decodificadas: sem isto a primeira vitória saía sem luz.
  for(const luz of ['/assets/scenes/roda-luz-ouro.webp','/assets/scenes/roda-luz-rubi.webp','/assets/scenes/roda-luz-numero.webp']){const i=new Image();i.src=new URL(luz,document.baseURI);i.decode?.().catch(()=>{});}
  let recebendo=0;
@@ -72,7 +42,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
    if(ocupado()||tenta++>600)return clearInterval(recebendo);
    if(document.hidden||document.getElementById('kr-boot-screen')||!aVista()){livre=0;return;}
    if(++livre<4)return;
-   clearInterval(recebendo);fc.kingSet('wave');salva(3);onda(.09,560);toca(['pluck',523.25,.03,.3],['pluck',659.25,.03,.3,.12],['pluck',783.99,.035,.4,.24]);parou=Date.now()+1300;vez=0;
+   clearInterval(recebendo);fc.kingSet('wave');onda(.09,560);toca(['pluck',523.25,.03,.3],['pluck',659.25,.03,.3,.12],['pluck',783.99,.035,.4,.24]);parou=Date.now()+1300;vez=0;
    setTimeout(()=>{if(!ocupado())gesto('anima');},1300);
   },300);
  }
@@ -109,7 +79,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
  // Quatro jeitos que se distinguem de relance, mesmo no ritmo rápido (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Cada um tem o próprio desenho, som e câmera (roda.css):
  //   estrelas  estrelas saltam do par e sobem pela última fita, toda em ouro; a slot avança macia
  //   traço     um risco sai do par e fecha um anel de mira na casa que falta; a slot avança de uma vez, junto com o anel
- //   pulsa     o par bate como coração, com um anel rosa a cada batida e a última fita no mesmo compasso; a slot sobe um degrau por batida
+ //   pulsa     o par bate como coração, com um anel dourado a cada batida e a última fita no mesmo compasso; a slot sobe um degrau por batida
  //   lupa      o par cresce, o resto encolhe e a slot vem devagar até a última fita parar, no maior avanço dos quatro
  let agora=null,camada=null,estilo='',crescidas=[],partes=0,batidas=[];
  function gira(grade){
@@ -139,8 +109,9 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   const caixa=rolos.getBoundingClientRect(),casa=i=>{const r=cells[i].getBoundingClientRect();return [(r.x+r.width/2-caixa.x)/caixa.width*100,(r.y+r.height/2-caixa.y)/caixa.height*100,r.width/2/caixa.width*100,r.width/2/caixa.height*100];};
   camada=document.createElement('div');camada.className='tr-cena';camada.setAttribute('aria-hidden','true');
   const poe=(classe,[x,y,rx,ry],k)=>{const n=document.createElement('i');n.className=classe;n.style.cssText=`left:${x-rx*k}%;top:${y-ry*k}%;width:${2*rx*k}%;height:${2*ry*k}%`;camada.append(n);return n;};
-  // A última fita acesa: em ouro nas estrelas, em rosa no compasso das batidas. Com vilão no par ela já vem em vermelho.
-  if((qual==='estrelas'||qual==='pulsa')&&!lista.some(p=>p.vilao)){const n=document.createElement('i');n.className='tr-coluna'+(qual==='pulsa'?' rosa':'');camada.append(n);}
+  // A última fita acesa: em ouro, firme nas estrelas e no compasso das batidas em pulsa. Com vilão no par ela é vermelha nos quatro jeitos, e nada dourado sai dele.
+  const perigo=lista.some(p=>p.vilao);
+  if(perigo||qual==='estrelas'||qual==='pulsa'){const n=document.createElement('i');n.className='tr-coluna'+(perigo?' vermelha':qual==='pulsa'?' bate':'');camada.append(n);}
   if(qual==='traco'){
    // Um risco de luz sai do par, na linha ou na diagonal, e fecha o anel na casa que falta.
    const riscos=svg('svg',{class:'tr-riscos',viewBox:'0 0 1000 1000',preserveAspectRatio:'none'});camada.append(riscos);
@@ -155,11 +126,11 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
   // O tamanho da peça é da folha de estilo e não se deixa animar (scale !important): o movimento vai por cima, em transform.
   const canto=i=>[0,2,6,8].includes(i),anda=(i,quadros,o)=>cells[i].firstElementChild?.animate(quadros.map(([k,offset])=>({transform:`scale(${k})`,...(offset&&{offset})})),o);
   if(qual==='estrelas'){
-   pecas.forEach((i,n)=>{const [x,y,rx,ry]=casa(i);for(let k=0;k<4;k++){const a=(k*90+45+n*25)*Math.PI/180,e=poe('tr-estrela',[x+rx*.72*Math.cos(a),y+ry*.72*Math.sin(a),rx,ry],.42);
+   pecas.filter(i=>!lista.some(p=>p.vilao&&p.casas.includes(i))).forEach((i,n)=>{const [x,y,rx,ry]=casa(i);for(let k=0;k<4;k++){const a=(k*90+45+n*25)*Math.PI/180,e=poe('tr-estrela',[x+rx*.72*Math.cos(a),y+ry*.72*Math.sin(a),rx,ry],.42);
     e.animate([{opacity:0,transform:'scale(.1) rotate(-50deg)'},{opacity:1,transform:'scale(1.1) rotate(0deg)',offset:.4},{opacity:0,transform:'scale(.2) rotate(50deg)'}],{duration:460,delay:k*75+n*30,easing:'ease-in-out',fill:'both'});}});
    // E sobem pela última fita, por trás das peças, uma de cada lado.
    const [x,y,rx,ry]=casa(5),sobe=caixa.height*ry/100*2;
-   for(let k=0;k<8;k++)poe('tr-estrela',[x+rx*[-.98,.92,-.5,1.02,-.94,.6,-1.04,.96][k],y+ry*2.6,rx,ry],[.4,.5,.34,.42,.48,.36,.42,.5][k]).animate([{opacity:0,transform:'translateY(0) rotate(0deg)'},{opacity:1,offset:.12},{opacity:1,offset:.85},{opacity:0,transform:`translateY(${-sobe*2.7}px) rotate(${k%2?150:-150}deg)`}],{duration:720,delay:k*95,iterations:Math.ceil(dura/760)+1,easing:'linear',fill:'both'});
+   if(!perigo)for(let k=0;k<8;k++)poe('tr-estrela',[x+rx*[-.98,.92,-.5,1.02,-.94,.6,-1.04,.96][k],y+ry*2.6,rx,ry],[.4,.5,.34,.42,.48,.36,.42,.5][k]).animate([{opacity:0,transform:'translateY(0) rotate(0deg)'},{opacity:1,offset:.12},{opacity:1,offset:.85},{opacity:0,transform:`translateY(${-sobe*2.7}px) rotate(${k%2?150:-150}deg)`}],{duration:720,delay:k*95,iterations:Math.ceil(dura/760)+1,easing:'linear',fill:'both'});
   }
   if(qual==='pulsa')for(const i of pecas){
    anda(i,[[1],[canto(i)?1.08:1.18,.28],[.95,.62],[1]],{duration:BATE,iterations:batidas.length,easing:'ease-out'});
@@ -194,22 +165,23 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
    return n;
   }
   // Com embalo, a mesma festa fica bem mais viva (dono, 29/12: "deixe a diferença entre embalo baixo e alto bem clara, principalmente nas festas de 1× e 3×"). Sem embalo ela é a de sempre, nunca menor.
-  //   morno   peças em onda, números da roda pulando atrás da luz, um fogo no céu, mais moedas
-  //   quente  duas luzes correndo a roda duas vezes, dois ou três fogos, King um degrau acima, mais alto e com dois pulos inteiros
-  //   topo    três luzes na roda, quase o triplo de moedas num jorro mais aberto, luz atrás da roda já no prêmio de 1 aposta, e fogos com chuva de moedas no de 3
+  //   morno   números da roda pulando atrás da luz, mais moedas
+  //   quente  duas luzes correndo a roda duas vezes, King um degrau acima, mais alto e com dois pulos inteiros
+  //   topo    três luzes na roda, quase o triplo de moedas num jorro mais aberto
+  // Ele só aumenta o que a festa já tem. O que separa um tamanho do outro não muda com ele: feixes de luz são de 3 apostas para cima; fogos e chuva de moedas, de 10 para cima, MEGA e MAX.
+  // Um clarão por acerto: o de strike. Os que se repetiam sem nada ter batido saíram
   const topo=Math.max(0,(v-.5)*2);
   fc._vigor=v;abre(v);strike(multiplicou);
-  if(v>.15){onda(.06+.08*v,420);salva(Math.ceil(v*3));if(n==='normal')toca(...[1046.5,1318.5,1568,2093].slice(0,Math.ceil(v*4)).map((f,i)=>['bell',f,.4,.035+.02*v,.16+i*.075]));}
-  if(n==='normal'&&topo>.3){sunburst(800+500*topo);setTimeout(lamps,300);}
+  if(v>.15&&n==='normal')toca(...[1046.5,1318.5,1568,2093].slice(0,Math.ceil(v*4)).map((f,i)=>['bell',f,.4,.035+.02*v,.16+i*.075]));
   if(n==='maior'){
-   setTimeout(()=>{lamps();fc._zoom?.pousa();},230);sunburst(1300+900*v);
+   setTimeout(()=>fc._zoom?.pousa(),230);sunburst(1300+900*v);
    toca(...[784,1046.5,1318.5].map((f,i)=>['bell',f,.5,.06,.12+i*.09]));
-   if(topo>.1&&!mega){fest(cells[4],.3+.4*topo);setTimeout(()=>{lamps();salva(3);},620);toca(...[1568,2093].map((f,i)=>['bell',f,.6,.06,.4+i*.09]));}
+   if(topo>.1&&!mega)toca(...[1568,2093].map((f,i)=>['bell',f,.6,.06,.4+i*.09]));
   }
   if(n==='maxima'){
    // MEGA e MAX já soltaram fogos no estouro: aqui não se repete a chuva por cima dela.
    sunburst(2500);if(!mega)fest(cells[4],1);
-   for(const at of [460,960])setTimeout(()=>{lamps();fc._zoom?.pousa();},at);
+   for(const at of [460,960])setTimeout(()=>fc._zoom?.pousa(),at);
    toca(...[523.25,659.25,784,1046.5,1318.5,1568].map((f,i)=>['bell',f,.7,.075,.1+i*.1]));
   }
   return n;
@@ -245,7 +217,7 @@ export function installFesta(fc,{stage,strike,calada,lamps,sunburst,fest,coins,c
    // Sem rodada em curso o visor volta sozinho à cor neutra; enquanto a festa é mostrada aqui, ele fica aceso.
    segura(n,n==='maxima'?3600:2200);
    setTimeout(()=>{if(fc.cloudBusy())return;comeca();fc._mostraTotal(0);fc.kingSet('idle');},n==='maxima'?3600:2200);},
-  suspense(n){estilo=n;globalThis.KingRicoForce={grid:[6,6,2,8,8,0,10,2,6]};fc.spin();},
+  suspense(n,vilao){estilo=n;globalThis.KingRicoForce={grid:vilao?[12,12,2,13,13,0,10,2,6]:[6,6,2,8,8,0,10,2,6]};fc.spin();},
   embalo(v){sessao.poe(v);embalo();},
   volta(){sessao.volta(Infinity);embalo();recebe();}
  };
