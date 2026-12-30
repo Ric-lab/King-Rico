@@ -83,7 +83,7 @@ async function tela(b,w,h){
   // Piso (dono, 30/12: "para a máquina e contadores não tocarem o piso"): nada do conjunto passa do terceiro aro, parado ou no maior salto.
   diz(t,'roda, contadores, visor e +1.000 não tocam o piso',Object.values(c).every(m=>m[23].every(x=>x>=1)),Object.entries(c).map(([k,m])=>k+' '+m[23].map(x=>x.toFixed(1)).join('/')).join(', '));
   // Visor (dono, 27/12: "descer só o suficiente para acomodar a roleta"): no meio do vão entre a roda e o SPIN, logo acima do terceiro aro.
-  {const k=(await p.evaluate(()=>document.querySelector('.park-circus-stage').getBoundingClientRect().width))/453;diz(t,'visor parado, logo acima do terceiro aro do piso, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18]-c.still[18])<=.6&&m[18]>=-16*k&&m[18]<=0&&m[19]>=12),Object.values(c).map(m=>(m[18]/k).toFixed(1)+'/'+m[19].toFixed(0)).join(' '));}
+  {const k=(await p.evaluate(()=>document.querySelector('.park-circus-stage').getBoundingClientRect().width))/453;diz(t,'visor parado, solto entre a roda e o piso, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18]-c.still[18])<=.6&&m[18]>=-32*k&&m[18]<=-13*k&&m[19]>=12),Object.values(c).map(m=>(m[18]/k).toFixed(1)+'/'+m[19].toFixed(0)).join(' '));}
     diz(t,'+1.000 não cobre o botão de mais',Object.values(c).every(m=>m[7]>=0),Object.values(c).map(m=>m[7].toFixed(0)).join(' '));
   diz(t,'contadores presos ao aro em todo zoom',Object.values(c).every(m=>m[9]>=17&&m[10]<=22),Object.values(c).map(m=>m[9].toFixed(1)+'-'+m[10].toFixed(1)).join(' '));
   diz(t,'trilho inteiro na tela, sem tapar o visor nem o +1.000',Object.values(c).every(m=>m[11]>=0&&m[12]>=-3&&m[13]>=-3),Object.values(c).map(m=>m.slice(11,14).map(x=>x.toFixed(0)).join('/')).join(' '));

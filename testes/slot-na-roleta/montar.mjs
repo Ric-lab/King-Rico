@@ -24,7 +24,7 @@ async function troca(arquivo,...pares){
  await writeFile(f,t);
 }
 const P='prototypes/circus-preview/';
-for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','zoom.mjs','sessao.mjs','festa.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
+for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','agua.mjs','zoom.mjs','sessao.mjs','festa.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
 // Uma música por lugar, no lugar da música única da base.
 await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
 await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
@@ -211,7 +211,7 @@ await troca(P+'place-life.mjs',
  // Taj: as lanternas sobem da margem do Ganges.
  ['[92,30,24,.1,96],[158,22,31,.62,96],[404,30,30,.4,-60],[436,20,38,.85,-60]','[78,20,24,.1,166],[226,24,31,.62,166],[604,27,30,.4,-60],[752,20,38,.85,166]'],['const lamp=piece(frame,','const lamp=piece(tela,'],
  // Taj Mahal: um cometa cruza o céu da esquerda, atrás das lanternas.
- [' // Lanternas de papel subindo na noite;'," cometa({piece,forever},tela,'/assets/scenes/roda-comet.webp');\n coberta(tela,'taj-mahal','/assets/scenes/roda-cover-taj-mahal.webp');\n rioDoTaj({piece,forever},tela,{barco:'/assets/scenes/roda-ganges-boat.webp',lamparina:'/assets/scenes/roda-ganges-diya.webp',chamas:'/assets/scenes/roda-ganges-diyas.webp'});\n // Lanternas de papel subindo na noite;"],["'taj-mahal':{build:tajMahal,art:[","'taj-mahal':{build:tajMahal,art:['/assets/scenes/roda-comet.webp','/assets/scenes/roda-cover-taj-mahal.webp','/assets/scenes/roda-ganges-boat.webp','/assets/scenes/roda-ganges-diya.webp','/assets/scenes/roda-ganges-diyas.webp',"],
+ [' // Lanternas de papel subindo na noite;'," cometa({piece,forever},tela,'/assets/scenes/roda-comet.webp');\n coberta(tela,'taj-mahal','/assets/scenes/roda-cover-taj-mahal.webp');\n rioDoTaj({piece,forever},tela,{barco:'/assets/scenes/roda-ganges-boat.webp',lamparina:'/assets/scenes/roda-ganges-diya.webp',chamas:'/assets/scenes/roda-ganges-diyas.webp'});\n // Lanternas de papel subindo na noite;"],["'taj-mahal':{build:tajMahal,art:[","'taj-mahal':{build:tajMahal,art:['/assets/scenes/roda-comet.webp','/assets/scenes/roda-agua-taj-mahal.webp','/assets/scenes/roda-cover-taj-mahal.webp','/assets/scenes/roda-ganges-boat.webp','/assets/scenes/roda-ganges-diya.webp','/assets/scenes/roda-ganges-diyas.webp',"],
  // Nova York (dono, 28/12: "Faça nova york assim como fez Londres"): o porto pintado de arte/nova-york, com o dia inteiro, está em vida.mjs. Os fogos da prévia continuam, e agora esperam a noite.
  ["const stop=windows(frame,'/assets/scenes/life-lights-new-york.webp',LIGHTS['new-york'],1500,.62);","let fogos=false;\n const stop=novaYork({piece,forever},frame,NOVA_YORK,(t,noite)=>{fogos=noite&&t>54500&&t<62500;});"],
  ["if(now>=next){shoot(now);next=now+2300+Math.random()*900;}\n  if(shots.length||dirty){","if(fogos&&now>=next){shoot(now);next=now+2300+Math.random()*900;}\n  canvas.style.display=shots.length||dirty?'':'none';                 // sem fogos, a tela deles não pesa\n  if(shots.length||dirty){"],

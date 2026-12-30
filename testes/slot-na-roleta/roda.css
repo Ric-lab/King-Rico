@@ -1,6 +1,6 @@
 /* TESTE · slot dentro da roleta. Entra depois do royal.css da prévia e só muda lugar, tamanho e moldura.
    Tudo parte do centro da roda: --tr-x e --tr-y, em unidades do palco (453 de largura). */
-/* A máquina e os contadores não tocam o piso, nem no maior salto (dono, 30/12): roda, slot, contadores, King e o +1.000 sobem juntos --tr-elevacao. O visor de WIN sobe a metade e continua no meio do vão entre a roda e o SPIN (V-124). */
+/* A máquina e os contadores não tocam o piso, nem no maior salto (dono, 30/12): roda, slot, contadores, King e o +1.000 sobem juntos --tr-elevacao. O visor de WIN fica solto entre a roda e o piso, com 14 pontos ou mais até o terceiro aro (dono, 30/12: "o mostrador de win continua sobre o piso"): na V-135 sobravam 2 a 5 e ele parecia pousado. */
 .park-circus-stage:has(.kr-wheel){--tr-elevacao:12px;--tr-x:226.5px;--tr-y:calc(434px - var(--tr-elevacao));--tr-r:221px;--kr-rim:221px;--kr-wheel-size:1;--kr-hub:0px}
 /* O King espia por trás do topo da roda e sobe um pouco quando ela cresce. A roda e a slot escondem o resto do corpo. */
 .park-circus-stage:has(.kr-wheel) .park-mascot{z-index:-1!important;translate:1.9px calc(12px + var(--tr-rei) - var(--tr-elevacao));scale:.9;transform-origin:164.6px 215px}
@@ -84,7 +84,7 @@
    Parada, a slot continua 4% maior que a da V-96, e nada na rodada fica menor que isso. A roda parada não mudou de tamanho por fora.
    Só dois números mandam aqui: --tr-z, quanto a roda cresce, e --tr-s, o tamanho da slot, em que 1 é a slot parada da V-97 à V-104 (1,1225). O resto (contadores, King e a escala da slot dentro da roda) sai deles.
    Com as fitas girando a slot fica em 1,1065: é o máximo em que os números da roda, a 0,46, cabem inteiros entre ela e a beira da tela. Acima disso ela passa por cima dos números, então eles somem e voltam na revelação. Em 1,24 ela cobre a roda inteira. */
-.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-s:.93;--tr-m:calc(var(--tr-s)*1.1225/var(--tr-z));--tr-gx:calc((var(--tr-z) - 1)*-34px);--tr-sobe:0px;--tr-gy:calc((var(--tr-z) - 1)*312px - var(--tr-sobe));--tr-gira:calc((var(--tr-z) - 1)*51.6deg);--tr-rei:calc((var(--tr-z) - 1)*-131px);--tr-aro3:723px;--tr-visor:calc(clamp(679.5px,var(--tr-aro3) - 46px,684px) - var(--tr-elevacao)/2);--tr-anda:.62s cubic-bezier(.42,0,.36,1)}
+.park-circus-stage:has(.kr-wheel){--park-reel-x:.95!important;--tr-k:0.6279;--tr-z:1;--tr-s:.93;--tr-m:calc(var(--tr-s)*1.1225/var(--tr-z));--tr-gx:calc((var(--tr-z) - 1)*-34px);--tr-sobe:0px;--tr-gy:calc((var(--tr-z) - 1)*312px - var(--tr-sobe));--tr-gira:calc((var(--tr-z) - 1)*51.6deg);--tr-rei:calc((var(--tr-z) - 1)*-131px);--tr-aro3:723px;--tr-visor:clamp(663px,var(--tr-aro3,729px) - 66px,668px);--tr-anda:.62s cubic-bezier(.42,0,.36,1)}
 @media(prefers-reduced-motion:no-preference){
  /* Da slot para o multiplicador, disco e janela andam na mesma curva (V-106): sem isto um chegava antes do outro. */
  .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.04;--tr-s:.94;--tr-anda:.36s cubic-bezier(.4,0,.22,1)}
@@ -173,7 +173,7 @@
    aro passando atrás da parte de baixo dele. --tr-aro3 é a altura desse aro em pontos do palco; roda.mjs mede em cada tela.
    O visor desceu até 11 pontos (dono, 27/12: "só o suficiente para acomodar a roleta"): no maior zoom a roda chega a 675, e ele nunca começa antes de 687,5 (--tr-visor). Nas telas 20:9 o aro já passa mais baixo e a roda não chegava nele: o teto de 692 guarda ali a folga até o SPIN.
    Em 29/12 o dono pediu "sobe um pouco o mostrador de win": subiu 8 pontos (679,5 a 684) e ficou com a mesma folga em cima, até a roda parada, e embaixo, até o SPIN. Os dois maiores saltos do MEGA e do MAX chegariam nele: ali a roda e a slot, juntas, sobem de 4 a 9 pontos enquanto saltam (--tr-sobe), do mesmo tamanho de antes.
-   Em 30/12 o conjunto subiu 12 pontos para ter folga até o piso, e o visor, 6: o terceiro aro, que é a beira do piso, agora passa logo abaixo dele. Mais que isso encosta a coroa no passaporte. */
+   Em 30/12 o conjunto subiu 12 pontos para ter folga até o piso, que começa no terceiro aro, e o visor 21: fica solto no vão, abaixo da roda até no MAX. Mais que isso encosta a coroa no passaporte. */
 /* Contadores: presos ao aro da roda, por fora. Crescem para fora junto com ela, na mesma medida e na mesma curva (dono, 26/12: "os mostradores inferiores precisam acompanhar melhor o crescimento da roleta").
    O centro do trilho fica a 240,5 pontos do centro da roda, a 49 graus. */
 .park-circus-stage:has(.kr-wheel) .park-key-count.park-key-count.tr-contador{--lado:1;left:calc(var(--tr-x) + 157.8px*var(--lado) - 70px)!important;top:calc(var(--tr-y) + 111.5px)!important;translate:calc(var(--tr-gx)*var(--lado)) var(--tr-gy);rotate:calc(var(--tr-gira)*var(--lado));width:140px!important;height:140px!important;display:block!important;scale:none;background:none!important;border:0!important;box-shadow:none!important}
