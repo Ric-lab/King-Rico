@@ -7,7 +7,7 @@ from PIL import Image
 from scipy import ndimage as nd
 S=Path(__file__).resolve().parents[3]/'work/king-em-camadas'; OUT=Path(__file__).resolve().parents[1]
 C,aux=pickle.load(open(S/'camadas.pkl','rb')); N=1280
-MALHA=dict(orelhaE=13,orelhaD=13,corpo=17,cajado=0,sCaido=0,caido=0,aberto=0,erguido=0,sGola=15,gola=15,sRosto=14,branco=11,irisE=0,irisD=0,palpebra=7,palpebraBaixo=0,rosto=11,sorriso=9,triste=9,aberta=9,susto=0,sobrancelhaE=0,sobrancelhaD=0,sTromba=9,tromba=8,coroa=0)
+MALHA=dict(orelhaE=13,orelhaD=13,corpo=17,cajado=0,sCaido=0,caido=12,aberto=12,erguido=12,sGola=15,gola=15,sRosto=14,branco=11,irisE=0,irisD=0,palpebra=7,palpebraBaixo=0,rosto=11,sorriso=9,triste=9,aberta=9,susto=0,sobrancelhaE=0,sobrancelhaD=0,sTromba=9,tromba=8,coroa=0)
 def tom(c):   # o mesmo contraste e a mesma saturação que o jogo aplica hoje por filtro
     c=(c-127.5)*1.05+127.5; k=1.04; M=np.float32([[.213+.787*k,.715-.715*k,.072-.072*k],[.213-.213*k,.715+.285*k,.072-.072*k],[.213-.213*k,.715-.715*k,.072+.928*k]]); return (c.clip(0,255)@M.T).clip(0,255)
 def meia(rgb,a):
