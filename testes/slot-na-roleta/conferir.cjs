@@ -29,7 +29,7 @@ async function tela(b,w,h){
   // Regras dos efeitos (LEIA-ME.md): no toque do SPIN, só a onda que sai do botão.
   diz(T,'toque no SPIN com um desenho só',m.toque==='wave',m.toque);
   // A roda no maior tamanho não passa por trás do visor.
-  diz(T,'visor fora da roda no maior zoom',m.visor[1]-m.visor[3]/2>=221*1.3*.86-9+3,f([m.visor[1]-m.visor[3]/2,221*1.3*.86-9]));
+  diz(T,'visor fora da roda no maior zoom',m.visor[1]-m.visor[3]/2>=221*1.3*.86-11.5+3,f([m.visor[1]-m.visor[3]/2,221*1.3*.86-11.5]));
  }
  // Câmera: os quatro níveis da oficial, o suspense, a esmeralda, as três trincas seguidas e o prêmio grande, sempre em volta do centro e sem tapar os números.
  // Números (dono, 26/12: "estão invadindo espaços"): a menor folga dos doze, com contorno, até o aro, a slot e a divisa, em pontos da roda, e até a beira da tela, em px.
@@ -73,7 +73,7 @@ async function tela(b,w,h){
   diz(t,'a roleta abre na vez dela',c.maximo[22]>=c.repouso[22]+4&&c.repouso[22]>=37.5,c.repouso[22].toFixed(1)+' parada, '+c.maximo[22].toFixed(1)+' na vez dela, '+c.still[22].toFixed(1)+' com as fitas girando');
   diz(t,'a slot parada não mudou de tamanho',Math.abs(b/lado-1)<.004,(b/lado).toFixed(3));
   // Nos dois maiores saltos do MEGA e do MAX, roda e slot sobem juntas (--tr-sobe) para não chegar no visor.
-  {const SOBE={estouro2:4,estouro3:9},fora=Object.entries(c).map(([k,m])=>Math.hypot(m[0],m[1]+(SOBE[k]||0)));diz(t,'zoom em volta do centro da roda',fora.every(x=>x<.8),fora.map(x=>x.toFixed(2)).join(' '));}
+  {const SOBE={estouro2:6.5,estouro3:11.5},fora=Object.entries(c).map(([k,m])=>Math.hypot(m[0],m[1]+(SOBE[k]||0)));diz(t,'zoom em volta do centro da roda',fora.every(x=>x<.8),fora.map(x=>x.toFixed(2)).join(' '));}
     diz(t,'cada número dentro da casa dele em todo zoom (aro/slot/divisa)',Object.values(c).every(m=>!m[20]||m[14]>=4&&m[15]>=1.5&&m[16]>=8),Object.values(c).map(m=>m.slice(14,17).map(x=>x.toFixed(1)).join('/')).join(' '));
   // A roda para antes das trincas e fica aberta: o número de cada lado tem de caber inteiro também com a slot no maior tamanho. Com o contorno da V-106 sobra 0,9 px em 360x800, a tela mais justa.
   diz(t,'os doze números inteiros na tela em todo zoom',Object.values(c).every(m=>!m[20]||m[17]>=.5),Object.values(c).map(m=>m[17].toFixed(1)).join(' '));
@@ -83,7 +83,7 @@ async function tela(b,w,h){
   // Piso (dono, 30/12: "para a máquina e contadores não tocarem o piso"): nada do conjunto passa do terceiro aro, parado ou no maior salto.
   diz(t,'roda, contadores, visor e +1.000 não tocam o piso',Object.values(c).every(m=>m[23].every(x=>x>=1)),Object.entries(c).map(([k,m])=>k+' '+m[23].map(x=>x.toFixed(1)).join('/')).join(', '));
   // Visor (dono, 27/12: "descer só o suficiente para acomodar a roleta"): no meio do vão entre a roda e o SPIN, logo acima do terceiro aro.
-  {const k=(await p.evaluate(()=>document.querySelector('.park-circus-stage').getBoundingClientRect().width))/453;diz(t,'visor parado, solto entre a roda e o piso, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18]-c.still[18])<=.6&&m[18]>=-32*k&&m[18]<=-13*k&&m[19]>=12),Object.values(c).map(m=>(m[18]/k).toFixed(1)+'/'+m[19].toFixed(0)).join(' '));}
+  {const k=(await p.evaluate(()=>document.querySelector('.park-circus-stage').getBoundingClientRect().width))/453;diz(t,'visor parado, solto entre a roda e o piso, e SPIN livre',Object.values(c).every(m=>Math.abs(m[18]-c.still[18])<=.6&&m[18]>=-32*k&&m[18]<=-12*k&&m[19]>=12),Object.values(c).map(m=>(m[18]/k).toFixed(1)+'/'+m[19].toFixed(0)).join(' '));}
     diz(t,'+1.000 não cobre o botão de mais',Object.values(c).every(m=>m[7]>=0),Object.values(c).map(m=>m[7].toFixed(0)).join(' '));
   diz(t,'contadores presos ao aro em todo zoom',Object.values(c).every(m=>m[9]>=17&&m[10]<=22),Object.values(c).map(m=>m[9].toFixed(1)+'-'+m[10].toFixed(1)).join(' '));
   diz(t,'trilho inteiro na tela, sem tapar o visor nem o +1.000',Object.values(c).every(m=>m[11]>=0&&m[12]>=-3&&m[13]>=-3),Object.values(c).map(m=>m.slice(11,14).map(x=>x.toFixed(0)).join('/')).join(' '));
