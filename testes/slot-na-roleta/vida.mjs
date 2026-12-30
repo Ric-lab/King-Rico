@@ -49,22 +49,22 @@ export function parque({piece,forever},tela,{cobre,caixa,barra,miolo,volta,roda,
  return ()=>clearInterval(timer);
 }
 
-// Egito: um grupo só atravessa a tela da esquerda para a direita, pela areia, some atrás da coluna e o deserto fica vazio por um tempo.
-// A folha tem um bicho por linha e dezesseis quadros por passo (arte/egito/caravana.py). `mais` recebe cada bicho e põe nele o que só aparece de noite.
-export function caravana({piece,forever},tela,arte,CHAO,mais){
- // O pé fica no chão em 62% do passo e recua 25,5% do lado do quadro: andar e passo têm a mesma medida, para ninguém escorregar na areia.
- // Quem abre a cena vê a Esfinge livre e o grupo já do lado direito.
- const L=80,QUADROS=16,BICHOS=3,PE=.974,PASSO=1500,anda=L*.255/.62/PASSO,ate=863;
- const turma=[[0,0,0],[1,88,6],[2,170,11]],fila=turma.at(-1)[1],T=(ate+L+fila)/anda+15000,q=(ate+L)/anda/T;
- // Gizé é um platô plano: o caminho é uma reta, na altura `CHAO` do quadro.
- const caminho=[0,1].map(t=>({transform:`translate(${-L+(ate+L)*t}px,${(CHAO-L*PE).toFixed(1)}px)`,offset:t*q}));
+// Egito: um grupo só atravessa a tela da esquerda para a direita, pela crista da duna, some atrás da coluna e o deserto fica vazio por um tempo.
+// `mais` recebe cada bicho e põe nele o que só aparece de noite.
+export function caravana({piece,forever,acted},tela,arte,crista,mais){
+ // O pé pisa por 20 px em 62% do passo: andar e passo têm a mesma medida, para ninguém escorregar na areia.
+ // Bem menor que a Esfinge, que fica logo atrás. Quem abre a cena vê a Esfinge livre e o grupo já do lado direito.
+ const s=.76,W=77.5*s,H=80*s,PASSO=1400,anda=20/.62*s/PASSO,ate=863;
+ const turma=[[0,0,3],[16,82*s,9],[16,153*s,1],[0,245*s,12]],fila=turma.at(-1)[1],T=(ate+W+fila)/anda+15000,q=(ate+W)/anda/T;
+ const altura=x=>{const i=Math.min(crista.length-2,Math.max(0,crista.findIndex(p=>p[0]>x)-1)),[a,b]=[crista[i],crista[i+1]];return a[1]+(b[1]-a[1])*Math.min(1,Math.max(0,(x-a[0])/(b[0]-a[0])));};
+ const caminho=passo(26,t=>{const x=-W+(ate+W)*t,pe=x+W/2;return {transform:`translate(${x.toFixed(1)}px,${(altura(pe)+3-H*.955).toFixed(1)}px) rotate(${(Math.atan((altura(pe+30)-altura(pe-30))/60)*40).toFixed(2)}deg)`,offset:t*q};});
  for(const [quem,atras,pata] of turma){
-  const bicho=piece(tela,{x:0,y:0,w:L,h:L,css:`transform-origin:50% ${PE*100}%;`});
-  forever(bicho,[...caminho,{...caminho.at(-1),offset:1}],T,{delay:(atras-742-L)/anda});
-  const onde=k=>({backgroundPosition:`${(k%QUADROS)/(QUADROS-1)*100}% ${quem/(BICHOS-1)*100}%`});
-  const pisa=node=>{node.style.backgroundSize=`${QUADROS*100}% ${BICHOS*100}%`;forever(node,Array.from({length:QUADROS+1},(_,k)=>({...onde(k+pata),offset:k/QUADROS,easing:'steps(1,end)'})),PASSO);return node;};
-  pisa(piece(bicho,{x:0,y:0,w:L,h:L,art:arte}));
-  mais?.(bicho,L,pisa);
+  const atraso=(atras-742-W)/anda;
+  const bicho=piece(tela,{x:0,y:0,w:W,h:H,css:'transform-origin:50% 95.5%;'});
+  forever(bicho,[...caminho,{...caminho.at(-1),offset:1}],T,{delay:atraso});
+  const pisa=node=>{acted(node,32,Array.from({length:16},(_,k)=>[quem+(k+pata)%16,PASSO/16]));return node;};
+  pisa(piece(bicho,{x:0,y:0,w:W,h:H,art:arte}));
+  mais?.(bicho,W,H,pisa);
  }
 }
 
@@ -178,28 +178,19 @@ const DIA=108000,CHOVE=[72200,74200,82600,85200],LUZES=[[40500,0],[46500,1],[880
 // No Egito não chove (dono, 29/12): a noite vai direto até o amanhecer.
 const {storm:_,...SEM_CHUVA}={...HORAS,night:[[[52000,0],[58000,1],[93000,1],[93001,0]],[[52000,0],[58000,1],[87000,1],[93000,0]]]};
 const passa=(forever,node,pontos)=>{forever(node,[[0,0],...pontos,[DIA,0]].map(([ms,opacity])=>({opacity,offset:ms/DIA,easing:'ease-in-out'})),DIA);return node;};
-const veste=async(nos,art)=>{const im=new Image();im.src=art;try{await im.decode();for(const node of nos){node.style.backgroundImage=`url("${art}")`;if(node.classList.contains('kr-hora'))node.style.setProperty('--paisagem',`url("${new URL(art,document.baseURI).href}")`);node.dataset.pronta=1;}}catch{}};
+const veste=async(nos,art)=>{const im=new Image();im.src=art;try{await im.decode();for(const node of nos){node.style.backgroundImage=`url("${art}")`;node.dataset.pronta=1;}}catch{}};
 // pecas({chegam,vazia,acende}) monta o que é só daquele lugar, por cima das horas, e devolve o que só aparece com as luzes acesas, o que só aparece com elas apagadas e o que olha o relógio da cena.
-function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,pes},pecas){
+function cidade(tools,tela,arte,{nuvens,frente,degrau,piso},pecas){
  const horas=arte.storm?HORAS:SEM_CHUVA,{piece,forever}=tools,vazia=pai=>piece(pai,{x:0,y:0,w:0,h:0,css:'will-change:auto;'}),chegam=[];
  const recorte=(pai,folha,[W,H],[u,v,w,h],x,y,s=1,css='')=>piece(pai,{x,y,w:w*s,h:h*s,art:folha,css:`background-size:${W*s}px ${H*s}px;background-position:${-u*s}px ${-v*s}px;${css}`});
- // A pintura vai até o degrau; dali para baixo o piso só muda de cor, porque cor lisa não ocupa memória de vídeo. A cor entra um pouco por baixo da pintura, para não sobrar um fio claro na emenda.
- const cores=Object.entries(horas).map(([nome,[pintura,cor=pintura]])=>passa(forever,piece(tela,{x:0,y:degrau-3,w:863,h:1826-degrau,css:`background:${piso[nome]};`}),cor));
+ // O piso só muda de cor, porque cor lisa não ocupa memória de vídeo. Ele começa no terceiro aro de luz; atrás do aro o chão do lugar continua (dono, 30/12), numa folha por hora (arte/luz/chao.py), com os pés dos pilares na mesma luz.
+ const cores=Object.entries(horas).map(([nome,[pintura,cor=pintura]])=>passa(forever,piece(tela,{x:0,y:1362,w:863,h:464,css:`background:${piso[nome]};`}),cor));
  // Os círculos do piso são luz (dono, 29/12). Com sol ela já está na pintura (arte/luz/aros.py); do pôr do sol ao amanhecer, a cor da hora passava por cima e apagava tudo. Esta folha é o próprio piso aceso, só até onde a luz chega: entra e sai junto com a cor.
- const aros=passa(forever,piece(tela,{x:0,y:1300,w:863,h:523,css:'clip-path:var(--corte-aros);'}),[...horas.dusk[0].slice(0,2),...horas.dawn[0].slice(-2)]);
- // Onde a coluna é um prédio (Nova York), o pé dela muda de luz junto com a pintura: uma folha com o pé esquerdo e o direito de cada hora, o sol manso primeiro. Ele fica por cima das cores do piso, para não haver emenda no degrau enquanto uma hora vira a outra.
- const pe=k=>{
-  if(!pes)return [];
-  const [y,w,h,quantos,troca=0]=pes;                        // `troca`: na folha o pé direito vem antes do esquerdo. As beiras da tela ficam vizinhas e na mesma cor, e nenhuma pega um fio da hora seguinte.
-  return [0,1].map(lado=>piece(tela,{x:lado*(863-w),y,w,h,css:`background-size:${quantos*100}% 100%;background-position:${(k*2+(troca?1-lado:lado))/(quantos-1)*100}% 0;`})).map((node,lado)=>{node.classList.add(lado?'kr-pe-dir':'kr-pe-esq');return node;});
- };
- const pesDoSol=pe(0),todos=[...pesDoSol];
- if(pes)chegam.push([todos,arte.pes]);
+ const aros=passa(forever,piece(tela,{x:0,y:1350,w:863,h:473}),[...horas.dusk[0].slice(0,2),...horas.dawn[0].slice(-2)]);
  const hora=nome=>{
-  const [pintura]=horas[nome],qual=Object.keys(horas).indexOf(nome),folha=passa(forever,piece(tela,{x:0,y:0,w:863,h:degrau}),pintura),pezinhos=pe(qual+1).map(node=>passa(forever,node,pintura));
-  folha.classList.add('kr-hora');todos.push(...pezinhos);
-  chegam.push([[folha],arte[nome]]);
-  return {nos:[cores[qual],folha,...pezinhos],pinturas:[folha,...pezinhos],de:pintura[0][0]-1500,cheia:pintura[1][0]+300,sai:pintura.at(-2)[0]-1500,ate:pintura.at(-1)[0]+300,vem:false};
+  const [pintura]=horas[nome],qual=Object.keys(horas).indexOf(nome),chao=passa(forever,piece(tela,{x:0,y:893,w:863,h:524}),pintura),folha=passa(forever,piece(tela,{x:0,y:0,w:863,h:degrau}),pintura);
+  chegam.push([[folha],arte[nome]],[[chao],arte[nome+'Chao']]);
+  return {nos:[cores[qual],chao,folha],pinturas:[chao,folha],de:pintura[0][0]-1500,cheia:pintura[1][0]+300,sai:pintura.at(-2)[0]-1500,ate:pintura.at(-1)[0]+300,vem:false};
  };
  const forte=hora('noon'),sol=vazia(tela);
  // Cada nuvem é uma peça pequena que atravessa o céu devagar, da esquerda para a direita. Uma faixa de céu inteira ocupava 5 MB de memória de vídeo.
@@ -250,7 +241,8 @@ function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,pes},pecas){
 // Londres: a roda-gigante, as luzes dela e do 30 St Mary Axe e os ponteiros do Big Ben.
 const LONDRES_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-london.webp',frenteForte:'/assets/scenes/roda-cover-london-noon.webp',roda:'/assets/scenes/roda-eye.webp',
  acesa:'/assets/scenes/roda-eye-lit.webp',neon:'/assets/scenes/roda-neon.webp',predio:'/assets/scenes/roda-gherkin.webp',
- aros:'/assets/scenes/roda-aros-london.webp',noon:'/assets/scenes/roda-london-noon.webp',dusk:'/assets/scenes/roda-london-dusk.webp',night:'/assets/scenes/roda-london-night.webp',storm:'/assets/scenes/roda-london-storm.webp',dawn:'/assets/scenes/roda-london-dawn.webp'};
+ aros:'/assets/scenes/roda-aros-london.webp',noon:'/assets/scenes/roda-london-noon.webp',dusk:'/assets/scenes/roda-london-dusk.webp',night:'/assets/scenes/roda-london-night.webp',storm:'/assets/scenes/roda-london-storm.webp',dawn:'/assets/scenes/roda-london-dawn.webp',
+ noonChao:'/assets/scenes/roda-chao-london-noon.webp',duskChao:'/assets/scenes/roda-chao-london-dusk.webp',nightChao:'/assets/scenes/roda-chao-london-night.webp',stormChao:'/assets/scenes/roda-chao-london-storm.webp',dawnChao:'/assets/scenes/roda-chao-london-dawn.webp'};
 export function londres(tools,tela,{roda:[rx,ry,lado,clarao,telhado],predio,relogio,...medidas}){
  const {piece,forever}=tools,arte=LONDRES_ARTE;
  return cidade(tools,tela,arte,medidas,({chegam,vazia,acende})=>{
@@ -272,8 +264,9 @@ export function londres(tools,tela,{roda:[rx,ry,lado,clarao,telhado],predio,relo
 // Nova York (dono, 28/12: "Faça nova york assim como fez Londres"): o porto pintado (arte/nova-york), com os dois barquinhos que já iam e voltavam entre a coluna e a roda, onde sobra rio.
 // Quando escurece acendem as janelas, a coroa do Empire State, a tocha e os barcos. `ceu` olha o relógio da cena: é ele que solta os fogos, só de noite.
 const NOVA_YORK_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-new-york.webp',frenteForte:'/assets/scenes/roda-cover-new-york-noon.webp',
- janelas:'/assets/scenes/roda-lights-new-york.webp',coroa:'/assets/scenes/roda-empire.webp',colunas:'/assets/scenes/roda-pillar-lit.webp',pes:'/assets/scenes/roda-pillar-hours.webp',barco:'/assets/scenes/roda-boat.webp',barcoAceso:'/assets/scenes/roda-boat-lit.webp',balsa:'/assets/scenes/roda-ferry.webp',balsaAcesa:'/assets/scenes/roda-ferry-lit.webp',
- aros:'/assets/scenes/roda-aros-new-york.webp',noon:'/assets/scenes/roda-new-york-noon.webp',dusk:'/assets/scenes/roda-new-york-dusk.webp',night:'/assets/scenes/roda-new-york-night.webp',storm:'/assets/scenes/roda-new-york-storm.webp',dawn:'/assets/scenes/roda-new-york-dawn.webp'};
+ janelas:'/assets/scenes/roda-lights-new-york.webp',coroa:'/assets/scenes/roda-empire.webp',colunas:'/assets/scenes/roda-pillar-lit.webp',barco:'/assets/scenes/roda-boat.webp',barcoAceso:'/assets/scenes/roda-boat-lit.webp',balsa:'/assets/scenes/roda-ferry.webp',balsaAcesa:'/assets/scenes/roda-ferry-lit.webp',
+ aros:'/assets/scenes/roda-aros-new-york.webp',noon:'/assets/scenes/roda-new-york-noon.webp',dusk:'/assets/scenes/roda-new-york-dusk.webp',night:'/assets/scenes/roda-new-york-night.webp',storm:'/assets/scenes/roda-new-york-storm.webp',dawn:'/assets/scenes/roda-new-york-dawn.webp',
+ noonChao:'/assets/scenes/roda-chao-new-york-noon.webp',duskChao:'/assets/scenes/roda-chao-new-york-dusk.webp',nightChao:'/assets/scenes/roda-chao-new-york-night.webp',stormChao:'/assets/scenes/roda-chao-new-york-storm.webp',dawnChao:'/assets/scenes/roda-chao-new-york-dawn.webp'};
 export function novaYork(tools,tela,{coroa,janelas,colunas,tocha,barco,balsa,...medidas},ceu){
  const {piece,forever}=tools,arte=NOVA_YORK_ARTE;
  return cidade(tools,tela,arte,medidas,({chegam,acende})=>{
@@ -301,20 +294,28 @@ export function novaYork(tools,tela,{coroa,janelas,colunas,tocha,barco,balsa,...
  });
 }
 // Egito (dono, 29/12: "refazer o egito aos moldes de londres e nova york que estão muito bons (no egito não chove)"): Gizé pintada em cinco horas (arte/egito), com a arrumação que já tinha nota 9.
-// Dono, 30/12: Gizé como ela é hoje, com a Esfinge de frente, e nenhuma luz nas pirâmides. De noite só há lua, estrelas e as duas tochas.
+// A caravana e as tochas são as de antes. De noite as pirâmides são iluminadas do chão e a luz muda de cor devagar, como no espetáculo de som e luz que existe lá.
 const EGITO_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-egypt.webp',frenteForte:'/assets/scenes/roda-cover-egypt-noon.webp',
- caravana:'/assets/scenes/roda-caravan.webp',caravanaNoite:'/assets/scenes/roda-caravan-night.webp',tacas:'/assets/scenes/roda-torch-hours.webp',pes:'/assets/scenes/roda-column-hours.webp',
- aros:'/assets/scenes/roda-aros-egypt.webp',noon:'/assets/scenes/roda-egypt-noon.webp',dusk:'/assets/scenes/roda-egypt-dusk.webp',night:'/assets/scenes/roda-egypt-night.webp',dawn:'/assets/scenes/roda-egypt-dawn.webp'};
-export function egito(tools,tela,{caminho,tacas,fogo,estrelas,...medidas}){
+ caravana:'/assets/scenes/roda-caravan.webp',caravanaNoite:'/assets/scenes/roda-caravan-night.webp',show:'/assets/scenes/roda-lights-egypt.webp',tacas:'/assets/scenes/roda-torch-hours.webp',
+ aros:'/assets/scenes/roda-aros-egypt.webp',noon:'/assets/scenes/roda-egypt-noon.webp',dusk:'/assets/scenes/roda-egypt-dusk.webp',night:'/assets/scenes/roda-egypt-night.webp',dawn:'/assets/scenes/roda-egypt-dawn.webp',
+ noonChao:'/assets/scenes/roda-chao-egypt-noon.webp',duskChao:'/assets/scenes/roda-chao-egypt-dusk.webp',nightChao:'/assets/scenes/roda-chao-egypt-night.webp',dawnChao:'/assets/scenes/roda-chao-egypt-dawn.webp'};
+export function egito(tools,tela,{crista,show,tacas,fogo,ponta,estrelas,...medidas}){
  const {piece,forever,acted}=tools,arte=EGITO_ARTE,brilho=(cor,meio)=>`background:radial-gradient(closest-side,${cor} 0,${meio} 45%,#ff7a1a00);`;
  return cidade(tools,tela,arte,medidas,({chegam,acende,porHora})=>{
   const luzes=[acende(tela)],respira=(node,de,ate,tempo,atraso)=>forever(node,[{opacity:de},{opacity:ate},{opacity:de}],tempo,{easing:'ease-in-out',delay:-atraso});
+  // A noite já está pintada com holofote dourado; de vez em quando ele passa ao azul, volta e passa ao esmeralda.
+  // É uma peça só: ela troca de cor enquanto está apagada, porque duas do tamanho das pirâmides pesariam em dobro na memória do celular.
+  const [x,y,w,h]=show,cor=piece(luzes[0],{x,y,w,h,css:'background-size:200% 100%;'}),passam=13000;
+  forever(cor,[0,.9,0].map(opacity=>({opacity,easing:'ease-in-out'})),passam);
+  const relogio=cor.getAnimations()[0],troca=()=>{const qual=`${Math.floor((relogio?.currentTime||0)/passam)%2*100}% 0px`;if(cor.style.backgroundPosition!==qual)cor.style.backgroundPosition=qual;};
+  chegam.push([[cor],arte.show]);
   estrelas.forEach(([ex,ey,r],k)=>respira(piece(luzes[0],{x:ex-r,y:ey-r,w:2*r,h:2*r,css:'background:radial-gradient(closest-side,#fff,#cfe0ff80 30%,#cfe0ff00);'}),.15,1,2600+k*730,k*900));
-  // A caravana cruza a areia, na frente da Esfinge, de coluna a coluna. De noite os bichos são os mesmos, à luz da lua.
-  const areia=piece(tela,{x:52,y:290,w:759,h:200,css:'overflow:hidden;will-change:auto;'}),noite=[];
-  caravana(tools,piece(areia,{x:-52,y:-290,w:0,h:0,css:'will-change:auto;'}),arte.caravana,caminho,(bicho,L,pisa)=>{
+  // A caravana cruza a crista da duna, de coluna a coluna. De noite os bichos são os mesmos, no escuro, e o guia leva uma lanterna.
+  const duna=piece(tela,{x:52,y:290,w:759,h:200,css:'overflow:hidden;will-change:auto;'}),noite=[];
+  caravana(tools,piece(duna,{x:-52,y:-290,w:0,h:0,css:'will-change:auto;'}),arte.caravana,crista,(bicho,W,H,pisa)=>{
    const luz=acende(bicho);luzes.push(luz);
-   noite.push(pisa(piece(luz,{x:0,y:0,w:L,h:L})));
+   if(!noite.length)piece(luz,{x:W*.5-34,y:H*.42-34,w:68,h:68,css:brilho('#ffcf6ab0','#ff9a2a45')});
+   noite.push(pisa(piece(luz,{x:0,y:0,w:W,h:H})));
   });
   chegam.push([noite,arte.caravanaNoite]);
   // As tochas: a taça e o braço passam na frente da caravana, em cada hora com a luz dela; a chama é a de sempre, e de noite clareia mais em volta.
@@ -325,7 +326,10 @@ export function egito(tools,tela,{caminho,tacas,fogo,estrelas,...medidas}){
    forever(piece(tela,{x:fx-80,y:fy-118,w:160,h:160,css:'background:radial-gradient(circle,#ffb84a8c,#ff8a2a40 40%,#ff7a1a00 70%);'}),[{opacity:.7,transform:'scale(.94)'},{opacity:1,transform:'scale(1.05)'},{opacity:.78,transform:'scale(.98)'},{opacity:.7,transform:'scale(.94)'}],1300,{delay});
    acted(piece(tela,{x:fx-28,y:fy-82,w:56,h:88,art:'/assets/scenes/life-flame.webp'}),12,Array.from({length:12},(_,q)=>[q,85]),{delay});
   });
-  return {luzes};
+  // De vez em quando, um brilho na ponta de ouro da pirâmide.
+  forever(piece(tela,{x:ponta[0]-40,y:ponta[1]-40,w:80,h:80,css:'background:radial-gradient(circle,#fffbe0 0 7%,#ffe9a090 14%,#ffe08a00 46%),linear-gradient(#fff6cc00,#fff6cce6 50%,#fff6cc00) center/3px 100% no-repeat,linear-gradient(90deg,#fff6cc00,#fff6cce6 50%,#fff6cc00) center/100% 3px no-repeat;'}),
+   [{opacity:0,transform:'scale(.3) rotate(0deg)',offset:0},{opacity:1,transform:'scale(1) rotate(28deg)',offset:.12},{opacity:0,transform:'scale(.4) rotate(60deg)',offset:.26},{opacity:0,transform:'scale(.3) rotate(0deg)',offset:1}],5600);
+  return {luzes,olha:troca};
  });
 }
 // O Big Ben anda: doze pulos por volta, e o das horas acompanha.
@@ -604,8 +608,8 @@ function espaco(tools,tela,{base:[bx,by],altura,vaga:[vx0,vy0,vx1,vy1],estacao:[
  }),{transform:'translate(-60px,60px)',offset:1}],54000,{delay:-9000});
  forever(piece(tela,{x:ex-ew/2,y:ey-ew*39/116,w:ew,h:ew*78/116,art:'/assets/scenes/roda-station-glint.webp',css:'will-change:opacity;'}),[{opacity:0,offset:0},{opacity:.9,offset:.06},{opacity:0,offset:.16},{opacity:0,offset:1}],9000,{easing:'ease-in-out',delay:-6500});
  for(const x of [24.5,863-36.5]){
-  const tubo=piece(tela,{x,y:0,w:12,h:1184,css:'overflow:hidden;will-change:auto;'});
-  forever(piece(tubo,{x:0,y:0,w:12,h:170,css:'background:linear-gradient(#ffffff00,#ffffffe6 22%,#ffffff66 50%,#ffffff00);'}),[{transform:'translateY(1190px)'},{transform:'translateY(-180px)'}],6200);
+  const tubo=piece(tela,{x,y:0,w:12,h:1280,css:'overflow:hidden;will-change:auto;'});
+  forever(piece(tubo,{x:0,y:0,w:12,h:170,css:'background:linear-gradient(#ffffff00,#ffffffe6 22%,#ffffff66 50%,#ffffff00);'}),[{transform:'translateY(1286px)'},{transform:'translateY(-180px)'}],6600);
  }
  const pisca=piece(tela,{x:bx-84,y:by-24,w:168,h:48,css:'will-change:opacity;'});
  forever(pisca,[q(0,{opacity:0},'steps(1,end)'),q(LIGA-1800,{opacity:1},'steps(1,end)'),q(SOBE_+1500,{opacity:0},'steps(1,end)'),q(DESCE_,{opacity:1},'steps(1,end)'),q(APAGA,{opacity:0},'steps(1,end)'),q(T,{opacity:0})],T,DEMORA);

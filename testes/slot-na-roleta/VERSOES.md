@@ -4,7 +4,9 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
-- V-133 · 30/12 · Egito refeito do jeito de Londres e Nova York, como ele é hoje: Esfinge de frente, gasta e sem nariz, no canto esquerdo; pirâmide média no centro e a grande à direita, retas e sem luz nenhuma; areia plana; três cavaleiros novos nos camelos
+- V-135 · 30/12 · piso com três aros de luz, pilares atrás deles e o chão de cada lugar continuando até lá na mesma perspectiva; roda e contadores sem tocar o piso; zooms, visor de WIN e +1.000 de volta ao que eram na V-125
+- V-134 · 30/12 · o zoom da roleta e da slot limitado à largura visível (direto no site)
+- V-133 · 30/12 · as bases das colunas estendidas pela faixa entre o segundo e o terceiro aro (direto no site)
 - V-132 · 30/12 · as duas bases das colunas assentadas sobre o centro da terceira luz (direto no site)
 - V-131 · 30/12 · uma faixa livre entre os pilares e o terceiro aro (direto no site)
 - V-130 · 30/12 · o conjunto sobe mais 8 unidades, com mais espaço embaixo do WIN (direto no site)

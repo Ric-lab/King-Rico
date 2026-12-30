@@ -28,10 +28,6 @@ for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','zoom.mjs','se
 // Uma música por lugar, no lugar da música única da base.
 await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
 await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
-// O cenário desce até o terceiro aro de luz e os pés das colunas assentam nele (scene-floor.js e o fim de roleta.css): entrou direto no site, da V-126 à V-132.
-await cp(path.join(aqui,'scene-floor.js'),path.join(jogo,'ui/park/scene-floor.js'));
-await troca('Fortune Circus.dc.html',['<script defer src="./cloud/client.js"></script>','<script defer src="./ui/park/scene-floor.js"></script>\n<script defer src="./cloud/client.js"></script>']);
-await troca(P+'place-life.mjs',["ambient.append(layer);fit();","ambient.append(layer);fit();\n  window.kingSceneFloor?.(layer.firstChild,id,PLACES.find(p=>p.id===id).art);"],["import {LIGHTS} from './place-lights.mjs';","import {LIGHTS} from './place-lights.mjs';\nimport {PLACES} from './places.mjs';"]);
 // As dez peças da slot com a mesma direção de arte (arte/simbolos.py e arte/padrao.py): quatro moram na folha da prévia, seis em arquivo próprio.
 // Os vilões só trocam na fita e na tabela de prêmios: nas cenas em que eles atacam, a cabeça continua a do corpo.
 await cp(path.join(aqui,'arte/symbols-v7.webp'),path.join(jogo,'assets/symbols-v7.webp'));
@@ -242,6 +238,8 @@ await troca(P+'place-life.mjs',["import {GRUPOS} from './grupos.mjs';","import {
  [sinos,` for(const pinheiro of GRUPOS.moscow.natal)luzinhas({piece,forever},tela,pinheiro);          // um de cada vez: folha que vai de um ao outro pesa dez vezes mais\n const giro=cupulas({piece},tela,GRUPOS.moscow.cupulas,{${CUPULAS.map(n=>`${n}:'/assets/scenes/roda-cupula-${n}.webp'`)}});\n relogio({piece,forever},tela,[761,333.1]);\n estrelas({piece,forever},tela);\n const para=neve({piece},tela),janelas=windows(tela,'/assets/scenes/roda-lights-moscow.webp',LIGHTS.moscow,2600,.6),stop=()=>{janelas();giro();para();};\n`],
  ["art:['/assets/scenes/life-snow.webp','/assets/scenes/roda-lights-moscow.webp','/assets/scenes/life-bell.webp','/assets/scenes/roda-cover-moscow.webp']",`art:['/assets/scenes/roda-lights-moscow.webp',${CUPULAS.map(n=>`'/assets/scenes/roda-cupula-${n}.webp'`)}]`]);
 // Cena que sai leva junto as próprias animações. Sem cancelar, as sem fim seguiam vivas a cada troca de lugar: em 40 trocas o jogo parado passava a dar 55% mais trabalho ao processador.
+// As janelas de Paris e de Moscou que descem com o pilar até o terceiro aro (arte/luz/chao.py) trazem um número a mais: quanto cada uma esticou.
+await troca(P+'place-life.mjs',['list.map(([u,v,lw,lh,x,y])=>piece(frame,{x,y,w:lw,h:lh,art,css:`','list.map(([u,v,lw,lh,x,y,s])=>piece(frame,{x,y,w:lw,h:lh,art,css:`${s?`transform-origin:0 0;transform:scaleY(${s});`:""}']);
 await troca(P+'place-life.mjs',['export function installLife(ambient){','const solta=cena=>{for(const a of cena.getAnimations({subtree:true}))a.cancel();cena.remove();};\nexport function installLife(ambient){'],
  ['old?.remove();','if(old)solta(old);'],['.finished.finally(()=>old.remove());','.finished.finally(()=>solta(old));']);
 // Passaporte (dono, 26/12): três em linha valem um carimbo, os carimbos e as moedas abrem o próximo lugar, no lugar da meta de saldo. Regras em passaporte.cjs, tela em passaporte.mjs.
