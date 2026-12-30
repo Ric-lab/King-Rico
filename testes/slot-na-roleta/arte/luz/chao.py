@@ -140,10 +140,11 @@ def praca(img, k, x, y, de, ate, fuga):
     return pega(img, k, W / 2 + (x - W / 2) * np.where(y > de, (antes - fuga) / (y - fuga).clip(1), 1), antes)
 
 
-def agua(img, k, x, y, de, ate, fuga, iguala=False):
+def agua(img, k, x, y, de, ate, fuga, iguala=False, limite=W):
     """Onda, areia e pedra solta: a mesma textura mais perto, do mesmo formato, com a cor de onde a pintura acabava."""
     z = (1424 - fuga) / (ate - fuga)
-    perto = pega(img, k, W / 2 + (x - W / 2) / z, np.where(y > de, fuga + (y - fuga) / z, y))
+    lado = np.where(x > W / 2, max(z, W / 2 / (limite - W / 2)), z)           # limite: dali para a direita a pintura tem um reflexo que não pode crescer junto
+    perto = pega(img, k, W / 2 + (x - W / 2) / lado, np.where(y > de, fuga + (y - fuga) / z, y))
     if iguala:                                                               # sem isto a cor dava um salto na emenda
         parada = borra(img, k, 40, 18)
         fim = round((ate - 62) * k)
@@ -220,7 +221,7 @@ def cena(img, lugar, pilar=None, alfa=None):
         faixa = slice(round(ini * k), round(896 * k))
         limpa[faixa, :a] = borra(img[:, a:a + 4].mean(1, keepdims=True), k, .1, 2)[faixa]
         limpa[faixa, w - a:] = borra(img[:, w - a - 4:w - a].mean(1, keepdims=True), k, .1, 2)[faixa]
-    fundo = patio(limpa, k, x, y, de, fuga) if jeito == 'patio' else liso(limpa, k, x, y, de, ate, fuga, lugar) if jeito == 'liso' else praca(limpa, k, x, y, de, ate, fuga) if jeito == 'praca' else agua(limpa, k, x, y, de, ate, fuga, lugar in ('taj-mahal', 'mediterranean', 'new-york'))
+    fundo = patio(limpa, k, x, y, de, fuga) if jeito == 'patio' else liso(limpa, k, x, y, de, ate, fuga, lugar) if jeito == 'liso' else praca(limpa, k, x, y, de, ate, fuga) if jeito == 'praca' else agua(limpa, k, x, y, de, ate, fuga, lugar in ('taj-mahal', 'mediterranean', 'new-york'), 570 if lugar == 'new-york' else W)
     if lugar == 'circus':                                                    # os canteiros acabam na guia deles, inteiros
         m = np.clip((y - 942) * k + .5, 0, 1)[..., None]
         lado = sobe(np.abs(x - W / 2), 235, 262)[..., None]
@@ -305,6 +306,7 @@ def pinta(lugar, de=None):
         return
     # As horas: a pintura de cada uma vai até o degrau; dali até o aro, a folha do chão dela.
     corte = round(896 * k)
+    dia = recorta(img, lugar, k, x, y, min(CHAO[lugar][1], CRESCE[lugar][0][0] if isinstance(CRESCE[lugar], list) else 896))
     for vez, hora in enumerate(HORAS[lugar], 1):
         folha = le(f'roda-{lugar}-{hora}')[..., :3]
         cheia = img.copy()
@@ -314,6 +316,7 @@ def pinta(lugar, de=None):
             pilar, alfa = pes(lugar, k, h, w, vez)
             topo = round(PES[lugar][0] * k)
             pilar[:topo + 2], alfa[:topo + 2] = cheia[:topo + 2], np.clip((largura(lugar, y[:topo + 2]) - np.minimum(x, W - x)[:topo + 2]) * k + .5, 0, 1)
+            alfa = np.minimum(alfa, dia)                                     # a folha antiga trazia na beira um fio do piso daquela hora
         else:                                                                # Londres: o pilar do dia na luz que a pintura da hora dá a ele logo acima
             faixa, lados = slice(round(760 * k), round(889 * k)), np.r_[2:round(50 * k), w - round(50 * k):w - 2]
             ganho = lin(folha[faixa][:, lados]).mean((0, 1)) / lin(img[faixa][:, lados]).mean((0, 1))

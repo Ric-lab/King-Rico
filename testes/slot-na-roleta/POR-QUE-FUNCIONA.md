@@ -279,6 +279,7 @@ Feito em 29/12 ("refazer o egito aos moldes de londres e nova york que esta mt b
 - [ ] São duas famílias de cor e um acento, ou virou arco-íris (ou uma cor só)?
 - [ ] A coluna se separa da cena?
 - [ ] De onde vem a luz nesta hora? Coluna, herói, base do herói e vidro contam a mesma história?
-- [ ] Os quatro círculos do piso estão acesos em todas as horas da cena, e os botões continuam sendo o mais forte ali embaixo?
+- [ ] Os três círculos do piso estão acesos em todas as horas da cena, e os botões continuam sendo o mais forte ali embaixo?
+- [ ] O chão do lugar chega ao terceiro círculo na mesma perspectiva, sem emenda nem textura esticada, e o pé dos pilares fica atrás dele?
 - [ ] Se tirar uma peça, a cena piora? Se não piora, ela sai.
 - [ ] O que se mexe cabe na memória do celular? Camada grande e transparente pesa igual a uma cheia. Paris soma 16 MB numa tela de 1170 × 2532 e vai bem; Londres somava 35 e a tela piscava (dono, 25/12).
