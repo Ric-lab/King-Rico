@@ -7,7 +7,7 @@ Tudo vai dentro da própria pintura: nenhuma peça nova na tela. O que faz o ch�
   agua   onda e duna têm altura, então não podem esticar: a água de perto é a mesma, mais perto, e a cor continua a de lá
   liso   terra, neve e solo da Lua: a cor continua, com o relevo baixo de cada um
   patio  a Muralha não tinha chão nenhum: entrou um pátio de pedra no pé dela
-O pilar desce até atrás do terceiro aro sem deformar o que tem desenho: só cresce onde ele é liso, ou ganha mais uma volta do próprio desenho.
+O pilar passa por trás do terceiro aro e o pé não aparece: ele ganha mais voltas do próprio desenho, sem esticar nada.
 Londres, Nova York e Egito têm uma folha a mais por hora, com o chão e os pés dos pilares na luz daquela hora.
 """
 import io
@@ -24,7 +24,6 @@ import aros
 from aros import CENAS, H, RAIZ, W, lin, rgb, sobe, srgb
 
 ANTES = 'dd2879e3'
-PE = 1418                                                                    # até onde o pilar desce: o fim dele fica escondido atrás do terceiro aro
 ARO, MEIA = aros.AROS[2][:2]                                                 # o terceiro aro
 TOPO, FIM = 893, 1417                                                        # a folha do chão de cada hora: de que altura até que altura do quadro
 LARGA = 863                                                                  # e a largura dela, em pontos: a do quadro, para pesar pouco na memória do celular
@@ -41,23 +40,15 @@ PILAR = {'london': (55, [[1001, 58], [1029, 56], [1255, 61], [1263, 70], [1278, 
          'fuji': (52, [[940, 54], [967, 52], [1195, 58], [1282, 66], [1300, 76]], 1322), 'great-wall': (50, [[1172, 61], [1190, 58], [1290, 66]], 1322), 'taj-mahal': (51, [[1206, 57], [1223, 54], [1232, 62], [1244, 69], [1276, 75]], 1322),
          'moscow': (51, [[822, 62], [844, 51], [1026, 62], [1050, 51], [1246, 65], [1290, 68]], 1322), 'rio': (58, [[1252, 70], [1264, 66]], 1322), 'mediterranean': (50, [[1220, 56], [1240, 60], [1267, 78]], 1322),
          'dubai': (62, [[1252, 74], [1263, 70]], 1322), 'sydney': (47, [[1258, 53], [1272, 60]], 1322), 'moon': (55, [[1112, 70], [1180, 79], [1262, 68], [1296, 76]], 1322), 'space': (53, [[798, 59], [832, 53], [987, 59], [1020, 53], [1185, 64], [1201, 61], [1301, 67]], 1322)}
-# Onde o pilar cresce: trechos [de, até] que esticam juntos, ou o tamanho de uma volta do desenho, que se repete a partir de 896.
-CRESCE = {'london': [(896, 1250)], 'new-york': 80, 'egypt': [(1133, 1204)], 'circus': [(700, 1222)], 'paris': [(712, 1258)], 'fuji': [(972, 1190)], 'great-wall': 108, 'taj-mahal': [(620, 1202)], 'moscow': [(638, 1242)],
-          'rio': 78.5, 'mediterranean': [(975, 1215)], 'dubai': 78, 'sydney': [(620, 1254)], 'moon': [(620, 1108)], 'space': [(840, 980), (1026, 1180)]}
+# Onde acaba o que se aproveita do pilar pintado e o tamanho de uma volta do desenho dele: dali para baixo ele se repete, sem esticar nada, e passa por trás do piso sem mostrar o pé (dono, 30/12: "o pé dos pilares laterais inclusive pode estar escondido").
+VOLTA = {'london': (1244, 230), 'paris': (1258, 196), 'fuji': (1192, 310), 'rio': (1249, 316), 'space': (1181, 188), 'dubai': (1249, 156), 'moon': (1108, 260), 'sydney': (1243, 265), 'moscow': (1242, 204.5), 'new-york': (1259, 321),
+         'taj-mahal': (1138, 200), 'mediterranean': (1216, 310), 'egypt': (1206, 187), 'great-wall': (1169, 108), 'circus': (1224, 53)}
 
 
-def caminho(lugar):
-    """De que altura da pintura de antes sai cada altura do pilar novo: pontos (novo, antes)."""
-    desce, onde = PE - PILAR[lugar][2], CRESCE[lugar]
-    if not isinstance(onde, list):
-        pe = min(a for a, _ in PILAR[lugar][1] if a > 1150) - 2
-        return [(0, 0), (896, 896), (896.01, 896 - onde), (pe + desce, pe), (H + desce, H)]
-    pontos, total, soma = [(0, 0)], sum(b - a for a, b in onde), 0
-    for a, b in onde:
-        pontos.append((a + soma, a))
-        soma += desce * (b - a) / total
-        pontos.append((b + soma, b))
-    return pontos + [(H + soma, H)]
+def antes(lugar, y):
+    """De que altura da pintura de antes sai cada altura do pilar novo."""
+    corte, volta = VOLTA[lugar]
+    return np.where(y <= corte, y, corte - volta + (y - corte) % volta)
 
 
 CHAO_ACABA = {'circus': 944, 'rio': 994}                                    # onde ficava o degrau dourado, quando não era em 896
@@ -117,6 +108,8 @@ def recorta(img, lugar, k, x, y, ini):
             f = cv2.morphologyEx(cv2.morphologyEx(f, cv2.MORPH_OPEN, np.ones((3, 3), 'u1')), cv2.MORPH_CLOSE, np.ones((5, 5), 'u1'))
             f = cv2.GaussianBlur(cv2.erode(f, np.ones((3, 3), 'u1')).astype('f4'), (0, 0), 1.1)
             a[corte] = cv2.resize(f, (tudo, t1 - t0), interpolation=cv2.INTER_AREA)
+    fio = CHAO_ACABA.get(lugar, 896)                                         # e nos outros o pilar ali tem a largura da tabela, para não vir uma lasca do degrau
+    a = np.minimum(a, np.where((np.abs(y - fio) < 12) & (lugar != 'paris'), np.clip((np.minimum(larga, PILAR[lugar][0]) - borda) * k + .5, 0, 1), 1))
     if lugar == 'paris':                                                     # no degrau dourado a cor engana: ali o poste sai da medida dele
         a = np.maximum(a, np.clip((poste(y) - np.abs(borda - 79)) * k + .2, 0, 1) * (np.abs(y - 899) < 11))
     return a
@@ -213,7 +206,7 @@ def cena(img, lugar, pilar=None, alfa=None):
     h, w = img.shape[:2]
     k, x, y = quadro(w, h)
     jeito, de, ate, fuga = CHAO[lugar]
-    ini = min(de, CRESCE[lugar][0][0] if isinstance(CRESCE[lugar], list) else 896)     # daqui para baixo o pilar é redesenhado
+    ini = min(de, 896)     # daqui para baixo o pilar é redesenhado
     limpa = img
     if lugar != 'circus':                                                    # o pilar, o que avança dele e o poste saem da pintura que vira chão
         limpa = img.copy()
@@ -226,8 +219,9 @@ def cena(img, lugar, pilar=None, alfa=None):
         m = np.clip((y - 942) * k + .5, 0, 1)[..., None]
         lado = sobe(np.abs(x - W / 2), 235, 262)[..., None]
         fundo = fundo * (1 - lado) + (img * (1 - m) + fundo * m) * lado
-    novos, velhos = np.array(caminho(lugar)).T
-    onde = np.interp(y[:, 0], novos, velhos)[:, None] * np.ones((1, w))
+    onde = antes(lugar, y[:, 0])[:, None] * np.ones((1, w))
+    if lugar == 'paris':                                                     # o poste é liso: ele cresce até sumir atrás do piso, com o pé escondido também
+        onde = np.where(np.abs(np.minimum(x, W - x) - 79) < 17, np.where(y > 925, 925 + (y - 925) * (1178 - 925) / (1420 - 925), y), onde)
     desce = pega(img if pilar is None else pilar, k, x, onde)
     a = pega(recorta(img, lugar, k, x, y, ini) if alfa is None else alfa, k, x, onde)
     a = a * np.clip(y - ini + .5, 0, 1)
@@ -269,23 +263,27 @@ def pes(lugar, k, h, w, vez):
 
 
 def prende(lugar):
-    """O que acende nos pilares desce e cresce com eles: as janelas de Paris e de Moscou (um sétimo número diz quanto cada uma esticou) e as de Nova York."""
-    novos, velhos = np.array(caminho(lugar)).T
-    vai = lambda y: float(np.interp(y, velhos, novos))
-    antes = lambda f: subprocess.run(['git', '-C', str(RAIZ), 'show', f'{ANTES}:testes/slot-na-roleta/arte/cenas/{f}'], capture_output=True, text=True, check=True).stdout
+    """O que acende nos pilares se repete com eles: as janelas de Paris e de Moscou e as de Nova York. Nada acende abaixo do terceiro aro."""
+    arquivo = lambda f: subprocess.run(['git', '-C', str(RAIZ), 'show', f'{ANTES}:testes/slot-na-roleta/arte/cenas/{f}'], capture_output=True, text=True, check=True).stdout
+    fim = float(beira(np.float64(50))) - 2
     if lugar == 'new-york':
-        folha, (_, y0, _, alta, _) = le('roda-pillar-lit'), json.loads(re.search(r'"colunas": (\[[^]]*\])', antes('nova-york.mjs'))[1])
-        nova, por = alta + PE - PILAR[lugar][2], folha.shape[0] / alta
-        ys = np.interp(y0 + (np.arange(round(nova * por)) + .5) / por, novos, velhos)
+        folha, (_, y0, _, alta, _) = le('roda-pillar-lit'), json.loads(re.search(r'"colunas": (\[[^]]*\])', arquivo('nova-york.mjs'))[1])
+        nova, por = fim - y0, folha.shape[0] / alta
+        ys = antes(lugar, y0 + (np.arange(round(nova * por)) + .5) / por)
         x, y = np.meshgrid(np.arange(folha.shape[1], dtype='f4'), ((ys - y0) * por - .5).astype('f4'))
         guarda(cv2.remap(folha, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), 'roda-pillar-lit', 86, 90e3)
         arq = CENAS / 'nova-york.mjs'
         arq.write_text(re.sub(r'("colunas": \[[^,]*, [^,]*, [^,]*, )[^,]*', lambda m: f'{m[1]}{nova:.2f}', arq.read_text()))
         return
-    arq, linhas = CENAS / 'luzes.mjs', antes('luzes.mjs').split('\n')
-    linha = next(l for l in linhas if f"'{lugar}':" in l)
-    lista = json.loads(re.search(r'list:(\[.*?\]\])', linha)[1])
-    lista = [[u, v, a, b, x, round(vai(y), 1), round((vai(y + b) - vai(y)) / b, 4)] if (x < 60 or x > 780) and y > 600 else [u, v, a, b, x, y] for u, v, a, b, x, y in lista]
+    (corte, volta), arq = VOLTA[lugar], CENAS / 'luzes.mjs'
+    linha = next(l for l in arquivo('luzes.mjs').split('\n') if f"'{lugar}':" in l)
+    lista = []
+    for u, v, a, b, x, y in json.loads(re.search(r'list:(\[.*?\]\])', linha)[1]):
+        lista.append([u, v, a, b, x, y])
+        for n in range(1, 4):
+            desce = round(y + n * volta)
+            if (x < 60 or x > 780) and corte - volta - 5 < y < corte and desce < fim - 20:
+                lista.append([u, v, a, min(b, round(fim - desce)), x, desce])
     nova = re.sub(r'list:\[.*?\]\]', lambda _: 'list:' + json.dumps(lista, separators=(',', ':')), linha)
     arq.write_text('\n'.join(nova if f"'{lugar}':" in l else l for l in arq.read_text().split('\n')))
 
@@ -306,7 +304,7 @@ def pinta(lugar, de=None):
         return
     # As horas: a pintura de cada uma vai até o degrau; dali até o aro, a folha do chão dela.
     corte = round(896 * k)
-    dia = recorta(img, lugar, k, x, y, min(CHAO[lugar][1], CRESCE[lugar][0][0] if isinstance(CRESCE[lugar], list) else 896))
+    dia = recorta(img, lugar, k, x, y, min(CHAO[lugar][1], 896))
     for vez, hora in enumerate(HORAS[lugar], 1):
         folha = le(f'roda-{lugar}-{hora}')[..., :3]
         cheia = img.copy()
