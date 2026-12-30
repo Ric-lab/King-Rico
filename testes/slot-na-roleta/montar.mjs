@@ -24,7 +24,7 @@ async function troca(arquivo,...pares){
  await writeFile(f,t);
 }
 const P='prototypes/circus-preview/';
-for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','agua.mjs','zoom.mjs','sessao.mjs','festa.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
+for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','agua.mjs','zoom.mjs','sessao.mjs','festa.mjs','king-animado.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
 // Uma música por lugar, no lugar da música única da base.
 await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
 await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
@@ -569,7 +569,7 @@ await troca(P+'test-picker.mjs',["  // Fundo: a mesma escolha",`  const abre=glo
    list.lastChild.append(aviso);
   }
   // Fundo: a mesma escolha`]);
-for(const f of ['passaporte.test.mjs','sessao.test.mjs','daily-reward.test.mjs','efeitos.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
+for(const f of ['passaporte.test.mjs','sessao.test.mjs','daily-reward.test.mjs','efeitos.test.mjs','king-animado.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
 // Saldo e fundo escolhido próprios, para nunca se misturar com os da prévia.
 await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
 // O fundo se escolhe só na aba Escolhas (dono, 26/12): o botão ao lado da engrenagem tapava o monumento.
@@ -587,6 +587,39 @@ const toque=await readFile(path.join(jogo,'Fortune Circus.dc.html'),'utf8'),onda
 if(!onda.includes('P.wave.animate'))throw Error('spinFx: não achei a onda da base');
 await troca('Fortune Circus.dc.html',[onda,ONDA_DO_SPIN]);
 for(const [arquivo,pares] of Object.entries(TROCAS))await troca(arquivo,...pares);
+// King animado (dono, 30/12: "Sim, coloca o king animado no teste da roleta"): o desenho aprovado em peças, de testes/king-em-camadas. Uma folha de 144 KB no lugar das 12 imagens, que só baixam para quem escolhe o King de antes na aba Escolhas.
+// O humor continua saindo de KingRico.dc.html; com o motor ligado (king-animado.mjs), ele repassa cada chamada e deixa o desenho por conta do canvas.
+const camadas=path.join(aqui,'../king-em-camadas');
+await cp(path.join(camadas,'king-camadas.mjs'),path.join(jogo,P,'king-camadas.mjs'));await cp(path.join(camadas,'king-atlas.webp'),path.join(jogo,cenas,'roda-king.webp'));
+await writeFile(path.join(jogo,P,'king-pecas.mjs'),'export default '+await readFile(path.join(camadas,'king.json'),'utf8'));
+for(const f of ['KingRico.dc.html','King Rico.dc.html'])await troca(f,
+ // Escondida, a imagem não baixa.
+ ['<img data-f=','<img loading="lazy" data-f='],['img.decode?.().catch(() => {});',"if (document.documentElement.dataset.king !== 'animado') img.decode?.().catch(() => {});"],
+ ['this._api = { tom:','this._api = { motor: null, humor: () => this.mood(), tom:'],['reelStop: column => {','reelStop: column => {\n      this._api.motor?.reelStop(column);'],
+ ['window.KingRico = this._api;',"window.KingRico = this._api; window.dispatchEvent(new Event('king-rico'));"],['play(m) {\n','play(m) {\n    this._api?.motor?.play(m);\n'],
+ ["if (this._bis && now - this.mt >= 2500) this.play('idle');\n","if (this._bis && now - this.mt >= 2500) this.play('idle');\n    if (this._api.motor) { const m = this.mood(); if (stage.dataset.kingReaction !== m) stage.dataset.kingReaction = m; return this._api.motor.quadro(now); }\n"]);
+await troca('ui/art-manifest.json',['    "assets/king-rico/violet-v4/blink.webp",','    "assets/scenes/roda-king.webp",\n    "assets/king-rico/violet-v4/blink.webp",']);
+await troca('ui/loading.js',["  const art=JSON.parse(document.getElementById('kr-essential-art')?.textContent||'[]');\n",`  // King animado ou o de antes (aba Escolhas): só as imagens do escolhido seguram a abertura. Com menos movimento ligado no aparelho, o de antes.
+  const raiz=document.documentElement;let rei='animado',reiDesde=0;
+  try{if(localStorage.getItem('kingRico.teste.king')==='antes')rei='antes';}catch{}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)rei='antes';raiz.dataset.king=rei;
+  // Esta regra entra já aqui: o estilo do jogo pode chegar depois do King, e as imagens do de antes, à vista, baixariam à toa.
+  document.head.insertAdjacentHTML('beforeend','<style>[data-king=animado] [data-king-player] [data-k=body]{display:none}</style>');
+  const doOutro=rei==='animado'?/\\/king-rico\\/violet-v4\\//:/\\/roda-king\\b/,art=JSON.parse(document.getElementById('kr-essential-art')?.textContent||'[]').filter(src=>!doOutro.test(src));
+`],["    if(game==='circus'&&!mounted?.state?.ready)return;\n",`    if(game==='circus'&&!mounted?.state?.ready)return;
+    // O King aparece junto com a tela: o animado já ligado, ou as imagens do de antes prontas. Em internet lenta ele chegava depois dela. A tela não espera por ele mais que quatro segundos.
+    const poses=game==='circus'&&!window.KingRico?.motor&&[...document.querySelectorAll('[data-king-player] [data-f]')];
+    if(poses&&!(poses.length&&poses.every(n=>n.complete))&&(reiDesde||=Date.now())+4000>Date.now())return;
+`]);
+// Os raios verde e azul saem da joia do cajado e da coroa, que nele se mexem.
+await troca(P+'royal-beam.mjs',[' function spot(tone){\n',' function spot(tone){\n  const viva=globalThis.KingRico?.motor?.joia(tone);if(viva)return viva;\n']);
+await troca(P+'test-picker.mjs',["  const item=([id,label,art])=>",`  const king=globalThis.KingRicoAnimado;
+  if(king){
+   const aviso=el('p',{className:'aviso',hidden:true});aviso.setAttribute('role','status');
+   group('King',2,...[['animado','King animado'],['antes','King de antes']].map(([id,nome])=>button(nome,king.qual()===id,async()=>{const texto=await king.escolhe(id);if(!texto)return close();aviso.textContent=texto;aviso.hidden=false;})));
+   list.lastChild.append(aviso);
+  }
+  const item=([id,label,art])=>`]);
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
 // Caminhos relativos: o teste abre em qualquer pasta, sem ocupar endereço da prévia nem da oficial.
 await rm(site,{recursive:true,force:true});await cp(path.join(jogo,'dist'),site,{recursive:true});

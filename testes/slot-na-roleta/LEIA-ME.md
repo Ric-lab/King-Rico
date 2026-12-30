@@ -125,6 +125,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro, contadores em arco |
 | `vaivem.mjs` | o vai e vem da roda no giro e a freada |
 | `zoom.mjs` | o pulinho do King em cada momento da rodada; o zoom da roda e da slot está em `roda.css` |
+| `king-animado.mjs`, `king-animado.test.mjs` | o King que se mexe por peças, no lugar das 12 imagens, e a troca entre ele e o de antes; ver "King animado" |
 | `medalhoes.mjs`, `avisos.js` | os medalhões da trinca, da troca e da defesa e os aros de aviso dos vilões, como estão na V-101 do site |
 | `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
 | `agua.mjs` | a água que anda em Nova York, no Taj Mahal, no Mediterrâneo e em Dubai |
@@ -165,6 +166,17 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `VERSOES.md` | todas as publicações do teste, contadas desde a primeira; o número da linha do alto aparece no menu, ao lado de "TESTE". Some uma linha antes de publicar |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
 
+## King animado
+
+Pedido do dono em 30/12: "Sim, coloca o king animado no teste da roleta". É o King aprovado, o mesmo desenho, cortado em peças e movido por código; as peças e as regras de movimento estão em [`testes/king-em-camadas`](../king-em-camadas/LEIA-ME.md). `montar.mjs` copia de lá e liga no jogo.
+
+- **Abre por padrão.** Na aba Escolhas, o grupo King troca entre "King animado" e "King de antes", e a escolha fica guardada no aparelho. Quem fica no animado não baixa as 12 imagens do outro.
+- **Quem manda nele é o jogo de sempre** (`KingRico.dc.html`): humor, embalo e a parada de cada fita chegam pelas mesmas chamadas. `king-animado.mjs` só desenha.
+- **Suspense:** quando a última fita acende, ora ele se debruça sobre ela, ora rói a unha. Com dois vilões é sempre a unha, e ela continua enquanto o vilão estiver na tela. No ritmo rápido ele se apressa, para a mão chegar à boca antes de a fita parar.
+- **Os raios verde e azul** saem da joia do cajado e da coroa onde elas estiverem naquele quadro.
+- **Fica o de antes, sozinho:** sem WebGL, com "menos movimento" ligado no aparelho, sem a folha de peças, ou enquanto o celular estiver sem a placa de vídeo. Se o jogador pedir o animado e não der, a aba Escolhas diz o motivo.
+- **Peso:** parado ou olhando as fitas, 30 quadros por segundo; reagindo, até 60. Se a conta de um quadro passar de 5 ms no aparelho, fica nos 30. Baixa 144 KB no lugar de 745. Aqui a conta de um quadro leva meio milésimo de segundo; **em celular de verdade não foi medido.**
+
 ## Regras dos efeitos
 
 Pedido do dono em 29/12: "tem tanto efeito visual, acho que tem uns meio ?? Organiza isso tipo com regras claras, se algum sobrar tudo bem a gente tira". Efeito novo só entra se couber nas sete regras; `efeitos.test.mjs` e `conferir.cjs` guardam as que dão para medir.
@@ -180,7 +192,7 @@ Pedido do dono em 29/12: "tem tanto efeito visual, acho que tem uns meio ?? Orga
 | Momento | Estrela | Quem ajuda | O que saiu na V-121 |
 |---|---|---|---|
 | toque no SPIN | a onda dourada que sai do botão | a slot salta, os números encolhem, o King pula | duas bolas de luz por cima das peças, oito estrelinhas atrás da onda, um brilho na moldura que não aparecia |
-| suspense (quase trinca) | a última fita: dourada quando falta uma peça para a trinca, vermelha quando falta um vilão | o par, num dos quatro jeitos | nada; a fita vermelha, que não acendia desde a V-116, voltou na V-122 |
+| suspense (quase trinca) | a última fita: dourada quando falta uma peça para a trinca, vermelha quando falta um vilão | o par, num dos quatro jeitos, e o King animado, que se debruça sobre a fita ou rói a unha | nada; a fita vermelha, que não acendia desde a V-116, voltou na V-122 |
 | trinca | as três peças no medalhão | o risco que liga as três, o papel picado por trás delas (saiu na V-121 e o dono pediu de volta na V-122), a slot cresce, o King festeja | faísca correndo sem fim no risco |
 | SUPER, MEGA e MAX | o letreiro | explosão e papel picado; em MEGA e MAX, feixes de luz, fogos e chuva de moedas | os quatro fogos que abriam por cima dos números foram para o céu |
 | joia e escudo | as peças que mudam | medalhão da cor e o raio do King, que agora para nelas | o raio passava direto e apontava para a coluna errada |
