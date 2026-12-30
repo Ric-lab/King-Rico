@@ -186,12 +186,14 @@ def folha_de(folhas, medida):
     return Image.fromarray(olho(f))
 
 
-def areia(p, base, quanto, cor, fundo, tom, prata=0):
+def areia(p, base, quanto, cor, fundo, tom, prata=0, ceu=0):
     """O sol forte veio com a areia quase branca, e o amanhecer com ela lilás, parecendo neve. O chão, a Esfinge e as pirâmides recebem de volta parte da cena de sol (`quanto`, na cor `cor`);
-    `fundo` escurece os meios-tons, para as ondinhas da areia não sumirem, e `tom` acerta a cor no fim. No pôr do sol a pedra veio roxa, e o dono não quer luz colorida nas pirâmides (30/12): ali ela volta ao ocre. De noite ela veio azul de água: `prata` puxa para o cinza do luar. O céu e as colunas ficam como vieram."""
+    `fundo` escurece os meios-tons, para as ondinhas da areia não sumirem, e `tom` acerta a cor no fim. No pôr do sol a pedra veio roxa, e o dono não quer luz colorida nas pirâmides (30/12): ali ela volta ao ocre. De noite ela veio azul de água: `prata` puxa para o cinza do luar. `ceu` mistura o céu de sol no da hora: ao meio-dia ele veio azul de tinta. As colunas ficam como vieram."""
     chao = np.maximum.reduce([poligonos([AREAL]), corte('esfinge.png'), corte('piramides.png')]) * (1 - corte('moldura.png'))
     chao[:, :69] = chao[:, 1085:] = 0
     chao = cv2.GaussianBlur(chao, (0, 0), .8)
+    alto = cv2.GaussianBlur((1 - chao) * (1 - corte('moldura.png')), (0, 0), .8)[..., None] * ceu
+    p = p * (1 - alto) + base * alto
     q = (chao * quanto)[..., None]
     chao = chao[..., None]
     p = (p * (1 - q) + base * np.array(cor, 'f4') * q).clip(0, 1)
@@ -199,7 +201,7 @@ def areia(p, base, quanto, cor, fundo, tom, prata=0):
     return (p * (1 - chao) + (p * (1 - fundo) + p ** 1.35 * fundo) * np.array(tom, 'f4') * chao).clip(0, 1)
 
 
-AREIA = {'night': (0, (1, 1, 1), 0, (1, 1, 1), .35), 'dusk': (.48, (.96, .65, .46), 0, (1.02, 1.03, .88)), 'noon': (.42, (1, 1, 1), .5, (1.03, 1.0, .91)), 'dawn': (.24, (1.10, .94, .88), .12, (1.04, 1.0, .95))}
+AREIA = {'night': (0, (1, 1, 1), 0, (1, 1, 1), .35), 'dusk': (.48, (.96, .65, .46), 0, (1.02, 1.03, .88)), 'noon': (.70, (1.06, 1.07, 1.12), .2, (1.04, 1.01, 1.05), 0, .45), 'dawn': (.24, (1.10, .94, .88), .12, (1.04, 1.0, .95))}
 
 
 def poligonos(partes):
