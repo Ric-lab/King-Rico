@@ -69,9 +69,9 @@ def cores(rgb,a):
 OLHO_E=[(529,392),(532,376),(539,364),(550,354),(570,348.5),(588,352),(600,361),(607,374),(610.5,390),(608.5,405),(602,418),(591,427.5),(574,433),(556,430),(541,423),(532.5,412)]
 OLHO_D=[(681.5,391),(685,371),(695,357),(717,348.5),(738,353.5),(752,365),(760,383),(760.5,400),(756.5,413),(746,423),(730,430),(714,432),(699,426.5),(688,415.5),(682.5,404)]
 IRIS=((580,391),(709.8,391)); R_IRIS=29.3
-B_CAI=[(814,690),(818,714),(838,745),(855,775),(863,798),(882,825),(899,848),(907,864),(911,887),(916,914),(919,937),(928,951),(942,958),(955,953),(963,941),(967,946),(978,963),(993,973),(1007,968),(1019,954),(1026,958),(1040,960),(1058,949),(1066,926),(1066,897),(1053,857),(1030,814),(999,764),(969,729),(953,713),(938,694),(915,668),(890,652),(860,648),(828,655)]
+B_CAI=[(814,690),(818,714),(838,745),(855,775),(863,798),(882,825),(899,848),(907,864),(911,887),(916,914),(919,937),(928,951),(942,958),(955,953),(963,941),(967,946),(978,963),(993,973),(1007,968),(1019,954),(1026,958),(1040,960),(1058,949),(1066,926),(1066,897),(1053,857),(1030,814),(999,764),(969,729),(950.5,714.5),(944,703),(933,689),(914,667),(890,652),(860,648),(828,655)]
 B_ABRE=[(810,690),(812,706),(824,730),(840,756),(854,780),(872,797),(902,817),(913,828),(930,842),(958,854),(972,862),(985,861),(1000,854),(1016,848),(1040,841),(1052,833),(1061,817),(1077,806),(1085,784),(1081,768),(1069,757),(1056,750),(1044,742),(1053,734),(1060,717),(1058,703),(1046,690),(1022,687),(1008,691),(997,694),(966,697),(952,697),(934,682),(912,664),(888,652),(860,648),(828,655)]
-B_SOBE=[(845,748),(827,717),(812,690),(806,670),(810,647),(823,617),(840,587),(857,563),(871,545),(866,527),(864,510),(866,493),(874,480),(887,473),(896,472),(900,461),(910,447),(927,439),(947,436),(963,438),(977,447),(990,455),(1003,461),(1016,471),(1027,486),(1036,495),(1043,510),(1047,527),(1047,536),(1039,547),(1034,562),(1024,580),(1006,595),(993,603),(986,613),(973,636),(956,660),(940,680),(920,699),(909,709),(900,712),(880,723),(860,736)]
+B_SOBE=[(845,748),(827,717),(812,690),(806,670),(810,647),(823,617),(840,587),(857,563),(871,545),(866,527),(864,510),(866,493),(874,480),(887,473),(896,472),(900,461),(910,447),(927,439),(947,436),(963,438),(977,447),(990,455),(1003,461),(1016,471),(1027,486),(1035,495),(1040,506),(1041,517),(1038.5,528),(1034.5,539),(1031.5,550),(1026,563),(1018,577),(1005,594),(993,603),(986,613),(973,636),(956,660),(939,680),(920,695),(907,703),(893,711),(878,721),(860,736)]
 FUNDO=np.float32([120,150,190])
 # borda de dentro de cada lado da capa: onde a barra dourada começa, continuando por trás da barriga e do braço
 BARRA_D=[(836,640),(838,690),(843,740),(850,800),(857,860),(862,900),(865,940),(867,960),(869,980),(871,1000),(874,1020),(877,1040),(882,1060),(887,1080),(893,1100),(901,1120),(910,1140),(921,1160),(936,1180),(949,1192),(962,1212)]
@@ -136,47 +136,20 @@ def capas(rgb,a,barra,sinal,braco,cunha):
     toda=nd.binary_fill_holes(nd.binary_closing(vista|atras|atrasP,iterations=6)&(yy>690)); forroC=pinta(base,sei2|ancora,cresce(toda,3)&~sei2&~ancora); forroA=np.where(cresce(vista,2)&~cresce(corpo|(lado>2),1),a,macia(toda,.9))
     resto=macia(cresce(maior((a>.5)&~capa&perto),3),.8); return (panoC,np.clip(panoA,0,1)),(forroC,np.clip(forroA,0,1)),np.minimum(solto,resto),capa
 
+def alto_da_capa(c,a):
+    """Com o braço erguido aparece o alto da capa, que o desenho escondia atrás do braço ou deixava na sombra dele. A barra dourada e as dobras seguem até lá em cima:
+    cada altura repete, espelhada, a de baixo, na mesma posição entre a barra e a borda de fora."""
+    ys=yy[:,0]; inter=lambda P:np.interp(ys,np.float32(P)[:,1],np.float32(P)[:,0]); L=nd.gaussian_filter1d(inter([(822,620),(829,650),(838,694),(847.5,738),(850.5,750),(853.5,760),(856.5,780),(859.5,792),(861.5,803),(863.5,815),(865,828),(866.5,842),(867.5,855),(868.5,868),(869.5,880),(870,892),(871,910),(873,940),(876,980),(879,1000)]),5)
+    R=np.array([np.where(a[int(y)]>.5)[0].max()+.5 if 772<=y<=1000 else np.nan for y in ys]); ok=~np.isnan(R); base=(ys>=772)&(ys<=850); k=np.polyfit(ys[base],R[base],1); R=np.where(ok,np.interp(ys,ys[ok],nd.gaussian_filter1d(R[ok],6,mode='nearest')),np.polyval(k,ys)); liga=np.clip((ys-772)/40,0,1); R=np.polyval(k,ys)*(1-liga)+R*liga
+    YC=872.; d=np.maximum(YC-ys,0)*.9; fonte=YC+np.abs((d+100)%200-100); l2,r2=np.interp(fonte,ys,L),np.interp(fonte,ys,R); u=(xx-L[:,None])/(R-L)[:,None]; mx=(l2[:,None]+u.clip(-.5,.985)*(r2-l2)[:,None]).astype(np.float32); my=np.broadcast_to(fonte[:,None],xx.shape).astype(np.float32); novo=cv2.remap(c.astype(np.float32),mx,my,cv2.INTER_CUBIC).clip(0,255)
+    novo=np.where((u<-.01)[...,None],np.float32([48,1,5]),novo); luz=(.50+.50*suave_((ys-668)/140))[:,None,None]; w=suave_((880-ys)/64)[:,None,None]; cor=c*(1-w)+novo*luz*w
+    borda=np.interp(ys,np.float32(BARRA_D)[:,1],np.float32(BARRA_D)[:,0]); al=np.clip((xx-np.minimum(borda,L-3)[:,None]+1.)/1.6,0,1)*np.clip(R[:,None]-xx+.5,0,1)*np.clip((yy-640)/3,0,1); m=np.clip((800-yy)/20,0,1); return cor.astype(np.float32),(a*(1-m)+al*m).astype(np.float32)
+
 def linha(pontos,larg,macio=1.):
     im=np.zeros((N*4//4,N),np.uint8); q=np.float32(pontos); t=np.linspace(0,1,80)
     from scipy.interpolate import make_interp_spline
     u=np.linspace(0,1,len(q)); c=make_interp_spline(u,q,k=min(3,len(q)-1))(t)
     cv2.polylines(im,[np.round(c*16).astype(np.int32)],False,255,larg,cv2.LINE_AA,4); return cv2.GaussianBlur(im.astype(np.float32)/255,(0,0),macio)
-
-# Mão na boca (roer a unha): mão fechada e antebraço da pose de susto aprovada, espelhados para as unhas ficarem para cima. O desenho mostra o antebraço de frente,
-# curto; aqui só a parte lisa dele é alongada. COTOVELO e UNHA são o lugar final, em unidades do desenho: king-camadas.mjs usa os mesmos números em ROI.
-B_ROI=[(769,680.7),(760.6,682.1),(752.7,689.3),(745.6,697.1),(741.3,705),(739.4,714.3),(739.9,722.9),(742.7,730.7),(747.5,737),(750.6,741),(751.3,746.4),(754.1,754.3),(759.9,760.7),(766.3,765),(772.7,767),(775.6,769.5),(778.4,774.3),(784.9,780.7),(793.4,784.3),(800.6,783.8),(807.2,783),(813.4,788.6),(822,794.3),(831,798.4),(836.3,802.4),(840.6,807.9),(847.7,816.4),(857.7,824.3),(870.6,830),(882,833.6),(893.4,835.4),(904.9,835.7),(916.3,834),(926.3,831.4),(933.5,828),(940.6,822.1),(949.1,813.6),(957.7,800.7),(962,787.1),(963.9,772.9),(962.7,764.3),(959.9,752.9),(955.6,741.4),(950.6,734.3),(942.7,728.4),(933.4,721.4),(922,715.7),(909.1,711.6),(897.7,705.6),(887.7,701.6),(882,699.6),(877.7,696),(869.1,689.3),(859.1,682.9),(849.1,676.4),(839.1,672.1),(829.1,668.6),(819.1,666),(809.1,665.4),(799.1,666.4),(789.1,669.3),(780.6,673.6),(774.1,677.9)]
-COTOVELO,UNHA,DOBRA_ROI=(442,376),(356,284),.12
-def roendo(su,caido):
-    from scipy.interpolate import LinearNDInterpolator
-    E,D,T,L0,L1,PU,PONTA=np.float64([905,776]),np.float64([-.878,-.479]),np.float64([-.479,.878]),-14.,42.,np.float64([43.9,-3.]),np.float64([746,736])   # cotovelo, eixo e atravessado do antebraço, trecho liso, punho e ponta da unha no desenho de susto
-    rgb,al=su['corpo'],su['corpo_a']; fm=forma(B_ROI,1.); sei=encolhe(fm>.5,2)&(al>.95); cor=pinta(rgb,sei,cresce(fm>.02,3)); s0=(xx-E[0])*D[0]+(yy-E[1])*D[1]; t0=(xx-E[0])*T[0]+(yy-E[1])*T[1]
-    def frente(p,mais):
-        g=lambda s:(lambda u: s+mais*(.55*u*u*(3-2*u)+.45*u))(np.clip((s-L0)/(L1-L0),0,1))
-        r=p-E; s,t=g(r@D),r@T; w=(g(PU[0]),PU[1]); k=suave_((s-(w[0]-30))/60)*DOBRA_ROI; c,n=np.cos(k),np.sin(k); return np.stack([w[0]+(s-w[0])*c-(t-w[1])*n,w[1]+(s-w[0])*n+(t-w[1])*c],-1)
-    alvo=np.subtract(UNHA,COTOVELO)*2.; lo,hi=0.,300.
-    for _ in range(40): m=(lo+hi)/2; lo,hi=(m,hi) if np.hypot(*frente(PONTA,m))<np.hypot(*alvo) else (lo,m)
-    f=frente(PONTA,lo); g=np.arctan2(alvo[1],alvo[0])-np.arctan2(f[1],f[0])
-    # espelhada, a luz viria de baixo: a cor lisa da pele e a de cada unha são desviradas, e só as dobras dos dedos continuam onde estavam
-    unha=encolhe(cresce((fm>.5)&(cor[...,0]>cor[...,2]*.98)&(cor[...,1]>cor[...,2]*.80)&(cor.sum(-1)>270),3),1)&(s0>60); pele=((fm>.5)&~cresce(unha,2)).astype(np.float32); den=np.maximum(cv2.GaussianBlur(pele,(0,0),12),1e-3)[...,None]
-    P=cv2.GaussianBlur(cor.astype(np.float32)*pele[...,None],(0,0),12)/den; mx,my=[(q-2*(t0-3)*T[i]).astype(np.float32) for i,q in enumerate((xx,yy))]; R=cv2.GaussianBlur((cv2.remap(P,mx,my,cv2.INTER_LINEAR)/np.maximum(P,4)).clip(.40,2.6),(0,0),5); lisa=cor*R
-    lz=lambda c:c@np.float32([.3,.55,.15]); y=lz(cor)
-    def tons(z,Y):   # só as cores que o desenho tem naquela parte, da sombra à luz
-        f=np.linspace(np.percentile(y[z],2),np.percentile(y[z],99),17); c=[nd.gaussian_filter1d([np.median(cor[z&(np.abs(y-v)<7)][:,ch]) for v in f],1.) for ch in range(3)]; return np.stack([np.interp(Y,f,q) for q in c],-1)
-    lisa=tons(encolhe(pele>0,3),lz(lisa))
-    A=g+DOBRA_ROI; cima=-(np.sin(A)*D+np.cos(A)*T); l,k=nd.label(unha)   # para onde fica o alto da tela, no desenho de susto
-    for q in range(1,k+1):
-        z=l==q
-        if z.sum()<300: continue
-        v=(xx*cima[0]+yy*cima[1]); a0,a1=np.percentile(v[z],[1,99]); u=((v-a0)/(a1-a0)).clip(0,1); b=np.linspace(0,1,13); prof=np.stack([np.interp(b,(b[1:]+b[:-1])/2,[np.median(cor[z&(u>=b[i])&(u<=b[i+1])][:,ch]) for i in range(12)]) for ch in range(3)],-1); prof=nd.gaussian_filter1d(prof,1.2,axis=0)
-        w=np.clip(macia(cresce(z,1),1.2),0,1)[...,None]; novo=tons(encolhe(unha,3),lz(cor*np.stack([np.interp(1-u,b,prof[:,ch])/np.interp(u,b,prof[:,ch]) for ch in range(3)],-1))); lisa=lisa*(1-w)+novo*w
-    cor=lisa.clip(0,255).astype(np.float32); liso=np.clip(np.minimum((s0-L0)/14,(L1-4-s0)/10),0,1)[...,None]; cor=cor*(1-liso)+cv2.GaussianBlur(cor,(0,0),2.6)*liso   # o grão da pele, esticado, viraria risco
-    ys,xs=np.mgrid[655:848,728:976]; p=np.stack([xs,ys],-1).reshape(-1,2).astype(np.float64); q=frente(p,lo); X=COTOVELO[0]*2+q[:,0]*np.cos(g)-q[:,1]*np.sin(g); Y=COTOVELO[1]*2+q[:,0]*np.sin(g)+q[:,1]*np.cos(g)
-    x0,x1,y0,y1=int(X.min())-2,int(X.max())+3,int(Y.min())-2,int(Y.max())+3; gy,gx=np.mgrid[y0:y1,x0:x1]; inv=LinearNDInterpolator(np.stack([X,Y],-1),p)(np.stack([gx,gy],-1).reshape(-1,2)).reshape(y1-y0,x1-x0,2); inv=np.where(np.isfinite(inv),inv,-50).astype(np.float32)
-    c=np.zeros((N,N,3),np.float32); a=np.zeros((N,N),np.float32); c[y0:y1,x0:x1]=cv2.remap(cor,inv[...,0],inv[...,1],cv2.INTER_CUBIC).clip(0,255); a[y0:y1,x0:x1]=cv2.remap(fm,inv[...,0],inv[...,1],cv2.INTER_LINEAR).clip(0,1); print('antebraço alongado em',round(lo/2,1),'unidades')
-    m=pose('master')['corpo']; grao=(m-cv2.GaussianBlur(m,(0,0),3.)).mean(-1)[775:895,744:822]; gr=np.tile(np.concatenate([np.concatenate([grao,grao[:,::-1]],1),np.concatenate([grao[::-1],grao[::-1,::-1]],1)],0),(6,9))[:N,:N]   # a pele da barriga dá o grão ao trecho alongado
-    ax,ay=np.subtract(UNHA,COTOVELO)/np.hypot(*np.subtract(UNHA,COTOVELO)); s1=(xx-COTOVELO[0]*2)*ax+(yy-COTOVELO[1]*2)*ay; c=(c+(gr*np.clip(np.minimum((s1+30)/30,(130-s1)/30),0,1))[...,None]*1.1).clip(0,255)
-    # braço de cima: o do King parado, acabando redondo no cotovelo, que fica atrás do antebraço
-    cc,ca=caido; dx,dy=xx-918,yy-762; return (c,a),(cc,ca*np.where(dx*.485+dy*.875>0,np.clip(54.5-np.hypot(dx,dy),0,1),1))
 
 def tudo():
     P={n:pose(n) for n in ('master','land','sad','look','blink','happy','cheerRise','surprised')}
@@ -260,7 +233,7 @@ def tudo():
     bracoD=cresce(bs,4)&(xx>790)&(yy<770); cunha=forma([(836,640),(838,690),(848,760),(930,760),(912,706),(899,668),(880,650),(858,646)],0,False)>.5   # o que sobe por trás do braço, até o ombro
     cunhaE=forma([(300,905),(331,862),(341,836),(352,812),(366,776),(382,738),(398,704),(414,682),(440,674),(470,674),(470,905)],0,False)>.5
     for lado,barra,sinal,arte,al,br_ in (('D',BARRA_D,1,corpo,np.where(bracoD&(yy>640),1,np.where(yy>690,np.maximum(ca,Wa*(t>=1)),0)),bracoD),('E',BARRA_E,-1,rgb,a,(yy<850)&(xx<490))):
-        pano,forro,solto,cp=capas(arte,al,barra,sinal,br_,cunha if sinal>0 else cunhaE); C['capa'+lado],C['forro'+lado]=pano,forro; perto_=cresce(cp,4); sem=(cp|perto_)&~ombro
+        pano,forro,solto,cp=capas(arte,al,barra,sinal,br_,cunha if sinal>0 else cunhaE); C['capa'+lado],C['forro'+lado]=(alto_da_capa(*pano) if sinal>0 else pano),forro; perto_=cresce(cp,4); sem=(cp|perto_)&~ombro
         inteiro=pinta(inteiro,~cresce(cp,2)&(ca>.9),cresce(cp,2)&cresce((ca>.5)&~cp,5)); ca=np.where((xx>812 if sinal>0 else xx<478)&(yy>690)&~(ombro&(yy<760)),ca*solto,ca)
     C['corpo']=(inteiro,np.clip(ca,0,1))
     # braço solto: caído, aberto e erguido, com o ombro por baixo da gola
@@ -269,9 +242,8 @@ def tudo():
         if nome=='erguido': dx,dy=xx-872,yy-684; d_=dx*.441-dy*.898; fm=fm*(1-(1-suave_((68+3*np.maximum(d_,0)-np.hypot(dx,dy))/16))*suave_((yy-664)/22))   # a raiz do braço acaba em arco em volta do ombro: girando, não mostra quina
         co=cores(q['corpo'],q['corpo_a']); cob=cresce((co[0]&(q['corpo'][...,2]<110)|co[1])&(yy<745),4) if nome!='erguido' else np.zeros((N,N),bool)
         dedao=(nome=='aberto')&(xx>995)&(yy<760); cob&=~dedao   # a ponta do polegar é creme: fica como no desenho
-        capa_=(nome!='erguido')&co[1]&(yy>745)&(nd.distance_transform_edt(fm>.5)<14); capa_=cresce(capa_,2)   # lasca da capa vermelha encostada nos dedos sai do braço
-        sei=(q['corpo_a']>.9)&~cob&~capa_&cresce(fm>.02,1)&((yy>745)|dedao|(q['corpo'][...,2]>q['corpo'][...,0]*.9)&(q['corpo'].max(-1)>70)|(nome=='erguido')); C[nome]=(pinta(q['corpo'],sei,cresce(fm>.02,2)),fm*np.where(dedao,q['corpo_a'],np.where(cob|(yy<700)&(nome!='erguido'),1,q['corpo_a']))*(1-macia(capa_,1.)))
-    C['mao'],C['bracoC']=roendo(P['surprised'],C['caido'])
+        capa_=(nome!='erguido')&co[1]&(yy>745)&(xx<(985 if nome=='caido' else 992))&(nd.distance_transform_edt(fm>.5)<14); capa_=cresce(capa_,2)   # lasca da capa vermelha encostada nos dedos sai do braço; do lado de fora não há capa, e o escuro entre as unhas é do desenho
+        sei=(q['corpo_a']>.9)&~cob&~capa_&cresce(fm>.02,1)&((yy>745)|dedao|(q['corpo'][...,2]>q['corpo'][...,0]*.9)&(q['corpo'].max(-1)>70)|(nome=='erguido')); C[nome]=(pinta(q['corpo'],sei,cresce(fm>.02,2)),fm*np.where(dedao,q['corpo_a'],np.where(cob|(yy<700)&(nome!='erguido')&((nome=='caido')|(xx<948)),1,q['corpo_a']))*(1-macia(capa_,1.)))
     # cajado inteiro, com a sombra dele no corpo e os dedos na frente
     verm=(m['dedos'][...,0]>m['dedos'][...,2]*1.45)&(m['dedos'][...,0]>m['dedos'][...,1]*2.2)&(yy>826)&(xx>326); m['dedos_a']=m['dedos_a']*(1-macia(cresce(verm,2),.8))   # pingo da capa que veio junto com os dedos
     sm=m['sombra']*(a>.5); ca_,al_=sobre((np.zeros((N,N,3),np.float32),np.zeros((N,N),np.float32)),[(np.zeros((N,N,3),np.float32),sm),(m['cajado'],m['cajado_a']),(m['dedos'],m['dedos_a'])])

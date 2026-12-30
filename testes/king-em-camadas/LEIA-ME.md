@@ -1,6 +1,8 @@
 # King Rico em camadas (teste, fora do jogo)
 
-O King aprovado (`assets/king-rico/violet-v4`, na `preview`) cortado em peças e movido por código. O desenho é o mesmo: nada foi gerado nem redesenhado. Só foi pintado o que uma peça escondia da outra (a testa atrás da tromba, a capa atrás do braço, a orelha atrás da cabeça).
+O King aprovado (`assets/king-rico/violet-v4`, na `preview`) cortado em peças e movido por código. O desenho é o mesmo. O que uma peça escondia da outra foi pintado (a testa atrás da tromba, a capa atrás do braço, a orelha atrás da cabeça).
+
+**Duas peças vieram de gerador de imagem**, porque o desenho aprovado não as tem: o braço dobrado que leva a mão à boca e o forro da capa aberta por dentro. O dono sugeriu gerar em 30/12/2026. A cor das duas sai do King aprovado (o roxo e as unhas do braço erguido, o vermelho e o ouro da capa); o resto do King não passou por gerador nenhum. Ver "As duas peças geradas".
 
 **Nada disto está em jogo nenhum.** Só entra no teste da roleta, e depois na prévia, com o sim do dono.
 
@@ -18,9 +20,10 @@ Na raiz do repositório: `python3 -m http.server 8000` e abrir `http://localhost
 | Olhos | o branco é uma peça inteira, limpa em qualquer direção; a íris anda, abre no prêmio e fecha no susto; as pálpebras fecham cada uma por si; as sobrancelhas sobem e inclinam |
 | Boca e bochechas | sorriso, triste, aberta e susto; no sorriso a bochecha sobe e o olho sorri junto; o queixo desce com a boca |
 | Braço solto | caído, mão aberta e erguido, os três desenhos aprovados, com cotovelo e punho; a troca de desenho leva um quadro só |
-| Mão na boca | mão fechada e antebraço da pose de susto aprovada, virados para as unhas ficarem para cima, com a luz refeita e só o trecho liso do antebraço alongado (`roendo`, em `corta.py`). A unha persegue a boca, esteja a cabeça onde estiver (`ROI`, em `king-camadas.mjs`) |
-| Coroa e gola | chegam atrasadas no pulo e assentam |
-| Capa | cada lado é pano e forro, separados. O pano pende do ombro: abre junto com o braço, a barra dourada chega logo depois, e enche de ar na queda do pulo. O forro quase não anda |
+| Mão na boca | braço dobrado inteiro (`bracoU`, com a frente repetida em `maoU` para passar por cima da gola). O cotovelo fica parado, o antebraço gira nele e a unha persegue a boca, esteja a cabeça onde estiver (`ROI`, em `king-camadas.mjs`) |
+| Coroa | chega atrasada no pulo e assenta |
+| Gola | a ponta sobe com o ombro no mesmo instante do braço e abre passagem para ele, como no desenho aprovado do braço erguido; no pulo assenta depois do peito |
+| Capa | cada lado é pano e forro, separados. O alto do pano está preso por baixo do braço e vai com ele na hora; a barra dourada chega depois, e enche de ar na queda do pulo. Com o braço erguido aparece o forro aberto (`asaD`) entre a barriga e a barra dourada |
 | Cajado | **rígido**: só gira em volta do pé, com a mão presa nele |
 
 O corpo fica sempre em pé e respira. Cada parte persegue o alvo da reação como mola, então nada troca de desenho de repente.
@@ -32,7 +35,7 @@ São regras de animador tiradas da skill `animate-characters` (github.com/codepa
 - **Nada para junto.** Olho primeiro, depois cabeça, corpo, e por fim tromba, orelha, coroa e capa. No código é o terceiro número de cada canal em `CANAIS`.
 - **Os dois lados não são espelho.** Uma orelha e uma sobrancelha chegam depois das do outro lado; o lado que atrasa muda a cada reação (`LADOS`).
 - **O que pende fica para trás.** Cotovelo depois do ombro, mão depois do cotovelo, ponta da tromba depois da raiz.
-- **A capa vai com o braço.** Braço que gira mais de 20 graus leva o pano junto, e a barra chega até 0,45 s depois do ombro, sem ficar balançando. O dono viu o braço subir com a capa parada e não gostou.
+- **Ombro que sobe leva a gola e a capa.** Braço que gira mais de 25 graus sobe a ponta da gola no mesmo instante (até 0,06 s de diferença) e puxa o alto do pano; a barra chega depois dele, sem ficar balançando. O dono reclamou duas vezes: na primeira a capa não andava, na segunda só andava embaixo, onde a roda esconde. **O que conta é o que aparece acima da roda:** gola no ombro e o vermelho ao lado do braço.
 - **Piscada com um olho só é um gesto.** Só em `pisca` e `olha`, com o King parado e olhando para quem joga. Em prêmio, tchau, torcida e no resto, os dois olhos piscam juntos.
 - **O pulo tem peso.** Agacha antes, sobe freando, fica um instante no alto, cai mais depressa do que subiu e amassa um pouco na batida. O pé não escorrega no chão.
 - **Todo caminho é curva.** Mão, orelha, tromba e coroa fazem arco, nunca linha reta.
@@ -40,19 +43,19 @@ São regras de animador tiradas da skill `animate-characters` (github.com/codepa
 - **Peça que sai da frente não deixa resto.** O que a tromba escondia (gola, aro da pedra, queixo) está pintado inteiro, e a beirada dela só tem a cor dela. Antes de mostrar, olhar de perto cada peça que se afasta do lugar de origem.
 - **Continua valendo o que o dono já recusou:** corpo sempre em pé, cajado rígido com a mão presa, sem tremida, sem tromba erguida.
 
-`node oficina/animador.cjs [pasta das imagens]` passa as 15 reações por essas regras. Em 30/12/2026 a primeira versão (commit `63f63f3`) reprovava nas 14 que havia, com 28 faltas; a segunda (commit `26b1498`) passava, e reprova em 19 pontos depois que entraram as conferências da capa e da piscada; esta não tem nenhuma. As mesmas contas saem em imagem: `caminhos.png` (por onde passam mão, tromba, coroa e orelha) e `silhuetas.png` (a pose lida só pelo contorno).
+`node oficina/animador.cjs [pasta das imagens]` passa as 15 reações por essas regras. Em 30/12/2026 a primeira versão (commit `63f63f3`) reprovava nas 14 que havia, com 28 faltas; a segunda (commit `26b1498`) passava, e reprova em 19 pontos depois que entraram as conferências da capa e da piscada; a quarta (commit `486889c`) reprova em 5 com a conferência da gola; esta não tem nenhuma. As mesmas contas saem em imagem: `caminhos.png` (por onde passam mão, tromba, coroa e orelha) e `silhuetas.png` (a pose lida só pelo contorno).
 
 ## Reações
 
 As mesmas que o jogo já chama (`play` e `reelStop`): `idle`, `root` (olhando as fitas), `happy`, `cheer`, `sad`, `surprise`, `wave`, e os gestos entre os giros (`torce`, `espera`, `pisca`, `assente`, `olha`, `ombro`, `nega`, `anima`). A nova é `quase`: ele puxa o ar, abre as orelhas, ergue a mão e se debruça sobre a última fita quando ela acende. Hoje o suspense não chama o King.
 
-`unha` (o jogo antigo chamava de `nail`) é o outro suspense: a tromba sai da frente, a mão vai à boca e ele morde devagar três vezes, com uma olhada para quem joga no meio. É a reação do King de outubro, que saiu em 28/11 quando as poses foram refeitas (commit `d52aeb3`) e que o dono pediu de volta em 30/12/2026. Foi refeita com as peças do King aprovado; nada do desenho antigo entrou. O resultado pode chegar com a mão na boca: sem prêmio ela desce, e no prêmio ela sai por cima, já indo para a mão aberta ou erguida (`mao` em cada reação e `ROI.volta`).
+`unha` (o jogo antigo chamava de `nail`) é o outro suspense: a tromba sai da frente, a mão vai à boca e ele morde devagar três vezes, com uma olhada para quem joga no meio. É a reação do King de outubro, que saiu em 28/11 quando as poses foram refeitas (commit `d52aeb3`) e que o dono pediu de volta em 30/12/2026. Nada do desenho antigo entrou. A primeira tentativa esticava o antebraço curto da pose de susto e o dono achou ruim; agora é um braço dobrado de verdade, com cotovelo baixo e os dedos na boca. São dois caminhos entre a mão solta e a boca: por baixo, o braço caído dobra e sobe (e desce do mesmo jeito quando não há prêmio); por cima, a mão sai da boca para o braço erguido e daí para a festa (`mao` em cada reação, `ROI.baixo` e `ROI.cima`).
 
 ## Números (30/12/2026)
 
-- Uma imagem de 142 KB e um arquivo de 1 KB. Hoje são 12 imagens, 745 KB.
+- Uma imagem de 144 KB e um arquivo de 1 KB. Hoje são 12 imagens, 745 KB.
 - Aberta na memória: 4,3 MB. Hoje, perto de 19 MB.
-- Um canvas e uma chamada de desenho por quadro; a conta de cada quadro leva 0,6 ms aqui e 2,9 ms com o processador quatro vezes mais lento.
+- Um canvas e uma chamada de desenho por quadro; a conta de cada quadro leva 0,7 ms aqui e perto de 3 ms com o processador quatro vezes mais lento.
 - Parado, montado de novo, difere do desenho aprovado em 1,5 nível de 255, em média (gola, aro e beirada da tromba foram limpos).
 - **Não medido em celular de verdade.** A página mostra os quadros por segundo do aparelho.
 
@@ -63,6 +66,13 @@ As mesmas que o jogo já chama (`play` e `reelStop`): `idle`, `root` (olhando as
 - `index.html` a página de toque; `cena-fundo.webp` e `cena-frente.webp` a tela do teste sem o King.
 - `oficina/` o que corta, confere e grava.
 
+## As duas peças geradas
+
+Feitas com o FLUX.2 [klein] 4B (licença Apache 2.0) rodando na máquina da sessão, sem mandar a arte para fora. O gerador recebeu o King aprovado e, para a unha, a pose de outubro como referência; do que ele devolveu só saíram estas peças, recortadas em `oficina/pintado/`. `pintado.py` acerta a beirada, troca a cor pela do King aprovado, claridade por claridade, e põe a sombra da gola no ombro.
+
+- `braco-unha.webp`: "Draw the cartoon purple elephant king of image 1, exactly the same design [...] but now nervously biting his nails like in image 2: the arm on the right side of the picture is bent, elbow low and close to the body, forearm going up, and the fingertips touch his open mouth between the teeth. [...]"
+- `forro-aberto.webp`: "Edit this image. Keep the cartoon purple elephant king exactly as he is [...] Change only the red cape on the side of the raised arm. The cape is fastened to his shoulder, so the raised arm lifts it: the golden collar band goes up over the raised shoulder, and the red velvet cloth is draped over the upper arm and falls from the raised arm in soft wide folds, spread open like a wing [...]"
+
 ## Refazer as peças
 
 ```
@@ -71,6 +81,7 @@ git archive origin/preview assets/king-rico/violet-v4 art-source/king-rico scrip
 cd testes/king-em-camadas/oficina
 python3 base.py      # as poses aprovadas a 1280 px, com o cajado separado
 python3 corta.py     # as camadas; imprime a diferença para o desenho aprovado
+python3 pintado.py   # as duas peças geradas, na cor do King aprovado
 python3 exporta.py   # king-atlas.webp e king.json
 node mede.cjs        # cajado rígido, mão presa, limites de cada parte e custo
 node animador.cjs    # as regras de movimento
@@ -81,4 +92,4 @@ node folha.cjs '[["cheer.png",[[0,"cheer"]],[0.1,0.3,0.5,0.7],0.5,4]]'
 
 ## Para entrar no teste, se o dono aprovar
 
-`no-jogo.js` mostra o encaixe: o canvas vai no lugar das 12 imagens, no mesmo `[data-k=registration]`, sem o filtro de sombra (a sombra já vem nas peças) e com as mesmas chamadas `play` e `reelStop`. O suspense começa quando o palco ganha a classe `tr-suspense`, e ali `quase` e `unha` se revezam. Sem WebGL, `criaKing` devolve `null` e o King de hoje continua. Com "menos movimento" ligado no aparelho, desenhar um quadro parado.
+`no-jogo.js` mostra o encaixe: o canvas vai no lugar das 12 imagens, no mesmo `[data-k=registration]`, do tamanho de `VISTA` (à direita sobra lugar para a capa aberta), sem o filtro de sombra (a sombra já vem nas peças) e com as mesmas chamadas `play` e `reelStop`. O suspense começa quando o palco ganha a classe `tr-suspense`, e ali `quase` e `unha` se revezam. Sem WebGL, `criaKing` devolve `null` e o King de hoje continua. Com "menos movimento" ligado no aparelho, desenhar um quadro parado.
