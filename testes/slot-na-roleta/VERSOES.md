@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-138 · 31/12 · King mais limpo: saíram o cetro, o trevo e os marfins, e os dois braços ficaram soltos; olhos sem vesgo e nenhuma piscada de um olho só; reações novas: no suspense ele se esconde atrás da roda e espia, comemora joia e escudo com o punho, pede mais barulho na terceira vitória seguida, dança no maior prêmio e boceja quando a tela fica parada; todas com botão na aba Escolhas
 - V-137 · 30/12 · King animado: o mesmo desenho, com orelhas, tromba, olhos, braço e capa que se mexem, roendo a unha no suspense; na aba Escolhas dá para voltar ao King de antes
 - V-136 · 30/12 · água que anda, do horizonte até o piso, em Nova York (em todas as horas, com pingos na chuva), no Taj Mahal, no Mediterrâneo e em Dubai; pé dos pilares escondido atrás do piso nos quinze lugares; mostrador de WIN solto entre a roda e o piso
 - V-135 · 30/12 · piso com três aros de luz, pilares atrás deles e o chão de cada lugar continuando até lá na mesma perspectiva; roda e contadores acima do piso até no maior salto; zooms, tamanhos e visor de WIN de volta ao que eram na V-125

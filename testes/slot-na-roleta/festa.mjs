@@ -69,6 +69,8 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
  function convida(){
   if(ocupado()){parou=mexeu=Date.now();vez=0;return;}
   if(vez>=PAUSAS.length||Date.now()-parou<PAUSAS[vez]||!aVista())return;
+  // Gesto de tela parada nunca corta uma reação: espera ela acabar.
+  const faz=window.KingRico?.motor?.humor;if(vez%2&&faz&&faz!=='idle')return;
   parou=Date.now();
   if(vez++%2===0)return onda(vez>1?.075:.09,560);
   // O último gesto antes do descanso: ele boceja, se espreguiça e fica com sono até alguém tocar na tela.
@@ -232,7 +234,7 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
   suspense(n,vilao){estilo=n;globalThis.KingRicoForce={grid:vilao?[12,12,2,13,13,0,10,2,6]:[6,6,2,8,8,0,10,2,6]};fc.spin();},
   embalo(v){sessao.poe(v);embalo();},
   volta(){sessao.volta(Infinity);embalo();recebe();},
-  king(nome){const k=window.KingRico;if(!k?.motor)return;k.tom.sono=nome==='boceja'?1:0;k.motor.mostra(nome);}
+  king(nome){const k=window.KingRico;if(!k?.motor)return;k.tom.sono=nome==='boceja'?1:0;clearInterval(recebendo);k.motor.mostra(nome);}
  };
  return fc._festa={gira,parada,tempos,suspense,limpa,total,fecha,custo,grande,quieta,moedas,TETO,rei,item,comeca,demo};
 }
