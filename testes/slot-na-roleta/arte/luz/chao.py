@@ -1,6 +1,6 @@
 """O piso só com três aros de luz, os pilares atrás deles e o chão do lugar continuando até lá (dono, 30/12: "Só deixa os 3 aros os pilares laterais por tras disso [...] imagino que o fundo precise continuar para ocupar o espaço que vai ficar livre").
 
-python chao.py [lugar ...]      sem lugar, os quinze. Grava em ../cenas. Roda depois de aros.py: a pintura de entrada, já com a luz, é a do commit ANTES. Refez uma cena? python chao.py lugar=caminho.webp
+python chao.py [lugar ...]      sem lugar, todos menos Paris, que já sai pronta de arte/paris/gerada.py. Grava em ../cenas. Roda depois de aros.py: a pintura de entrada, já com a luz, é a do commit ANTES. Refez uma cena? python chao.py lugar=caminho.webp
 
 Tudo vai dentro da própria pintura: nenhuma peça nova na tela. O que faz o chão parecer chão, e não parede, é continuar na perspectiva dele, sem esticar a pintura para baixo:
   praca  laje, areia ou reflexo deitado: cada ponto anda na linha que foge para o fundo da cena, e as fileiras vão se abrindo para quem olha
@@ -30,18 +30,18 @@ LARGA = 863                                                                  # e
 LUZ_DO_ARO = 1350                                                            # de que altura começa a folha dos aros que acende com a cidade
 HORAS = {'london': ('noon', 'dusk', 'night', 'storm', 'dawn'), 'new-york': ('noon', 'dusk', 'night', 'storm', 'dawn'), 'egypt': ('noon', 'dusk', 'night', 'dawn')}
 # Chão: (jeito, de que altura ele começa a mudar, até onde a pintura de antes tem chão, altura do ponto de fuga).
-CHAO = {'london': ('praca', 640, 889, 412), 'paris': ('praca', 612, 889, 386), 'fuji': ('praca', 560, 889, 400), 'rio': ('praca', 660, 889, 322), 'space': ('praca', 600, 889, 366), 'dubai': ('praca', 640, 889, 420),
+CHAO = {'london': ('praca', 640, 889, 412), 'fuji': ('praca', 560, 889, 400), 'rio': ('praca', 660, 889, 322), 'space': ('praca', 600, 889, 366), 'dubai': ('praca', 640, 889, 420),
         'moon': ('liso', 850, 889, 300), 'sydney': ('liso', 760, 889, 420), 'moscow': ('liso', 760, 889, 420), 'new-york': ('agua', 800, 889, 430), 'taj-mahal': ('agua', 800, 889, 540),
         'mediterranean': ('agua', 770, 889, 430), 'egypt': ('agua', 800, 889, 430), 'circus': ('agua', 900, 938, 560), 'great-wall': ('patio', 889, 889, 470)}
 # Pilar: (largura até ali, [[altura, nova largura]...], onde ele acaba na pintura de antes). Medido na pintura; a direita é a esquerda espelhada.
 PILAR = {'london': (55, [[1001, 58], [1029, 56], [1255, 61], [1263, 70], [1278, 69], [1306, 70]], 1322), 'new-york': (56, [[1262, 70], [1269, 67]], 1322),
          'egypt': (53, [[791, 59], [809, 70], [866, 65], [899, 53], [1024, 59], [1040, 66], [1077, 53], [1209, 60], [1222, 72], [1251, 68], [1267, 74], [1292, 77]], 1325),
-         'circus': (43, [[1228, 50], [1261, 48], [1312, 52]], 1335), 'paris': (50, [[715, 59], [736, 50], [829, 49], [869, 50], [911, 59], [932, 50], [1108, 59], [1129, 50], [1262, 61], [1286, 65]], 1322),
+         'circus': (43, [[1228, 50], [1261, 48], [1312, 52]], 1335),
          'fuji': (52, [[940, 54], [967, 52], [1195, 58], [1282, 66], [1300, 76]], 1322), 'great-wall': (50, [[1172, 61], [1190, 58], [1290, 66]], 1322), 'taj-mahal': (51, [[1206, 57], [1223, 54], [1232, 62], [1244, 69], [1276, 75]], 1322),
          'moscow': (51, [[822, 62], [844, 51], [1026, 62], [1050, 51], [1246, 65], [1290, 68]], 1322), 'rio': (58, [[1252, 70], [1264, 66]], 1322), 'mediterranean': (50, [[1220, 56], [1240, 60], [1267, 78]], 1322),
          'dubai': (62, [[1252, 74], [1263, 70]], 1322), 'sydney': (47, [[1258, 53], [1272, 60]], 1322), 'moon': (55, [[1112, 70], [1180, 79], [1262, 68], [1296, 76]], 1322), 'space': (53, [[798, 59], [832, 53], [987, 59], [1020, 53], [1185, 64], [1201, 61], [1301, 67]], 1322)}
 # Onde acaba o que se aproveita do pilar pintado e o tamanho de uma volta do desenho dele: dali para baixo ele se repete, sem esticar nada, e passa por trás do piso sem mostrar o pé (dono, 30/12: "o pé dos pilares laterais inclusive pode estar escondido").
-VOLTA = {'london': (1244, 230), 'paris': (1258, 196), 'fuji': (1192, 310), 'rio': (1249, 316), 'space': (1181, 188), 'dubai': (1249, 156), 'moon': (1108, 260), 'sydney': (1243, 265), 'moscow': (1242, 204.5), 'new-york': (1259, 321),
+VOLTA = {'london': (1244, 230), 'fuji': (1192, 310), 'rio': (1249, 316), 'space': (1181, 188), 'dubai': (1249, 156), 'moon': (1108, 260), 'sydney': (1243, 265), 'moscow': (1242, 204.5), 'new-york': (1259, 321),
          'taj-mahal': (1138, 200), 'mediterranean': (1216, 310), 'egypt': (1206, 187), 'great-wall': (1169, 108), 'circus': (1224, 53)}
 
 
@@ -96,12 +96,6 @@ def recorta(img, lugar, k, x, y, ini):
             m[b < l - 9] = cv2.GC_FGD
             m[b < PILAR[lugar][0] - 4] = cv2.GC_FGD
             m[b > l + 5] = cv2.GC_BGD
-            if lugar == 'paris':
-                ys = cv2.resize(y[corte], m.shape[::-1], interpolation=cv2.INTER_LINEAR)
-                p = np.abs(b - 79) - poste(ys)
-                m[(p < 3) & (b > l)] = cv2.GC_PR_BGD
-                m[(p < 0) & (b > l)] = cv2.GC_PR_FGD
-                m[(p < -2) & (b > l)] = cv2.GC_FGD
             cv2.setRNGSeed(1)
             cv2.grabCut(pedaco, m, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK)
             f = np.isin(m, (cv2.GC_FGD, cv2.GC_PR_FGD)).astype('u1')
@@ -109,18 +103,8 @@ def recorta(img, lugar, k, x, y, ini):
             f = cv2.GaussianBlur(cv2.erode(f, np.ones((3, 3), 'u1')).astype('f4'), (0, 0), 1.1)
             a[corte] = cv2.resize(f, (tudo, t1 - t0), interpolation=cv2.INTER_AREA)
     fio = CHAO_ACABA.get(lugar, 896)                                         # e nos outros o pilar ali tem a largura da tabela, para não vir uma lasca do degrau
-    a = np.minimum(a, np.where((np.abs(y - fio) < 12) & (lugar != 'paris'), np.clip((np.minimum(larga, PILAR[lugar][0]) - borda) * k + .5, 0, 1), 1))
-    if lugar == 'paris':                                                     # no degrau dourado a cor engana: ali o poste sai da medida dele
-        a = np.maximum(a, np.clip((poste(y) - np.abs(borda - 79)) * k + .2, 0, 1) * (np.abs(y - 899) < 11))
+    a = np.minimum(a, np.where(np.abs(y - fio) < 12, np.clip((np.minimum(larga, PILAR[lugar][0]) - borda) * k + .5, 0, 1), 1))
     return a
-
-
-def poste(y):
-    """Os postes de Paris, em pé na frente do pilar: meio em 79, um ferro fino com bolas douradas e o pé largo."""
-    meia = np.interp(y, [0, 925, 1100, 1180, 1195, 1287, 1300, 1330], [3.6, 3.8, 6, 8, 11.5, 12, 16.5, 16.5])
-    for bola in (744, 911):
-        meia = np.maximum(meia, np.sqrt((8.2 ** 2 - (y - bola) ** 2).clip(0)))
-    return meia
 
 
 def praca(img, k, x, y, de, ate, fuga):
@@ -210,7 +194,7 @@ def cena(img, lugar, pilar=None, alfa=None):
     limpa = img
     if lugar != 'circus':                                                    # o pilar, o que avança dele e o poste saem da pintura que vira chão
         limpa = img.copy()
-        a = round((98 if lugar == 'paris' else max(b for q, b in [(0, PILAR[lugar][0])] + PILAR[lugar][1] if q < 896) + 3) * k)
+        a = round((max(b for q, b in [(0, PILAR[lugar][0])] + PILAR[lugar][1] if q < 896) + 3) * k)
         faixa = slice(round(ini * k), round(896 * k))
         limpa[faixa, :a] = borra(img[:, a:a + 4].mean(1, keepdims=True), k, .1, 2)[faixa]
         limpa[faixa, w - a:] = borra(img[:, w - a - 4:w - a].mean(1, keepdims=True), k, .1, 2)[faixa]
@@ -220,8 +204,6 @@ def cena(img, lugar, pilar=None, alfa=None):
         lado = sobe(np.abs(x - W / 2), 235, 262)[..., None]
         fundo = fundo * (1 - lado) + (img * (1 - m) + fundo * m) * lado
     onde = antes(lugar, y[:, 0])[:, None] * np.ones((1, w))
-    if lugar == 'paris':                                                     # o poste é liso: ele cresce até sumir atrás do piso, com o pé escondido também
-        onde = np.where(np.abs(np.minimum(x, W - x) - 79) < 17, np.where(y > 925, 925 + (y - 925) * (1178 - 925) / (1420 - 925), y), onde)
     desce = pega(img if pilar is None else pilar, k, x, onde)
     a = pega(recorta(img, lugar, k, x, y, ini) if alfa is None else alfa, k, x, onde)
     a = a * np.clip(y - ini + .5, 0, 1)
@@ -263,7 +245,7 @@ def pes(lugar, k, h, w, vez):
 
 
 def prende(lugar):
-    """O que acende nos pilares se repete com eles: as janelas de Paris e de Moscou e as de Nova York. Nada acende abaixo do terceiro aro."""
+    """O que acende nos pilares se repete com eles: as janelas de Moscou e as de Nova York. Nada acende abaixo do terceiro aro."""
     arquivo = lambda f: subprocess.run(['git', '-C', str(RAIZ), 'show', f'{ANTES}:testes/slot-na-roleta/arte/cenas/{f}'], capture_output=True, text=True, check=True).stdout
     fim = float(beira(np.float64(50))) - 2
     if lugar == 'new-york':
@@ -298,7 +280,7 @@ def pinta(lugar, de=None):
     piso = np.clip((y - beira(x)) * k + .5, 0, 1)[..., None]
     base = cena(img, lugar) * (1 - piso) + img * piso
     guarda(base, f'roda-{lugar}', 88, max(len(subprocess.run(['git', '-C', str(RAIZ), 'show', f'{ANTES}:testes/slot-na-roleta/arte/cenas/roda-{lugar}.webp'], capture_output=True).stdout) * 1.1, 90e3))
-    if lugar in ('paris', 'moscow', 'new-york'):
+    if lugar in ('moscow', 'new-york'):
         prende(lugar)
     if lugar not in HORAS:
         return

@@ -424,7 +424,7 @@ def luzes(folder, out):
     sys.argv = ['life.py', str(folder), str(out)]
     space = {'__name__': 'life', '__file__': __file__}
     exec(compile(code, 'life.py', 'exec'), space)
-    space['lights']('taj-mahal', 'moscow', 'paris')              # no Fuji quem acende é a Skytree (acenos); Nova York é pintada em arte/nova-york
+    space['lights']('taj-mahal', 'moscow')                       # no Fuji quem acende é a Skytree (acenos); Nova York e Paris são pintadas em arte/nova-york e arte/paris
 
 
 def cometa(w=312, h=66):

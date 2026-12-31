@@ -24,7 +24,7 @@ Refazer um fundo (Python com bpy, numpy, opencv, pillow, scipy e scikit-image; `
 export ORIGEM=$PWD/work/slot-na-roleta/jogo/art-source/scenes SAIDA=/tmp/pecas
 python $ORIGEM/run.py bank cloud && python $ORIGEM/run.py paris monument    # também new-york: monument
 python testes/slot-na-roleta/arte/pecas.py paris frame arco city city_off       # peças de cada lugar: ver fundos.py
-python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas paris
+python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas paris       # exemplo: a Paris do jogo já não sai daqui, e sim de arte/paris
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas luzes
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas enfeites    # barquinhos, peixes, tsurus, fumaça, cometa, panda (pede pecas.py great-wall panda) e caravana (pede run.py egypt camel)
 python testes/slot-na-roleta/arte/fundos.py /tmp/pecas testes/slot-na-roleta/arte/cenas acenos      # as patas dos maneki-neko e a Skytree em azul (pede pecas.py fuji neko_e neko_d skytree skytree_azul)
@@ -36,15 +36,15 @@ python testes/slot-na-roleta/arte/letreiro.py testes/slot-na-roleta/arte/cenas  
 Por último, em qualquer cena refeita (as de `fundos.py`, as pintadas e o parque), acender os círculos do piso. O script lê a pintura sem luz e grava a acesa no lugar dela:
 
 ```
-python testes/slot-na-roleta/arte/luz/aros.py paris=testes/slot-na-roleta/arte/cenas/roda-paris.webp    # a pintura nova, uma vez só: passar de novo acenderia duas vezes
-python testes/slot-na-roleta/arte/luz/aros.py                                                            # as quinze de 29/12, a partir das pinturas sem luz guardadas no histórico
+python testes/slot-na-roleta/arte/luz/aros.py fuji=testes/slot-na-roleta/arte/cenas/roda-fuji.webp    # a pintura nova, uma vez só: passar de novo acenderia duas vezes
+python testes/slot-na-roleta/arte/luz/aros.py                                                            # todas de 29/12 menos Paris, a partir das pinturas sem luz guardadas no histórico
 ```
 
 Depois dos círculos, `chao.py` leva o chão do lugar e os pilares até o terceiro aro. Ele lê as pinturas acesas do commit `ANTES`, no alto do arquivo, e grava em `arte/cenas/`; cena refeita entra com o caminho dela, como em `aros.py`:
 
 ```
-python testes/slot-na-roleta/arte/luz/chao.py                                                            # os quinze, uns 10 s cada
-python testes/slot-na-roleta/arte/luz/chao.py paris=testes/slot-na-roleta/arte/cenas/roda-paris.webp    # a pintura nova já acesa, uma vez só
+python testes/slot-na-roleta/arte/luz/chao.py                                                            # todos menos Paris, uns 10 s cada
+python testes/slot-na-roleta/arte/luz/chao.py fuji=testes/slot-na-roleta/arte/cenas/roda-fuji.webp    # a pintura nova já acesa, uma vez só
 python testes/slot-na-roleta/arte/luz/agua.py                                                            # depois, a cor da água do Taj Mahal e do Mediterrâneo sem os risquinhos pintados
 python testes/slot-na-roleta/arte/luz/tira.py                                                            # e a do Monte Fuji, do Rio e de Sydney, com o recorte do que fica na frente dela
 ```
@@ -83,6 +83,13 @@ Nova York segue a mesma receita e o mesmo relógio do dia (`cidade`, em `vida.mj
 python testes/slot-na-roleta/arte/nova-york/gerada.py testes/slot-na-roleta/arte/cenas
 ```
 
+Paris também (dono, 30/12: "Precisa fazer paris com o estilo de londres, nova york"), em `arte/paris/`. As pinturas partiram da cena de antes, que tinha nota 10, e a arrumação é a mesma. O gerador entortou a rua na primeira; `rua.py` a refez reta de coluna a coluna, e as outras horas foram pintadas em cima dessa. Aqui `gerada.py` faz tudo de uma vez, com os aros do piso já acesos: `aros.py` e `chao.py` não passam por Paris. Ele alinha as horas ladrilho a ladrilho (`no_lugar`), devolve a faixa da rua que some em algumas (`faixa`), tira um refletor solto da noite (`sem_refletor`), desenha as juntas da praça em perspectiva até o piso, iguais em todas as horas (`praca`), repete as fachadas e desce os postes até atrás do terceiro aro, e separa o que se mexe: a bandeira de dia e de noite, os postes que passam na frente dos carros, a janela que acende no fundo e os pontos da Torre que cintilam. Os dois carros saem de `carros.py`, das pinturas em fundo liso; as luzes de cada um estão em `gerada/luzes-dos-carros.json`:
+
+```
+python testes/slot-na-roleta/arte/paris/carros.py testes/slot-na-roleta/arte/cenas      # primeiro: as medidas dos carros entram em paris.mjs
+python testes/slot-na-roleta/arte/paris/gerada.py testes/slot-na-roleta/arte/cenas
+```
+
 O Egito também (`arte/egito/`), com uma hora a menos: lá não chove (dono, 29/12). Sem a pintura da chuva, `cidade` usa o relógio `SEM_CHUVA`, em que a noite vai direto até o amanhecer. O piso é o de sempre, desenhado sem as colunas (`piso.webp`), e só a base delas foi pintada à parte (`coluna.webp`); `gerada.py` mede a luz do mármore em cada hora e aplica na base. O desenho da Esfinge é um só em todas as horas (`mesma_esfinge`): da pintura de cada hora vem só a luz dela. A caravana sai de `gerada/caravana.webp`, que `enfeites` faz, e ganha volume e a versão da noite:
 
 ```
@@ -114,7 +121,7 @@ cp /tmp/som/roda-*.mp3 testes/slot-na-roleta/musica/faixas/
 
 Se mudar o andamento ou o número de compassos de uma partitura, ajustar a linha dela em `MUSICAS` (`musica.mjs`), que diz onde a volta fecha.
 
-Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides esfinge`; paris `arco city city_off`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d skytree skytree_azul`; great-wall `monument panda`; taj-mahal `irmas muro barco`; moscow `pinheiro kremlin giro` (este último filma a catedral girando, uns 6 minutos) e a catedral da prévia redesenhada de perto (`monument monument_off`). Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
+Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides esfinge`; new-york `monument veleiro balsa`; fuji `frame carpa neko_e neko_d skytree skytree_azul`; great-wall `monument panda`; taj-mahal `irmas muro barco`; moscow `pinheiro kremlin giro` (este último filma a catedral girando, uns 6 minutos) e a catedral da prévia redesenhada de perto (`monument monument_off`). Com `HI=.5` sai um rascunho em poucos segundos; nos gatos, `HI=1 PASSO=1` é o rascunho e `PASSO=.5` é a final; na Esfinge, `HI=1 PASSO=.5` é o rascunho e a final sai sem nenhum dos dois (cerca de um minuto).
 
 ## Arquivos
 
@@ -130,7 +137,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `medalhoes.mjs`, `avisos.js` | os medalhões da trinca, da troca e da defesa e os aros de aviso dos vilões, como estão na V-101 do site |
 | `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
 | `agua.mjs` | a água que anda em Nova York, no Taj Mahal, no Mediterrâneo e em Dubai, até o piso, e no Monte Fuji, no Rio e em Sydney, só na tira do fundo |
-| `vida.mjs` | o que se mexe só aqui: o carrossel, os fogos e as janelas do parque, o Egito com a caravana, as tochas e a luz que muda de cor nas pirâmides, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha e de Paris e, em Londres, as nuvens, a chuva, a roda-gigante e o relógio |
+| `vida.mjs` | o que se mexe só aqui: o carrossel, os fogos e as janelas do parque, o Egito com a caravana, as tochas e a luz que muda de cor nas pirâmides, dois barquinhos, a Skytree, os maneki-neko, os tsurus e os peixes do Japão, o cometa do Taj Mahal, a neve, as estrelas e as luzinhas de Moscou, as bandeiras da Muralha, a bandeira, os carros, o farol e as faíscas da Torre de Paris e, em Londres, as nuvens, a chuva, a roda-gigante e o relógio |
 | `arte/parque/` | o Parque Real: `paleta.py` (todas as cores da cena e as luzes, separadas em onde a cor é forte e onde ela descansa), `oficina.py` (ferramentas e câmera), uma receita por peça (`castelo`, `carrossel`, `cavalo`, `praca`, `moldura`, `piso`, `ceu`), `luz.py`, `quadro.py` (fotografa e junta) e `jogo.py` (tira dali o que o jogo carrega). O parque do site é outro, o da V-82; aqui ficam também o pintado: `pinta.py` (o gerador de imagem), `gerada/` (o que ele pintou, a moldura e os recortes) e `gerada.py` (encaixa no jogo) |
 | `arte/king/` | três graus de King de pelúcia; o dono viu e escolheu deixar o King como está (28/12), então não entra no jogo |
 | `arte/londres/` | Londres pintada: `gerada/` (as pinturas, os retratos da roda-gigante, os recortes e os pedidos), `roda.py` (a roda-gigante) e `gerada.py` (encaixa no jogo) |
@@ -152,6 +159,7 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `arte/bandeira.py`, `franca.py` | peças que se mexem, desenhadas quadro a quadro ou em camadas de luz |
 | `arte/egito/` | Egito pintado: `gerada/` (as pinturas, o piso, o pé da coluna, os recortes e os pedidos) e `gerada.py` (encaixa no jogo) |
 | `arte/nova-york/` | Nova York pintada: `gerada/` (as pinturas, os barcos, os recortes e os pedidos) e `gerada.py` (encaixa no jogo) |
+| `arte/paris/` | Paris pintada: `gerada/` (as pinturas, os carros e os pedidos), `rua.py` (a rua reta na pintura de partida), `carros.py` (os dois carros) e `gerada.py` (encaixa no jogo) |
 | `arte/cenas/` | o que `fundos.py`, `londres/gerada.py` e `nova-york/gerada.py` geram, mais o parque da V-82, com os círculos do piso acesos por `luz/aros.py` e o chão levado até eles por `luz/chao.py`, e o jogo carrega: cenas, luzes, recortes e medidas |
 | `musica.mjs` | toca a música do lugar que está na tela; entra no lugar de `ui/park/circus-music.js` só nesta cópia |
 | `musica/partituras.py` | as quinze partituras, em texto: notas, acordes e batidas |
@@ -241,7 +249,7 @@ No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `pa
 - **Fundos próprios (dono, 24/12):** a roda redonda deixa mais fundo à vista que a máquina quadrada: os dois lados do King e os cantos de baixo. Nos lugares da prévia o monumento cresceu e foi para a direita, a segunda peça cresceu à esquerda, e o que se mexe acompanha cada uma pelos números de `GRUPOS`.
 - **O piso do jogo começa no terceiro aro de luz (dono, 30/12: "só deixa os 3 aros, os pilares laterais por trás disso", "o fundo precise continuar para ocupar o espaço que vai ficar livre", "a máquina e contadores não tocarem o piso"):** vale no lugar da regra de 24/12, em que o piso ia até atrás da máquina. `arte/luz/chao.py` faz isso na própria pintura, então não pesa no celular:
   - O chão de cada lugar continua até o aro na mesma perspectiva: laje e calçada seguem a linha de fuga, água e areia são a mesma textura vista mais de perto, terra e neve levam ondulações baixas. Nada é esticado.
-  - O pilar repete o próprio desenho (`VOLTA`) até passar por trás do aro, sem esticar nada, e o pé não aparece (dono, 30/12: "o pé dos pilares laterais inclusive pode estar escondido"). O poste de Paris some do mesmo jeito. As janelas acesas de Paris, Moscou e Nova York se repetem junto.
+  - O pilar repete o próprio desenho (`VOLTA`) até passar por trás do aro, sem esticar nada, e o pé não aparece (dono, 30/12: "o pé dos pilares laterais inclusive pode estar escondido"). O poste e as fachadas de Paris somem do mesmo jeito (`arte/paris/gerada.py`). As janelas acesas de Moscou e Nova York se repetem junto.
   - **Água anda (dono, 30/12: "água sem se mexer não existe"):** em Nova York, no Taj Mahal, no Mediterrâneo e em Dubai, `agua.mjs` lê a própria pintura e faz as ondas virem do horizonte até o aro, largas perto e finas longe, com o reflexo balançando no lugar dele. Em Nova York ela troca de cor com a hora e recebe pingos na chuva. Corre a 30 quadros por segundo na placa de vídeo, pesa uns 6 MB, desce a resolução em celular que não acompanha e se desliga ao trocar de lugar. Sem WebGL, ou com movimento reduzido no aparelho, fica a pintura parada, que está embaixo. Lugar novo com água entra com uma chamada: onde os pilares acabam, onde a água começa e a altura do horizonte.
   - No Monte Fuji, no Rio e em Sydney a água é só uma tira ao fundo, entre o horizonte e a margem: anda mais devagar e com crista fraca, porque está longe. `tira.py` faz uma imagem por lugar, com a água lisa em cima e, embaixo, o recorte (branco é água) que mantém os gatos, os arcos, o mastro, a areia e a Ópera na frente dela. O endereço dessas imagens vai escrito inteiro em `vida.mjs`; `inteiro.mjs` acusa endereço montado por pedaços.
   - Em Londres, Nova York e no Egito cada hora tem a folha do chão dela (`roda-chao-*.webp`), com os pilares na mesma luz. As folhas só com os pés (`roda-pillar-hours.webp` e `roda-column-hours.webp`, que os `gerada.py` ainda gravam) saíram do jogo: servem de entrada para `chao.py`.
@@ -252,7 +260,9 @@ No giro comum todo prêmio cobre a aposta (regra do dono), então `minima` e `pa
     - Peso: 268 KB para baixar, com tudo o que se mexe (a versão em 4K tinha 1,2 MB), e uma pintura só na memória. As contas e o que elas ensinaram estão em [POR-QUE-FUNCIONA.md](POR-QUE-FUNCIONA.md).
     - O castelo é desenho nosso: o da Disney é marca registrada e este jogo vai ser publicado, por isso não copiar as torres, o relógio nem o arco de luz dele, nem pôr personagem ou orelhas de rato.
   - Egito: a Esfinge fica à esquerda, ao fundo, menor que as duas pirâmides, com o pé da base atrás de uma duna e o rosto no vão entre a coluna e a pirâmide (dono, 25/12). O toucado azul e dourado, a serpente e o colar verdes são os da prévia; o rosto é só em tons da pele, com olho castanho e sobrancelha fina, sem preto nem branco (dono, 24/12). Desde 29/12 a cena é pintada em cinco horas do dia, sem chuva ("no egito nao chove"): as pirâmides acendem à noite, em ouro, azul e esmeralda, a ponta da grande brilha, e as tochas ficam presas nas colunas. Um grupo de quatro, menor que ela, atravessa a tela da esquerda para a direita, atrás do King, e o deserto descansa uns 15 s antes do próximo. De noite o grupo fica azul de luar e o guia leva uma lanterna.
-  - Paris: Arco do Triunfo de frente para o King, com a bandeira da França pendurada na vertical no vão dele, balançando com o vento (dono, 25/12), e uma rua com calçada, meio-fio e faixa embaixo do Arco e da torre.
+  - Paris (dono, 30/12: "Precisa fazer paris com o estilo de londres, nova york"): pinturas de gerador de imagem, a mesma cena em seis horas do dia, feitas em `arte/paris/`, com a arrumação que já era nota 10. À esquerda o Arco do Triunfo, com a bandeira da França pendurada no vão, balançando com o vento (dono, 25/12); à direita a Torre Eiffel; no fundo, prédios de telhado de zinco na névoa; na frente, a rua com calçada e a praça de pedra até o piso. O dia é o de Londres, com os mesmos 108 s.
+    - Na rua passam um 2CV vermelho, da esquerda para a direita na pista de cá, e um ônibus antigo, da direita para a esquerda na de lá, como na França, onde se anda pela direita. Eles passam por trás dos postes e das fachadas e, quando escurece, acendem os faróis.
+    - De noite o farol da ponta da Torre gira, a Torre cintila por uns 7 s, como a de verdade faz de hora em hora, algumas janelas do fundo acendem e apagam e a bandeira fica na luz dourada do Arco. Com sol, nada disso aparece.
   - Nova York (dono, 28/12: "Faça nova york assim como fez Londres"): pinturas de gerador de imagem, o mesmo porto em seis horas do dia, feitas em `arte/nova-york/`, com a arrumação que já era nota 9. À direita a Estátua da Liberdade no pedestal e, longe, o One World Trade Center; à esquerda, do outro lado da água, o Empire State e, mais longe, o Chrysler; no fundo, silhuetas de prédios na névoa. Nas laterais, as colunas art déco. O dia é o de Londres, com os mesmos 108 s.
     - O que se mexe (`novaYork` em `vida.mjs`, medidas em `nova-york.mjs`): com sol, cinco nuvens passam por trás do Empire State e da Estátua; o veleiro e a balsa laranja vão e voltam entre a coluna e a roda, e só no rio, porque os de baixo da máquina saíram. A luz das colunas muda com a hora, de cima até o pedestal. Do pôr do sol ao amanhecer acendem as janelas dos prédios e das colunas (umas ficam acesas, outras acendem e apagam de nove em nove segundos), a tocha e os barcos, e a coroa do Empire State passa do branco dourado ao azul e ao vermelho, como a de verdade. Os fogos sobem só de noite, longe da Estátua, e param antes da chuva.
   - Monte Fuji: dois maneki-neko brancos em pedestais de pedra, em segundo plano na beira do cais, um de cada lado do King, acenando um de cada vez com a pata do lado dele, que sobe acima da orelha. O da esquerda tem detalhes dourados, pretos, vermelhos e rosa, o martelo da fortuna (uchide no kozuchi) de pé ao lado do rosto e o koban na base; o da direita tem verde, azul, amarelo, roxo e prata, o peixe na mão e a bola de cristal na base. O dono trocou o peixe e o martelo de mão pelo contraste das cores e pediu que nada suma da mão deles (24/12). Lá longe, atrás da encosta esquerda do Fuji, a Tokyo Skytree acesa: o miolo passa do roxo ao azul, as lâmpadas piscam e a luz vermelha da ponta respira. No céu, tsurus brancos de papel; no lago, peixes bem pequenos, só à direita. Sem pagode, sem travessa nas colunas, sem baleia e sem lanternas.

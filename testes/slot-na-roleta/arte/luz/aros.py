@@ -1,6 +1,6 @@
 """Os círculos do piso viram luz (dono, 29/12: "os cenários têm círculos no chão, faça esses círculos serem luz que iluminam um pouco").
 
-python aros.py [lugar ...]      sem lugar, os quinze. Grava em ../cenas; precisa de `montar.mjs` rodado uma vez (o piso da Lua e o do Mediterrâneo saem de compose.py).
+python aros.py [lugar ...]      sem lugar, todos menos Paris. Grava em ../cenas; precisa de `montar.mjs` rodado uma vez (o piso da Lua e o do Mediterrâneo saem de compose.py).
 
 A luz entra na própria pintura, então não pesa nada no celular: a fita acesa no lugar do aro de ouro, o clarão curto em volta dela e o piso, que clareia perto e escurece longe com a cor dele.
 Não é véu por cima (dono, 28/12): a luz multiplica a pedra, e o desenho do piso continua inteiro. O lugar dos aros é o de sempre (floor, em compose.py): é a régua dos botões, do SPIN e do visor.
@@ -155,5 +155,5 @@ def pinta(lugar, de=None):
 
 
 if __name__ == '__main__':
-    for pedido in sys.argv[1:] or JEITO:
+    for pedido in sys.argv[1:] or [lugar for lugar in JEITO if lugar != 'paris']:      # Paris já sai acesa de arte/paris/gerada.py
         pinta(*pedido.split('='))

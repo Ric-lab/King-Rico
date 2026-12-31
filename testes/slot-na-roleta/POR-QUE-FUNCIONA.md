@@ -265,6 +265,14 @@ Feito em 29/12 ("refazer o egito aos moldes de londres e nova york que esta mt b
 - **Olhar de perto e sem o King.** Ampliada três vezes e com a caravana parada no meio, a cena mostrou o que a tela normal escondia: a luz colorida cortada em linha reta no pé da pirâmide pequena e um fio laranja em volta dos camelos de noite.
 - **A noite tem o espetáculo de verdade.** Em Gizé as pirâmides são iluminadas do chão, com a luz mudando de cor. O dourado está na pintura; o azul e o esmeralda passam por cima, um de cada vez, bem devagar.
 
+## Paris pintada (30/12)
+
+- **Partir da cena aprovada, esticada só o que o gerador pede.** A Paris nota 10 foi a imagem de partida. O gerador alongou o Arco e desceu a rua para trás da roda; achatar tudo em 14% (`ACHATA`) devolveu a proporção do Arco e deixou rua, faixa e bandeira à mostra no celular. Comparar a altura das peças com a cena de antes é o primeiro teste.
+- **Linha reta quem faz é a conta.** A rua veio torta e as juntas da praça mudavam de lugar de uma hora para a outra. A luz e a pedra são da pintura; a rua, a faixa e as juntas são desenhadas, iguais nas seis horas, e por isso não tremem quando o dia muda.
+- **Nome de carro não basta.** "Citroën 2CV" saiu Fusca. Um desenho simples do perfil, como imagem de partida, acertou na primeira.
+- **O que passa na frente e atrás.** Os carros passam atrás dos postes e das fachadas, com luz própria à noite: farol, lanterna e o ônibus aceso por dentro.
+- **A Torre acende como a de verdade.** Dourada quando escurece, com o farol na ponta e uma leva de faíscas uma vez por noite.
+
 ## Lista para passar antes de mostrar um cenário
 
 - [ ] Tampando o King, os dois lados parecem o mesmo lugar?

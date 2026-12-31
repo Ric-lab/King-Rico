@@ -6,6 +6,7 @@ const passo=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 function folha({piece,forever},onde,{x,y,w,h,art},n,roteiro,mais){
  const T=roteiro.reduce((s,[,ms])=>s+ms,0),tira=piece(piece(onde,{x,y,w,h,css:'overflow:hidden;'}),{x:0,y:0,w:w*n,h,art}),em=k=>`translateX(${(-k*w).toFixed(2)}px)`;
  let t=0;forever(tira,[...roteiro.map(([k,ms])=>{const offset=t/T;t+=ms;return {transform:em(k),offset,easing:'steps(1,end)'};}),{transform:em(roteiro[0][0]),offset:1}],T,mais);
+ return tira;
 }
 
 // Fogos: cada flor [raio, cor, [[x, y, quando, tamanho]…]] abre depressa, cai um pouco e se apaga. A mesma flor estoura em mais de um lugar por volta, porque cada uma ocupa memória de vídeo. As três cores estão lado a lado na mesma imagem.
@@ -313,6 +314,51 @@ export function novaYork(tools,tela,{coroa,janelas,colunas,tocha,barco,balsa,...
   return {luzes,olha:(t,noite)=>{colunasMudam(t);ceu(t,noite);}};
  });
 }
+// Paris (dono, 30/12: "Precisa fazer paris com o estilo de londres, nova york"): a mesma cena que tinha nota 10, pintada em seis horas (arte/paris).
+// Na rua passam um 2CV vermelho, na pista de cá, e um ônibus antigo, na de lá: na França se anda pela direita, então quem está perto vai para a direita e quem está longe, para a esquerda.
+// Quando escurece os carros acendem os faróis, o farol da ponta da Torre gira e, por alguns segundos, ela cintila, como a de verdade faz de hora em hora.
+const PARIS_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-paris.webp',frenteForte:'/assets/scenes/roda-cover-paris-noon.webp',
+ bandeira:'/assets/scenes/roda-france.webp',bandeiraNoite:'/assets/scenes/roda-france-lit.webp',carros:'/assets/scenes/roda-cars.webp',carrosAcesos:'/assets/scenes/roda-cars-lit.webp',postes:'/assets/scenes/roda-lamp-hours.webp',janela:'/assets/scenes/roda-lights-paris.webp',
+ aros:'/assets/scenes/roda-aros-paris.webp',noon:'/assets/scenes/roda-paris-noon.webp',dusk:'/assets/scenes/roda-paris-dusk.webp',night:'/assets/scenes/roda-paris-night.webp',storm:'/assets/scenes/roda-paris-storm.webp',dawn:'/assets/scenes/roda-paris-dawn.webp',
+ noonChao:'/assets/scenes/roda-chao-paris-noon.webp',duskChao:'/assets/scenes/roda-chao-paris-dusk.webp',nightChao:'/assets/scenes/roda-chao-paris-night.webp',stormChao:'/assets/scenes/roda-chao-paris-storm.webp',dawnChao:'/assets/scenes/roda-chao-paris-dawn.webp'};
+export function parisDoDia(tools,tela,{bandeira,rua,carros,postes,farol,faiscas,janelas,...medidas}){
+ const {piece,forever}=tools,arte=PARIS_ARTE;
+ return cidade(tools,tela,arte,medidas,({chegam,acende,porHora,vazia})=>{
+  // A bandeira pende no vão do Arco; de noite é a mesma, na luz dourada que sai de lá.
+  const [bx,by,bw,bh]=bandeira,balanca=(onde,art)=>folha(tools,onde,{x:bx,y:by,w:bw,h:bh,art},24,Array.from({length:24},(_,k)=>[k,96]));
+  balanca(tela,arte.bandeira);
+  const luzes=[acende(tela)],tira=balanca(luzes[0],'');
+  chegam.push([[tira],arte.bandeiraNoite]);
+  // As janelas das casas do fundo que estavam apagadas acendem e apagam sem pressa, algumas de cada vez.
+  const vidros=janelas.map(([x,y,w,h])=>piece(luzes[0],{x,y,w,h,css:'will-change:auto;transition:opacity 1.8s ease-in-out;'}));
+  chegam.push([vidros,arte.janela]);
+  // Farol na ponta da Torre: dois fachos opostos que giram; de lado são compridos, de frente viram brilho. Ele passa por trás das folhas dos cantos.
+  const ceu=piece(luzes[0],{x:0,y:0,w:863,h:150,css:'overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000 120px,#000 300px,#000 726px,#0000 764px);mask:linear-gradient(90deg,#0000 120px,#000 300px,#000 726px,#0000 764px);'});
+  const lampada=piece(ceu,{x:farol[0],y:farol[1],w:0,h:0}),volta=(n,f)=>passo(n,k=>({...f(k*Math.PI*2),offset:k}));
+  forever(piece(lampada,{x:-620,y:-46,w:1240,h:92,css:'background:linear-gradient(90deg,#fff2b000,#fff2b038 26%,#fff6ccc8 50%,#fff2b038 74%,#fff2b000);clip-path:polygon(0 0,50% 47%,100% 0,100% 100%,50% 53%,0 100%);'}),
+   volta(24,a=>({transform:`rotate(${(-5*Math.cos(a)).toFixed(2)}deg) scaleX(${Math.cos(a).toFixed(4)})`})),11000);
+  forever(piece(lampada,{x:-26,y:-26,w:52,h:52,css:'border-radius:50%;background:radial-gradient(circle,#fffbe0 0 10%,#ffe9a0a0 28%,#ffe08a00 70%);'}),volta(12,a=>({transform:`scale(${(.55+.5*Math.sin(a)**2).toFixed(3)})`})),11000);
+  // As faíscas da Torre: bolinhas de luz em quatro levas. Fora da hora delas a folha nem existe na memória.
+  const brilho=vazia(luzes[0]);brilho.style.transition='opacity 1.2s';
+  luzinhas(tools,brilho,faiscas,.9);
+  // Os carros correm por trás dos postes e das fachadas. São desenhos lado a lado numa folha só; os de noite entram por cima, com farol aceso.
+  const [rx,ry,rw,rh]=rua,pista=piece(tela,{x:rx,y:ry,w:rw,h:rh,css:'overflow:hidden;will-change:auto;'}),acesos=[];
+  for(const {folha:[W,H],corte:[u,v,w,h],y,lado,tempo,anda,atraso,facho:[fx,fy]} of carros){
+   const veste=`background-size:${W}px ${H}px;background-position:${-u}px ${-v}px;`,carro=piece(pista,{x:0,y:y-h-ry,w,h,art:arte.carros,css:veste}),[de,ate]=lado>0?[-w-60,rw+10]:[rw+60,-w-10];
+   forever(carro,[{transform:`translateX(${de}px)`,offset:0},{transform:`translateX(${ate}px)`,offset:anda},{transform:`translateX(${ate}px)`,offset:1}],tempo,{delay:-atraso});
+   const luz=acende(carro);luzes.push(luz);
+   piece(luz,{x:lado>0?fx:fx-72,y:fy-9,w:72,h:30,css:`will-change:auto;background:linear-gradient(${lado>0?90:270}deg,#ffeeb09c,#ffe9a000);clip-path:polygon(${lado>0?'0 20%,100% 0,100% 100%,0 40%':'100% 20%,0 0,0 100%,100% 40%'});`});
+   acesos.push(piece(luz,{x:0,y:0,w,h,css:'will-change:auto;'+veste}));
+  }
+  chegam.push([acesos,arte.carrosAcesos]);
+  postes.forEach((caixa,k)=>porHora(arte.postes,caixa,k,postes.length));
+  let vez=-1;
+  return {luzes,olha:(t,noite)=>{
+   const cintila=noite&&t>59000&&t<66500;if(brilho.style.display!==(cintila?'':'none'))brilho.style.display=cintila?'':'none';
+   const agora=Math.floor(t/3500);if(agora===vez)return;vez=agora;vidros.forEach((node,k)=>{node.style.opacity=(agora+k*5)%7<4?1:0;});
+  }};
+ });
+}
 // Egito (dono, 29/12: "refazer o egito aos moldes de londres e nova york que estão muito bons (no egito não chove)"): Gizé pintada em cinco horas (arte/egito), com a arrumação que já tinha nota 9.
 // A caravana e as tochas são as de antes. De noite as pirâmides são iluminadas do chão e a luz muda de cor devagar, como no espetáculo de som e luz que existe lá.
 const EGITO_ARTE={nuvens:'/assets/scenes/roda-clouds.webp',frente:'/assets/scenes/roda-cover-egypt.webp',frenteForte:'/assets/scenes/roda-cover-egypt-noon.webp',
@@ -399,11 +445,6 @@ function chuva({piece},tela,agora){
   else{cancelAnimationFrame(raf);raf=0;tela2.width=tela2.height=0;}      // devolve a memória
  };
 }
-// Paris: a bandeira da França pendurada no vão do Arco do Triunfo. A folha tem 24 passos do mesmo vento e a última emenda na primeira.
-export function francesa({piece,forever},tela,arte){
- folha({piece,forever},tela,{x:165,y:354,w:60,h:104,art:arte},24,Array.from({length:24},(_,k)=>[k,96]));
-}
-
 // As lâmpadas do pinheiro e dos cordões de Moscou e as do carrossel do parque piscam em levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada; pontos é [x, y, leva].
 export function luzinhas({piece,forever},tela,pontos,tam=1){
  // A bolinha que carrega as luzes fica logo acima delas: presa no canto da tela, cada folha ocupava na memória de vídeo tudo o que há entre o canto e a última luz.
