@@ -37,3 +37,11 @@ Tigre, tucano e guaxinim são os vilões (Tony, Tucker e Ray).
 ## Rico Robot
 
 Ele mandou a frente e as costas oficiais e disse: "sinto que falta algo nele também". O que mudei: só o rosto dentro do vidro (olho com pálpebra, sobrancelha, sorriso torto) e a pose, com os braços em cima da roda, porque de frente eles somem atrás dela. Cabeça e anel são os do desenho dele, colados por cima da pose (`rico-robot/monta.py`), numa camada só dela, que pode inclinar sozinha. O corpo da pose veio do gerador (`rico-robot/pedidos.json`, pedido `mesa`, semente 2, 832 x 768) e saiu mais magro que o oficial. Os caminhos dos scripts apontam para a pasta de rascunho da sessão.
+
+### No material do jogo
+
+Ele disse: "2 materiais no mesmo Rico acho ruim, faça um com esses materiais do jogo". A referência de forma e medida é a frontal aprovada em `art-source/rico-robot/` (commit `4991b24d` da `preview`), idêntica à que ele mandou aqui. Em `rico-robot/material/`:
+
+- `gema-2.webp`: a pintura escolhida, na pedra dos botões (832 x 720, semente 2, pedido `gema`). A silhueta coincide 98,5% com a aprovada; `veste.py` corta na silhueta aprovada e devolve o vidro dela, com o rosto novo.
+- `pedra-barriga-roxa.webp` e `pedra-barriga-lilas.webp`: o boneco pronto, recortado, nas duas cores de barriga. `lilas.py` faz a segunda.
+- `na-tela.webp`: as duas e a pelúcia na roda. Quadro de 255 px de largura, deslocado 4 px para a direita e a 61,5 px do topo: as mãos ficam no aro sem tapar número.
