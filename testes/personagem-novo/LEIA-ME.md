@@ -7,13 +7,22 @@ Nada desta pasta está em jogo nenhum. Só entra no teste da roleta com o sim de
 | Arquivo | O que é |
 | --- | --- |
 | `capivara.webp`, `macaco.webp`, `marmota.webp`, `cachorro.webp` | as quatro pinturas, 720 x 768, semente 2, feitas no FLUX.2 klein 4B nesta máquina |
+| `gorila-roxo.webp`, `urso-forte.webp` | 832 x 768, semente 2. Sobre o gorila o dono disse: "é muito forte e amedrontador" |
+| `urso-gordo.webp`, `urso-roxo.webp` | 832 x 768, semente 2, depois de ele dizer que o tigre é grande sem precisar ser forte e amedrontador |
+| `na-tela-ursos.webp` | os dois ursos gordos na tela do teste |
 | `pedidos.json` | o texto pedido em cada uma; só a descrição do bicho muda |
 | `coroa-do-jogo.webp` | a coroa da slot, dada ao gerador como modelo |
 | `na-tela.webp` | os quatro na tela do teste, no lugar do King |
 | `recorta.py` | tira o fundo branco e corta o corpo na altura da mesa. Os dedos que passam por cima do aro foram contornados à mão |
 | `cena.cjs` | monta a prova: corpo atrás da roda, patas na frente |
 
+## O que ele já descartou
+
+Capivara, touro e gorila musculoso. O que ele quer: grande, imponente e malandro como o tigre, sem ser forte nem amedrontador. Gordo e redondo, sem músculo nem testa franzida.
+
 ## O que falta acertar
+
+- Ursos: coroa mais caída de lado; no roxo, as unhas saíram diferentes em cada pata.
 
 - Capivara: a coroa saiu com quatro pontas (a do jogo tem três) e são dois dentes de ouro malfeitos; o certo é um só.
 - Cachorro: saiu pidão, sem malandragem, e a coroa ficou reta.
