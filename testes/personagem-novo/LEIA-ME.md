@@ -10,6 +10,8 @@ Nada desta pasta está em jogo nenhum. Só entra no teste da roleta com o sim de
 | `gorila-roxo.webp`, `urso-forte.webp` | 832 x 768, semente 2. Sobre o gorila o dono disse: "é muito forte e amedrontador" |
 | `urso-gordo.webp`, `urso-roxo.webp` | 832 x 768, semente 2, depois de ele dizer que o tigre é grande sem precisar ser forte e amedrontador |
 | `na-tela-ursos.webp` | os dois ursos gordos na tela do teste |
+| `hipopotamo.webp`, `na-tela-tres.webp` | hipopótamo gordo (832 x 768, semente 2) e os três finalistas na tela: Rico Robot, urso e hipopótamo |
+| `rico-robot/` | as duas imagens oficiais que o dono mandou em 31/12/2026, a pose apoiada na roda, os três rostos e a montagem |
 | `pedidos.json` | o texto pedido em cada uma; só a descrição do bicho muda |
 | `coroa-do-jogo.webp` | a coroa da slot, dada ao gerador como modelo |
 | `na-tela.webp` | os quatro na tela do teste, no lugar do King |
@@ -31,3 +33,7 @@ Capivara, touro e gorila musculoso. O que ele quer: grande, imponente e malandro
 ## Quem já está ocupado
 
 Tigre, tucano e guaxinim são os vilões (Tony, Tucker e Ray).
+
+## Rico Robot
+
+Ele mandou a frente e as costas oficiais e disse: "sinto que falta algo nele também". O que mudei: só o rosto dentro do vidro (olho com pálpebra, sobrancelha, sorriso torto) e a pose, com os braços em cima da roda, porque de frente eles somem atrás dela. Cabeça e anel são os do desenho dele, colados por cima da pose (`rico-robot/monta.py`), numa camada só dela, que pode inclinar sozinha. O corpo da pose veio do gerador (`rico-robot/pedidos.json`, pedido `mesa`, semente 2, 832 x 768) e saiu mais magro que o oficial. Os caminhos dos scripts apontam para a pasta de rascunho da sessão.
