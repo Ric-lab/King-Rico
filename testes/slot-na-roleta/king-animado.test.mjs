@@ -1,6 +1,6 @@
 // King animado: sabe fazer tudo o que o jogo pede ao King, cabe no lugar dele e volta sempre ao parado. O que depende de tela (troca pela aba Escolhas, canvas no lugar) está em conferir.cjs.
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-import {criaKing,REACOES,VISTA} from '../prototypes/circus-preview/king-camadas.mjs';import dados from '../prototypes/circus-preview/king-pecas.mjs';
+import {criaKing,REACOES,VISTA} from '../prototypes/circus-preview/king-camadas.mjs';import dados from '../prototypes/circus-preview/king-pecas.mjs';import {reacao} from '../prototypes/circus-preview/king-animado.mjs';
 const le=f=>readFile(new URL('../'+f,import.meta.url));
 let pontos;const gl=new Proxy({},{get:(_,k)=>/^[A-Z_0-9]+$/.test(String(k))?1:k==='bufferSubData'?(a,b,v)=>{pontos=v;}:()=>1});
 const novo=()=>criaKing({width:10,height:11,getContext:()=>gl,addEventListener(){}},{dados,img:null},{semente:7}),roda=(k,s)=>{for(let i=0;i<s*30;i++){k.avanca(1/30);k.desenha();}};
@@ -26,4 +26,18 @@ test('a folha de peças tem o tamanho que o King espera',async()=>{
 test('voltar ao parado espera a reação acabar; a unha se corta, e a pressa dura uma reação só',()=>{
  const k=novo();k.play('happy');roda(k,.2);k.play('idle');assert.equal(k.humor,'happy');k.play('idle',true);assert.equal(k.humor,'idle');
  k.play('unha');k.pressa=1.6;roda(k,.5);k.play('happy');let q=0;while(k.humor==='happy'&&q++<300)k.avanca(1/30);assert.ok(Math.abs(q/30-REACOES.happy.dur)<.1,q/30+' s');
+});
+// Dono, 31/12: "as vezes fica meio vesgo e a piscada com 1 olho só é mt estranha".
+test('em nenhuma reação ele fecha um olho só nem fica vesgo',()=>{
+ for(const n of [...Object.keys(REACOES),'cena:amigo','cena:peso','cena:bracos','cena:coroa','cena:fareja','cena:abana','cena:suspira']){
+  const k=novo();n.startsWith('cena:')?k.cena(n.slice(5)):k.play(n);
+  for(let i=0;i<150;i++){k.avanca(1/30);const {pE,pD}=k.estado,[e,d]=k.iris;assert.ok(Math.abs(pE-pD)<.02,`${n} fecha um olho só aos ${(i/30).toFixed(1)} s`);assert.ok(Math.abs(e-d)<5,`${n}: um olho vai para um lado e o outro não`);if(Math.max(Math.abs(k.estado.ox),Math.abs(k.estado.oy))>.7)assert.ok(Math.abs(e-d)<1.6,`${n} vesgo aos ${(i/30).toFixed(1)} s`);}
+ }
+});
+test('cada momento tem a reação dele, uma vez só por giro',()=>{
+ const joia={nome:'item'},outra={nome:'item'};
+ assert.equal(reacao('happy',joia,null),'punho');assert.equal(reacao('happy',joia,joia),'');assert.equal(reacao('cheer',outra,joia),'punho');
+ assert.equal(reacao('cheer',{nome:'sequencia'},joia),'plateia');assert.equal(reacao('dance',{nome:'maxima'},null),'danca');
+ assert.equal(reacao('dance',null,joia),'dance');assert.equal(reacao('sad',joia,null),'sad');assert.equal(reacao('idle',joia,joia),'idle');
+ for(const n of ['punho','plateia','danca','orelhas','boceja','unha','quase'])assert.ok(REACOES[n],n);
 });

@@ -9,6 +9,8 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
  let salvo={};try{salvo=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{}
  const sessao=criaSessao({salvo,guarda:x=>{try{localStorage.setItem(KEY,JSON.stringify(x));}catch{}}});
  const rolos=stage.querySelector('.park-reels');
+ // O momento do giro, para o King animado reagir do jeito dele (king-animado.mjs). Um objeto novo é um momento novo. O King de antes não olha para isto.
+ const momento=nome=>{const tom=window.KingRico?.tom;if(tom)tom.momento=nome?{nome}:null;},acorda=()=>{const tom=window.KingRico?.tom;if(tom)tom.sono=0;};
  const toca=(...notas)=>{for(const [tipo,...a] of notas)try{fc[tipo](...a);}catch{}};
 
  // ---------- embalo ----------
@@ -28,10 +30,10 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){saiu=Date.now();return;}
   if(saiu&&sessao.volta(Date.now()-saiu))recebe();
-  saiu=0;mexeu=Date.now();embalo();
+  saiu=0;mexeu=Date.now();acorda();embalo();
  });
  // Três minutos sem tocar em nada, com o jogo aberto, também é volta: o primeiro toque já é recebido.
- document.addEventListener('pointerdown',()=>{if(!ocupado()&&Date.now()-mexeu>PARADO&&sessao.volta(Infinity)){embalo();recebe();}mexeu=Date.now();},{passive:true});
+ document.addEventListener('pointerdown',()=>{acorda();if(!ocupado()&&Date.now()-mexeu>PARADO&&sessao.volta(Infinity)){embalo();recebe();}mexeu=Date.now();},{passive:true});
  // Boas-vindas: o King acena, as peças fazem uma onda e ele chama com um pulinho, assim que a tela estiver livre. Vale ao voltar de outra tela e ao abrir o jogo, depois do presente do dia. Quem já saiu girando não espera por elas.
  // As folhas de luz já ficam decodificadas: sem isto a primeira vitória saía sem luz.
  for(const luz of ['/assets/scenes/roda-luz-ouro.webp','/assets/scenes/roda-luz-rubi.webp','/assets/scenes/roda-luz-numero.webp']){const i=new Image();i.src=new URL(luz,document.baseURI);i.decode?.().catch(()=>{});}
@@ -69,6 +71,8 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
   if(vez>=PAUSAS.length||Date.now()-parou<PAUSAS[vez]||!aVista())return;
   parou=Date.now();
   if(vez++%2===0)return onda(vez>1?.075:.09,560);
+  // O último gesto antes do descanso: ele boceja, se espreguiça e fica com sono até alguém tocar na tela.
+  if(vez===PAUSAS.length&&!reduced()&&window.KingRico?.motor)return demo.king('boceja');
   // Com o embalo quente ou para quem acabou de chegar, os gestos são os mais animados. O mesmo gesto nunca vem duas vezes seguidas.
   const lista=sessao.degrau()>1||sessao.chegando()?VIVOS:GESTOS;if(lista[gestos%4]===fc.state.kingMood)gestos++;
   gesto(lista[gestos++%4]);
@@ -199,11 +203,17 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
  const jorro=fc._coinPace&&{burst:fc._coinPace.burst,spread:fc._coinPace.spread,reach:fc._coinPace.reach};
  function abre(v){if(jorro)Object.assign(fc._coinPace,{burst:jorro.burst+80*v,spread:jorro.spread+.35*v,reach:jorro.reach+.5*v});}
  function rei(ganho,aposta,especial){
-  const f=sessao.acaba({ganho,custo:rodada?.custo||aposta,especial:especial||!!rodada?.steps&&!ganho});
-  if(window.KingRico?.tom)Object.assign(window.KingRico.tom,{forca:f.forca,bis:v>=QUENTE});
+  const f=sessao.acaba({ganho,custo:rodada?.custo||aposta,especial:especial||!!rodada?.steps&&!ganho}),tom=window.KingRico?.tom;
+  if(tom){
+   Object.assign(tom,{forca:f.forca,bis:v>=QUENTE});
+   const qual=f.nivel==='maxima'?'maxima':f.nivel==='normal'&&f.seguidas>=3&&f.seguidas%3===0?'sequencia':rodada?.steps&&!ganho?'item':'';
+   if(qual!=='item'||tom.momento?.nome!=='item')momento(qual); // a joia já foi festejada na hora da trinca dela
+  }
   rodada=null;embalo();return f.humor;
  }
- function comeca(){atual='nada';rodada=null;v=fc._vigor=0;abre(0);clearInterval(recebendo);delete stage.dataset.festa;}
+ // Trinca de joia, escudo ou carimbo que não paga dinheiro: chamado por royal-ui.mjs na hora dela.
+ const item=semDinheiro=>momento(semDinheiro?'item':'');
+ function comeca(){momento('');acorda();atual='nada';rodada=null;v=fc._vigor=0;abre(0);clearInterval(recebendo);delete stage.dataset.festa;}
 
  // ---------- ritmo ----------
  const usa=nome=>{sessao.troca(nome);fc.setState({turbo:sessao.ritmo().turbo});};
@@ -213,7 +223,7 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
 
  // Aba Escolhas: ver cada festa, suspense e embalo sem esperar a sorte. A festa mostrada aqui não paga nem gasta moeda.
  const demo={
-  festa(n){const pago=100;comeca();const u={parte:6000,normal:15000,maior:45000,maxima:150000}[n];fc._mostraTotal(u);total(u,pago,false,false);if(!quieta())fc._voltaDeLuz(v);const h=n==='parte'?Object.keys(PARCIAIS)[partes%3]:humor(n,false,0,1,{v});if(window.KingRico?.tom)Object.assign(window.KingRico.tom,{forca:1+.55*v,bis:v>=QUENTE});fc.kingSet(h);
+  festa(n){const pago=100;comeca();momento(n==='maxima'?n:'');const u={parte:6000,normal:15000,maior:45000,maxima:150000}[n];fc._mostraTotal(u);total(u,pago,false,false);if(!quieta())fc._voltaDeLuz(v);const h=n==='parte'?Object.keys(PARCIAIS)[partes%3]:humor(n,false,0,1,{v});if(window.KingRico?.tom)Object.assign(window.KingRico.tom,{forca:1+.55*v,bis:v>=QUENTE});fc.kingSet(h);
    // As moedas voam só de mostra: valem zero, e o saldo não se mexe.
    ensaio={parte:1,normal:1,maior:22/14,maxima:32/14}[n];fc.coinFly(0,()=>{});ensaio=1;
    // Sem rodada em curso o visor volta sozinho à cor neutra; enquanto a festa é mostrada aqui, ele fica aceso.
@@ -221,7 +231,8 @@ export function installFesta(fc,{stage,strike,calada,sunburst,fest,coins,cells,r
    setTimeout(()=>{if(fc.cloudBusy())return;comeca();fc._mostraTotal(0);fc.kingSet('idle');},n==='maxima'?3600:2200);},
   suspense(n,vilao){estilo=n;globalThis.KingRicoForce={grid:vilao?[12,12,2,13,13,0,10,2,6]:[6,6,2,8,8,0,10,2,6]};fc.spin();},
   embalo(v){sessao.poe(v);embalo();},
-  volta(){sessao.volta(Infinity);embalo();recebe();}
+  volta(){sessao.volta(Infinity);embalo();recebe();},
+  king(nome){const k=window.KingRico;if(!k?.motor)return;k.tom.sono=nome==='boceja'?1:0;k.motor.mostra(nome);}
  };
- return fc._festa={gira,parada,tempos,suspense,limpa,total,fecha,custo,grande,quieta,moedas,TETO,rei,comeca,demo};
+ return fc._festa={gira,parada,tempos,suspense,limpa,total,fecha,custo,grande,quieta,moedas,TETO,rei,item,comeca,demo};
 }

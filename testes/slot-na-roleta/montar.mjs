@@ -587,7 +587,7 @@ const toque=await readFile(path.join(jogo,'Fortune Circus.dc.html'),'utf8'),onda
 if(!onda.includes('P.wave.animate'))throw Error('spinFx: não achei a onda da base');
 await troca('Fortune Circus.dc.html',[onda,ONDA_DO_SPIN]);
 for(const [arquivo,pares] of Object.entries(TROCAS))await troca(arquivo,...pares);
-// King animado (dono, 30/12: "Sim, coloca o king animado no teste da roleta"): o desenho aprovado em peças, de testes/king-em-camadas. Uma folha de 144 KB no lugar das 12 imagens, que só baixam para quem escolhe o King de antes na aba Escolhas.
+// King animado (dono, 30/12: "Sim, coloca o king animado no teste da roleta"): o desenho aprovado em peças, de testes/king-em-camadas. Uma folha de 122 KB no lugar das 12 imagens, que só baixam para quem escolhe o King de antes na aba Escolhas.
 // O humor continua saindo de KingRico.dc.html; com o motor ligado (king-animado.mjs), ele repassa cada chamada e deixa o desenho por conta do canvas.
 const camadas=path.join(aqui,'../king-em-camadas');
 await cp(path.join(camadas,'king-camadas.mjs'),path.join(jogo,P,'king-camadas.mjs'));await cp(path.join(camadas,'king-atlas.webp'),path.join(jogo,cenas,'roda-king.webp'));
@@ -611,13 +611,18 @@ await troca('ui/loading.js',["  const art=JSON.parse(document.getElementById('kr
     const poses=game==='circus'&&!window.KingRico?.motor&&[...document.querySelectorAll('[data-king-player] [data-f]')];
     if(poses&&!(poses.length&&poses.every(n=>n.complete))&&(reiDesde||=Date.now())+4000>Date.now())return;
 `]);
-// Os raios verde e azul saem da joia do cajado e da coroa, que nele se mexem.
+// Trinca de joia, escudo ou carimbo sem dinheiro: o King animado tem uma reação só para ela (festa.mjs diz o momento).
+await troca(P+'royal-ui.mjs',["fc.kingSet(depth>1?'cheer':'happy');","festa.item(!s.units);fc.kingSet(depth>1?'cheer':'happy');"]);
+// Os raios verde e azul saem da joia da coroa, que nele se mexe.
 await troca(P+'royal-beam.mjs',[' function spot(tone){\n',' function spot(tone){\n  const viva=globalThis.KingRico?.motor?.joia(tone);if(viva)return viva;\n']);
 await troca(P+'test-picker.mjs',["  const item=([id,label,art])=>",`  const king=globalThis.KingRicoAnimado;
   if(king){
    const aviso=el('p',{className:'aviso',hidden:true});aviso.setAttribute('role','status');
    group('King',2,...[['animado','King animado'],['antes','King de antes']].map(([id,nome])=>button(nome,king.qual()===id,async()=>{const texto=await king.escolhe(id);if(!texto)return close();aviso.textContent=texto;aviso.hidden=false;})));
    list.lastChild.append(aviso);
+   // Cada reação que ele ganhou em 31/12, sem esperar o momento dela no jogo.
+   const mostra=globalThis.__fc?._festa?.demo.king;
+   if(mostra&&king.qual()==='animado')group('Reações do King',2,...[['Tapa os olhos e espia','orelhas'],['Rói a unha','unha'],['Ganhou joia ou escudo','punho'],['Três vitórias seguidas','plateia'],['Dança do maior prêmio','danca'],['Boceja','boceja']].map(([nome,qual])=>button(nome,null,()=>{if(busy())return;close();mostra(qual);})));
   }
   const item=([id,label,art])=>`]);
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});

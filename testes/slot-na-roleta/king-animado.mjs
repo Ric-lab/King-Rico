@@ -5,12 +5,18 @@ import {criaKing,VISTA} from './king-camadas.mjs';
 import dados from './king-pecas.mjs';
 
 const CHAVE='kingRico.teste.king',FOLHA='/assets/scenes/roda-king.webp',NADA=()=>{};
-// A joia do cajado e a da coroa no desenho parado: dali saem os raios verde e azul (royal-beam.mjs).
-const JOIA={green:['cajado',140.8,212],blue:['coroa',321,103.6]};
+// A joia da coroa no desenho parado: dali saem os raios verde e azul (royal-beam.mjs).
+const JOIA=['coroa',321,103.6];
 // Milésimos entre um quadro e outro. Parado ou só olhando as fitas, 30 quadros por segundo bastam e sobra aparelho para as fitas; reagindo, 60. Se a conta de um quadro passar de 5 ms, ele fica nos 30.
 const MANSO=30,VIVO=10,PESADO=5;
 // O que ele faz quando uma reação acaba e a cena continua: volta a olhar as fitas, ou rói a unha enquanto o vilão não vai embora.
 const SEGUE={root:'root',surprise:'unha'};
+// Momentos que têm uma reação só deles. Quem diz qual é o momento é festa.mjs, em `tom.momento`: item (joia, escudo ou carimbo, sem dinheiro), sequencia (três vitórias seguidas) e maxima (de 10 apostas para cima).
+const DELE={item:'punho',sequencia:'plateia',maxima:'danca'},FESTA=new Set(['happy','cheer','dance']);
+// Suspense, um jeito de cada vez: debruça sobre a última fita, tapa os olhos com as orelhas e espia, rói a unha.
+const SUSPENSE=['quase','orelhas','unha'];
+// O que ele faz quando o jogo pede `m` neste momento. O jogo pede a mesma festa até três vezes no mesmo giro, e a reação do momento acontece uma vez só: depois de feita, vazio.
+export function reacao(m,momento,feito){const sua=momento&&FESTA.has(m)&&DELE[momento.nome];return sua?(feito===momento?'':sua):m;}
 
 let folha=null;
 const baixa=()=>folha??=(async()=>{const img=new Image();img.src=new URL(FOLHA,document.baseURI);await img.decode();return {dados,img};})().catch(e=>{folha=null;throw e;});
@@ -21,7 +27,7 @@ function poe(dono,kit){
  c.style.cssText=`left:${vx/6.4}%;top:${vy/6.4}%;width:${vw/6.4}%;height:${vh/6.4}%`;
  const king=criaKing(c,kit);if(!king)throw Error('sem WebGL');
  lugar.append(c);raiz.dataset.king='animado';
- let antes=0,custo=0,vez=0,razao=0,medir=performance.now()+1500;
+ let antes=0,custo=0,vez=0,feito=null,razao=0,medir=performance.now()+1500;
  // Pontos de verdade da tela, medidos na abertura e quando a tela muda de tamanho. Os pulinhos (zoom.mjs) não refazem a conta.
  function mede(){
   const largo=palco.getBoundingClientRect().width;if(!largo)return;
@@ -30,13 +36,18 @@ function poe(dono,kit){
  }
  const motor={
   get humor(){return king.humor;},
-  // Voltar ao parado espera a reação acabar. A unha na boca se corta: o susto já passou.
-  play(m){king.play(m,m==='idle'&&king.humor==='unha');},
+  // Voltar ao parado espera a reação acabar. A unha na boca e as orelhas nos olhos se cortam: o suspense já passou.
+  play(m){
+   const faz=reacao(m,dono.tom.momento,feito);if(!faz)return;
+   if(faz!==m)feito=dono.tom.momento;king.play(faz,m==='idle'&&(king.humor==='unha'||king.humor==='orelhas'));
+  },
+  // Uma reação pedida pelo nome dela: aba Escolhas e o bocejo da tela parada (festa.mjs).
+  mostra(nome){king.play(nome);},
   reelStop(coluna){king.reelStop(coluna);},
-  // A última fita vai chegar com duas peças iguais já paradas: ora ele se debruça sobre ela, ora rói a unha. Com dois vilões, sempre a unha.
-  // `dura` é quanto a fita demora. No ritmo rápido é menos de um segundo, e ele se apressa para dar a primeira mordida (1,12 s no passo normal) antes de ela parar.
-  suspense(vilao,dura){king.play(vilao||vez++%2?'unha':'quase');king.pressa=Math.min(1.6,Math.max(1,1120/(dura+100)));},
-  joia(tom){const [x,y]=king.ponto(...JOIA[tom]),r=c.getBoundingClientRect();return [r.x+(x-vx)/vw*r.width,r.y+(y-vy)/vh*r.height];},
+  // A última fita vai chegar com duas peças iguais já paradas. Com dois vilões, sempre a unha.
+  // `dura` é quanto a fita demora. No ritmo rápido é menos de um segundo, e ele se apressa para dar a primeira mordida ou a primeira espiada (1,12 s no passo normal) antes de ela parar.
+  suspense(vilao,dura){king.play(vilao?'unha':SUSPENSE[vez++%3]);king.pressa=Math.min(1.6,Math.max(1,1120/(dura+100)));},
+  joia(){const [x,y]=king.ponto(...JOIA),r=c.getBoundingClientRect();return [r.x+(x-vx)/vw*r.width,r.y+(y-vy)/vh*r.height];},
   quadro(agora){
    const passou=agora-antes;if(passou<(custo>PESADO||king.calmo||king.humor==='root'?MANSO:VIVO))return;
    antes=agora;const t=performance.now();if(agora<medir||!razao)mede();
