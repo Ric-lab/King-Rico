@@ -49,3 +49,7 @@ Ele disse: "2 materiais no mesmo Rico acho ruim, faça um com esses materiais do
 ### Cabeça de cristal
 
 Ele pediu "a cabeça de vidro tipo bola de cristal, sem borda", viu e respondeu: "sem borda nenhuma eu não gostei". Em `rico-robot/cristal/` está o cristal novo (`cristal-2.webp`, 768 x 768, semente 2, pedido `cristal`) dentro da borda rosa em três espessuras. A cabeça tem sempre raio 220, como na frontal aprovada; o raio do vidro é 203 (fina), 188 (média) e 156 (original). `borda.py` afina o anel, `prova.py` escurece o cristal e `final.py` gera as cinco imagens.
+
+### Rosto
+
+Borda **média** escolhida por ele. Do primeiro rosto (olho branco com pálpebra, boca com dentes) ele disse que não gostou dos olhos nem da boca, e que "nem precisa ter nariz". Em `rico-robot/rostos/` estão quatro no estilo do desenho dele, sem nariz: `rosto2.cjs` desenha e `rostos.py` põe no cristal.
