@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 100">
+ <defs>
+  <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="116" height="100" color-interpolation-filters="sRGB">
+   <feGaussianBlur stdDeviation="5.4"/>
+  </filter>
+  <filter id="edge" filterUnits="userSpaceOnUse" x="0" y="0" width="116" height="100">
+   <feGaussianBlur stdDeviation="1.6"/>
+  </filter>
+  <rect id="mark" x="37" y="37" width="42" height="11" rx="5"/>
+ </defs>
+ <use href="#mark" fill="#00eaff" stroke="#00edff" stroke-width="6.2" filter="url(#glow)"/>
+ <use href="#mark" fill="#cbffff" stroke="#99ffff" stroke-width="2.2" filter="url(#edge)"/>
+ <use href="#mark" fill="#fcffff"/>
+</svg>

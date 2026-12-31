@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 277 107">
+ <defs>
+  <linearGradient id="table" x1=".22" y1="0" x2=".68" y2="1">
+   <stop stop-color="#cb5bff"/><stop offset=".23" stop-color="#ac32f4"/><stop offset=".72" stop-color="#7b0cc6"/><stop offset="1" stop-color="#59009e"/>
+  </linearGradient>
+  <linearGradient id="top" x1=".06" y1=".35" x2=".91" y2=".6">
+   <stop stop-color="#d275ff"/><stop offset=".16" stop-color="#ffe7ff" stop-opacity=".85"/><stop offset=".38" stop-color="#dc8bff"/>
+   <stop offset=".84" stop-color="#ac32f4"/><stop offset="1" stop-color="#8a0bd3"/>
+  </linearGradient>
+  <linearGradient id="left" x1=".45" y1="0" x2=".21" y2="1">
+   <stop stop-color="#fbe1ff"/><stop offset=".25" stop-color="#dc8bff"/><stop offset=".7" stop-color="#a027ef"/><stop offset="1" stop-color="#7308c5"/>
+  </linearGradient>
+  <linearGradient id="right" x2=".4" y2="1">
+   <stop stop-color="#820ed7"/><stop offset=".55" stop-color="#5500a2"/><stop offset="1" stop-color="#39006f"/>
+  </linearGradient>
+  <linearGradient id="base">
+   <stop stop-color="#560594"/><stop offset=".48" stop-color="#8512d5"/><stop offset=".73" stop-color="#bc52fc"/><stop offset="1" stop-color="#740abb"/>
+  </linearGradient>
+  <radialGradient id="light" cx=".23" cy=".13" r=".44">
+   <stop stop-color="#ffe7ff" stop-opacity=".85"/><stop offset=".3" stop-color="#fabaff" stop-opacity=".49"/><stop offset="1" stop-color="#dc8bff" stop-opacity="0"/>
+  </radialGradient>
+  <path id="stone" d="M72 12Q138 3 205 12Q220 14 225 28L244 83Q246 90 236 91Q138 106 41 92Q30 90 32 84L52 27Q56 14 72 12Z"/>
+  <clipPath id="cut"><use href="#stone"/></clipPath>
+ </defs>
+ <g transform="translate(138 54) scale(1.04 1.08) translate(-138 -54)">
+ <use href="#stone" fill="#6e07bc" stroke="#42046f" stroke-width="2.4"/>
+ <g clip-path="url(#cut)">
+  <path d="M45 9L139 1 216 8 230 27 196 21Q139 14 80 21L46 33Z" fill="url(#top)"/>
+  <path d="M47 30L80 21 58 53 32 67Z" fill="url(#left)"/>
+  <path d="M33 66L58 53 69 81 27 94Z" fill="#8611d7"/>
+  <path d="M196 21L229 26 249 88 209 80 219 53Z" fill="url(#right)"/>
+  <path d="M219 53L239 62 249 88 209 80Z" fill="#460681"/>
+  <path d="M28 91L69 81Q140 90 209 80L246 87V105H28Z" fill="url(#base)"/>
+  <path d="M80 21Q139 14 196 21L219 53 209 80Q140 90 69 81L58 53Z" fill="url(#table)"/>
+  <path d="M47 30L80 21Q139 14 196 21L219 53 239 62M58 53L69 81Q140 90 209 80" fill="none" stroke="#f4adff" stroke-width="1.2" opacity=".5"/>
+  <use href="#stone" fill="url(#light)"/>
+  <path d="M58 26L79 20 103 18 81 22 65 40Z" fill="#fff" opacity=".32"/>
+ </g>
+ <path d="M39 91Q138 106 236 90" fill="none" stroke="#e998ff" stroke-width="1.6" opacity=".83"/>
+ </g>
+</svg>

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import { carregaKing, criaKing, REACOES } from '../king-camadas.mjs'; const kit = await carregaKing('../'), c = document.createElement('canvas'); c.width = c.height = 64;
+const faixa = () => [1e9, -1e9], mete = (f, v) => { f[0] = Math.min(f[0], v); f[1] = Math.max(f[1], v); };
+window.mede = nome => { const k = criaKing(c, kit), tr = k.perto('tromba', 379, 318), oE = k.perto('orelhaE', 82, 185), oD = k.perto('orelhaD', 560, 185);
+  if (nome !== 'idle') { for (let i = 0; i < 60; i++) k.avanca(1 / 60); if (nome === 'cheer') k.tom.forca = 1.3; k.play(nome); }
+  const r = { passo: 0, trombaX: faixa(), trombaY: faixa(), orelhaE: faixa(), orelhaD: faixa(), coroa: faixa(), ruim: 0 }; let ant = null; const T = nome === 'idle' ? 1200 : Math.min(400, 60 * (REACOES[nome].dur + 1.5));
+  for (let i = 0; i < T; i++) { k.avanca(1 / 60); k.forma(); const cab = k.onde('coroa', 0), t = k.onde('tromba', tr), e = k.onde('orelhaE', oE), f = k.onde('orelhaD', oD); mete(r.trombaX, t[0]); mete(r.trombaY, t[1] - cab[1]); mete(r.orelhaE, e[1] - cab[1]); mete(r.orelhaD, f[1] - cab[1]); mete(r.coroa, cab[1]);
+    const ag = [t, e, f, cab]; if (ant) for (let j = 0; j < 4; j++) r.passo = Math.max(r.passo, Math.hypot(ag[j][0] - ant[j][0], ag[j][1] - ant[j][1])); ant = ag; if (!ag.flat().every(Number.isFinite)) r.ruim++; }
+  return JSON.stringify(r, (q, v) => typeof v === 'number' ? +v.toFixed(1) : v); };
+// custo por quadro: conta e envio dos pontos, sem a placa de vídeo
+window.custo = nome => { const k = criaKing(c, kit); k.play(nome); const t = performance.now(); for (let i = 0; i < 600; i++) { k.avanca(1 / 60); k.forma(); } return [(performance.now() - t) / 600, k.pontos]; };
+window.pronto = 1; window.nomes = Object.keys(REACOES);
+</script>

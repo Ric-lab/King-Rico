@@ -1,0 +1,235 @@
+/* Dimensões em unidades do palco. A ponta fica a 7,5 do topo do aro,
+   mantendo a distância até o multiplicador durante o giro e o zoom.
+   Já teve 20,5; o dono pediu menor em 27/12. */
+.park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer {
+  --altura: 13.5px;
+  width: calc(var(--altura) * 25.2 / 23.5);
+  height: var(--altura);
+  left: calc(50% - var(--altura) * 12.6 / 23.5);
+  top: calc(7.5px - var(--altura));
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1.5px #260c45aa);
+}
+@media (max-height: 680px) {
+  .park-circus-stage .kr-wheel.kr-wheel .park-wheel-pointer { --altura: 15px; }
+}
+
+/* O número precisa ser legível com a barra cheia, em trânsito ou vazia. */
+.park-circus-stage .kr-carimbos span {
+  left: calc(50% + 2px);
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 0 6px;
+  background: #201346;
+  border-radius: 8px;
+  color: #fff;
+  text-shadow: none;
+}
+.park-circus-stage .kr-carimbos[data-pronto] span { color: #ffdf80; }
+.kr-passe .visto .preco.libera { line-height: calc(var(--u) * 18); gap: 3px; }
+.kr-passe .visto .preco.libera b { font-size: calc(var(--u) * 16); }
+
+/* O aro e o miolo avançam juntos. Nenhuma pedra ou número muda de escala dentro do disco. */
+.park-circus-stage:has(.kr-wheel) :is(.kr-wheel, .kr-cabinet-impact) {
+  transform: none !important;
+  transition: scale var(--tr-anda) !important;
+}
+.park-circus-stage.park-circus-stage:has(.kr-wheel) .kr-wheel { transition: scale var(--tr-anda), translate var(--tr-anda) !important; }
+.tr-placa {
+  scale: .985;
+  box-shadow: 0 0 4px #2a0a3c90;
+}
+@media (prefers-reduced-motion: reduce) {
+  .park-circus-stage:has(.kr-wheel) :is(.kr-wheel, .kr-cabinet-impact) {
+    transition: none !important;
+  }
+}
+
+/* Reserva 5 px de tela nas nove casas, mesmo com a câmera em repouso.
+   O raio útil sem zoom é 169 unidades do palco. A folga adicional cobre
+   o arredondamento de subpixels. O aro e as divisas não mudam de escala. */
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body {
+  --tr-margem: 5;
+  --tr-grade: calc(1 - (var(--tr-margem) + .75) / 169 / var(--park-view-scale, 1));
+}
+.park-circus-stage:has(.kr-wheel) :is(.park-reels, .park-reel-effects, .kr-front) {
+  scale: var(--tr-grade);
+  /* Centro da janela (474,6) menos a origem da transformação (217,5). */
+  translate: 0 calc(255.1px * (1 - var(--tr-grade)));
+}
+/* As fitas em trânsito continuam entrando pela borda original. */
+.park-circus-stage:has(.kr-wheel) .park-cabinet-body :is(.park-reels, .park-reel-effects) {
+  clip-path: ellipse(calc(284.6px / var(--tr-grade)) calc(289.6px / var(--tr-grade)) at 227px 475.5px);
+}
+
+/* Saldo */
+.park-circus-scene {
+  --kr-gold: linear-gradient(#fff9a8, #ffbd0a 19%, #ff9110 53%, #ffdd4b 82%, #f47704);
+  --kr-enamel: linear-gradient(156deg, #ce9fff25 11%, transparent 11.5% 17%, #ffffff12 17.5% 20%, transparent 20.5%) padding-box,
+    linear-gradient(#503094, #30165e 48%, #210e4d 50%, #351467) padding-box;
+}
+.park-circus-scene .kr-hud-row .kr-hud-balance:has(.kr-level):has(.kr-carimbos) {
+  background: var(--kr-enamel), var(--kr-gold) border-box !important;
+  box-shadow: inset 0 2px 3px #140627, inset 0 -1px 2px #af61ff88, 0 2px #8e3915, 0 4px 6px #19064880;
+}
+
+/* O visor conserva o ponto de chegada do multiplicador. */
+.park-circus-stage .kr-factor.kr-factor {
+  --pedra: #6020b7;
+  --halo: #df86ff;
+  top: var(--tr-visor);
+  left: var(--tr-x);
+  width: 164px;
+  height: 46px;
+  box-sizing: border-box;
+  pointer-events: none;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 19px;
+  background: linear-gradient(165deg, #ffab06, #fff7ae 19%, #ffb600 33%, #cc4b00 58%, #ffca10 80%, #fff590 92%, #ff9700);
+  box-shadow: 0 0 0 1px #8a3103, 0 2px #873008, 0 4px 7px #17033785;
+}
+.park-circus-stage .kr-factor::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 16px;
+  background: var(--pedra) url('../../assets/machine/roda-visor.svg') center/100% 100% no-repeat;
+  box-shadow: 0 0 0 1px #682005, inset 0 1px 2px #fff6, inset 0 -1px 2px #28003288;
+  transition: background-color .23s ease-out;
+}
+.park-circus-stage .kr-factor output {
+  position: absolute;
+  inset: -3px -18px;
+  display: grid;
+  place-items: center;
+  transform: scale(.86);
+  font: 800 44px/1 'Baloo 2', sans-serif;
+  color: #fff;
+  -webkit-text-stroke: .032em #fffcff;
+  text-shadow: 0 0 .05em #fff9, 0 0 .18em var(--halo), 0 0 .29em var(--halo);
+}
+.park-circus-stage .kr-factor[data-win] {
+  --pedra: #e80951;
+  --halo: #ff987a;
+}
+.park-circus-stage[data-festa="parte"] .kr-factor[data-win] {
+  --pedra: #0061ee;
+  --halo: #20dfff;
+}
+.park-circus-stage[data-festa="minima"] .kr-factor[data-win] {
+  --pedra: #6020b7;
+  --halo: #df86ff;
+}
+
+.kr-wheel .park-wheel > span > .kr-luz-casa {
+  position: absolute;
+  left: -57px;
+  top: -220px;
+  width: 114px;
+  height: 70px;
+  background: var(--tr-ouro) center/contain no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kr-wheel .kr-luz-casa { display: none; }
+  .park-circus-stage .kr-factor::before { transition: none; }
+}
+
+/* A base fica no piso e o trilho acende por cima, sem mover a área de toque. */
+.park-circus-stage:has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim {
+  filter: none !important;
+}
+.park-circus-stage:has(.kr-wheel):has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::before,
+.park-circus-stage:has(.kr-wheel):has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::after {
+  inset: 44px -26px -37px;
+  background: url('../../assets/machine/roda-bt-trilho.svg') center/100% 100% no-repeat,
+              url('../../assets/machine/roda-bt-base.svg') center/100% 100% no-repeat;
+}
+.park-circus-stage:has(.kr-wheel):has(.kr-sure) [data-spin-btn][data-spin-btn] .park-spin-rim::after {
+  background-image: url('../../assets/machine/roda-bt-trilho-on.svg');
+}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn] {
+  --kr-top: url('../../assets/machine/roda-bt-tampa.svg');
+  --kr-side: url('../../assets/machine/roda-bt-lado.svg');
+}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn] :is(.park-spin-edge, .park-spin-side-wash) {
+  background: var(--kr-side) center/100% 100% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn] :is(.park-spin-face, .park-spin-wash) {
+  background: var(--kr-top) center/100% 100% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn] :is(.park-spin-wash, .park-spin-side-wash) {
+  filter: brightness(1.13) saturate(1.03);
+}
+
+/* A luz acompanha o tamanho da aposta e o preço do Sure Win. */
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-spin-btn] .park-spin-label {
+  --ink: #fffbff;
+  -webkit-text-stroke: .048em var(--ink);
+  text-shadow: 0 0 .045em #ffd1ff, 0 0 .13em #ff99ff, 0 0 .27em #ff4cff, 0 0 .43em #ea21ff;
+}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn] .park-spin-label.park-spin-label-lit {
+  --ink: white;
+  text-shadow: 0 0 .06em #fff, 0 0 .17em #ffbfff, 0 0 .36em #ff6aff;
+}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn] :is(.park-spin-rim-pulse, .park-spin-hold-line) {
+  stroke: #fff0ff;
+  filter: drop-shadow(0 0 4px #f8baff) drop-shadow(0 0 8px #de57ff);
+}
+
+/* Teclas laterais. A mesma peça de ouro faz o fundo e a borda da frente.
+   O recorte da elipse inclui os 14 x 8 de margem da sombra no SVG. */
+.park-circus-stage:has(.kr-wheel) .park-bet-step,
+.park-circus-stage:has(.kr-wheel) .park-bet-step:active {
+  width: 132px !important;
+  height: 120px !important;
+  clip-path: none;
+  filter: none;
+}
+.park-circus-stage:has(.kr-wheel) .park-bet-step::before,
+.park-circus-stage:has(.kr-wheel) .park-bet-step > .park-bet-key-edge {
+  left: -14px;
+  top: -8px;
+  width: 160px;
+  height: 154px;
+  background: url('../../assets/machine/roda-bt-aro.svg') center/100% 100% no-repeat;
+}
+.park-circus-stage:has(.kr-wheel) .park-bet-step > .park-bet-key-edge {
+  clip-path: path('M18 63H27.5A52.5 37.6 0 0 0 132.5 63H142L146 85Q145 130 80 130Q15 130 14 85Z');
+  z-index: 3;
+}
+.park-circus-stage:has(.kr-wheel) .park-bet-step > .park-bet-key-face {
+  left: 8px;
+  top: -4px;
+  width: 116px;
+  height: 100px;
+  background: url('../../assets/machine/roda-bt-vidro.svg') center/100% 100% no-repeat;
+  z-index: 1;
+}
+.park-bet-step:not([data-teto]) .park-bet-key-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--kr-sign) center/100% 100% no-repeat;
+}
+.park-bet-minus { --kr-sign: url('../../assets/machine/roda-bt-menos.svg'); }
+.park-bet-plus { --kr-sign: url('../../assets/machine/roda-bt-mais.svg'); }
+.park-circus-stage:has(.kr-wheel) .park-bet-plus[data-teto] > .park-bet-key-face {
+  filter: saturate(.56) brightness(.64);
+}
+.park-circus-stage:has(.kr-wheel) .park-bet-step > .kr-cadeado { left: 40px; top: 9px; z-index: 2; }
+.park-circus-stage:has(.kr-wheel) .park-bet-step:active > :is(.park-bet-key-face, .kr-cadeado) {
+  transform: translateY(14px);
+}
+.park-circus-stage:has(.kr-wheel) [data-spin-btn][data-auto="true"] ~ .park-bet-step {
+  opacity: 1;
+  filter: saturate(.35) brightness(.62);
+}

@@ -1,0 +1,64 @@
+function disc(disco){
+  // Cada pedra usa uma mesa central e facetas laterais, como a joia da coroa.
+  const cores={
+    ouro:["#fffcd0","#fff069","#ffcf0a","#ff9400","#cf5000","#8e2800"],
+    1:["#ffdbbd","#ff697a","#fc1548","#ca0032","#990029","#680424"],
+    2:["#caffff","#21dfff","#007bff","#003be0","#0027af","#071577"],
+    5:["#fbe1ff","#dc8bff","#ac32f4","#7b0cc6","#540b9e","#38076a"],
+    10:["#dcfff1","#5effd9","#00d8b5","#009e95","#007674","#024b54"]
+  };
+  const svg=(box,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`)}")`;
+  const stops=list=>list.map(([at,color])=>`<stop offset="${at}" stop-color="${color}"/>`).join("");
+  const ouro=`<radialGradient id="ouro" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="217">
+    ${stops([[.74,"#ffbc06"],[.828,"#ac4200"],[.855,"#ffb600"],[.89,"#ffe152"],[.92,"#fff5ac"],[.955,"#f79700"],[.978,"#ffd83f"],[1,"#ffb100"]])}
+  </radialGradient>`;
+  // As quinas deixam o ouro do disco à mostra. O recorte acompanha a casa no sorteio.
+  const pedra="M-54.35 -207.3L-52.4 -210A216.45 216.45 0 0 1 52.4 -210L54.35 -207.3L41 -157A162.3 162.3 0 0 0 -41 -157Z";
+  const mesa="M-37 -207A210.3 210.3 0 0 1 37 -207L42 -193.4L33 -180.8A183.8 183.8 0 0 0 -33 -180.8L-42 -193.4Z";
+  const casas=Object.fromEntries(Object.entries(cores).map(([valor,[brilho,luz,cor,meio,sombra,escuro]])=>{
+    const arte=`<defs>
+      <linearGradient id="frente" x1=".27" y1=".04" x2=".64" y2="1">
+        ${stops([[0,cor],[.3,cor],[.8,meio],[1,sombra]])}
+      </linearGradient>
+      <linearGradient id="coroa" x1=".04" y1=".38" x2=".89" y2=".48">
+        ${stops([[0,cor],[.17,brilho],[.38,luz],[.83,cor],[1,meio]])}
+      </linearGradient>
+      <linearGradient id="lateral" x1="0" y1=".88" x2=".36" y2="0">
+        ${stops([[0,meio],[.6,luz],[1,brilho]])}
+      </linearGradient>
+      <linearGradient id="sombra" x1=".25" y1=".18" x2=".7" y2=".9">
+        ${stops([[0,meio],[.68,escuro],[1,sombra]])}
+      </linearGradient>
+      <radialGradient id="fundo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="217">
+        ${stops([[.75,sombra],[.805,sombra],[.85,meio],[1,meio]])}
+      </radialGradient>
+      <radialGradient id="reflexo" cx=".1" cy="0" r=".63">
+        <stop stop-color="${brilho}"/><stop offset=".24" stop-color="${luz}" stop-opacity=".6"/>
+        <stop offset="1" stop-color="${cor}" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="base" x1="0" y1="0" x2="1" y2="0">
+        ${stops([[0,sombra],[.25,meio],[.54,cor],[.72,luz],[.88,cor],[1,meio]])}
+      </linearGradient>
+      <path id="mesa" d="${mesa}"/>
+    </defs>
+    <path d="${pedra}" fill="url(#fundo)"/>
+    <path d="M-54.35 -207.3L-52.4 -210A216.45 216.45 0 0 1 52.4 -210L54.35 -207.3L37 -207A210.3 210.3 0 0 0 -37 -207Z" fill="url(#coroa)"/>
+    <path d="M-54.35 -207.3L-37 -207L-42 -193.4L-50.4 -192.4Z" fill="url(#lateral)"/>
+    <path d="M-50.4 -192.4L-42 -193.4L-33 -180.8L-46.3 -177.5Z" fill="${meio}"/>
+    <path d="M54.35 -207.3L37 -207L42 -193.4L50.4 -192.4Z" fill="${sombra}"/>
+    <path d="M50.4 -192.4L42 -193.4L33 -180.8L46.3 -177.5Z" fill="url(#sombra)"/>
+    <path d="M-46.3 -177.5L-33 -180.8A183.8 183.8 0 0 1 33 -180.8L46.3 -177.5L43 -165A170.55 170.55 0 0 0 -43 -165Z" fill="url(#base)" opacity=".55"/>
+    <use href="#mesa" fill="url(#frente)"/>
+    <use href="#mesa" fill="url(#reflexo)"/>
+    <path d="M-52 -207.3L-37 -207Q-23 -210 -9 -210L-36.5 -206.4L-42 -193Z" fill="${brilho}" opacity=".42"/>
+    <path d="M-42 -193.4L-37 -207Q-22 -210 -6 -210" stroke="${brilho}" stroke-width=".7" stroke-opacity=".72" fill="none"/>
+    <path d="M-44 -207.4L-37.4 -207.9L-29 -208.8L-36.5 -206.6L-38.5 -202.7L-37.8 -206.6Z" fill="white" opacity=".84"/>
+    <path d="M37.5 -206L42 -193.4L50 -192.4" stroke="${luz}" stroke-opacity=".44" stroke-width=".7" fill="none"/>
+    <path d="M-33 -180.8A183.8 183.8 0 0 1 33 -180.8" fill="none" stroke="${luz}" stroke-opacity=".32" stroke-width=".7"/>
+    <path d="${pedra}" fill="none" stroke="#883506" stroke-width="1.05" stroke-linejoin="round"/>`;
+    return [valor,svg("-57 -220 114 70",arte)];
+  }));
+  disco.style.setProperty("--tr-ouro",casas.ouro);
+  POCKETS.forEach((valor,i)=>disco.children[i].style.setProperty("--tr-setor",casas[valor]));
+  return svg("-217 -217 434 434",`<defs>${ouro}</defs><circle r="217" fill="url(#ouro)"/>`);
+}
