@@ -5,9 +5,13 @@ import numpy as np, cv2
 from pathlib import Path
 from PIL import Image
 from scipy import ndimage as nd
+from limpo import espelha
 S=Path(__file__).resolve().parents[3]/'work/king-em-camadas'; OUT=Path(__file__).resolve().parents[1]
 C,aux=pickle.load(open(S/'camadas.pkl','rb')); N=1280
-MALHA=dict(orelhaE=13,orelhaD=13,forroE=15,forroD=15,capaE=12,capaD=11,corpo=19,cajado=0,sCaido=0,caido=12,aberto=12,erguido=12,sGola=15,gola=15,sRosto=14,branco=11,irisE=0,irisD=0,palpebra=7,palpebraBaixo=0,rosto=11,sorriso=9,triste=9,aberta=9,susto=0,sobrancelhaE=0,sobrancelhaD=0,sTromba=9,tromba=8,coroa=0)
+# King limpo (limpo.py): corpo sem o braço do cetro e sem trevo, rosto sem marfins. Braço, capa e forro são um desenho só, o do lado direito de quem olha; o motor faz os do outro lado no espelho
+LP=np.load(S/'limpo.npz'); C['corpo']=(LP['corpo'],LP['corpoA']); C['rosto']=(LP['rosto'],LP['rostoA'])
+for n in ('caido','aberto','erguido','sCaido'): C[n+'D']=C.pop(n)
+MALHA=dict(orelhaE=13,orelhaD=13,forroD=15,capaD=11,corpo=19,sCaidoD=0,caidoD=12,abertoD=12,erguidoD=12,sGola=15,gola=15,sRosto=14,branco=11,irisE=0,irisD=0,palpebra=7,palpebraBaixo=0,rosto=11,sorriso=9,triste=9,aberta=9,susto=0,sobrancelhaE=0,sobrancelhaD=0,sTromba=9,tromba=8,coroa=0)
 def tom(c):   # o mesmo contraste e a mesma saturação que o jogo aplica hoje por filtro
     c=(c-127.5)*1.05+127.5; k=1.04; M=np.float32([[.213+.787*k,.715-.715*k,.072-.072*k],[.213-.213*k,.715+.285*k,.072-.072*k],[.213-.213*k,.715-.715*k,.072+.928*k]]); return (c.clip(0,255)@M.T).clip(0,255)
 def meia(rgb,a):
@@ -20,13 +24,13 @@ for n,passo in MALHA.items():
 # sombra solta do King inteiro (hoje é um filtro do navegador): silhueta borrada, pequena
 def silhueta(quais):
     al=np.zeros((N,N),np.float32)
-    for n in quais: al=np.maximum(al,C[n][1])
+    for n in quais: al=np.maximum(al,espelha(C[n[:-1]][1]) if n[-1]=='*' else C[n][1])   # com *, a peça no espelho
     return cv2.resize(cv2.GaussianBlur(al,(0,0),18),(160,160),interpolation=cv2.INTER_AREA)*.38
-tronco=('forroE','forroD','capaE','capaD','corpo','cajado','gola','rosto','tromba','coroa'); sem=silhueta(tronco); com=silhueta(tronco+('caido',))
-# o braço solto tem a sombra dele, que some quando ele levanta; as duas juntas dão a sombra inteira
-for nome,q in (('sombraE',silhueta(('orelhaE',))),('sombraD',silhueta(('orelhaD',))),('sombra',sem),('sombraBraco',(1-(1-com)/(1-sem)).clip(0,1))):
+tronco=('forroD*','forroD','capaD*','capaD','corpo','gola','rosto','tromba','coroa'); sem=silhueta(tronco); com=silhueta(tronco+('caidoD',))
+# cada braço tem a sombra dele, que some quando ele levanta
+for nome,q in (('sombraE',silhueta(('orelhaE',))),('sombraD',silhueta(('orelhaD',))),('sombra',sem),('sombraBracoD',(1-(1-com)/(1-sem)).clip(0,1))):
     ys,xs=np.where(q>.004); x0,x1,y0,y1=max(xs.min()-1,0),min(xs.max()+2,160),max(ys.min()-1,0),min(ys.max()+2,160)
-    pecas.append(dict(nome=nome,x=int(x0*4),y=int(y0*4),w=int((x1-x0)*4),h=int((y1-y0)*4),passo=0 if nome=='sombraBraco' else 40 if nome=='sombra' else 26,esc=4,im=np.dstack([np.broadcast_to(np.float32([18,28,44]),(y1-y0,x1-x0,3)),q[y0:y1,x0:x1]*255])))
+    pecas.append(dict(nome=nome,x=int(x0*4),y=int(y0*4),w=int((x1-x0)*4),h=int((y1-y0)*4),passo=0 if nome=='sombraBracoD' else 40 if nome=='sombra' else 26,esc=4,im=np.dstack([np.broadcast_to(np.float32([18,28,44]),(y1-y0,x1-x0,3)),q[y0:y1,x0:x1]*255])))
 # peças pintadas (pintado.py): o forro da capa aberta, num retângulo que o motor estica do corpo até a barra dourada, e o braço da mão na boca, já no lugar e no tamanho do desenho
 PT=np.load(S/'pintado.npz'); f=PT['forro']; pecas.append(dict(nome='asaD',x=0,y=0,w=f.shape[1],h=f.shape[0],passo=9,im=np.dstack([tom(f),np.full(f.shape[:2],255.,np.float32)])))
 E,PX,PY=PT['escala'],*PT['canto']; lb,ab=[int(np.ceil(v*E)) for v in PT['a'].shape[::-1]]

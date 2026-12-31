@@ -1,9 +1,9 @@
 <!doctype html><meta charset="utf-8"><style>body{margin:0;background:#7896be}canvas{display:block}</style><canvas id="c" width="715" height="780"></canvas>
 <script type="module">
-import { carregaKing, criaKing } from '../king-camadas.mjs';
-const k = await carregaKing('../'); window.novo = () => { const c = document.createElement('canvas'); c.width = 715; c.height = 780; return [c, criaKing(c, k)]; };
+import { carregaKing, criaKing, VISTA } from '../king-camadas.mjs'; const [, , VL, VA] = VISTA;
+const k = await carregaKing('../'); window.novo = () => { const c = document.createElement('canvas'); c.width = VL; c.height = VA; return [c, criaKing(c, k)]; };
 // roteiro: [[segundo, 'nome'|'cena:nome'|'tom:chave=valor'|coluna], ...]; devolve uma folha com os instantes pedidos
-window.folha = (roteiro, instantes, esc = .5, cols = 6) => { const [c, king] = novo(); const f = document.createElement('canvas'), w = 715 * esc | 0, h = 780 * esc | 0; f.width = w * cols; f.height = h * Math.ceil(instantes.length / cols); const x = f.getContext('2d'); x.fillStyle = '#7896be'; x.fillRect(0, 0, f.width, f.height); let t = 0, i = 0; const r = [...roteiro];
+window.folha = (roteiro, instantes, esc = .5, cols = 6) => { const [c, king] = novo(); const f = document.createElement('canvas'), w = VL * esc | 0, h = VA * esc | 0; f.width = w * cols; f.height = h * Math.ceil(instantes.length / cols); const x = f.getContext('2d'); x.fillStyle = '#7896be'; x.fillRect(0, 0, f.width, f.height); let t = 0, i = 0; const r = [...roteiro];
   while (i < instantes.length) { while (r.length && r[0][0] <= t + 1e-6) { const q = r.shift()[1]; typeof q === 'number' ? king.reelStop(q) : q.startsWith('tom:') ? king.tom[q.slice(4).split('=')[0]] = +q.split('=')[1] : q.startsWith('cena:') ? king.cena(q.slice(5)) : king.play(q); } if (t + 1e-6 >= instantes[i]) { king.desenha(); x.drawImage(c, (i % cols) * w, (i / cols | 0) * h, w, h); x.fillStyle = '#fff'; x.font = 'bold 15px sans-serif'; x.fillText(instantes[i].toFixed(2), (i % cols) * w + 6, (i / cols | 0) * h + 18); i++; } king.avanca(1 / 60); t += 1 / 60; } return f.toDataURL('image/png'); };
 window.pronto = 1;
 </script>
