@@ -259,7 +259,7 @@ def bandeira(saida):
 def faiscas(noite, quantas=44, levas=4):
     """Pontos da treliça da Torre que cintilam, em levas: os mais claros da pintura da noite, longe uns dos outros."""
     luz = cv2.GaussianBlur(noite.mean(2), (0, 0), 1.)
-    ys, xs = np.nonzero(luz[100:738, 750:1050] > .52)
+    ys, xs = np.nonzero(luz[100:712, 750:1018] > .52)                            # até antes do poste e do chão aceso
     sorte, fica = np.random.default_rng(5), []
     for i in sorte.permutation(len(xs)):
         p = (xs[i] + 750, ys[i] + 100)

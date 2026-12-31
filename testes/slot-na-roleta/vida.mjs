@@ -333,14 +333,14 @@ export function parisDoDia(tools,tela,{bandeira,rua,carros,postes,farol,faiscas,
   const vidros=janelas.map(([x,y,w,h])=>piece(luzes[0],{x,y,w,h,css:'will-change:auto;transition:opacity 1.8s ease-in-out;'}));
   chegam.push([vidros,arte.janela]);
   // Farol na ponta da Torre: dois fachos opostos que giram; de lado são compridos, de frente viram brilho. Ele passa por trás das folhas dos cantos.
-  const ceu=piece(luzes[0],{x:0,y:0,w:863,h:150,css:'overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000 120px,#000 300px,#000 726px,#0000 764px);mask:linear-gradient(90deg,#0000 120px,#000 300px,#000 726px,#0000 764px);'});
+  const ceu=piece(luzes[0],{x:0,y:0,w:863,h:150,css:'overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000 120px,#000 300px,#000 650px,#0000 800px);mask:linear-gradient(90deg,#0000 120px,#000 300px,#000 650px,#0000 800px);'});
   const lampada=piece(ceu,{x:farol[0],y:farol[1],w:0,h:0}),volta=(n,f)=>passo(n,k=>({...f(k*Math.PI*2),offset:k}));
   forever(piece(lampada,{x:-620,y:-46,w:1240,h:92,css:'background:linear-gradient(90deg,#fff2b000,#fff2b038 26%,#fff6ccc8 50%,#fff2b038 74%,#fff2b000);clip-path:polygon(0 0,50% 47%,100% 0,100% 100%,50% 53%,0 100%);'}),
    volta(24,a=>({transform:`rotate(${(-5*Math.cos(a)).toFixed(2)}deg) scaleX(${Math.cos(a).toFixed(4)})`})),11000);
   forever(piece(lampada,{x:-26,y:-26,w:52,h:52,css:'border-radius:50%;background:radial-gradient(circle,#fffbe0 0 10%,#ffe9a0a0 28%,#ffe08a00 70%);'}),volta(12,a=>({transform:`scale(${(.55+.5*Math.sin(a)**2).toFixed(3)})`})),11000);
-  // As faíscas da Torre: bolinhas de luz em quatro levas. Fora da hora delas a folha nem existe na memória.
+  // As faíscas da Torre: pontos brancos em quatro levas, cada uma acesa por um instante, como as de verdade. Douradas, sumiam no dourado dela. Fora da hora a folha nem existe na memória.
   const brilho=vazia(luzes[0]);brilho.style.transition='opacity 1.2s';
-  luzinhas(tools,brilho,faiscas,.9);
+  luzinhas(tools,brilho,faiscas,2.1,{centro:'#fff',halo:'#ffffffc0',passo:420,quadros:[{opacity:0},{opacity:1,offset:.18},{opacity:0,offset:.44},{opacity:0}]});
   // Os carros correm por trás dos postes e das fachadas. São desenhos lado a lado numa folha só; os de noite entram por cima, com farol aceso.
   const [rx,ry,rw,rh]=rua,pista=piece(tela,{x:rx,y:ry,w:rw,h:rh,css:'overflow:hidden;will-change:auto;'}),acesos=[];
   for(const {folha:[W,H],corte:[u,v,w,h],y,lado,tempo,anda,atraso,facho:[fx,fy]} of carros){
@@ -446,12 +446,12 @@ function chuva({piece},tela,agora){
  };
 }
 // As lâmpadas do pinheiro e dos cordões de Moscou e as do carrossel do parque piscam em levas, sem pressa. Cada leva é uma peça só, com um brilho por lâmpada; pontos é [x, y, leva].
-export function luzinhas({piece,forever},tela,pontos,tam=1){
+export function luzinhas({piece,forever},tela,pontos,tam=1,{centro='#fffbe0',halo='#ffcf5cb0',passo:vez=1100,quadros=[{opacity:1},{opacity:0},{opacity:1}]}={}){
  // A bolinha que carrega as luzes fica logo acima delas: presa no canto da tela, cada folha ocupava na memória de vídeo tudo o que há entre o canto e a última luz.
  const d=2*tam,n=Math.max(...pontos.map(p=>p[2]))+1,xs=pontos.map(p=>p[0]),X=Math.round((Math.min(...xs)+Math.max(...xs))/2),Y=Math.floor(Math.min(...pontos.map(p=>p[1])))-9;
  const luz=(x,y,[borra,cresce],cor)=>`${+(x-X-tam).toFixed(1)}px ${+(y-Y-tam).toFixed(1)}px ${borra*tam}px ${cresce*tam}px ${cor}`;
- for(let k=0;k<n;k++)forever(piece(tela,{x:X,y:Y,w:d,h:d,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>luz(x,y,[1,.8],'#fffbe0')+','+luz(x,y,[6,2.4],'#ffcf5cb0')).join()};`}),
-  [{opacity:1},{opacity:0},{opacity:1}],1100*n,{easing:'ease-in-out',delay:-k*1100});
+ for(let k=0;k<n;k++)forever(piece(tela,{x:X,y:Y,w:d,h:d,css:`border-radius:50%;box-shadow:${pontos.filter(p=>p[2]===k).map(([x,y])=>luz(x,y,[1,.8],centro)+','+luz(x,y,[6,2.4],halo)).join()};`}),
+  quadros,vez*n,{easing:'ease-in-out',delay:-k*vez});
 }
 
 // Moscou: neve mansa riscada floco a floco numa tela só. Cada um nasce num lugar sorteado, balança, pousa na praça e recomeça noutro; os de longe são menores e mais lentos.
