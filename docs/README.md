@@ -13,6 +13,7 @@
 | Botões, saldo e vibração | [CONTROLS.md](../ui/CONTROLS.md) |
 | Peças das fitas | [SIMBOLOS-ROLOS.md](SIMBOLOS-ROLOS.md) |
 | King Rico | [personagens/king-rico](personagens/king-rico/README.md) |
+| Rico Robot · referência frontal fora do jogo | [Arte, medidas e encaixes](../art-source/rico-robot/README.md) |
 | Vilões | [Tony](TONY-TIGER.md), [Tucker](TUCKER-TOUCAN.md), [Ray](RAY-RACCOON.md), [dado](VILOES-DADO.md) |
 | Estudos de referência | [Fortune Tiger](ESTUDO-FORTUNE-TIGER.md), [efeito da trinca](ESTUDO-VFX-TRINCA.md) |
 | Montar e testar | [DESENVOLVIMENTO.md](DESENVOLVIMENTO.md), [ORGANIZACAO.md](ORGANIZACAO.md) |

@@ -35,8 +35,13 @@
 - Olhos abertos, sorriso acolhedor. O olhar malandro é dos vilões.
 - Cabeça, orelhas e coroa não mudam de proporção. Presas na altura da maçã do rosto, longe da tromba.
 
+## Rico Robot · estudo separado do King do jogo
+
+A [frontal aprovada](../../art-source/rico-robot/README.md) reúne PNGs, gerador, silhueta e 759 cortes. O gatinho lilás forma todo o tronco e a pelve. O M rosa tem 180 px de espessura frontal no mestre de 1448 px. O vão central sob a cabeça mede 16 px.
+
 ## Rejeitado
 
+- Rico Robot em 3D e vistas lateral e traseira experimentais. Preservar a frontal aprovada como referência de proporção.
 - Reconstrução do King por esferas e tubos, conversão automática para 3D e acabamento brilhante com cara de vale da estranheza.
 - Ponteiro da roleta grande, com rubi, estreito com safira ou em triângulo creme chapado ("vc fez de deboche né?"): é o losango largo todo dourado (`assets/circus/wheel-gold-v1.svg`). Peça nova usa os materiais que já estão na tela.
 - Tecla ou botão chapado ao lado do SPIN: os três têm o mesmo ouro, a mesma cúpula e a mesma saturação (violeta elétrico e azul). Número e sinais ficam deitados na tampa, com entalhe em cima e luz quente em volta; sinal branco de frente para a tela foi recusado.

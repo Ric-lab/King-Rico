@@ -1,0 +1,1 @@
+{"name":"rico-frontal","private":true,"scripts":{"render":"node modelo.cjs && node render.cjs 1448 4096"},"dependencies":{"three":"0.184.0","playwright":"1.62.1"}}

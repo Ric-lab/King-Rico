@@ -2,6 +2,11 @@
 
 Diário do mais novo para o mais antigo. O jogo de hoje está em [JOGO-ATUAL.md](JOGO-ATUAL.md); se uma nota daqui disser diferente, vale aquele. Notas de antes de 21/12 saíram para `HISTORICO-NAO-USAR/`, que não é referência.
 
+## Rico Robot · frontal aprovada · 31/12/2026 · Codex
+
+- **Feito.** [Arte e ficha técnica](../art-source/rico-robot/README.md) disponíveis com o gerador da frontal e os dados de medição. Os dois PNGs foram reproduzidos com SHA-256 idêntico. Sem alteração do jogo ou publicação.
+- **Próximo passo.** Se o estudo for retomado, comparar com a frontal de 1448 × 1264. Perfil, costas e 3D seguem sem aprovação.
+
 ## Contagem de versões desde o primeiro dia · 27/12/2026 · Claude
 
 - **Pedido do dono:** a V-127 passa a ser a V-820, e a contagem segue daí. Eram 693 versões antes de existir número.

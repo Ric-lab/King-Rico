@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-31",
   "boardUrl": "https://ric-lab.github.io/King-Rico/todo/",
   "previewBaseUrl": "https://ric-lab.github.io/King-Rico/circus/",
   "items": [
+    {
+      "id": "t-rico-robot-frontal",
+      "title": "Rico Robot · guardar a frontal aprovada e suas medidas",
+      "status": "done",
+      "category": "Visual & Ritmo",
+      "agent": "Codex",
+      "commit": "",
+      "demoUrl": "",
+      "notes": "Arte, medidas, silhueta e gerador em art-source/rico-robot/. Sem alteração do mascote do jogo."
+    },
     {
       "id": "t-numero-da-versao-conta-d",
       "title": "Número da versão conta desde o primeiro dia: a V-127 virou V-820",

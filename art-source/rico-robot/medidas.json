@@ -1,0 +1,32 @@
+{
+  "referencia": "Rico-Robot.png",
+  "vista": "frontal",
+  "unidade": "px",
+  "origem": "superior esquerda",
+  "caixas": "x_inicio,y_inicio,x_fim_exclusivo,y_fim_exclusivo",
+  "alfa_minimo": 128,
+  "medicoes": {
+    "Rico-Robot.png": {
+      "tela": [1448,1264], "eixo_x": 724,
+      "personagem": [204,28,1244,1229], "cabeca": [504,28,944,468],
+      "vao_central": 16, "borda_posterior_y": 484, "fim_lilas_y": 1086,
+      "maos_largura": [196,196], "folga_polegares": [21,21],
+      "pes_base_y_inicial": 1160, "pes_largura_caixa": [262,262], "pes_altura_exposta": 143
+    },
+    "Rico-Robot-4K.png": {
+      "tela": [4096,3576], "eixo_x": 2048,
+      "personagem": [576,79,3520,3477], "cabeca": [1426,79,2670,1324],
+      "vao_central": 46, "borda_posterior_y": 1370, "fim_lilas_y": 3073,
+      "maos_largura": [554,554], "folga_polegares": [60,60],
+      "pes_base_y_inicial": 3282, "pes_largura_caixa": [741,741], "pes_altura_exposta": 404
+    }
+  },
+  "geometria_frontal_1448": {
+    "cabeca_centro": [724,248], "raio_cabeca": 220,
+    "diametro_cristal_aproximado": 312, "olhos_aproximados": [[675,249],[773,249]],
+    "espessura_M": 180, "raio_M": 90, "frente_U_y": 512,
+    "inicio_lilas_central_y": 692, "largura_lilas": 620, "pontas_lilas_aproximadas": [[525,625],[923,625]],
+    "linhas_maos_inclusivas": [718,838], "linhas_polegares_inclusivas": [728,786],
+    "cortes_M": 759
+  }
+}
