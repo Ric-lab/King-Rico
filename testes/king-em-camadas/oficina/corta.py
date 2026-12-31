@@ -145,6 +145,11 @@ def alto_da_capa(c,a):
     novo=np.where((u<-.01)[...,None],np.float32([48,1,5]),novo); luz=(.50+.50*suave_((ys-668)/140))[:,None,None]; w=suave_((880-ys)/64)[:,None,None]; cor=c*(1-w)+novo*luz*w
     borda=np.interp(ys,np.float32(BARRA_D)[:,1],np.float32(BARRA_D)[:,0]); al=np.clip((xx-np.minimum(borda,L-3)[:,None]+1.)/1.6,0,1)*np.clip(R[:,None]-xx+.5,0,1)*np.clip((yy-640)/3,0,1); m=np.clip((800-yy)/20,0,1); return cor.astype(np.float32),(a*(1-m)+al*m).astype(np.float32)
 
+def sem_pingo(c,a,cx,base,meia):
+    """Tira só o pingo avermelhado que ficou grudado embaixo de uma unha: abaixo de `base`, em volta de `cx` (unidades do desenho). As unhas ficam como no desenho aprovado."""
+    ux,uy=xx/2,yy/2; lado=np.abs(ux-cx); fim=base-.10*lado**2/meia+4*suave_((lado-meia)/2.); a=a*(1-suave_((uy-fim)/.9)*(lado<meia+3)*(uy<base+8))
+    r=c[...,0]; q=(np.clip((r-c[...,1]*1.30)/26,0,1)*(lado<meia+2)*(np.abs(uy-base)<4))[...,None]; return (c*(1-q)+np.stack([r*.94,r*.72,r*.56],-1)*q).astype(np.float32),a.astype(np.float32)
+
 def linha(pontos,larg,macio=1.):
     im=np.zeros((N*4//4,N),np.uint8); q=np.float32(pontos); t=np.linspace(0,1,80)
     from scipy.interpolate import make_interp_spline
@@ -244,6 +249,7 @@ def tudo():
         dedao=(nome=='aberto')&(xx>995)&(yy<760); cob&=~dedao   # a ponta do polegar é creme: fica como no desenho
         capa_=(nome!='erguido')&co[1]&(yy>745)&(xx<(985 if nome=='caido' else 992))&(nd.distance_transform_edt(fm>.5)<14); capa_=cresce(capa_,2)   # lasca da capa vermelha encostada nos dedos sai do braço; do lado de fora não há capa, e o escuro entre as unhas é do desenho
         sei=(q['corpo_a']>.9)&~cob&~capa_&cresce(fm>.02,1)&((yy>745)|dedao|(q['corpo'][...,2]>q['corpo'][...,0]*.9)&(q['corpo'].max(-1)>70)|(nome=='erguido')); C[nome]=(pinta(q['corpo'],sei,cresce(fm>.02,2)),fm*np.where(dedao,q['corpo_a'],np.where(cob|(yy<700)&(nome!='erguido')&((nome=='caido')|(xx<948)),1,q['corpo_a']))*(1-macia(capa_,1.)))
+    C['caido']=sem_pingo(*C['caido'],496.6,483.1,3.6); C['aberto']=sem_pingo(*C['aberto'],491.8,427.0,2.2)
     # cajado inteiro, com a sombra dele no corpo e os dedos na frente
     verm=(m['dedos'][...,0]>m['dedos'][...,2]*1.45)&(m['dedos'][...,0]>m['dedos'][...,1]*2.2)&(yy>826)&(xx>326); m['dedos_a']=m['dedos_a']*(1-macia(cresce(verm,2),.8))   # pingo da capa que veio junto com os dedos
     sm=m['sombra']*(a>.5); ca_,al_=sobre((np.zeros((N,N,3),np.float32),np.zeros((N,N),np.float32)),[(np.zeros((N,N,3),np.float32),sm),(m['cajado'],m['cajado_a']),(m['dedos'],m['dedos_a'])])
