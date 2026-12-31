@@ -1,15 +1,13 @@
 <!doctype html><meta charset="utf-8"><script type="module">
 import { carregaKing, criaKing, REACOES } from '../king-camadas.mjs'; const kit = await carregaKing('../'), c = document.createElement('canvas'); c.width = c.height = 64;
-window.mede = nome => { const k = criaKing(c, kit), CJ = k.conta('cajado') - 1, mao = k.perto('corpo', 140, 385), tr = k.perto('tromba', 379, 318), mb = k.perto('corpo', 323, 520), oE = k.perto('orelhaE', 82, 185), oD = k.perto('orelhaD', 560, 185);
+const faixa = () => [1e9, -1e9], mete = (f, v) => { f[0] = Math.min(f[0], v); f[1] = Math.max(f[1], v); };
+window.mede = nome => { const k = criaKing(c, kit), tr = k.perto('tromba', 379, 318), oE = k.perto('orelhaE', 82, 185), oD = k.perto('orelhaD', 560, 185);
   if (nome !== 'idle') { for (let i = 0; i < 60; i++) k.avanca(1 / 60); if (nome === 'cheer') k.tom.forca = 1.3; k.play(nome); }
-  const r = { cajado: [1e9, -1e9], mao: 0, passo: 0, tromba: [1e9, -1e9, 1e9, -1e9], orelhaE: [1e9, -1e9], orelhaD: [1e9, -1e9], coroa: [1e9, -1e9], ruim: 0 }; let m0 = null, ant = null; const T = nome === 'idle' ? 1200 : 200;
-  for (let i = 0; i < T; i++) { k.avanca(1 / 60); k.forma(); const a = k.onde('cajado', 0), b = k.onde('cajado', CJ), d = Math.hypot(a[0] - b[0], a[1] - b[1]); r.cajado[0] = Math.min(r.cajado[0], d); r.cajado[1] = Math.max(r.cajado[1], d);
-    // a mão no referencial do cajado
-    const g = Math.atan2(b[1] - a[1], b[0] - a[0]), h = k.onde('corpo', mao), u = [(h[0] - a[0]) * Math.cos(g) + (h[1] - a[1]) * Math.sin(g), -(h[0] - a[0]) * Math.sin(g) + (h[1] - a[1]) * Math.cos(g)]; m0 ||= u; r.mao = Math.max(r.mao, Math.hypot(u[0] - m0[0], u[1] - m0[1]));
-    const cab = k.onde('coroa', 0), t = k.onde('tromba', tr), e = k.onde('orelhaE', oE), f = k.onde('orelhaD', oD); r.tromba = [Math.min(r.tromba[0], t[0]), Math.max(r.tromba[1], t[0]), Math.min(r.tromba[2], t[1] - cab[1]), Math.max(r.tromba[3], t[1] - cab[1])]; r.orelhaE = [Math.min(r.orelhaE[0], e[1]), Math.max(r.orelhaE[1], e[1])]; r.orelhaD = [Math.min(r.orelhaD[0], f[1]), Math.max(r.orelhaD[1], f[1])]; r.coroa = [Math.min(r.coroa[0], cab[1]), Math.max(r.coroa[1], cab[1])];
+  const r = { passo: 0, trombaX: faixa(), trombaY: faixa(), orelhaE: faixa(), orelhaD: faixa(), coroa: faixa(), ruim: 0 }; let ant = null; const T = nome === 'idle' ? 1200 : Math.min(400, 60 * (REACOES[nome].dur + 1.5));
+  for (let i = 0; i < T; i++) { k.avanca(1 / 60); k.forma(); const cab = k.onde('coroa', 0), t = k.onde('tromba', tr), e = k.onde('orelhaE', oE), f = k.onde('orelhaD', oD); mete(r.trombaX, t[0]); mete(r.trombaY, t[1] - cab[1]); mete(r.orelhaE, e[1] - cab[1]); mete(r.orelhaD, f[1] - cab[1]); mete(r.coroa, cab[1]);
     const ag = [t, e, f, cab]; if (ant) for (let j = 0; j < 4; j++) r.passo = Math.max(r.passo, Math.hypot(ag[j][0] - ant[j][0], ag[j][1] - ant[j][1])); ant = ag; if (!ag.flat().every(Number.isFinite)) r.ruim++; }
-  return JSON.stringify(r, (q, v) => typeof v === 'number' ? +v.toFixed(2) : v); };
+  return JSON.stringify(r, (q, v) => typeof v === 'number' ? +v.toFixed(1) : v); };
 // custo por quadro: conta e envio dos pontos, sem a placa de vídeo
-window.custo = () => { const k = criaKing(c, kit); k.play('cheer'); const t = performance.now(); for (let i = 0; i < 600; i++) { k.avanca(1 / 60); k.forma(); } return [(performance.now() - t) / 600, k.pontos]; };
+window.custo = nome => { const k = criaKing(c, kit); k.play(nome); const t = performance.now(); for (let i = 0; i < 600; i++) { k.avanca(1 / 60); k.forma(); } return [(performance.now() - t) / 600, k.pontos]; };
 window.pronto = 1; window.nomes = Object.keys(REACOES);
 </script>

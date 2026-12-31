@@ -42,12 +42,6 @@ for nome,al in (('bracoU',PT['a']),('maoU',PT['af'])):
     if nome=='bracoU':   # a sombra dele na barriga, na gola e no queixo
         q=np.pad(a,28); q=cv2.GaussianBlur(q,(0,0),6.5); q=cv2.resize(q[:q.shape[0]//4*4,:q.shape[1]//4*4],None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA)*.66
         pecas.append(dict(nome='sBraco',x=int(np.floor(PX))-28,y=int(np.floor(PY))-28,w=q.shape[1]*4,h=q.shape[0]*4,passo=20,esc=4,im=np.dstack([np.broadcast_to(np.float32([26,4,30]),q.shape+(3,)),q*255])))
-# verso das orelhas (verso.py) e a sombra que ele faz no rosto
-VS=np.load(S/'verso.npz')
-for l in 'ED':
-    c,a=meia(VS['cor'+l],VS['al'+l]); ys,xs=np.where(a>.012); x0,x1,y0,y1=max(xs.min()-2,0),min(xs.max()+3,640),max(ys.min()-2,0),min(ys.max()+3,640); pecas.append(dict(nome='verso'+l,x=int(x0),y=int(y0),w=int(x1-x0),h=int(y1-y0),passo=11,im=np.dstack([c[y0:y1,x0:x1],a[y0:y1,x0:x1]*255])))
-    q=cv2.resize(cv2.GaussianBlur(VS['al'+l],(0,0),13),(160,160),interpolation=cv2.INTER_AREA)*.62; ys,xs=np.where(q>.004); x0,x1,y0,y1=max(xs.min()-1,0),min(xs.max()+2,160),max(ys.min()-1,0),min(ys.max()+2,160)
-    pecas.append(dict(nome='sVerso'+l,x=int(x0*4),y=int(y0*4),w=int((x1-x0)*4),h=int((y1-y0)*4),passo=20,esc=4,im=np.dstack([np.broadcast_to(np.float32([26,4,30]),(y1-y0,x1-x0,3)),q[y0:y1,x0:x1]*255])))
 # empacota: cada peça, da mais alta para a mais baixa, no primeiro vão livre de cima para baixo
 L,G=1024,4; cheio=np.zeros((3000//G,L//G),bool); ordem=sorted(pecas,key=lambda p:-p['im'].shape[0]); fim=0
 for p in ordem:

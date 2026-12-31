@@ -13,8 +13,8 @@ const MANSO=30,VIVO=10,PESADO=5;
 const SEGUE={root:'root',surprise:'unha'};
 // Momentos que têm uma reação só deles. Quem diz qual é o momento é festa.mjs, em `tom.momento`: item (joia, escudo ou carimbo, sem dinheiro), sequencia (três vitórias seguidas) e maxima (de 10 apostas para cima).
 const DELE={item:'punho',sequencia:'plateia',maxima:'danca'},FESTA=new Set(['happy','cheer','dance']);
-// Suspense, um jeito de cada vez: debruça sobre a última fita, tapa os olhos com as orelhas e espia, rói a unha.
-const SUSPENSE=['quase','orelhas','unha'];
+// Suspense, um jeito de cada vez: debruça sobre a última fita, se esconde atrás da roda e espia por cima dela, rói a unha.
+const SUSPENSE=['quase','esconde','unha'];
 // O que ele faz quando o jogo pede `m` neste momento. O jogo pede a mesma festa até três vezes no mesmo giro, e a reação do momento acontece uma vez só: depois de feita, vazio.
 export function reacao(m,momento,feito){const sua=momento&&FESTA.has(m)&&DELE[momento.nome];return sua?(feito===momento?'':sua):m;}
 
@@ -36,10 +36,10 @@ function poe(dono,kit){
  }
  const motor={
   get humor(){return king.humor;},
-  // Voltar ao parado espera a reação acabar. A unha na boca e as orelhas nos olhos se cortam: o suspense já passou.
+  // Voltar ao parado espera a reação acabar. A unha na boca e o esconderijo se cortam: o suspense já passou.
   play(m){
    const faz=reacao(m,dono.tom.momento,feito);if(!faz)return;
-   if(faz!==m)feito=dono.tom.momento;king.play(faz,m==='idle'&&(king.humor==='unha'||king.humor==='orelhas'));
+   if(faz!==m)feito=dono.tom.momento;king.play(faz,m==='idle'&&(king.humor==='unha'||king.humor==='esconde'));
   },
   // Uma reação pedida pelo nome dela: aba Escolhas e o bocejo da tela parada (festa.mjs).
   mostra(nome){king.play(nome);},

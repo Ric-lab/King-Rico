@@ -39,5 +39,15 @@ test('cada momento tem a reação dele, uma vez só por giro',()=>{
  assert.equal(reacao('happy',joia,null),'punho');assert.equal(reacao('happy',joia,joia),'');assert.equal(reacao('cheer',outra,joia),'punho');
  assert.equal(reacao('cheer',{nome:'sequencia'},joia),'plateia');assert.equal(reacao('dance',{nome:'maxima'},null),'danca');
  assert.equal(reacao('dance',null,joia),'dance');assert.equal(reacao('sad',joia,null),'sad');assert.equal(reacao('idle',joia,joia),'idle');
- for(const n of ['punho','plateia','danca','orelhas','boceja','unha','quase'])assert.ok(REACOES[n],n);
+ for(const n of ['punho','plateia','danca','esconde','boceja','unha','quase'])assert.ok(REACOES[n],n);
+});
+// Dono, 30/12: "Sim faz animações boas". Ele some atrás da roda e espia por cima dela; quem joga tem de ver os dois olhos inteiros, e a coroa o tempo todo.
+test('ele se esconde atrás da roda e espia com os dois olhos inteiros acima dela',()=>{
+ const ARO=398,k=novo();let agora=0;k.play('esconde');
+ const em=t=>{while(agora<t-1e-6){k.avanca(1/60);agora+=1/60;}k.forma();const y=Array.from({length:k.conta('branco')},(_,i)=>k.onde('branco',i)[1]);return {alto:Math.min(...y),baixo:Math.max(...y),coroa:k.ponto('coroa',321,103)[1],fecha:k.estado.pE};};
+ const some=em(.46),espia=em(1.15),alto=em(2.2);
+ assert.ok(some.alto>ARO-12&&some.fecha>.9&&some.coroa<ARO-20,`some: ${JSON.stringify(some)}`);
+ assert.ok(espia.baixo<ARO+4&&espia.fecha<.1,`espia: ${JSON.stringify(espia)}`);assert.ok(alto.baixo<ARO-20,`espia mais alto: ${JSON.stringify(alto)}`);
+ // o prêmio chega com ele escondido: volta para cima e festeja
+ const f=novo();f.play('esconde');for(let i=0;i<27;i++)f.avanca(1/60);f.play('happy');for(let i=0;i<24;i++)f.avanca(1/60);assert.ok(Math.abs(f.estado.desce)<25,'volta em 0,4 s: '+f.estado.desce.toFixed());
 });

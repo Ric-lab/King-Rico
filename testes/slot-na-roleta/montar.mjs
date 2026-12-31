@@ -622,7 +622,7 @@ await troca(P+'test-picker.mjs',["  const item=([id,label,art])=>",`  const king
    list.lastChild.append(aviso);
    // Cada reação que ele ganhou em 31/12, sem esperar o momento dela no jogo.
    const mostra=globalThis.__fc?._festa?.demo.king;
-   if(mostra&&king.qual()==='animado')group('Reações do King',2,...[['Tapa os olhos e espia','orelhas'],['Rói a unha','unha'],['Ganhou joia ou escudo','punho'],['Três vitórias seguidas','plateia'],['Dança do maior prêmio','danca'],['Boceja','boceja']].map(([nome,qual])=>button(nome,null,()=>{if(busy())return;close();mostra(qual);})));
+   if(mostra&&king.qual()==='animado')group('Reações do King',2,...[['Se esconde atrás da roda e espia','esconde'],['Rói a unha','unha'],['Ganhou joia ou escudo','punho'],['Três vitórias seguidas','plateia'],['Dança do maior prêmio','danca'],['Boceja','boceja']].map(([nome,qual])=>button(nome,null,()=>{if(busy())return;close();mostra(qual);})));
   }
   const item=([id,label,art])=>`]);
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
