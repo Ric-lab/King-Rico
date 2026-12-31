@@ -45,3 +45,7 @@ Ele disse: "2 materiais no mesmo Rico acho ruim, faça um com esses materiais do
 - `gema-2.webp`: a pintura escolhida, na pedra dos botões (832 x 720, semente 2, pedido `gema`). A silhueta coincide 98,5% com a aprovada; `veste.py` corta na silhueta aprovada e devolve o vidro dela, com o rosto novo.
 - `pedra-barriga-roxa.webp` e `pedra-barriga-lilas.webp`: o boneco pronto, recortado, nas duas cores de barriga. `lilas.py` faz a segunda.
 - `na-tela.webp`: as duas e a pelúcia na roda. Quadro de 255 px de largura, deslocado 4 px para a direita e a 61,5 px do topo: as mãos ficam no aro sem tapar número.
+
+### Cabeça de cristal
+
+Ele pediu "a cabeça de vidro tipo bola de cristal, sem borda", viu e respondeu: "sem borda nenhuma eu não gostei". Em `rico-robot/cristal/` está o cristal novo (`cristal-2.webp`, 768 x 768, semente 2, pedido `cristal`) dentro da borda rosa em três espessuras. A cabeça tem sempre raio 220, como na frontal aprovada; o raio do vidro é 203 (fina), 188 (média) e 156 (original). `borda.py` afina o anel, `prova.py` escurece o cristal e `final.py` gera as cinco imagens.

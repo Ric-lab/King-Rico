@@ -4,7 +4,7 @@ const defs=`<defs><radialGradient id="b" cx=".5" cy=".62" r=".6"><stop offset="0
 <linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd6f2"/><stop offset=".65" stop-color="#4aa6d8"/><stop offset="1" stop-color="#2777b4"/></linearGradient>
 <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4a86"/><stop offset="1" stop-color="#061d44"/></linearGradient>
 <linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9e9f5"/></linearGradient>
-<filter id="o" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#062a55" flood-opacity=".55"/></filter></defs>`;
+<filter id="o" filterUnits="userSpaceOnUse" x="-150" y="-150" width="300" height="300"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#062a55" flood-opacity=".55"/></filter></defs>`;
 // olho: centro, raios, olhar, pálpebra (y da borda à esquerda e à direita), sobrancelha
 const olho=(k,x,y,a,b,ox,oy,l,r,ri=.64)=>`<g filter="url(#o)"><clipPath id="c${k}"><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/></clipPath><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#b)"/>
 <g clip-path="url(#c${k})"><circle cx="${x+ox}" cy="${y+oy}" r="${a*ri}" fill="url(#i)"/><circle cx="${x+ox}" cy="${y+oy}" r="${a*ri*.5}" fill="#020a20"/><circle cx="${x+ox+a*.22}" cy="${y+oy-a*.16}" r="${a*.17}" fill="#fff"/><circle cx="${x+ox-a*.24}" cy="${y+oy+a*.26}" r="${a*.08}" fill="#bfe8ff"/>
