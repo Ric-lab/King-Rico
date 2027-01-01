@@ -53,3 +53,5 @@ Ele pediu "a cabeça de vidro tipo bola de cristal, sem borda", viu e respondeu:
 ### Rosto
 
 Borda **média** escolhida por ele. Do primeiro rosto (olho branco com pálpebra, boca com dentes) ele disse que não gostou dos olhos nem da boca, e que "nem precisa ter nariz". Em `rico-robot/rostos/` estão quatro no estilo do desenho dele, sem nariz: `rosto2.cjs` desenha e `rostos.py` põe no cristal.
+
+Ele respondeu: "Eu faria maior e de luz, tipo um híbrido de 1 e 4". Em `rico-robot/luz/` está o híbrido em quatro expressões (parado, malandro, suspense e prêmio, este com o cristal dourado): `rosto3.cjs` desenha, `luz.py` põe no cristal, que passou para o azul dos botões de menos e mais.
