@@ -55,3 +55,9 @@ Ele pediu "a cabeça de vidro tipo bola de cristal, sem borda", viu e respondeu:
 Borda **média** escolhida por ele. Do primeiro rosto (olho branco com pálpebra, boca com dentes) ele disse que não gostou dos olhos nem da boca, e que "nem precisa ter nariz". Em `rico-robot/rostos/` estão quatro no estilo do desenho dele, sem nariz: `rosto2.cjs` desenha e `rostos.py` põe no cristal.
 
 Ele respondeu: "Eu faria maior e de luz, tipo um híbrido de 1 e 4". Em `rico-robot/luz/` está o híbrido em quatro expressões (parado, malandro, suspense e prêmio, este com o cristal dourado): `rosto3.cjs` desenha, `luz.py` põe no cristal, que passou para o azul dos botões de menos e mais.
+
+### Pelúcia de volta e luz que segue o jogo
+
+Ele voltou para a pelúcia ("melhor que plástico, parece algo mais real"), manteve as expressões grandes e de luz, e pediu que a luz do cristal acompanhe o jogo: esmeralda verde, escudo azul, vilões vermelho, prêmios dourado, normal branco ou rosa claro. Não é cor chapada: é bola de cristal que se move um pouco.
+
+Em `rico-robot/vivo/` está o vídeo de prova, fora do jogo. `camadas.py` separa o corpo, as mãos, a borda média de pelúcia, a textura do cristal (tirada da pintura dele) e o reflexo; `rico.js` tem as cores, o cristal que se mexe e o rosto por parâmetros; `filme.html` e `filma.cjs` gravam.
