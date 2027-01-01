@@ -140,7 +140,7 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
  const clareia=(q,P,halo)=>{for(const [n,v] of [['kd',luz.dir],['kc',luz.luz],['ceu',luz.ceu],['chao',luz.chao],['esq',luz.esq],['dir',luz.dir2],['halo',halo]])q.uniform3fv(P.u(n),v);};
 
  // ---------- estado ----------
- let t=Math.random()*40,humor='idle',u=0,parou=null,coluna=0,empurrou=9,vez=0,dura=900,volta=0,brilho=0,pintada=null,fecha=0,fechada=-1;
+ let t=Math.random()*40,hora=0,humor='idle',u=0,parou=null,coluna=0,empurrou=9,vez=0,dura=900,volta=0,brilho=0,pintada=null,fecha=0,fechada=-1;
  let luz=LUZ.circus.sol,alvoLuz=luz,cor='rosa',antes='rosa',passa=1,marcada=null,cara=CARAS.normal;
  const mola=(k,c)=>({x:0,v:0,k,c,vai(alvo,dt){this.v+=((alvo-this.x)*this.k-this.v*this.c)*dt;this.x+=this.v*dt;return this.x;}});
  const bE=[mola(250,19),mola(210,16)],bD=[mola(250,19),mola(210,16)],balanco=mola(420,30),hx=mola(160,18),hy=mola(260,20),hg=mola(150,16),hk=mola(260,20),ocul=mola(190,17);
@@ -186,7 +186,7 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
   return p;
  }
  // Cor: entra ATRASO ms depois do aviso, nasce no meio do cristal e toma a bola.
- function pinta(nova,ms=ATRASO){if(!CORES[nova]||(marcada?marcada.cor:cor)===nova)return;marcada={cor:nova,em:t*1e3+(ms||0)};}
+ function pinta(nova,ms=ATRASO){if(!CORES[nova]||(marcada?marcada.cor:cor)===nova)return;marcada={cor:nova,em:hora*1e3+(ms||0)};}
  const SEM_PREMIO=new Set(['sad','ombro','nega','espera','anima','torce']);
 
  return {
@@ -204,9 +204,10 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
   // Cidade e hora: de e para são duas horas do dia dela, e m é quanto da segunda já se vê. A troca é macia; agora pula a passagem.
   cidade(id,de='sol',para='',m=0,agora){const c=LUZ[id]||LUZ.circus,a=c[de]||c.sol,b=c[para];alvoLuz=b&&m>0?mist(a,b,m):a;if(agora)luz=alvoLuz;},
   avanca(dt){
-   luz=luz===alvoLuz?luz:mist(luz,alvoLuz,1-Math.exp(-Math.min(.1,dt)*3.2));
-   dt=Math.min(.05,dt);t+=dt;u+=dt;empurrou+=dt;if(volta&&(volta-=dt)<=0){volta=0;u=9;this.play('idle');}if(marcada&&t*1e3>=marcada.em){if(marcada.cor!==cor){antes=cor;cor=marcada.cor;passa=0;brilho=Math.max(brilho,cor==='rosa'?0:.9);}marcada=null;}
-   passa=Math.min(1,passa+dt/.62);brilho*=Math.exp(-dt*3.4);
+   hora+=dt; // a cor conta o tempo de verdade: em celular lento os quadros rareiam, e ela não pode atrasar com eles
+   const cheio=dt;luz=luz===alvoLuz?luz:mist(luz,alvoLuz,1-Math.exp(-Math.min(.1,dt)*3.2));
+   dt=Math.min(.05,dt);t+=dt;u+=dt;empurrou+=dt;if(volta&&(volta-=dt)<=0){volta=0;u=9;this.play('idle');}if(marcada&&hora*1e3>=marcada.em){if(marcada.cor!==cor){antes=cor;cor=marcada.cor;passa=0;brilho=Math.max(brilho,cor==='rosa'?0:.9);}marcada=null;}
+   passa=Math.min(1,passa+Math.min(.25,cheio)/.62);brilho*=Math.exp(-dt*3.4);
    const p=pose(humor,u);let q=CARAS[p.c];if(p.olhar)q={...q,x:p.olhar[0],y:q.y+p.olhar[1]};
    const oc=calmo?q.o:ocul.vai(q.o,Math.min(dt,.033));cara={...mist(cara,q,calmo?1:1-Math.exp(-dt*21)),o:Math.max(0,oc)};
    // Pisca a cada quatro segundos e pouco; nunca de óculos, rindo ou no susto.

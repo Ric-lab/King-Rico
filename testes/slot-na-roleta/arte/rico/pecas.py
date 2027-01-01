@@ -1,6 +1,6 @@
 # Rico Robot em peças, a partir da pintura aprovada (frente de pelúcia, 1448x1264): tronco com barriga, dois braços, borda média da cabeça, textura do cristal e reflexo.
 # A pintura veio com uma luz própria (creme da esquerda, azul da direita, sombra embaixo). Ela sai daqui, e o jogo ilumina o boneco conforme a cidade (dono, 01/01/2027): cor lisa do pelo numa folha, volume e sombra de contato noutra (rico-volume).
-# Uso: python pecas.py <pintura.png, sem o miolo do vidro e sem cabeça> <pasta de saída>. Parado, tronco + braços remontam a pintura: a diferença sai no fim.
+# Uso: python pecas.py pintura.png <pasta de saída>. A pintura é a aprovada, sem fundo. Parado, tronco + braços remontam a pintura: a diferença sai no fim.
 import cv2,json,os,sys,numpy as np
 A=os.path.dirname(os.path.abspath(__file__));O=cv2.imread(sys.argv[1],-1);S=sys.argv[2];H,W=O.shape[:2];EIXO=723.5
 y,x=np.mgrid[0:H,0:W].astype(np.float32);b,g,r,a=[O[...,i].astype(np.float32) for i in range(4)]

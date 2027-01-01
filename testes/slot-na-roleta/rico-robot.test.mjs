@@ -19,6 +19,8 @@ test('a cor espera o resultado aparecer, e o suspense não mexe nela',()=>{
  const k=novo();roda(k,.5);k.play('root');roda(k,1);assert.equal(k.cor,'rosa');k.suspense(false,900);roda(k,.6);assert.equal(k.cor,'rosa');k.suspense(true,900);roda(k,.6);assert.equal(k.cor,'rosa');
  k.pinta('dourado');roda(k,ATRASO/1e3-.05);assert.equal(k.cor,'rosa');roda(k,.1);assert.equal(k.cor,'dourado');
  k.play('root');roda(k,.1);assert.equal(k.cor,'rosa');k.play('surprise');roda(k,.1);assert.equal(k.cor,'rosa');roda(k,.3);assert.equal(k.cor,'vermelho');k.play('idle');roda(k,.6);assert.equal(k.cor,'rosa');
+ // Em celular lento, com cinco quadros por segundo, a espera é a mesma.
+ k.pinta('verde');k.avanca(.2);assert.equal(k.cor,'rosa');k.avanca(.2);assert.equal(k.cor,'verde');
  for(const c of ['rosa','dourado','verde','azul','vermelho','branco'])assert.equal(CORES[c].length,4,c);
 });
 test('o normal tem olho redondo e boca longe dele; óculos só nas caras de malandro; nariz, nenhuma tem',()=>{
