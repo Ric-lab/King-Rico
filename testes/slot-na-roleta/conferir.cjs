@@ -207,10 +207,10 @@ async function tela(b,w,h){
  const foi=await p.waitForFunction(()=>KingRicoCloud.park.viagem.lugar===4&&!__fc.cloudBusy()&&!document.querySelector('.kr-passe')&&document.querySelector('.kr-life')?.dataset.life==='new-york',null,{timeout:12000}).then(()=>true,()=>false);
  diz(t,'a viagem leva ao lugar novo e libera o giro',foi,await p.evaluate(()=>KingRicoCloud.park.viagem.lugar+'º lugar, '+document.querySelector('.kr-life')?.dataset.life+', contador '+document.querySelector('.kr-carimbos span').textContent));
  const v=await p.evaluate(()=>__v);diz(t,'VIAJAR cai direto no lugar novo, sem nada no caminho',v.ms<=500&&v.lugar==='new-york'&&v.livre&&!v.resto,v.ms+' ms, '+v.lugar);
- // Rico Robot (dono, 01/01/2027). A cor do cristal só muda depois que o resultado está na tela, o suspense não mexe nela, e a luz da joia e do escudo sai do meio do rosto.
+ // Rico Robot (dono, 01/01/2027). A espera é de 260 ms, medida com a folga de dois quadros de 30. A cor do cristal só muda depois que o resultado está na tela, o suspense não mexe nela, e a luz da joia e do escudo sai do meio do rosto.
  const cores=await p.evaluate(()=>new Promise(fim=>{const K=KingRico.motor,Z=__fc._zoom,l=[];KingRico.play('root');const t=()=>performance.now();
   setTimeout(()=>{l.push(K.cor);K.suspense(false,500);},700);setTimeout(()=>{l.push(K.cor);const t0=t();Z.trinca(1,'branco');(function olha(){if(K.cor==='branco'||t()-t0>1500){l.push(K.cor,Math.round(t()-t0));Z.trinca(0);KingRico.play('idle');setTimeout(()=>{l.push(K.cor);fim(l);},900);}else requestAnimationFrame(olha);})();},1300);}));
- diz(t,'a cor do cristal espera o resultado e o suspense não mexe nela',cores.slice(0,3).join()==='rosa,rosa,branco'&&cores[3]>=230&&cores[3]<700&&cores[4]==='rosa',cores.join());
+ diz(t,'a cor do cristal espera o resultado e o suspense não mexe nela',cores.slice(0,3).join()==='rosa,rosa,branco'&&cores[3]>=200&&cores[3]<700&&cores[4]==='rosa',cores.join());
  const facho=await p.evaluate(()=>{const [x,y]=KingRico.motor.joia('green'),r=document.querySelector('.tr-rico-tras').getBoundingClientRect(),s=document.querySelector('.park-circus-stage').getBoundingClientRect(),z=s.width/453;return [(x-r.x-r.width*(723.5-260)/928)/z,(y-r.y-r.height*277.5/830)/z].map(v=>+v.toFixed(1));});
  diz(t,'a luz da joia e do escudo sai do meio do rosto',Math.hypot(...facho)<7,facho.join());
  // A luz do pelo é a da cidade: troca com o lugar e com a hora dele.
