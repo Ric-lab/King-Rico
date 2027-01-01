@@ -4,6 +4,7 @@ Cada publicação em https://ric-lab.github.io/King-Rico-teste-roleta/ é uma ve
 
 Antes de publicar, some uma linha **no alto da lista**; `montar.mjs` lê o número dela e para se a conta tiver buraco. Os dias estão em UTC.
 
+- V-140 · 01/01 · braço do Rico Robot refeito: o ombro fica parado e quem dobra é o cotovelo; o antebraço estica, a mão vira com o polegar do lado do rosto, e no SPIN os cotovelos pegam impulso e empurram a roda
 - V-139 · 01/01 · Rico Robot no lugar do King: boneco de pelúcia com rosto de luz numa bola de cristal que se mexe; empurra a roda no SPIN e levanta os braços para torcer; o cristal muda de cor depois que o resultado aparece (dourado prêmio, verde joia, azul escudo, vermelho vilão, branco carimbo, rosa normal) e as luzes da joia e do escudo saem do rosto dele; óculos escuros, feliz, bravo e triste; a luz no pelo é a de cada cidade e de cada hora dela; os dois King continuam na aba Escolhas
 - V-138 · 31/12 · Paris pintada no estilo de Londres e Nova York: a mesma arrumação em seis horas do dia (sol manso, sol forte, pôr do sol, noite, chuva e amanhecer), com carros na rua, farol e faíscas da Torre de noite e a bandeira no vão do Arco; a água ao fundo do Monte Fuji, do Rio e de Sydney também anda, mansa
 - V-137 · 30/12 · King animado: o mesmo desenho, com orelhas, tromba, olhos, braço e capa que se mexem, roendo a unha no suspense; na aba Escolhas dá para voltar ao King de antes
