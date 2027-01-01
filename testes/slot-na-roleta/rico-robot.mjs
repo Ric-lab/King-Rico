@@ -14,7 +14,7 @@ const CLARA={rosa:1,branco:1};
 export const ATRASO=260;
 
 // O que cada tela mostra, em pontos da pintura: x, y, largura, altura.
-export const VISTA={tras:[110,-30,1250,850],frente:[-100,30,1750,930]};
+export const VISTA={tras:[110,-30,1250,850],frente:[-100,30,1750,1070]};
 // Centro da roda: o corpo balança em volta dele, e as mãos escorregam pelo aro em vez de atravessar.
 const RODA=[703.9,1756.6],CABECA=[723.5,247.5],VIDRO=188;
 

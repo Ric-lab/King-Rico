@@ -13,7 +13,7 @@ test('todo humor do jogo tem pose, e nenhum braço sai do quadro nem perde a con
  const t=String(await le('KingRico.dc.html')),pede=new Set([...t.matchAll(/\bm === '(\w+)'/g)].map(x=>x[1]));pede.delete('idle');for(const n of pede)assert.ok(HUMORES.includes(n),n);
  const fonte=String(await le('prototypes/circus-preview/rico-robot.mjs'));for(const n of HUMORES)assert.ok(fonte.includes(`'${n}'`),n);
  // Com o corpo inclinado e tudo: o que sai do quadro aparece cortado reto na tela. A última coluna de cada lado é transparente.
- const [x,y,w]=VISTA.frente,cabe=(k,s,n)=>{for(let q=0;q<s*60;q++){k.avanca(1/60);pontos=[];k.desenha();const m=k.corpo;for(const v of pontos)for(let i=0;i<v.length;i+=2){const c=i/2%(COL+1);if(c<1||c>=COL)continue;const a=m[0]*v[i]+m[3]*v[i+1]+m[6],b=m[1]*v[i]+m[4]*v[i+1]+m[7];assert.ok(Number.isFinite(a+b),n);assert.ok(a>x&&a<x+w&&b>y,`${n} sai em ${a.toFixed()},${b.toFixed()}`);}}};
+ let fundo=0;const [x,y,w,h]=VISTA.frente,cabe=(k,s,n)=>{for(let q=0;q<s*60;q++){k.avanca(1/60);pontos=[];k.desenha();const m=k.corpo;for(const v of pontos)for(let i=0;i<v.length;i+=2){const c=i/2%(COL+1);if(c<1||c>=COL)continue;const a=m[0]*v[i]+m[3]*v[i+1]+m[6],b=m[1]*v[i]+m[4]*v[i+1]+m[7];assert.ok(Number.isFinite(a+b),n);fundo=Math.max(fundo,b);assert.ok(a>x&&a<x+w&&b>y&&b<y+h,`${n} sai em ${a.toFixed()},${b.toFixed()}`);}}};
  for(const n of HUMORES){const k=novo();roda(k,.3);k.play(n);cabe(k,2.6,n);}
  for(const pronta of [false,true]){const k=novo();roda(k,.3);k.empurra();cabe(k,pronta?.02:.4,'puxa');puxou(pronta?0:k.torta);larga(true,0);k.play('root');k.larga();cabe(k,1.4,'arremesso');}
 });
