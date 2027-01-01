@@ -1,6 +1,7 @@
 // Rico Robot: sabe tudo o que o jogo pede, não sai do quadro, e a cor do cristal só muda depois que o resultado está na tela. O que depende de tela está em conferir.cjs.
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 import {criaRico,CARAS,CORES,ATRASO,VISTA} from '../prototypes/circus-preview/rico-robot.mjs';import dados from '../prototypes/circus-preview/rico-pecas.mjs';import {LUZ} from '../prototypes/circus-preview/rico-luz.mjs';
+import {FOLGA,MAOS,maos,larga,solta,percurso,freada,freando} from '../prototypes/circus-preview/vaivem.mjs';import {POCKETS,nearest} from '../prototypes/circus-preview/royal-wheel.mjs';
 const le=f=>readFile(new URL('../'+f,import.meta.url));
 let pontos=[];const gl=new Proxy({},{get:(_,k)=>/^[A-Z_0-9]+$/.test(String(k))?1:k==='bufferSubData'?(a,b,v)=>{if(v.some(q=>Math.abs(q)>2))pontos.push(v.slice());}:k==='isContextLost'?()=>false:()=>1});
 const papel=new Proxy({},{get:()=>()=>{},set:()=>true});globalThis.document={createElement:()=>({getContext:()=>papel})};
@@ -16,10 +17,10 @@ test('todo humor do jogo tem pose, e nenhum braço sai do quadro nem perde a con
 test('parado, cada braço é a pintura como ela é',()=>{
  const k=novo();roda(k,.2);const [a]=pontos.slice(-2),P=dados.braco;let perto=1e9;for(let i=COL;i<a.length;i+=2*COL+2)perto=Math.min(perto,Math.hypot(a[i]-P.at(-1)[0],a[i+1]-P.at(-1)[1]));assert.ok(perto<1,perto);
 });
-test('com as mãos no alto quem dobra é o cotovelo: o ombro fica no lugar e a mão sobe',()=>{
- for(const h of ['happy','cheer','dance','tap','torce','wave','quase','root']){const k=novo();roda(k,.3);const a=pontos.at(-1);k.play(h);pontos=[];roda(k,h==='wave'?.7:h==='root'?1.2:.8);
-  let sobe=0;for(let n=1;n<pontos.length;n+=2){const v=pontos[n],ombro=[0,.2,.38].map(f=>{const p=meio(v,f),q=meio(a,f);return Math.hypot(p[0]-q[0],p[1]-q[1]);});assert.ok(Math.max(...ombro)<30,`${h}: ombro andou ${Math.max(...ombro).toFixed()}`);sobe=Math.max(sobe,meio(a,1)[1]-meio(v,1)[1]);}
-  assert.ok(sobe>300,`${h}: a mão subiu ${sobe.toFixed()}`);}
+test('com as mãos no alto quem mexe é a mão: o braço fica como no desenho',()=>{
+ for(const h of ['happy','cheer','dance','tap','torce','wave','quase','root']){const k=novo();roda(k,.3);const a=pontos.at(-1);k.play(h);pontos=[];roda(k,h==='wave'?.7:.8);
+  let sobe=0;for(let n=1;n<pontos.length;n+=2){const v=pontos[n],braco=[0,.2,.38,.55].map(f=>{const p=meio(v,f),q=meio(a,f);return Math.hypot(p[0]-q[0],p[1]-q[1]);});assert.ok(Math.max(...braco)<(h==='cheer'?110:75),`${h}: braço andou ${Math.max(...braco).toFixed()}`);sobe=Math.max(sobe,meio(a,1)[1]-meio(v,1)[1]);}
+  assert.ok(sobe>220,`${h}: a mão subiu ${sobe.toFixed()}`);}
 });
 test('a cor espera o resultado aparecer, e o suspense não mexe nela',()=>{
  const k=novo();roda(k,.5);k.play('root');roda(k,1);assert.equal(k.cor,'rosa');k.suspense(false,900);roda(k,.6);assert.equal(k.cor,'rosa');k.suspense(true,900);roda(k,.6);assert.equal(k.cor,'rosa');
@@ -33,9 +34,25 @@ test('o normal tem olho redondo e boca longe dele; óculos só nas caras de mala
  const n=CARAS.normal;assert.deepEqual([n.E,n.D,n.r,n.o],[[0,0],[0,0],[0,0],0]);assert.ok(n.b[1]-(-14+40)>=34,'boca a '+(n.b[1]-26)+' do olho');
  assert.deepEqual(Object.keys(CARAS).filter(c=>CARAS[c].o),['oculos','festa']);for(const c of Object.values(CARAS))assert.ok(!('nariz' in c));
 });
-test('no giro ele empurra a roda e só depois levanta os braços; a comemoração não é cortada no meio',()=>{
- const k=novo();roda(k,.4);k.play('root');pontos=[];roda(k,.35);const mao=v=>v[v.length-COL-1],baixo=mao(pontos.at(-2));roda(k,.6);const alto=mao(pontos.at(-2));assert.ok(baixo>700,'mão no aro: '+baixo.toFixed());assert.ok(alto<560,'mão no alto: '+alto.toFixed());
- k.play('cheer');roda(k,.3);k.play('idle');assert.equal(k.humor,'cheer');roda(k,1.4);assert.equal(k.humor,'idle');k.play('cheer');roda(k,.2);k.play('root');assert.equal(k.humor,'root');
+// Onde a mão está em volta da roda, em graus a partir de onde ela pousa parada.
+const RODA=[703.9,1756.6],volta=(k,v,a)=>{const g=p=>Math.atan2(p[1]-RODA[1],p[0]-RODA[0])*180/Math.PI;return g(meio(v,1))-g(meio(a,1));};
+test('SPIN: ele agarra o aro, puxa a roda para trás, segura até o jogo responder e arremessa sem a mão escorregar',()=>{
+ const k=novo();roda(k,.4);const a=pontos.at(-2);k.empurra();assert.ok(k.segura);roda(k,.3);assert.ok(Math.abs(k.torta-MAOS.puxa)<.6,'puxou '+k.torta);roda(k,.9);assert.ok(k.segura,'solta antes da resposta');
+ const antes=k.torta;k.play('root');k.larga();let n=0;while(k.segura&&n<60){n++;roda(k,1/60);if(k.segura)assert.ok(Math.abs(k.mao-(k.torta+maos(n*1e3/60)))<.01,'a mão e a roda andam juntas');}
+ assert.ok(Math.abs(n/60*1e3-MAOS.ms)<20,'soltou em '+n+' quadros');assert.ok(k.mao>antes+20);roda(k,.3);assert.equal(k.torta,0);pontos=[];roda(k,.4);assert.ok(meio(pontos.at(-2),1)[1]<meio(a,1)[1]-200,'mãos no alto');
+ // Sem resposta do jogo ele larga a roda onde ela estava.
+ k.empurra();roda(k,3);assert.equal(k.segura,false);assert.equal(k.torta,0);
+ // O jogo respondeu na mesma hora: não há o que puxar.
+ k.larga(0);roda(k,.05);assert.equal(k.torta,0);assert.ok(k.segura);roda(k,.3);assert.equal(k.segura,false);
+ const c=novo({calmo:true});c.empurra();assert.equal(c.segura,false);c.larga();assert.equal(c.segura,false);
+});
+test('a roda sai das mãos sem tranco e para sempre no valor confirmado',()=>{
+ for(const mao of [true,false]){larga(mao,0);let p=percurso(0);assert.equal(p,0);for(let t=1;t<2600;t++){const q=percurso(t);assert.ok(Math.abs(q-p-(solta(t)+solta(t-1))/2)<.02,`${mao} ${t}`);p=q;}
+  assert.ok(Math.max(...Array.from({length:500},(_,t)=>solta(t)))>2.05);assert.ok(solta(1000)<-1.9);
+  for(const t of [5,120,189,200,260,420,700,1500])for(const x of [1,2,5,10]){let f=freada({angulo:percurso(t),v:solta(t)},t,m=>nearest(m,x,FOLGA)),q,u=t;do{u+=5;q=freando(f,u);}while(!q.parou&&u<t+4e3);assert.ok(q.parou);assert.equal(POCKETS[((Math.round(-q.angulo/30)%12)+12)%12],x);}}
+});
+test('a comemoração não é cortada no meio',()=>{
+ const k=novo();k.play('cheer');roda(k,.3);k.play('idle');assert.equal(k.humor,'cheer');roda(k,1.4);assert.equal(k.humor,'idle');k.play('cheer');roda(k,.2);k.play('root');assert.equal(k.humor,'root');
 });
 test('com menos movimento no aparelho ele só muda de cara e de cor',()=>{
  const k=novo({calmo:true});pontos=[];k.play('root');roda(k,1);const a=pontos[0],b=pontos.at(-2);assert.ok(a.every((v,i)=>Math.abs(v-b[i])<.01));

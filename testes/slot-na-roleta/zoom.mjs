@@ -19,8 +19,8 @@ export function installZoom(fc,stage){
  }
  function desce(){degraus.forEach(clearTimeout);degraus=[];delete stage.dataset.trEstouro;}
  return {
-  // Toque no SPIN.
-  abre(){boneco()?.empurra?.();desce();stage.classList.remove('tr-suspense','tr-poder','tr-foco');pulinho(.028,620);},
+  // Toque no SPIN. Com o Rico Robot o pulinho vem quando ele solta a roda.
+  abre(){desce();stage.classList.remove('tr-suspense','tr-poder','tr-foco');const pula=()=>pulinho(.028,620),b=boneco();if(b?.empurra)b.empurra(pula);else pula();},
   // Duas peças iguais já pararam e a terceira está chegando (festa.mjs escolhe em quais giros e com que câmera).
   // tr-foco: daqui até a revelação os números da roda ficam guardados, para não piscarem entre o suspense, a joia e as cascatas.
   suspense(liga){if(liga)stage.classList.add('tr-foco');stage.classList.toggle('tr-suspense',liga);},

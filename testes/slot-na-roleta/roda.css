@@ -99,7 +99,8 @@
 @media(prefers-reduced-motion:no-preference){
  /* Da slot para o multiplicador, disco e janela andam na mesma curva (V-106): sem isto um chegava antes do outro. */
  .park-circus-stage.tr-aberta:has(.kr-wheel){--tr-z:1.04;--tr-s:.94;--tr-anda:.36s cubic-bezier(.4,0,.22,1)}
- .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel){--tr-z:1.068;--tr-s:1.1065;--tr-anda:.38s cubic-bezier(.3,0,.3,1)}
+ /* tr-empurra: o Rico Robot ainda está com as mãos na roda. A slot espera ele soltar para saltar, no mesmo tamanho e no mesmo tempo de sempre. */
+ .park-circus-stage.tr-aberta.tr-apurando:not(.tr-empurra):has(.kr-wheel){--tr-z:1.068;--tr-s:1.1065;--tr-anda:.38s cubic-bezier(.3,0,.3,1)}
  /* Suspense: cada jeito tem a própria câmera (dono, 29/12: "deixe a diferença entre os estilos mais legível"). Estrelas avança macio, aos 1,17 da V-105, traço de uma vez, junto com o anel, pulsa um degrau por batida, e lupa vem devagar até a última fita
     parar e é o maior dos quatro. --tr-dura é o tempo que falta para ela parar (festa.mjs). Joia e escudo: avança enquanto as duas peças brilham. */
  .park-circus-stage.tr-aberta.tr-apurando.tr-suspense:has(.kr-wheel){--tr-s:1.17}
@@ -125,10 +126,10 @@
  .park-circus-stage.park-circus-stage.park-circus-stage:is(.kr-trio-zoom,.tr-poder):has(.kr-wheel) .park-cabinet-body{--tr-avanca:.28s cubic-bezier(.2,1.7,.4,1)}
  .park-circus-stage.park-circus-stage.park-circus-stage[data-tr-estouro]:has(.kr-wheel) .park-cabinet-body{--tr-avanca:.17s cubic-bezier(.2,1.5,.4,1)}
  /* SPIN: a slot salta para a frente quando as fitas arrancam e assenta no tamanho do giro. */
- .park-circus-stage.tr-aberta.tr-apurando:has(.kr-wheel) .park-cabinet-body{animation:trSalta .56s cubic-bezier(.3,0,.3,1)}
+ .park-circus-stage.tr-aberta.tr-apurando:not(.tr-empurra):has(.kr-wheel) .park-cabinet-body{animation:trSalta .56s cubic-bezier(.3,0,.3,1)}
  @keyframes trSalta{38%{scale:calc(1.2*1.1225/var(--tr-z));translate:0 calc((var(--tr-c) - 267.5px)*(1 - 1.2*1.1225/var(--tr-z)))}}
  .kr-wheel.kr-wheel .park-wheel>span>b{transition:scale .36s cubic-bezier(.3,1.5,.5,1) .055s,translate .32s ease-in-out .055s,opacity .15s ease .12s}
- .tr-aberta.tr-apurando .kr-wheel.kr-wheel .park-wheel>span>b{scale:.46;translate:0 -8.9px;transition:scale .38s ease-in-out,translate .38s ease-in-out,opacity .16s;animation:trEncolhe .54s linear}
+ .tr-aberta.tr-apurando:not(.tr-empurra) .kr-wheel.kr-wheel .park-wheel>span>b{scale:.46;translate:0 -8.9px;transition:scale .38s ease-in-out,translate .38s ease-in-out,opacity .16s;animation:trEncolhe .54s linear}
  /* No salto do SPIN a slot passa por cima dos números: eles somem inteiros e voltam já no tamanho da fita estreita. */
  @keyframes trEncolhe{0%,66%{opacity:0}}
  /* Do primeiro suspense, joia ou trinca até a revelação a vez é da slot (tr-foco, da V-106): os números não piscam entre uma cascata e outra. */

@@ -213,6 +213,12 @@ async function tela(b,w,h){
  diz(t,'a cor do cristal espera o resultado e o suspense não mexe nela',cores.slice(0,3).join()==='rosa,rosa,branco'&&cores[3]>=200&&cores[3]<700&&cores[4]==='rosa',cores.join());
  const facho=await p.evaluate(()=>{const [x,y]=KingRico.motor.joia('green'),r=document.querySelector('.tr-rico-tras').getBoundingClientRect(),s=document.querySelector('.park-circus-stage').getBoundingClientRect(),z=s.width/453;return [(x-r.x-r.width*(723.5-260)/928)/z,(y-r.y-r.height*277.5/830)/z].map(v=>+v.toFixed(1));});
  diz(t,'a luz da joia e do escudo sai do meio do rosto',Math.hypot(...facho)<7,facho.join());
+ // SPIN: ele puxa a roda para trás, segura até ela sair, leva com as mãos e solta; só aí a slot salta. No fim a roda volta ao lugar certo.
+ const em=await p.evaluate(async()=>{const s=document.querySelector('.park-circus-stage'),d=s.querySelector('.park-wheel'),corpo=s.querySelector('.park-cabinet-body');while(__fc.cloudBusy()||__fc.state.spinning||s.classList.contains('tr-aberta'))await new Promise(f=>setTimeout(f,60));
+  __fc.setState({auto:false});const r={puxou:0,saiu:0,soltou:0,cresceu:0},t0=performance.now(),l0=corpo.getBoundingClientRect().width;__fc.spin();
+  while(performance.now()-t0<2200){await new Promise(requestAnimationFrame);const t=performance.now()-t0;r.puxou=Math.min(r.puxou,parseFloat(d.style.rotate)||0);if(!r.saiu&&s.classList.contains('tr-apurando'))r.saiu=t;if(r.saiu&&!r.soltou&&!s.classList.contains('tr-empurra'))r.soltou=t;if(r.saiu&&!r.soltou)r.cresceu=Math.max(r.cresceu,corpo.getBoundingClientRect().width/l0);}
+  return {...r,resto:d.style.rotate,preso:s.classList.contains('tr-empurra')};});
+ diz(t,'no SPIN ele puxa a roda, arremessa e só então a slot salta',em.puxou<-9&&em.soltou-em.saiu>140&&em.soltou-em.saiu<420&&em.cresceu<1.08&&!em.resto&&!em.preso,`puxou ${em.puxou}°, soltou ${Math.round(em.soltou-em.saiu)} ms depois de a roda sair, slot ${em.cresceu.toFixed(3)} até ali`);
  // A luz do pelo é a da cidade: troca com o lugar e com a hora dele.
  const luzes=[];for(const lugar of ['moon','egypt']){await p.evaluate(l=>{const f=__fc._fundos;f.escolhe(f.lista.find(x=>x.id===l));},lugar);await p.waitForFunction(l=>KingRico.motor.lugar?.[0]===l,lugar,{timeout:9000}).catch(()=>{});luzes.push(await p.evaluate(()=>KingRico.motor.lugar.slice(0,2).join(':')));}
  diz(t,'a luz dele acompanha a cidade e a hora',luzes[0].startsWith('moon')&&/^egypt:(sol|noon)$/.test(luzes[1]),luzes.join());

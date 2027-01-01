@@ -69,12 +69,12 @@ await troca(P+'royal-ui.mjs',["import styles from './royal.css';","import styles
    <path d="M0 11.7L10.6 5.9L13 0Q12 11 0 13Z" fill="#df6900"/>`],
  ['stroke="#802172" stroke-width="3.2"','stroke="#5d1257" stroke-width="3.35"']);
 // Vai e vem da roda no giro (vaivem.mjs): muda só o caminho. O vão da parada continua sendo o do valor confirmado.
-await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,percurso,freada,freando} from './vaivem.mjs';\nexport const POCKETS="],
+await troca(P+'royal-wheel.mjs',['export const POCKETS=',"import {FOLGA,solta,percurso,freada,freando,larga} from './vaivem.mjs';\nexport const POCKETS="],
  ['let angle=landing(0,1,0),at=0,','let sai=0,parte=0,angle=landing(0,1,0),at=0,'],
  ['const u=Math.min(1,(now-brake.t)/brake.ms);\n   angle=brake.from+(brake.to-brake.from)*u*(2-u);paint();\n   if(u>=1)return rest();','const q=freando(brake,now);angle=q.angulo;paint();\n   if(q.parou)return rest();'],
  ['speed=Math.min(SPEED,speed+dt*SPEED/220);angle+=speed*dt;paint();','speed=Math.min(SPEED,speed+dt*SPEED/220);angle=parte+percurso(now-sai);paint();'],
  ['const n=nearest(angle,x);index=n.index;\n  brake={t:fc.now(),from:angle,to:n.to,ms:2*(n.to-angle)/Math.max(.2,speed)};','const t=fc.now();brake=freada(brake?freando(brake,t):{angulo:parte+percurso(t-sai),v:solta(t-sai)},t,meio=>nearest(meio,x,FOLGA));index=brake.index;'],
- ['brake=null;speed=raf?speed:0;','brake=null;speed=raf?speed:0;sai=fc.now();parte=angle;']);
+ ['brake=null;speed=raf?speed:0;','brake=null;speed=raf?speed:0;sai=fc.now();parte=angle;larga(document.documentElement.dataset.king==="rico",performance.now());']);
 // Letreiros SUPER, MEGA e MAX e o número que salta da roda medem-se pela casa. Na oficial a janela tem 3 casas de largura; aqui o círculo tem 4,3.
 // Vezes 1,3 eles voltam a tomar a janela inteira, com os raios terminando no aro.
 await troca(P+'royal-sign.mjs',['font-size:${m.width}px','font-size:${m.width*1.3}px']);

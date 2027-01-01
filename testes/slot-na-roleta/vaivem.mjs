@@ -4,17 +4,32 @@
 const SOBE=110,VIRA=380,VIRADA=130,VAI=2.1,VOLTA=-2;
 // Graus que faltam, no mínimo, quando ela arranca para parar: pouco mais de uma volta.
 export const FOLGA=400;
+// Com o Rico Robot, quem põe a roda para girar são as mãos dele (dono, 01/01/2027: "o efeito dele empurrar a roleta precisa melhorar").
+// No toque ele agarra o aro e puxa a roda para trás; quando o jogo responde, leva a roda com as mãos por MAOS.ms, até MAOS.leva graus, e só então ela dispara sozinha.
+export const MAOS={puxa:-12,ms:190,leva:27,curva:2.3};
+// Quantos graus as mãos já levaram a roda, t ms depois de ela sair.
+export const maos=t=>MAOS.leva*Math.min(1,Math.max(0,t)/MAOS.ms)**MAOS.curva;
+let E=0;
+export const giro={n:0,em:-1e9}; // quantas vezes a roda já saiu, e quando
+export function larga(comMaos,agora){E=comMaos?MAOS.ms:0;giro.n++;giro.em=agora;}
+const arranca=()=>E?{v0:MAOS.leva*MAOS.curva/E,a0:MAOS.leva,sobe:80,vira:VIRA-80}:{v0:0,a0:0,sobe:SOBE,vira:VIRA};
 // Velocidade em graus por ms, com a roda solta há t ms: gira, vira e fica no revés até a hora de parar, mesmo que a rodada demore.
 export function solta(t){
- if(t<SOBE)return VAI*t/SOBE;
- if(t<VIRA)return VAI;
- return VAI+(VOLTA-VAI)*Math.min(1,(t-VIRA)/VIRADA);
+ const {v0,sobe,vira}=arranca();
+ if(t<E)return v0*(t/E)**(MAOS.curva-1);
+ t-=E;
+ if(t<sobe)return v0+(VAI-v0)*t/sobe;
+ if(t<vira)return VAI;
+ return VAI+(VOLTA-VAI)*Math.min(1,(t-vira)/VIRADA);
 }
 // Quantos graus ela já andou nesse tempo. Sai do relógio, e não dos quadros: em celular lento o vai e vem tem o mesmo tamanho.
 export function percurso(t){
- if(t<SOBE)return VAI*t*t/(2*SOBE);
- const ida=VAI*(Math.min(t,VIRA)-SOBE/2),u=Math.min(VIRADA,Math.max(0,t-VIRA));
- return ida+VAI*u+(VOLTA-VAI)*u*u/(2*VIRADA)+VOLTA*Math.max(0,t-VIRA-VIRADA);
+ const {v0,a0,sobe,vira}=arranca();
+ if(t<E)return maos(t);
+ t-=E;
+ if(t<sobe)return a0+v0*t+(VAI-v0)*t*t/(2*sobe);
+ const ida=a0+(v0+VAI)/2*sobe+VAI*(Math.min(t,vira)-sobe),u=Math.min(VIRADA,Math.max(0,t-vira));
+ return ida+VAI*u+(VOLTA-VAI)*u*u/(2*VIRADA)+VOLTA*Math.max(0,t-vira-VIRADA);
 }
 // Parada: de onde estiver, no revés ou não, ela vira, arranca para a frente e para no vão escolhido.
 export function freada({angulo,v},agora,vao){

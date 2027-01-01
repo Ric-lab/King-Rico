@@ -6,6 +6,7 @@
 // A luz do pelo é outra coisa: é a da cidade (rico-luz.mjs), porque a pintura dele vinha com uma luz só (dono, 01/01/2027: "precisa ser ajustado em cada cidade do jogo").
 //   rosa normal · dourado prêmio · verde joia · azul escudo · vermelho vilão · branco carimbo do passaporte
 import {LUZ} from './rico-luz.mjs';
+import {MAOS,maos} from './vaivem.mjs';
 export const CORES={ // fundo, meio, clara, luz em volta do rosto
  rosa:[[.74,.20,.50],[1,.55,.78],[1,.94,.98],[1,.56,.79]],branco:[[.56,.53,.66],[.91,.89,.96],[1,1,1],[.92,.90,1]],azul:[[0,.06,.42],[.03,.36,.95],[.62,.93,1],[.21,.79,1]],
  verde:[[0,.20,.10],[.02,.66,.34],[.72,1,.80],[.27,1,.63]],vermelho:[[.28,0,.03],[.86,.05,.10],[1,.72,.55],[1,.42,.30]],dourado:[[.42,.16,0],[.98,.60,.05],[1,.95,.66],[1,.82,.24]]};
@@ -13,7 +14,7 @@ const CLARA={rosa:1,branco:1};
 export const ATRASO=260;
 
 // O que cada tela mostra, em pontos da pintura: x, y, largura, altura.
-export const VISTA={tras:[260,-30,928,830],frente:[10,40,1428,830]};
+export const VISTA={tras:[110,-30,1250,850],frente:[-70,30,1600,930]};
 // Centro da roda: o corpo balança em volta dele, e as mãos escorregam pelo aro em vez de atravessar.
 const RODA=[703.9,1756.6],CABECA=[723.5,247.5],VIDRO=188;
 
@@ -28,6 +29,7 @@ export const CARAS={
  ri:R({r:[1,1],b:[-58,48,2,64,60,48],a:66}),
  oculos:R({b:[-34,66,10,92,52,54],k:1,o:1}),
  festa:R({b:[-50,54,4,70,58,50],a:50,o:1}),
+ grito:R({y:4,b:[-46,54,2,64,50,54],a:56}),
  pisca:R({r:[0,1],b:[-38,64,8,94,52,54],k:1}),
  olha:R({y:13,b:[-36,70,2,94,40,70]}),
  torce:R({y:9,g:1.05,b:[-40,64,2,78,44,64],a:34}),
@@ -66,8 +68,7 @@ function pintaRosto(g,N,c,fecha){
 
 // ---------- braços ----------
 // Cada braço é um tubo: a pintura anda por cima do próprio eixo. A pose são dois ângulos, no ombro e no cotovelo, somados à curva parada; 0 e 0 é a pintura como ela é, com a mão no aro.
-const recua=[[16,-26],[-4,20]],empurra=[[-8,34],[18,-30]]; // esquerdo e direito: os cotovelos dobram para pegar impulso e esticam para o lado da roda
-const apoia=[0,0],alto=[5,150],soco=[10,166],aberto=[4,98],meio=[3,176],aceno=[6,146],magia=[4,182];
+const apoia=[0,0],alto=[9,150],soco=[15,166],aberto=[4,96],meio=[5,172],aceno=[9,146],magia=[9,176];
 const S3=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);};
 const FATIAS=44,COLUNAS=14;
 function eixo(D,lado){ // pontos, direção e comprimento do eixo parado
@@ -77,21 +78,24 @@ function eixo(D,lado){ // pontos, direção e comprimento do eixo parado
  return {P:suave,a:suave.map((p,i)=>{const q=suave[Math.max(0,i-1)],r=suave[Math.min(FATIAS,i+1)];return Math.atan2(r[1]-q[1],r[0]-q[0]);})};
 }
 // vira: onde está, na pintura, o mesmo ponto do outro lado do eixo, a direção do eixo e quanto dele pode virar (nada no ombro, tudo na mão).
-function malha(D,lado){const e=eixo(D,lado),uv=[],q=[],vira=[];for(let i=0;i<=FATIAS;i++)for(let j=0;j<=COLUNAS;j++){const t=(j/COLUNAS*2-1)*D.largo;uv.push(e.P[i][0]-Math.sin(e.a[i])*t,e.P[i][1]+Math.cos(e.a[i])*t);vira.push(e.P[i][0]+Math.sin(e.a[i])*t,e.P[i][1]-Math.cos(e.a[i])*t,e.a[i],S3((i/FATIAS-.50)/.16));}
+function malha(D,lado){const e=eixo(D,lado),uv=[],q=[],vira=[];for(let i=0;i<=FATIAS;i++)for(let j=0;j<=COLUNAS;j++){const t=(j/COLUNAS*2-1)*D.largo;uv.push(e.P[i][0]-Math.sin(e.a[i])*t,e.P[i][1]+Math.cos(e.a[i])*t);vira.push(e.P[i][0]+Math.sin(e.a[i])*t,e.P[i][1]-Math.cos(e.a[i])*t,e.a[i],S3((i/FATIAS-.56)/.14));}
  for(let i=0;i<FATIAS;i++)for(let j=0;j<COLUNAS;j++){const a=i*(COLUNAS+1)+j,b=a+COLUNAS+1;q.push(a,b,a+1,a+1,b,b+1);}return {e,uv,q,vira};}
 // Ao subir, a mão vira a palma para a frente: o polegar, que parado fica do lado do corpo, continua do lado da cabeça.
-// O ombro é do corpo e quase não sai do lugar: quem dobra é o cotovelo, no meio do braço (dono, 01/01/2027: "tem que ser mais pra baixo a divisão do que se mexe"). C é o pulso.
-// Por fora do cotovelo a pelúcia estica; por dentro ela se junta numa prega, com sombra, em vez de atravessar a si mesma.
-const OMBRO=[.06,.40],COTOVELO=[.40,.34],PULSO=[.74,.20],ESTICA=.55;
-function dobra(m,lado,[A,B,C],D,alvo,gira,corpo){
+// O braço fica como no desenho e quem mexe é a mão: a dobra é no pulso (dono, 01/01/2027: "tem que ser mais pra baixo a divisão do que se mexe" e, na volta seguinte, "ainda mais pra baixo, mais a mão que mexe").
+// A levanta um pouco o braço inteiro, B dobra a mão, C é a ponta, que chega atrasada. Por fora a pelúcia estica; por dentro ela se junta numa prega, com sombra, em vez de atravessar a si mesma.
+// puxa: quantos graus a mão está à frente do corpo em volta da roda, quando segura o aro. O ombro não sente, a mão vai inteira. agacha: o corpo desce e a mão fica.
+const BRACO=[.06,.40],MAO=[.56,.30],PONTA=[.78,.18],ESTICA=1.05;
+function dobra(m,lado,[A,B,C],D,alvo,gira,corpo,puxa,agacha){
  const g=-lado*Math.PI/180,P=m.e.P,o=[],X=[P[0]],forte=Math.min(1,Math.abs(A+B)/50);
- for(let i=0;i<=FATIAS;i++){const s=i/FATIAS;o.push(g*(A*S3((s-OMBRO[0])/OMBRO[1])+B*S3((s-COTOVELO[0])/COTOVELO[1])+C*S3((s-PULSO[0])/PULSO[1])));
-  if(i){const h=(o[i]+o[i-1])/2,e=1+ESTICA*S3((Math.abs(B)-55)/85)*S3((s-.36)/.12)*(1-S3((s-.80)/.12)),c=Math.cos(h)*e,n=Math.sin(h)*e,dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1];X.push([X[i-1][0]+dx*c-dy*n,X[i-1][1]+dx*n+dy*c]);}}
+ for(let i=0;i<=FATIAS;i++){const s=i/FATIAS;o.push(g*(A*S3((s-BRACO[0])/BRACO[1])+B*S3((s-MAO[0])/MAO[1])+C*S3((s-PONTA[0])/PONTA[1])));
+  if(i){const h=(o[i]+o[i-1])/2,e=1+ESTICA*S3((Math.abs(B)-40)/95)*S3((s-.52)/.12)*(1-S3((s-.88)/.12)),c=Math.cos(h)*e,n=Math.sin(h)*e,dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1];X.push([X[i-1][0]+dx*c-dy*n,X[i-1][1]+dx*n+dy*c]);}}
+ if(puxa||agacha)for(let i=0;i<=FATIAS;i++){const w=S3((i/FATIAS-.10)/.66),a=puxa*w*Math.PI/180,c=Math.cos(a),n=Math.sin(a),x=X[i][0]-RODA[0],y=X[i][1]-RODA[1];X[i]=[RODA[0]+x*c-y*n,RODA[1]+x*n+y*c-agacha*w];}
+ const a=X.map((p,i)=>{const q=X[Math.max(0,i-1)],r=X[Math.min(FATIAS,i+1)];return Math.atan2(r[1]-q[1],r[0]-q[0]);}),volta=v=>Math.atan2(Math.sin(v),Math.cos(v));
  for(let i=0,k=0;i<=FATIAS;i++){
-  const a=m.e.a[i]+o[i],p=Math.max(0,i-2),q=Math.min(FATIAS,i+2),ds=Math.hypot(X[q][0]-X[p][0],X[q][1]-X[p][1]),kp=(m.e.a[q]+o[q]-m.e.a[p]-o[p])/Math.max(ds,30)*forte*S3((i/FATIAS-.30)/.14);
+  const p=Math.max(0,i-2),q=Math.min(FATIAS,i+2),ds=Math.hypot(X[q][0]-X[p][0],X[q][1]-X[p][1]),kp=volta(a[q]-a[p])/Math.max(ds,30)*forte*S3((i/FATIAS-.34)/.16),r0=volta(a[i]-m.e.a[i])+corpo,cs=Math.cos(a[i]),sn=Math.sin(a[i]);
   for(let j=0;j<=COLUNAS;j++){
    let t=(j/COLUNAS*2-1)*D.largo,r=t*kp,sombra=1;if(r>.5){const novo=.5+.44*(1-Math.exp(-(r-.5)/.44));sombra=1-.62*S3((r-.5)/1.1);t*=novo/r;}
-   alvo[k]=X[i][0]-Math.sin(a)*t;gira[k++]=Math.cos(o[i]+corpo)*sombra;alvo[k]=X[i][1]+Math.cos(a)*t;gira[k++]=Math.sin(o[i]+corpo)*sombra;}
+   alvo[k]=X[i][0]-sn*t;gira[k++]=Math.cos(r0)*sombra;alvo[k]=X[i][1]+cs*t;gira[k++]=Math.sin(r0)*sombra;}
  }
 }
 
@@ -149,19 +153,35 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
  const clareia=(q,P,halo)=>{for(const [n,v] of [['kd',luz.dir],['kc',luz.luz],['ceu',luz.ceu],['chao',luz.chao],['esq',luz.esq],['dir',luz.dir2],['halo',halo]])q.uniform3fv(P.u(n),v);};
 
  // ---------- estado ----------
- let t=Math.random()*40,hora=0,humor='idle',u=0,parou=null,coluna=0,empurrou=9,vez=0,dura=900,volta=0,brilho=0,pintada=null,fecha=0,fechada=-1;
+ let t=Math.random()*40,hora=0,humor='idle',u=0,parou=null,coluna=0,vez=0,dura=900,volta=0,brilho=0,pintada=null,fecha=0,fechada=-1;
  let luz=LUZ.circus.sol,alvoLuz=luz,cor='rosa',antes='rosa',passa=1,marcada=null,cara=CARAS.normal;
  const mola=(k,c)=>({x:0,v:0,k,c,vai(alvo,dt){this.v+=((alvo-this.x)*this.k-this.v*this.c)*dt;this.x+=this.v*dt;return this.x;}});
  const bE=[mola(250,19),mola(210,16)],bD=[mola(250,19),mola(210,16)],balanco=mola(420,30),hx=mola(160,18),hy=mola(260,20),hg=mola(150,16),hk=mola(260,20),ocul=mola(190,17);
  const tom={forca:1,sorri:false,ginga:0,bis:false};
+ // SPIN em três tempos: 'arma' (agarra o aro, abaixa e puxa a roda para trás, e segura até o jogo responder), 'leva' (arremessa, com a mão presa na roda) e solto (os braços passam do ponto e sobem para torcer).
+ // mao é o ângulo das mãos em volta da roda; torta, quanto a roda está fora do lugar por causa delas.
+ const CORPO=.55;let fase='',ts=0,mao=0,mao0=0,torta=0,solto=9;const puxa=mola(240,21),agacha=mola(300,22);
+ function segura(dt){
+  solto+=dt;ts+=dt;
+  if(fase==='arma'){const q=1-Math.min(1,ts/.19);mao=torta=MAOS.puxa*(1-q*q*q)+(ts>.19?.45*Math.sin(ts*52):0);if(ts>2.5){fase='';mao0=torta;solto=.3;}}
+  else if(fase==='leva'){const f=Math.max(0,ts)*1e3;torta=mao0;mao=mao0+maos(f);if(f>=MAOS.ms){fase='';solto=f/1e3-MAOS.ms/1e3;puxa.v=150;balanco.v=Math.min(balanco.v,110);}}
+  else if(torta){torta=mao0*(1-S3((solto)/.26));if(Math.abs(torta)<.01)torta=0;}
+ }
  const pulso=(a,d)=>Math.sin(Math.PI*Math.min(1,Math.max(0,(u-a)/d)));
+ function empurrao(){
+  const p={c:'forca',E:[0,-16],D:[0,-16],x:0,y:0,g:0,k:1,corpo:0,baixa:0};
+  if(fase==='arma'){p.y=42;p.x=46;p.g=-7;p.k=1.05;p.baixa=30;if(ts>.19)p.x+=3*Math.sin(ts*52);}
+  else if(fase==='leva'){p.c=ts<.10?'forca':'grito';p.E=[-6,14];p.D=[6,-22];p.y=12;p.x=30;p.g=13;p.baixa=-10;}
+  else{p.c='grito';p.E=[6,64];p.D=[6,74];p.y=-2;p.x=14;p.g=8;p.corpo=10;p.baixa=-12;}
+  return p;
+ }
  // A pose de cada humor: cara, braços e cabeça. Nada fica congelado: parado ele respira, pisca e olha em volta.
  function pose(m,u){
+  if(fase||solto<.15)return empurrao();
   const p={c:'normal',E:apoia,D:apoia,x:0,y:0,g:0,k:1};
   if(m==='root'){
-   // Empurra a roda com as duas mãos e levanta os braços para torcer até as fitas pararem (dono, 01/01).
-   if(empurrou<.42){p.c=empurrou<.35?'forca':'torce';p.y=empurrou<.11?4:15;p.g=empurrou<.11?-4:7;if(empurrou<.37)[p.E,p.D]=empurrou<.11?recua:empurra;return p;}
-   const b=Math.sin(u*9.2),passo=parou===null?0:Math.max(0,1-(t-parou)/.22);p.c='torce';p.E=[alto[0]+7*b,alto[1]-9*b];p.D=[alto[0]-7*b,alto[1]+9*b];p.y=5+5*Math.abs(b)+12*passo;p.g=2.6*Math.sin(u*4.6);p.x=(coluna-1)*9;return p;
+   // Torce até as fitas pararem, balançando as mãos.
+   const b=Math.sin(u*9.2),passo=parou===null?0:Math.max(0,1-(t-parou)/.22);p.c='torce';p.E=[alto[0]+5*b,alto[1]-22*b];p.D=[alto[0]-5*b,alto[1]+22*b];p.y=5+5*Math.abs(b)+12*passo;p.g=2.6*Math.sin(u*4.6);p.x=(coluna-1)*9;return p;
   }
   if(m==='quase'||m==='unha'){
    // Suspense: congela com os braços no ar, olho arregalado e a cabeça indo para a frente. Com vilão no par, os braços fecham perto do rosto.
@@ -199,14 +219,16 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
  const SEM_PREMIO=new Set(['sad','ombro','nega','espera','anima','torce']);
 
  return {
-  tom,get humor(){return humor;},get calmo(){return humor==='idle'&&u>.6&&empurrou>.9;},get cor(){return cor;},get proxima(){return marcada?.cor||cor;},
+  tom,get humor(){return humor;},get calmo(){return humor==='idle'&&u>.6&&!fase&&solto>.9;},get parado(){return calmo;},get segura(){return !!fase;},get torta(){return torta;},get mao(){return mao;},get cor(){return cor;},get proxima(){return marcada?.cor||cor;},
   play(m){
    if(m==='idle'&&(humor==='cheer'||humor==='dance')&&u<1.3){volta=1.3-u;return;} // a comemoração não é cortada no meio; humor novo corta na hora
-   volta=0;if(m==='root'&&empurrou>.9)this.empurra();
-   humor=m;u=0;parou=null;if(m==='root')coluna=0;if(m==='tap')brilho=1;
+   volta=0;
+   humor=m;u=0;parou=null;if(m==='root'){coluna=0;pinta('rosa',0);}if(m==='tap')brilho=1;
    if(m==='surprise')pinta('vermelho');else if(m==='idle')pinta('rosa',cor==='vermelho'?0:420);else if(SEM_PREMIO.has(m))pinta('rosa',200);else if((m==='cheer'||m==='dance')&&(marcada?.cor||cor)==='rosa')pinta('dourado');
   },
-  empurra(){empurrou=0;pinta('rosa',0);},
+  empurra(){if(!calmo&&fase!=='arma'){fase='arma';ts=0;}pinta('rosa',0);},
+  // A roda saiu há s segundos: a partir daqui a mão vai com ela.
+  larga(s=0){if(calmo)return;mao0=fase==='arma'?torta:0;fase='leva';ts=s;},
   reelStop(c){parou=t;coluna=Math.min(2,c+1);},
   suspense(v,ms){dura=ms||900;this.play(v||vez++%2?'unha':'quase');}, // com vilão no par, sempre as mãos perto do rosto
   pinta,
@@ -215,21 +237,21 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
   avanca(dt){
    hora+=dt; // a cor conta o tempo de verdade: em celular lento os quadros rareiam, e ela não pode atrasar com eles
    const cheio=dt;luz=luz===alvoLuz?luz:mist(luz,alvoLuz,1-Math.exp(-Math.min(.1,dt)*3.2));
-   dt=Math.min(.05,dt);t+=dt;u+=dt;empurrou+=dt;if(volta&&(volta-=dt)<=0){volta=0;u=9;this.play('idle');}if(marcada&&hora*1e3>=marcada.em){if(marcada.cor!==cor){antes=cor;cor=marcada.cor;passa=0;brilho=Math.max(brilho,cor==='rosa'?0:.9);}marcada=null;}
+   segura(Math.min(.5,dt));dt=Math.min(.05,dt);t+=dt;u+=dt;if(volta&&(volta-=dt)<=0){volta=0;u=9;this.play('idle');}if(marcada&&hora*1e3>=marcada.em){if(marcada.cor!==cor){antes=cor;cor=marcada.cor;passa=0;brilho=Math.max(brilho,cor==='rosa'?0:.9);}marcada=null;}
    passa=Math.min(1,passa+Math.min(.25,cheio)/.62);brilho*=Math.exp(-dt*3.4);
    const p=pose(humor,u);let q=CARAS[p.c];if(p.olhar)q={...q,x:p.olhar[0],y:q.y+p.olhar[1]};
    const oc=calmo?q.o:ocul.vai(q.o,Math.min(dt,.033));cara={...mist(cara,q,calmo?1:1-Math.exp(-dt*21)),o:Math.max(0,oc)};
    // Pisca a cada quatro segundos e pouco; nunca de óculos, rindo ou no susto.
    const ci=t%4.3,pode=!calmo&&['normal','contente','olha','triste'].includes(p.c);fecha=pode?Math.max(0,1-Math.abs(ci-4.1)/.085):0;
    const f=tom.forca,n=Math.max(1,Math.ceil(dt/.012)),h=dt/n,ca=calmo?0:1;
-   const emp=empurrou<.11?-2.6:empurrou<.40?7:0; // a roda sai para a direita por 0,38 s (vaivem.mjs): o corpo vai junto
    for(let i=0;i<n;i++){
     for(const [b,a] of [[bE,p.E],[bD,p.D]])b.forEach((m,j)=>m.vai(a[j]*ca,h));
-    balanco.vai(emp*ca,h);hx.vai(p.x*f*ca,h);hy.vai(p.y*(p.y<0?1:f)*ca,h);hg.vai(p.g*f*ca,h);hk.vai(p.k-1,h);
+    if(!fase)balanco.vai((p.corpo||0)*ca,h);agacha.vai((p.baixa||0)*ca,h);if(!fase)puxa.vai(0,h);hx.vai(p.x*f*ca,h);hy.vai(p.y*(p.y<0?1:f)*ca,h);hg.vai(p.g*f*ca,h);hk.vai(p.k-1,h);
    }
+   if(fase){const v=mao*CORPO;balanco.v=dt?(v-balanco.x)/dt:0;balanco.x=v;puxa.x=mao-v;} // a mão não escorrega no aro: o que o corpo não andou, o braço estica
   },
   desenha(){
-   const res=(calmo?0:.006*Math.sin(t*1.9))+Math.max(-.02,Math.min(.03,balanco.v*-.0004)),B=vezes(giro(balanco.x*Math.PI/180,...RODA),escala(1-res*.5,1+res,724,790));
+   const res=(calmo?0:.006*Math.sin(t*1.9))+Math.max(-.02,Math.min(.03,balanco.v*-.0004)),B=vezes(vezes(giro(balanco.x*Math.PI/180,...RODA),anda(0,agacha.x)),escala(1-res*.5,1+res,724,790));
    // A cabeça não sobe mais que 4 pontos: acima disso ela encosta no passaporte.
    const C=vezes(vezes(B,vezes(anda(hx.x,Math.max(-4,hy.x)),vezes(giro(hg.x*Math.PI/180,CABECA[0],420),escala(1+hk.x,1+hk.x,CABECA[0],420)))),anda(...CABECA));
    if(fecha!==fechada||!pintada||longe(pintada,cara)>.012){
@@ -244,7 +266,7 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
    tg.uniformMatrix3fv(tc.u('M'),false,C);tg.uniformMatrix3fv(tc.u('V'),false,V);tg.uniform4fv(tc.u('F'),fa);tg.uniform1f(tc.u('t'),t);tg.uniform1f(tc.u('e'),Math.min(1.1,brilho)+(cor==='dourado'&&!calmo?.28+.24*Math.sin(t*9):0));tg.uniform1f(tc.u('m'),s);
    const cl=n=>CLARA[n]||0;tg.uniform1f(tc.u('claro'),cl(antes)*(1-s)+cl(cor)*s);'abc'.split('').forEach((n,i)=>{tg.uniform3fv(tc.u(n+1),c1[i]);tg.uniform3fv(tc.u(n+2),c2[i]);});clareia(tg,tc,halo);tg.uniform1f(tc.u('bola'),luz.bola);{const a=(balanco.x+hg.x)*Math.PI/180;tg.uniform2f(tc.u('G'),Math.cos(a),Math.sin(a));}tg.drawArrays(tg.TRIANGLE_STRIP,0,4);
    const W=vista(VISTA.frente);g.viewport(0,0,frente.width,frente.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(fp.P);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,F.folha);g.uniform1i(fp.u('T'),0);g.uniformMatrix3fv(fp.u('M'),false,B);g.uniformMatrix3fv(fp.u('V'),false,W);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,F.volume);g.uniform1i(fp.u('N'),1);g.activeTexture(g.TEXTURE0);clareia(g,fp,halo);g.uniform3fv(fp.u('B'),meio);
-   lados.forEach((a,i)=>{const b=i?bD:bE;dobra(a.m,a.l,[b[0].x,b[1].x,Math.max(-24,Math.min(24,b[1].v*-.03))],D,a.pos,a.gira,rolo);g.bindBuffer(g.ARRAY_BUFFER,a.gb);g.bufferSubData(g.ARRAY_BUFFER,0,a.gira);g.vertexAttribPointer(2,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.vb);g.bufferSubData(g.ARRAY_BUFFER,0,a.pos);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.uv);g.vertexAttribPointer(1,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.vira);g.vertexAttribPointer(3,4,g.FLOAT,false,0,0);g.uniform1f(fp.u('W'),S3((b[1].x-18)/46));g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,a.ix);g.uniform4fv(fp.u('F'),a.q);g.drawElements(g.TRIANGLES,a.m.q.length,g.UNSIGNED_SHORT,0);});
+   lados.forEach((a,i)=>{const b=i?bD:bE;dobra(a.m,a.l,[b[0].x,b[1].x,Math.max(-24,Math.min(24,b[1].v*-.03))],D,a.pos,a.gira,rolo,puxa.x,agacha.x);g.bindBuffer(g.ARRAY_BUFFER,a.gb);g.bufferSubData(g.ARRAY_BUFFER,0,a.gira);g.vertexAttribPointer(2,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.vb);g.bufferSubData(g.ARRAY_BUFFER,0,a.pos);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.uv);g.vertexAttribPointer(1,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.vira);g.vertexAttribPointer(3,4,g.FLOAT,false,0,0);g.uniform1f(fp.u('W'),S3((b[1].x-18)/46));g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,a.ix);g.uniform4fv(fp.u('F'),a.q);g.drawElements(g.TRIANGLES,a.m.q.length,g.UNSIGNED_SHORT,0);});
   },
   // Onde está um ponto do rosto na tela de trás, de 0 a 1. Zero, zero é o meio da bola.
   ponto(x=0,y=0){const m=this.matriz;if(!m)return [(CABECA[0]-VISTA.tras[0])/VISTA.tras[2],(CABECA[1]-VISTA.tras[1])/VISTA.tras[3]];return [(m[0]*x+m[3]*y+m[6]+1)/2,(1-m[1]*x-m[4]*y-m[7])/2];},
