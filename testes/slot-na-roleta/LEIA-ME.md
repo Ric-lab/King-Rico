@@ -133,6 +133,9 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `roda.mjs` | papel e aro da slot, centralização, ponteiro, contadores em arco |
 | `vaivem.mjs` | o vai e vem da roda no giro e a freada |
 | `zoom.mjs` | o pulinho do King em cada momento da rodada; o zoom da roda e da slot está em `roda.css` |
+| `rico-robot.mjs`, `rico-robot.test.mjs` | o Rico Robot: cristal, rosto de luz, braços que dobram, empurrão na roda e a cor de cada momento; ver "Rico Robot" |
+| `rico-luz.mjs` | a luz de cada cidade e de cada hora dela no pelo do Rico Robot; gerado por `arte/rico/luz.py` |
+| `arte/rico/` | a pintura aprovada dele separada em tronco, braços, borda e cristal, sem a luz pintada e com o volume numa folha à parte (`pecas.py`), e a medição da luz dos fundos (`luz.py`) |
 | `king-animado.mjs`, `king-animado.test.mjs` | o King que se mexe por peças, no lugar das 12 imagens, e a troca entre ele e o de antes; ver "King animado" |
 | `medalhoes.mjs`, `avisos.js` | os medalhões da trinca, da troca e da defesa e os aros de aviso dos vilões, como estão na V-101 do site |
 | `minis.cjs`, `arte/minis/` | fotografa os cenários daqui para o botão de fundo; rodar de novo quando um cenário mudar |
@@ -175,11 +178,25 @@ Peças que só existem no teste (`pecas.py <lugar> <peças>`): egypt `piramides 
 | `VERSOES.md` | todas as publicações do teste, contadas desde a primeira; o número da linha do alto aparece no menu, ao lado de "TESTE". Some uma linha antes de publicar |
 | `montar.mjs` | copia a base, aplica as trocas e gera o site com caminhos relativos e o `?v=` de cada arquivo tirado do conteúdo final |
 
+## Rico Robot
+
+Pedido do dono em 01/01/2027: "ajuste isso e ponha ele no jogo". É o boneco de pelúcia da imagem oficial dele, com o rosto de luz dentro de uma bola de cristal. Abre por padrão desde a V-139; na aba Escolhas, o grupo Personagem troca entre ele, o King animado e o King de antes, e um segundo grupo mostra cada cor sem girar nem pagar.
+
+- **A cor diz o que aconteceu, e só depois que o resultado está na tela** (`ATRASO`, 0,26 s): rosa claro normal, dourado prêmio, verde joia, azul escudo, vermelho vilão, branco carimbo do passaporte. Com mais de uma coisa na mesma trinca vale carimbo, escudo, joia e prêmio, nessa ordem; no total fica dourado. **Suspense nunca muda a cor:** quem conta o suspense é o olho arregalado, a tremida e os braços. Não é cor chapada: o cristal tem névoa e raios que andam, e a cor nova nasce no meio e toma a bola.
+- **Rosto:** parado, olho redondo e a boca mais grossa e mais longe dos olhos; sem nariz. Malandro é de óculos escuros, que descem por dentro do cristal (embalo no topo, piscada, dança). Há também contente, feliz, rindo, torcendo, esforço, tenso, susto, bravo e triste (`CARAS`).
+- **No SPIN** ele empurra a roda para o lado em que ela sai, com as mãos no aro, e depois levanta os braços para torcer até as fitas pararem.
+- **A luz da joia e a do escudo saem do meio do rosto** (`joia()`), e a peça voa até lá. Nessa hora as mãos ficam ao lado da cabeça.
+- **A luz no pelo é a da cidade** (dono, 01/01/2027: a imagem dele "tem luz aplicada e isso precisa ser ajustado em cada cidade do jogo"). A luz que vinha na pintura saiu; o jogo ilumina com a cor do céu, do chão e dos dois lados, medidas em cada fundo, e com a direção do sol, da lua ou das lâmpadas que se veem nele. São 15 lugares e 34 luzes: Egito, Paris, Nova York e Londres mudam junto com o relógio da cidade (`KingRicoHora`, em `vida.mjs`). O reflexo do vidro fica do lado da luz, e de noite o cristal clareia o pelo em volta. **Fundo novo ou refeito:** rodar `luz.py` e, se a luz principal mudou de lado, acertar a linha dele na tabela; `rico-robot.test.mjs` acusa lugar sem luz.
+- **Como é feito:** duas telas, uma atrás da roda (tronco, cabeça e cristal) e outra na frente dela e atrás da slot (braços). Cada braço é a pintura dele dobrada ao longo do próprio eixo; parado, é o desenho sem mudança. Medidas em pontos da imagem de 1448x1264.
+- **Com a slot aumentada** ele sobe menos que o King e vai um pouco para a direita, para a cabeça não encostar no passaporte.
+- **Menos movimento no aparelho:** só troca de cara e de cor. Sem WebGL ou sem a folha, fica o King de antes.
+- **Peso:** 62 KB de imagem. Parado, 30 quadros por segundo; reagindo, até 60. **Em celular de verdade não foi medido.**
+
 ## King animado
 
 Pedido do dono em 30/12: "Sim, coloca o king animado no teste da roleta". É o King aprovado, o mesmo desenho, cortado em peças e movido por código; as peças e as regras de movimento estão em [`testes/king-em-camadas`](../king-em-camadas/LEIA-ME.md). `montar.mjs` copia de lá e liga no jogo.
 
-- **Abre por padrão.** Na aba Escolhas, o grupo King troca entre "King animado" e "King de antes", e a escolha fica guardada no aparelho. Quem fica no animado não baixa as 12 imagens do outro.
+- **Abriu por padrão da V-137 à V-138;** desde a V-139 quem abre é o Rico Robot. Na aba Escolhas, o grupo Personagem troca os três, e a escolha fica guardada no aparelho. Quem não escolhe o de antes não baixa as 12 imagens dele.
 - **Quem manda nele é o jogo de sempre** (`KingRico.dc.html`): humor, embalo e a parada de cada fita chegam pelas mesmas chamadas. `king-animado.mjs` só desenha.
 - **Suspense:** quando a última fita acende, ora ele se debruça sobre ela, ora rói a unha. Com dois vilões é sempre a unha, e ela continua enquanto o vilão estiver na tela. No ritmo rápido ele se apressa, para a mão chegar à boca antes de a fita parar.
 - **Os raios verde e azul** saem da joia do cajado e da coroa onde elas estiverem naquele quadro.
@@ -191,7 +208,7 @@ Pedido do dono em 30/12: "Sim, coloca o king animado no teste da roleta". É o K
 Pedido do dono em 29/12: "tem tanto efeito visual, acho que tem uns meio ?? Organiza isso tipo com regras claras, se algum sobrar tudo bem a gente tira". Efeito novo só entra se couber nas sete regras; `efeitos.test.mjs` e `conferir.cjs` guardam as que dão para medir.
 
 1. **Todo efeito diz uma coisa:** o que aconteceu, com qual peça ou quanto valeu. Se não diz, sai.
-2. **Uma cor, um recado:** rosa é trinca, verde é joia, azul é escudo, vermelho é vilão, dourado é prêmio.
+2. **Uma cor, um recado:** rosa é trinca, verde é joia, azul é escudo, vermelho é vilão, dourado é prêmio. No cristal do Rico Robot, rosa claro é o normal e branco é o carimbo.
 3. **Uma estrela por momento.** O resto da tela ajuda ou fica quieto.
 4. **A festa é do tamanho do prêmio.** Cada degrau tem uma coisa que o de baixo não tem, e o embalo não pula degrau.
 5. **A luz fica atrás das peças** e nunca tapa número da roda nem visor. O raio do King é a exceção, e acaba na peça que ele muda.

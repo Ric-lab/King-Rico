@@ -24,7 +24,7 @@ async function troca(arquivo,...pares){
  await writeFile(f,t);
 }
 const P='prototypes/circus-preview/';
-for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','agua.mjs','zoom.mjs','sessao.mjs','festa.mjs','king-animado.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
+for(const f of ['roda.mjs','vaivem.mjs','vizinhas.mjs','vida.mjs','agua.mjs','zoom.mjs','sessao.mjs','festa.mjs','king-animado.mjs','rico-robot.mjs','rico-luz.mjs'])await cp(path.join(aqui,f),path.join(jogo,P,f));
 // Uma música por lugar, no lugar da música única da base.
 await cp(path.join(aqui,'musica.mjs'),path.join(jogo,'ui/park/circus-music.js'));
 await cp(path.join(aqui,'musica/faixas'),path.join(jogo,'assets/music'),{recursive:true});
@@ -569,7 +569,7 @@ await troca(P+'test-picker.mjs',["  // Fundo: a mesma escolha",`  const abre=glo
    list.lastChild.append(aviso);
   }
   // Fundo: a mesma escolha`]);
-for(const f of ['passaporte.test.mjs','sessao.test.mjs','daily-reward.test.mjs','efeitos.test.mjs','king-animado.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
+for(const f of ['passaporte.test.mjs','sessao.test.mjs','daily-reward.test.mjs','efeitos.test.mjs','king-animado.test.mjs','rico-robot.test.mjs'])await cp(path.join(aqui,f),path.join(jogo,'tests',f));
 // Saldo e fundo escolhido próprios, para nunca se misturar com os da prévia.
 await troca(P+'browser-wallet.mjs',["'kingRico.cascata.v1'","'kingRico.teste.slotNaRoleta.v1'"]);
 // O fundo se escolhe só na aba Escolhas (dono, 26/12): o botão ao lado da engrenagem tapava o monumento.
@@ -592,20 +592,23 @@ for(const [arquivo,pares] of Object.entries(TROCAS))await troca(arquivo,...pares
 const camadas=path.join(aqui,'../king-em-camadas');
 await cp(path.join(camadas,'king-camadas.mjs'),path.join(jogo,P,'king-camadas.mjs'));await cp(path.join(camadas,'king-atlas.webp'),path.join(jogo,cenas,'roda-king.webp'));
 await writeFile(path.join(jogo,P,'king-pecas.mjs'),'export default '+await readFile(path.join(camadas,'king.json'),'utf8'));
+// Rico Robot (dono, 01/01/2027: "ajuste isso e ponha ele no jogo"): o boneco de pelúcia dele em peças (arte/rico/pecas.py), movido por rico-robot.mjs. É ele quem abre; os dois King ficam na aba Escolhas.
+for(const [de,para] of [['rico-robot.webp','roda-rico-robot.webp'],['rico-cristal.webp','roda-rico-cristal.webp'],['rico-volume.webp','roda-rico-volume.webp']])await cp(path.join(aqui,'arte/rico',de),path.join(jogo,cenas,para));
+await writeFile(path.join(jogo,P,'rico-pecas.mjs'),'export default '+await readFile(path.join(aqui,'arte/rico/rico-robot.json'),'utf8'));
 for(const f of ['KingRico.dc.html','King Rico.dc.html'])await troca(f,
  // Escondida, a imagem não baixa.
- ['<img data-f=','<img loading="lazy" data-f='],['img.decode?.().catch(() => {});',"if (document.documentElement.dataset.king !== 'animado') img.decode?.().catch(() => {});"],
+ ['<img data-f=','<img loading="lazy" data-f='],['img.decode?.().catch(() => {});',"if (document.documentElement.dataset.king === 'antes') img.decode?.().catch(() => {});"],
  ['this._api = { tom:','this._api = { motor: null, humor: () => this.mood(), tom:'],['reelStop: column => {','reelStop: column => {\n      this._api.motor?.reelStop(column);'],
  ['window.KingRico = this._api;',"window.KingRico = this._api; window.dispatchEvent(new Event('king-rico'));"],['play(m) {\n','play(m) {\n    this._api?.motor?.play(m);\n'],
  ["if (this._bis && now - this.mt >= 2500) this.play('idle');\n","if (this._bis && now - this.mt >= 2500) this.play('idle');\n    if (this._api.motor) { const m = this.mood(); if (stage.dataset.kingReaction !== m) stage.dataset.kingReaction = m; return this._api.motor.quadro(now); }\n"]);
-await troca('ui/art-manifest.json',['    "assets/king-rico/violet-v4/blink.webp",','    "assets/scenes/roda-king.webp",\n    "assets/king-rico/violet-v4/blink.webp",']);
-await troca('ui/loading.js',["  const art=JSON.parse(document.getElementById('kr-essential-art')?.textContent||'[]');\n",`  // King animado ou o de antes (aba Escolhas): só as imagens do escolhido seguram a abertura. Com menos movimento ligado no aparelho, o de antes.
-  const raiz=document.documentElement;let rei='animado',reiDesde=0;
-  try{if(localStorage.getItem('kingRico.teste.king')==='antes')rei='antes';}catch{}
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)rei='antes';raiz.dataset.king=rei;
+await troca('ui/art-manifest.json',['    "assets/king-rico/violet-v4/blink.webp",','    "assets/scenes/roda-rico-robot.webp",\n    "assets/scenes/roda-rico-cristal.webp",\n    "assets/scenes/roda-rico-volume.webp",\n    "assets/scenes/roda-king.webp",\n    "assets/king-rico/violet-v4/blink.webp",']);
+await troca('ui/loading.js',["  const art=JSON.parse(document.getElementById('kr-essential-art')?.textContent||'[]');\n",`  // Rico Robot, King animado ou o de antes (aba Escolhas): só as imagens do escolhido seguram a abertura. Com menos movimento ligado no aparelho, no lugar do King animado entra o de antes.
+  const raiz=document.documentElement;let rei='rico',reiDesde=0;
+  try{const q=localStorage.getItem('kingRico.teste.personagem');if(q==='antes'||q==='animado')rei=q;}catch{}
+  if(rei==='animado'&&matchMedia('(prefers-reduced-motion: reduce)').matches)rei='antes';raiz.dataset.king=rei;
   // Esta regra entra já aqui: o estilo do jogo pode chegar depois do King, e as imagens do de antes, à vista, baixariam à toa.
-  document.head.insertAdjacentHTML('beforeend','<style>[data-king=animado] [data-king-player] [data-k=body]{display:none}</style>');
-  const doOutro=rei==='animado'?/\\/king-rico\\/violet-v4\\//:/\\/roda-king\\b/,art=JSON.parse(document.getElementById('kr-essential-art')?.textContent||'[]').filter(src=>!doOutro.test(src));
+  document.head.insertAdjacentHTML('beforeend','<style>:is([data-king=animado],[data-king=rico]) [data-king-player] [data-k=body]{display:none}</style>');
+  const doOutro={rico:/\\/king-rico\\/violet-v4\\/|\\/roda-king\\b/,animado:/\\/king-rico\\/violet-v4\\/|\\/roda-rico-/,antes:/\\/roda-(king|rico)\\b/}[rei],art=JSON.parse(document.getElementById('kr-essential-art')?.textContent||'[]').filter(src=>!doOutro.test(src));
 `],["    if(game==='circus'&&!mounted?.state?.ready)return;\n",`    if(game==='circus'&&!mounted?.state?.ready)return;
     // O King aparece junto com a tela: o animado já ligado, ou as imagens do de antes prontas. Em internet lenta ele chegava depois dela. A tela não espera por ele mais que quatro segundos.
     const poses=game==='circus'&&!window.KingRico?.motor&&[...document.querySelectorAll('[data-king-player] [data-f]')];
@@ -616,10 +619,14 @@ await troca(P+'royal-beam.mjs',[' function spot(tone){\n',' function spot(tone){
 await troca(P+'test-picker.mjs',["  const item=([id,label,art])=>",`  const king=globalThis.KingRicoAnimado;
   if(king){
    const aviso=el('p',{className:'aviso',hidden:true});aviso.setAttribute('role','status');
-   group('King',2,...[['animado','King animado'],['antes','King de antes']].map(([id,nome])=>button(nome,king.qual()===id,async()=>{const texto=await king.escolhe(id);if(!texto)return close();aviso.textContent=texto;aviso.hidden=false;})));
+   group('Personagem',3,...[['rico','Rico Robot'],['animado','King animado'],['antes','King de antes']].map(([id,nome])=>button(nome,king.qual()===id,async()=>{const texto=await king.escolhe(id);if(!texto)return close();aviso.textContent=texto;aviso.hidden=false;})));
    list.lastChild.append(aviso);
+   if(king.qual()==='rico')group('Cores do Rico Robot (só para ver)',3,...[['Esmeralda','tap','verde'],['Escudo','tap','azul'],['Vilão','surprise','vermelho'],['Prêmio','cheer','dourado'],['Carimbo','happy','branco'],['Festa','dance','dourado']].map(([nome,humor,cor])=>button(nome,null,()=>{if(busy())return;close();king.mostra(humor,cor);})));
   }
   const item=([id,label,art])=>`]);
+// Cada momento diz a cor: carimbo branco, escudo azul, joia verde, prêmio dourado.
+await troca(P+'royal-ui.mjs',['fc._zoom?.trinca(depth);',"fc._zoom?.trinca(depth,passes.length?'branco':armor.length?'azul':s.ammo.length?'verde':'dourado');"]);
+await troca(P+'royal-power.mjs',['fc._zoom?.poder(true);','fc._zoom?.poder(true,tone);']);
 execFileSync(process.execPath,['scripts/build-preview.mjs'],{cwd:jogo,stdio:'inherit'});
 // Caminhos relativos: o teste abre em qualquer pasta, sem ocupar endereço da prévia nem da oficial.
 await rm(site,{recursive:true,force:true});await cp(path.join(jogo,'dist'),site,{recursive:true});

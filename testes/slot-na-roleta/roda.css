@@ -9,6 +9,12 @@
 [data-king=animado] .tr-king{display:block}
 [data-king=animado] .park-circus-stage .park-mascot{filter:none}
 [data-king=animado] .park-circus-stage .park-mascot [data-k=registration]{animation:none}
+/* Rico Robot (rico-robot.mjs): uma tela atrás da roda e outra, com os braços, na frente dela e atrás da slot. Sobem menos que a roda e vão um pouco para a direita: com a slot aumentada, a cabeça não encosta no passaporte. */
+.tr-rico{display:none;position:absolute;pointer-events:none;translate:calc(var(--tr-rei)*-.22) calc(var(--tr-rei)*.25);transition:translate var(--tr-anda)}
+[data-king=rico] .tr-rico{display:block}
+.tr-rico-tras{z-index:-1}.tr-rico-frente{z-index:0}
+[data-king=rico] .park-circus-stage.park-circus-stage .park-mascot{visibility:hidden;filter:none}
+[data-king=rico] .park-circus-stage .park-mascot [data-k=registration]{animation:none}
 /* Roda */
 .park-circus-stage .kr-wheel.kr-wheel{left:var(--tr-x);top:var(--tr-y);width:0;height:0;overflow:visible;transform-origin:0 0;scale:var(--tr-z);translate:0 calc(var(--tr-sobe)*-1)}
 .park-circus-stage .kr-wheel.kr-wheel .park-wheel-machine{left:0;top:0;transform:translate(-50%,-50%)}

@@ -256,7 +256,10 @@ function cidade(tools,tela,arte,{nuvens,frente,degrau,piso,agua:temAgua},pecas){
  };
  cena();
  const passo=matchMedia('(prefers-reduced-motion:reduce)').matches?0:setInterval(cena,200);
- return ()=>{clearInterval(passo);clearTimeout(espera);agua(false);};
+ // Que horas são na cidade: a que se vê, a que está entrando e quanto dela já se vê. É por aqui que o Rico Robot pega a luz do lugar (rico-luz.mjs).
+ const diz=()=>{const t=agora();let de='sol',para='',m=0;for(const h of [forte,...resto])if(h.vem&&t>h.de&&t<h.ate){const q=quanto(h.pintura,t);if(q>.999){de=h.nome;para='';m=0;}else if(q>0){para=h.nome;m=q;}}return [de,para,m];};
+ globalThis.KingRicoHora=diz;
+ return ()=>{if(globalThis.KingRicoHora===diz)delete globalThis.KingRicoHora;clearInterval(passo);clearTimeout(espera);agua(false);};
 }
 
 // Londres: a roda-gigante, as luzes dela e do 30 St Mary Axe e os ponteiros do Big Ben.

@@ -138,10 +138,10 @@ async function tela(b,w,h){
   await p.waitForFunction(()=>!__fc.cloudBusy()&&!__fc.state.spinning&&!document.querySelector('.tr-cena'),null,{timeout:20000});
   perigo.push(await p.evaluate(j=>new Promise(ok=>{const s=document.querySelector('.park-circus-stage'),t0=performance.now();__fc._festa.demo.suspense(j,true);(function olha(){const c=s.querySelector('.tr-cena:not(.sai)');if(!c&&performance.now()-t0<9000)return requestAnimationFrame(olha);setTimeout(()=>ok([c?.querySelectorAll('.tr-coluna').length,c?.querySelectorAll('.tr-coluna.vermelha').length,c?.querySelectorAll('.tr-estrela').length,KingRico.motor?.humor].join()),60);})();}),jeito));}
  await p.waitForFunction(()=>!__fc.cloudBusy()&&!__fc.state.spinning&&!document.querySelector('.tr-cena'),null,{timeout:20000});
- diz(t,'dois vilões iguais deixam a última fita vermelha e o King roendo a unha',perigo.join(' ')==='1,1,0,unha 1,1,0,unha',perigo.join(' '));
+ diz(t,'dois vilões iguais deixam a última fita vermelha e o personagem de mãos no rosto',perigo.join(' ')==='1,1,0,unha 1,1,0,unha',perigo.join(' '));
  diz(t,'suspense no jeito pedido, sem mudar a grade nem deixar rastro',sus[0][0]==='traco'&&sus[0][1]===4&&sus[1][0]==='lupa'&&sus[1][1]===0&&sus.every(x=>x[2]&&x[3])&&sus[0][4]===1&&sus[1][4]>1.09,JSON.stringify(sus));
- // O King animado sente o suspense: ora se debruça sobre a última fita, ora rói a unha.
- diz(t,'o King sente o suspense, de dois jeitos',sus.map(x=>x[5]).sort().join()==='quase,unha',sus.map(x=>x[5]).join());
+ // O personagem sente o suspense de dois jeitos; no Rico Robot, braços no ar ou mãos perto do rosto.
+ diz(t,'o personagem sente o suspense, de dois jeitos',sus.map(x=>x[5]).sort().join()==='quase,unha',sus.map(x=>x[5]).join());
  // Tela parada (dono, 29/12: "faça a onda nas peças começar mais cedo e adicione pequenas reações do King no intervalo entre os giros"): depois de um giro de verdade, a onda vem em perto de um segundo e o King responde em seguida. Os primeiros 0,3 s não contam: a lupa ainda devolve as peças ao tamanho.
  await p.evaluate(()=>__fc.spin());await p.waitForFunction(()=>__fc.cloudBusy()||__fc.state.spinning,null,{timeout:4000}).catch(()=>{});await livre();
  const parada=await p.evaluate(()=>new Promise(fim=>{const K=window.KingRico,play=K.play,t0=performance.now(),l={onda:0,rei:0,qual:''};K.play=m=>{if(!l.rei){l.rei=performance.now()-t0;l.qual=m;}return play(m);};
@@ -207,10 +207,19 @@ async function tela(b,w,h){
  const foi=await p.waitForFunction(()=>KingRicoCloud.park.viagem.lugar===4&&!__fc.cloudBusy()&&!document.querySelector('.kr-passe')&&document.querySelector('.kr-life')?.dataset.life==='new-york',null,{timeout:12000}).then(()=>true,()=>false);
  diz(t,'a viagem leva ao lugar novo e libera o giro',foi,await p.evaluate(()=>KingRicoCloud.park.viagem.lugar+'º lugar, '+document.querySelector('.kr-life')?.dataset.life+', contador '+document.querySelector('.kr-carimbos span').textContent));
  const v=await p.evaluate(()=>__v);diz(t,'VIAJAR cai direto no lugar novo, sem nada no caminho',v.ms<=500&&v.lugar==='new-york'&&v.livre&&!v.resto,v.ms+' ms, '+v.lugar);
- // King animado (dono, 30/12: "coloca o king animado no teste da roleta"): abre sozinho, sem baixar as 12 imagens do de antes, e a aba Escolhas troca um pelo outro. A ordem: qual, motor ligado, desenho no tamanho da tela, imagens do de antes já baixadas.
- const rei=()=>p.evaluate(()=>{const c=document.querySelector('.tr-king'),r=c?.getBoundingClientRect();return [document.documentElement.dataset.king,!!KingRico.motor,!!r&&r.width>100&&c.width>=Math.floor(r.width*.9),[...document.querySelectorAll('[data-king-player] [data-f]')].filter(i=>i.complete&&i.naturalWidth).length].join();});
- const troca=async (q,certo)=>{await p.evaluate(()=>KingRicoPreviewPicker());await p.locator('#kr-preview-picker button',{hasText:q}).click();await p.waitForFunction(c=>document.documentElement.dataset.king===c&&!!KingRico.motor===(c==='animado'),certo,{timeout:8000}).catch(()=>{});return rei();};
- const reis=[await rei(),await troca('King de antes','antes'),await troca('King animado','animado')];
- diz(t,'King animado abre sozinho e a aba Escolhas troca os dois',reis.join(' ')==='animado,true,true,0 antes,false,false,12 animado,true,true,12',reis.join(' '));
+ // Rico Robot (dono, 01/01/2027). A cor do cristal só muda depois que o resultado está na tela, o suspense não mexe nela, e a luz da joia e do escudo sai do meio do rosto.
+ const cores=await p.evaluate(()=>new Promise(fim=>{const K=KingRico.motor,Z=__fc._zoom,l=[];KingRico.play('root');const t=()=>performance.now();
+  setTimeout(()=>{l.push(K.cor);K.suspense(false,500);},700);setTimeout(()=>{l.push(K.cor);const t0=t();Z.trinca(1,'branco');(function olha(){if(K.cor==='branco'||t()-t0>1500){l.push(K.cor,Math.round(t()-t0));Z.trinca(0);KingRico.play('idle');setTimeout(()=>{l.push(K.cor);fim(l);},900);}else requestAnimationFrame(olha);})();},1300);}));
+ diz(t,'a cor do cristal espera o resultado e o suspense não mexe nela',cores.slice(0,3).join()==='rosa,rosa,branco'&&cores[3]>=230&&cores[3]<700&&cores[4]==='rosa',cores.join());
+ const facho=await p.evaluate(()=>{const [x,y]=KingRico.motor.joia('green'),r=document.querySelector('.tr-rico-tras').getBoundingClientRect(),s=document.querySelector('.park-circus-stage').getBoundingClientRect(),z=s.width/453;return [(x-r.x-r.width*(723.5-260)/928)/z,(y-r.y-r.height*277.5/830)/z].map(v=>+v.toFixed(1));});
+ diz(t,'a luz da joia e do escudo sai do meio do rosto',Math.hypot(...facho)<7,facho.join());
+ // A luz do pelo é a da cidade: troca com o lugar e com a hora dele.
+ const luzes=[];for(const lugar of ['moon','egypt']){await p.evaluate(l=>{const f=__fc._fundos;f.escolhe(f.lista.find(x=>x.id===l));},lugar);await p.waitForFunction(l=>KingRico.motor.lugar?.[0]===l,lugar,{timeout:9000}).catch(()=>{});luzes.push(await p.evaluate(()=>KingRico.motor.lugar.slice(0,2).join(':')));}
+ diz(t,'a luz dele acompanha a cidade e a hora',luzes[0].startsWith('moon')&&/^egypt:(sol|noon)$/.test(luzes[1]),luzes.join());
+ // Ele abre sozinho, sem baixar as 12 imagens do King de antes, e a aba Escolhas troca os três. A ordem: qual, motor ligado, desenho no tamanho da tela, imagens do de antes já baixadas, telas na página.
+ const rei=()=>p.evaluate(()=>{const c=document.querySelector('.tr-king,.tr-rico-tras'),r=c?.getBoundingClientRect();return [document.documentElement.dataset.king,!!KingRico.motor,!!r&&r.width>100&&c.width>=Math.floor(r.width*.9),[...document.querySelectorAll('[data-king-player] [data-f]')].filter(i=>i.complete&&i.naturalWidth).length,document.querySelectorAll('.tr-king,.tr-rico').length].join();});
+ const troca=async (q,certo)=>{await p.evaluate(()=>KingRicoPreviewPicker());await p.locator('#kr-preview-picker button',{hasText:q}).click();await p.waitForFunction(c=>document.documentElement.dataset.king===c&&!!KingRico.motor===(c!=='antes'),certo,{timeout:8000}).catch(()=>{});return rei();};
+ const reis=[await rei(),await troca('King de antes','antes'),await troca('King animado','animado'),await troca('Rico Robot','rico')];
+ diz(t,'Rico Robot abre sozinho e a aba Escolhas troca os três',reis.join(' ')==='rico,true,true,0,2 antes,false,false,12,0 animado,true,true,12,1 rico,true,true,12,2',reis.join(' '));
 }
 (async()=>{const b=await chromium.launch();await Promise.all((process.argv[3]?process.argv[3].split(',').map(x=>x.split('x').map(Number)):[[390,844],[360,640],[430,932],[768,1024],[360,800],[412,915]]).map(([w,h])=>tela(b,w,h)));await b.close();console.log(erros.length?erros.length+' ERRO(S)':'TUDO CERTO');process.exit(erros.length?1:0);})().catch(e=>{console.log(e);process.exit(1);});
