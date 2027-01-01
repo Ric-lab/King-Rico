@@ -6,7 +6,7 @@ import {criaKing,VISTA} from './king-camadas.mjs';
 import dados from './king-pecas.mjs';
 import {criaRico,VISTA as VISTA_RICO} from './rico-robot.mjs';
 import pecasRico from './rico-pecas.mjs';
-import {giro} from './vaivem.mjs';
+import {giro,puxou} from './vaivem.mjs';
 
 const CHAVE='kingRico.teste.personagem',FOLHA='/assets/scenes/roda-king.webp',FOLHA_RICO='/assets/scenes/roda-rico-robot.webp',CRISTAL='/assets/scenes/roda-rico-cristal.webp',VOLUME='/assets/scenes/roda-rico-volume.webp',NADA=()=>{};
 // A joia do cajado e a da coroa no desenho parado: dali saem os raios verde e azul (royal-beam.mjs).
@@ -50,7 +50,7 @@ function poeRico(dono,kit,calmo){
    antes=agora;const t=performance.now();if(agora<medir||!antes)mede();if(t-olhou>180){ilumina(!olhou);olhou=t;}
    Object.assign(rico.tom,dono.tom);if(giro.n!==saiu){saiu=giro.n;rico.larga((agora-passou-giro.em)/1000);}rico.avanca(passou/1000);rico.desenha();
    if(!rico.segura&&palco.classList.contains('tr-empurra')){palco.classList.remove('tr-empurra');pula();pula=NADA;}
-   if(rico.torta!==torta){torta=rico.torta;disco.style.rotate=torta?torta.toFixed(2)+'deg':'';}
+   if(rico.torta!==torta){torta=rico.torta;if(rico.segura)puxou(torta);disco.style.rotate=torta?torta.toFixed(2)+'deg':'';}
    custo+=(performance.now()-t-custo)*.05;
   }
  };

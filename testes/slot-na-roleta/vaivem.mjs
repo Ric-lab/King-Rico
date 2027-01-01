@@ -6,17 +6,21 @@ const SOBE=110,VIRA=380,VIRADA=130,VAI=2.1,VOLTA=-2;
 export const FOLGA=400;
 // Com o Rico Robot, quem põe a roda para girar são as mãos dele (dono, 01/01/2027: "o efeito dele empurrar a roleta precisa melhorar").
 // No toque ele agarra o aro e puxa a roda para trás; quando o jogo responde, leva a roda com as mãos por MAOS.ms, até MAOS.leva graus, e só então ela dispara sozinha.
-export const MAOS={puxa:-12,ms:190,leva:27,curva:2.3};
+// No automático a resposta já está pronta e não há espera: aí o puxão (MAOS.recuo ms) entra no próprio caminho da roda.
+export const MAOS={puxa:-12,recuo:130,ms:190,leva:27,curva:2.3};
+let E=0,D=MAOS.ms,R=0,puxada=0;
+// Quanto as mãos já puxaram a roda antes de ela sair (rico-robot.mjs diz), e por quantos ms elas ainda a levam.
+export const puxou=v=>{puxada=v;},ate=()=>D;
 // Quantos graus as mãos já levaram a roda, t ms depois de ela sair.
-export const maos=t=>MAOS.leva*Math.min(1,Math.max(0,t)/MAOS.ms)**MAOS.curva;
-let E=0;
+export function maos(t){const p=D-MAOS.ms;if(t<p){const q=1-Math.max(0,t)/p;return R*(1-q*q);}return R+MAOS.leva*Math.min(1,Math.max(0,t-p)/MAOS.ms)**MAOS.curva;}
 export const giro={n:0,em:-1e9}; // quantas vezes a roda já saiu, e quando
-export function larga(comMaos,agora){E=comMaos?MAOS.ms:0;giro.n++;giro.em=agora;}
-const arranca=()=>E?{v0:MAOS.leva*MAOS.curva/E,a0:MAOS.leva,sobe:80,vira:VIRA-80}:{v0:0,a0:0,sobe:SOBE,vira:VIRA};
+export function larga(comMaos,agora){const falta=comMaos&&puxada>MAOS.puxa/2;R=falta?MAOS.puxa-puxada:0;D=MAOS.ms+(falta?MAOS.recuo:0);E=comMaos?D:0;puxada=0;giro.n++;giro.em=agora;}
+// Com as mãos a ida solta é mais curta: o revés começa quase na mesma hora de antes e continua sendo a parte mais longa.
+const arranca=()=>E?{v0:MAOS.leva*MAOS.curva/MAOS.ms,a0:R+MAOS.leva,sobe:80,vira:VIRA-MAOS.ms+40}:{v0:0,a0:0,sobe:SOBE,vira:VIRA};
 // Velocidade em graus por ms, com a roda solta há t ms: gira, vira e fica no revés até a hora de parar, mesmo que a rodada demore.
 export function solta(t){
  const {v0,sobe,vira}=arranca();
- if(t<E)return v0*(t/E)**(MAOS.curva-1);
+ if(t<E){const p=D-MAOS.ms;return t<p?2*R*(1-t/p)/p:v0*((t-p)/MAOS.ms)**(MAOS.curva-1);}
  t-=E;
  if(t<sobe)return v0+(VAI-v0)*t/sobe;
  if(t<vira)return VAI;

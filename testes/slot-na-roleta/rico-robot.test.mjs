@@ -1,7 +1,7 @@
 // Rico Robot: sabe tudo o que o jogo pede, não sai do quadro, e a cor do cristal só muda depois que o resultado está na tela. O que depende de tela está em conferir.cjs.
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 import {criaRico,CARAS,CORES,ATRASO,VISTA} from '../prototypes/circus-preview/rico-robot.mjs';import dados from '../prototypes/circus-preview/rico-pecas.mjs';import {LUZ} from '../prototypes/circus-preview/rico-luz.mjs';
-import {FOLGA,MAOS,maos,larga,solta,percurso,freada,freando} from '../prototypes/circus-preview/vaivem.mjs';import {POCKETS,nearest} from '../prototypes/circus-preview/royal-wheel.mjs';
+import {FOLGA,MAOS,maos,ate,puxou,larga,solta,percurso,freada,freando} from '../prototypes/circus-preview/vaivem.mjs';import {POCKETS,nearest} from '../prototypes/circus-preview/royal-wheel.mjs';
 const le=f=>readFile(new URL('../'+f,import.meta.url));
 let pontos=[];const gl=new Proxy({},{get:(_,k)=>/^[A-Z_0-9]+$/.test(String(k))?1:k==='bufferSubData'?(a,b,v)=>{if(v.some(q=>Math.abs(q)>2))pontos.push(v.slice());}:k==='isContextLost'?()=>false:()=>1});
 const papel=new Proxy({},{get:()=>()=>{},set:()=>true});globalThis.document={createElement:()=>({getContext:()=>papel})};
@@ -12,7 +12,10 @@ const HUMORES=['root','happy','wave','tap','sad','surprise','cheer','dance','esp
 test('todo humor do jogo tem pose, e nenhum braço sai do quadro nem perde a conta',async()=>{
  const t=String(await le('KingRico.dc.html')),pede=new Set([...t.matchAll(/\bm === '(\w+)'/g)].map(x=>x[1]));pede.delete('idle');for(const n of pede)assert.ok(HUMORES.includes(n),n);
  const fonte=String(await le('prototypes/circus-preview/rico-robot.mjs'));for(const n of HUMORES)assert.ok(fonte.includes(`'${n}'`),n);
- const [x,y,w]=VISTA.frente;for(const n of HUMORES){const k=novo();roda(k,.3);pontos=[];k.play(n);roda(k,2.6);for(const v of pontos)for(let i=0;i<v.length;i+=2){assert.ok(Number.isFinite(v[i]+v[i+1]),n);assert.ok(v[i]>x-60&&v[i]<x+w+60&&v[i+1]>y-60,`${n} sai em ${v[i].toFixed()},${v[i+1].toFixed()}`);}}
+ // Com o corpo inclinado e tudo: o que sai do quadro aparece cortado reto na tela. A última coluna de cada lado é transparente.
+ const [x,y,w]=VISTA.frente,cabe=(k,s,n)=>{for(let q=0;q<s*60;q++){k.avanca(1/60);pontos=[];k.desenha();const m=k.corpo;for(const v of pontos)for(let i=0;i<v.length;i+=2){const c=i/2%(COL+1);if(c<1||c>=COL)continue;const a=m[0]*v[i]+m[3]*v[i+1]+m[6],b=m[1]*v[i]+m[4]*v[i+1]+m[7];assert.ok(Number.isFinite(a+b),n);assert.ok(a>x&&a<x+w&&b>y,`${n} sai em ${a.toFixed()},${b.toFixed()}`);}}};
+ for(const n of HUMORES){const k=novo();roda(k,.3);k.play(n);cabe(k,2.6,n);}
+ for(const pronta of [false,true]){const k=novo();roda(k,.3);k.empurra();cabe(k,pronta?.02:.4,'puxa');puxou(pronta?0:k.torta);larga(true,0);k.play('root');k.larga();cabe(k,1.4,'arremesso');}
 });
 test('parado, cada braço é a pintura como ela é',()=>{
  const k=novo();roda(k,.2);const [a]=pontos.slice(-2),P=dados.braco;let perto=1e9;for(let i=COL;i<a.length;i+=2*COL+2)perto=Math.min(perto,Math.hypot(a[i]-P.at(-1)[0],a[i+1]-P.at(-1)[1]));assert.ok(perto<1,perto);
@@ -38,16 +41,16 @@ test('o normal tem olho redondo e boca longe dele; óculos só nas caras de mala
 const RODA=[703.9,1756.6],volta=(k,v,a)=>{const g=p=>Math.atan2(p[1]-RODA[1],p[0]-RODA[0])*180/Math.PI;return g(meio(v,1))-g(meio(a,1));};
 test('SPIN: ele agarra o aro, puxa a roda para trás, segura até o jogo responder e arremessa sem a mão escorregar',()=>{
  const k=novo();roda(k,.4);const a=pontos.at(-2);k.empurra();assert.ok(k.segura);roda(k,.3);assert.ok(Math.abs(k.torta-MAOS.puxa)<.6,'puxou '+k.torta);roda(k,.9);assert.ok(k.segura,'solta antes da resposta');
- const antes=k.torta;k.play('root');k.larga();let n=0;while(k.segura&&n<60){n++;roda(k,1/60);if(k.segura)assert.ok(Math.abs(k.mao-(k.torta+maos(n*1e3/60)))<.01,'a mão e a roda andam juntas');}
+ const antes=k.torta;puxou(k.torta);larga(true,0);assert.equal(ate(),MAOS.ms);k.play('root');k.larga();let n=0;while(k.segura&&n<60){n++;roda(k,1/60);if(k.segura)assert.ok(Math.abs(k.mao-(k.torta+maos(n*1e3/60)))<.01,'a mão e a roda andam juntas');}
  assert.ok(Math.abs(n/60*1e3-MAOS.ms)<20,'soltou em '+n+' quadros');assert.ok(k.mao>antes+20);roda(k,.3);assert.equal(k.torta,0);pontos=[];roda(k,.4);assert.ok(meio(pontos.at(-2),1)[1]<meio(a,1)[1]-200,'mãos no alto');
  // Sem resposta do jogo ele larga a roda onde ela estava.
  k.empurra();roda(k,3);assert.equal(k.segura,false);assert.equal(k.torta,0);
- // O jogo respondeu na mesma hora: não há o que puxar.
- k.larga(0);roda(k,.05);assert.equal(k.torta,0);assert.ok(k.segura);roda(k,.3);assert.equal(k.segura,false);
+ // O jogo respondeu na mesma hora (automático): o puxão vai no caminho da própria roda, e a mão vai junto.
+ puxou(0);larga(true,0);assert.equal(ate(),MAOS.ms+MAOS.recuo);k.larga(0);roda(k,MAOS.recuo/1e3);assert.equal(k.torta,0);assert.ok(k.mao<MAOS.puxa+1,'puxou '+k.mao);assert.ok(k.segura);roda(k,.25);assert.equal(k.segura,false);
  const c=novo({calmo:true});c.empurra();assert.equal(c.segura,false);c.larga();assert.equal(c.segura,false);
 });
 test('a roda sai das mãos sem tranco e para sempre no valor confirmado',()=>{
- for(const mao of [true,false]){larga(mao,0);let p=percurso(0);assert.equal(p,0);for(let t=1;t<2600;t++){const q=percurso(t);assert.ok(Math.abs(q-p-(solta(t)+solta(t-1))/2)<.02,`${mao} ${t}`);p=q;}
+ for(const mao of [true,false,'pronta']){puxou(mao===true?MAOS.puxa:0);larga(!!mao,0);let p=percurso(0);assert.ok(Math.abs(p)<1e-9);for(let t=1;t<2600;t++){const q=percurso(t);assert.ok(Math.abs(q-p-(solta(t)+solta(t-1))/2)<.02,`${mao} ${t}`);p=q;}
   assert.ok(Math.max(...Array.from({length:500},(_,t)=>solta(t)))>2.05);assert.ok(solta(1000)<-1.9);
   for(const t of [5,120,189,200,260,420,700,1500])for(const x of [1,2,5,10]){let f=freada({angulo:percurso(t),v:solta(t)},t,m=>nearest(m,x,FOLGA)),q,u=t;do{u+=5;q=freando(f,u);}while(!q.parou&&u<t+4e3);assert.ok(q.parou);assert.equal(POCKETS[((Math.round(-q.angulo/30)%12)+12)%12],x);}}
 });

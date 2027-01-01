@@ -6,7 +6,7 @@
 // A luz do pelo é outra coisa: é a da cidade (rico-luz.mjs), porque a pintura dele vinha com uma luz só (dono, 01/01/2027: "precisa ser ajustado em cada cidade do jogo").
 //   rosa normal · dourado prêmio · verde joia · azul escudo · vermelho vilão · branco carimbo do passaporte
 import {LUZ} from './rico-luz.mjs';
-import {MAOS,maos} from './vaivem.mjs';
+import {MAOS,maos,ate} from './vaivem.mjs';
 export const CORES={ // fundo, meio, clara, luz em volta do rosto
  rosa:[[.74,.20,.50],[1,.55,.78],[1,.94,.98],[1,.56,.79]],branco:[[.56,.53,.66],[.91,.89,.96],[1,1,1],[.92,.90,1]],azul:[[0,.06,.42],[.03,.36,.95],[.62,.93,1],[.21,.79,1]],
  verde:[[0,.20,.10],[.02,.66,.34],[.72,1,.80],[.27,1,.63]],vermelho:[[.28,0,.03],[.86,.05,.10],[1,.72,.55],[1,.42,.30]],dourado:[[.42,.16,0],[.98,.60,.05],[1,.95,.66],[1,.82,.24]]};
@@ -14,7 +14,7 @@ const CLARA={rosa:1,branco:1};
 export const ATRASO=260;
 
 // O que cada tela mostra, em pontos da pintura: x, y, largura, altura.
-export const VISTA={tras:[110,-30,1250,850],frente:[-70,30,1600,930]};
+export const VISTA={tras:[110,-30,1250,850],frente:[-100,30,1750,930]};
 // Centro da roda: o corpo balança em volta dele, e as mãos escorregam pelo aro em vez de atravessar.
 const RODA=[703.9,1756.6],CABECA=[723.5,247.5],VIDRO=188;
 
@@ -164,14 +164,15 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
  function segura(dt){
   solto+=dt;ts+=dt;
   if(fase==='arma'){const q=1-Math.min(1,ts/.19);mao=torta=MAOS.puxa*(1-q*q*q)+(ts>.19?.45*Math.sin(ts*52):0);if(ts>2.5){fase='';mao0=torta;solto=.3;}}
-  else if(fase==='leva'){const f=Math.max(0,ts)*1e3;torta=mao0;mao=mao0+maos(f);if(f>=MAOS.ms){fase='';solto=f/1e3-MAOS.ms/1e3;puxa.v=150;balanco.v=Math.min(balanco.v,110);}}
+  else if(fase==='leva'){const f=Math.max(0,ts)*1e3;torta=mao0;mao=mao0+maos(f);if(f>=ate()){fase='';solto=(f-ate())/1e3;puxa.v=150;balanco.v=Math.min(balanco.v,110);}}
   else if(torta){torta=mao0*(1-S3((solto)/.26));if(Math.abs(torta)<.01)torta=0;}
  }
  const pulso=(a,d)=>Math.sin(Math.PI*Math.min(1,Math.max(0,(u-a)/d)));
  function empurrao(){
   const p={c:'forca',E:[0,-16],D:[0,-16],x:0,y:0,g:0,k:1,corpo:0,baixa:0};
-  if(fase==='arma'){p.y=42;p.x=46;p.g=-7;p.k=1.05;p.baixa=30;if(ts>.19)p.x+=3*Math.sin(ts*52);}
-  else if(fase==='leva'){p.c=ts<.10?'forca':'grito';p.E=[-6,14];p.D=[6,-22];p.y=12;p.x=30;p.g=13;p.baixa=-10;}
+  const resta=ate()/1e3-ts;
+  if(fase==='arma'||fase==='leva'&&resta>MAOS.ms/1e3){p.y=42;p.x=46;p.g=-7;p.k=1.05;p.baixa=30;if(fase==='arma'&&ts>.19)p.x+=3*Math.sin(ts*52);}
+  else if(fase==='leva'){p.c=resta>.09?'forca':'grito';p.E=[-6,14];p.D=[6,-22];p.y=12;p.x=30;p.g=13;p.baixa=-10;}
   else{p.c='grito';p.E=[6,64];p.D=[6,74];p.y=-2;p.x=14;p.g=8;p.corpo=10;p.baixa=-12;}
   return p;
  }
@@ -251,7 +252,7 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
    if(fase){const v=mao*CORPO;balanco.v=dt?(v-balanco.x)/dt:0;balanco.x=v;puxa.x=mao-v;} // a mão não escorrega no aro: o que o corpo não andou, o braço estica
   },
   desenha(){
-   const res=(calmo?0:.006*Math.sin(t*1.9))+Math.max(-.02,Math.min(.03,balanco.v*-.0004)),B=vezes(vezes(giro(balanco.x*Math.PI/180,...RODA),anda(0,agacha.x)),escala(1-res*.5,1+res,724,790));
+   const res=(calmo?0:.006*Math.sin(t*1.9))+Math.max(-.02,Math.min(.03,balanco.v*-.0004)),B=vezes(vezes(giro(balanco.x*Math.PI/180,...RODA),anda(0,agacha.x)),escala(1-res*.5,1+res,724,790));this.corpo=B;
    // A cabeça não sobe mais que 4 pontos: acima disso ela encosta no passaporte.
    const C=vezes(vezes(B,vezes(anda(hx.x,Math.max(-4,hy.x)),vezes(giro(hg.x*Math.PI/180,CABECA[0],420),escala(1+hk.x,1+hk.x,CABECA[0],420)))),anda(...CABECA));
    if(fecha!==fechada||!pintada||longe(pintada,cara)>.012){
