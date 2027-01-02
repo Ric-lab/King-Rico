@@ -218,12 +218,12 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
   if(!q&&ciclo>6.2&&ciclo<8.6){const l=ciclo<7.4?-1:1;p.olhar=[14*l,4];p.g+=2.4*l;p.x+=7*l;}
   return p;
  }
- // Cor: entra ATRASO ms depois do aviso, nasce no meio do cristal e toma a bola.
- function pinta(nova,ms=ATRASO){if(!CORES[nova]||(marcada?marcada.cor:cor)===nova)return;marcada={cor:nova,em:hora*1e3+(ms||0)};}
+ // Cor: entra ATRASO ms depois do aviso (contados do aviso, e não do último quadro: passou() diz quantos ms faz), nasce no meio do cristal e toma a bola.
+ function pinta(nova,ms=ATRASO){if(!CORES[nova]||(marcada?marcada.cor:cor)===nova)return;marcada={cor:nova,em:hora*1e3+rico.passou()+(ms||0)};}
  const SEM_PREMIO=new Set(['sad','ombro','nega','espera','anima','torce']);
 
- return {
-  tom,girando:false,get atras(){return some>=1;},get passando(){return some>0&&some<1;},
+ const rico={
+  tom,passou:()=>0,girando:false,get atras(){return some>=1;},get passando(){return some>0&&some<1;},
   // Onde está o aro da roda agora, nas medidas da pintura: só interessa enquanto os braços passam de um lado para o outro.
   aro(x,y,r){aro=[x,y,r];},
   get humor(){return humor;},get calmo(){return humor==='idle'&&u>.6&&!fase&&solto>.9;},get parado(){return calmo;},get segura(){return !!fase;},get torta(){return torta;},get mao(){return mao;},get cor(){return cor;},get proxima(){return marcada?.cor||cor;},
@@ -281,4 +281,5 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
   ponto(x=0,y=0){const m=this.matriz;if(!m)return [(CABECA[0]-VISTA.tras[0])/VISTA.tras[2],(CABECA[1]-VISTA.tras[1])/VISTA.tras[3]];return [(m[0]*x+m[3]*y+m[6]+1)/2,(1-m[1]*x-m[4]*y-m[7])/2];},
   solta(){for(const q of [tg,g])q.getExtension('WEBGL_lose_context')?.loseContext();}
  };
+ return rico;
 }

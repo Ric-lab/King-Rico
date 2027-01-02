@@ -58,7 +58,7 @@ function poeRico(dono,kit,calmo){
  };
  const cresce=()=>{medir=performance.now()+1500;},cai=()=>{dono.motor=null;raiz.dataset.king='antes';},volta=()=>globalThis.KingRicoAnimado?.escolhe('rico',false);
  addEventListener('resize',cresce);for(const c of telas){c.addEventListener('webglcontextlost',cai);c.addEventListener('webglcontextrestored',volta);}
- mede();motor.play(dono.humor());dono.motor=motor;
+ rico.passou=()=>antes?performance.now()-antes:0;mede();motor.play(dono.humor());dono.motor=motor;
  return ()=>{removeEventListener('resize',cresce);for(const c of telas){c.removeEventListener('webglcontextlost',cai);c.removeEventListener('webglcontextrestored',volta);}if(dono.motor===motor)dono.motor=null;palco.classList.remove('tr-empurra');disco.style.rotate='';telas.forEach(c=>c.remove());rico.solta();};
 }
 
