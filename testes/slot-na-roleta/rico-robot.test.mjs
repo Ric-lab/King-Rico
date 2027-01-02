@@ -49,6 +49,14 @@ test('SPIN: ele agarra o aro, puxa a roda para trás, segura até o jogo respond
  puxou(0);larga(true,0);assert.equal(ate(),MAOS.ms+MAOS.recuo);k.larga(0);roda(k,MAOS.recuo/1e3);assert.equal(k.torta,0);assert.ok(k.mao<MAOS.puxa+1,'puxou '+k.mao);assert.ok(k.segura);roda(k,.25);assert.equal(k.segura,false);
  const c=novo({calmo:true});c.empurra();assert.equal(c.segura,false);c.larga();assert.equal(c.segura,false);
 });
+test('com a roda girando os braços ficam atrás dela, e só voltam para a frente com ela parada',()=>{
+ const k=novo();roda(k,.5);assert.equal(k.atras,false);puxou(0);k.empurra();roda(k,.3);assert.equal(k.atras,false);assert.equal(k.passando,false);
+ puxou(k.torta);larga(true,0);k.play('root');k.larga();k.girando=true;roda(k,.12);assert.equal(k.atras,false,'ainda empurrando');roda(k,.13);assert.equal(k.atras,true);
+ for(const h of ['root','quase','surprise','idle']){k.play(h);roda(k,.8);assert.equal(k.atras,true,h+' com a roda girando');}
+ k.play('happy');k.girando=false;roda(k,1);assert.equal(k.atras,true,'mãos no alto: não há por que trocar');k.play('idle');roda(k,.05);assert.ok(k.passando);roda(k,.2);assert.equal(k.atras,false);assert.equal(k.passando,false);
+ // Giro seguinte com os braços ainda atrás: eles vêm para a frente agarrar o aro.
+ k.larga();k.girando=true;roda(k,.6);assert.equal(k.atras,true);k.girando=false;k.empurra();roda(k,.12);assert.equal(k.atras,false);assert.equal(k.passando,false);
+});
 test('a roda sai das mãos sem tranco e para sempre no valor confirmado',()=>{
  for(const mao of [true,false,'pronta']){puxou(mao===true?MAOS.puxa:0);larga(!!mao,0);let p=percurso(0);assert.ok(Math.abs(p)<1e-9);for(let t=1;t<2600;t++){const q=percurso(t);assert.ok(Math.abs(q-p-(solta(t)+solta(t-1))/2)<.02,`${mao} ${t}`);p=q;}
   assert.ok(Math.max(...Array.from({length:500},(_,t)=>solta(t)))>2.05);assert.ok(solta(1000)<-1.9);

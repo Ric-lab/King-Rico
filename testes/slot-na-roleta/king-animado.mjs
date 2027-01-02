@@ -31,7 +31,9 @@ function poeRico(dono,kit,calmo){
  tras.setAttribute('role','img');tras.setAttribute('aria-label','Rico Robot');frente.setAttribute('aria-hidden','true');
  const rico=criaRico(tras,frente,kit,{calmo});if(!rico)throw Error('sem WebGL');
  roda.before(tras);roda.after(frente);raiz.dataset.king='rico';
- let antes=0,custo=0,medir=performance.now()+1500,olhou=0,lugar='',saiu=giro.n,pula=NADA,torta=0;const disco=roda.querySelector('.park-wheel');
+ let antes=0,custo=0,medir=performance.now()+1500,olhou=0,lugar='',saiu=giro.n,pula=NADA,torta=0;const disco=roda.querySelector('.park-wheel'),maquina=roda.querySelector('.park-wheel-machine'),borda=roda.querySelector('.park-wheel-rim');
+ // O aro nas medidas da pintura dele, para o corte dos braços bater com a beira da roda no tamanho que ela tem agora.
+ const acha=()=>{const a=borda.getBoundingClientRect(),b=frente.getBoundingClientRect(),[x,y,w]=VISTA_RICO.frente,k=w/b.width;rico.aro(x+(a.x+a.width/2-b.x)*k,y+(a.y+a.height/2-b.y)*k,a.width/2*k);};
  // A luz do pelo é a da cidade que está atrás dele, na hora que ela mostra. Ao abrir já vem certa; depois, cada troca é macia.
  const cena=document.querySelector('.park-circus-scene'),ilumina=primeira=>{lugar=[cena?.dataset.place||'circus',...(globalThis.KingRicoHora?.()||[])];rico.cidade(...lugar.concat(['sol','',0].slice(lugar.length-1)),primeira);};
  function mede(){
@@ -48,7 +50,7 @@ function poeRico(dono,kit,calmo){
   quadro(agora){
    const passou=agora-antes;if(passou<(custo>PESADO||rico.calmo?MANSO:VIVO))return;
    antes=agora;const t=performance.now();if(agora<medir||!antes)mede();if(t-olhou>180){ilumina(!olhou);olhou=t;}
-   Object.assign(rico.tom,dono.tom);if(giro.n!==saiu){saiu=giro.n;rico.larga((agora-passou-giro.em)/1000);}rico.avanca(passou/1000);rico.desenha();
+   Object.assign(rico.tom,dono.tom);if(giro.n!==saiu){saiu=giro.n;rico.larga((agora-passou-giro.em)/1000);}rico.girando=maquina.classList.contains('is-spinning');rico.avanca(passou/1000);if(rico.passando)acha();rico.desenha();frente.classList.toggle('tr-rico-sob',rico.atras);
    if(!rico.segura&&palco.classList.contains('tr-empurra')){palco.classList.remove('tr-empurra');pula();pula=NADA;}
    if(rico.torta!==torta){torta=rico.torta;if(rico.segura)puxou(torta);disco.style.rotate=torta?torta.toFixed(2)+'deg':'';}
    custo+=(performance.now()-t-custo)*.05;

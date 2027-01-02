@@ -12,7 +12,7 @@
 /* Rico Robot (rico-robot.mjs): uma tela atrás da roda e outra, com os braços, na frente dela e atrás da slot. Sobem menos que a roda e vão um pouco para a direita: com a slot aumentada, a cabeça não encosta no passaporte. */
 .tr-rico{display:none;position:absolute;pointer-events:none;translate:calc(var(--tr-rei)*-.22) calc(var(--tr-rei)*.25);transition:translate var(--tr-anda)}
 [data-king=rico] .tr-rico{display:block}
-.tr-rico-tras{z-index:-1}.tr-rico-frente{z-index:0}
+.tr-rico-tras,.tr-rico-frente.tr-rico-sob{z-index:-1}.tr-rico-frente{z-index:0}
 [data-king=rico] .park-circus-stage.park-circus-stage .park-mascot{visibility:hidden;filter:none}
 [data-king=rico] .park-circus-stage .park-mascot [data-k=registration]{animation:none}
 /* Roda */

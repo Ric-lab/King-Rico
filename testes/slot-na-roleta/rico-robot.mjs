@@ -105,8 +105,8 @@ const VSP='attribute vec2 p,q,o;attribute vec4 e;uniform mat3 M,V;uniform vec4 F
 const LUZES=`uniform vec3 kd,kc,ceu,chao,esq,dir,halo;
 vec3 pelo(vec3 a,vec3 n,float s,float g){float d=max(0.,(dot(n,normalize(kd))+.22)/1.22),f=pow(1.-clamp(n.z,0.,1.),1.4);vec3 l=mix(chao,ceu,smoothstep(-.9,.9,n.y))*s+kc*d*1.22*(.45+.55*s)+halo*g*s;
 return a*l+mix(esq,dir,smoothstep(-.45,.45,n.x))*f*1.45*(.66+.34*n.y)*mix(a,vec3(1.),.5)*s;}`;
-const FSP='precision highp float;varying vec2 u,w,c,l;varying vec3 x;uniform sampler2D T,N;uniform vec3 B;uniform float W;'+LUZES+`void main(){float vi=W*x.z;vec4 t=texture2D(T,u);if(vi>.002)t=mix(t,texture2D(T,x.xy),vi);if(t.a<.004)discard;float pr=min(1.,length(c));vec2 c=c/max(pr,.01);vec3 v=texture2D(N,u).rgb;vec2 m=v.rg*2.-1.;if(vi>.002){vec3 y=texture2D(N,x.xy).rgb;vec2 k=y.rg*2.-1.;k-=2.*dot(k,l)*l;m=mix(m,k,vi);v.b=mix(v.b,y.b,vi);}v.b*=pr;m=vec2(m.x*c.x+m.y*c.y,m.y*c.x-m.x*c.y);float z=sqrt(max(0.,1.-dot(m,m)));
-vec2 h=B.xy-w;float k=length(h);h=vec2(h.x,-h.y)/max(k,1.);float g=B.z*exp(-max(0.,k-225.)/95.)*max(0.,dot(vec3(m,z),vec3(h,.35)));gl_FragColor=vec4(pelo(t.rgb/t.a,vec3(m,z),v.b,g)*t.a,t.a);}`;
+const FSP='precision highp float;varying vec2 u,w,c,l;varying vec3 x;uniform sampler2D T,N;uniform vec3 B,K;uniform float W;'+LUZES+`void main(){float vi=W*x.z;vec4 t=texture2D(T,u);if(vi>.002)t=mix(t,texture2D(T,x.xy),vi);if(t.a<.004)discard;float fora=K.z>0.?smoothstep(K.z-6.,K.z+6.,distance(w,K.xy)):1.;if(fora<.004)discard;float pr=min(1.,length(c));vec2 c=c/max(pr,.01);vec3 v=texture2D(N,u).rgb;vec2 m=v.rg*2.-1.;if(vi>.002){vec3 y=texture2D(N,x.xy).rgb;vec2 k=y.rg*2.-1.;k-=2.*dot(k,l)*l;m=mix(m,k,vi);v.b=mix(v.b,y.b,vi);}v.b*=pr;m=vec2(m.x*c.x+m.y*c.y,m.y*c.x-m.x*c.y);float z=sqrt(max(0.,1.-dot(m,m)));
+vec2 h=B.xy-w;float k=length(h);h=vec2(h.x,-h.y)/max(k,1.);float g=B.z*exp(-max(0.,k-225.)/95.)*max(0.,dot(vec3(m,z),vec3(h,.35)));gl_FragColor=vec4(pelo(t.rgb/t.a,vec3(m,z),v.b,g)*t.a,t.a)*fora;}`;
 const VSC='attribute vec2 p;uniform mat3 M,V;varying vec2 u;void main(){u=p;gl_Position=vec4((V*M*vec3(p,1.)).xy,0.,1.);}';
 const FSC=`precision highp float;varying vec2 u;uniform sampler2D T,A,C;uniform vec4 F;uniform vec2 G;uniform float t,e,m,claro,bola;uniform vec3 a1,b1,c1,a2,b2,c2;${LUZES}
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -164,9 +164,12 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
  function segura(dt){
   solto+=dt;ts+=dt;
   if(fase==='arma'){const q=1-Math.min(1,ts/.19);mao=torta=MAOS.puxa*(1-q*q*q)+(ts>.19?.45*Math.sin(ts*52):0);if(ts>2.5){fase='';mao0=torta;solto=.3;}}
-  else if(fase==='leva'){const f=Math.max(0,ts)*1e3;torta=mao0;mao=mao0+maos(f);if(f>=ate()){fase='';solto=(f-ate())/1e3;puxa.v=150;balanco.v=Math.min(balanco.v,110);}}
+  else if(fase==='leva'){const f=Math.max(0,ts)*1e3;torta=mao0;mao=mao0+maos(f);if(f>=ate()-40)atras=true;if(f>=ate()){fase='';solto=(f-ate())/1e3;puxa.v=150;balanco.v=Math.min(balanco.v,110);}}
   else if(torta){torta=mao0*(1-S3((solto)/.26));if(Math.abs(torta)<.01)torta=0;}
  }
+ // Com a roda girando os braços ficam atrás dela: mão na frente parece freio (dono, 02/01/2027). some vai de 0 (na frente) a 1 (atrás); no caminho a mão escorrega para fora do aro, sem pular de camada.
+ // Só voltam para a frente com a roda parada e a mão descendo para pousar, ou quando ele agarra o aro para o próximo giro.
+ const FUNDO=300;let atras=false,some=0,aro=null;
  const pulso=(a,d)=>Math.sin(Math.PI*Math.min(1,Math.max(0,(u-a)/d)));
  function empurrao(){
   const p={c:'forca',E:[0,-16],D:[0,-16],x:0,y:0,g:0,k:1,corpo:0,baixa:0};
@@ -220,7 +223,10 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
  const SEM_PREMIO=new Set(['sad','ombro','nega','espera','anima','torce']);
 
  return {
-  tom,get humor(){return humor;},get calmo(){return humor==='idle'&&u>.6&&!fase&&solto>.9;},get parado(){return calmo;},get segura(){return !!fase;},get torta(){return torta;},get mao(){return mao;},get cor(){return cor;},get proxima(){return marcada?.cor||cor;},
+  tom,girando:false,get atras(){return some>=1;},get passando(){return some>0&&some<1;},
+  // Onde está o aro da roda agora, nas medidas da pintura: só interessa enquanto os braços passam de um lado para o outro.
+  aro(x,y,r){aro=[x,y,r];},
+  get humor(){return humor;},get calmo(){return humor==='idle'&&u>.6&&!fase&&solto>.9;},get parado(){return calmo;},get segura(){return !!fase;},get torta(){return torta;},get mao(){return mao;},get cor(){return cor;},get proxima(){return marcada?.cor||cor;},
   play(m){
    if(m==='idle'&&(humor==='cheer'||humor==='dance')&&u<1.3){volta=1.3-u;return;} // a comemoração não é cortada no meio; humor novo corta na hora
    volta=0;
@@ -241,6 +247,8 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
    segura(Math.min(.5,dt));dt=Math.min(.05,dt);t+=dt;u+=dt;if(volta&&(volta-=dt)<=0){volta=0;u=9;this.play('idle');}if(marcada&&hora*1e3>=marcada.em){if(marcada.cor!==cor){antes=cor;cor=marcada.cor;passa=0;brilho=Math.max(brilho,cor==='rosa'?0:.9);}marcada=null;}
    passa=Math.min(1,passa+Math.min(.25,cheio)/.62);brilho*=Math.exp(-dt*3.4);
    const p=pose(humor,u);let q=CARAS[p.c];if(p.olhar)q={...q,x:p.olhar[0],y:q.y+p.olhar[1]};
+   if(fase==='arma'||atras&&!fase&&!this.girando&&solto>.25&&Math.min(p.E[1],p.D[1])<30)atras=false;
+   some=atras?Math.min(1,some+dt/.07):Math.max(0,some-dt/(fase?.09:.17));
    const oc=calmo?q.o:ocul.vai(q.o,Math.min(dt,.033));cara={...mist(cara,q,calmo?1:1-Math.exp(-dt*21)),o:Math.max(0,oc)};
    // Pisca a cada quatro segundos e pouco; nunca de óculos, rindo ou no susto.
    const ci=t%4.3,pode=!calmo&&['normal','contente','olha','triste'].includes(p.c);fecha=pode?Math.max(0,1-Math.abs(ci-4.1)/.085):0;
@@ -266,7 +274,7 @@ export function criaRico(tras,frente,kit,{calmo=false}={}){
    [[cristal,'T'],[T.folha,'A'],[tf,'C']].forEach(([x,n],i)=>{tg.activeTexture(tg.TEXTURE0+i);tg.bindTexture(tg.TEXTURE_2D,x);tg.uniform1i(tc.u(n),i);});tg.activeTexture(tg.TEXTURE0);
    tg.uniformMatrix3fv(tc.u('M'),false,C);tg.uniformMatrix3fv(tc.u('V'),false,V);tg.uniform4fv(tc.u('F'),fa);tg.uniform1f(tc.u('t'),t);tg.uniform1f(tc.u('e'),Math.min(1.1,brilho)+(cor==='dourado'&&!calmo?.28+.24*Math.sin(t*9):0));tg.uniform1f(tc.u('m'),s);
    const cl=n=>CLARA[n]||0;tg.uniform1f(tc.u('claro'),cl(antes)*(1-s)+cl(cor)*s);'abc'.split('').forEach((n,i)=>{tg.uniform3fv(tc.u(n+1),c1[i]);tg.uniform3fv(tc.u(n+2),c2[i]);});clareia(tg,tc,halo);tg.uniform1f(tc.u('bola'),luz.bola);{const a=(balanco.x+hg.x)*Math.PI/180;tg.uniform2f(tc.u('G'),Math.cos(a),Math.sin(a));}tg.drawArrays(tg.TRIANGLE_STRIP,0,4);
-   const W=vista(VISTA.frente);g.viewport(0,0,frente.width,frente.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(fp.P);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,F.folha);g.uniform1i(fp.u('T'),0);g.uniformMatrix3fv(fp.u('M'),false,B);g.uniformMatrix3fv(fp.u('V'),false,W);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,F.volume);g.uniform1i(fp.u('N'),1);g.activeTexture(g.TEXTURE0);clareia(g,fp,halo);g.uniform3fv(fp.u('B'),meio);
+   const W=vista(VISTA.frente);g.viewport(0,0,frente.width,frente.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(fp.P);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,F.folha);g.uniform1i(fp.u('T'),0);g.uniformMatrix3fv(fp.u('M'),false,B);g.uniformMatrix3fv(fp.u('V'),false,W);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,F.volume);g.uniform1i(fp.u('N'),1);g.activeTexture(g.TEXTURE0);clareia(g,fp,halo);g.uniform3fv(fp.u('B'),meio);g.uniform3fv(fp.u('K'),aro&&some>0&&some<1?[aro[0],aro[1],aro[2]-FUNDO*(1-some)]:[0,0,0]);
    lados.forEach((a,i)=>{const b=i?bD:bE;dobra(a.m,a.l,[b[0].x,b[1].x,Math.max(-24,Math.min(24,b[1].v*-.03))],D,a.pos,a.gira,rolo,puxa.x,agacha.x);g.bindBuffer(g.ARRAY_BUFFER,a.gb);g.bufferSubData(g.ARRAY_BUFFER,0,a.gira);g.vertexAttribPointer(2,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.vb);g.bufferSubData(g.ARRAY_BUFFER,0,a.pos);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.uv);g.vertexAttribPointer(1,2,g.FLOAT,false,0,0);g.bindBuffer(g.ARRAY_BUFFER,a.vira);g.vertexAttribPointer(3,4,g.FLOAT,false,0,0);g.uniform1f(fp.u('W'),S3((b[1].x-18)/46));g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,a.ix);g.uniform4fv(fp.u('F'),a.q);g.drawElements(g.TRIANGLES,a.m.q.length,g.UNSIGNED_SHORT,0);});
   },
   // Onde está um ponto do rosto na tela de trás, de 0 a 1. Zero, zero é o meio da bola.
